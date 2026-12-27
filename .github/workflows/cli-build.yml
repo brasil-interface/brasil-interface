@@ -73,16 +73,16 @@ jobs:
           cargo "+$RUST_TOOLCHAIN" build --release --locked -p brasili --target "$TARGET" \
             --manifest-path packages/rust/Cargo.toml
           mkdir stage out
-          cp "packages/rust/target/$TARGET/release/$EXE" packages/rust/cli/LICENSE packages/rust/cli/README.md packages/rust/core/NOTICE packages/rust/core/cbo.NOTICE.md packages/rust/core/banks.NOTICE.md stage/
+          cp "packages/rust/target/$TARGET/release/$EXE" packages/rust/cli/LICENSE packages/rust/cli/README.md packages/rust/core/NOTICE packages/rust/core/cbo.NOTICE.md packages/rust/core/banks.NOTICE.md packages/rust/core/cid10.NOTICE.md stage/
       # x86_64-apple-darwin runs through Rosetta on the arm64 runner.
       - name: Run it
         run: test "$(stage/"$EXE" cpf is-valid 172.868.097-25)" = true
       - name: Archive
         run: |
           if [ "$RUNNER_OS" = Windows ]; then
-            (cd stage && 7z a -tzip "../out/brasili-$TARGET.zip" "$EXE" LICENSE README.md NOTICE cbo.NOTICE.md banks.NOTICE.md)
+            (cd stage && 7z a -tzip "../out/brasili-$TARGET.zip" "$EXE" LICENSE README.md NOTICE cbo.NOTICE.md banks.NOTICE.md cid10.NOTICE.md)
           else
-            tar -czf "out/brasili-$TARGET.tar.gz" -C stage "$EXE" LICENSE README.md NOTICE cbo.NOTICE.md banks.NOTICE.md
+            tar -czf "out/brasili-$TARGET.tar.gz" -C stage "$EXE" LICENSE README.md NOTICE cbo.NOTICE.md banks.NOTICE.md cid10.NOTICE.md
           fi
       - name: Notices in the archive
         run: |

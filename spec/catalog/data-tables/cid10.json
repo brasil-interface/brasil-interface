@@ -2,9 +2,10 @@
   "id": "data.cid10",
   "table": "CID-10",
   "sources": [
-    "datasus-cid10"
+    "datasus-cid10",
+    "datasus-cid10-copyright"
   ],
-  "licence": "DATASUS public data; CID-11 excluded (CC BY-ND, DEC-66)",
+  "licence": "DATASUS copyright page: rights of WHO, CBCD/FSP-USP and Edusp; credit due, no sale; not covered by the project's MIT licence. Owner decision DEC-372. Every package that bundles spec/data/cid10.json must ship cid10.NOTICE.md with it. CID-11 excluded (CC BY-ND, DEC-66)",
   "usedBy": [
     "cid10.*"
   ],

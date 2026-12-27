@@ -96,6 +96,7 @@ def test_a_pub_tree_on_stdin_is_read(monkeypatch: pytest.MonkeyPatch, capsys: py
 
 CBO_TABLE = b'["251205", "Economista"],\n'
 BANK_TABLE = b'["00000208", "BRB - BCO DE BRASILIA S.A."],\n'
+CID10_TABLE = b'["A047", "Enterocolite devida a Clostridium difficile", null, null, null],\n'
 
 
 def test_a_package_with_the_cbo_table_needs_the_notice(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -130,6 +131,30 @@ def test_a_package_with_the_bank_table_and_its_notice_passes(tmp_path: Path) -> 
     assert main([str(path)]) == 0
 
 
+def test_a_package_with_the_cid10_table_needs_the_cid10_notice(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = tmp_path / "a.tgz"
+    others = {"package/cbo.NOTICE.md": b"x", "package/banks.NOTICE.md": b"x", "package/NOTICE": ROOT_BYTES}
+    path.write_bytes(tar({"package/dist/cid10Cid10Part0.js": CID10_TABLE, **others}))
+    assert main([str(path)]) == 1
+    assert "holds the cid10 table and no cid10.NOTICE.md" in capsys.readouterr().err
+
+
+def test_a_package_with_the_cid10_table_and_its_notice_passes(tmp_path: Path) -> None:
+    path = tmp_path / "a.tgz"
+    path.write_bytes(
+        tar({"package/dist/cid10.js": CID10_TABLE, "package/cid10.NOTICE.md": b"x", "package/NOTICE": ROOT_BYTES})
+    )
+    assert main([str(path)]) == 0
+
+
+def test_the_row_of_each_notice_table_is_in_the_spec() -> None:
+    for stem, row in notice_tables().items():
+        rows = json.loads((ROOT_NOTICE.parent / f"spec/data/{stem}.json").read_text(encoding="utf-8"))["rows"]
+        assert any(set(row) <= {v for v in r if isinstance(v, str)} for r in rows), stem
+
+
 def test_the_notice_of_one_table_does_not_stand_for_the_other(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -162,6 +187,14 @@ def test_the_listing_names_a_bank_table_file(
     monkeypatch.setattr("sys.stdin", io.StringIO("├── lib/src/generated/bank_data.dart\n├── NOTICE\n"))
     assert main(["-"]) == 1
     assert "no banks.NOTICE.md" in capsys.readouterr().err
+
+
+def test_the_listing_names_a_cid10_table_file(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.stdin", io.StringIO("├── lib/src/generated/cid10_data.dart\n├── NOTICE\n"))
+    assert main(["-"]) == 1
+    assert "no cid10.NOTICE.md" in capsys.readouterr().err
 
 
 def test_a_nupkg_with_the_utf16_cbo_table_needs_the_notice(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -202,12 +235,11 @@ def test_a_listing_without_the_root_notice_fails(
 def test_the_decided_copy_duties_are_the_ones_in_the_spec() -> None:
     duties = copy_duties()
     assert len(duties) == 18
-    assert {t for t, n in duties.items() if n == "notice"} == {"banks", "cbo"}
+    assert {t for t, n in duties.items() if n == "notice"} == {"banks", "cbo", "cid10"}
     assert {t for t, n in duties.items() if n == "credit"} == {
         "areaCodes",
         "cepRanges",
         "cfop",
-        "cid10",
         "classTrib",
         "cnae",
         "cstIbsCbs",

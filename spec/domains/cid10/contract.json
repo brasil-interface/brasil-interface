@@ -3,7 +3,7 @@
   "domain": "cid10",
   "status": "draft",
   "specVersion": "0.1.0",
-  "$comment": "The table is the CID-10 list (edition V2008). isValid and get read the same rows. Formats: the mask depends on the length (AAA.D or AAA), so it is written in the code, not in the contract (mask null).",
+  "$comment": "The table is the CID-10 list (edition V2008). isValid and get read the same rows. The rows and the notice: spec/data/cid10.json, spec/data/cid10.NOTICE.md (DEC-372). Formats: the mask depends on the length (AAA.D or AAA), so it is written in the code, not in the contract (mask null).",
   "title": {
     "pt-BR": "CID-10",
     "en": "CID-10"

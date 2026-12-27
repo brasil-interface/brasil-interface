@@ -125,6 +125,7 @@
     "NOTICE",
     "cbo.NOTICE.md",
     "banks.NOTICE.md",
+    "cid10.NOTICE.md",
     "dist",
     "!dist/eval.*",
     "!dist/respond.*",

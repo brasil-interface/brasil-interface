@@ -105,7 +105,10 @@ Terms: no licence is stated in the file. Credit: CONFAZ.
 
 ---
 
-data.cid10 (spec/data/cid10.json, DEC-371)
+data.cid10 (spec/data/cid10.json, DEC-372)
+
+A licença MIT deste projeto cobre o código e não cobre esta tabela, que mantém os termos próprios. Aviso completo em spec/data/cid10.NOTICE.md.
+This project's MIT licence covers the code and does not cover this table, which keeps its own terms. Anyone who sells or charges for a product that contains it must first check those terms or get permission from the rights holders.
 
 Fonte: DATASUS, CID-10 (edição V2008), arquivo CID10CSV.zip, tabela CID-10-SUBCATEGORIAS.CSV:
 http://www2.datasus.gov.br/cid10/V2008/cid10.htm
@@ -113,7 +116,7 @@ http://www2.datasus.gov.br/cid10/V2008/cid10.htm
 Página de copyright: http://www2.datasus.gov.br/cid10/V2008/copyright.htm (spec/evidence/datasus-cid10-copyright.html)
 
 Termos, citados da página de copyright, com tradução em inglês:
-- "O copyright da CID-10 pertence à Organização Mundial de Saúde - OMS, Genebra, Suíça."
+- "O copyright da CID-10 pertence à Organização Mundial de Saúde - OMS, Genebra, Suiça."
   The copyright of CID-10 belongs to the World Health Organization (WHO), Geneva, Switzerland.
 - "Os direitos de tradução da CID-10 para a língua portuguesa são reservados ao Centro Colaborador da OMS para a Classificação de Doenças em Português (Centro Brasileiro de Classificação de Doenças) - CBCD / Faculdade de Saúde Pública da Universidade de São Paulo FSP-USP."
   The rights to the Portuguese translation of CID-10 are reserved to the WHO Collaborating Centre for the Classification of Diseases in Portuguese (Centro Brasileiro de Classificação de Doenças, CBCD) / Faculdade de Saúde Pública of the Universidade de São Paulo (FSP-USP).
@@ -125,6 +128,7 @@ Termos, citados da página de copyright, com tradução em inglês:
   These files may be used freely in users' installations. System developers may also use them if due credit is given and no charge is made for their use.
 
 Credit: DATASUS, and the three rights holders quoted above. CID-11 is not bundled (DEC-66).
+Este projeto não tem apoio nem vínculo com a OMS, o CBCD, a FSP-USP, a Edusp ou o DATASUS.
 
 ---
 

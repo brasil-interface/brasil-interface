@@ -41,3 +41,7 @@ from brasil_interface import SPEC_VERSION  # the spec version this package imple
 ```
 
 Each function is documented in its docstring. The rules behind them live in the repository's `spec/` folder.
+
+## Data licences
+
+The MIT licence covers the code. Some bundled tables have their own terms: CID-10 (rights of WHO, CBCD/FSP-USP and Edusp; the source says the files may not be sold), CBO (CC BY-ND 3.0) and the bank list (ODbL 1.0). Read [NOTICE](https://github.com/brasil-interface/brasil-interface/blob/main/NOTICE) and the table notices in this package (`cid10.NOTICE.md`, `cbo.NOTICE.md`, `banks.NOTICE.md`) before you sell or charge for a product that contains them.

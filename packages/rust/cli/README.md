@@ -21,3 +21,7 @@ brasili mcp
 `brasili data list` names the bundled data tables. `brasili data export <table> --format csv|json` prints one table with its provenance: CSV on stdout and the provenance on stderr, or one JSON object. `data export` covers the 18 tables that have a file in `spec/data` (the names `data list` prints). A closed pipe, as in `| head`, ends the command quietly with exit 0.
 
 `brasili mcp` serves the tools over stdio. The `api_call` tool, which makes network requests, is offered only with `--allow-network`.
+
+## Data licences
+
+The MIT licence covers the code. Some bundled tables have their own terms: CID-10 (rights of WHO, CBCD/FSP-USP and Edusp; the source says the files may not be sold), CBO (CC BY-ND 3.0) and the bank list (ODbL 1.0). Read [NOTICE](https://github.com/brasil-interface/brasil-interface/blob/main/NOTICE) and the table notices (`brasili notice` prints them) before you sell or charge for a product that contains them.

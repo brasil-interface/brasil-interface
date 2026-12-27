@@ -71,9 +71,9 @@ pub static DATA_TABLES: &[DataTable] = &[
     DataTable {
         name: "cid10",
         data_version: "2026-12-22",
-        licence: "DATASUS CID-10 copyright terms (see the sources; no licence named); CID-11 is not bundled (DEC-66)",
-        sources: &[("datasus-cid10", "CID10CSV.zip, CID-10-SUBCATEGORIAS.CSV (edition V2008), 12,451 rows, sorted by code; empty CLASSIF, RESTRSEXO and CAUSAOBITO become null"), ("datasus-cid10-copyright", "copyright page of the V2008 files: the rights holders and the credit condition, quoted in the root NOTICE")],
-        notice: None,
+        licence: "DATASUS CID-10 copyright terms (no licence named): credit is due, the files may not be sold, and the project's MIT licence does not cover this table. Terms in spec/data/cid10.NOTICE.md, which every package that bundles this file must ship with it (DEC-372). CID-11 is not bundled (DEC-66)",
+        sources: &[("datasus-cid10", "CID10CSV.zip, CID-10-SUBCATEGORIAS.CSV (edition V2008), 12,451 rows, sorted by code; empty CLASSIF, RESTRSEXO and CAUSAOBITO become null"), ("datasus-cid10-copyright", "copyright page of the V2008 files: the rights holders and the credit condition, quoted in spec/data/cid10.NOTICE.md and the root NOTICE")],
+        notice: Some(include_str!("../../core/cid10.NOTICE.md")),
         columns: &["code", "description", "classif", "restrSexo", "causaObito"],
         rows: cid10_rows,
     },

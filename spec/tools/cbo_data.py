@@ -21,9 +21,11 @@ INDEX = ROOT / "spec/evidence/index.json"
 OUT = ROOT / "spec/data/cbo.json"
 NOTICE = ROOT / "spec/data/cbo.NOTICE.md"
 BANKS_NOTICE = ROOT / "spec/data/banks.NOTICE.md"
+CID10_NOTICE = ROOT / "spec/data/cid10.NOTICE.md"
 ROOT_NOTICE = ROOT / "NOTICE"
-# Every package that bundles a table ships a copy of its notice (DEC-203): the CBO table's notice (DEC-121)
-# and the bank table's (DEC-66). Every package also ships a copy of the root NOTICE, next to its LICENSE.
+# Every package that bundles a table ships a copy of its notice (DEC-203): the CBO table's notice (DEC-121),
+# the bank table's (DEC-66) and the CID-10 table's (DEC-372).
+# Every package also ships a copy of the root NOTICE, next to its LICENSE.
 # Each entry is (copy, notice it must equal).
 NOTICE_COPIES = (
     [
@@ -56,6 +58,22 @@ NOTICE_COPIES = (
             "packages/elixir/banks.NOTICE.md",
             "packages/rust/core/banks.NOTICE.md",
             "docs/src/lib/banks.NOTICE.md",
+        )
+    ]
+    + [
+        (ROOT / p, CID10_NOTICE)
+        for p in (
+            "packages/ts/cid10.NOTICE.md",
+            "packages/python/cid10.NOTICE.md",
+            "packages/ruby/cid10.NOTICE.md",
+            "packages/go/brasilinterface/cid10/cid10.NOTICE.md",
+            "packages/java/src/main/resources/cid10.NOTICE.md",
+            "packages/csharp/cid10.NOTICE.md",
+            "packages/php/cid10.NOTICE.md",
+            "packages/dart/cid10.NOTICE.md",
+            "packages/elixir/cid10.NOTICE.md",
+            "packages/rust/core/cid10.NOTICE.md",
+            "docs/src/lib/cid10.NOTICE.md",
         )
     ]
     + [

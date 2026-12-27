@@ -3,9 +3,10 @@ import { Aside, Code, TabItem, Tabs } from '@astrojs/starlight/components';
 import { fnHref, getFunction, specText, type Locale } from '../lib/catalog';
 import { OFFLINE_RUNNER_LABELS } from '../lib/ui-strings';
 import TryItWidget from './TryItWidget';
-// The CBO and bank notices (DEC-203), inlined at build time; shown on every cbo and bank page with the table's credit.
+// The CBO, bank and CID-10 notices (DEC-203), inlined at build time; shown on every cbo, bank and cid10 page with the table's credit.
 import cboNotice from '../lib/cbo.NOTICE.md?raw';
 import banksNotice from '../lib/banks.NOTICE.md?raw';
+import cid10Notice from '../lib/cid10.NOTICE.md?raw';
 
 interface Props {
   locale: Locale;
@@ -37,6 +38,9 @@ const labels =
         noErrorsLookup: 'None. Returns none on invalid input, with no error.',
         creditLine: 'Credit: the CBO 2002 table is from the Brazilian Labour Ministry (MTE), used unchanged under CC BY-ND 3.0. Notice:',
         bankCreditLine: 'Credit: the bank list is the STR participant list of the Central Bank of Brazil (BCB), reformatted under ODbL 1.0. Notice:',
+        cid10Warning: "The project's MIT licence does not cover the CID-10 table. The source says that its files may not be sold and that no charge may be made for their use. Before you sell or charge for a product that contains the table, check the terms or get permission from the rights holders.",
+        cid10NoticeLink: 'Read the notice',
+        cid10CreditLine: 'Credit: the CID-10 table is from DATASUS (edition V2008). Rights: WHO, CBCD/FSP-USP and Edusp. Notice:',
         rules: 'How it works',
         ruleHead: ['Rule', 'Description'],
         examples: 'Examples',
@@ -74,6 +78,9 @@ const labels =
           noErrorsLookup: 'Ninguno. Devuelve none ante una entrada inválida, sin error.',
           creditLine: 'Crédito: la tabla CBO 2002 es del Ministerio de Trabajo de Brasil (MTE), usada sin cambios bajo CC BY-ND 3.0. Aviso:',
           bankCreditLine: 'Crédito: la lista de bancos es la lista de participantes del STR del Banco Central de Brasil (BCB), con el formato cambiado, bajo ODbL 1.0. Aviso:',
+          cid10Warning: 'La licencia MIT del proyecto no cubre la tabla CID-10. La fuente dice que sus archivos no pueden venderse y que no se puede cobrar por su uso. Antes de vender o cobrar por un producto que contenga la tabla, consulte los términos u obtenga permiso de los titulares de los derechos.',
+          cid10NoticeLink: 'Leer el aviso',
+          cid10CreditLine: 'Crédito: la tabla CID-10 es de DATASUS (edición V2008). Derechos: OMS, CBCD/FSP-USP y Edusp. Aviso:',
           rules: 'Cómo funciona',
           ruleHead: ['Regla', 'Descripción'],
           examples: 'Ejemplos',
@@ -110,6 +117,9 @@ const labels =
           noErrorsLookup: 'Nenhum. Retorna none para entrada inválida, sem erro.',
           creditLine: 'Crédito: a tabela CBO 2002 é do Ministério do Trabalho e Emprego (MTE), usada sem alterações sob CC BY-ND 3.0. Aviso:',
           bankCreditLine: 'Crédito: a lista de bancos é a lista de participantes do STR do Banco Central do Brasil (BCB), com o formato alterado, sob a ODbL 1.0. Aviso:',
+          cid10Warning: 'A licença MIT do projeto não cobre a tabela CID-10. A fonte diz que os arquivos não podem ser vendidos e que não se pode cobrar pelo uso deles. Antes de vender ou cobrar por um produto que contenha a tabela, confira os termos ou obtenha permissão dos titulares dos direitos.',
+          cid10NoticeLink: 'Ler o aviso',
+          cid10CreditLine: 'Crédito: a tabela CID-10 é do DATASUS (edição V2008). Direitos: OMS, CBCD/FSP-USP e Edusp. Aviso:',
           rules: 'Como funciona',
           ruleHead: ['Regra', 'Descrição'],
           examples: 'Exemplos',
@@ -159,6 +169,10 @@ function splitCodeSpans(text: string): { text: string; code: boolean }[] {
 
   {fn.kind === 'generate' && (
     <Aside type="caution">{labels.testOnly}</Aside>
+  )}
+
+  {fn.domain === 'cid10' && (
+    <Aside type="caution">{labels.cid10Warning} <a href="#cid10-notice">{labels.cid10NoticeLink}</a></Aside>
   )}
 
   <div class="not-content">
@@ -380,6 +394,12 @@ function splitCodeSpans(text: string): { text: string; code: boolean }[] {
     <section class="bi-credit not-content">
       <p>{labels.bankCreditLine}</p>
       <pre>{banksNotice}</pre>
+    </section>
+  )}
+  {fn.domain === 'cid10' && (
+    <section class="bi-credit not-content" id="cid10-notice">
+      <p>{labels.cid10CreditLine}</p>
+      <pre>{cid10Notice}</pre>
     </section>
   )}
   <section class="bi-legal not-content" id="verification">

@@ -17,7 +17,7 @@ defmodule BrasilInterface.MixProject do
         # Hex's defaults (priv, CHANGELOG*, readme*, license*) are left out on purpose: there is no priv/ or changelog,
         # and the README, LICENSE and NOTICE are named here.
         files:
-          ~w(lib .formatter.exs mix.exs README* LICENSE* NOTICE cbo.NOTICE.md banks.NOTICE.md),
+          ~w(lib .formatter.exs mix.exs README* LICENSE* NOTICE cbo.NOTICE.md banks.NOTICE.md cid10.NOTICE.md),
         links: %{
           "GitHub" =>
             "https://github.com/brasil-interface/brasil-interface/tree/main/packages/elixir"

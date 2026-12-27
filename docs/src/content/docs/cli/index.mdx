@@ -108,7 +108,7 @@ brasili data export cbo --format csv > cbo.csv 2> cbo.NOTICE.md
 brasili data export banks --format json | jq .provenance
 ```
 
-Uma célula de lista, como os códigos NCM de um item CEST, é um só campo CSV com os itens separados por `;`, e um array JSON no formato JSON. Um valor ausente é um campo CSV vazio e `null` no JSON. A tabela CBO (CC BY-ND 3.0) sai sem alterações. As tabelas que têm aviso, a CBO e `banks` (ODbL 1.0), levam o aviso junto nos dois formatos.
+Uma célula de lista, como os códigos NCM de um item CEST, é um só campo CSV com os itens separados por `;`, e um array JSON no formato JSON. Um valor ausente é um campo CSV vazio e `null` no JSON. A tabela CBO (CC BY-ND 3.0) sai sem alterações. As tabelas que têm aviso, a CBO, `banks` (ODbL 1.0) e `cid10`, levam o aviso junto nos dois formatos. A licença MIT do projeto não cobre a tabela CID-10: leia o aviso dela antes de vender ou cobrar por um produto que a contenha.
 
 ## Dígitos verificadores passo a passo (`explain`)
 

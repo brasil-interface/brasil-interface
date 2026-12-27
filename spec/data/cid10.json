@@ -8,13 +8,13 @@
     },
     {
       "id": "datasus-cid10-copyright",
-      "locator": "copyright page of the V2008 files: the rights holders and the credit condition, quoted in the root NOTICE"
+      "locator": "copyright page of the V2008 files: the rights holders and the credit condition, quoted in spec/data/cid10.NOTICE.md and the root NOTICE"
     }
   ],
-  "licence": "DATASUS CID-10 copyright terms (see the sources; no licence named); CID-11 is not bundled (DEC-66)",
+  "licence": "DATASUS CID-10 copyright terms (no licence named): credit is due, the files may not be sold, and the project's MIT licence does not cover this table. Terms in spec/data/cid10.NOTICE.md, which every package that bundles this file must ship with it (DEC-372). CID-11 is not bundled (DEC-66)",
   "copyDuty": {
-    "needs": "credit",
-    "reason": "DATASUS copyright page: the rights holders and the credit condition are quoted in the root NOTICE (DEC-371)."
+    "needs": "notice",
+    "reason": "The DATASUS copyright page names the rights holders, asks for credit and bars sale, so the terms travel with the table (DEC-372). The notice is spec/data/cid10.NOTICE.md."
   },
   "rule": "cid10.R6",
   "columns": [
