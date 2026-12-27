@@ -24,7 +24,8 @@ BANKS_NOTICE = ROOT / "spec/data/banks.NOTICE.md"
 CID10_NOTICE = ROOT / "spec/data/cid10.NOTICE.md"
 ROOT_NOTICE = ROOT / "NOTICE"
 # Every package that bundles a table ships a copy of its notice (DEC-203): the CBO table's notice (DEC-121),
-# the bank table's (DEC-66) and the CID-10 table's (DEC-372). Every package also ships a copy of the root NOTICE, next to its LICENSE.
+# the bank table's (DEC-66) and the CID-10 table's (DEC-372).
+# Every package also ships a copy of the root NOTICE, next to its LICENSE.
 # Each entry is (copy, notice it must equal).
 NOTICE_COPIES = (
     [
