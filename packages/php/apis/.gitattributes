@@ -5,3 +5,5 @@
 /src/Generated/Readers.php export-ignore
 /tests export-ignore
 /conformance.json export-ignore
+/.gitattributes export-ignore
+/composer.lock export-ignore

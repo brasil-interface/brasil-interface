@@ -9,5 +9,7 @@ lib/src/generated/registry.dart
 lib/src/generated/registry/
 # The network clients are a package of their own.
 apis/
-# Tests are not part of the library.
+# Tests and the files that only serve development are not part of the library.
 test/
+conformance.json
+Makefile

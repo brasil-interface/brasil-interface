@@ -7,5 +7,6 @@ bin/
 lib/src/respond.dart
 lib/src/generated/registry.dart
 lib/src/generated/registry/
-# Tests are not part of the library.
+# Tests and the files that only serve development are not part of the library.
 test/
+conformance.json

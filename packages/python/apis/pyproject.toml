@@ -38,8 +38,6 @@ exclude = ["_eval.py", "_registry*.py"]
 
 [tool.hatch.build.targets.sdist]
 only-include = ["src", "README.md"]
-# The license lives at the repo root; both sdist and wheel carry it.
-force-include = { "../../../LICENSE" = "LICENSE" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/brasil_interface_apis"]
