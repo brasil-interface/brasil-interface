@@ -16,6 +16,8 @@ The CID-10 (Classificação Estatística Internacional de Doenças e Problemas R
 
 What the source **does not** settle: the edition date and how it relates to later WHO revisions. It also does not say whether CLASSIF, RESTRSEXO and CAUSAOBITO count toward validity. This version treats the three only as record data (R7 and DEC-106).
 
+Data: the full table in `spec/data/cid10.json`. Terms: the DATASUS copyright page (`datasus-cid10-copyright`) names WHO, CBCD/FSP-USP and Edusp as rights holders, asks for credit, and says that the files may not be sold and that no charge may be made for their use. The project's MIT licence covers the code and does not cover this table. Every package that bundles the table ships `spec/data/cid10.NOTICE.md` with it, with the terms quoted (DEC-372). This is the project's reading, not legal advice.
+
 ## Functions
 
 | Spec id | Kind | Signature (canonical) | Options | Errors |

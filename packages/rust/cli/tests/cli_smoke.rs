@@ -95,6 +95,7 @@ fn notice_prints_the_notice_of_every_table_that_has_one() -> TestResult {
         "{stdout}"
     );
     assert!(stdout.contains("Aviso: tabela de bancos"), "{stdout}");
+    assert!(stdout.contains("Aviso: tabela CID-10"), "{stdout}");
     Ok(())
 }
 

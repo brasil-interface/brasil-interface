@@ -224,6 +224,18 @@ fn the_banks_notice_goes_with_the_table_in_both_formats() -> TestResult {
 }
 
 #[test]
+fn the_cid10_notice_goes_with_the_table_in_both_formats() -> TestResult {
+    let json = export_json("cid10")?;
+    let notice = json["provenance"]["notice"].as_str().ok_or("no notice")?;
+    assert!(notice.contains("não podendo ser comercializados sob nenhuma forma"));
+    assert_eq!(json["rows"].as_array().map(Vec::len), Some(12451));
+    let out = run(&["data", "export", "cid10", "--format", "csv"])?;
+    let stderr = String::from_utf8(out.stderr)?;
+    assert!(stderr.contains("Ela não cobre esta tabela"), "{stderr}");
+    Ok(())
+}
+
+#[test]
 fn export_needs_a_format_and_data_needs_a_subcommand() -> TestResult {
     assert_eq!(run(&["data", "export", "cbo"])?.status.code(), Some(2));
     assert_eq!(

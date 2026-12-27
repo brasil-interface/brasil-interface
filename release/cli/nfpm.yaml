@@ -23,3 +23,5 @@ contents:
     dst: /usr/share/doc/brasili/cbo.NOTICE.md
   - src: packages/rust/core/banks.NOTICE.md
     dst: /usr/share/doc/brasili/banks.NOTICE.md
+  - src: packages/rust/core/cid10.NOTICE.md
+    dst: /usr/share/doc/brasili/cid10.NOTICE.md

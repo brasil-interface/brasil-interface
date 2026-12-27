@@ -39,6 +39,7 @@ TREE = re.compile(r"^[│ ]*[├└]── (.+?)(?: \([^)]*\))?$")
 ROWS = {
     "cbo": ("251205", "Economista"),
     "banks": ("00000208", "BRB - BCO DE BRASILIA S.A."),
+    "cid10": ("A047", "Enterocolite devida a Clostridium difficile"),
 }
 
 

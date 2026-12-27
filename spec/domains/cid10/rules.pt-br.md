@@ -16,6 +16,8 @@ A CID-10 (Classificação Estatística Internacional de Doenças e Problemas Rel
 
 O que a fonte **não** resolve: a data da edição e a relação com as revisões posteriores da OMS. Também não diz se as colunas CLASSIF, RESTRSEXO e CAUSAOBITO entram na validade de um código. Esta versão trata os três só como dados do registro (R7 e DEC-106).
 
+Dados: a tabela inteira em `spec/data/cid10.json`. Termos: a página de copyright do DATASUS (`datasus-cid10-copyright`) nomeia a OMS, o CBCD/FSP-USP e a Edusp como titulares, pede crédito e diz que os arquivos não podem ser comercializados nem ter o uso cobrado. A licença MIT do projeto cobre o código e não cobre esta tabela. Todo pacote que inclua a tabela leva junto `spec/data/cid10.NOTICE.md`, com os termos citados (DEC-372). Esta é a leitura do projeto, não parecer jurídico.
+
 ## Funções
 
 | Spec id | Kind | Signature (canonical) | Options | Errors |

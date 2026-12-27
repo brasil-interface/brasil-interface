@@ -27,7 +27,7 @@ DESCRIPTION = "Command line and MCP server for Brazilian documents, municipaliti
 WINGET_ID = "BrasilInterface.Brasili"
 WINGET_SCHEMA = "1.10.0"
 # The notices the packages carry: the root NOTICE, and one for each bundled table with a notice duty (DEC-203).
-NOTICES = ("NOTICE", "cbo.NOTICE.md", "banks.NOTICE.md")
+NOTICES = ("NOTICE", "cbo.NOTICE.md", "banks.NOTICE.md", "cid10.NOTICE.md")
 
 
 @dataclass(frozen=True)
