@@ -9,7 +9,7 @@ What an agent cannot learn from the code. Keep it a map: rules that grow move in
 | A toolchain | `nix develop .#<unit>` (`ts`, `rust`, `lean`, `python`, `java`, `php`, `csharp`, `go`, `ruby`, `dart`, `elixir`, `docs`, `tools`, `repo`) | Global installs |
 | Run a unit's gates | `nix develop .#<unit> -c make ci UNIT=<unit>` | Calling the linters by hand |
 | Repo-wide gates (spec, Python lint, architecture, commit lint, secrets, workflows, dependency audit, drift) | `nix develop .#repo -c make repo-check` | Calling the tools by hand |
-| Before every push | `make pre-push` (see Order of checks) | The full set locally; `make full` is for runs by hand |
+| Before a push to a pull request | `make pre-push` (see Order of checks); a push that only saves WIP may skip it | The full set locally; `make full` is for runs by hand |
 | Git hooks (gitleaks, commit message) | `make setup-hooks` | Committing without them |
 | Regenerate stubs, registries, cases, docs data | `make generate` | Editing generated files |
 | See what a change touches | `make plan` | Guessing |
@@ -24,8 +24,13 @@ Small and early first, heavy work once. This is one attempt at a better workflow
 1. Each edit: `make test-one UNIT=<u> ONLY=<runner args>`, the tests of the function you changed, in one language. ONLY goes to the language's own runner: `ONLY=./cpf/` for go, `ONLY=CpfTest` for java, `ONLY=cpf` for ts or rust. It fails when no test ran.
 2. It works: `make cases UNIT=<u> DOMAIN=<d>`, that domain's shared cases, same language.
 3. Then the other languages, same two steps. Never start all ten before one passes, so a wrong rule fails once.
-4. Before a push: `make pre-push`, the repo checks then fmt and lint of the units changed since the branch's last push (since main's fork point for a new branch); it stops at the first failure. GitHub still runs the full set on every push, so a lint error a local run skipped still shows there.
-5. Push: GitHub runs the full set. After two rounds of fixes that stay red, report instead of looping.
+4. Before a push to a pull request: `make pre-push`, the repo checks then fmt and lint of the units changed since the branch's last push (since main's fork point for a new branch); it stops at the first failure. GitHub still runs the full set on every push to a pull request, so a lint error a local run skipped still shows there.
+   - A push that only saves unfinished work, on a branch with no pull request yet, may skip `make pre-push`. Use a WIP subject that passes the commit-msg hook, e.g. `chore(wip): save half-done cpf parser`.
+   - Gitleaks and the commit-msg hook run on every commit. Never use `--no-verify`.
+   - The repo is public, so a WIP push is public too: no secrets or private data.
+   - Before opening the pull request, run `make pre-push BASE=origin/main`. Plain `make pre-push` would miss the units already saved. Then run `make pre-push` before each later push.
+   - CI runs on every pull request, drafts included, so open the pull request only when it is ready for review.
+5. Push: GitHub runs the full set on every push to a pull request. A push to a branch with no pull request runs no CI. After two rounds of fixes that stay red, report instead of looping.
 6. After review approval: mutation on GitHub, changed code only where the tool can (`gh workflow run mutation.yml --ref <branch> -f units=<u>`).
 7. Nightly: everything, with the mutation ratchet.
 

@@ -47,7 +47,7 @@ The file name is the id, and the spec tools accept only `DEC-<number>`. Use only
 nix develop .#repo -c make generate                 # after every spec change; commit the output
 nix develop .#<unit> -c make test-one UNIT=<unit> ONLY=<d>   # fast loop for one language
 nix develop .#<unit> -c make cases UNIT=<unit> DOMAIN=<d>    # the shared cases through one language
-make pre-push                                       # before every push
+make pre-push                                       # before every push to a pull request (see AGENTS.md)
 ```
 
 After merging main: take main's version of the joined files (`spec/catalog/catalog.json`, `spec/DECISIONS.md`, `docs/src/lib/runner-presets.ts`), run `python3 -I scripts/split_areas.py`, then `make generate`. `.gitattributes` merges the one-line lists by union; the split script and `make generate` remove any line it doubles.
