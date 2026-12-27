@@ -43,7 +43,7 @@ class ClientTest {
   void theDefaultOptionsAreTheSpecDefaults() {
     ClientOptions defaults = ClientOptions.builder().build();
     assertEquals(Duration.ofSeconds(10), defaults.timeout());
-    assertEquals("brasil-interface/0.1.0", defaults.userAgent());
+    assertEquals("brasil-interface/1.0.0", defaults.userAgent());
     assertTrue(defaults.baseUrl().isEmpty());
     assertEquals("ua", ClientOptions.builder().userAgent("ua").build().userAgent());
   }

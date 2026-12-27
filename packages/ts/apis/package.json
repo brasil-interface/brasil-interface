@@ -1,7 +1,6 @@
 {
   "name": "@brasil-interface/apis",
-  "version": "0.1.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "Clients for public Brazilian APIs: Banco Central time series (SGS) and IBGE localities and CNAE.",
   "keywords": [
     "brazil",

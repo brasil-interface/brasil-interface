@@ -2,8 +2,6 @@
 
 Brazilian documents, municipalities, holidays, amounts in words, Pix codes and boletos, from one cited spec. Python 3.12 or newer, zero runtime dependencies, typed (`py.typed`).
 
-This package is private for now: it is not on PyPI until the release job exists (see `docs/ci-security.md`).
-
 ```python
 from brasil_interface import cpf, currency
 

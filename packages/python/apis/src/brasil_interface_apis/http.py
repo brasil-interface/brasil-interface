@@ -20,7 +20,7 @@ from typing import Final, cast
 from brasil_interface_apis._host import bracketed_host_ok, names_one_host
 from brasil_interface_apis.errors import ApiErrorKind, BrasilInterfaceApiError, bad_argument
 
-VERSION: Final = "0.1.0"
+VERSION: Final = "1.0.0"
 DEFAULT_TIMEOUT: Final = 10
 # Longer timeouts fail in the threading and socket layers. A limit this long never fires anyway.
 MAX_TIMEOUT: Final = 1e8

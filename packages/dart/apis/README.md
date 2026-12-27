@@ -15,7 +15,7 @@ final points = await bcb_sgs.getSeries(433, '2024-01-01', '2024-03-31');
 
 ## Options
 
-Every function takes the named options `baseUrl`, `timeout` (a `Duration`, default 10 s, covers the whole request, body included, for each try) and `userAgent` (default `brasil-interface/0.1.0`). A zero or negative timeout raises `invalid_argument`. One final `/` on `baseUrl` is dropped.
+Every function takes the named options `baseUrl`, `timeout` (a `Duration`, default 10 s, covers the whole request, body included, for each try) and `userAgent` (default `brasil-interface/1.0.0`). A zero or negative timeout raises `invalid_argument`. One final `/` on `baseUrl` is dropped.
 
 ## Errors
 

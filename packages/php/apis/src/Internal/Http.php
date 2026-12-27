@@ -10,7 +10,7 @@ use BrasilInterface\Apis\BrasilInterfaceApiException;
 /** The HTTP client of every call: GET, no redirects, a timeout over the whole request, and the retries of C-NET-3. */
 final class Http
 {
-    public const VERSION = '0.1.0';
+    public const VERSION = '1.0.0';
     private const LONGEST_MS = 2147483647; // a longer timeout is clamped: the value must fit a C int
     /** Waits before the first and the second retry, in seconds (C-NET-3). */
     private const WAITS = [1, 2];

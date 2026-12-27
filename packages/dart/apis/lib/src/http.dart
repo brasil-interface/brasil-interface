@@ -7,7 +7,7 @@ import 'dart:typed_data';
 import 'package:brasil_interface_apis/src/errors.dart';
 
 /// The version in the default `User-Agent` (C-NET-2).
-const String version = '0.1.0';
+const String version = '1.0.0';
 
 /// The longest timeout the timer takes: the same clamp as the TypeScript
 /// package (32-bit milliseconds).

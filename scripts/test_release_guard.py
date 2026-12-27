@@ -36,7 +36,7 @@ def version_of(pkg_id: str) -> str:
 
 @pytest.fixture
 def tree(tmp_path: Path) -> Path:
-    """Return a copy of the files the guard reads, with nothing allowed yet."""
+    """Return a copy of the files the guard reads, with nothing allowed."""
     paths = [pkg.guard_file for pkg in PACKAGES.values() if pkg.guard_file is not None]
     paths += [path for sources in MANIFEST_VERSIONS.values() for path, _ in sources]
     for path in paths:
@@ -44,7 +44,7 @@ def tree(tmp_path: Path) -> Path:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / path, target)
     (tmp_path / "release").mkdir()
-    shutil.copy(ROOT / "release/allowed.json", tmp_path / "release/allowed.json")
+    allow(tmp_path)
     return tmp_path
 
 
@@ -52,19 +52,12 @@ def allow(root: Path, *ids: str) -> None:
     (root / "release/allowed.json").write_text(json.dumps(list(ids)), encoding="utf-8")
 
 
-def strip_guard(root: Path, pkg_id: str) -> None:
-    """Remove the publish guard of one package, the way a release PR does."""
+def put_guard(root: Path, pkg_id: str) -> None:
+    """Write the publish guard back into one package's manifest, as it was before its first release."""
     pkg = PACKAGES[pkg_id]
     assert pkg.guard_file is not None
     path = root / pkg.guard_file
-    path.write_text(path.read_text(encoding="utf-8").replace(pkg.guard_text, "X"), encoding="utf-8")
-
-
-def open_release(root: Path, pkg_id: str) -> None:
-    """Allow the package and strip its guard, so only the version can refuse it."""
-    allow(root, pkg_id)
-    if PACKAGES[pkg_id].guard_file is not None:
-        strip_guard(root, pkg_id)
+    path.write_text(f"{path.read_text(encoding='utf-8')}\n{pkg.guard_text}\n", encoding="utf-8")
 
 
 def set_version(root: Path, path: str, pattern: str, version: str) -> None:
@@ -76,20 +69,16 @@ def set_version(root: Path, path: str, pattern: str, version: str) -> None:
 
 
 @pytest.mark.parametrize("pkg_id", PACKAGES)
-def test_the_repo_as_it_is_refuses_every_package(pkg_id: str) -> None:
-    with pytest.raises(NotAllowedError):
-        check(f"{pkg_id}-v1.0.0", ROOT)
+def test_the_repo_as_it_is_releases_every_package_at_its_own_version_only(pkg_id: str) -> None:
+    version = version_of(pkg_id)
+    assert check(f"{pkg_id}-v{version}", ROOT)["version"] == version
+    if pkg_id not in TAG_ONLY:
+        with pytest.raises(VersionError):
+            check(f"{pkg_id}-v9.9.9", ROOT)
 
 
-@pytest.mark.parametrize("pkg_id", GUARDED)
-def test_the_repo_manifests_hold_every_publish_guard(pkg_id: str) -> None:
-    pkg = PACKAGES[pkg_id]
-    assert pkg.guard_file is not None
-    assert pkg.guard_text in (ROOT / pkg.guard_file).read_text(encoding="utf-8")
-
-
-def test_the_repo_allows_nothing() -> None:
-    assert json.loads((ROOT / "release/allowed.json").read_text(encoding="utf-8")) == []
+def test_the_repo_allows_exactly_the_known_packages() -> None:
+    assert json.loads((ROOT / "release/allowed.json").read_text(encoding="utf-8")) == list(PACKAGES)
 
 
 @pytest.mark.parametrize("pkg_id", MANIFEST_VERSIONS)
@@ -100,20 +89,21 @@ def test_the_repo_versions_of_a_package_agree(pkg_id: str) -> None:
 @pytest.mark.parametrize("pkg_id", GUARDED)
 def test_an_allowed_package_with_its_guard_on_is_refused(tree: Path, pkg_id: str) -> None:
     allow(tree, pkg_id)
+    put_guard(tree, pkg_id)
     with pytest.raises(GuardOnError):
         check(f"{pkg_id}-v{version_of(pkg_id)}", tree)
 
 
-@pytest.mark.parametrize("pkg_id", GUARDED)
+@pytest.mark.parametrize("pkg_id", PACKAGES)
 def test_a_guard_off_but_not_allowed_is_refused(tree: Path, pkg_id: str) -> None:
-    strip_guard(tree, pkg_id)
+    allow(tree, *(other for other in PACKAGES if other != pkg_id))
     with pytest.raises(NotAllowedError):
         check(f"{pkg_id}-v{version_of(pkg_id)}", tree)
 
 
 @pytest.mark.parametrize("pkg_id", PACKAGES)
 def test_an_allowed_package_with_its_guard_off_and_matching_versions_is_released(tree: Path, pkg_id: str) -> None:
-    open_release(tree, pkg_id)
+    allow(tree, pkg_id)
     pkg = PACKAGES[pkg_id]
     assert check(f"{pkg_id}-v{version_of(pkg_id)}", tree) == {
         "id": pkg_id,
@@ -125,7 +115,6 @@ def test_an_allowed_package_with_its_guard_off_and_matching_versions_is_released
 
 def test_allowing_java_does_not_release_java_apis(tree: Path) -> None:
     allow(tree, "java")
-    strip_guard(tree, "java")
     with pytest.raises(NotAllowedError):
         check(f"java-apis-v{version_of('java-apis')}", tree)
 
@@ -149,7 +138,7 @@ def test_allowing_java_does_not_release_java_apis(tree: Path) -> None:
     ],
 )
 def test_a_tag_that_is_not_plain_x_y_z_is_refused(tree: Path, tag: str) -> None:
-    open_release(tree, "ts")
+    allow(tree, "ts")
     with pytest.raises(BadTagError):
         check(tag, tree)
 
@@ -162,14 +151,14 @@ def test_an_unknown_id_is_refused(tree: Path) -> None:
 
 @pytest.mark.parametrize(("pkg_id", "path", "pattern"), SOURCES)
 def test_a_manifest_or_pin_with_another_version_is_refused(tree: Path, pkg_id: str, path: str, pattern: str) -> None:
-    open_release(tree, pkg_id)
+    allow(tree, pkg_id)
     set_version(tree, path, pattern, "9.9.9")
     with pytest.raises(VersionError):
         check(f"{pkg_id}-v{version_of(pkg_id)}", tree)
 
 
 def test_a_version_line_that_is_not_found_is_refused(tree: Path) -> None:
-    open_release(tree, "ts")
+    allow(tree, "ts")
     package_json = tree / "packages/ts/package.json"
     package_json.write_text(package_json.read_text(encoding="utf-8").replace('"version"', '"ver"'), encoding="utf-8")
     with pytest.raises(VersionError):
@@ -177,7 +166,7 @@ def test_a_version_line_that_is_not_found_is_refused(tree: Path) -> None:
 
 
 def test_a_tag_only_package_takes_any_version(tree: Path) -> None:
-    open_release(tree, "php")
+    allow(tree, "php")
     assert check("php-v9.9.9", tree)["version"] == "9.9.9"
 
 

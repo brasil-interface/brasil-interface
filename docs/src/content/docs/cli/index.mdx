@@ -9,20 +9,19 @@ Veja também a lista completa de comandos na [Referência da CLI](/cli/referenci
 
 ## Instalação
 
-Hoje só funcionam o Nix e o `cargo install --git`. Os outros canais passam a funcionar com a primeira versão publicada, a `1.0.0` (tag `rust-cli-v1.0.0`); até lá eles respondem 404 ou "pacote não encontrado".
+| Sistema | Comando |
+|---|---|
+| Linux, macOS | `curl -fsSL https://raw.githubusercontent.com/brasil-interface/brasil-interface/main/release/cli/install.sh \| sh` |
+| Windows | `irm https://raw.githubusercontent.com/brasil-interface/brasil-interface/main/release/cli/install.ps1 \| iex` |
+| macOS, Linux | `brew install brasil-interface/tap/brasili` |
+| qualquer um com Node 18+ | `npm install -g @brasil-interface/brasili` |
+| Windows | `winget install BrasilInterface.Brasili` |
+| Debian, Ubuntu | `sudo apt install ./brasili_1.0.0-1_amd64.deb` |
+| Fedora, RHEL | `sudo dnf install ./brasili-1.0.0-1.x86_64.rpm` |
+| com Rust | `cargo install brasili` |
+| com Nix | `nix run github:brasil-interface/brasil-interface#brasili -- cpf is-valid 172.868.097-25` |
 
-| Sistema | Comando | Funciona |
-|---|---|---|
-| Linux, macOS | `curl -fsSL https://raw.githubusercontent.com/brasil-interface/brasil-interface/main/release/cli/install.sh \| sh` | após a 1.0.0 |
-| Windows | `irm https://raw.githubusercontent.com/brasil-interface/brasil-interface/main/release/cli/install.ps1 \| iex` | após a 1.0.0 |
-| macOS, Linux | `brew install brasil-interface/tap/brasili` | após a 1.0.0 |
-| qualquer um com Node 18+ | `npm install -g @brasil-interface/brasili` | após a 1.0.0 |
-| Windows | `winget install BrasilInterface.Brasili` | após a 1.0.0 e a aprovação no winget-pkgs |
-| Debian, Ubuntu | `sudo apt install ./brasili_1.0.0-1_amd64.deb` | após a 1.0.0 |
-| Fedora, RHEL | `sudo dnf install ./brasili-1.0.0-1.x86_64.rpm` | após a 1.0.0 |
-| com Rust | `cargo install brasili` | após a 1.0.0 |
-| com Rust | `cargo install --git https://github.com/brasil-interface/brasil-interface brasili` | hoje |
-| com Nix | `nix run github:brasil-interface/brasil-interface#brasili -- cpf is-valid 172.868.097-25` | hoje |
+A versão nova chega ao WinGet alguns dias depois das outras, porque a Microsoft revisa cada uma.
 
 Os scripts instalam sem `sudo`, em `~/.local/bin` (Linux e macOS) ou `%LOCALAPPDATA%\Programs\brasili` (Windows), e só instalam se o arquivo bater com o `SHA256SUMS` da versão. Para outra pasta, use `BRASILI_INSTALL_DIR`. Para fixar uma versão:
 

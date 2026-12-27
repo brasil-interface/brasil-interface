@@ -5,11 +5,11 @@ defmodule BrasilInterface.Apis.MixProject do
   def project do
     [
       app: :brasil_interface_apis,
-      version: "0.1.0",
+      version: "1.0.0",
       elixir: "~> 1.18",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
-      # The eval program of the conformance runner is not part of the library. Not published yet (docs/ci-security.md).
+      # The eval program of the conformance runner is not part of the library.
       package: [
         description:
           "Network clients for Brazilian public data: the BCB SGS series and the IBGE localities and CNAE. Separate from the BrasilInterface validators.",

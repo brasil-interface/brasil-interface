@@ -14,7 +14,7 @@ internal sealed record Reply(int Status, string Text);
 /// <summary>GET with the C-NET-3 rules: at most two retries, after 1 s and 2 s; redirects are never followed.</summary>
 internal static class Http
 {
-    internal const string Version = "0.1.0";
+    internal const string Version = "1.0.0";
     private static readonly TimeSpan[] Waits = [TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2)];
     private static readonly int[] RetryStatus = [502, 503, 504];
     private static readonly TimeSpan LongestTimer = TimeSpan.FromMilliseconds(int.MaxValue);

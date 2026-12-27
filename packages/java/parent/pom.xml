@@ -7,9 +7,10 @@
   <!-- The build rules of the core and apis modules. A module may not weaken any of them. -->
   <groupId>br.com.brasil-interface</groupId>
   <artifactId>parent</artifactId>
-  <version>0.1.0</version>
+  <version>1.0.0</version>
   <packaging>pom</packaging>
   <name>brasil-interface (Java) build rules</name>
+  <description>Parent pom of the brasil-interface Java packages: the shared build rules.</description>
   <url>https://github.com/brasil-interface/brasil-interface</url>
   <licenses>
     <license>
@@ -37,7 +38,6 @@
     <junit.version>5.11.4</junit.version>
     <jspecify.version>1.0.0</jspecify.version>
     <checkstyle.version>14.5.0</checkstyle.version>
-    <maven.deploy.skip>true</maven.deploy.skip>
   </properties>
 
   <dependencies>

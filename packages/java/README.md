@@ -2,8 +2,6 @@
 
 Brazilian documents, municipalities, holidays, amounts in words, Pix codes and boletos, from one cited spec. Java 21 or newer, zero runtime dependencies. Its nullness annotations come from JSpecify and are compile-time only.
 
-This package is private for now: it is not on Maven Central until the release job exists (see `docs/ci-security.md`).
-
 ```java
 import br.com.brasilinterface.Cpf;
 import br.com.brasilinterface.BrCurrency;

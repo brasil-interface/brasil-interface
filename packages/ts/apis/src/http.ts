@@ -25,7 +25,7 @@ export interface Reply {
   readonly text: string;
 }
 
-export const VERSION = "0.1.0";
+export const VERSION = "1.0.0";
 const DECLARED = ["baseUrl", "timeout", "userAgent"];
 const DEFAULT_TIMEOUT = 10_000;
 /** A longer timer fires at once: Node keeps the delay in 32 bits. */

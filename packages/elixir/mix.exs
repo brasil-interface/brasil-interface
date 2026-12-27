@@ -5,11 +5,11 @@ defmodule BrasilInterface.MixProject do
   def project do
     [
       app: :brasil_interface,
-      version: "0.1.0",
+      version: "1.0.0",
       elixir: "~> 1.18",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
-      # The eval program of the conformance runner is not part of the library. Not published yet (docs/ci-security.md).
+      # The eval program of the conformance runner is not part of the library.
       package: [
         description:
           "Brazilian documents, municipalities, holidays, amounts in words, Pix codes and boletos, from one cited spec. Test data only for generate().",

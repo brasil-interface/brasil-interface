@@ -31,7 +31,7 @@ A fork can edit any workflow file in its pull request, so no single line in a wo
 6. **No secrets in pull request workflows.** None of `ci.yml`, `codeql.yml`, `spec.yml` reads a secret. Fork pull requests get no secrets from GitHub anyway; the rule keeps same-repo pull requests the same.
 7. **Release credentials behind a reviewer.** Only the publish jobs of `release.yml` hold a publishing credential, and only in the `release` or `release-apis` environment, after Pietro approves. Every registry but Maven Central and the PHP mirror uses OIDC trusted publishing, so there is no long-lived secret for it at all. Section 6 has the details.
 
-Every package manifest refuses to publish until its release: `private` (npm), `publish = false` (Cargo), `Private :: Do Not Upload` (PyPI), `maven.deploy.skip` (Maven), `IsPackable` false (NuGet), an `allowed_push_host` that is not a URL (RubyGems), `publish_to: none` (pub.dev). Hex and `composer.json` have no such field, so `release/allowed.json` is their only gate, and Packagist reads the public repository: **do not register the PHP packages on Packagist before a release decision.** Go has no manifest field either: a version tag is the release.
+Every package is open for release since the 1.0.0 pull request: its id is in `release/allowed.json` and its manifest no longer refuses to publish. To close one, take its id out of `release/allowed.json`; the tag run then stops at the guard. To also block a publish by hand, put back the manifest line that `PACKAGES` in `scripts/release_guard.py` names. Packagist reads the public mirrors, and a Go version tag is the release: neither has a manifest guard.
 
 ## 3. Supply chain
 
@@ -83,7 +83,7 @@ Still to do by Pietro (needs his account): install the Renovate GitHub App on th
 
 ### How a release runs
 
-1. Pietro opens a PR that bumps the version, removes the package's manifest guard (section 2) and adds its id to `release/allowed.json`. For Rust, the PR also bumps the `brasil_interface` and `brasil_interface_apis` version pins in `packages/rust/cli/Cargo.toml`. For Maven, deleting `<maven.deploy.skip>true</maven.deploy.skip>` from `packages/java/parent/pom.xml` lifts the guard for both `java` and `java-apis`; the allowlist still gates each one. Tags are plain `X.Y.Z`: no pre-release, no build part, no leading zero. The guard refuses a tag whose version differs from any version that `MANIFEST_VERSIONS` in `scripts/release_guard.py` names for the package (its manifest and the pins to its sibling packages), so the PR bumps all of them. Packages in `TAG_ONLY` (PHP) have no version in their manifest; Packagist takes the tag's version.
+1. Pietro opens a PR that bumps the version. The guard refuses a tag whose version differs from any version that `MANIFEST_VERSIONS` in `scripts/release_guard.py` names for the package (its manifest and the pins to its sibling packages), so the PR bumps all of them. It also bumps the lockfiles that repeat the version and, for an `apis` package, the version constant its default `User-Agent` carries, with its test (Rust reads the crate version). A new package also adds its id to `release/allowed.json`. Tags are plain `X.Y.Z`: no pre-release, no build part, no leading zero. Packages in `TAG_ONLY` (PHP) have no version in their manifest; Packagist takes the tag's version. `SPEC_VERSION` is the version of the spec, not of the package (C-VER-1), and moves only with `spec/VERSION`.
 2. After it merges, he tags the merge commit and pushes the tag: `git tag <id>-v<version> <sha> && git push origin <id>-v<version>`. The ids are the keys of `PACKAGES` in `scripts/release_guard.py`.
 3. `release.yml` runs the jobs below. The publish job waits until he approves the deployment.
 
@@ -101,6 +101,8 @@ The build job hands the files over as an artifact. `actions/download-artifact` (
 `rust-cli` also ships prebuilt binaries. After attest-cli, three jobs in `release` ship them: publish-github creates the GitHub release (`contents: write`, the only job that widens `contents`) with the archives, packages, `SHA256SUMS`, install scripts and the attestation bundle; publish-npm-cli publishes `@brasil-interface/brasili-<os>-<cpu>` and then the wrapper `@brasil-interface/brasili` (OIDC); publish-homebrew, after the GitHub release, pushes `Formula/brasili.rb` to `brasil-interface/homebrew-tap` with the deploy key `HOMEBREW_TAP_DEPLOY_KEY`, over ssh that trusts only GitHub's published host key. publish-github makes the release as a draft, checks its files by name and SHA-256, and only then publishes it. A rerun replaces a leftover draft. A published release is never changed: publish-github ends green only if it already holds exactly this run's files (same names, same SHA-256), and fails otherwise. publish-npm-cli skips a version only when npm's `dist.integrity` equals this run's tarball, and fails otherwise. publish-homebrew never replaces the formula with an older version. "Re-run all jobs" rebuilds different bytes, so it fails there and changes nothing; "Re-run failed jobs" reuses the run's files. `cli-build.yml` also runs alone on a pull request that touches it, as a dry run with nothing published. `release.yml` calls it with `./`, so the file runs from the tagged commit; zizmor's `self-repository` rule is ignored on that one line because actionlint rejects the `$/` form it suggests.
 
 WinGet takes a manual pull request. After the GitHub release: fork `microsoft/winget-pkgs`, copy the `winget/manifests/` folder from the run's `cli-dist` artifact (or run `python3 -I scripts/cli_dist.py --version <v> --dist <folder with the release's SHA256SUMS and archives> --out out`) into the fork's root, check it with `winget validate --manifest <folder>` on Windows, and open the pull request. The first one gets a human review, so allow days.
+
+Go has no job here: the tag is the release. The tags are `packages/go/brasilinterface/v<version>` and `packages/go/brasilinterface-apis/v<version>`; they do not match `*-v*`, so no workflow runs. The module paths fit v0 and v1; a v2 needs `/v2` at the end of the path. Once proxy.golang.org has served a version, it keeps it even if the tag is moved or deleted.
 
 Order matters in two places. Rust: `rust-core`, then `rust-apis`, then `rust-cli`, each after the previous is on crates.io. Maven: `java` ships the parent pom and `core` in one Central deployment, so `java-apis` needs `java` released first at the same parent version.
 
@@ -121,12 +123,12 @@ The CLI's six npm packages cannot work that way: without the `rust-cli-v1.0.0` t
    rm -rf "$d"
    ```
 
-2. On npmjs.com, add a trusted publisher to each of the six: GitHub Actions, owner `brasil-interface`, repository `brasil-interface`, workflow `release.yml`, environment `release`.
+2. On npmjs.com, add a trusted publisher to each of the six: GitHub Actions, owner `brasil-interface`, repository `brasil-interface`, workflow `release.yml`, environment `release`. Under allowed actions, also allow `npm publish`: a new one allows only `npm stage publish`, and the job runs `npm publish`. Do this just before step 3: npm drops a trusted publisher that has not published within 2 days.
 3. Push `rust-cli-v1.0.0`. Its npm publish takes the `latest` dist-tag, which may point at the placeholder until then. Afterwards, `npm dist-tag rm @brasil-interface/<p> bootstrap` for each.
 
 What stays visible forever: the deprecated `0.0.0-bootstrap.0` in each package's version list. Unpublishing it is not an option, because it would delete a package whose only version it is, trusted publisher included.
 
-The `brasili` crate still follows the crates.io rule above. If `brasili 1.0.0` is published by hand, the tag run's publish-crates fails at upload; the CLI jobs do not depend on it and still ship.
+The `brasili` crate shares the `rust-cli-v1.0.0` tag, so it starts at a placeholder too (table below), and the tag publishes 1.0.0. If `brasili 1.0.0` were published by hand instead, the tag run's publish-crates would fail at upload; the CLI jobs do not depend on it and would still ship. publish-crates does not wait for the CLI jobs either: approve it only after attest-cli is green, so the crate never goes out without its binaries.
 
 Whether the same placeholder fits the other first manual releases (steps unchanged here):
 
@@ -151,10 +153,10 @@ In place (checked through the API on 2026-12-22):
 - **Collaborators**: only Pietro (admin).
 - **Trusted publishers on PyPI, RubyGems and NuGet**: re-registered by Pietro under owner `brasil-interface`, as he reported (the registries have no API to check this from here).
 
-Still to do before the first tag:
+In place (names checked through the API on 2026-12-27; values cannot be read back):
 
 - **Environment `release` secrets**: `GPG_PRIVATE_KEY`, `MAVEN_GPG_PASSPHRASE`, `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD` (Central Portal user token).
-- **Deploy keys, as `release` environment secrets**: `HOMEBREW_TAP_DEPLOY_KEY` (write on `brasil-interface/homebrew-tap`, read by publish-homebrew), `PHP_MIRROR_DEPLOY_KEY` (write on `brasil-interface/php`) and `PHP_APIS_MIRROR_DEPLOY_KEY` (write on `brasil-interface/php-apis`), both read by publish-packagist. Each key reaches one repository, belongs to no person and does not expire. The jobs pin GitHub's ed25519 host key from `api.github.com/meta`; if GitHub rotates it, update the two `known_hosts` lines in `release.yml`. Create each one without printing the private key:
+- **Deploy keys, as `release` environment secrets**: `HOMEBREW_TAP_DEPLOY_KEY` (write on `brasil-interface/homebrew-tap`, read by publish-homebrew), `PHP_MIRROR_DEPLOY_KEY` (write on `brasil-interface/php`) and `PHP_APIS_MIRROR_DEPLOY_KEY` (write on `brasil-interface/php-apis`), both read by publish-packagist. Each key reaches one repository, belongs to no person and does not expire. The jobs pin GitHub's ed25519 host key from `api.github.com/meta`; if GitHub rotates it, update the two `known_hosts` lines in `release.yml`. To replace a key without printing it, then delete the old one from the repository's deploy keys:
 
   ```sh
   add_key() {  # <repository> <secret name>
@@ -168,11 +170,12 @@ Still to do before the first tag:
   add_key php PHP_MIRROR_DEPLOY_KEY
   add_key php-apis PHP_APIS_MIRROR_DEPLOY_KEY
   ```
+- **Repository variables**: `NUGET_USER` (the nuget.org account of the trusted publishing policy) and `RUBYGEMS_OWNER_ID` (the RubyGems account ID from the pending publishers page; needed only for a gem's first push, so delete it once both gems are out).
+- **Organization `brasil-interface`, Settings > Actions > General**: only GitHub's own actions and `step-security/harden-runner`, `cachix/install-nix-action`, `nix-community/cache-nix-action`, `pypa/gh-action-pypi-publish`, `rust-lang/crates-io-auth-action`, `rubygems/configure-rubygems-credentials`, `NuGet/login` and `dart-lang/setup-dart` may run. That covers every action the workflows pin; a new one needs an entry first. Keep the organization's default workflow token read-only, so `permissions:` in each job stays the only widening.
 
-  If `PHP_MIRROR_TOKEN` was already set, delete it (`gh secret delete PHP_MIRROR_TOKEN --repo brasil-interface/brasil-interface --env release`) and revoke the token.
-- **Repository variables**: `NUGET_USER` (the nuget.org account of the trusted publishing policy) and `RUBYGEMS_OWNER_ID` (the RubyGems account ID from the pending publishers page; needed only for a gem's first push, delete it after).
-- **Trusted publishers on npm, crates.io, pub.dev and Hex**, after each first manual release. Every trusted publisher names repository owner `brasil-interface`, repository `brasil-interface`, workflow `release.yml` and an environment. Without the environment, any workflow named `release.yml` on any branch gets a token the registry accepts. A publisher registered before the move to the organization names `pietrobondioli` and no longer matches: GitHub's OIDC token carries the new owner and its IDs.
-- **Organization `brasil-interface`**: if the organization restricts actions (Settings > Actions > General), allow the actions `release.yml` pins: `actions/*`, `step-security/harden-runner`, `cachix/install-nix-action`, `pypa/gh-action-pypi-publish`, `rust-lang/crates-io-auth-action`, `rubygems/configure-rubygems-credentials`, `NuGet/login`, `dart-lang/setup-dart`. Keep the organization's default workflow token read-only, so `permissions:` in each job stays the only widening.
+Still to do:
+
+- **Trusted publishers on npm, crates.io, pub.dev and Hex**, after each package exists. Every trusted publisher names repository owner `brasil-interface`, repository `brasil-interface`, workflow `release.yml` and an environment. Without the environment, any workflow named `release.yml` on any branch gets a token the registry accepts. A publisher registered before the move to the organization names `pietrobondioli` and no longer matches: GitHub's OIDC token carries the new owner and its IDs. For npm `core` and `apis`, register them just before their second version: the 2-day limit and the `npm publish` permission above apply to them too.
 
 | Registry | Package | Environment | Also |
 |---|---|---|---|
