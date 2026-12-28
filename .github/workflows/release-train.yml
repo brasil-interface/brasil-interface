@@ -1,0 +1,124 @@
+# Release train: merging a version pull request and one approval release every planned package.
+# docs/ci-security.md, "Releases", describes the flow, the settings and what to do when a step fails.
+#
+# - preflight: checks the plan (release/plan.json), the settings, the tags and the registries. Changes nothing.
+# - tags: waits for Pietro in `release-train`, the only approval. Then it signs in as the release GitHub App through
+#   OIDC, with no stored key, and creates one tag per package. npm's tags go first and must prove their trusted
+#   publisher before any other tag exists. Each tag starts release.yml, which keeps the order between packages.
+# - wait, install, report: wait for the registries, install what is out, and list the result of every package.
+# "Re-run failed jobs" is always safe: tags on this commit stay, and published versions are skipped or compared.
+name: Release train
+
+on:
+  push:
+    branches: [main]
+    paths: [release/plan.json]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-train
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Preflight
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # read which environments have a reviewer
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: plan
+        run: echo "version=$(jq -er .version release/plan.json)" >> "$GITHUB_OUTPUT"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_APP_CLIENT_ID: ${{ vars.RELEASE_APP_CLIENT_ID }}
+        run: python3 -E -s scripts/release_train.py preflight
+
+  tags:
+    name: Create the tags
+    needs: preflight
+    runs-on: ubuntu-latest
+    environment: release-train
+    permissions:
+      contents: read
+      actions: read # follow the release runs of the npm tags
+      id-token: write # sign in as the release GitHub App; its policy trusts only this workflow, branch and environment
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Lives one hour at most, for this repository only. npm's publisher check runs inside that hour.
+      - id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          permission-contents: write
+      - env:
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -E -s scripts/release_train.py push
+
+  wait:
+    name: Wait for the registries
+    needs: tags
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # follow the release runs
+    outputs:
+      matrix: ${{ steps.wait.outputs.matrix }}
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: wait
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -E -s scripts/release_train.py wait
+
+  # Runs for what is out even when another package is late.
+  install:
+    name: Install
+    needs: [preflight, tags, wait]
+    if: "!cancelled() && needs.tags.result == 'success' && needs.wait.outputs.matrix != '' && needs.wait.outputs.matrix != '[]'"
+    permissions:
+      contents: read
+    uses: ./.github/workflows/install-check.yml # zizmor: ignore[self-repository] actionlint rejects $/ for reusable workflows; GitHub documents ./ only
+    with:
+      version: ${{ needs.preflight.outputs.version }}
+      matrix: ${{ needs.wait.outputs.matrix }}
+
+  report:
+    name: Report
+    needs: [preflight, tags, wait, install]
+    if: "!cancelled() && needs.preflight.result == 'success'"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # read the result of every release run and install check
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -E -s scripts/release_train.py report

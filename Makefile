@@ -12,6 +12,9 @@ UNIT_DIR = $(shell python3 -I scripts/ci_plan.py --dir $(UNIT))
 PY_DIRS = scripts spec/tools
 ONLY ?=
 DOMAIN ?=
+VERSION ?=
+# Free text: the recipe reads it from the environment, so quotes in it are safe.
+export NOTES
 
 # Step 1 (AGENTS.md): each language's own test runner, given ONLY as its arguments (a file or a name filter), without
 # the coverage gate: that needs every test, so `make ci` and CI keep it. Runs in the unit's directory.
@@ -146,10 +149,25 @@ full: ## The full set CI runs, by hand: the repo checks, then every unit the cha
 	@python3 -I scripts/ci_plan.py $(BASE) | python3 -I -c 'import json,sys; [print(u["unit"]) for u in json.load(sys.stdin)["units"]]' | \
 	while read -r u; do echo "== $$u"; nix develop .#$$u -c $(MAKE) ci UNIT=$$u </dev/null; done
 
+# Runs on a new branch from origin/main in its own worktree, so the current checkout stays as it is.
+release-pr: ## Open the version pull request; merging it starts the release: make release-pr VERSION=1.1.0 NOTES="..." [ONLY="ruby ruby-apis"]
+	@test -n "$(VERSION)" && test -n "$$NOTES" || { echo "VERSION and NOTES are required"; exit 2; }
+	git fetch -q origin main
+	@tree=$$(mktemp -d) && branch="chore/release-$(VERSION)" && \
+	trap 'git worktree remove --force "$$tree"' EXIT && \
+	git worktree add -q -b "$$branch" "$$tree" origin/main && cd "$$tree" && \
+	python3 -E -s scripts/release_bump.py "$(VERSION)" --notes "$$NOTES" $(if $(ONLY),--only $(ONLY)) && \
+	git add -A && git commit -q -m "chore(release): prepare $(VERSION)" && \
+	git push -q -u origin "$$branch" && \
+	{ printf 'Release %s.\n\n## Problem\n\nThese packages have changes that are not published: %s.\n\n## Solution\n\n%s\n\n' \
+	  "$(VERSION)" "$$(jq -r '.packages | join(", ")' release/plan.json)" "$$NOTES"; \
+	  printf 'Merging this starts the Release train workflow. It publishes nothing until its one approval.\n\n## Verification\n\nCI runs every unit on the new version. Nothing else was run.\n'; } | \
+	gh pr create --base main --head "$$branch" --title "chore(release): prepare $(VERSION)" --body-file -
+
 setup-hooks: ## Use .githooks (gitleaks on staged files, commit message lint)
 	git config core.hooksPath .githooks
 
 doctor: ## Show tool versions in the default shell
 	@nix develop -c bash -c 'for t in node cargo lean python3 java php dotnet go ruby dart elixir; do printf "%-8s " $$t; $$t --version 2>&1 | head -1; done'
 
-.PHONY: help spec contracts differential scripts-test py-lint arch commit-lint secrets workflows deps-audit repo-check generate check-generated ci ty test-one cases plan pre-push full setup-hooks doctor
+.PHONY: help spec contracts differential scripts-test py-lint arch commit-lint secrets workflows deps-audit repo-check generate check-generated ci ty test-one cases plan pre-push full release-pr setup-hooks doctor

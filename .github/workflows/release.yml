@@ -1,16 +1,22 @@
 # Release: a tag `<id>-v<version>` publishes one package (docs/ci-security.md, "Releases").
+# release-train.yml creates the tags after one approval. A tag pushed by hand works too and asks for its own approval.
 #
 # - guard: refuses the tag unless the id is in release/allowed.json, the manifest publish guard is gone, and every
-#   version in its manifests and pins is the tag's version.
+#   version in its manifests and pins is the tag's version. It also finds who approves: `release` when Pietro approved
+#   the train that planned this tag on this commit, `release-manual` (a required reviewer) for any other tag.
+# - approve: waits in that environment. Every publish job needs it.
+# - order: waits until the package this one builds on is public (rust-core, rust-apis, rust-cli; java, java-apis).
 # - build: builds the package with the flake-locked toolchain. No secret, no environment, no OIDC token.
 #   It hands the files over as an artifact; download-artifact fails a job whose copy does not match its digest.
 # - attest: writes a build provenance attestation for the files.
-# - publish-<registry>: waits for attest, then runs in the `release` environment (PyPI apis: `release-apis`), so it
-#   waits for a required reviewer. It runs no package build script and holds only that registry's credential.
+# - npm-publisher: proves npm's trusted publisher is in place before anything of an npm package or the CLI goes out.
+# - publish-<registry>: runs in the `release` environment (PyPI apis: `release-apis`), which the trusted publishers
+#   name. It runs no package build script and holds only that registry's credential. A version that is already out
+#   with the same files is skipped, and one with other files stops the job, so a rerun is always safe.
 #   crates.io, Hex and pub.dev pack from source and cannot upload a prebuilt file: those jobs pack the tagged
 #   checkout without running package code, and crates.io and Hex compare the result with the build's file first.
 # - rust-cli also gets prebuilt binaries: cli (cli-build.yml, no secret) builds and test-installs them, attest-cli
-#   attests them, then publish-github, publish-npm-cli and publish-homebrew ship them, each in `release`.
+#   attests them, then publish-github, publish-npm-cli, publish-homebrew and the crate ship them.
 # Every job runs on a GitHub-hosted runner, and every action is pinned to a full commit SHA.
 name: Release
 
@@ -31,7 +37,11 @@ jobs:
   guard:
     name: Guard
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # read the train's approval and the environments' reviewers
     outputs:
+      environment: ${{ steps.gate.outputs.environment }}
       id: ${{ steps.guard.outputs.id }}
       registry: ${{ steps.guard.outputs.registry }}
       dir: ${{ steps.guard.outputs.dir }}
@@ -47,10 +57,52 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: python3 -I scripts/release_guard.py "$TAG" >> "$GITHUB_OUTPUT"
+      - id: gate
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -E -s scripts/release_train.py gate "$TAG"
+
+  approve:
+    name: Approve
+    needs: guard
+    runs-on: ubuntu-latest
+    environment: ${{ needs.guard.outputs.environment }}
+    permissions: {}
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - env:
+          ENVIRONMENT: ${{ needs.guard.outputs.environment }}
+        run: echo "Approved through $ENVIRONMENT."
+
+  order:
+    name: Order
+    needs: guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          ID: ${{ needs.guard.outputs.id }}
+          VERSION: ${{ needs.guard.outputs.version }}
+        run: |
+          case "$ID" in
+            rust-apis) first=rust-core ;;
+            rust-cli) first=rust-apis ;;
+            java-apis) first=java ;;
+            *) echo "$ID builds on no other package."; exit 0 ;;
+          esac
+          python3 -E -s scripts/release_registry.py wait "$first" "$VERSION" --minutes 240
 
   build:
     name: Build
-    needs: guard
+    needs: [guard, order]
     # PHP has nothing to build: its publish job pushes a git tree.
     if: needs.guard.outputs.registry != 'packagist'
     runs-on: ubuntu-latest
@@ -148,9 +200,36 @@ jobs:
         with:
           subject-path: dist/**
 
+  # The name is read by scripts/release_train.py, which holds back every other tag until npm's two pass here.
+  npm-publisher:
+    name: npm trusted publisher
+    needs: [guard, approve]
+    if: needs.guard.outputs.registry == 'npm' || needs.guard.outputs.id == 'rust-cli'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write # ask npm whether it accepts this workflow and environment
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          ID: ${{ needs.guard.outputs.id }}
+        run: |
+          case "$ID" in
+            ts) names=(core) ;;
+            ts-apis) names=(apis) ;;
+            *) names=(brasili{,-linux-x64,-linux-arm64,-darwin-arm64,-darwin-x64,-win32-x64}) ;;
+          esac
+          python3 -E -s scripts/release_registry.py npm-publisher "${names[@]/#/@brasil-interface/}"
+
   publish-npm:
     name: Publish (npm)
-    needs: [guard, build, attest]
+    needs: [guard, approve, build, attest, npm-publisher]
     if: needs.guard.outputs.registry == 'npm'
     runs-on: ubuntu-latest
     environment: release
@@ -169,12 +248,19 @@ jobs:
         with:
           name: dist
           path: dist
-      - shell: nix develop .#ts -c bash -euo pipefail {0}
+      - name: Is this version out already?
+        id: registry
+        env:
+          ID: ${{ needs.guard.outputs.id }}
+          VERSION: ${{ needs.guard.outputs.version }}
+        run: python3 -E -s scripts/release_registry.py check "$ID" "$VERSION" --dist dist >> "$GITHUB_OUTPUT"
+      - if: steps.registry.outputs.published != 'true'
+        shell: nix develop .#ts -c bash -euo pipefail {0}
         run: npm publish ./dist/*.tgz --provenance --access public --ignore-scripts
 
   publish-pypi:
     name: Publish (PyPI)
-    needs: [guard, build, attest]
+    needs: [guard, approve, build, attest]
     if: needs.guard.outputs.registry == 'pypi'
     runs-on: ubuntu-latest
     # PyPI allows one pending publisher per environment name, so the apis package has its own environment.
@@ -186,18 +272,35 @@ jobs:
       - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: dist
-      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+      - name: Is this version out already?
+        id: registry
+        env:
+          ID: ${{ needs.guard.outputs.id }}
+          VERSION: ${{ needs.guard.outputs.version }}
+        run: python3 -E -s scripts/release_registry.py check "$ID" "$VERSION" --dist dist >> "$GITHUB_OUTPUT"
+      # skip-existing serves a rerun after half an upload. The check above failed if a file on PyPI is not ours.
+      - if: steps.registry.outputs.published != 'true'
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist
+          skip-existing: true
 
   publish-crates:
     name: Publish (crates.io)
-    needs: [guard, build, attest]
-    if: needs.guard.outputs.registry == 'crates'
+    # brasili's crate waits for the CLI's attestation. The other crates skip that job, and a skipped need would skip this.
+    needs: [guard, approve, build, attest, npm-publisher, attest-cli]
+    if: >-
+      !cancelled() && needs.guard.outputs.registry == 'crates'
+      && needs.approve.result == 'success' && needs.attest.result == 'success'
+      && (needs.guard.outputs.id != 'rust-cli'
+      || (needs.npm-publisher.result == 'success' && needs.attest-cli.result == 'success'))
     runs-on: ubuntu-latest
     environment: release
     permissions:
@@ -224,16 +327,24 @@ jobs:
         run: |
           cargo package --locked --no-verify --manifest-path "$DIR/Cargo.toml"
           for crate in dist/*.crate; do cmp "$crate" "$CARGO_TARGET_DIR/package/$(basename "$crate")"; done
-      - uses: rust-lang/crates-io-auth-action@63a7064947ceca9989005e118db3a5fecdc9259f # v1.0.0
+      - name: Is this version out already?
+        id: registry
+        env:
+          ID: ${{ needs.guard.outputs.id }}
+          VERSION: ${{ needs.guard.outputs.version }}
+        run: python3 -E -s scripts/release_registry.py check "$ID" "$VERSION" --dist dist >> "$GITHUB_OUTPUT"
+      - if: steps.registry.outputs.published != 'true'
+        uses: rust-lang/crates-io-auth-action@63a7064947ceca9989005e118db3a5fecdc9259f # v1.0.0
         id: auth
-      - shell: nix develop .#rust -c bash -euo pipefail {0}
+      - if: steps.registry.outputs.published != 'true'
+        shell: nix develop .#rust -c bash -euo pipefail {0}
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
         run: cargo publish --locked --no-verify --manifest-path "$DIR/Cargo.toml"
 
   publish-rubygems:
     name: Publish (RubyGems)
-    needs: [guard, build, attest]
+    needs: [guard, approve, build, attest]
     if: needs.guard.outputs.registry == 'rubygems'
     runs-on: ubuntu-latest
     environment: release
@@ -252,16 +363,24 @@ jobs:
         with:
           name: dist
           path: dist
+      - name: Is this version out already?
+        id: registry
+        env:
+          ID: ${{ needs.guard.outputs.id }}
+          VERSION: ${{ needs.guard.outputs.version }}
+        run: python3 -E -s scripts/release_registry.py check "$ID" "$VERSION" --dist dist >> "$GITHUB_OUTPUT"
       # owner is needed only for the first push through a pending trusted publisher; empty means not set.
-      - uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+      - if: steps.registry.outputs.published != 'true'
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
         with:
           owner: ${{ vars.RUBYGEMS_OWNER_ID }}
-      - shell: nix develop .#ruby -c bash -euo pipefail {0}
+      - if: steps.registry.outputs.published != 'true'
+        shell: nix develop .#ruby -c bash -euo pipefail {0}
         run: for gem in dist/*.gem; do gem push "$gem"; done
 
   publish-nuget:
     name: Publish (NuGet)
-    needs: [guard, build, attest]
+    needs: [guard, approve, build, attest]
     if: needs.guard.outputs.registry == 'nuget'
     runs-on: ubuntu-latest
     environment: release
@@ -280,18 +399,26 @@ jobs:
         with:
           name: dist
           path: dist
+      - name: Is this version out already?
+        id: registry
+        env:
+          ID: ${{ needs.guard.outputs.id }}
+          VERSION: ${{ needs.guard.outputs.version }}
+        run: python3 -E -s scripts/release_registry.py check "$ID" "$VERSION" --dist dist >> "$GITHUB_OUTPUT"
       - id: login
+        if: steps.registry.outputs.published != 'true'
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         with:
           user: ${{ vars.NUGET_USER }}
-      - shell: nix develop .#csharp -c bash -euo pipefail {0}
+      - if: steps.registry.outputs.published != 'true'
+        shell: nix develop .#csharp -c bash -euo pipefail {0}
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: dotnet nuget push dist/*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
 
   publish-maven:
     name: Publish (Maven Central)
-    needs: [guard, build, attest]
+    needs: [guard, approve, build, attest]
     if: needs.guard.outputs.registry == 'maven'
     runs-on: ubuntu-latest
     environment: release
@@ -398,7 +525,7 @@ jobs:
 
   publish-pub:
     name: Publish (pub.dev)
-    needs: [guard, build]
+    needs: [guard, approve, build]
     if: needs.guard.outputs.registry == 'pub'
     runs-on: ubuntu-latest
     environment: release
@@ -414,17 +541,25 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Is this version out already?
+        id: registry
+        env:
+          ID: ${{ needs.guard.outputs.id }}
+          VERSION: ${{ needs.guard.outputs.version }}
+        run: python3 -E -s scripts/release_registry.py check "$ID" "$VERSION" --dist "$DIR" >> "$GITHUB_OUTPUT"
       # Exports the pub.dev OIDC token as PUB_TOKEN. The version matches the flake's Dart.
-      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+      - if: steps.registry.outputs.published != 'true'
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: 3.14.3
           cache: false
       # The build job ran the dry run on this source. pub packs it again here and runs no package code.
-      - run: cp -R "$DIR" "$RUNNER_TEMP/pub" && cd "$RUNNER_TEMP/pub" && dart pub publish --force
+      - if: steps.registry.outputs.published != 'true'
+        run: cp -R "$DIR" "$RUNNER_TEMP/pub" && cd "$RUNNER_TEMP/pub" && dart pub publish --force
 
   publish-hex:
     name: Publish (Hex)
-    needs: [guard, build, attest]
+    needs: [guard, approve, build, attest]
     if: needs.guard.outputs.registry == 'hex'
     runs-on: ubuntu-latest
     environment: release
@@ -445,9 +580,16 @@ jobs:
         with:
           name: dist
           path: dist
+      - name: Is this version out already?
+        id: registry
+        env:
+          ID: ${{ needs.guard.outputs.id }}
+          VERSION: ${{ needs.guard.outputs.version }}
+        run: python3 -E -s scripts/release_registry.py check "$ID" "$VERSION" --dist dist >> "$GITHUB_OUTPUT"
       # mix hex.publish packs the source itself. MIX_ENV=prod with no deps fetched: nothing compiles and no
       # dependency code runs. With no HEX_API_KEY set, Hex exchanges the job's OIDC token (hex.pm/docs/workload-identity).
-      - shell: nix develop .#elixir -c bash -euo pipefail {0}
+      - if: steps.registry.outputs.published != 'true'
+        shell: nix develop .#elixir -c bash -euo pipefail {0}
         env:
           MIX_ENV: prod
         run: |
@@ -459,7 +601,7 @@ jobs:
 
   publish-packagist:
     name: Publish (Packagist mirror)
-    needs: guard
+    needs: [guard, approve]
     if: needs.guard.outputs.registry == 'packagist'
     runs-on: ubuntu-latest
     environment: release
@@ -558,7 +700,7 @@ jobs:
   # The GitHub release holds what install.sh, install.ps1, Homebrew and WinGet download.
   publish-github:
     name: Publish (GitHub release)
-    needs: [guard, attest-cli]
+    needs: [guard, approve, npm-publisher, attest-cli]
     runs-on: ubuntu-latest
     environment: release
     permissions:
@@ -618,7 +760,7 @@ jobs:
   # Platform packages first, so the wrapper never names a version npm does not have.
   publish-npm-cli:
     name: Publish (npm, CLI)
-    needs: [guard, attest-cli]
+    needs: [guard, approve, npm-publisher, attest-cli]
     runs-on: ubuntu-latest
     environment: release
     permissions:
@@ -662,7 +804,7 @@ jobs:
 
   publish-homebrew:
     name: Publish (Homebrew tap)
-    needs: [guard, publish-github]
+    needs: [guard, approve, publish-github]
     runs-on: ubuntu-latest
     environment: release
     permissions:

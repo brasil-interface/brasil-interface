@@ -5,8 +5,9 @@ Usage: release_guard.py <tag> [--root DIR]
 A tag is <id>-v<X.Y.Z>, for example ts-v0.1.0: plain X.Y.Z, no leading zeros, no pre-release and no build part.
 When the release may go ahead, the script prints id, registry, dir and version as key=value lines for $GITHUB_OUTPUT.
 A release needs three things. The id is listed in release/allowed.json. The manifest guard named in PACKAGES is gone.
-Every version that MANIFEST_VERSIONS names for the package is the tag's version: the manifest's own version and the pins
-to sibling packages. Elixir and PHP have no manifest guard, so for them the allowlist is the only gate.
+Every version that MANIFEST_VERSIONS names for the package is the tag's version: the manifest's own version, the pins
+to sibling packages, the lockfiles, the default User-Agent and the newest changelog entry. Elixir and PHP have no
+manifest guard, so for them the allowlist is the only gate.
 """
 
 import argparse
@@ -84,39 +85,113 @@ RUST_WORKSPACE = "packages/rust/Cargo.toml"
 JAVA_PARENT = "packages/java/parent/pom.xml"
 JAVA_PARENT_PIN = r"<artifactId>parent</artifactId>\s*<version>([^<]+)</version>"
 
+# The three crates share the workspace version, so each one checks every place that repeats it.
+RUST_VERSIONS = (
+    (RUST_WORKSPACE, r'^version = "([^"]+)"'),
+    ("packages/rust/cli/Cargo.toml", r'^brasil_interface = \{ path = "\.\./core", version = "([^"]+)" \}'),
+    ("packages/rust/cli/Cargo.toml", r'^brasil_interface_apis = \{ path = "\.\./apis", version = "([^"]+)" \}'),
+    ("packages/rust/Cargo.lock", r'^name = "brasil_interface"\nversion = "([^"]+)"'),
+    ("packages/rust/Cargo.lock", r'^name = "brasil_interface_apis"\nversion = "([^"]+)"'),
+    ("packages/rust/Cargo.lock", r'^name = "brasil_interface_conformance"\nversion = "([^"]+)"'),
+    ("packages/rust/Cargo.lock", r'^name = "brasili"\nversion = "([^"]+)"'),
+)
+UA = r"brasil-interface/([0-9.]+[0-9])"
+# The newest changelog entry. release_bump.py adds a new one on top; it rewrites every other place in this table.
+CHANGELOG = r"\A## (\S+)$"
+
 # Each entry is (file, pattern). The pattern has one group, the version, and must match exactly once in its file.
-# The rust crates take their version from the workspace; the rust cli also pins core and apis by version.
 MANIFEST_VERSIONS: dict[str, tuple[tuple[str, str], ...]] = {
-    "ts": (("packages/ts/package.json", r'^  "version": "([^"]+)"'),),
-    "ts-apis": (("packages/ts/apis/package.json", r'^  "version": "([^"]+)"'),),
-    "python": (("packages/python/pyproject.toml", r'^version = "([^"]+)"'),),
-    "python-apis": (("packages/python/apis/pyproject.toml", r'^version = "([^"]+)"'),),
-    "rust-core": ((RUST_WORKSPACE, r'^version = "([^"]+)"'),),
-    "rust-apis": ((RUST_WORKSPACE, r'^version = "([^"]+)"'),),
-    "rust-cli": (
-        (RUST_WORKSPACE, r'^version = "([^"]+)"'),
-        ("packages/rust/cli/Cargo.toml", r'^brasil_interface = \{ path = "\.\./core", version = "([^"]+)" \}'),
-        ("packages/rust/cli/Cargo.toml", r'^brasil_interface_apis = \{ path = "\.\./apis", version = "([^"]+)" \}'),
+    "ts": (
+        ("packages/ts/package.json", r'^  "version": "([^"]+)"'),
+        ("packages/ts/package-lock.json", r'^  "version": "([^"]+)"'),
+        (
+            "packages/ts/package-lock.json",
+            r'^      "name": "@brasil-interface/core",\n      "version": "([^"]+)"',
+        ),
     ),
+    "ts-apis": (
+        ("packages/ts/apis/package.json", r'^  "version": "([^"]+)"'),
+        ("packages/ts/apis/src/http.ts", r'^export const VERSION = "([^"]+)"'),
+        ("packages/ts/apis/test/http.test.ts", UA),
+    ),
+    "python": (
+        ("packages/python/pyproject.toml", r'^version = "([^"]+)"'),
+        ("packages/python/uv.lock", r'^name = "brasil-interface"\nversion = "([^"]+)"'),
+    ),
+    "python-apis": (
+        ("packages/python/apis/pyproject.toml", r'^version = "([^"]+)"'),
+        ("packages/python/apis/uv.lock", r'^name = "brasil-interface-apis"\nversion = "([^"]+)"'),
+        ("packages/python/apis/src/brasil_interface_apis/http.py", r'^VERSION: Final = "([^"]+)"'),
+    ),
+    "rust-core": RUST_VERSIONS,
+    "rust-apis": RUST_VERSIONS,
+    "rust-cli": RUST_VERSIONS,
     "csharp": (("packages/csharp/src/BrasilInterface/BrasilInterface.csproj", r"<Version>([^<]+)</Version>"),),
     "csharp-apis": (
         ("packages/csharp/apis/src/BrasilInterface.Apis/BrasilInterface.Apis.csproj", r"<Version>([^<]+)</Version>"),
+        ("packages/csharp/apis/src/BrasilInterface.Apis/Http.cs", r'const string Version = "([^"]+)"'),
+        ("packages/csharp/apis/tests/BrasilInterface.Apis.Tests/ClientTests.cs", UA),
     ),
     "java": ((JAVA_PARENT, r"^  <version>([^<]+)</version>"), ("packages/java/pom.xml", JAVA_PARENT_PIN)),
-    "java-apis": ((JAVA_PARENT, r"^  <version>([^<]+)</version>"), ("packages/java/apis/pom.xml", JAVA_PARENT_PIN)),
-    "ruby": (("packages/ruby/brasil_interface.gemspec", r'^\s*spec\.version = "([^"]+)"'),),
-    "ruby-apis": (("packages/ruby/apis/brasil_interface-apis.gemspec", r'^\s*spec\.version = "([^"]+)"'),),
-    "dart": (("packages/dart/pubspec.yaml", r"^version: (\S+)$"),),
-    "dart-apis": (("packages/dart/apis/pubspec.yaml", r"^version: (\S+)$"),),
+    "java-apis": (
+        (JAVA_PARENT, r"^  <version>([^<]+)</version>"),
+        ("packages/java/apis/pom.xml", JAVA_PARENT_PIN),
+        ("packages/java/apis/src/main/java/br/com/brasilinterface/apis/Http.java", r'String VERSION = "([^"]+)"'),
+        ("packages/java/apis/src/test/java/br/com/brasilinterface/apis/ClientTest.java", UA),
+    ),
+    "ruby": (
+        ("packages/ruby/brasil_interface.gemspec", r'^\s*spec\.version = "([^"]+)"'),
+        ("packages/ruby/Gemfile.lock", r"^    brasil_interface \(([^)]+)\)$"),
+    ),
+    "ruby-apis": (
+        ("packages/ruby/apis/brasil_interface-apis.gemspec", r'^\s*spec\.version = "([^"]+)"'),
+        ("packages/ruby/Gemfile.lock", r"^    brasil_interface-apis \(([^)]+)\)$"),
+        ("packages/ruby/apis/lib/brasil_interface/apis/http.rb", r'^\s*VERSION = "([^"]+)"'),
+    ),
+    "dart": (
+        ("packages/dart/pubspec.yaml", r"^version: (\S+)$"),
+        ("packages/dart/CHANGELOG.md", CHANGELOG),
+    ),
+    "dart-apis": (
+        ("packages/dart/apis/pubspec.yaml", r"^version: (\S+)$"),
+        ("packages/dart/apis/CHANGELOG.md", CHANGELOG),
+        ("packages/dart/apis/README.md", UA),
+        ("packages/dart/apis/lib/src/http.dart", r"^const String version = '([^']+)'"),
+        ("packages/dart/apis/test/http_test.dart", UA),
+    ),
     "elixir": (("packages/elixir/mix.exs", r'^\s*version: "([^"]+)"'),),
-    "elixir-apis": (("packages/elixir/apis/mix.exs", r'^\s*version: "([^"]+)"'),),
+    "elixir-apis": (
+        ("packages/elixir/apis/mix.exs", r'^\s*version: "([^"]+)"'),
+        ("packages/elixir/apis/lib/brasil_interface/apis/http.ex", r'^\s*@version "([^"]+)"'),
+        ("packages/elixir/apis/test/brasil_interface/http_test.exs", UA),
+    ),
+    # composer.json has no version field; Packagist takes the version from the mirror's git tag.
+    "php-apis": (
+        ("packages/php/apis/src/Internal/Http.php", r"const VERSION = '([^']+)'"),
+        ("packages/php/apis/tests/BrasilApiTest.php", UA),
+        ("packages/php/apis/tests/CepTest.php", UA),
+    ),
 }
 
+# A Go module's tag is its release: <directory>/v<version>. It has no manifest version and starts no release.yml run.
+GO_MODULES: dict[str, str] = {
+    "go": "packages/go/brasilinterface",
+    "go-apis": "packages/go/brasilinterface-apis",
+}
+GO_VERSIONS: dict[str, tuple[tuple[str, str], ...]] = {
+    "go": (),
+    "go-apis": (
+        ("packages/go/brasilinterface-apis/internal/client/client.go", UA),
+        ("packages/go/brasilinterface-apis/internal/client/client_test.go", UA),
+    ),
+}
+# Packages that share one version line, so they are released together.
+SHARED_VERSION: tuple[tuple[str, ...], ...] = (("rust-core", "rust-apis", "rust-cli"), ("java", "java-apis"))
+
 # Packages whose version comes only from the tag, with the reason. Every package in PACKAGES is in exactly one of
-# MANIFEST_VERSIONS and TAG_ONLY; a test fails otherwise. Go modules have no release job, so they are not listed here.
+# MANIFEST_VERSIONS and TAG_ONLY; a test fails otherwise. Go modules have no release job: they are in GO_MODULES.
 TAG_ONLY: dict[str, str] = {
     "php": "composer.json has no version field; Packagist takes the version from the mirror's git tag",
-    "php-apis": "composer.json has no version field; Packagist takes the version from the mirror's git tag",
 }
 
 
@@ -144,16 +219,29 @@ class VersionError(ReleaseError):
     """A manifest or pin names another version than the tag, or does not name exactly one version."""
 
 
+def tag_of(pkg_id: str, version: str) -> str:
+    """Return the git tag that releases a package or a Go module."""
+    return f"{GO_MODULES[pkg_id]}/v{version}" if pkg_id in GO_MODULES else f"{pkg_id}-v{version}"
+
+
 def read_versions(pkg_id: str, root: Path) -> list[tuple[str, str]]:
-    """Return (file, version) for every version that MANIFEST_VERSIONS names for the package."""
+    """Return (file, version) for every version that MANIFEST_VERSIONS or GO_VERSIONS names for the package."""
     found: list[tuple[str, str]] = []
-    for path, pattern in MANIFEST_VERSIONS.get(pkg_id, ()):
+    for path, pattern in MANIFEST_VERSIONS.get(pkg_id) or GO_VERSIONS.get(pkg_id, ()):
         matches = re.findall(pattern, (root / path).read_text(encoding="utf-8"), re.MULTILINE)
         if len(matches) != 1:
             msg = f"{path} must name exactly one version with {pattern!r}, found {len(matches)}"
             raise VersionError(msg)
         found.append((path, str(matches[0])))
     return found
+
+
+def check_versions(pkg_id: str, wanted: str, root: Path) -> None:
+    """Raise VersionError unless every place that names the package's version says the wanted one."""
+    for path, version in read_versions(pkg_id, root):
+        if version != wanted:
+            msg = f"{path} says {version}, the tag says {wanted}"
+            raise VersionError(msg)
 
 
 def check(tag: str, root: Path) -> dict[str, str]:
@@ -174,10 +262,7 @@ def check(tag: str, root: Path) -> dict[str, str]:
     if pkg.guard_file is not None and pkg.guard_text in (root / pkg.guard_file).read_text(encoding="utf-8"):
         msg = f"{pkg.guard_file} still holds the publish guard {pkg.guard_text!r}"
         raise GuardOnError(msg)
-    for path, version in read_versions(pkg_id, root):
-        if version != match["version"]:
-            msg = f"{path} says {version}, the tag says {match['version']}"
-            raise VersionError(msg)
+    check_versions(pkg_id, match["version"], root)
     return {"id": pkg_id, "registry": pkg.registry, "dir": pkg.dir, "version": match["version"]}
 
 
