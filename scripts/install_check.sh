@@ -204,28 +204,49 @@ EXS
     ;;
   cli)
     raw=https://raw.githubusercontent.com/brasil-interface/brasil-interface/main/release/cli
+    release=https://github.com/brasil-interface/brasil-interface/releases/download/rust-cli-v$version
+    # brasili has no version flag, so the version is proven by bytes: the installed binary must be the one in this
+    # version's release archive, which must match the release's SHA256SUMS.
+    from_release() {
+      local archive=$1 installed=$2 exe
+      exe=$(basename "$installed")
+      mkdir release
+      (
+        cd release
+        curl -fsSL --remote-name-all "$release/SHA256SUMS" "$release/$archive"
+        grep -F "  $archive" SHA256SUMS | sha256sum -c -
+        case "$archive" in *.zip) unzip -q "$archive" "$exe" ;; *) tar -xzf "$archive" "$exe" ;; esac
+      )
+      cmp "release/$exe" "$installed"
+    }
     case "$(uname -s)" in
       Linux)
         curl -fsSL "$raw/install.sh" > install.sh
         BRASILI_INSTALL_DIR="$dir/bin" retry sh install.sh "$version"
+        from_release "brasili-$(uname -m)-unknown-linux-musl.tar.gz" "$dir/bin/brasili"
         expect_true "$dir/bin/brasili" cpf is-valid "$cpf"
-        "$dir/bin/brasili" --version | grep -F "$version"
         npm init -y > /dev/null
         retry npm install --no-audit --no-fund --prefer-online "@brasil-interface/brasili@$version"
+        # The wrapper only starts the platform package's binary, so both versions count.
+        for name in brasili "brasili-$(node -p 'process.platform + "-" + process.arch')"; do
+          expect_true node -p "require('./node_modules/@brasil-interface/$name/package.json').version === '$version'"
+        done
         expect_true npx --no-install brasili cpf is-valid "$cpf"
         ;;
       Darwin)
-        # Homebrew refuses to run with a new HOME on some setups, and it installs outside it anyway.
+        # Homebrew needs the real HOME, and it installs outside it anyway.
         HOME=$(dscl . -read "/Users/$(id -un)" NFSHomeDirectory | cut -d' ' -f2)
         export HOME HOMEBREW_NO_ANALYTICS=1
         retry brew install brasil-interface/tap/brasili
-        expect_true brasili cpf is-valid "$cpf"
-        brasili --version | grep -F "$version"
+        # The formula names the release archive of its version and its SHA-256, which brew checks.
+        brew list --versions brasili | grep -Fx "brasili $version"
+        expect_true "$(brew --prefix brasili)/bin/brasili" cpf is-valid "$cpf"
         ;;
       *)
         curl -fsSL "$raw/install.ps1" > install.ps1
         BRASILI_VERSION=$version BRASILI_INSTALL_DIR=$(cygpath -w "$dir/bin") \
           retry powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
+        from_release brasili-x86_64-pc-windows-msvc.zip "$dir/bin/brasili.exe"
         expect_true "$dir/bin/brasili.exe" cpf is-valid "$cpf"
         ;;
     esac

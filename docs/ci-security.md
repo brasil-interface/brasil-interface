@@ -133,7 +133,7 @@ Order matters in two places, and the order job of `release.yml` keeps it. Rust: 
 
 ### The first release of a package
 
-The first release is manual for npm (`@brasil-interface/core`, `@brasil-interface/apis`), crates.io, pub.dev and Hex: trusted publishing there needs the package to exist. Publish that one version by hand from the same commit and do not push its tag, or the tag run fails at upload because the version exists. Push the tag only from the second version on. PyPI and RubyGems have pending publishers, so their first release can come from the tag. NuGet trusted publishing works from the first version.
+The first release is manual for npm (`@brasil-interface/core`, `@brasil-interface/apis`), crates.io, pub.dev and Hex: trusted publishing there needs the package to exist. Publish that one version by hand from the same commit and do not push its tag, or the tag run fails at upload because the version exists. Push the tag only from the second version on. PyPI and RubyGems took their first release from the tag, through pending publishers that 1.0.0 has used; a new package there needs its own. NuGet trusted publishing works from the first version.
 
 The CLI's six npm packages cannot work that way: without the `rust-cli-v1.0.0` tag, 1.0.0 gets no GitHub release, no formula and no install-script target. So they start at a placeholder version, which creates them without blocking the tag:
 
@@ -246,7 +246,7 @@ In place (names checked through the API on 2026-12-27; values cannot be read bac
   add_key php PHP_MIRROR_DEPLOY_KEY
   add_key php-apis PHP_APIS_MIRROR_DEPLOY_KEY
   ```
-- **Repository variables**: `NUGET_USER` (the nuget.org account of the trusted publishing policy) and `RUBYGEMS_OWNER_ID` (the RubyGems account ID from the pending publishers page; needed only for a gem's first push, so delete it once both gems are out).
+- **Repository variable**: `NUGET_USER` (the nuget.org account of the trusted publishing policy). `RUBYGEMS_OWNER_ID` was deleted on 2026-12-28, since both gems are out. Only the first push of a new gem through a pending publisher needs it again: set it to the RubyGems account ID from the pending publishers page, and delete it after.
 - **Organization `brasil-interface`, Settings > Actions > General**: only GitHub's own actions and `step-security/harden-runner`, `cachix/install-nix-action`, `nix-community/cache-nix-action`, `pypa/gh-action-pypi-publish`, `rust-lang/crates-io-auth-action`, `rubygems/configure-rubygems-credentials`, `NuGet/login` and `dart-lang/setup-dart` may run. That covers every action the workflows pin; a new one needs an entry first. Keep the organization's default workflow token read-only, so `permissions:` in each job stays the only widening.
 
 Still to do:
@@ -257,12 +257,12 @@ Still to do:
 |---|---|---|---|
 | npm | `@brasil-interface/core`, `@brasil-interface/apis` | `release` | |
 | npm | `@brasil-interface/brasili` and `@brasil-interface/brasili-{linux-x64,linux-arm64,darwin-arm64,darwin-x64,win32-x64}` | `release` | publisher workflow `release.yml` for all six |
-| PyPI | `brasil-interface` | `release` | pending publisher |
-| PyPI | `brasil-interface-apis` | `release-apis` | pending publisher |
+| PyPI | `brasil-interface` | `release` | pending publisher, used by 1.0.0 |
+| PyPI | `brasil-interface-apis` | `release-apis` | pending publisher, used by 1.0.0 |
 | crates.io | `brasil_interface`, `brasil_interface_apis`, `brasili` | `release` | |
-| RubyGems | `brasil_interface`, `brasil_interface-apis` | `release` | pending publisher |
+| RubyGems | `brasil_interface`, `brasil_interface-apis` | `release` | pending publisher, used by 1.0.0 |
 | NuGet | `BrasilInterface`, `BrasilInterface.Apis` | `release` | policy owner is `NUGET_USER` |
 | pub.dev | `brasil_interface`, `brasil_interface_apis` | `release` | tag patterns `dart-v{{version}}` and `dart-apis-v{{version}}` |
 | Hex | `brasil_interface`, `brasil_interface_apis` | `release` | workload identity, after the first manual release; no `HEX_API_KEY` |
 
-Maven Central has no trusted publishing: it uses the user token and GPG key in `release`, and only the Maven publish job reads them. Packagist reads the mirrors `brasil-interface/php` and `brasil-interface/php-apis`, which exist, public and empty. Packages are not registered on Packagist yet. A rerun of publish-packagist ends green only when the mirror's `v<version>` tag already holds this run's tree; otherwise it fails, since Packagist versions are final.
+Maven Central has no trusted publishing: it uses the user token and GPG key in `release`, and only the Maven publish job reads them. Packagist reads the mirrors `brasil-interface/php` and `brasil-interface/php-apis`, registered there as `brasil-interface/core` and `brasil-interface/apis`. Both mirrors hold 1.0.0, and Packagist updates itself when a mirror gets a new tag. A rerun of publish-packagist ends green only when the mirror's `v<version>` tag already holds this run's tree; otherwise it fails, since Packagist versions are final.
