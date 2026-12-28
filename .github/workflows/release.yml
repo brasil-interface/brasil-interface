@@ -586,8 +586,9 @@ jobs:
           ID: ${{ needs.guard.outputs.id }}
           VERSION: ${{ needs.guard.outputs.version }}
         run: python3 -E -s scripts/release_registry.py check "$ID" "$VERSION" --dist dist >> "$GITHUB_OUTPUT"
-      # mix hex.publish packs the source itself. MIX_ENV=prod with no deps fetched: nothing compiles and no
-      # dependency code runs. With no HEX_API_KEY set, Hex exchanges the job's OIDC token (hex.pm/docs/workload-identity).
+      # mix hex.publish packs the source itself, but stops when a prod dependency is missing. deps.get only downloads
+      # the packages mix.lock pins: nothing compiles and no dependency code runs. With no HEX_API_KEY set, Hex exchanges
+      # the job's OIDC token (hex.pm/docs/workload-identity).
       - if: steps.registry.outputs.published != 'true'
         shell: nix develop .#elixir -c bash -euo pipefail {0}
         env:
@@ -595,6 +596,7 @@ jobs:
         run: |
           mix local.hex 2.8.0 --force
           cd "$DIR"
+          mix deps.get --only prod --check-locked
           mix hex.build -o "$RUNNER_TEMP/check.tar"
           cmp "$RUNNER_TEMP/check.tar" "$GITHUB_WORKSPACE"/dist/*.tar
           mix hex.publish package --yes
