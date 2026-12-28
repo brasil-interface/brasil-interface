@@ -13,7 +13,9 @@ The repo is public and will use self-hosted runners. The rule: **code from a pul
 | mutation issue job (`mutation.yml`, `issue`, main only, after the ratchet) | GitHub-hosted (`ubuntu-latest`) | `contents: read`; only this job adds `issues: write` | none |
 | `pull_request` touching the CLI build (`cli-build.yml`) | GitHub-hosted only (Linux, macOS, Windows) | read-only | none |
 | `workflow_dispatch` on another branch (mutation) | GitHub-hosted only | `contents: read`; a `full` run reports the scores, but no issue job and no baseline change | none |
-| release (`release.yml`, tags `<id>-v<version>`) | GitHub-hosted only | widened per job | only in the `release` or `release-apis` environment, after a required review |
+| release train (`release-train.yml`, `push` to `main` that changes `release/plan.json`) | GitHub-hosted only | read-only; the tags job adds `id-token: write` | none stored; the tags job gets a one-hour GitHub App token in `release-train`, after a required review |
+| release (`release.yml`, tags `<id>-v<version>`) | GitHub-hosted only | widened per job | only in the `release` or `release-apis` environment, after the train's review or one in `release-manual` |
+| `pull_request` touching the install check (`install-check.yml`) | GitHub-hosted only (Linux, macOS, Windows) | read-only | none |
 
 Same-repo pull requests stay on GitHub-hosted runners on purpose. The runner group can only allow or deny by workflow ref, and a fork pull request and a same-repo pull request share the same ref shape (`refs/pull/N/merge`). Allowing one would allow the other. Members lose nothing: the same checks run on GitHub-hosted runners.
 
@@ -29,7 +31,7 @@ A fork can edit any workflow file in its pull request, so no single line in a wo
 4. **Guard step.** The first step of every job that may run self-hosted fails when `runner.environment == 'self-hosted'` and the event is not trusted. It catches a misconfigured runner group.
 5. **Least privilege.** Every workflow starts with `permissions: contents: read`; a job widens only what it needs (`security-events: write` for CodeQL upload, `issues: write` for the mutation issue job, main only). Checkout uses `persist-credentials: false`.
 6. **No secrets in pull request workflows.** None of `ci.yml`, `codeql.yml`, `spec.yml` reads a secret. Fork pull requests get no secrets from GitHub anyway; the rule keeps same-repo pull requests the same.
-7. **Release credentials behind a reviewer.** Only the publish jobs of `release.yml` hold a publishing credential, and only in the `release` or `release-apis` environment, after Pietro approves. Every registry but Maven Central and the PHP mirror uses OIDC trusted publishing, so there is no long-lived secret for it at all. Section 6 has the details.
+7. **Release credentials behind a reviewer.** Only the publish jobs of `release.yml` hold a publishing credential, and only in the `release` or `release-apis` environment, after Pietro approves the train or the single tag. Every registry but Maven Central and the PHP mirror uses OIDC trusted publishing, so there is no long-lived secret for it at all. Section 6 has the details.
 
 Every package is open for release since the 1.0.0 pull request: its id is in `release/allowed.json` and its manifest no longer refuses to publish. To close one, take its id out of `release/allowed.json`; the tag run then stops at the guard. To also block a publish by hand, put back the manifest line that `PACKAGES` in `scripts/release_guard.py` names. Packagist reads the public mirrors, and a Go version tag is the release: neither has a manifest guard.
 
@@ -75,7 +77,7 @@ The exact changes and their date are recorded in the PR that introduced this fil
 - Actions: approval required for runs from all outside contributors; default workflow token read-only; Actions cannot approve pull requests.
 - Code scanning: default setup off (replaced by `codeql.yml`).
 - Secret scanning push protection on; Dependabot alerts on (Renovate reads them; no Dependabot PRs).
-- Environment `release` with Pietro as required reviewer, deployments from tags only. Section 6 lists what the release needs on top.
+- Environments `release-train` and `release-manual` with Pietro as required reviewer; `release` and `release-apis` take deployments from release tags only. Section 6 lists what the release needs on top.
 
 Still to do by Pietro (needs his account): install the Renovate GitHub App on this repo, set up the runner host above, set `TRUSTED_RUNNER_LABEL`.
 
@@ -83,15 +85,33 @@ Still to do by Pietro (needs his account): install the Renovate GitHub App on th
 
 ### How a release runs
 
-1. Pietro opens a PR that bumps the version. The guard refuses a tag whose version differs from any version that `MANIFEST_VERSIONS` in `scripts/release_guard.py` names for the package (its manifest and the pins to its sibling packages), so the PR bumps all of them. It also bumps the lockfiles that repeat the version and, for an `apis` package, the version constant its default `User-Agent` carries, with its test (Rust reads the crate version). A new package also adds its id to `release/allowed.json`. Tags are plain `X.Y.Z`: no pre-release, no build part, no leading zero. Packages in `TAG_ONLY` (PHP) have no version in their manifest; Packagist takes the tag's version. `SPEC_VERSION` is the version of the spec, not of the package (C-VER-1), and moves only with `spec/VERSION`.
-2. After it merges, he tags the merge commit and pushes the tag: `git tag <id>-v<version> <sha> && git push origin <id>-v<version>`. The ids are the keys of `PACKAGES` in `scripts/release_guard.py`.
-3. `release.yml` runs the jobs below. The publish job waits until he approves the deployment.
+Two actions from Pietro: merge the version pull request, then approve once.
+
+1. **Version pull request.** `nix develop .#repo -c make release-pr VERSION=1.1.0 NOTES="Refresh the CEST table."` makes a branch from `origin/main`, sets the version everywhere, writes `release/plan.json` and opens the pull request with his `gh` login. The places are in `MANIFEST_VERSIONS` and `GO_VERSIONS` in `scripts/release_guard.py`: manifests, sibling pins, lockfiles, the `apis` User-Agent and its test, and the Dart changelogs, which get NOTES as the new entry. The CLI install pages of the docs move too. `SPEC_VERSION` is the version of the spec, not of the package (C-VER-1), and never moves here. All packages move together unless `ONLY="ruby ruby-apis"` names some; the three crates share one version, and so do the two Java packages, so each group moves whole.
+2. **Merge it.** The change to `release/plan.json` starts `release-train.yml`. Its preflight checks the settings, the versions, the tags and the registries, changes nothing, and writes what it will publish and any warning to the run's summary.
+3. **Approve** the `release-train` deployment in that run. The tags job then creates one tag per package on the merge commit. npm's two go first, and no other tag is created until npm accepts their trusted publisher. Go needs only its tag. Each other tag starts its own `release.yml` run, which sees the approval and asks for no second one.
+4. **Read the report.** The train waits for the registries, installs every package from them with one real call per language and the CLI on Linux, macOS and Windows, and ends with one line per package. It is green only when everything is.
+
+Versions are plain `X.Y.Z`: no pre-release, no build part, no leading zero. A new package also adds its id to `release/allowed.json`, its places to `release_guard.py`, its name to `release_registry.py` and a check to `install_check.sh`.
+
+**When a step fails**, "Re-run failed jobs" is always safe. A tag already on this commit stays; one on another commit stops the train before it creates any. A publish job skips a version that is out with the same files and stops on other files. The report names the run to re-run for each package; after that, re-run the failed jobs of the train, which waits and checks again. Only a re-run of the tags job asks for approval again.
+
+- **No Mac runner:** only `rust-cli` waits for it, and nothing of the CLI is published before all its builds are attested. The other packages go out. GitHub may cancel a job that waits too long for a runner; re-run the failed jobs of the `rust-cli-v<version>` run, within 30 days. The train itself waits 5.5 hours, then fails and lists what is late.
+- **npm publisher missing:** register it (table below), re-run the failed jobs of the `ts` or `ts-apis` run, then those of the train.
+- **A mismatch, or a bug in the tagged commit:** that version is spent for that package. Fix it and release a new version.
+
+**By hand, the backup.** Bump the version in a pull request (`python3 -E -s scripts/release_bump.py`, or edit the files), and after the merge tag the commit yourself: `git tag <id>-v<version> <sha> && git push origin <id>-v<version>`, one push per tag, because GitHub starts nothing when more than three tags arrive at once. If the pull request contains `release/plan.json`, reject the train's approval first. Each tag's run waits for its own approval in `release-manual`. The ids are the keys of `PACKAGES`; Go tags are `packages/go/brasilinterface/v<version>` and `packages/go/brasilinterface-apis/v<version>`. Tags can go in any order, because `release.yml` waits where the order matters. `gh workflow run install-check.yml -f version=<version>` runs the install checks.
+
+The jobs of `release.yml`:
 
 | Job | Runs | Token | Credential | Package code it runs |
 |---|---|---|---|---|
-| guard | `scripts/release_guard.py` on the tag | `contents: read` | none | none |
+| guard | `scripts/release_guard.py` on the tag, then finds the environment that must approve it | `contents: read`, `actions: read` | none | none |
+| approve | waits in that environment: `release` when Pietro approved the train that planned this tag on this commit, else `release-manual` | none | none | none |
+| order | waits until the package this one builds on is public | `contents: read` | none | none |
 | build | the package build, with the toolchain from `flake.lock` (`nix develop .#<unit>`) | `contents: read` | none, no environment, no OIDC | yes: dependencies, build scripts |
 | attest | a build provenance attestation for the build's files (not for pub.dev or the PHP mirror) | `contents: read`, `id-token`, `attestations: write` | Sigstore only | none |
+| npm-publisher | trades its OIDC token at npm, as `npm publish` does, and stops with what to register when npm refuses. npm does not say there whether `npm publish` itself is allowed | `contents: read`, `id-token` | OIDC, in `release` | none |
 | cli (`rust-cli` only, `cli-build.yml`) | builds `brasili` for five targets, the `.deb`, `.rpm`, `SHA256SUMS`, npm packages, Homebrew formula and WinGet manifests, then installs them from localhost on Linux, macOS and Windows | `contents: read` | none, no environment, no OIDC | yes |
 | attest-cli | an attestation for every file `cli` made | as attest | Sigstore only | none |
 | publish-&lt;registry&gt; | waits for attest where there is one, then uploads | `contents: read`, plus `id-token` where the registry uses OIDC | that one registry's, in `release` (PyPI apis: `release-apis`) | none |
@@ -102,9 +122,16 @@ The build job hands the files over as an artifact. `actions/download-artifact` (
 
 WinGet takes a manual pull request. After the GitHub release: fork `microsoft/winget-pkgs`, copy the `winget/manifests/` folder from the run's `cli-dist` artifact (or run `python3 -I scripts/cli_dist.py --version <v> --dist <folder with the release's SHA256SUMS and archives> --out out`) into the fork's root, check it with `winget validate --manifest <folder>` on Windows, and open the pull request. The first one gets a human review, so allow days.
 
-Go has no job here: the tag is the release. The tags are `packages/go/brasilinterface/v<version>` and `packages/go/brasilinterface-apis/v<version>`; they do not match `*-v*`, so no workflow runs. The module paths fit v0 and v1; a v2 needs `/v2` at the end of the path. Once proxy.golang.org has served a version, it keeps it even if the tag is moved or deleted.
+Go has no job here: the tag is the release. Its tags do not match `*-v*`, so no workflow runs. The module paths fit v0 and v1; a v2 needs `/v2` at the end of the path. Once proxy.golang.org has served a version, it keeps it even if the tag is moved or deleted.
 
-Order matters in two places. Rust: `rust-core`, then `rust-apis`, then `rust-cli`, each after the previous is on crates.io. Maven: `java` ships the parent pom and `core` in one Central deployment, so `java-apis` needs `java` released first at the same parent version.
+Order matters in two places, and the order job of `release.yml` keeps it. Rust: `rust-core`, then `rust-apis`, then `rust-cli`, each after the previous is on crates.io. Maven: `java` ships the parent pom and `core` in one Central deployment, so `java-apis` waits until `java` is on Maven Central. The `brasili` crate also waits for attest-cli, so it never goes out without its binaries.
+
+### After a release
+
+- **WinGet** stays a pull request by hand, because Microsoft reviews it. The manifests are ready in the `cli-dist` artifact (7 days) or can be made again at any time from the public release; the paragraph above has the command. Automating it needs a personal token that can push to a fork of `microsoft/winget-pkgs`, a long-lived secret for a step that waits for a human anyway.
+- **Docs site.** It is on Cloudflare Pages by direct upload, by hand. Proposed, not built: a last job in `release-train.yml`, after the install checks, that builds `docs/` without a credential, hands the files over as an artifact, and uploads them with `wrangler pages deploy` from a second job in a new environment `docs-site` (only `main`, no reviewer, since it holds nothing but the site). It needs one new secret there, a Cloudflare API token with the single permission Account > Cloudflare Pages > Edit. Cloudflare cannot limit that token to one Pages project, so it could change every Pages site in the account: that is the cost to weigh.
+
+### The first release of a package
 
 The first release is manual for npm (`@brasil-interface/core`, `@brasil-interface/apis`), crates.io, pub.dev and Hex: trusted publishing there needs the package to exist. Publish that one version by hand from the same commit and do not push its tag, or the tag run fails at upload because the version exists. Push the tag only from the second version on. PyPI and RubyGems have pending publishers, so their first release can come from the tag. NuGet trusted publishing works from the first version.
 
@@ -128,7 +155,7 @@ The CLI's six npm packages cannot work that way: without the `rust-cli-v1.0.0` t
 
 What stays visible forever: the deprecated `0.0.0-bootstrap.0` in each package's version list. Unpublishing it is not an option, because it would delete a package whose only version it is, trusted publisher included.
 
-The `brasili` crate shares the `rust-cli-v1.0.0` tag, so it starts at a placeholder too (table below), and the tag publishes 1.0.0. If `brasili 1.0.0` were published by hand instead, the tag run's publish-crates would fail at upload; the CLI jobs do not depend on it and would still ship. publish-crates does not wait for the CLI jobs either: approve it only after attest-cli is green, so the crate never goes out without its binaries.
+The `brasili` crate shares the `rust-cli-v1.0.0` tag, so it started at a placeholder too (table below).
 
 Whether the same placeholder fits the other first manual releases (steps unchanged here):
 
@@ -141,15 +168,61 @@ Whether the same placeholder fits the other first manual releases (steps unchang
 
 ### Who can start one
 
-Only Pietro. A tag matching `*-v*` starts `release.yml`, and the ruleset below lets only the repository admin role create, move or delete such a tag. No other collaborator has access to the repository. The workflow, guard script and allowlist that run are the ones in the tagged commit, so **the guard file is a safety catch against mistakes, not protection from someone with write access**: anyone who can push a tag can also change `release/allowed.json` or `release.yml` in the commit they tag. What stops a release is outside the repo files: the tag ruleset, the environment's required reviewer and tag rule, and trusted publishers bound to the environment. When he approves, Pietro checks that the run is for a tag he pushed.
+Only Pietro, in one of two ways, and both pass a required reviewer:
+
+- **The train.** The tags job is the only one that can act as the release GitHub App. The App's workload federation policy trusts one combination: this repository, `release-train.yml` on `main`, a `push`, and the environment `release-train`, whose reviewer is Pietro. There is no private key to steal. The App may write contents, on this repository only. It is not an admin, so the protection of `main` holds for it, and the ruleset lets it create release tags but not move or delete them.
+- **By hand.** The ruleset lets only the admin role create the tag, and the run then waits in `release-manual`.
+
+`release` and `release-apis` have no reviewer of their own, or a release would need about 20 approvals. What still protects them: only a run on a release tag can enter them, and only the App (after the approval) and an admin can create such a tag.
+
+What this gives up: the workflow, scripts and allowlist that run are the ones in the tagged commit, so the guard and `release-manual` are **a safety catch against mistakes, not protection from someone who can create a release tag**. Someone with Pietro's admin login could tag a commit whose `release.yml` skips `release-manual`, and publish without an approval. Before, that needed a second step, an approval; but the same login could give that too. Protect the login: it was the real wall before and still is.
+
+| Way to create the tags | Why not, or why |
+|---|---|
+| `GITHUB_TOKEN` | a tag it pushes starts no workflow, and letting it past the ruleset would let every workflow with `contents: write` past |
+| Deploy key with write access | GitHub gives it an admin's git rights, so it could also push to `main`; the ruleset can only name all deploy keys at once; a long-lived secret |
+| Personal access token | acts as Pietro everywhere the token reaches; a long-lived secret |
+| Every package as a job of one run, on one tag | pub.dev accepts only a push of its own tag, and Go needs its tags, so a tag credential is needed anyway |
+| **GitHub App with workload federation** | chosen: contents only, one repository, one approved job, no stored key. In public preview at GitHub; if it goes away, add a private key as a secret of `release-train`, or tag by hand |
 
 ### Settings the release needs
+
+For the release train, **to do by Pietro, in this order**. Until they are done the train stops at its preflight and releases by hand work as before.
+
+1. **Release App** (creates the tags without a stored key). Organization `brasil-interface` > Settings > Developer settings > GitHub Apps > New GitHub App: name `brasil-interface-release`, homepage the repository, webhook off, repository permission **Contents: read and write** and nothing else, "Only on this account". Generate no private key. Install it on `brasil-interface/brasil-interface` only.
+2. **Its policy** (ties it to the approval). The App > Credentials > Workload federation > New policy: repository `brasil-interface/brasil-interface`, workflow `.github/workflows/release-train.yml`, branch `main`, selected events: `push`, and the extra claim `environment` = `release-train`. Without that claim the approval protects nothing.
+3. **Variable, environments and rulesets**, with an admin `gh` login. `APP_ID` and `CLIENT_ID` are on the App's page.
+
+   ```sh
+   R=repos/brasil-interface/brasil-interface ME=$(gh api user --jq .id)
+   gh variable set RELEASE_APP_CLIENT_ID --repo brasil-interface/brasil-interface --body "$CLIENT_ID"
+   # release-train: only main, Pietro approves. release-manual: only release tags, Pietro approves. No admin bypass.
+   for e in release-train:main:branch 'release-manual:*-v*:tag'; do
+     IFS=: read -r name pattern type <<< "$e"
+     jq -n --argjson me "$ME" '{can_admins_bypass: false, prevent_self_review: false, reviewers: [{type: "User", id: $me}],
+       deployment_branch_policy: {protected_branches: false, custom_branch_policies: true}}' |
+       gh api -X PUT "$R/environments/$name" --input -
+     gh api "$R/environments/$name/deployment-branch-policies" -f name="$pattern" -f type="$type"
+   done
+   # A second ruleset without the App: it may create release tags, never move or delete one.
+   gh api "$R/rulesets/30238924" | jq '{name: "Release tags: final", target, enforcement, conditions, bypass_actors,
+     rules: [{type: "update"}, {type: "deletion"}, {type: "non_fast_forward"}]}' | gh api "$R/rulesets" --input -
+   # Then let the App past the first one.
+   gh api "$R/rulesets/30238924" | jq --argjson app "$APP_ID" '{name, target, enforcement, conditions, rules,
+     bypass_actors: (.bypass_actors + [{actor_id: $app, actor_type: "Integration", bypass_mode: "always"}])}' |
+     gh api -X PUT "$R/rulesets/30238924" --input -
+   ```
+
+4. **Last, and only after this change is on `main`:** Settings > Environments > `release`, then `release-apis`: untick **Required reviewers** and save. Keep their tag rules. Done earlier, a tag would publish with no approval, because the old `release.yml` has no approve job.
+5. **On the day of the second version of npm `core` and `apis`**, after the preflight and before the approval: add their trusted publishers (table below), with `npm publish` allowed.
+
+To go back: tick Required reviewers again on `release` and `release-apis`, and remove the App from the ruleset.
 
 In place (checked through the API on 2026-12-22):
 
 - **Tag ruleset "Release tags: owner only"**, active, target tags, include `refs/tags/*-v*`, `refs/tags/v*` and `refs/tags/packages/go/**` (Go releases). Rules: creation, update, deletion, non-fast-forward. Bypass: the repository admin role only.
-- **Environment `release-apis`**: required reviewer Pietro, admin bypass off, the single tag rule `python-apis-v*`, no branch rule, no secrets.
-- **Environment `release`**: required reviewer Pietro, tag rule `*-v*` with no branch rule, admin bypass off (checked with `gh api` on 2026-12-24).
+- **Environment `release-apis`**: required reviewer Pietro (until step 4), admin bypass off, the single tag rule `python-apis-v*`, no branch rule, no secrets.
+- **Environment `release`**: required reviewer Pietro (until step 4), tag rule `*-v*` with no branch rule, admin bypass off (checked with `gh api` on 2026-12-24).
 - **Collaborators**: only Pietro (admin).
 - **Trusted publishers on PyPI, RubyGems and NuGet**: re-registered by Pietro under owner `brasil-interface`, as he reported (the registries have no API to check this from here).
 
@@ -175,7 +248,7 @@ In place (names checked through the API on 2026-12-27; values cannot be read bac
 
 Still to do:
 
-- **Trusted publishers on npm, crates.io, pub.dev and Hex**, after each package exists. Every trusted publisher names repository owner `brasil-interface`, repository `brasil-interface`, workflow `release.yml` and an environment. Without the environment, any workflow named `release.yml` on any branch gets a token the registry accepts. A publisher registered before the move to the organization names `pietrobondioli` and no longer matches: GitHub's OIDC token carries the new owner and its IDs. For npm `core` and `apis`, register them just before their second version: the 2-day limit and the `npm publish` permission above apply to them too.
+- **Trusted publishers of npm `core` and `apis`** (step 5 above). The train changes nothing for any registry: the workflow stays `release.yml` and the environments stay `release` and `release-apis`. Every trusted publisher names repository owner `brasil-interface`, repository `brasil-interface`, workflow `release.yml` and an environment. Without the environment, any workflow named `release.yml` on any branch gets a token the registry accepts. A publisher registered before the move to the organization names `pietrobondioli` and no longer matches: GitHub's OIDC token carries the new owner and its IDs. For npm `core` and `apis`, register them just before their second version: the 2-day limit and the `npm publish` permission above apply to them too.
 
 | Registry | Package | Environment | Also |
 |---|---|---|---|

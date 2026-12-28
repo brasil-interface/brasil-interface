@@ -14,6 +14,7 @@ What an agent cannot learn from the code. Keep it a map: rules that grow move in
 | Regenerate stubs, registries, cases, docs data | `make generate` | Editing generated files |
 | See what a change touches | `make plan` | Guessing |
 | Quick type check while editing (not the gate) | `nix develop .#python -c make ty UNIT=python` | Waiting for `make lint` (pyright is the gate) |
+| Release | `nix develop .#repo -c make release-pr VERSION=x.y.z NOTES="..."`, then Pietro merges and approves once (`docs/ci-security.md`, section 6) | Tags or version edits by hand |
 | Rules for a function | `spec/domains/<d>/rules.pt-br.md` (normative), `spec/conventions/conventions.md`, `spec/decisions/` | Other libraries, v1 code |
 | Add an area (domain) | `docs/adding-an-area.md`: files to create, the 4 one-line lists, DEC numbers | Editing a shared or generated list |
 
