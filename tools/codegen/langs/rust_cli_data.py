@@ -1,23 +1,23 @@
 """Rust CLI data backend: the bundled data tables and their provenance, for `brasili data`.
 
-Writes packages/rust/cli/src/generated_tables.rs: one DataTable per table of spec/data that a contract reads, named as
-the CLI names it (kebab-case), with its sources, data version, licence, notice and rows.
+Writes packages/rust/cli/src/generated_tables.rs and the notices it includes: one DataTable per table of spec/data that
+a contract reads, named as the CLI names it (kebab-case), with its sources, data version, licence, notice and rows.
 
 The rows come from the core crate when its static holds every column of the file: rust.py writes that static, and the
 core exposes it to the CLI, so the binary carries the table once. A table whose core static drops a column (its
-citation columns) gets its own copy of the rows here. The notice of a table is the copy in the core crate
-(packages/rust/core/<table>.NOTICE.md), which the CLI reads the way main.rs reads the CBO notice.
+citation columns) gets its own copy of the rows here. The notice of a table is a copy of
+spec/data/<table>.NOTICE.md, written next to the CLI's Cargo.toml: a crate on crates.io holds only the files of its
+own folder, so the CLI cannot include the copy in the core crate.
 """
 
 import json
-import os
 from typing import cast
 
 from tools.codegen import model, names
 from tools.codegen.model import HEADER, ROOT, Domain
 
-OUT = "packages/rust/cli/src/generated_tables.rs"
-CORE = "packages/rust/core"
+CLI = "packages/rust/cli"
+OUT = f"{CLI}/src/generated_tables.rs"
 SPEC_DATA = "spec/data"
 
 
@@ -37,16 +37,10 @@ def core_static(d: Domain, key: str) -> tuple[str, str]:
     return f"generated_{names.snake(ident)}", names.upper_snake(ident)
 
 
-def notice_path(stem: str) -> str | None:
-    """Return the path, from the generated file, of the table's notice in the core crate, or None without one."""
+def read_notice(stem: str) -> str | None:
+    """Return the text of the table's notice in spec/data, or None without one."""
     spec = ROOT / SPEC_DATA / f"{stem}.NOTICE.md"
-    if not spec.exists():
-        return None
-    copy = ROOT / CORE / f"{stem}.NOTICE.md"
-    if not copy.exists():
-        msg = f"{stem}.NOTICE.md is in spec/data, so its copy must sit in {CORE}"
-        raise SystemExit(msg)
-    return os.path.relpath(copy, (ROOT / OUT).parent).replace(os.sep, "/")
+    return spec.read_text(encoding="utf-8") if spec.exists() else None
 
 
 def check_notice(stem: str, raw: dict[str, object], notice: str | None) -> None:
@@ -58,7 +52,7 @@ def check_notice(stem: str, raw: dict[str, object], notice: str | None) -> None:
 
 
 def entry(stem: str, raw: dict[str, object], notice: str | None) -> list[str]:
-    """Return one DataTable literal, with the provenance of the file."""
+    """Return one DataTable literal, with the provenance of the file. It includes the notice from the crate's root."""
     sources = cast("list[dict[str, str]]", raw["sources"])
     cites = ", ".join(f"({json.dumps(s['id'])}, {json.dumps(s['locator'], ensure_ascii=False)})" for s in sources)
     columns = cast("list[str]", raw["columns"])
@@ -69,7 +63,7 @@ def entry(stem: str, raw: dict[str, object], notice: str | None) -> list[str]:
         f"        data_version: {json.dumps(raw['dataVersion'])},",
         f"        licence: {json.dumps(raw['licence'], ensure_ascii=False)},",
         f"        sources: &[{cites}],",
-        f"        notice: {f'Some(include_str!({json.dumps(notice)}))' if notice else 'None'},",
+        f"        notice: {f'Some(include_str!("../{stem}.NOTICE.md"))' if notice else 'None'},",
         f"        columns: &[{listed}],",
         f"        rows: {names.snake(stem)}_rows,",
         "    },",
@@ -131,7 +125,8 @@ def check_lists(stem: str, table: model.RowTable) -> None:
 
 
 def render(domains: list[Domain]) -> dict[str, str]:
-    """Render the table of every bundled data table: its provenance, and its rows from the core or from here."""
+    """Render every bundled data table (provenance, and rows from the core or from here) and the notices."""
+    notices: dict[str, str] = {}
     entries: list[str] = []
     fns: list[str] = []
     for stem, d, key in tables(domains):
@@ -139,8 +134,10 @@ def render(domains: list[Domain]) -> dict[str, str]:
         check_columns(stem, raw)
         table = cast("model.RowTable", model.read_table(d.contract.get("data", {})[key]))
         check_lists(stem, table)
-        notice = notice_path(stem)
+        notice = read_notice(stem)
         check_notice(stem, raw, notice)
+        if notice is not None:
+            notices[f"{CLI}/{stem}.NOTICE.md"] = notice
         entries += entry(stem, raw, notice)
         if len(table.columns) == len(raw["columns"]):
             fns += core_rows(stem, d, key, len(table.columns))
@@ -160,4 +157,4 @@ def render(domains: list[Domain]) -> dict[str, str]:
         "",
         *fns,
     ]
-    return {OUT: "\n".join(out).rstrip("\n") + "\n"}
+    return {OUT: "\n".join(out).rstrip("\n") + "\n", **notices}
