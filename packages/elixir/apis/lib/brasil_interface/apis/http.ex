@@ -9,7 +9,7 @@ defmodule BrasilInterface.Apis.Http do
   alias BrasilInterface.Apis.RetryAfter
   alias BrasilInterface.Apis.Transport
 
-  @version "1.0.0"
+  @version "1.1.0"
   @default_timeout 10_000
   # Longer timeouts are clamped: a timer takes a 32-bit count of milliseconds.
   @longest 2_147_483_647

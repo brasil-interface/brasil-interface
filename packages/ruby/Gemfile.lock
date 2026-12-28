@@ -1,12 +1,12 @@
 PATH
   remote: .
   specs:
-    brasil_interface (1.0.0)
+    brasil_interface (1.1.0)
 
 PATH
   remote: apis
   specs:
-    brasil_interface-apis (1.0.0)
+    brasil_interface-apis (1.1.0)
 
 GEM
   remote: https://rubygems.org/

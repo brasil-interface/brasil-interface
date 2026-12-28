@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  * shared case bcbSgs.getSeries.x011 is n/a for this package (tag library-resend).
  */
 final class Http {
-  static final String VERSION = "1.0.0";
+  static final String VERSION = "1.1.0";
 
   // Waits before the first and the second retry (C-NET-3).
   private static final List<Duration> WAITS = List.of(Duration.ofSeconds(1), Duration.ofSeconds(2));

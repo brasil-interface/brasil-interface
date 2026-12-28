@@ -58,7 +58,7 @@ final class CepTest extends TestCase
         self::assertStringStartsWith(self::BASE . '/', $first[0]);
         self::assertSame([5000, 'x/1'], [$first[1], $first[2]]);
         self::assertStringStartsWith('https://viacep.com.br/', $second[0]);
-        self::assertSame([10000, 'brasil-interface/1.0.0'], [$second[1], $second[2]]);
+        self::assertSame([10000, 'brasil-interface/1.1.0'], [$second[1], $second[2]]);
     }
 
     public function testTheDefaultProviderIsViaCepAndItsBaseFollowsTheProvider(): void
