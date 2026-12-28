@@ -31,6 +31,8 @@ class GitHub:
     reviewers: set[str] = field(default_factory=lambda: {"release-train", "release-manual"})
     approvals: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
     installs: dict[str, str] = field(default_factory=dict[str, str])
+    train_path: str = train.TRAIN
+    train_repo: str = train.REPO
 
     def push_tag(self, tag: str, sha: str) -> None:
         self.pushed.append(tag)
@@ -55,7 +57,7 @@ class GitHub:
             runs = [self.run(tag) for tag, sha in self.tags.items() if not tag.startswith("packages/") and sha in path]
             return {"workflow_runs": runs}
         if "workflows/release-train.yml/runs" in path:
-            run = {"id": 7, "path": train.TRAIN, "head_repository": {"full_name": train.REPO}}
+            run = {"id": 7, "path": self.train_path, "head_repository": {"full_name": self.train_repo}}
             return {"workflow_runs": [run]}
         if path.endswith("/approvals"):
             return {"items": self.approvals}
@@ -213,6 +215,21 @@ def test_only_an_approved_train_that_planned_the_tag_skips_the_second_approval(g
     for other in (approval(state="rejected"), approval("release")):
         github.approvals = [other]
         assert train.gate("ts-v1.1.0", SHA, root) == "release-manual"
+
+
+@pytest.mark.parametrize(
+    ("path", "repo", "environment"),
+    [
+        (f"{train.TRAIN}@refs/heads/main", train.REPO, "release"),
+        (".github/workflows/ci.yml", train.REPO, "release-manual"),
+        (train.TRAIN, "someone/fork", "release-manual"),
+    ],
+)
+def test_only_the_train_of_this_repository_counts(
+    github: GitHub, tmp_path: Path, path: str, repo: str, environment: str
+) -> None:
+    github.approvals, github.train_path, github.train_repo = [approval()], path, repo
+    assert train.gate("ts-v1.1.0", SHA, planned(tmp_path)) == environment
 
 
 def test_a_tag_by_hand_always_meets_a_reviewer(github: GitHub, tmp_path: Path) -> None:

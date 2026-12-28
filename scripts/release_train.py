@@ -372,7 +372,7 @@ def approved(tag: str, sha: str, root: Path) -> bool:
     reviews = [
         review
         for run in runs["workflow_runs"]
-        if run["path"] == TRAIN and run["head_repository"]["full_name"] == REPO
+        if run["path"].split("@")[0] == TRAIN and run["head_repository"]["full_name"] == REPO
         for review in api(f"actions/runs/{run['id']}/approvals")["items"]
     ]
     return any(

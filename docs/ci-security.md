@@ -177,6 +177,8 @@ Only Pietro, in one of two ways, and both pass a required reviewer:
 
 What this gives up: the workflow, scripts and allowlist that run are the ones in the tagged commit, so the guard and `release-manual` are **a safety catch against mistakes, not protection from someone who can create a release tag**. Someone with Pietro's admin login could tag a commit whose `release.yml` skips `release-manual`, and publish without an approval. Before, that needed a second step, an approval; but the same login could give that too. Protect the login: it was the real wall before and still is.
 
+One approval for everything also means it comes before the packages are built. What Pietro approves is the commit; the attestation then ties each file to that commit and run. The build still runs dependencies' code, with no credential, as it did before.
+
 | Way to create the tags | Why not, or why |
 |---|---|
 | `GITHUB_TOKEN` | a tag it pushes starts no workflow, and letting it past the ruleset would let every workflow with `contents: write` past |
@@ -206,8 +208,9 @@ For the release train, **to do by Pietro, in this order**. Until they are done t
    done
    # A second ruleset without the App: it may create release tags, never move or delete one.
    gh api "$R/rulesets/30238924" | jq '{name: "Release tags: final", target, enforcement, conditions, bypass_actors,
-     rules: [{type: "update"}, {type: "deletion"}, {type: "non_fast_forward"}]}' | gh api "$R/rulesets" --input -
-   # Then let the App past the first one.
+     rules: [{type: "update"}, {type: "deletion"}, {type: "non_fast_forward"}]}' | gh api -X POST "$R/rulesets" --input -
+   # Go on only if this prints "Release tags: final active". Then let the App past the first one.
+   gh api "$R/rulesets" --jq '.[] | select(.name == "Release tags: final") | "\(.name) \(.enforcement)"'
    gh api "$R/rulesets/30238924" | jq --argjson app "$APP_ID" '{name, target, enforcement, conditions, rules,
      bypass_actors: (.bypass_actors + [{actor_id: $app, actor_type: "Integration", bypass_mode: "always"}])}' |
      gh api -X PUT "$R/rulesets/30238924" --input -
