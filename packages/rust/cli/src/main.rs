@@ -68,6 +68,7 @@ fn escaped_error(mut error: clap::Error) -> clap::Error {
 
 fn cli() -> Command {
     let mut root = Command::new("brasili")
+        .version(env!("CARGO_PKG_VERSION"))
         .about("Brazilian documents, dates, amounts, Pix, boletos and public APIs, from one spec")
         .subcommand_required(true)
         .arg_required_else_help(true)

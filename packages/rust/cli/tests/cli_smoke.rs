@@ -99,6 +99,27 @@ fn notice_prints_the_notice_of_every_table_that_has_one() -> TestResult {
     Ok(())
 }
 
+#[test]
+fn version_flags_print_the_crate_version_on_one_line() -> TestResult {
+    let expected = format!("brasili {}\n", env!("CARGO_PKG_VERSION"));
+    for flag in ["--version", "-V"] {
+        let out = run(&[flag])?;
+        assert_eq!(out.status.code(), Some(0), "{flag}");
+        assert_eq!(String::from_utf8(out.stdout)?, expected, "{flag}");
+        assert!(out.stderr.is_empty(), "{flag}");
+    }
+    Ok(())
+}
+
+#[test]
+fn help_lists_the_version_flag() -> TestResult {
+    let out = run(&["--help"])?;
+    assert!(out.status.success());
+    let stdout = String::from_utf8(out.stdout)?;
+    assert!(stdout.contains("-V, --version"), "{stdout}");
+    Ok(())
+}
+
 fn kebab(ident: &str) -> String {
     let mut out = String::new();
     for (i, c) in ident.chars().enumerate() {
