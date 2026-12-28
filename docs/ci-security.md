@@ -170,7 +170,7 @@ Whether the same placeholder fits the other first manual releases (steps unchang
 
 Only Pietro, in one of two ways:
 
-- **The train.** The tags job is the only one that can act as the release GitHub App. The App's workload federation policy trusts one combination: this repository, `release-train.yml` on `main`, a `push`, and the environment `release-train`, whose reviewer is Pietro. There is no private key to steal. The App may write contents, on this repository only. It is not an admin, so the protection of `main` holds for it, and the ruleset lets it create release tags but not move or delete them.
+- **The train.** The tags job is the only one that can act as the release GitHub App. The App's workload federation policy trusts one combination: this repository, `release-train.yml` on `main`, a `push`, and the environment `release-train` (by its node id, in the claim `environment_node_id`), whose reviewer is Pietro. There is no private key to steal. The App may write contents, on this repository only. It is not an admin, so the protection of `main` holds for it, and the ruleset lets it create release tags but not move or delete them.
 - **By hand.** The ruleset lets only the admin role create the tag, and the run then waits in `release-manual`. A Go tag has no run: pushing it is the release, as it was before.
 
 `release` and `release-apis` have no reviewer of their own, or a release would need about 20 approvals. What still protects them: only a run on a release tag can enter them, and only the App (after the approval) and an admin can create such a tag.
@@ -192,7 +192,7 @@ One approval for everything also means it comes before the packages are built. W
 For the release train, **to do by Pietro, in this order**. Until they are done the train stops at its preflight and releases by hand work as before.
 
 1. **Release App** (creates the tags without a stored key). Organization `brasil-interface` > Settings > Developer settings > GitHub Apps > New GitHub App: name `brasil-interface-release`, homepage the repository, webhook off, repository permission **Contents: read and write** and nothing else, "Only on this account". Generate no private key. Install it on `brasil-interface/brasil-interface` only.
-2. **Its policy** (ties it to the approval). The App > Credentials > Workload federation > New policy: repository `brasil-interface/brasil-interface`, workflow `.github/workflows/release-train.yml`, branch `main`, selected events: `push`, and the extra claim `environment` = `release-train`. Without that claim the approval protects nothing.
+2. **Its policy** (ties it to the approval). The App > Credentials > Workload federation > New policy: repository `brasil-interface/brasil-interface`, workflow `.github/workflows/release-train.yml`, branch `main`, selected events: `push`, and the extra claim `environment_node_id` = the node id of the environment `release-train`, from `gh api repos/brasil-interface/brasil-interface/environments/release-train --jq .node_id`. GitHub's form refuses the claim `environment`. Without this claim the approval protects nothing. If the environment is deleted and created again, its id changes, and this policy must be updated.
 3. **Variable, environments and rulesets**, with an admin `gh` login. `APP_ID` and `CLIENT_ID` are on the App's page.
 
    ```sh
@@ -251,7 +251,7 @@ In place (names checked through the API on 2026-12-27; values cannot be read bac
 
 Still to do:
 
-- **Trusted publishers of npm `core` and `apis`** (step 5 above). The train changes nothing for any registry: the workflow stays `release.yml` and the environments stay `release` and `release-apis`. Every trusted publisher names repository owner `brasil-interface`, repository `brasil-interface`, workflow `release.yml` and an environment. Without the environment, any workflow named `release.yml` on any branch gets a token the registry accepts. A publisher registered before the move to the organization names `pietrobondioli` and no longer matches: GitHub's OIDC token carries the new owner and its IDs. For npm `core` and `apis`, register them just before their second version: the 2-day limit and the `npm publish` permission above apply to them too.
+- **Trusted publishers of npm `core` and `apis`** (step 5 above), added on 2026-12-28. They stay only if a release publishes both before 2026-12-30 10:36 UTC, since npm drops a trusted publisher that has not published within 2 days. Otherwise add them again with step 5. The train changes nothing for any registry: the workflow stays `release.yml` and the environments stay `release` and `release-apis`. Every trusted publisher names repository owner `brasil-interface`, repository `brasil-interface`, workflow `release.yml` and an environment. Without the environment, any workflow named `release.yml` on any branch gets a token the registry accepts. A publisher registered before the move to the organization names `pietrobondioli` and no longer matches: GitHub's OIDC token carries the new owner and its IDs. For npm `core` and `apis`, register them just before their second version: the 2-day limit and the `npm publish` permission above apply to them too.
 
 | Registry | Package | Environment | Also |
 |---|---|---|---|
