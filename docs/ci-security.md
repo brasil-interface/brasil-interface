@@ -100,7 +100,7 @@ Versions are plain `X.Y.Z`: no pre-release, no build part, no leading zero. A ne
 - **npm publisher missing:** register it (table below), re-run the failed jobs of the `ts` or `ts-apis` run, then those of the train.
 - **A mismatch, or a bug in the tagged commit:** that version is spent for that package. Fix it and release a new version.
 
-**By hand, the backup.** Bump the version in a pull request (`python3 -E -s scripts/release_bump.py`, or edit the files), and after the merge tag the commit yourself: `git tag <id>-v<version> <sha> && git push origin <id>-v<version>`, one push per tag, because GitHub starts nothing when more than three tags arrive at once. If the pull request contains `release/plan.json`, reject the train's approval first. Each tag's run waits for its own approval in `release-manual`. The ids are the keys of `PACKAGES`; Go tags are `packages/go/brasilinterface/v<version>` and `packages/go/brasilinterface-apis/v<version>`. Tags can go in any order, because `release.yml` waits where the order matters. `gh workflow run install-check.yml -f version=<version>` runs the install checks.
+**By hand, the backup.** Bump the version in a pull request (`python3 -E -s scripts/release_bump.py`, or edit the files), and after the merge tag the commit yourself: `git tag <id>-v<version> <sha> && git push origin <id>-v<version>`, one push per tag, because GitHub starts nothing when more than three tags arrive at once. If the pull request contains `release/plan.json`, reject the train's approval first. Each tag's run waits for its own approval in `release-manual`. **Go is the exception:** it has no run, so pushing its tag by hand is the release, with no approval after it. The ids are the keys of `PACKAGES`; Go tags are `packages/go/brasilinterface/v<version>` and `packages/go/brasilinterface-apis/v<version>`. Tags can go in any order, because `release.yml` waits where the order matters. `gh workflow run install-check.yml -f version=<version>` runs the install checks.
 
 The jobs of `release.yml`:
 
@@ -168,10 +168,10 @@ Whether the same placeholder fits the other first manual releases (steps unchang
 
 ### Who can start one
 
-Only Pietro, in one of two ways, and both pass a required reviewer:
+Only Pietro, in one of two ways:
 
 - **The train.** The tags job is the only one that can act as the release GitHub App. The App's workload federation policy trusts one combination: this repository, `release-train.yml` on `main`, a `push`, and the environment `release-train`, whose reviewer is Pietro. There is no private key to steal. The App may write contents, on this repository only. It is not an admin, so the protection of `main` holds for it, and the ruleset lets it create release tags but not move or delete them.
-- **By hand.** The ruleset lets only the admin role create the tag, and the run then waits in `release-manual`.
+- **By hand.** The ruleset lets only the admin role create the tag, and the run then waits in `release-manual`. A Go tag has no run: pushing it is the release, as it was before.
 
 `release` and `release-apis` have no reviewer of their own, or a release would need about 20 approvals. What still protects them: only a run on a release tag can enter them, and only the App (after the approval) and an admin can create such a tag.
 

@@ -113,6 +113,14 @@ def test_pub_compares_each_published_file_with_the_source(web: Answers, dist: Pa
     web["/api/packages/"] = (200, json.dumps({"archive_url": "https://pub.dev/archive"}).encode())
     web["pub.dev/archive"] = (200, data.getvalue())
     assert check("dart", VERSION, dist) is True
+    (dist / ".pubignore").write_text("/apis/\n", encoding="utf-8")
+    (dist / "apis").mkdir()
+    (dist / "apis" / "other").write_bytes(b"left out on purpose")
+    assert check("dart", VERSION, dist) is True
+    (dist / "forgotten").write_bytes(b"not in the archive")
+    with pytest.raises(MismatchError, match="forgotten"):
+        check("dart", VERSION, dist)
+    (dist / "forgotten").unlink()
     (dist / "file").write_bytes(b"another source")
     with pytest.raises(MismatchError):
         check("dart", VERSION, dist)

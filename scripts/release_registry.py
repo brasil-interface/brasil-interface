@@ -15,6 +15,7 @@ import hashlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -200,11 +201,25 @@ def maven(name: str, version: str, dist: Path | None) -> bool:
     )
 
 
-def pub(name: str, version: str, dist: Path | None) -> bool:
-    """Compare every file of the published archive with the package source.
+def pub_files(source: Path) -> dict[str, str]:
+    """Map each file pub would pack to its SHA-256: not hidden files, pubspec.lock or what .pubignore names."""
+    with tempfile.TemporaryDirectory() as folder:
+        copy = Path(folder) / "package"
+        shutil.copytree(source, copy, ignore=shutil.ignore_patterns(".git"))
+        for ignore in copy.rglob(".pubignore"):
+            ignore.replace(ignore.with_name(".gitignore"))
+        subprocess.run(["git", "init", "-q", str(copy)], check=True)
+        command = ["git", "-C", str(copy), "ls-files", "-z", "--others", "--exclude-standard"]
+        names = subprocess.run(command, capture_output=True, text=True, check=True).stdout.split("\0")
+        return {
+            name: sha256((copy / name).read_bytes())
+            for name in names
+            if name and name != "pubspec.lock" and not any(part.startswith(".") for part in Path(name).parts)
+        }
 
-    Source files the archive lacks are not an error, because .pubignore leaves some out on purpose.
-    """
+
+def pub(name: str, version: str, dist: Path | None) -> bool:
+    """Compare the published archive with the files pub would pack from the source: the same names and bytes."""
     found = get_json(f"https://pub.dev/api/packages/{name}/versions/{version}")
     if found and dist:
         with tarfile.open(fileobj=io.BytesIO(get(found["archive_url"]) or b"")) as archive:
@@ -213,9 +228,9 @@ def pub(name: str, version: str, dist: Path | None) -> bool:
                 for member in archive.getmembers()
                 if member.isfile() and (file := archive.extractfile(member))
             }
-        for file, digest in theirs.items():
-            ours = dist / file
-            same(f"{name} {version} {file}", digest, sha256(ours.read_bytes()) if ours.is_file() else "no such file")
+        ours = pub_files(dist)
+        for file in sorted(theirs.keys() | ours.keys()):
+            same(f"{name} {version} {file}", theirs.get(file, "no such file"), ours.get(file, "no such file"))
     return found is not None
 
 
