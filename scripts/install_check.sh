@@ -215,7 +215,7 @@ EXS
         cd release
         curl -fsSL --remote-name-all "$release/SHA256SUMS" "$release/$archive"
         grep -F "  $archive" SHA256SUMS | sha256sum -c -
-        case "$archive" in *.zip) unzip -q "$archive" "$exe" ;; *) tar -xzf "$archive" "$exe" ;; esac
+        case "$archive" in *.zip) 7z x -y "$archive" "$exe" > /dev/null ;; *) tar -xzf "$archive" "$exe" ;; esac
       )
       cmp "release/$exe" "$installed"
     }
