@@ -38,7 +38,7 @@ def version_of(pkg_id: str) -> str:
 def tree(tmp_path: Path) -> Path:
     """Return a copy of the files the guard reads, with nothing allowed."""
     paths = [pkg.guard_file for pkg in PACKAGES.values() if pkg.guard_file is not None]
-    paths += [path for sources in MANIFEST_VERSIONS.values() for path, _ in sources]
+    paths += [path for _, path, _ in SOURCES]
     for path in paths:
         target = tmp_path / path
         target.parent.mkdir(parents=True, exist_ok=True)

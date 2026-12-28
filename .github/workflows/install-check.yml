@@ -1,0 +1,84 @@
+# Install the released packages from the public registries and make one real call per language, plus the CLI.
+#
+# release-train.yml calls it after a release. By hand: `gh workflow run install-check.yml -f version=1.1.0`.
+# A pull request that touches it runs it on the version below. Read-only token, no secret, nothing published.
+name: Install check
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/install-check.yml
+      - scripts/install_check.sh
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The published version to install.
+        type: string
+        required: true
+  workflow_call:
+    inputs:
+      version:
+        description: The published version to install.
+        type: string
+        required: true
+      matrix:
+        description: The checks to run, from release_train.py wait.
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: install-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  install:
+    # release_train.py reads the results by this name.
+    name: Install check (${{ matrix.check }}, ${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Without a matrix: everything release_train.py install_matrix lists.
+        include: >-
+          ${{ fromJSON(inputs.matrix || '[
+          {"check":"ts","os":"ubuntu-24.04","ids":"ts ts-apis"},
+          {"check":"python","os":"ubuntu-24.04","ids":"python python-apis"},
+          {"check":"rust","os":"ubuntu-24.04","ids":"rust-core rust-apis"},
+          {"check":"java","os":"ubuntu-24.04","ids":"java java-apis"},
+          {"check":"csharp","os":"ubuntu-24.04","ids":"csharp csharp-apis"},
+          {"check":"php","os":"ubuntu-24.04","ids":"php php-apis"},
+          {"check":"ruby","os":"ubuntu-24.04","ids":"ruby ruby-apis"},
+          {"check":"dart","os":"ubuntu-24.04","ids":"dart dart-apis"},
+          {"check":"elixir","os":"ubuntu-24.04","ids":"elixir elixir-apis"},
+          {"check":"go","os":"ubuntu-24.04","ids":"go go-apis"},
+          {"check":"cli","os":"ubuntu-24.04","ids":"rust-cli"},
+          {"check":"cli","os":"macos-15","ids":"rust-cli"},
+          {"check":"cli","os":"windows-2025","ids":"rust-cli"}
+          ]') }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      # A pull request checks the last release that is complete on every registry.
+      VERSION: ${{ inputs.version || '1.0.0' }}
+      CHECK: ${{ matrix.check }}
+      IDS: ${{ matrix.ids }}
+    steps:
+      - if: runner.os == 'Linux'
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: matrix.check != 'cli'
+        uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - name: Install and call
+        run: |
+          read -ra ids <<< "$IDS"
+          shell=()
+          if [ "$CHECK" != cli ]; then shell=(nix develop ".#$CHECK" -c); fi
+          "${shell[@]}" bash scripts/install_check.sh "$CHECK" "$VERSION" "${ids[@]}"
