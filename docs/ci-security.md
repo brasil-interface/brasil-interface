@@ -96,7 +96,7 @@ Versions are plain `X.Y.Z`: no pre-release, no build part, no leading zero. A ne
 
 **When a step fails**, "Re-run failed jobs" is always safe. A tag already on this commit stays; one on another commit stops the train before it creates any. A publish job skips a version that is out with the same files and stops on other files. The report names the run to re-run for each package; after that, re-run the failed jobs of the train, which waits and checks again. Only a re-run of the tags job asks for approval again.
 
-- **No Mac runner:** only `rust-cli` waits for it, and nothing of the CLI is published before all its builds are attested. The other packages go out. GitHub may cancel a job that waits too long for a runner; re-run the failed jobs of the `rust-cli-v<version>` run, within 30 days. The train itself waits 5.5 hours, then fails and lists what is late.
+- **No Mac runner:** only `rust-cli` waits for it, and nothing of the CLI is published before all its builds are attested. The other packages go out. GitHub may cancel a job that waits too long for a runner; re-run the failed jobs of the `rust-cli-v<version>` run. GitHub allows that for 30 days, and the build files are kept as long. The train itself waits 5.5 hours, then fails and lists what is late.
 - **npm publisher missing:** register it (table below), re-run the failed jobs of the `ts` or `ts-apis` run, then those of the train.
 - **A mismatch, or a bug in the tagged commit:** that version is spent for that package. Fix it and release a new version.
 
@@ -128,7 +128,7 @@ Order matters in two places, and the order job of `release.yml` keeps it. Rust: 
 
 ### After a release
 
-- **WinGet** stays a pull request by hand, because Microsoft reviews it. The manifests are ready in the `cli-dist` artifact (7 days) or can be made again at any time from the public release; the paragraph above has the command. Automating it needs a personal token that can push to a fork of `microsoft/winget-pkgs`, a long-lived secret for a step that waits for a human anyway.
+- **WinGet** stays a pull request by hand, because Microsoft reviews it. The manifests are ready in the `cli-dist` artifact (30 days) or can be made again at any time from the public release; the paragraph above has the command. Automating it needs a personal token that can push to a fork of `microsoft/winget-pkgs`, a long-lived secret for a step that waits for a human anyway.
 - **Docs site.** It is on Cloudflare Pages by direct upload, by hand. Proposed, not built: a last job in `release-train.yml`, after the install checks, that builds `docs/` without a credential, hands the files over as an artifact, and uploads them with `wrangler pages deploy` from a second job in a new environment `docs-site` (only `main`, no reviewer, since it holds nothing but the site). It needs one new secret there, a Cloudflare API token with the single permission Account > Cloudflare Pages > Edit. Cloudflare cannot limit that token to one Pages project, so it could change every Pages site in the account: that is the cost to weigh.
 
 ### The first release of a package

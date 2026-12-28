@@ -155,9 +155,9 @@ release-pr: ## Open the version pull request; merging it starts the release: mak
 	git fetch -q origin main
 	@tree=$$(mktemp -d) && branch="chore/release-$(VERSION)" && \
 	trap 'git worktree remove --force "$$tree"' EXIT && \
-	git worktree add -q -b "$$branch" "$$tree" origin/main && cd "$$tree" && \
+	git worktree add -q --detach "$$tree" origin/main && cd "$$tree" && \
 	python3 -E -s scripts/release_bump.py "$(VERSION)" --notes "$$NOTES" $(if $(ONLY),--only $(ONLY)) && \
-	git add -A && git commit -q -m "chore(release): prepare $(VERSION)" && \
+	git switch -q -c "$$branch" && git add -A && git commit -q -m "chore(release): prepare $(VERSION)" && \
 	git push -q -u origin "$$branch" && \
 	{ printf 'Release %s.\n\n## Problem\n\nThese packages have changes that are not published: %s.\n\n## Solution\n\n%s\n\n' \
 	  "$(VERSION)" "$$(jq -r '.packages | join(", ")' release/plan.json)" "$$NOTES"; \
