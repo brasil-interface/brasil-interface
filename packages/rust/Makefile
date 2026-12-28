@@ -53,8 +53,11 @@ conformance:
 	cd $(ROOT) && python3 -E -s -m tools.conformance.run packages/rust/apis
 	cd $(ROOT) && python3 -E -s -m tools.conformance.fuzz packages/rust --n 10000
 
-pack: ## Package the core crate as cargo does; fail if a table ships without its notice (scripts/pack_check.py)
-	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; cargo package -p brasil_interface --no-verify --allow-dirty --target-dir "$$tmp" && python3 -I $(ROOT)/scripts/pack_check.py "$$tmp"/package/*.crate
+# --locked and the compile of each tarball are what release.yml runs. The three crates are packed together, so cargo
+# takes the siblings from here, not from crates.io: a change to core and cli in one pull request, or a new version
+# that is not published yet, still verifies.
+pack: ## Package every published crate and compile each from its tarball alone; fail if a table ships without its notice (scripts/pack_check.py)
+	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; cargo package --locked -p brasil_interface -p brasil_interface_apis -p brasili --allow-dirty --target-dir "$$tmp" && python3 -I $(ROOT)/scripts/pack_check.py "$$tmp"/package/brasil_interface*.crate
 
 ci: fmt lint test conformance pack
 

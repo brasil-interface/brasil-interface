@@ -1,5 +1,7 @@
 """Tests for the CLI data backend: the table of bundled data tables, and the refusals it makes."""
 
+import re
+
 import pytest
 
 from tools.codegen import model
@@ -30,23 +32,29 @@ def test_render_reads_reused_tables_from_core_and_keeps_its_own_copy_of_cep_rang
 
 def test_render_gives_the_cbo_notice_with_the_table() -> None:
     text = rust_cli_data.render(model.load())[rust_cli_data.OUT]
-    assert 'notice: Some(include_str!("../../core/cbo.NOTICE.md")),' in text
+    assert 'notice: Some(include_str!("../cbo.NOTICE.md")),' in text
     assert "notice: None," in text
 
 
-def test_notice_path_is_none_without_a_notice() -> None:
-    assert rust_cli_data.notice_path("states") is None
+def test_read_notice_is_none_without_a_notice() -> None:
+    assert rust_cli_data.read_notice("states") is None
 
 
-def test_notice_path_gives_the_banks_notice_copy_in_core() -> None:
-    assert rust_cli_data.notice_path("banks") == "../../core/banks.NOTICE.md"
+def test_render_writes_every_included_file_inside_the_cli_crate() -> None:
+    files = rust_cli_data.render(model.load())
+    included = re.findall(r'include_str!\("([^"]+)"\)', files[rust_cli_data.OUT])
+    assert sorted(included) == ["../banks.NOTICE.md", "../cbo.NOTICE.md", "../cid10.NOTICE.md"]
+    for path in included:
+        name = path.removeprefix("../")
+        spec = model.ROOT / rust_cli_data.SPEC_DATA / name
+        assert files[f"{rust_cli_data.CLI}/{name}"] == spec.read_text(encoding="utf-8")
 
 
 def test_render_refuses_a_notice_duty_without_a_notice(monkeypatch: pytest.MonkeyPatch) -> None:
     def no_notice(_stem: str) -> str | None:
         return None
 
-    monkeypatch.setattr(rust_cli_data, "notice_path", no_notice)
+    monkeypatch.setattr(rust_cli_data, "read_notice", no_notice)
     with pytest.raises(SystemExit, match="copy duty is a notice"):
         rust_cli_data.render(model.load())
 
@@ -54,12 +62,6 @@ def test_render_refuses_a_notice_duty_without_a_notice(monkeypatch: pytest.Monke
 def test_check_notice_does_not_read_the_word_notice_in_a_licence() -> None:
     raw: dict[str, object] = {"licence": "no notice required", "copyDuty": {"needs": "none", "reason": "r"}}
     rust_cli_data.check_notice("x", raw, None)
-
-
-def test_notice_path_refuses_a_notice_with_no_copy_in_core(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(rust_cli_data, "CORE", "packages/rust/nowhere")
-    with pytest.raises(SystemExit, match=r"cbo\.NOTICE\.md is in spec/data"):
-        rust_cli_data.notice_path("cbo")
 
 
 def test_check_columns_refuses_a_repeated_name() -> None:
