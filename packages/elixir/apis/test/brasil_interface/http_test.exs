@@ -62,7 +62,7 @@ defmodule BrasilInterface.Apis.HttpTest do
     assert {:ok, client} = Http.client("ibge.listStates", @default, [])
     assert client.base_url == "https://api.example.test"
     assert client.timeout == 10_000
-    assert client.user_agent == "brasil-interface/1.0.0"
+    assert client.user_agent == "brasil-interface/1.1.0"
   end
 
   test "client options replace the defaults, and a very long timeout is clamped" do

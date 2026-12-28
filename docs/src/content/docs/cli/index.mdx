@@ -16,8 +16,8 @@ Veja também a lista completa de comandos na [Referência da CLI](/cli/referenci
 | macOS, Linux | `brew install brasil-interface/tap/brasili` |
 | qualquer um com Node 18+ | `npm install -g @brasil-interface/brasili` |
 | Windows | `winget install BrasilInterface.Brasili` |
-| Debian, Ubuntu | `sudo apt install ./brasili_1.0.0-1_amd64.deb` |
-| Fedora, RHEL | `sudo dnf install ./brasili-1.0.0-1.x86_64.rpm` |
+| Debian, Ubuntu | `sudo apt install ./brasili_1.1.0-1_amd64.deb` |
+| Fedora, RHEL | `sudo dnf install ./brasili-1.1.0-1.x86_64.rpm` |
 | com Rust | `cargo install brasili` |
 | com Nix | `nix run github:brasil-interface/brasil-interface#brasili -- cpf is-valid 172.868.097-25` |
 
@@ -26,11 +26,11 @@ A versão nova chega ao WinGet alguns dias depois das outras, porque a Microsoft
 Os scripts instalam sem `sudo`, em `~/.local/bin` (Linux e macOS) ou `%LOCALAPPDATA%\Programs\brasili` (Windows), e só instalam se o arquivo bater com o `SHA256SUMS` da versão. Para outra pasta, use `BRASILI_INSTALL_DIR`. Para fixar uma versão:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/brasil-interface/brasil-interface/main/release/cli/install.sh | sh -s -- 1.0.0
+curl -fsSL https://raw.githubusercontent.com/brasil-interface/brasil-interface/main/release/cli/install.sh | sh -s -- 1.1.0
 ```
 
 ```powershell
-$env:BRASILI_VERSION = '1.0.0'; irm https://raw.githubusercontent.com/brasil-interface/brasil-interface/main/release/cli/install.ps1 | iex
+$env:BRASILI_VERSION = '1.1.0'; irm https://raw.githubusercontent.com/brasil-interface/brasil-interface/main/release/cli/install.ps1 | iex
 ```
 
 Os binários para Linux (x86_64 e arm64) são estáticos e rodam em qualquer distribuição. Os `.deb` e `.rpm`, para amd64 e arm64, estão na [página de versões](https://github.com/brasil-interface/brasil-interface/releases). Para conferir que um arquivo saiu do nosso CI:

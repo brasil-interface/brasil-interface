@@ -7,7 +7,7 @@
     <IsAotCompatible>true</IsAotCompatible>
     <IsTrimmable>true</IsTrimmable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Authors>Pietro Bondioli</Authors>
     <Description>Network clients for Brazilian public data: the BCB SGS series and the IBGE localities and CNAE. Separate from the BrasilInterface validators.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

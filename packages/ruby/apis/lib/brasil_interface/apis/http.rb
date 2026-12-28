@@ -10,7 +10,7 @@ module BrasilInterface
   module Apis
     # The HTTP client of the apis: GET only, no redirects, a deadline over each request (C-NET-1 to C-NET-6).
     module Http
-      VERSION = "1.0.0"
+      VERSION = "1.1.0"
       USER_AGENT = "brasil-interface/#{VERSION}"
       DEFAULT_TIMEOUT = 10 # seconds
       LONGEST_TIMEOUT = 1_000_000_000 # seconds; a longer timeout is clamped (C-NET-2)

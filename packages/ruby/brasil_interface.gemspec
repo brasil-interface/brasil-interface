@@ -2,7 +2,7 @@
 
 Gem::Specification.new do |spec|
   spec.name = "brasil_interface"
-  spec.version = "1.0.0"
+  spec.version = "1.1.0"
   spec.summary = "Brazilian documents, municipalities, holidays, amounts in words, Pix codes and boletos, from one cited spec."
   spec.authors = ["Pietro Bondioli"]
   spec.required_ruby_version = ">= 3.2"
