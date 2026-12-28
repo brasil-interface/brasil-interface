@@ -17,7 +17,6 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const REPO = 'https://github.com/brasil-interface/brasil-interface';
 
 const installCmds = [
   { label: 'npm', cmd: 'npm install @brasil-interface/core' },
@@ -29,8 +28,8 @@ const installCmds = [
   { label: 'dotnet', cmd: 'dotnet add package BrasilInterface' },
   { label: 'maven', cmd: 'br.com.brasil-interface:core' },
   { label: 'pub', cmd: 'dart pub add brasil_interface' },
-  { label: 'mix', cmd: '{:brasil_interface, "~> 0.1"}' },
-  { label: 'brasili', cmd: `cargo install --git ${REPO} brasili` },
+  { label: 'mix', cmd: '{:brasil_interface, "~> 1.0"}' },
+  { label: 'brasili', cmd: 'cargo install brasili' },
 ];
 
 const copy =
@@ -43,8 +42,6 @@ const copy =
         copyLabel: 'Copy',
         copiedLabel: 'Copied',
         installAria: 'Install command',
-        installNote:
-          'Registry packages are not published yet, so their commands work after the first release. The go and brasili commands install from the repo and work today.',
         strip: [
           { num: `${stats.languages}`, label: 'Languages with identical rules' },
           { num: `${stats.coreFunctions}`, label: 'Offline functions (browser-ready)' },
@@ -89,8 +86,6 @@ const copy =
           copyLabel: 'Copiar',
           copiedLabel: 'Copiado',
           installAria: 'Comando de instalación',
-          installNote:
-            'Los paquetes de registro aún no están publicados, así que sus comandos funcionarán con la primera versión. Los comandos de go y brasili se instalan desde el repositorio y ya funcionan.',
           strip: [
             { num: `${stats.languages}`, label: 'Lenguajes con reglas idénticas' },
             { num: `${stats.coreFunctions}`, label: 'Funciones sin conexión' },
@@ -134,8 +129,6 @@ const copy =
           copyLabel: 'Copiar',
           copiedLabel: 'Copiado',
           installAria: 'Comando de instalação',
-          installNote:
-            'Os pacotes de registro ainda não foram publicados, então os comandos deles passam a funcionar na primeira versão. Os comandos de go e brasili instalam direto do repositório e já funcionam.',
           strip: [
             { num: `${stats.languages}`, label: 'Linguagens com regras idênticas' },
             { num: `${stats.coreFunctions}`, label: 'Funções offline (rodam no navegador)' },
@@ -188,7 +181,6 @@ const copy =
         </a>
       </div>
 
-      <p class="bi-install-note">{copy.installNote}</p>
       <div class="bi-install not-content" data-install-switcher>
         <div class="bi-install-tabs" role="tablist" aria-label={copy.installAria}>
           {installCmds.map((item, idx) => (
@@ -389,12 +381,6 @@ const copy =
   .bi-btn--ghost:hover {
     border-color: var(--bi-accent);
     color: var(--bi-accent-text);
-  }
-
-  .bi-install-note {
-    margin: 1.4rem 0 0;
-    font-size: 0.9rem;
-    opacity: 0.8;
   }
 
   .bi-install {

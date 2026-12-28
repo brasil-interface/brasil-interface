@@ -1,6 +1,6 @@
 {
     "name": "brasil-interface/core",
-    "description": "Brazilian document validators: CPF, CNPJ, PIS, CNH, voter ID, RENAVAM. Generated values are test data only.",
+    "description": "Brazilian documents, municipalities, holidays, amounts in words, Pix codes and boletos, from one cited spec. Generated values are test data only.",
     "type": "library",
     "license": "MIT",
     "keywords": ["brazil", "brasil", "cpf", "cnpj", "pis", "cnh", "renavam", "voter-id", "pix", "boleto", "validation"],

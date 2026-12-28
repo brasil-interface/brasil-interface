@@ -2,8 +2,6 @@
 
 Brazilian documents, municipalities, holidays, amounts in words, Pix codes and boletos, from one cited spec. Targets .NET 8 and .NET 10, zero runtime dependencies, nullable-annotated.
 
-This package is private for now: it is not on NuGet until the release job exists (see `docs/ci-security.md`).
-
 ```csharp
 using BrasilInterface;
 

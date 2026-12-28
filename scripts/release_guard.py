@@ -53,7 +53,7 @@ PACKAGES: dict[str, Package] = {
         "packages/csharp/apis/src/BrasilInterface.Apis/BrasilInterface.Apis.csproj",
         "<IsPackable>false</IsPackable>",
     ),
-    # The release job uploads a bundle and never runs mvn deploy, so the release PR deletes this line.
+    # The release job uploads a bundle and never runs mvn deploy, so this line only blocks a deploy by hand.
     "java": Package(
         "maven", "packages/java", "packages/java/parent/pom.xml", "<maven.deploy.skip>true</maven.deploy.skip>"
     ),

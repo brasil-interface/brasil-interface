@@ -1,1 +1,21 @@
-[]
+[
+  "ts",
+  "ts-apis",
+  "python",
+  "python-apis",
+  "rust-core",
+  "rust-apis",
+  "rust-cli",
+  "csharp",
+  "csharp-apis",
+  "java",
+  "java-apis",
+  "ruby",
+  "ruby-apis",
+  "dart",
+  "dart-apis",
+  "elixir",
+  "elixir-apis",
+  "php",
+  "php-apis"
+]

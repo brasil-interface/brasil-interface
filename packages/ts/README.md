@@ -2,8 +2,6 @@
 
 Brazilian documents, municipalities, holidays, amounts in words, Pix codes and boletos, from one cited spec. ESM only, Node 20 or later, zero runtime dependencies.
 
-This package is private for now: it is not on npm until the release job exists (see `docs/ci-security.md`).
-
 ```ts
 import { cpf, currency, pixCode } from "@brasil-interface/core";
 

@@ -1,6 +1,6 @@
 name: brasil_interface
-description: "Brazilian document validators for the CPF family: CPF, CNPJ, PIS, CNH, voter ID and RENAVAM."
-version: 0.1.0
+description: "Brazilian documents, municipalities, holidays, amounts in words, Pix codes and boletos, from one cited spec."
+version: 1.0.0
 repository: https://github.com/brasil-interface/brasil-interface/tree/main/packages/dart
 issue_tracker: https://github.com/brasil-interface/brasil-interface/issues
 topics:
@@ -9,7 +9,6 @@ topics:
   - cnpj
   - validation
   - pix
-publish_to: none
 # pub.dev reads the licence from the LICENSE file next to this one, a copy of the MIT LICENSE at the repo root.
 
 environment:

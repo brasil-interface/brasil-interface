@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "brasil-interface-apis"
-version = "0.1.0"
+version = "1.0.0"
 description = "Clients for public Brazilian APIs: Banco Central time series (SGS) and IBGE localities and CNAE"
 readme = "README.md"
 license = "MIT"
@@ -12,7 +12,6 @@ license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Pietro Bondioli" }]
 keywords = ["brazil", "brazilian", "bcb", "sgs", "ibge", "cnae", "api"]
 classifiers = [
-    "Private :: Do Not Upload",
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.12",
     "Typing :: Typed",
@@ -39,8 +38,6 @@ exclude = ["_eval.py", "_registry*.py"]
 
 [tool.hatch.build.targets.sdist]
 only-include = ["src", "README.md"]
-# The license lives at the repo root; both sdist and wheel carry it.
-force-include = { "../../../LICENSE" = "LICENSE" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/brasil_interface_apis"]
