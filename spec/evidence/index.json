@@ -3047,6 +3047,23 @@
    "url": "https://github.com/Mcp-Brasil/mcp-brasil",
    "checked": "2026-12-29",
    "reason": "External MIT repository cited for endpoint discovery only; no files copied into evidence."
+  },
+  {
+   "id": "nfe-moc-7-0-anexo-i",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=J+I+v4eN00E=",
+     "sha256": "e15d2d06e6c7b31584bae1c86f3769c288d13f471fd4e5bb10f7342d425b33b4",
+     "format": "pdf",
+     "files": [
+      "nfe-moc-7-0-anexo-i-cstat.txt"
+     ],
+     "note": "TLS not verified: ICP-Brasil chain not in the host trust store. Pages 143-153 (§4.4.1-4.4.3) extracted with pdftotext -layout.",
+     "original": "nfe-moc-7-0-anexo-i-cstat.txt"
+    }
+   ]
   }
  ]
 }

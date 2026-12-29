@@ -54,6 +54,7 @@ pub mod municipality;
 pub mod nbs;
 pub mod ncm;
 pub mod nfe_key;
+pub mod nfe_rejection;
 pub mod nfse_key;
 pub mod number;
 pub mod passport;
@@ -108,6 +109,8 @@ pub mod generated_municipality_municipalities;
 pub mod generated_nbs_codes;
 #[doc(hidden)]
 pub mod generated_ncm_ncm;
+#[doc(hidden)]
+pub mod generated_nfe_rejection_nfe_rejection;
 #[doc(hidden)]
 pub mod generated_pix_key_area_codes;
 #[doc(hidden)]

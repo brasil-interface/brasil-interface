@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace BrasilInterface\Tests;
+
+use BrasilInterface\NfeRejection;
+use BrasilInterface\NfeRejectionInfo;
+use PHPUnit\Framework\TestCase;
+
+final class NfeRejectionTest extends TestCase
+{
+    public function testIsValidAcceptsTheThreeDigitsWithSpacesAtAnyPlaceAndAtTheEnds(): void
+    {
+        self::assertTrue(NfeRejection::isValid('100'));
+        self::assertTrue(NfeRejection::isValid('204'));
+        self::assertTrue(NfeRejection::isValid('301'));
+        self::assertTrue(NfeRejection::isValid(' 204 '));
+        self::assertTrue(NfeRejection::isValid('2 04'));
+    }
+
+    public function testIsValidRejectsACodeNotInTheTableAWrongLengthAndNonAsciiDigits(): void
+    {
+        self::assertFalse(NfeRejection::isValid('000'));
+        self::assertFalse(NfeRejection::isValid('20'));
+        self::assertFalse(NfeRejection::isValid('2040'));
+        self::assertFalse(NfeRejection::isValid('20A'));
+        self::assertFalse(NfeRejection::isValid(''));
+        self::assertFalse(NfeRejection::isValid('２０４'));
+    }
+
+    public function testGetReturnsTheRecordAndNullForAnUnknownCode(): void
+    {
+        self::assertEquals(
+            new NfeRejectionInfo('100', 'processing', 'Autorizado o uso da NF-e'),
+            NfeRejection::get('100'),
+        );
+        self::assertEquals(
+            new NfeRejectionInfo('204', 'rejected', 'Rejeição: Duplicidade de NF-e [nRec:999999999999999]'),
+            NfeRejection::get(' 204 '),
+        );
+        self::assertEquals(
+            new NfeRejectionInfo('301', 'denied', 'Uso Denegado: Irregularidade fiscal do emitente'),
+            NfeRejection::get('301'),
+        );
+        self::assertNull(NfeRejection::get('000'));
+        self::assertNull(NfeRejection::get(''));
+    }
+}

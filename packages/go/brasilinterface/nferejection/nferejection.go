@@ -1,0 +1,47 @@
+// Package nferejection checks and looks up the NF-e/NFC-e SEFAZ status and rejection codes (cStat) from the
+// 612 rows of MOC 7.0 Anexo I. A code is three digits; the spaces are optional.
+package nferejection
+
+import (
+	"slices"
+
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/internal/check"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/internal/norm"
+)
+
+const rule1 = "nfeRejection.R1"
+
+// shape is the normalisation of R1. Only the space is a separator (C-NORM-3); any other character is invalid.
+var shape = &norm.Shape{
+	Rule: rule1, SymbolRule: rule1, AlphabetRule: rule1,
+	Separators: " ", Alphabet: check.Decimal, Lengths: []int{3},
+}
+
+// Info is the record of an NF-e cStat code (nfeRejection.R3): the code, category and official MOC 7.0 message.
+type Info struct {
+	Code     string `json:"code"`
+	Category string `json:"category"`
+	Message  string `json:"message"`
+}
+
+// IsValid reports whether v is one of the 612 codes of the table (nfeRejection.R2). A malformed value is false.
+func IsValid(v string) bool {
+	_, ok := Get(v)
+	return ok
+}
+
+// Get returns the record of a code, false when v is not one of the 612 codes (C-NULL-1). Get never fails.
+func Get(v string) (Info, bool) {
+	c, ok := norm.Canonical(v, shape)
+	if !ok {
+		return Info{}, false
+	}
+	i := slices.IndexFunc(nfeRejection, func(r nfeRejectionRow) bool { return r.code == c })
+	if i < 0 {
+		return Info{}, false
+	}
+	r := nfeRejection[i]
+	return Info{
+		Code: r.code, Category: r.category, Message: r.message,
+	}, true
+}

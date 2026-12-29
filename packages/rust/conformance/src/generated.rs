@@ -47,6 +47,7 @@ mod municipality;
 mod nbs;
 mod ncm;
 mod nfe_key;
+mod nfe_rejection;
 mod nfse_key;
 mod number;
 mod passport;

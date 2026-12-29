@@ -1,0 +1,47 @@
+package br.com.brasilinterface;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+class NfeRejectionTest {
+  @Test
+  void acceptsThreeDigitsWithSpacesAtAnyPlaceAndAtTheEnds() {
+    assertTrue(NfeRejection.isValid("100"));
+    assertTrue(NfeRejection.isValid("204"));
+    assertTrue(NfeRejection.isValid("301"));
+    assertTrue(NfeRejection.isValid(" 204 "));
+    assertTrue(NfeRejection.isValid("2 04"));
+  }
+
+  @Test
+  void rejectsUnknownCodesWrongLengthsLettersAndFullwidthDigits() {
+    assertFalse(NfeRejection.isValid("000"));
+    assertFalse(NfeRejection.isValid("20"));
+    assertFalse(NfeRejection.isValid("2040"));
+    assertFalse(NfeRejection.isValid("20A"));
+    assertFalse(NfeRejection.isValid(""));
+    assertFalse(NfeRejection.isValid("２０４"));
+    assertFalse(NfeRejection.isValid(null));
+  }
+
+  @Test
+  void returnsRecordOfCodeAndNoneForUnknownOne() {
+    assertEquals(
+        Optional.of(
+            new NfeRejection.NfeRejectionInfo("100", "processing", "Autorizado o uso da NF-e")),
+        NfeRejection.get("100"));
+    assertEquals(
+        Optional.of(
+            new NfeRejection.NfeRejectionInfo(
+                "204", "rejected", "Rejeição: Duplicidade de NF-e [nRec:999999999999999]")),
+        NfeRejection.get(" 204 "));
+    assertEquals("denied", NfeRejection.get("301").orElseThrow().category());
+    assertEquals(Optional.empty(), NfeRejection.get("000"));
+    assertEquals(Optional.empty(), NfeRejection.get(""));
+    assertEquals(Optional.empty(), NfeRejection.get(null));
+  }
+}

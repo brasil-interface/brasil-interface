@@ -1,0 +1,14 @@
+module BrasilInterface
+  module NfeRejection
+    class NfeRejectionInfo < Data
+      attr_reader code: String
+      attr_reader category: String
+      attr_reader message: String
+
+      def self.new: (code: String, category: String, message: String) -> instance
+    end
+
+    def self?.valid?: (value) -> bool
+    def self?.get: (value) -> NfeRejectionInfo?
+  end
+end

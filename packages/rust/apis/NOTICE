@@ -174,3 +174,13 @@ Fonte: IBGE, API de Localidades (/estados): https://servicodados.ibge.gov.br/api
 capital de cada UF nas páginas de UF do IBGE; fuso por UF, Lei nº 12.876/2013, art. 1º.
 
 Terms: IBGE public data. No licence is stated in the file. Credit: IBGE.
+
+---
+
+data.nfeRejection (spec/data/nfeRejection.json, DEC-450)
+
+Fonte: ENCAT / Portal Nacional da NF-e — MOC 7.0 Anexo I (Leiaute e Regras de Validação da NF-e e da NFC-e), §4.4.1–4.4.3 (pp. 143–153)
+https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=J+I+v4eN00E=
+
+Terms: Public government technical manual. No restrictive licence is stated.
+Changes: Extracted 612 unique three-digit cStat codes with category (`processing`, `rejected`, `denied`) and verbatim MOC 7.0 message.

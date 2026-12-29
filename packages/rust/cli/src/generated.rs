@@ -50,6 +50,7 @@ mod municipality;
 mod nbs;
 mod ncm;
 mod nfe_key;
+mod nfe_rejection;
 mod nfse_key;
 mod number;
 mod passport;
@@ -186,6 +187,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     nbs::DOMAINS,
     ncm::DOMAINS,
     nfe_key::DOMAINS,
+    nfe_rejection::DOMAINS,
     nfse_key::DOMAINS,
     number::DOMAINS,
     passport::DOMAINS,
@@ -255,6 +257,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     nbs::COMMANDS,
     ncm::COMMANDS,
     nfe_key::COMMANDS,
+    nfe_rejection::COMMANDS,
     nfse_key::COMMANDS,
     number::COMMANDS,
     passport::COMMANDS,
@@ -324,6 +327,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     nbs::MCP_MEMBERS,
     ncm::MCP_MEMBERS,
     nfe_key::MCP_MEMBERS,
+    nfe_rejection::MCP_MEMBERS,
     nfse_key::MCP_MEMBERS,
     number::MCP_MEMBERS,
     passport::MCP_MEMBERS,
@@ -497,6 +501,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "nbs" => nbs::call(op, request),
         "ncm" => ncm::call(op, request),
         "nfeKey" => nfe_key::call(op, request),
+        "nfeRejection" => nfe_rejection::call(op, request),
         "nfseKey" => nfse_key::call(op, request),
         "number" => number::call(op, request),
         "passport" => passport::call(op, request),

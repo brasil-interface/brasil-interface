@@ -38,6 +38,7 @@ export * as municipality from "./domains/municipality.js";
 export * as nbs from "./domains/nbs.js";
 export * as ncm from "./domains/ncm.js";
 export * as nfeKey from "./domains/nfeKey.js";
+export * as nfeRejection from "./domains/nfeRejection.js";
 export * as nfseKey from "./domains/nfseKey.js";
 export * as number from "./domains/number.js";
 export * as passport from "./domains/passport.js";

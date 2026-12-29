@@ -1,0 +1,47 @@
+import 'package:brasil_interface/nfe_rejection.dart' as nfe_rejection;
+import 'package:test/test.dart';
+
+void main() {
+  test('accepts three digits with spaces at any place and at the ends', () {
+    expect(nfe_rejection.isValid('100'), isTrue);
+    expect(nfe_rejection.isValid('204'), isTrue);
+    expect(nfe_rejection.isValid('301'), isTrue);
+    expect(nfe_rejection.isValid(' 204 '), isTrue);
+    expect(nfe_rejection.isValid('2 04'), isTrue);
+  });
+
+  test(
+    'rejects a code not in the table, a wrong length and non-ASCII digits',
+    () {
+      expect(nfe_rejection.isValid('000'), isFalse);
+      expect(nfe_rejection.isValid('20'), isFalse);
+      expect(nfe_rejection.isValid('2040'), isFalse);
+      expect(nfe_rejection.isValid('20A'), isFalse);
+      expect(nfe_rejection.isValid(''), isFalse);
+      expect(nfe_rejection.isValid('２０４'), isFalse);
+    },
+  );
+
+  test('returns the record of a code, and null for an unknown one', () {
+    final processing = nfe_rejection.get('100');
+    expect(processing?.code, '100');
+    expect(processing?.category, 'processing');
+    expect(processing?.message, 'Autorizado o uso da NF-e');
+
+    final rejected = nfe_rejection.get(' 204 ');
+    expect(rejected?.code, '204');
+    expect(rejected?.category, 'rejected');
+    expect(
+      rejected?.message,
+      'Rejeição: Duplicidade de NF-e [nRec:999999999999999]',
+    );
+
+    final denied = nfe_rejection.get('301');
+    expect(denied?.code, '301');
+    expect(denied?.category, 'denied');
+    expect(denied?.message, 'Uso Denegado: Irregularidade fiscal do emitente');
+
+    expect(nfe_rejection.get('000'), isNull);
+    expect(nfe_rejection.get(''), isNull);
+  });
+}

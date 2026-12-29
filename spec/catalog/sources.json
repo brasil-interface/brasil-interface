@@ -766,6 +766,15 @@
    "note": "Index page, fetched 2026-12-20. Its footer states Creative Commons Atribuição-SemDerivações 3.0 Não Adaptada (CC BY-ND 3.0) for the site content. Read for that licence; the table is mte-cbo-ocupacao."
   },
   {
+   "id": "nfe-moc-7-0-anexo-i",
+   "title": "MOC 7.0 Anexo I — Leiaute e Regras de Validação da NF-e e da NFC-e",
+   "issuer": "ENCAT/Receita",
+   "tier": 1,
+   "status": "cited",
+   "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=J+I+v4eN00E=",
+   "note": "Official NF-e/NFC-e MOC 7.0 Anexo I. §4.4.1-4.4.3 (pp. 143-153) lists processing, rejection, and denial cStat codes (DEC-450)."
+  },
+  {
    "id": "nfe-nt-2025-002",
    "title": "NF-e NT 2025.002 v1.61",
    "issuer": "ENCAT/Receita",

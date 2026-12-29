@@ -1,0 +1,40 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class NfeRejectionTest < Minitest::Test
+  NFE_REJECTION = BrasilInterface::NfeRejection
+
+  def test_accepts_three_digits_with_spaces_at_any_place_and_at_the_ends
+    assert NFE_REJECTION.valid?("100")
+    assert NFE_REJECTION.valid?("204")
+    assert NFE_REJECTION.valid?("301")
+    assert NFE_REJECTION.valid?(" 204 ")
+    assert NFE_REJECTION.valid?("2 04")
+  end
+
+  def test_rejects_an_unknown_code_a_wrong_length_a_letter_and_fullwidth_digits
+    ["000", "20", "2040", "20A", "", "２０４"].each { |v| refute NFE_REJECTION.valid?(v) }
+  end
+
+  def test_a_value_that_is_not_a_string_or_is_over_256_characters_is_false
+    refute NFE_REJECTION.valid?(nil)
+    refute NFE_REJECTION.valid?("2" * 257)
+  end
+
+  def test_get_returns_the_record_of_a_code
+    assert_equal({code: "100", category: "processing", message: "Autorizado o uso da NF-e"},
+      NFE_REJECTION.get("100").to_h)
+    assert_equal(
+      {code: "204", category: "rejected", message: "Rejeição: Duplicidade de NF-e [nRec:999999999999999]"},
+      NFE_REJECTION.get(" 204 ").to_h
+    )
+    assert_equal "denied", NFE_REJECTION.get("301").category
+  end
+
+  def test_get_returns_nil_for_an_unknown_code
+    assert_nil NFE_REJECTION.get("000")
+    assert_nil NFE_REJECTION.get("")
+    assert_nil NFE_REJECTION.get(nil)
+  end
+end
