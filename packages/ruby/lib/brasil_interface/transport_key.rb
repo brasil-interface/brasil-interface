@@ -81,7 +81,7 @@ module BrasilInterface
       fn = "#{kind.domain}.build"
       raise Error.bad_argument(fn, "fields", "#{kind.domain}.R11", "fields must be a record") unless fields.is_a?(Data)
 
-      given = {model:}.merge(fields.to_h)
+      given = model ? fields.to_h.merge(model:) : fields.to_h
       body = +""
       READERS.each do |name, (rule, read)|
         field = Wire.camel(name)
