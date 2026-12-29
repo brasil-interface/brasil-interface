@@ -169,4 +169,15 @@ defmodule BrasilInterface.MdfeKeyTest do
     assert {:error, %Error{kind: :invalid_argument, rule: "mdfeKey.R11", field: "fields"}} =
              MdfeKey.build(nil)
   end
+
+  test "the ! functions return the value alone, and raise the error" do
+    assert MdfeKey.format!(@valid) == elem(MdfeKey.format(@valid), 1)
+    assert MdfeKey.parse!(@valid) == @valid
+    assert %MdfeKey.Info{issuer: "47300005000101"} = MdfeKey.get_info!(@valid)
+    assert MdfeKey.build!(@fields) == @valid
+
+    for call <- [&MdfeKey.format!/1, &MdfeKey.parse!/1, &MdfeKey.get_info!/1, &MdfeKey.build!/1] do
+      assert_raise Error, fn -> call.("1") end
+    end
+  end
 end
