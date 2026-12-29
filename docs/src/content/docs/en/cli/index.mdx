@@ -121,6 +121,10 @@ brasili scan --mask app.log > app.masked.log
 
 It exits `0` when nothing is found, `1` when something is and `2` when an input cannot be read: a missing file, a folder, UTF-16 text or a line over 1,000,000 characters. The other inputs are still searched. Exit `0` does not prove that a file is clean: a number written in another form, such as with spaces, is not found.
 
+## Pix simulator (`pix-server`)
+
+`brasili pix-server` opens a server on your computer that imitates the Pix API of the Banco Central, for tests. There is no bank and no money. See the [simulator guide](/en/cli/pix-server/).
+
 ## Data tables (`brasili data`)
 
 `brasili data list` prints the name of each bundled table. `brasili data export <table> --format csv` prints the header line and one line per row on stdout. The provenance (data version, licence, sources, and the notice when the table has one) goes to stderr. `--format json` prints one object: the provenance under `provenance`, then `columns`, and `rows`, where each row is keyed by column name. If the reader closes the pipe early, as `| head` does, the command stops quietly and exits `0`.

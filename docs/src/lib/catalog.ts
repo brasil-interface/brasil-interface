@@ -278,6 +278,12 @@ export function mcpRefHref(locale: Locale): string {
   return '/mcp/ferramentas/';
 }
 
+export function pixServerHref(locale: Locale): string {
+  if (locale === 'en') return '/en/cli/pix-server/';
+  if (locale === 'es') return '/es/cli/pix-server/';
+  return '/cli/pix-server/';
+}
+
 export function sqlHref(locale: Locale): string {
   if (locale === 'en') return '/en/sql/';
   if (locale === 'es') return '/es/sql/';
