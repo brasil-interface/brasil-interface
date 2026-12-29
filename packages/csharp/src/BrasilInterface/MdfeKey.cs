@@ -70,8 +70,13 @@ public static class MdfeKey
     /// <summary>Builds a key from its fields and computes the check digit (mdfeKey.R11). Throws <c>invalid_argument</c> for the first wrong field.</summary>
     public static string Build(MdfeKeyInput? fields)
     {
-        string key = Key.Build(fields is null ? null : [fields.Uf, fields.YearMonth, fields.Issuer, "58", fields.Series, fields.Number, fields.EmissionType, fields.NumericCode]);
-        return SeriesFits(Cnpj.IsValid(fields?.Issuer), key)
+        if (fields is null)
+        {
+            return Key.Build(null);
+        }
+
+        string key = Key.Build([fields.Uf, fields.YearMonth, fields.Issuer, "58", fields.Series, fields.Number, fields.EmissionType, fields.NumericCode]);
+        return SeriesFits(Cnpj.IsValid(fields.Issuer), key)
             ? key
             : throw BrasilInterfaceException.BadArgument("mdfeKey.build", "series", "mdfeKey.R18", "the series does not fit the issuer");
     }
