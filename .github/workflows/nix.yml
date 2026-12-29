@@ -1,0 +1,48 @@
+# The flake's `brasili` package, installed the way a user does: `nix run` and `nix profile install`.
+#
+# A pull request that changes the flake or the Rust code runs it. Read-only token, no secret, nothing published:
+# users build from the repository itself.
+name: Nix package
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/nix.yml
+      - flake.nix
+      - flake.lock
+      - packages/rust/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nix-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Nix package (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - if: runner.os == 'Linux'
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - name: nix run
+        run: test "$(nix run --print-build-logs .#brasili -- cpf is-valid 172.868.097-25)" = true
+      - name: nix profile install
+        run: |
+          nix profile install --profile "$RUNNER_TEMP/profile" .#brasili
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' packages/rust/Cargo.toml | head -1)
+          test "$("$RUNNER_TEMP/profile/bin/brasili" --version)" = "brasili $version"
+          for notice in LICENSE NOTICE banks.NOTICE.md cbo.NOTICE.md cid10.NOTICE.md; do
+            cmp "packages/rust/cli/$notice" "$RUNNER_TEMP/profile/share/doc/brasili/$notice"
+          done
