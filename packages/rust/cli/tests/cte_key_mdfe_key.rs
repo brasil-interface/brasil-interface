@@ -69,6 +69,26 @@ fn build_names_the_rule_of_the_first_wrong_field() -> TestResult {
 }
 
 #[test]
+fn build_refuses_each_missing_field() -> TestResult {
+    for (domain, fields) in [("cte-key", CTE_FIELDS), ("mdfe-key", MDFE_FIELDS)] {
+        let fields: serde_json::Map<String, Value> = serde_json::from_str(fields)?;
+        for name in fields.keys() {
+            let mut rest = fields.clone();
+            rest.remove(name);
+            let error = error_of(&[domain, "build", &Value::from(rest).to_string()])?;
+            assert_eq!(error["kind"], "invalid_argument", "{domain} {name}");
+            let rule = if domain == "cte-key" {
+                "cteKey.R11"
+            } else {
+                "mdfeKey.R11"
+            };
+            assert_eq!(error["rule"], rule, "{domain} {name}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn explain_steps_through_the_check_digit() -> TestResult {
     let report: Value =
         serde_json::from_str(&stdout_of(&["explain", "cte-key", CTE_KEY, "--json"])?)?;

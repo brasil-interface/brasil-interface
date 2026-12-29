@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "transport_key"
+
 module BrasilInterface
   # CT-e access key: the NF-e layout, with a model of 57 (CT-e), 64 (GTV-e) or 67 (CT-e OS) (cteKey.R1 to cteKey.R17).
   module CteKey

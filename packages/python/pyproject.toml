@@ -99,8 +99,8 @@ select = ["ALL"]
 "src/brasil_interface/pis.py" = ["A001"]
 "src/brasil_interface/rg.py" = ["A001"]
 "src/brasil_interface/state.py" = ["A001"]
-# boleto.format: the name is fixed by spec/conventions/naming.json. Approved by bob, the coordinator.
 "src/brasil_interface/suframa.py" = ["A001"]
+# boleto.format: the name is fixed by spec/conventions/naming.json. Approved by bob, the coordinator.
 # cbo.format: `format` is the spec name (naming.json), so the module hides the builtin. Approved by bob, the coordinator.
 # The MTE prints a acute accent (U+00B4) in the title of 773410 ("d´água"). The table keeps the source text unchanged (DEC-121), so the generated file is exempt from RUF001 for that one character. Approved by bob, the coordinator.
 # cnae: approved by bob (coordinating agent) in this PR: `format` is the public name the interface fixes (cnae.format, C-NAME-1), as cfop.format is.

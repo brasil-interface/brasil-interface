@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "transport_key"
+
 module BrasilInterface
   # MDF-e access key: the NF-e layout, with the model 58 (mdfeKey.R1 to mdfeKey.R17).
   module MdfeKey
