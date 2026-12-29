@@ -7,7 +7,7 @@ namespace BrasilInterface;
 use BrasilInterface\Internal\TransportKey;
 
 /**
- * MDF-e access key, the 44 characters of a transport document of model 58 (mdfeKey.R1 to mdfeKey.R17). From July 2026
+ * MDF-e access key, the 44 characters of a transport document of model 58 (mdfeKey.R1 to mdfeKey.R18). From July 2026
  * the root and branch of the issuer CNPJ may have letters.
  */
 final class MdfeKey
@@ -54,11 +54,11 @@ final class MdfeKey
     /**
      * Builds an MDF-e access key from its fields and computes the check digit (mdfeKey.R11).
      *
-     * @throws BrasilInterfaceException invalid_argument naming the first field that is wrong (mdfeKey.R12 to R17)
+     * @throws BrasilInterfaceException invalid_argument naming the first field that is wrong (mdfeKey.R12 to R18)
      */
     public static function build(MdfeKeyInput $fields): string
     {
-        return self::key()->build([
+        $key = self::key()->build([
             'uf' => $fields->uf,
             'yearMonth' => $fields->yearMonth,
             'issuer' => $fields->issuer,
@@ -68,6 +68,19 @@ final class MdfeKey
             'emissionType' => $fields->emissionType,
             'numericCode' => $fields->numericCode,
         ]);
+        if (!self::seriesFits(Cnpj::isValid($fields->issuer), $key)) {
+            throw BrasilInterfaceException::badArgument('mdfeKey.build', 'series', 'mdfeKey.R18', 'the series does not fit the issuer');
+        }
+
+        return $key;
+    }
+
+    /** Whether the series is one of a company, or of a person: 920 to 969, or any in the emission type 3 (mdfeKey.R18). */
+    private static function seriesFits(bool $company, string $key): bool
+    {
+        $reserved = \preg_match('/\A9[2-6]/', \substr($key, 22, 3)) === 1;
+
+        return $company ? !$reserved : $reserved || $key[34] === '3';
     }
 
     private static function key(): TransportKey

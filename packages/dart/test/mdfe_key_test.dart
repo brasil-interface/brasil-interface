@@ -123,8 +123,9 @@ void main() {
   });
 
   test('takes the CNPJ or CPF of the issuer, masked or not (R14)', () {
-    String issuerOf(String issuer) =>
-        mdfe_key.getInfo(mdfe_key.build(_fields(issuer: issuer))).issuer;
+    String issuerOf(String issuer) => mdfe_key
+        .getInfo(mdfe_key.build(_fields(issuer: issuer, emissionType: '3')))
+        .issuer;
 
     expect(issuerOf('47.300.005/0001-01'), '47300005000101');
     expect(issuerOf('12.abc.345/01de-35'), '12ABC34501DE35');
@@ -132,7 +133,12 @@ void main() {
     expect(issuerOf('00017286809725'), '00017286809725');
   });
 
-  test('refuses the first wrong field with its rule and name (R12 to R17)', () {
+  test('takes a CPF in the series 920 to 969 (R18)', () {
+    final key = mdfe_key.build(_fields(issuer: '17286809725', series: '920'));
+    expect(mdfe_key.getInfo(key).series, '920');
+  });
+
+  test('refuses the first wrong field with its rule and name (R12 to R18)', () {
     const fn = 'mdfeKey.build';
     const invalid = mdfe_key.ErrorKind.invalidArgument;
     final cases = <(mdfe_key.MdfeKeyInput, String, String)>[
@@ -145,6 +151,9 @@ void main() {
       (_fields(emissionType: '4'), 'emissionType', 'mdfeKey.R16'),
       (_fields(numericCode: '1'), 'numericCode', 'mdfeKey.R17'),
       (_fields(number: '0', numericCode: 'x'), 'number', 'mdfeKey.R15'),
+      (_fields(issuer: '17286809725'), 'series', 'mdfeKey.R18'),
+      (_fields(series: '920'), 'series', 'mdfeKey.R18'),
+      (_fields(series: '969'), 'series', 'mdfeKey.R18'),
     ];
     for (final (input, field, rule) in cases) {
       expect(

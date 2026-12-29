@@ -1,12 +1,15 @@
 package br.com.brasilinterface;
 
 import java.util.Map;
+import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
-/** MDF-e access key: 44 characters, the NF-e layout with model 58 (mdfeKey.R1 to R17). */
+/** MDF-e access key: 44 characters, the NF-e layout with model 58 (mdfeKey.R1 to R18). */
 public final class MdfeKey {
   private static final TransportKey.Kind KIND =
       TransportKey.kind("mdfeKey", Map.of("58", "123"), 2012);
+
+  private static final Pattern PERSON_SERIES = Pattern.compile("9[2-6][0-9]");
 
   private MdfeKey() {}
 
@@ -71,22 +74,40 @@ public final class MdfeKey {
   }
 
   /**
-   * An MDF-e access key from its fields, with its check digit (mdfeKey.R11 to R17). Throws for the
+   * An MDF-e access key from its fields, with its check digit (mdfeKey.R11 to R18). Throws for the
    * first wrong field.
    */
   public static String build(@Nullable MdfeKeyInput fields) {
     if (fields == null) {
       throw TransportKey.noFields(KIND);
     }
-    return TransportKey.build(
-        KIND,
-        fields.uf(),
-        fields.yearMonth(),
-        fields.issuer(),
-        "58",
-        fields.series(),
-        fields.number(),
-        fields.emissionType(),
-        fields.numericCode());
+    String key =
+        TransportKey.build(
+            KIND,
+            fields.uf(),
+            fields.yearMonth(),
+            fields.issuer(),
+            "58",
+            fields.series(),
+            fields.number(),
+            fields.emissionType(),
+            fields.numericCode());
+    if (!seriesFits(Cnpj.isValid(fields.issuer()), key)) {
+      throw BrasilInterfaceException.badArgument(
+          "mdfeKey.build",
+          "series",
+          "mdfeKey.R18",
+          "mdfeKey.build: the series does not fit the issuer");
+    }
+    return key;
+  }
+
+  /**
+   * Whether the series of the key is one of a company, or of a person: 920 to 969, or any in the
+   * emission type 3 (mdfeKey.R18).
+   */
+  private static boolean seriesFits(boolean company, String key) {
+    boolean reserved = PERSON_SERIES.matcher(key.substring(22, 25)).matches();
+    return company ? !reserved : reserved || key.charAt(34) == '3';
   }
 }

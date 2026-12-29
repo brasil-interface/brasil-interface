@@ -131,7 +131,7 @@ defmodule BrasilInterface.MdfeKeyTest do
     assert {:ok, key} = MdfeKey.build(%{@fields | issuer: "12.abc.345/01de-35"})
     assert {:ok, %MdfeKey.Info{issuer: "12ABC34501DE35"}} = MdfeKey.get_info(key)
 
-    assert {:ok, key} = MdfeKey.build(%{@fields | issuer: "00017286809725"})
+    assert {:ok, key} = MdfeKey.build(%{@fields | issuer: "00017286809725", emission_type: "3"})
     assert {:ok, %MdfeKey.Info{issuer: "00017286809725"}} = MdfeKey.get_info(key)
   end
 
@@ -147,6 +147,9 @@ defmodule BrasilInterface.MdfeKeyTest do
           {:emission_type, "4", "mdfeKey.R16", "emissionType"},
           {:emission_type, "", "mdfeKey.R16", "emissionType"},
           {:numeric_code, "x", "mdfeKey.R17", "numericCode"},
+          {:issuer, "17286809725", "mdfeKey.R18", "series"},
+          {:series, "920", "mdfeKey.R18", "series"},
+          {:series, "969", "mdfeKey.R18", "series"},
           {:number, 1, "mdfeKey.R11", "number"},
           {:uf, nil, "mdfeKey.R11", "uf"}
         ] do

@@ -24,7 +24,7 @@ public sealed record MdfeKeyInput
     /// <summary>A valid CNPJ or CPF, masked or not (mdfeKey.R14).</summary>
     public required string Issuer { get; init; }
 
-    /// <summary>One to three digits (mdfeKey.R15).</summary>
+    /// <summary>One to three digits (mdfeKey.R15): 920 to 969 for a CPF, unless the emission type is 3, and never for a CNPJ (mdfeKey.R18).</summary>
     public required string Series { get; init; }
 
     /// <summary>One to nine digits, not zero (mdfeKey.R15).</summary>
@@ -37,7 +37,7 @@ public sealed record MdfeKeyInput
     public required string NumericCode { get; init; }
 }
 
-/// <summary>MDF-e access key: the NF-e layout with model 58 (mdfeKey.R1 to R17).</summary>
+/// <summary>MDF-e access key: the NF-e layout with model 58 (mdfeKey.R1 to R18).</summary>
 public static class MdfeKey
 {
     private static readonly TransportKey Key = new("mdfeKey", new Dictionary<string, string> { ["58"] = "123" }, 2012);
@@ -68,5 +68,18 @@ public static class MdfeKey
     }
 
     /// <summary>Builds a key from its fields and computes the check digit (mdfeKey.R11). Throws <c>invalid_argument</c> for the first wrong field.</summary>
-    public static string Build(MdfeKeyInput? fields) => Key.Build(fields is null ? null : [fields.Uf, fields.YearMonth, fields.Issuer, "58", fields.Series, fields.Number, fields.EmissionType, fields.NumericCode]);
+    public static string Build(MdfeKeyInput? fields)
+    {
+        string key = Key.Build(fields is null ? null : [fields.Uf, fields.YearMonth, fields.Issuer, "58", fields.Series, fields.Number, fields.EmissionType, fields.NumericCode]);
+        return SeriesFits(Cnpj.IsValid(fields?.Issuer), key)
+            ? key
+            : throw BrasilInterfaceException.BadArgument("mdfeKey.build", "series", "mdfeKey.R18", "the series does not fit the issuer");
+    }
+
+    /// <summary>Whether the series is one of a company, or of a person: 920 to 969, or any in the emission type 3 (mdfeKey.R18).</summary>
+    private static bool SeriesFits(bool company, string key)
+    {
+        bool reserved = key[22] == '9' && key[23] is >= '2' and <= '6';
+        return company ? !reserved : reserved || key[34] == '3';
+    }
 }

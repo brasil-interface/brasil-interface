@@ -117,6 +117,19 @@ class MdfeKeyTest {
         "mdfeKey.R13");
   }
 
+  @Test
+  void buildFitsTheSeriesToTheIssuer() {
+    String cpf = "172.868.097-25";
+    assertEquals("920", MdfeKey.getInfo(MdfeKey.build(person(cpf, "920", "1"))).series());
+    assertEquals("001", MdfeKey.getInfo(MdfeKey.build(person(cpf, "1", "3"))).series());
+    assertBuildError(person(cpf, "1", "1"), "series", "mdfeKey.R18");
+    assertBuildError(withSeries("969"), "series", "mdfeKey.R18");
+  }
+
+  private static MdfeKey.MdfeKeyInput person(String issuer, String series, String emissionType) {
+    return new MdfeKey.MdfeKeyInput("35", "2026-07", issuer, series, "1", emissionType, "00000001");
+  }
+
   private static MdfeKey.MdfeKeyInput input(String issuer, String series, String number) {
     return new MdfeKey.MdfeKeyInput("35", "2026-07", issuer, series, number, "1", "00000001");
   }
@@ -151,7 +164,7 @@ class MdfeKeyTest {
   }
 
   private static String issuerOf(String issuer) {
-    return MdfeKey.getInfo(MdfeKey.build(withIssuer(issuer))).issuer();
+    return MdfeKey.getInfo(MdfeKey.build(person(issuer, "1", "3"))).issuer();
   }
 
   private static void assertBuildError(

@@ -1,4 +1,4 @@
-"""Reference answer for cteKey.build and mdfeKey.build (rules R5, R6 and R11 to R17 of each domain).
+"""Reference answer for cteKey.build and mdfeKey.build (rules R5, R6 and R11 to R17, and mdfeKey.R18).
 
 R14 asks the cnpj and cpf contracts whether the issuer is valid, so the caller passes that check in.
 """
@@ -47,6 +47,7 @@ FIRST_YEAR = {"cteKey": 9, "mdfeKey": 12}  # R13, the two digits of the year
 EMISSION_TYPES = {"57": "134578", "64": "1278", "67": "1578", "58": "123"}  # R16
 MDFE_MODEL = "58"  # mdfeKey.R5
 MODELS = {"57", "64", "67"}  # cteKey.R5
+PERSON_SERIES = re.compile(r"9[2-6][0-9]")  # mdfeKey.R18
 CPF_PADDING = "000"  # R14
 ISSUER_LENGTH = 14
 
@@ -73,6 +74,13 @@ def digits_of(raw: str, size: int) -> str:
     if not re.fullmatch(rf"[0-9]{{1,{size}}}", raw):
         raise bad()
     return raw.rjust(size, "0")
+
+
+def series_fits(series: str, emission_type: str, *, company: bool) -> bool:
+    """mdfeKey.R18: 920 to 969 is for a person, who takes another series only in the emission type 3."""
+    if PERSON_SERIES.fullmatch(series):
+        return not company
+    return company or emission_type == "3"
 
 
 def check_digit(body: str) -> str:
@@ -105,13 +113,18 @@ def build(domain: str, fields: object, status: Status) -> str:
         or not re.fullmatch(r"[0-9]{8}", f["numericCode"])
     ):
         raise bad()
+    issuer = issuer_of(f["issuer"], status)
+    series = digits_of(f["series"], 3)
+    company = status("cnpj", f["issuer"])[1] is None
+    if domain == "mdfeKey" and not series_fits(series, f["emissionType"], company=company):
+        raise bad()
     body = (
         f["uf"]
         + ym[1]
         + ym[2]
-        + issuer_of(f["issuer"], status)
+        + issuer
         + model
-        + digits_of(f["series"], 3)
+        + series
         + number
         + f["emissionType"]
         + f["numericCode"]

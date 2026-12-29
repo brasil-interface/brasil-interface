@@ -1,13 +1,14 @@
 # Copyright 2023-2026 Pietro Bondioli
 defmodule BrasilInterface.MdfeKey do
   @moduledoc """
-  MDF-e access key: 44 characters, shown in groups of four (mdfeKey.R1 to mdfeKey.R17).
+  MDF-e access key: 44 characters, shown in groups of four (mdfeKey.R1 to mdfeKey.R18).
 
   The model is always 58. `valid?/1` checks the shape, the model and the check digit. `format/1`
   and `parse/1` check the shape and the model only. `get_info/1` needs a valid check digit. `build/1`
   takes the fields and computes the check digit; it has no `model` field.
   """
 
+  alias BrasilInterface.Cnpj
   alias BrasilInterface.Error
   alias BrasilInterface.TransportKey
 
@@ -61,6 +62,7 @@ defmodule BrasilInterface.MdfeKey do
           }
   end
 
+  @person_series Enum.map(920..969, &Integer.to_string/1)
   @kind %{domain: "mdfeKey", models: %{"58" => ~w(1 2 3)}, first_year: 2012}
 
   @doc "Whether `value` is an MDF-e access key with a valid model and check digit (mdfeKey.R1 to mdfeKey.R6). A bad value gives `false`."
@@ -81,7 +83,27 @@ defmodule BrasilInterface.MdfeKey do
     with {:ok, fields} <- TransportKey.get_info(@kind, value), do: {:ok, struct(Info, fields)}
   end
 
-  @doc "Build an MDF-e access key from its fields and compute the check digit (mdfeKey.R11). A wrong field gives `invalid_argument`."
+  @doc "Build an MDF-e access key from its fields and compute the check digit (mdfeKey.R11 to mdfeKey.R18). A wrong field gives `invalid_argument`."
   @spec build(term()) :: {:ok, String.t()} | {:error, Error.t()}
-  def build(fields), do: TransportKey.build(@kind, fields, "58")
+  def build(fields) do
+    with {:ok, key} <- TransportKey.build(@kind, fields, "58") do
+      if series_fits?(Cnpj.valid?(fields.issuer), key), do: {:ok, key}, else: bad_series()
+    end
+  end
+
+  # Whether the series is one of a company, or of a person: 920 to 969, or any in the emission type 3 (R18).
+  defp series_fits?(company, key) do
+    reserved = binary_part(key, 22, 3) in @person_series
+    if company, do: not reserved, else: reserved or binary_part(key, 34, 1) == "3"
+  end
+
+  defp bad_series do
+    {:error,
+     Error.bad_argument(
+       "mdfeKey.build",
+       "series",
+       "mdfeKey.R18",
+       "mdfeKey.build: the series does not fit the issuer"
+     )}
+  end
 end

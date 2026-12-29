@@ -116,6 +116,11 @@ final class MdfeKeyTest extends TestCase
         self::assertSame(self::VALID, MdfeKey::build(new MdfeKeyInput(...array_merge(self::FIELDS, ['series' => '001', 'number' => '000000001']))));
     }
 
+    public function testBuildTakesACpfInTheSeriesOfAPerson(): void
+    {
+        self::assertSame('35260700017286809725589200000000011000000019', MdfeKey::build(new MdfeKeyInput(...array_merge(self::FIELDS, ['issuer' => '17286809725', 'series' => '920']))));
+    }
+
     /** @return iterable<string, array{string, string}> */
     public static function issuers(): iterable
     {
@@ -128,10 +133,10 @@ final class MdfeKeyTest extends TestCase
     #[DataProvider('issuers')]
     public function testBuildTakesACnpjOrACpfAsTheIssuer(string $issuer, string $expected): void
     {
-        self::assertSame($expected, MdfeKey::getInfo(MdfeKey::build(new MdfeKeyInput(...array_merge(self::FIELDS, ['issuer' => $issuer]))))->issuer);
+        self::assertSame($expected, MdfeKey::getInfo(MdfeKey::build(new MdfeKeyInput(...array_merge(self::FIELDS, ['issuer' => $issuer, 'emissionType' => '3']))))->issuer);
     }
 
-    /** @return iterable<string, array{string, string, string}> */
+    /** @return iterable<string, array{0: string, 1: string, 2: string, 3?: string}> */
     public static function badFields(): iterable
     {
         yield 'uf' => ['uf', '20', 'mdfeKey.R12'];
@@ -143,11 +148,13 @@ final class MdfeKeyTest extends TestCase
         yield 'number zero' => ['number', '000', 'mdfeKey.R15'];
         yield 'emission type 4' => ['emissionType', '4', 'mdfeKey.R16'];
         yield 'emission type empty' => ['emissionType', '', 'mdfeKey.R16'];
+        yield 'a CPF with the series of a company' => ['issuer', '17286809725', 'mdfeKey.R18', 'series'];
+        yield 'a CNPJ with the series of a person' => ['series', '969', 'mdfeKey.R18'];
         yield 'numeric code of one digit' => ['numericCode', '1', 'mdfeKey.R17'];
     }
 
     #[DataProvider('badFields')]
-    public function testBuildRaisesInvalidArgumentWithTheFirstWrongField(string $field, string $value, string $rule): void
+    public function testBuildRaisesInvalidArgumentWithTheFirstWrongField(string $field, string $value, string $rule, ?string $named = null): void
     {
         try {
             MdfeKey::build(new MdfeKeyInput(...array_merge(self::FIELDS, [$field => $value])));
@@ -156,7 +163,7 @@ final class MdfeKeyTest extends TestCase
             self::assertSame(ErrorKind::InvalidArgument, $e->kind);
             self::assertSame('mdfeKey.build', $e->function);
             self::assertSame($rule, $e->rule);
-            self::assertSame($field, $e->field);
+            self::assertSame($named ?? $field, $e->field);
         }
     }
 }
