@@ -107,7 +107,7 @@ Quoted fields, doubled quotes, commas and line breaks inside quotes, CRLF or LF 
 
 ## Documents in files (`scan`)
 
-`brasili scan [FILE]...` looks for CPFs and CNPJs in files, or in stdin when there is no file or the file is `-`. It uses the rules of [`documentScan`](/en/functions/documentScan/find/): the shape of the document, with or without its mask, and the right check digits. The number itself is never printed, only its place and its mask, so the output can go to a CI log.
+`brasili scan [FILE]...` looks for CPFs and CNPJs in files, or in stdin when there is no file or the file is `-`. It uses the rules of [`documentScan`](/en/functions/documentscan/find/): the shape of the document, with or without its mask, and the right check digits. The number itself is never printed, only its place and its mask, so the output can go to a CI log.
 
 ```sh
 brasili scan app.log fixtures/*.json
