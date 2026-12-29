@@ -1,0 +1,53 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ListaParlamentarEmExercicio": {
+          "Metadados": {
+            "Versao": "29/12/2026 20:21:31",
+            "VersaoServico": "4",
+            "DataVersaoServico": "2020-07-15",
+            "DescricaoDataSet": "Lista dos Parlamentares que estão atualmente em Exercício. Informações atuais sobre o Parlamentar."
+          },
+          "Parlamentares": {
+            "Parlamentar": [
+              {
+                "IdentificacaoParlamentar": {
+                  "CodigoParlamentar": "5672",
+                  "NomeParlamentar": "Alan Rick",
+                  "NomeCompletoParlamentar": "Alan Rick Miranda",
+                  "SexoParlamentar": "Masculino",
+                  "SiglaPartidoParlamentar": "REPUBLICANOS",
+                  "UfParlamentar": "AC",
+                  "UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg",
+                  "UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672",
+                  "EmailParlamentar": "sen.alanrick@senado.leg.br"
+                }
+              },
+              {
+                "IdentificacaoParlamentar": {
+                  "CodigoParlamentar": "5257",
+                  "NomeParlamentar": "Renzo Braz",
+                  "NomeCompletoParlamentar": "Renzo do Amaral Braz",
+                  "SexoParlamentar": "Masculino",
+                  "SiglaPartidoParlamentar": "PP",
+                  "UfParlamentar": "MG",
+                  "UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5257.jpg",
+                  "UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5257"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+]

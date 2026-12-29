@@ -1,0 +1,45 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://legis.senado.leg.br/dadosabertos/materia/160000.json"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "DetalheMateria": {
+          "Metadados": {
+            "Versao": "29/12/2026 20:31:12",
+            "VersaoServico": "7",
+            "DataVersaoServico": "2021-09-14",
+            "DescricaoDataSet": "Detalhes da matéria.",
+            "Descontinuacao": {
+              "DataDepreciacao": "2025-03-18",
+              "DataDesativacaoCompleta": "2026-02-01",
+              "UrlServicoSubstituto": "https://legis.senado.leg.br/dadosabertos/processo/{idProcesso}"
+            }
+          },
+          "Materia": {
+            "IdentificacaoMateria": {
+              "CodigoMateria": "160000",
+              "SiglaSubtipoMateria": "PL",
+              "DescricaoSubtipoMateria": "Projeto de Lei",
+              "NumeroMateria": "04507",
+              "AnoMateria": "2023",
+              "DescricaoIdentificacaoMateria": "PL 4507/2023",
+              "IndicadorTramitando": "Sim"
+            },
+            "DadosBasicosMateria": {
+              "EmentaMateria": "Dispõe sobre a prorrogação do pagamento de financiamentos relacionados a operações de crédito rural em caso de prejuízo por queda nos preços dos produtos vinculados a atividade rural financiada.",
+              "Autor": "Senador Alan Rick (UNIÃO/AC)",
+              "DataApresentacao": "2023-09-15"
+            }
+          }
+        }
+      }
+    }
+  }
+]

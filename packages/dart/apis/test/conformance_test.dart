@@ -44,6 +44,7 @@ List<Map<String, Object?>> _loadCases() {
       'cep.apis',
       'ibge',
       'ipeadata',
+      'senado',
       'siconfi',
     ],
     'tools/replay/cases': [
@@ -52,6 +53,7 @@ List<Map<String, Object?>> _loadCases() {
       'cep',
       'ibge',
       'ipeadata',
+      'senado',
       'siconfi',
     ],
   };

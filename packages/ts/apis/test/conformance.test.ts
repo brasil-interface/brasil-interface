@@ -15,10 +15,30 @@ interface Case {
 }
 
 const FILES = [
-  ...["bcbFocus", "bcbPtax", "bcbSgs", "brasilApi", "cep.apis", "ibge", "ipeadata", "siconfi"].map(
+  ...[
+    "bcbFocus",
+    "bcbPtax",
+    "bcbSgs",
+    "brasilApi",
+    "cep.apis",
+    "ibge",
+    "ipeadata",
+    "senado",
+    "siconfi",
+  ].map(
     (stem) => `spec/cases/${stem}.json`,
   ),
-  ...["bcbFocus", "bcbPtax", "bcbSgs", "brasilApi", "cep", "ibge", "ipeadata", "siconfi"].map(
+  ...[
+    "bcbFocus",
+    "bcbPtax",
+    "bcbSgs",
+    "brasilApi",
+    "cep",
+    "ibge",
+    "ipeadata",
+    "senado",
+    "siconfi",
+  ].map(
     (stem) => `tools/replay/cases/${stem}.json`,
   ),
 ];

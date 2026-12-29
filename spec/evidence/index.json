@@ -3180,6 +3180,37 @@
      "original": "ipeadata-odata4-metadata.xml"
     }
    ]
+  },
+  {
+   "id": "senado-dados-abertos-api",
+   "status": "elsewhere",
+   "path": "spec/domains/senado/fixtures/",
+   "note": "Live REST API responses probed on 2026-12-29 are saved as trimmed fixtures in spec/domains/senado/fixtures/ (public officeholders and matters only)."
+  },
+  {
+   "id": "senado-dados-abertos-xsd",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://legis.senado.leg.br/dadosabertos/dados/DetalheParlamentarv6.xsd",
+     "sha256": "01fa6e5602020edc659a254b445dff8338a949336b4a7638fba92d4216cfb980",
+     "format": "xml",
+     "files": [
+      "senado-detalhe-parlamentar-v6.xsd"
+     ],
+     "original": "senado-detalhe-parlamentar-v6.xsd"
+    },
+    {
+     "url": "https://legis.senado.leg.br/dadosabertos/dados/DetalheMateriav7.xsd",
+     "sha256": "22f0ca7dc7f2dfe84135135e19b8e9b2c39a975079640fe2319d9a2b8c531634",
+     "format": "xml",
+     "files": [
+      "senado-detalhe-materia-v7.xsd"
+     ],
+     "original": "senado-detalhe-materia-v7.xsd"
+    }
+   ]
   }
  ]
 }

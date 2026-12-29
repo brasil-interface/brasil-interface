@@ -40,6 +40,7 @@ import network
 import phone
 import pixcode
 import ptax
+import senado
 import siconfi
 from norm import CAP, CASE_OFFSET, WHITE, RefError, collapse, fold, trim
 from norm import uf as norm_uf
@@ -480,6 +481,7 @@ NETWORK: dict[str, Callable[[dict[str, Any], dict[str, Any], network.Http], obje
     "cep": cep.answer,
     "ibge": ibge.answer,
     "ipeadata": ipeadata.answer,
+    "senado": senado.answer,
     "siconfi": siconfi.answer,
 }
 

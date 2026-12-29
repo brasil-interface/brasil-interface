@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+  <xs:element name="AnoMateria" type="xs:int"/>
+  <xs:element name="AnoNorma" type="xs:int"/>
+  <xs:element name="Assunto">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="AssuntoEspecifico" minOccurs="0"/>
+        <xs:element ref="AssuntoGeral" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AssuntoEspecifico">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="Codigo" minOccurs="0"/>
+        <xs:element ref="Descricao" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AssuntoGeral">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="Codigo" minOccurs="0"/>
+        <xs:element ref="Descricao" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Autor" type="xs:string"/>
+  <xs:element name="CasaIniciadoraNoLegislativo" type="xs:string"/>
+  <xs:element name="Classificacao">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="CodigoClasse" minOccurs="0"/>
+        <xs:element ref="DescricaoClasse" minOccurs="0"/>
+        <xs:element ref="DescricaoClasseHierarquica" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Classificacoes">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="Classificacao" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Codigo" type="xs:int"/>
+  <xs:element name="CodigoClasse" type="xs:int"/>
+  <xs:element name="CodigoMateria" type="xs:int"/>
+  <xs:element name="CodigoNatureza" type="xs:int"/>
+  <xs:element name="CodigoNorma" type="xs:int"/>
+  <xs:element name="DadosBasicosMateria">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="EmentaMateria" minOccurs="0"/>
+        <xs:element ref="ExplicacaoEmentaMateria" minOccurs="0"/>
+        <xs:element name="ObservacaoMateria" type="xs:string" minOccurs="0" />
+        <xs:element name="ApelidoMateria" type="xs:string" minOccurs="0" />
+        <xs:element ref="IndexacaoMateria" minOccurs="0"/>
+        <xs:element ref="Autor" minOccurs="0"/>
+        <xs:element ref="CasaIniciadoraNoLegislativo" minOccurs="0"/>
+        <xs:element name="NumeroRepublicacaoMpv" type="xs:int" minOccurs="0"/>
+        <xs:element name="IdentificacaoComissaoMpv" minOccurs="0">
+            <xs:complexType>
+                <xs:sequence>
+                    <xs:element name="CodigoComissao" type="xs:int" minOccurs="0"/>
+                    <xs:element name="SiglaComissao" type="xs:string" minOccurs="0"/>
+                    <xs:element name="NomeComissao" type="xs:string" minOccurs="0"/>
+                    <xs:element name="SiglaCasaComissao" type="xs:string" minOccurs="0"/>
+                </xs:sequence>
+            </xs:complexType>
+        </xs:element>
+        <xs:element ref="IndicadorComplementar" minOccurs="0"/>
+        <xs:element ref="DataApresentacao" minOccurs="0"/>
+        <xs:element ref="DataLeitura" minOccurs="0"/>
+        <xs:element ref="SiglaCasaLeitura" minOccurs="0"/>
+        <xs:element ref="NaturezaMateria" minOccurs="0"/>
+        <xs:element name="CodMateriaAntecessoraNoSenado" type="xs:int" minOccurs="0" />
+        <xs:element name="CodMateriaSucessoraNoSenado" type="xs:int" minOccurs="0" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Data" type="xs:string"/>
+  <xs:element name="DataAnexacao" type="xs:date"/>
+  <xs:element name="DataApresentacao" type="xs:string"/>
+  <xs:element name="DataDepreciacao" type="xs:string"/>
+  <xs:element name="DataDesanexacao" type="xs:date"/>
+  <xs:element name="DataDesativacaoCompleta" type="xs:string"/>
+  <xs:element name="DataLeitura" type="xs:string"/>
+  <xs:element name="DataNorma" type="xs:string"/>
+  <xs:element name="DataPublicacao" type="xs:string"/>
+  <xs:element name="DataVersaoServico" type="xs:string"/>
+  <xs:element name="Decisao">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="Data" minOccurs="0"/>
+        <xs:element ref="Sigla" minOccurs="0"/>
+        <xs:element ref="Descricao" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DecisaoEDestino">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="Decisao" minOccurs="0"/>
+        <xs:element ref="Destino" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Descontinuacao">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="DataDepreciacao" minOccurs="0"/>
+        <xs:element ref="DataDesativacaoCompleta" minOccurs="0"/>
+        <xs:element ref="UrlServicoSubstituto" minOccurs="0"/>
+        <xs:element ref="VersaoServicoSubstituto" minOccurs="0"/>
+        <xs:element ref="UrlDocServicoSubstituto" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Descricao" type="xs:string"/>
+  <xs:element name="DescricaoClasse" type="xs:string"/>
+  <xs:element name="DescricaoClasseHierarquica" type="xs:string"/>
+  <xs:element name="DescricaoDataSet" type="xs:string"/>
+  <xs:element name="DescricaoIdentificacaoMateria" type="xs:string"/>
+  <xs:element name="DescricaoNatureza" type="xs:string"/>
+  <xs:element name="DescricaoObjetivoProcesso" type="xs:string"/>
+  <xs:element name="DescricaoServico" type="xs:string"/>
+  <xs:element name="DescricaoSubtipoMateria" type="xs:string"/>
+  <xs:element name="DescricaoTipoNorma" type="xs:string"/>
+  <xs:element name="DescricaoTipoNumeracao" type="xs:string"/>
+  <xs:element name="DescricaoVeiculoPublicacao" type="xs:string"/>
+  <xs:element name="Destino">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="Sigla" minOccurs="0"/>
+        <xs:element ref="Descricao" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DetalheMateria">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="Metadados" minOccurs="0"/>
+        <xs:element ref="Materia" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="EmentaMateria" type="xs:string"/>
+  <xs:element name="ExplicacaoEmentaMateria" type="xs:string"/>
+  <xs:element name="IdentificacaoMateria">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="CodigoMateria" minOccurs="0"/>
+        <xs:element ref="SiglaCasaIdentificacaoMateria" minOccurs="0"/>
+        <xs:element ref="SiglaSubtipoMateria" minOccurs="0"/>
+        <xs:element ref="DescricaoSubtipoMateria" minOccurs="0"/>
+        <xs:element ref="NumeroMateria" minOccurs="0"/>
+        <xs:element ref="AnoMateria" minOccurs="0"/>
+        <xs:element name="SiglaComissaoRequerimento" type="xs:string" minOccurs="0"/>
+        <xs:element ref="DescricaoObjetivoProcesso" minOccurs="0"/>
+        <xs:element ref="DescricaoIdentificacaoMateria" minOccurs="0"/>
+        <xs:element ref="IndicadorTramitando" minOccurs="0"/>
+        <xs:element ref="IdentificacaoProcesso" minOccurs="0"/>
+        <xs:element ref="SiglaTipoRelacao" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="IdentificacaoNorma">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="CodigoNorma" minOccurs="0"/>
+        <xs:element ref="SiglaTipoNorma" minOccurs="0"/>
+        <xs:element ref="DescricaoTipoNorma" minOccurs="0"/>
+        <xs:element ref="NumeroNorma" minOccurs="0"/>
+        <xs:element ref="AnoNorma" minOccurs="0"/>
+        <xs:element ref="UrlNorma" minOccurs="0"/>
+        <xs:element ref="DataNorma" minOccurs="0"/>
+        <xs:element name="ObservacaoNorma" type="xs:string" minOccurs="0" />
+        <xs:element ref="DataPublicacao" minOccurs="0"/>
+        <xs:element ref="SiglaVeiculoPublicacao" minOccurs="0"/>
+        <xs:element ref="DescricaoVeiculoPublicacao" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="IdentificacaoProcesso" type="xs:int"/>
+  <xs:element name="IndexacaoMateria" type="xs:string"/>
+  <xs:element name="IndicadorComplementar" type="xs:string"/>
+  <xs:element name="IndicadorTramitando" type="xs:string"/>
+  <xs:element name="Materia">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="IdentificacaoMateria" minOccurs="0"/>
+        <xs:element ref="DadosBasicosMateria" minOccurs="0"/>
+        <xs:element ref="Classificacoes" minOccurs="0"/>
+        <xs:element ref="Assunto" minOccurs="0"/>
+        <xs:element ref="OrigemMateria" minOccurs="0"/>
+        <xs:element ref="OutrosNumerosDaMateria" minOccurs="0"/>
+        <xs:element ref="MateriasAnexadas" minOccurs="0"/>
+        <xs:element ref="MateriasRelacionadas" minOccurs="0"/>
+        <xs:element ref="DecisaoEDestino" minOccurs="0"/>
+        <xs:element ref="NormaGerada" minOccurs="0"/>
+        <xs:element ref="OutrasInformacoes" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="MateriaAnexada">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="IdentificacaoMateria"/>
+        <xs:element ref="DataAnexacao"/>
+        <xs:element ref="DataDesanexacao" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="MateriaRelacionada">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="IdentificacaoMateria"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="MateriasAnexadas">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="MateriaPrincipal" minOccurs="0" maxOccurs="unbounded">
+            <xs:complexType>
+            <xs:sequence>
+                <xs:element ref="IdentificacaoMateria"/>
+                <xs:element ref="DataAnexacao"/>
+                <xs:element ref="DataDesanexacao" minOccurs="0"/>
+            </xs:sequence>
+            </xs:complexType>
+        </xs:element>
+        <xs:element ref="MateriaAnexada" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="MateriasRelacionadas">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="MateriaRelacionada" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Metadados">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="Versao" minOccurs="0"/>
+        <xs:element ref="VersaoServico" minOccurs="0"/>
+        <xs:element ref="DataVersaoServico" minOccurs="0"/>
+        <xs:element ref="Descontinuacao" minOccurs="0"/>
+        <xs:element ref="DescricaoDataSet" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="NaturezaMateria">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="CodigoNatureza" minOccurs="0"/>
+        <xs:element ref="NomeNatureza" minOccurs="0"/>
+        <xs:element ref="DescricaoNatureza" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="NomeNatureza" type="xs:string"/>
+  <xs:element name="NomePoderOrigem" type="xs:string"/>
+  <xs:element name="NomeServico" type="xs:string"/>
+  <xs:element name="NormaGerada">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="IdentificacaoNorma" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="NumeroMateria" type="xs:string"/>
+  <xs:element name="NumeroNorma" type="xs:int"/>
+  <xs:element name="OrigemMateria">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="NomePoderOrigem" minOccurs="0"/>
+        <xs:element ref="SiglaCasaOrigem" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="OutrasInformacoes">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="Servico" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="OutroNumeroDaMateria">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="IdentificacaoMateria" minOccurs="0"/>
+        <xs:element ref="DescricaoTipoNumeracao" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="OutrosNumerosDaMateria">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="OutroNumeroDaMateria" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Servico">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="NomeServico" minOccurs="0"/>
+        <xs:element ref="DescricaoServico" minOccurs="0"/>
+        <xs:element ref="UrlServico" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Sigla" type="xs:string"/>
+  <xs:element name="SiglaCasaIdentificacaoMateria" type="xs:string"/>
+  <xs:element name="SiglaCasaLeitura" type="xs:string"/>
+  <xs:element name="SiglaCasaOrigem" type="xs:string"/>
+  <xs:element name="SiglaSubtipoMateria" type="xs:string"/>
+  <xs:element name="SiglaTipoNorma" type="xs:string"/>
+  <xs:element name="SiglaTipoRelacao" type="xs:string"/>
+  <xs:element name="SiglaVeiculoPublicacao" type="xs:string"/>
+  <xs:element name="UrlDocServicoSubstituto" type="xs:string"/>
+  <xs:element name="UrlNorma" type="xs:string"/>
+  <xs:element name="UrlServico" type="xs:string"/>
+  <xs:element name="UrlServicoSubstituto" type="xs:string"/>
+  <xs:element name="Versao" type="xs:string"/>
+  <xs:element name="VersaoServico" type="xs:byte"/>
+  <xs:element name="VersaoServicoSubstituto" type="xs:string"/>
+</xs:schema>

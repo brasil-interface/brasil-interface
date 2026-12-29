@@ -1,22 +1,62 @@
 [
   {
-    "id": "senado.senators",
+    "id": "senado.listSenators",
     "domain": "senado",
-    "op": "senators",
+    "op": "listSenators",
     "family": "apis",
     "kind": "network",
     "package": "apis",
     "inBrazilianUtils": false,
-    "status": "hold",
-    "hold": {
-      "decision": "DEC-68",
-      "reason": "v1.1."
-    },
+    "status": "ship",
+    "hold": null,
     "partialHolds": [],
-    "doc": "pending",
-    "provenance": "unverified",
-    "sourceStatus": null,
-    "sources": [],
-    "note": ""
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "senado-dados-abertos-api",
+      "senado-dados-abertos-xsd"
+    ],
+    "note": "DEC-510, DEC-512. GET /dadosabertos/senador/lista/atual.json; endpoint discovery referenced github.com/Mcp-Brasil/mcp-brasil (MIT)."
+  },
+  {
+    "id": "senado.getSenator",
+    "domain": "senado",
+    "op": "getSenator",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "senado-dados-abertos-api",
+      "senado-dados-abertos-xsd"
+    ],
+    "note": "DEC-510, DEC-511, DEC-512. GET /dadosabertos/senador/{code}.json; HTTP 200 without Parlamentar returns none."
+  },
+  {
+    "id": "senado.getMatter",
+    "domain": "senado",
+    "op": "getMatter",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "senado-dados-abertos-api",
+      "senado-dados-abertos-xsd"
+    ],
+    "note": "DEC-510, DEC-511, DEC-512. GET /dadosabertos/materia/{code}.json; HTTP 200 without Materia returns none. API metadata marks /materia/{code} deprecated in favor of /processo/{idProcesso}."
   }
 ]

@@ -17,6 +17,7 @@ defmodule BrasilInterface.Apis.ConformanceTest do
       "cep.apis",
       "ibge",
       "ipeadata",
+      "senado",
       "siconfi"
     ],
     "tools/replay/cases" => [
@@ -27,6 +28,7 @@ defmodule BrasilInterface.Apis.ConformanceTest do
       "cep",
       "ibge",
       "ipeadata",
+      "senado",
       "siconfi"
     ]
   }

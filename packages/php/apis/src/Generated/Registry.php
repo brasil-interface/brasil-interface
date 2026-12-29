@@ -20,6 +20,7 @@ final class Registry
             ...IbgeRegistry::calls(),
             ...IpeadataRegistry::calls(),
             ...SiconfiRegistry::calls(),
+            ...SenadoRegistry::calls(),
         ];
     }
 
@@ -35,6 +36,7 @@ final class Registry
             ...IbgeRegistry::options(),
             ...IpeadataRegistry::options(),
             ...SiconfiRegistry::options(),
+            ...SenadoRegistry::options(),
         ];
     }
 
@@ -67,6 +69,7 @@ final class Registry
             ...IbgeRegistry::params(),
             ...IpeadataRegistry::params(),
             ...SiconfiRegistry::params(),
+            ...SenadoRegistry::params(),
         ];
 
         return $areas[$fn] ?? throw new \LogicException("unknown function: {$fn}");

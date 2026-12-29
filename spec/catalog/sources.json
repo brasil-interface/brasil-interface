@@ -1662,6 +1662,24 @@
    "status": "read",
    "url": "https://www.ipeadata.gov.br/api/odata4/$metadata",
    "note": "Gives entity types Metadados and Valor and function imports Metadados(SERCODIGO) and ValoresSerie(SERCODIGO). Endpoint discovery referenced github.com/Mcp-Brasil/mcp-brasil (MIT); URLs and fields verified directly against the live API on 2026-12-29."
+  },
+  {
+   "id": "senado-dados-abertos-api",
+   "title": "Senado Federal Dados Abertos REST API",
+   "issuer": "Senado Federal",
+   "tier": 1,
+   "status": "unconfirmed",
+   "url": "https://legis.senado.leg.br/dadosabertos",
+   "note": "Probed live on 2026-12-29: /senador/lista/atual.json, /senador/{code}.json and /materia/{code}.json. Endpoint discovery referenced github.com/Mcp-Brasil/mcp-brasil (MIT); no code copied. /materia/{code} metadata lists Descontinuacao pointing to /processo/{idProcesso}, though it still returned HTTP 200 on 2026-12-29."
+  },
+  {
+   "id": "senado-dados-abertos-xsd",
+   "title": "Senado Federal Dados Abertos XSD schemas (DetalheParlamentarv6, DetalheMateriav7)",
+   "issuer": "Senado Federal",
+   "tier": 1,
+   "status": "read",
+   "url": "https://legis.senado.leg.br/dadosabertos/dados/DetalheParlamentarv6.xsd",
+   "note": "Fetched 2026-12-29 (DetalheParlamentarv6.xsd and DetalheMateriav7.xsd). Confirms element types and minOccurs=\"0\" for optional fields such as EmailParlamentar, SiglaPartidoParlamentar, DadosBasicosMateria, EmentaMateria, Autor and DataApresentacao."
   }
  ]
 }

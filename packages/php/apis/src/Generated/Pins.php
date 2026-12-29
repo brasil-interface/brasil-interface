@@ -21,6 +21,7 @@ final class Pins
             ...IbgePins::check(),
             ...IpeadataPins::check(),
             ...SiconfiPins::check(),
+            ...SenadoPins::check(),
         ];
     }
 }
