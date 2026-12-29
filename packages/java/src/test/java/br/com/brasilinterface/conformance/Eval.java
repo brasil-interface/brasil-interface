@@ -118,7 +118,9 @@ public final class Eval {
         return Generated.dispatch(fn, sent, options);
       } catch (BrasilInterfaceException e) {
         String field = e.getField().orElse("");
-        if (!Adapter.RULE_FIELD.equals(e.getRule()) || !(sent.get(0) instanceof Map<?, ?> json)) {
+        if (sent.isEmpty()
+            || !(sent.get(0) instanceof Map<?, ?> json)
+            || json.get(field) instanceof String) {
           throw unsent.containsKey(field) ? unsent.values().iterator().next() : e;
         }
         unsent.put(field, e);

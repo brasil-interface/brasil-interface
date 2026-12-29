@@ -9,9 +9,6 @@ use serde_json::{Map, Value, json};
 
 use crate::generated::{self, COMMANDS, Kind};
 
-/// The rule of a record field that is missing or not text. The one record argument is `PixCodeInput`.
-const RULE_FIELD: &str = "pixCode.R34";
-
 /// Why a call gave no result.
 #[derive(Debug)]
 pub enum Failure {
@@ -188,10 +185,13 @@ fn send(request: &Request, params: &[(&str, Kind)], unsent: &[&str]) -> Result<V
         // A record field that is missing or not text: the library's error of a field before it comes
         // first (DEC-366).
         Err(Failure::Request {
-            field: Some(name),
-            rule: RULE_FIELD,
-            ..
-        }) if request.args.iter().any(Value::is_object) => {
+            field: Some(name), ..
+        }) if request
+            .args
+            .iter()
+            .filter_map(Value::as_object)
+            .any(|fields| !fields.get(name).is_some_and(Value::is_string)) =>
+        {
             let mut args = request.args.to_vec();
             for fields in args.iter_mut().filter_map(Value::as_object_mut) {
                 fields.insert(name.clone(), json!(""));
@@ -281,7 +281,7 @@ impl<'a> Request<'a> {
         let fields = self.args.get(i).and_then(Value::as_object);
         let fields = fields.ok_or_else(|| {
             let message = format!("argument {i} is not an object");
-            Failure::naming(self.id, "fields", RULE_FIELD, message)
+            Failure::naming(self.id, "fields", "pixCode.R34", message)
         })?;
         Ok(Fields {
             function: self.id,
@@ -362,7 +362,7 @@ impl Fields<'_> {
     /// A string field.
     pub fn required(&self, name: &str) -> Result<String, Failure> {
         let text = self.optional(name)?;
-        text.ok_or_else(|| self.refuse(name, RULE_FIELD, format!("missing field {name}")))
+        text.ok_or_else(|| self.refuse(name, "pixCode.R34", format!("missing field {name}")))
     }
 
     /// A string field, `None` when it is absent or null.
@@ -370,7 +370,9 @@ impl Fields<'_> {
         match self.fields.get(name) {
             None | Some(Value::Null) => Ok(None),
             Some(Value::String(text)) => Ok(Some(text.clone())),
-            Some(_) => Err(self.refuse(name, RULE_FIELD, format!("field {name} is not a string"))),
+            Some(_) => {
+                Err(self.refuse(name, "pixCode.R34", format!("field {name} is not a string")))
+            }
         }
     }
 

@@ -106,7 +106,7 @@ final class Respond
         } catch (BrasilInterfaceException $e) {
             $record = $args[0] ?? null;
             $field = (string) $e->field;
-            if ($e->rule !== 'pixCode.R34' || !$record instanceof \stdClass) {
+            if (!$record instanceof \stdClass || \is_string($record->{$field} ?? null)) {
                 throw isset($unsent[$field]) ? \reset($unsent) : $e;
             }
             $args = [(object) [...\get_object_vars($record), $field => '']];

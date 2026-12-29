@@ -24,7 +24,7 @@ Object? _call(String fn, List<Object?> args, Options options) {
       return registry[fn]!(sent, options);
     } on BrasilInterfaceException catch (e) {
       final record = sent.firstOrNull;
-      if (e.rule != 'pixCode.R34' || record is! Map<String, Object?>) {
+      if (record is! Map<String, Object?> || record[e.field] is String) {
         if (unsent.containsKey(e.field)) throw unsent.values.first;
         rethrow;
       }
