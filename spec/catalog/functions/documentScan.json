@@ -4,7 +4,7 @@
   "domain": "documentScan",
   "op": "find",
   "family": "words-and-text",
-  "kind": "inspect",
+  "kind": "convert",
   "package": "core",
   "inBrazilianUtils": false,
   "status": "ship",

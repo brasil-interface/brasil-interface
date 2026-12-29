@@ -18,7 +18,7 @@ A log, a test file or a message can carry the CPF or CNPJ of someone. `find` tel
 
 | Spec id | Kind | Signature (canonical) | Options | Errors |
 |---|---|---|---|---|
-| `documentScan.find` | inspect | `(text: string) -> list<record<DocumentMatch>>` where `DocumentMatch = { type: string, value: string, start: int, end: int }` | none | `invalid_input` |
+| `documentScan.find` | convert | `(text: string) -> list<record<DocumentMatch>>` where `DocumentMatch = { type: string, value: string, start: int, end: int }` | none | `invalid_input` |
 | `documentScan.mask` | convert | `(text: string) -> string` | none | `invalid_input` |
 
 ## Normalisation
