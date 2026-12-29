@@ -151,7 +151,7 @@ module BrasilInterface
     # Return whether `value` is a txid of 26 to 35 letters and digits, with the ends trimmed (pixCharge.R1). Never
     # raises because of the value.
     def valid_txid?(value)
-      TXID.match?(Normalise.trim(value).to_s)
+      TXID.match?(Normalise.bounded(value).to_s)
     end
 
     # Return the JSON body of an immediate charge, for `PUT /cob/{txid}` or `POST /cob` of the Pix API (pixCharge.R3).

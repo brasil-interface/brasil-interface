@@ -30,7 +30,7 @@ final class PixCharge
      */
     public static function isValidTxid(string $value): bool
     {
-        return \preg_match(self::TXID, Normalise::trimmed($value)) === 1;
+        return \preg_match(self::TXID, Normalise::bounded($value) ?? '') === 1;
     }
 
     /**
@@ -232,12 +232,15 @@ final class PixCharge
     }
 
     /**
-     * The text as a JSON string, when it has from 1 to `$max` code points and no control character (pixCharge.R2). Text that is not
-     * valid UTF-8 has no code points, so it breaks the length rule.
+     * The text as a JSON string, when it has from 1 to `$max` code points and no control character (pixCharge.R2). Bytes that
+     * are not valid UTF-8 are not text (pixCharge.R3).
      */
     private static function text(string $fn, string $field, string $rule, int $max, string $text): string
     {
-        $length = \mb_check_encoding($text, 'UTF-8') ? \mb_strlen($text, 'UTF-8') : 0;
+        if (!\mb_check_encoding($text, 'UTF-8')) {
+            throw self::bad($fn, $field, 'pixCharge.R3');
+        }
+        $length = \mb_strlen($text, 'UTF-8');
         if ($length < 1 || $length > $max) {
             throw self::bad($fn, $field, $rule);
         }

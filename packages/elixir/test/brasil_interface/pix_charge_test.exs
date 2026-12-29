@@ -69,6 +69,13 @@ defmodule BrasilInterface.PixChargeTest do
             }} = PixCharge.build_due(%{@charge | discount_date: "2026-07-20"})
   end
 
+  test "bytes that are not UTF-8 are not text" do
+    charge = Map.put(@charge, :message, <<"aluguel ", 0xFF>>)
+
+    assert {:error, %Error{kind: :invalid_argument, field: "message", rule: "pixCharge.R3"}} =
+             PixCharge.build_due(charge)
+  end
+
   test "the closed days are not changed" do
     closed = ["2026-08-03", "2026-07-31"]
     assert PixCharge.get_last_payment_date("2026-07-31", 0, closed) == {:ok, "2026-08-04"}

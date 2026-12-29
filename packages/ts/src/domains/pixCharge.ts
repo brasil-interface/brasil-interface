@@ -1,7 +1,7 @@
 import { BrasilInterfaceError, badArgument } from "../errors.js";
 import { Calendar, rowsFor } from "../holidays.js";
 import { inRange, isoDate, parseDay } from "../isoDate.js";
-import { trimmed } from "../normalise.js";
+import { bounded, trimmed } from "../normalise.js";
 import { isAbsent, isRecord, rejectUndeclared } from "../options.js";
 import * as cnpj from "./cnpj.js";
 import * as cpf from "./cpf.js";
@@ -226,7 +226,7 @@ class Reader {
 
 /** Whether the value can be the txid of a charge: 26 to 35 letters and digits (R1). Never throws because of the value. */
 export function isValidTxid(value: string): boolean {
-  return TXID.test(trimmed(value) ?? "");
+  return TXID.test(bounded(value) ?? "");
 }
 
 /**

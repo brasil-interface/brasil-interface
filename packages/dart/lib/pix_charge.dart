@@ -244,7 +244,7 @@ String _close(String fn, String receiver, String? message) {
 /// Whether [value] can be the txid of a charge: 26 to 35 letters and digits,
 /// with no accent or separator (R1). Spaces at the ends are trimmed. Never
 /// throws.
-bool isValidTxid(String value) => _txid.hasMatch(trim(value));
+bool isValidTxid(String value) => _txid.hasMatch(bounded(value) ?? '');
 
 /// The JSON body of an immediate charge, for `PUT /cob/{txid}` or `POST /cob`
 /// of the Pix API (R3). It sends nothing. Throws [BrasilInterfaceException]

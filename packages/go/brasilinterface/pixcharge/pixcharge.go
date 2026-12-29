@@ -102,7 +102,8 @@ const (
 // IsValidTxid reports whether value is the txid of a charge: 26 to 35 letters and digits, upper and lower case
 // apart, with no accent or separator (pixCharge.R1). Spaces at the ends are trimmed (C-NORM-2).
 func IsValidTxid(value string) bool {
-	return txidShape.MatchString(norm.Trim(value))
+	txid, ok := norm.Bounded(value)
+	return ok && txidShape.MatchString(txid)
 }
 
 // BuildImmediate is the JSON body of an immediate charge, for PUT /cob/{txid} or POST /cob of the Pix API
@@ -344,8 +345,13 @@ func (r *reader) optionalPayer(id, name *string) string {
 	return r.payer(doc, *name)
 }
 
-// text is a name or a message as a JSON string: 1 to limit code points, and no control character (pixCharge.R2).
+// text is a name or a message as a JSON string: valid UTF-8 (pixCharge.R3), 1 to limit code points, and no control
+// character (pixCharge.R2).
 func (r *reader) text(field, rule string, limit int, s string) string {
+	if !utf8.ValidString(s) {
+		r.wrong(field, "pixCharge.R3")
+		return ""
+	}
 	if n := utf8.RuneCountInString(s); n < 1 || n > limit {
 		r.wrong(field, rule)
 		return ""

@@ -35,6 +35,12 @@ class PixChargeTest < Minitest::Test
     end
   end
 
+  def test_bytes_that_are_not_utf8_are_not_text
+    assert_error(:invalid_argument, "pixCharge.buildDue", "pixCharge.R3", field: "message") do
+      PIX.build_due(DUE.new(**FIELDS, message: "aluguel \xFF"))
+    end
+  end
+
   def test_the_closed_days_are_not_changed
     closed = ["2026-08-03", "2026-07-31"].freeze
 

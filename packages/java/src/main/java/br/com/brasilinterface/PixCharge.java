@@ -127,7 +127,7 @@ public final class PixCharge {
    * because of the value.
    */
   public static boolean isValidTxid(@Nullable String value) {
-    return value != null && TXID.matcher(Normalise.trim(value)).matches();
+    return Normalise.bounded(value).filter(txid -> TXID.matcher(txid).matches()).isPresent();
   }
 
   /**

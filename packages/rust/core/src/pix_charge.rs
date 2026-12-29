@@ -21,7 +21,7 @@ use crate::Error;
 use crate::calendar::{day, iso_date, parse};
 use crate::date::business::Calendar;
 use crate::error::{invalid_argument, invalid_input, out_of_range};
-use crate::norm::{all_digits, trim};
+use crate::norm::{all_digits, bounded, trim};
 use crate::pix_code::is_amount;
 use crate::{cnpj, cpf, pix_key};
 
@@ -50,8 +50,9 @@ struct Pair<'a> {
 /// (`pixCharge.R1`). Never fails: any bad value gives `false`.
 #[must_use]
 pub fn is_valid_txid(value: &str) -> bool {
-    let txid = trim(value);
-    (26..=35).contains(&txid.len()) && txid.bytes().all(|b| b.is_ascii_alphanumeric())
+    bounded(value).is_some_and(|txid| {
+        (26..=35).contains(&txid.len()) && txid.bytes().all(|b| b.is_ascii_alphanumeric())
+    })
 }
 
 /// The JSON body of an immediate charge, for `PUT /cob/{txid}` or `POST /cob` of the Pix API

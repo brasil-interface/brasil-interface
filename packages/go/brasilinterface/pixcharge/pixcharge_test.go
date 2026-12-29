@@ -100,6 +100,14 @@ func TestAnErrorNamesTheFieldAndTheRule(t *testing.T) {
 	wantError(t, err, brasilinterface.KindInvalidArgument, "pixCharge.buildDue", "discountDate", "pixCharge.R15")
 }
 
+func TestBytesThatAreNotUTF8AreNotText(t *testing.T) {
+	t.Parallel()
+	in := dueCharge()
+	in.Message = ptr("aluguel \xff")
+	_, err := pixcharge.BuildDue(&in)
+	wantError(t, err, brasilinterface.KindInvalidArgument, "pixCharge.buildDue", "message", "pixCharge.R3")
+}
+
 func TestTheClosedDaysAreNotChanged(t *testing.T) {
 	t.Parallel()
 	closed := []string{"2026-08-03", "2026-07-31"}

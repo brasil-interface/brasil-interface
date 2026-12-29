@@ -73,7 +73,7 @@ defmodule BrasilInterface.PixCharge do
   @doc "Whether `value` is the txid of a charge: 26 to 35 letters and digits, trimmed (pixCharge.R1). A value that is not text gives `false`."
   @spec valid_txid?(term()) :: boolean()
   def valid_txid?(value) do
-    case Normalise.trimmed(value) do
+    case Normalise.bounded(value) do
       nil -> false
       text -> Regex.match?(@txid, text)
     end

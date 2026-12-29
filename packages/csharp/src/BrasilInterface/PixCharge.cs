@@ -100,7 +100,7 @@ public static class PixCharge
     private static readonly Regex JsonEscape = Rx(@"[""\\]");
 
     /// <summary>Whether the value can be the txid of a charge: 26 to 35 letters and digits, with the ends trimmed (R1). Never throws.</summary>
-    public static bool IsValidTxid(string? value) => value is not null && TxidForm.IsMatch(Normalise.Trim(value));
+    public static bool IsValidTxid(string? value) => Normalise.Bounded(value) is { } txid && TxidForm.IsMatch(txid);
 
     /// <summary>
     /// Builds the JSON body of an immediate charge, for <c>PUT /cob/{txid}</c> or <c>POST /cob</c> of the Pix API (R3). It sends
