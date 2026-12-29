@@ -42,5 +42,15 @@ EXCEPTION WHEN check_violation THEN
 END
 $$;
 
+-- A function of the caller with the name of a built-in one must not change the answer.
+CREATE SCHEMA hostile;
+CREATE FUNCTION hostile.translate(text, text, text) RETURNS text LANGUAGE sql IMMUTABLE AS $$ SELECT 'x' $$;
+SET LOCAL search_path = hostile, pg_catalog, pg_temp;
+DO $$
+BEGIN
+  ASSERT brasil_interface.cpf_is_valid('172.868.097-25'), 'the search_path of the caller changed the answer';
+END
+$$;
+
 SELECT count(*) || ' cases pass' AS sql FROM answers;
 ROLLBACK;
