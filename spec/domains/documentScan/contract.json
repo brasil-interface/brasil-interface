@@ -124,7 +124,7 @@
   ],
   "functions": {
     "find": {
-      "kind": "inspect",
+      "kind": "convert",
       "summary": {
         "pt-BR": "Lista os CPFs e CNPJs válidos de um texto, com a posição de cada um.",
         "en": "Lists the valid CPFs and CNPJs in a text, with the position of each."

@@ -18,7 +18,7 @@ Um log, um arquivo de teste ou uma mensagem pode trazer o CPF ou o CNPJ de algu�
 
 | Id | Tipo | Assinatura (canônica) | Opções | Erros |
 |---|---|---|---|---|
-| `documentScan.find` | inspect | `(text: string) -> list<record<DocumentMatch>>` com `DocumentMatch = { type: string, value: string, start: int, end: int }` | nenhuma | `invalid_input` |
+| `documentScan.find` | convert | `(text: string) -> list<record<DocumentMatch>>` com `DocumentMatch = { type: string, value: string, start: int, end: int }` | nenhuma | `invalid_input` |
 | `documentScan.mask` | convert | `(text: string) -> string` | nenhuma | `invalid_input` |
 
 ## Normalização
