@@ -42,7 +42,12 @@ def test_lowers_the_rent_when_the_index_falls() -> None:
     assert rent.adjust("1000.00", ["-10", *FLAT[1:]]).amount == "900.00"
 
 
-@pytest.mark.parametrize("rates", [None, "0.52", ("0.52",) * 12, {"0.52": 1}])
+def test_takes_a_tuple_as_a_list() -> None:
+    """The type is a sequence, so a tuple works like a list (R2)."""
+    assert rent.adjust("1000.00", tuple(FLAT)) == rent.adjust("1000.00", FLAT)
+
+
+@pytest.mark.parametrize("rates", [None, "0.52", {"0.52": 1}])
 def test_refuses_a_list_that_is_not_a_list(rates: object) -> None:
     """A value that is not a list is rent.R2 on `monthlyRates` (R2)."""
     error = _error_of("1000.00", rates)
