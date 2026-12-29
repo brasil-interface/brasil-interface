@@ -30,6 +30,14 @@ def test_a_refund_is_json_that_reads_back() -> None:
     assert json.loads(body) == {"valor": "7.90", "descricao": description}
 
 
+@pytest.mark.parametrize("description", ["a\ud800", "\udc00b"])
+def test_half_of_a_surrogate_pair_is_not_text(description: str) -> None:
+    """UTF-8 cannot carry it, so the body could not be sent (R1)."""
+    with pytest.raises(BrasilInterfaceError) as caught:
+        pix_payment.build_refund(RefundInput(amount="1.00", description=description))
+    assert (caught.value.kind, caught.value.rule) == (ErrorKind.INVALID_ARGUMENT, "pixPayment.R1")
+
+
 def test_a_payment_and_its_refunds_come_from_the_same_body() -> None:
     """The payments and the refunds of one body are read in order (R6, R7)."""
     body = json.dumps({"pix": [PIX, {**PIX, "devolucoes": [REFUND]}]})

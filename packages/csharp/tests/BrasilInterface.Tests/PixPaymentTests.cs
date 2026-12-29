@@ -25,6 +25,19 @@ public class PixPaymentTests
     }
 
     [Fact]
+    public void HalfOfASurrogatePairIsNotText()
+    {
+        foreach (string description in new[] { "a\uD800", "\uDC00b" })
+        {
+            BrasilInterfaceException error = Error(() => PixPayment.BuildRefund(new RefundInput { Amount = "1.00", Description = description }));
+            Assert.Equal(ErrorKind.InvalidArgument, error.Kind);
+            Assert.Equal("pixPayment.R1", error.Rule);
+        }
+
+        Assert.Contains("😀", PixPayment.BuildRefund(new RefundInput { Amount = "1.00", Description = "😀" }), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void APaymentAndItsRefundsComeFromTheSameBody()
     {
         string refund = "{\"id\":\"1\",\"rtrId\":\"D12345678202009091221abcdf098765\",\"valor\":\"10.00\",\"horario\":{\"solicitacao\":\"" + Paid + "\"},\"status\":\"EM_PROCESSAMENTO\"}";

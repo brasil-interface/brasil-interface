@@ -19,6 +19,31 @@ void main() {
     expect(jsonDecode(body), {'valor': '7.90', 'descricao': description});
   });
 
+  test('half of a surrogate pair is not text', () {
+    Matcher refuses(String rule) => throwsA(
+      isA<pix_payment.BrasilInterfaceException>()
+          .having((e) => e.kind, 'kind', pix_payment.ErrorKind.invalidArgument)
+          .having((e) => e.rule, 'rule', rule),
+    );
+    final half = String.fromCharCode(0xD800);
+    expect(
+      () => pix_payment.buildRefund(
+        pix_payment.RefundInput(amount: '1.00', description: 'a$half'),
+      ),
+      refuses('pixPayment.R1'),
+    );
+    expect(
+      () => pix_charge.buildImmediate(
+        pix_charge.ImmediateChargeInput(
+          receiver: 'cobranca@example.com',
+          amount: '1.00',
+          message: half,
+        ),
+      ),
+      refuses('pixCharge.R3'),
+    );
+  });
+
   test('a payment and its refunds come from the same body', () {
     final refund = {
       'id': '1',

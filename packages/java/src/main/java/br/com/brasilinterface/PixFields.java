@@ -13,6 +13,8 @@ import org.jspecify.annotations.Nullable;
  */
 class PixFields {
   private static final Pattern MONEY = Pattern.compile("(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?");
+  // UTF-8 cannot carry half of a surrogate pair, so it is not text (DEC-414).
+  private static final Pattern LONE_SURROGATE = Pattern.compile("\\p{Cs}");
   private static final Pattern CONTROL = Pattern.compile("\\p{Cc}"); // pixCharge.R2
 
   private final String fn;
@@ -63,6 +65,9 @@ class PixFields {
    * A text of 1 to {@code max} code points, quoted. A control character breaks the control rule.
    */
   String text(String field, String rule, int max, String value) {
+    if (LONE_SURROGATE.matcher(value).find()) {
+      throw bad(field, shape);
+    }
     int length = value.codePointCount(0, value.length());
     if (length < 1 || length > max) {
       throw bad(field, rule);

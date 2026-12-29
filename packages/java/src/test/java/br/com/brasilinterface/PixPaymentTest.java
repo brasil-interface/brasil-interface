@@ -33,6 +33,16 @@ class PixPaymentTest {
   }
 
   @Test
+  void halfOfSurrogatePairIsNotText() {
+    PixPayment.RefundInput fields =
+        new PixPayment.RefundInput("1.00", Optional.empty(), Optional.of("a\uD800"));
+    BrasilInterfaceException error =
+        assertThrows(BrasilInterfaceException.class, () -> PixPayment.buildRefund(fields));
+    assertEquals("pixPayment.R1", error.getRule());
+    assertEquals(Optional.of("description"), error.getField());
+  }
+
+  @Test
   void refundTakesTheNatureWhenItIsGiven() {
     assertEquals(
         "{\"valor\":\"7.89\",\"natureza\":\"RETIRADA\"}",

@@ -4,6 +4,7 @@ import { type BrasilInterfaceError, badArgument } from "./errors.js";
 import { isAbsent, isRecord, rejectUndeclared } from "./options.js";
 
 const MONEY = /^(0|[1-9][0-9]{0,9})(?:\.([0-9]{1,2}))?$/u; // pixCharge.R5
+const LONE_SURROGATE = /\p{Cs}/u; // UTF-8 cannot carry it, so it is not text (DEC-414)
 const CONTROL = /\p{Cc}/u; // pixCharge.R2
 
 /** Text as a JSON string. It has no control character, so only two characters need a backslash (pixCharge.R3). */
@@ -73,6 +74,9 @@ export class FieldReader {
 
   /** A text of 1 to `max` characters, as a JSON string. */
   text(name: string, rule: string, max: number, text: string): string {
+    if (LONE_SURROGATE.test(text)) {
+      throw this.bad(name, this.shape);
+    }
     const length = [...text].length;
     if (length < 1 || length > max) {
       throw this.bad(name, rule);

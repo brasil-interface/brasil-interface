@@ -8,6 +8,8 @@ import 'package:brasil_interface/cpf.dart' as cpf;
 import 'package:brasil_interface/src/errors.dart';
 
 final RegExp _money = RegExp(r'^(0|[1-9][0-9]{0,9})(?:\.([0-9]{1,2}))?$'); // R5
+// UTF-8 cannot carry half of a surrogate pair, so it is not text (DEC-414).
+final RegExp _loneSurrogate = RegExp(r'\p{Cs}', unicode: true);
 final RegExp _control = RegExp(r'\p{Cc}', unicode: true); // R2
 final RegExp _quoted = RegExp(r'["\\]'); // R3
 
@@ -53,6 +55,10 @@ String fieldText(
   String value, {
   String? control,
 }) {
+  if (_loneSurrogate.hasMatch(value)) {
+    // The rule of a field that is not text.
+    throw fieldBad(fn, field, fn.startsWith('pixPayment.') ? 'R1' : 'R3');
+  }
   final length = value.runes.length;
   if (length < 1 || length > max) throw fieldBad(fn, field, rule);
   if (_control.hasMatch(value)) throw fieldBad(fn, field, control ?? rule);

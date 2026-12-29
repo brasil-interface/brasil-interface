@@ -15,6 +15,15 @@ test("a refund is JSON that reads back", () => {
   });
 });
 
+test("half of a surrogate pair is not text", () => {
+  for (const description of ["a\ud800", "\udc00b"]) {
+    expect(() => pixPayment.buildRefund({ amount: "1.00", description })).toThrow(
+      expect.objectContaining({ kind: "invalid_argument", rule: "pixPayment.R1" }),
+    );
+  }
+  expect(pixPayment.buildRefund({ amount: "1.00", description: "😀" })).toContain("😀");
+});
+
 test("a payment and its refunds come from the same body", () => {
   const refund = {
     id: "1",

@@ -11,6 +11,7 @@ from brasil_interface._json import camel
 from brasil_interface.errors import bad_argument
 
 _MONEY: Final = re.compile(r"(0|[1-9][0-9]{0,9})(?:\.([0-9]{1,2}))?")  # pixCharge.R5
+_LONE_SURROGATE: Final = re.compile(r"[\ud800-\udfff]")  # not UTF-8, so not text (DEC-414)
 _CONTROL: Final = re.compile(r"[\x00-\x1f\x7f-\x9f]")  # pixCharge.R2
 
 
@@ -79,6 +80,8 @@ class FieldReader:
 
     def text(self, name: str, rule: str, limit: int, text: str) -> str:
         """Return a text of 1 to `limit` characters, in quotes, with no control character (R2)."""
+        if _LONE_SURROGATE.search(text):
+            self.fail(name, self._shape)
         if not 1 <= len(text) <= limit:
             self.fail(name, rule)
         if _CONTROL.search(text):

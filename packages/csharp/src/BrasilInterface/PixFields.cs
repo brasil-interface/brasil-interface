@@ -11,6 +11,9 @@ namespace BrasilInterface;
 internal static class PixFields
 {
     private static readonly Regex MoneyForm = new(@"\A(0|[1-9][0-9]{0,9})(?:\.([0-9]{1,2}))?\z", RegexOptions.CultureInvariant);
+    // UTF-8 cannot carry half of a surrogate pair, so it is not text (DEC-414).
+    private static readonly Regex LoneSurrogate =
+        new(@"[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]", RegexOptions.CultureInvariant);
     private static readonly Regex JsonEscape = new(@"[""\\]", RegexOptions.CultureInvariant);
 
     /// <summary>Text as a JSON string. The fields have no control character, so only the quote and the backslash need one (pixCharge.R3).</summary>
@@ -56,6 +59,11 @@ internal static class PixFields
         /// <summary>A text of 1 to <paramref name="max"/> code points with no control character, quoted.</summary>
         public string Text(string field, string rule, int max, string text)
         {
+            if (LoneSurrogate.IsMatch(text))
+            {
+                throw Bad(field, shape);
+            }
+
             int length = Normalise.CodePoints(text);
             if (length < 1 || length > max)
             {
