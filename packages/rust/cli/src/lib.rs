@@ -18,4 +18,6 @@ pub mod mcp;
 #[doc(hidden)]
 pub mod output;
 #[doc(hidden)]
+pub mod pix_server;
+#[doc(hidden)]
 pub mod scan;
