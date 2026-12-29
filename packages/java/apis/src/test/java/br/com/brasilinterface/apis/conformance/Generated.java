@@ -21,6 +21,7 @@ final class Generated {
       case "cep" -> GeneratedCep.dispatch(fn, args, o);
       case "ibge" -> GeneratedIbge.dispatch(fn, args, o);
       case "siconfi" -> GeneratedSiconfi.dispatch(fn, args, o);
+      case "ipeadata" -> GeneratedIpeadata.dispatch(fn, args, o);
       default -> throw new IllegalArgumentException("unknown function: " + fn);
     };
   }
@@ -35,6 +36,7 @@ final class Generated {
       case "cep" -> GeneratedCep.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "ibge" -> GeneratedIbge.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "siconfi" -> GeneratedSiconfi.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "ipeadata" -> GeneratedIpeadata.OPTION_KEYS.getOrDefault(fn, Set.of());
       default -> Set.of();
     };
   }
@@ -49,6 +51,7 @@ final class Generated {
       case "cep" -> Optional.ofNullable(GeneratedCep.PARAMS.get(fn));
       case "ibge" -> Optional.ofNullable(GeneratedIbge.PARAMS.get(fn));
       case "siconfi" -> Optional.ofNullable(GeneratedSiconfi.PARAMS.get(fn));
+      case "ipeadata" -> Optional.ofNullable(GeneratedIpeadata.PARAMS.get(fn));
       default -> Optional.empty();
     };
   }

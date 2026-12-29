@@ -20,6 +20,7 @@ final class Pins
             ...CepPins::check(),
             ...IbgePins::check(),
             ...SiconfiPins::check(),
+            ...IpeadataPins::check(),
         ];
     }
 }

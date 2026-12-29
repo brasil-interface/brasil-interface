@@ -1,0 +1,380 @@
+{
+ "$comment": "Error replies and odd bodies that no recorded fixture shows, with the answer the cited rules give. Read by tools/conformance/run.py and by each language's tests; served by tools/replay/server.py.",
+ "domain": "ipeadata",
+ "package": "apis",
+ "fixtures": {
+  "getMetadata-x001": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://www.ipeadata.gov.br/api/odata4/Metadados('PRECOS12_IPCA12')"
+    },
+    "response": {
+     "status": 429,
+     "headers": {
+      "retry-after": "30"
+     },
+     "body": ""
+    }
+   }
+  ],
+  "getMetadata-x002": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://www.ipeadata.gov.br/api/odata4/Metadados('PRECOS12_IPCA12')"
+    },
+    "response": {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html"
+     },
+     "body": "404"
+    }
+   }
+  ],
+  "getMetadata-x003": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://www.ipeadata.gov.br/api/odata4/Metadados('PRECOS12_IPCA12')"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "value": [
+       {
+        "SERCODIGO": "A",
+        "SERNOME": null,
+        "SERCOMENTARIO": null,
+        "SERATUALIZACAO": null,
+        "BASNOME": null,
+        "FNTSIGLA": null,
+        "FNTNOME": null,
+        "FNTURL": null,
+        "PERNOME": null,
+        "UNINOME": null,
+        "MULNOME": null,
+        "SERSTATUS": null,
+        "TEMCODIGO": 1,
+        "PAICODIGO": null,
+        "SERNUMERICA": null
+       },
+       {
+        "SERCODIGO": "B",
+        "SERNOME": null,
+        "SERCOMENTARIO": null,
+        "SERATUALIZACAO": null,
+        "BASNOME": null,
+        "FNTSIGLA": null,
+        "FNTNOME": null,
+        "FNTURL": null,
+        "PERNOME": null,
+        "UNINOME": null,
+        "MULNOME": null,
+        "SERSTATUS": null,
+        "TEMCODIGO": 2,
+        "PAICODIGO": null,
+        "SERNUMERICA": null
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "getMetadata-x004": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://www.ipeadata.gov.br/api/odata4/Metadados('PRECOS12_IPCA12')"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "value": [
+       {
+        "SERCODIGO": "A",
+        "SERNOME": null,
+        "SERCOMENTARIO": null,
+        "SERATUALIZACAO": null,
+        "BASNOME": null,
+        "FNTSIGLA": null,
+        "FNTNOME": null,
+        "FNTURL": null,
+        "PERNOME": null,
+        "UNINOME": null,
+        "MULNOME": null,
+        "SERSTATUS": null,
+        "TEMCODIGO": 1,
+        "PAICODIGO": null
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "getValues-x001": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='PRECOS12_IPCA12')"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "value": [
+       {
+        "SERCODIGO": "S",
+        "VALDATA": "2024-01-01T00:00:00-03:00",
+        "VALVALOR": null,
+        "NIVNOME": "",
+        "TERCODIGO": ""
+       },
+       {
+        "SERCODIGO": "S",
+        "VALDATA": "2024-02-01",
+        "VALVALOR": -0.0,
+        "NIVNOME": "",
+        "TERCODIGO": ""
+       },
+       {
+        "SERCODIGO": "S",
+        "VALDATA": "2024-03-01T12:30:00Z",
+        "VALVALOR": 1.5e3,
+        "NIVNOME": "",
+        "TERCODIGO": ""
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "getValues-x002": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='PRECOS12_IPCA12')"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "value": [
+       {
+        "SERCODIGO": "S",
+        "VALDATA": "2024-02-30T00:00:00Z",
+        "VALVALOR": 1.0,
+        "NIVNOME": "",
+        "TERCODIGO": ""
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "getValues-x003": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='PRECOS12_IPCA12')"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "value": [
+       {
+        "SERCODIGO": "S",
+        "VALDATA": "2024-01-01T00:00:00Z",
+        "VALVALOR": 1e325,
+        "NIVNOME": "",
+        "TERCODIGO": ""
+       }
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "cases": [
+  {
+   "id": "ipeadata.getMetadata.x001",
+   "fn": "ipeadata.getMetadata",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "rate_limited",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "ipeadata.R6"
+   ],
+   "fixture": "getMetadata-x001",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "ipeadata.getMetadata.x002",
+   "fn": "ipeadata.getMetadata",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "not_found",
+     "rule": "ipeadata.R6"
+    }
+   },
+   "rules": [
+    "ipeadata.R6"
+   ],
+   "fixture": "getMetadata-x002",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "ipeadata.getMetadata.x003",
+   "fn": "ipeadata.getMetadata",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "ipeadata.R3"
+   ],
+   "fixture": "getMetadata-x003",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "ipeadata.getMetadata.x004",
+   "fn": "ipeadata.getMetadata",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "ipeadata.R3"
+   ],
+   "fixture": "getMetadata-x004",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "ipeadata.getValues.x001",
+   "fn": "ipeadata.getValues",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "options": {},
+   "expect": {
+    "returns": [
+     {
+      "code": "S",
+      "date": "2024-01-01",
+      "value": null,
+      "territoryLevel": "",
+      "territoryCode": ""
+     },
+     {
+      "code": "S",
+      "date": "2024-02-01",
+      "value": "0",
+      "territoryLevel": "",
+      "territoryCode": ""
+     },
+     {
+      "code": "S",
+      "date": "2024-03-01",
+      "value": "1500",
+      "territoryLevel": "",
+      "territoryCode": ""
+     }
+    ]
+   },
+   "rules": [
+    "ipeadata.R4"
+   ],
+   "fixture": "getValues-x001",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "ipeadata.getValues.x002",
+   "fn": "ipeadata.getValues",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "ipeadata.R4"
+   ],
+   "fixture": "getValues-x002",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "ipeadata.getValues.x003",
+   "fn": "ipeadata.getValues",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "ipeadata.R4"
+   ],
+   "fixture": "getValues-x003",
+   "tags": [
+    "network"
+   ]
+  }
+ ]
+}

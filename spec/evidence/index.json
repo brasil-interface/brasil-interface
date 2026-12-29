@@ -3164,6 +3164,22 @@
      "original": "nfse-xsd-v1.02.zip"
     }
    ]
+  },
+  {
+   "id": "ipeadata-odata4-metadata",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.ipeadata.gov.br/api/odata4/$metadata",
+     "sha256": "4c71ba0733482acf218f66f343456730c9c96adb4a9b501b6a1381cf778f67f4",
+     "format": "xml",
+     "files": [
+      "ipeadata-odata4-metadata.xml"
+     ],
+     "original": "ipeadata-odata4-metadata.xml"
+    }
+   ]
   }
  ]
 }

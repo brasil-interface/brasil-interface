@@ -41,6 +41,7 @@ mod iban;
 mod ibge;
 mod ibs_cbs;
 mod ie;
+mod ipeadata;
 mod isbn;
 mod legal_deadline;
 mod legal_nature;
@@ -181,6 +182,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     ibge::DOMAINS,
     ibs_cbs::DOMAINS,
     ie::DOMAINS,
+    ipeadata::DOMAINS,
     isbn::DOMAINS,
     legal_deadline::DOMAINS,
     legal_nature::DOMAINS,
@@ -254,6 +256,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     ibge::COMMANDS,
     ibs_cbs::COMMANDS,
     ie::COMMANDS,
+    ipeadata::COMMANDS,
     isbn::COMMANDS,
     legal_deadline::COMMANDS,
     legal_nature::COMMANDS,
@@ -327,6 +330,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     ibge::MCP_MEMBERS,
     ibs_cbs::MCP_MEMBERS,
     ie::MCP_MEMBERS,
+    ipeadata::MCP_MEMBERS,
     isbn::MCP_MEMBERS,
     legal_deadline::MCP_MEMBERS,
     legal_nature::MCP_MEMBERS,
@@ -501,6 +505,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "ibge" => ibge::call(op, request),
         "ibsCbs" => ibs_cbs::call(op, request),
         "ie" => ie::call(op, request),
+        "ipeadata" => ipeadata::call(op, request),
         "isbn" => isbn::call(op, request),
         "legalDeadline" => legal_deadline::call(op, request),
         "legalNature" => legal_nature::call(op, request),
