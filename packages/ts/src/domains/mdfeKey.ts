@@ -30,7 +30,7 @@ export interface MdfeKeyInput {
   yearMonth: string;
   /** A valid CNPJ or CPF, masked or not (R14). */
   issuer: string;
-  /** 1 to 3 digits (R15). */
+  /** 1 to 3 digits (R15): 920 to 969 for a CPF, unless `emissionType` is 3, and never for a CNPJ (R18). */
   series: string;
   /** 1 to 9 digits, not zero (R15). */
   number: string;
@@ -40,7 +40,7 @@ export interface MdfeKeyInput {
   numericCode: string;
 }
 
-const KIND = keyKind("mdfeKey", { "58": "123" }, 2012);
+const KIND = keyKind("mdfeKey", { "58": "123" }, 2012, true);
 
 /**
  * Tells whether the value is an MDF-e access key: 44 characters after normalisation, the layout of R4, a model of R5

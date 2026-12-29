@@ -118,4 +118,17 @@ describe("build", () => {
       field: "fields",
     });
   });
+
+  it("fits the series of an MDF-e to the issuer (R18)", () => {
+    const person = { ...FIELDS, issuer: "17286809725" };
+    expect(mdfeKey.build({ ...person, series: "920" })).toHaveLength(44);
+    expect(mdfeKey.build({ ...person, emissionType: "3" })).toHaveLength(44);
+    for (const fields of [person, { ...FIELDS, series: "969" }]) {
+      expect(thrown(() => mdfeKey.build(fields))).toMatchObject({
+        rule: "mdfeKey.R18",
+        field: "series",
+      });
+    }
+    expect(cteKey.build({ ...cte, issuer: "17286809725" })).toHaveLength(44);
+  });
 });

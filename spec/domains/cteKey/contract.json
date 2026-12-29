@@ -321,8 +321,8 @@
     {
       "id": "cteKey.R13",
       "text": {
-        "pt-BR": "Em `build`, `yearMonth` é `AAAA-MM`, com ano de 2009 a 2099 e mês de 01 a 12",
-        "en": "In `build`, `yearMonth` is `YYYY-MM`, with a year from 2009 to 2099 and a month from 01 to 12"
+        "pt-BR": "Em `build`, `yearMonth` é `AAAA-MM`, com ano de 2009 a 2099 e mês de 01 a 12. A SEFAZ recusa também um ano depois do atual; `build` não lê o relógio (C-SIG-8), então quem chama confere isso",
+        "en": "In `build`, `yearMonth` is `YYYY-MM`, with a year from 2009 to 2099 and a month from 01 to 12. SEFAZ also refuses a year after the current one; `build` reads no clock (C-SIG-8), so the caller checks that"
       },
       "provenance": "official",
       "sources": [

@@ -46,11 +46,12 @@ Valem C-NORM-1 a C-NORM-8. Separador: só o espaço ASCII (R2). Letras viram mai
 | `mdfeKey.R10` | `parse` devolve a forma canônica de um valor que satisfaz R1 a R5. Não verifica R6 | parse | C-NORM-6, C-SIG-2 | convention | n/a |
 | `mdfeKey.R11` | `build` junta os campos na ordem de R7, preenche `issuer`, `series` e `number` com zeros à esquerda e calcula a posição 44 por R6. Verifica os campos nesta ordem: `uf`, `yearMonth`, `issuer`, `series`, `number`, `emissionType`, `numericCode`. Todos são texto e obrigatórios. Um campo ausente ou que não é texto gera `invalid_argument` com esta regra. Os campos não são aparados | build | C-ERR-3, C-SIG-12 | convention | n/a |
 | `mdfeKey.R12` | Em `build`, `uf` é um dos 27 códigos de UF do IBGE, com dois dígitos: 11, 12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 35, 41, 42, 43, 50, 51, 52, 53 | build | `mdfe-moc-300b` §7.4; regra G03 (UF inválida) | official | read |
-| `mdfeKey.R13` | Em `build`, `yearMonth` é `AAAA-MM`, com ano de 2012 a 2099 e mês de 01 a 12 | build | `mdfe-moc-300b` regra G03 (ano < 2012, mês 0 ou > 12) | official | read |
+| `mdfeKey.R13` | Em `build`, `yearMonth` é `AAAA-MM`, com ano de 2012 a 2099 e mês de 01 a 12. A SEFAZ recusa também um ano depois do atual; `build` não lê o relógio (C-SIG-8), então quem chama confere isso | build | `mdfe-moc-300b` regra G03 (ano < 2012, mês 0 ou > 12) | official | read |
 | `mdfeKey.R14` | Em `build`, `issuer` é um CNPJ aceito por `cnpj.isValid`, ou um CPF aceito por `cpf.isValid`, com ou sem máscara. Um CPF ocupa 14 posições, com três zeros à esquerda, e também é aceito já nessa forma. O CNPJ é testado primeiro. Só zeros é recusado | build | `mdfe-moc-300b` §2.1.5 (CPF com zeros à esquerda); regra G03 (CNPJ/CPF zerado ou inválido) | official | read |
 | `mdfeKey.R15` | Em `build`, `series` tem de 1 a 3 dígitos ASCII e `number` de 1 a 9 dígitos ASCII, com ou sem zeros à esquerda. `number` não pode ser zero | build | `mdfe-moc-300b-anexo-i` campos serie e nMDF (ER32, ER31); `mdfe-moc-300b` regra G03 (número zerado) | official | read |
 | `mdfeKey.R16` | Em `build`, `emissionType` é um dos tipos de emissão do leiaute: 1, 2 ou 3 | build | `mdfe-moc-300b-anexo-i` campo tpEmis (D7) | official | read |
 | `mdfeKey.R17` | Em `build`, `numericCode` tem exatamente 8 dígitos ASCII. Quem emite o sorteia: a função não gera um | build | `mdfe-moc-300b-anexo-i` campo cMDF (ER41) | official | read |
+| `mdfeKey.R18` | Em `build`, depois dos campos, a série tem de combinar com o emitente. Para um CNPJ ela fica fora de 920 a 969. Para um CPF ela fica de 920 a 969, a não ser que `emissionType` seja 3 (Nota Fiscal Fácil). O erro nomeia `series` | build | `mdfe-moc-300b-anexo-i` regras F69 e F70 (Rejeições 232 e 233); `mdfe-moc-300b` §2.1.5, §2.1.6 | official | read |
 
 Exemplo oficial (§7.3): os 43 primeiros caracteres `5206043300991100250655012000000780026730161` dão s = 644, r = 644 mod 11 = 6 e dv = 5. O exemplo é de modelo 55, então serve para conferir R6 e não R5. Um exemplo de MDF-e: `35260747300005000101580010000000011000000014`.
 
@@ -86,4 +87,3 @@ Exemplo oficial (§7.3): os 43 primeiros caracteres `520604330099110025065501200
 ## Pontos em aberto
 
 1. **`isValid` só olha tamanho, alfabeto, modelo e dígito (DEC-400).** A regra G03 da SEFAZ recusa também UF, ano, mês, número, tipo de emissão e CNPJ ou CPF inválidos. `build` aplica essas checagens; `isValid` não, para ficar igual a `nfeKey` (DEC-103).
-2. **Séries 920 a 969.** O MOC as reserva para emitente pessoa física. `build` não cruza a série com o tipo de emitente.
