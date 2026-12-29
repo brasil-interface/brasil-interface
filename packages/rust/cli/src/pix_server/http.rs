@@ -177,9 +177,11 @@ pub fn notify(notice: &Notice) -> String {
     );
     let sent = format!("{host}:{port}")
         .to_socket_addrs()
-        // `localhost` can be 127.0.0.1 and ::1, and the server can listen on one of them.
+        // `localhost` can be 127.0.0.1 and ::1, and the server can listen on one of them. IPv4 goes
+        // first, where most listen: another program can hold the same port of ::1.
         .and_then(|addresses| {
-            let own: Vec<_> = addresses.filter(|a| a.ip().is_loopback()).collect();
+            let mut own: Vec<_> = addresses.filter(|a| a.ip().is_loopback()).collect();
+            own.sort_unstable();
             TcpStream::connect(own.as_slice())
         })
         .and_then(|mut stream| {

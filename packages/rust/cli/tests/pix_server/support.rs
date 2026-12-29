@@ -5,6 +5,7 @@ use serde_json::{Value, json};
 use std::error::Error;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
+use std::sync::atomic::{AtomicU16, Ordering};
 use std::thread;
 use std::time::Duration;
 
@@ -13,6 +14,10 @@ pub type Outcome<T = ()> = Result<T, Box<dyn Error>>;
 pub const TXID: &str = "simuladorTeste00000000000001";
 pub const FAR: &str = "2999-01-10";
 
+/// The next port to try. Each test takes its own, below the range the system picks from. To let the
+/// system pick one and free it is not safe: another test can get it before the server starts.
+static NEXT: AtomicU16 = AtomicU16::new(20_000);
+
 /// A server on a free port, ready to answer. It stops with the test process.
 pub struct Server {
     port: u16,
@@ -20,14 +25,21 @@ pub struct Server {
 
 impl Server {
     pub fn start() -> Outcome<Self> {
-        let port = TcpListener::bind("127.0.0.1:0")?.local_addr()?.port();
-        let words = ["pix-server".to_owned(), format!("--port={port}")];
-        let matches = pix_server::command().try_get_matches_from(words)?;
-        thread::spawn(move || pix_server::run(&matches));
-        while TcpStream::connect(("127.0.0.1", port)).is_err() {
-            thread::sleep(Duration::from_millis(5));
+        loop {
+            let port = NEXT.fetch_add(1, Ordering::Relaxed);
+            let words = ["pix-server".to_owned(), format!("--port={port}")];
+            let matches = pix_server::command().try_get_matches_from(words)?;
+            let running = thread::spawn(move || pix_server::run(&matches));
+            let server = Self { port };
+            // It ends only when the port is taken.
+            while !running.is_finished() {
+                let answer = server.send("GET", "/", "");
+                if answer.is_ok_and(|(head, _)| head.contains("X-Simulador")) {
+                    return Ok(server);
+                }
+                thread::sleep(Duration::from_millis(5));
+            }
         }
-        Ok(Self { port })
     }
 
     /// The head of the answer, and its body as JSON or null.
