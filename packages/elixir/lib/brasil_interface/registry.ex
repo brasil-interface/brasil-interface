@@ -34,6 +34,7 @@ defmodule BrasilInterface.Registry do
     "cteKey" => "CteKey",
     "currency" => "Currency",
     "date" => "BrDate",
+    "documentScan" => "DocumentScan",
     "email" => "Email",
     "gtin" => "Gtin",
     "iban" => "Iban",
