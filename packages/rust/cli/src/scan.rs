@@ -64,7 +64,8 @@ pub fn run(matches: &ArgMatches, json: bool) -> ExitCode {
         match result {
             Ok((text, found)) => {
                 if let Some(stopped) = output::write(&text) {
-                    return stopped;
+                    // The reader went away: the scan did not end, and 0 would say nothing was found.
+                    return if mask { stopped } else { USAGE.into() };
                 }
                 code = code.max(found);
             }

@@ -103,3 +103,20 @@ fn mask_refuses_two_inputs_json_and_text_it_could_not_write_back() -> TestResult
     }
     Ok(())
 }
+
+/// `brasili scan ... | head` stops reading early, which must not look like a clean input.
+#[test]
+fn a_closed_output_never_exits_0_when_something_was_found() -> TestResult {
+    let leak = file("scan-closed.txt", CPF.as_bytes())?;
+    for (args, code) in [(&[&*leak][..], 2), (&["--mask", &leak], 0)] {
+        let (reader, writer) = std::io::pipe()?;
+        drop(reader);
+        let status = Command::new(env!("CARGO_BIN_EXE_brasili"))
+            .arg("scan")
+            .args(args)
+            .stdout(writer)
+            .status()?;
+        assert_eq!(status.code(), Some(code), "{args:?}");
+    }
+    Ok(())
+}
