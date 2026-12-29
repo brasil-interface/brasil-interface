@@ -73,7 +73,7 @@ class DocumentScanTest {
   }
 
   @Test
-  void findsNothingInALongTextOfNearMatches() {
+  void findsNothingInLongTextOfNearMatches() {
     assertEquals(List.of(), DocumentScan.find("172.868.097-26.".repeat(60_000)));
   }
 }
