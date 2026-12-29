@@ -2,6 +2,7 @@
 """Pre-send NF-e field checker over already-read fields (nfeCheck.R1 to nfeCheck.R3)."""
 
 from brasil_interface import cnpj, cpf, nfe_key
+from brasil_interface._normalise import trim
 from brasil_interface.errors import BrasilInterfaceError, ErrorKind
 
 __all__ = [
@@ -60,7 +61,7 @@ def check(
         canonical_issuer = cnpj.parse(issuer_cnpj)
         if key_issuer != canonical_issuer:
             issues.append("issuer_key_mismatch")
-    if isinstance(recipient_document, str) and recipient_document.strip() != "":
+    if isinstance(recipient_document, str) and trim(recipient_document) != "":
         if not cpf.is_valid(recipient_document) and not cnpj.is_valid(recipient_document):
             issues.append("invalid_recipient_document")
     amounts_ok = (

@@ -1,4 +1,5 @@
 import { BrasilInterfaceError } from "../errors.js";
+import { trim } from "../normalise.js";
 import * as cnpj from "./cnpj.js";
 import * as cpf from "./cpf.js";
 import * as nfeKey from "./nfeKey.js";
@@ -61,7 +62,7 @@ export function check(
       issues.push("issuer_key_mismatch");
     }
   }
-  if (typeof recipientDocument === "string" && recipientDocument.trim() !== "") {
+  if (typeof recipientDocument === "string" && trim(recipientDocument) !== "") {
     if (!cpf.isValid(recipientDocument) && !cnpj.isValid(recipientDocument)) {
       issues.push("invalid_recipient_document");
     }

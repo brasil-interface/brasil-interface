@@ -70,7 +70,7 @@ pub fn check(
     {
         issues.push("issuer_key_mismatch".to_owned());
     }
-    if !recipient_document.trim().is_empty()
+    if !crate::norm::trim(recipient_document).is_empty()
         && !cpf::is_valid(recipient_document)
         && !cnpj::is_valid(recipient_document)
     {
