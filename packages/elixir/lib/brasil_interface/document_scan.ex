@@ -41,6 +41,14 @@ defmodule BrasilInterface.DocumentScan do
     end
   end
 
+  @doc "Like `find/1`, raising on error."
+  @spec find!(term()) :: [Match.t()]
+  def find!(text) do
+    text
+    |> find()
+    |> Error.unwrap!()
+  end
+
   @doc """
   The text with each valid CPF as `***.ddd.ddd-**` and each valid CNPJ as `**.***.***/****-**`. The rest does not change.
 
@@ -52,6 +60,14 @@ defmodule BrasilInterface.DocumentScan do
       masked = hide(text, found, 0)
       {:ok, IO.iodata_to_binary(masked)}
     end
+  end
+
+  @doc "Like `mask/1`, raising on error."
+  @spec mask!(term()) :: String.t()
+  def mask!(text) do
+    text
+    |> mask()
+    |> Error.unwrap!()
   end
 
   # documentScan.R1: text, valid UTF-8 (so no lone surrogate), at most 1,000,000 code points.
