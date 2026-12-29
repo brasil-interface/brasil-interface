@@ -1,0 +1,35 @@
+---
+title: "CPF and CNPJ in PostgreSQL"
+description: "A SQL script that checks CPF and CNPJ inside PostgreSQL, with the same answers as the library."
+---
+
+import { Code } from '@astrojs/starlight/components';
+import script from '../../../../../../packages/sql/brasil_interface.sql?raw';
+
+A SQL script checks CPF and CNPJ inside the database, with no extension. Use it in a `CHECK` constraint, or to find wrong numbers in old data. It works on PostgreSQL 15 or newer, in a database with the UTF8 encoding.
+
+Copy the script at the end of this page, or [get it from GitHub](https://github.com/brasil-interface/brasil-interface/blob/main/packages/sql/brasil_interface.sql), and run it in your database:
+
+```sql
+ALTER TABLE customer ADD CONSTRAINT customer_cpf CHECK (brasil_interface.cpf_is_valid(cpf));
+
+SELECT id FROM customer WHERE NOT brasil_interface.cpf_is_valid(cpf);
+```
+
+## What the functions answer
+
+| Function | Accepts | `NULL` |
+|---|---|---|
+| `brasil_interface.cpf_is_valid(text)` | with or without `.`, `-` and spaces | gives `NULL` |
+| `brasil_interface.cnpj_is_valid(text)` | with or without `.`, `/`, `-` and spaces; letters too | gives `NULL` |
+
+- **Empty column:** `NULL` passes the `CHECK`. Add `NOT NULL` if the column must be filled.
+- **Old data:** `ALTER TABLE` fails if a wrong number is already there. Run the `SELECT` first.
+- **Updating:** run the new script over the old one. PostgreSQL does not check the old rows again.
+- **Stored form:** `123.456.789-09` and `12345678909` are the same CPF but different texts. Store one form only, such as the one of `cpf.parse`, before you create a unique index.
+
+## The script
+
+On every change, the script answers the same test cases as `cpf.isValid` and `cnpj.isValid` in the ten languages.
+
+<Code code={script} lang="sql" title="brasil_interface.sql" />

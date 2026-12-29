@@ -1,0 +1,35 @@
+---
+title: "CPF y CNPJ en PostgreSQL"
+description: "Un script SQL que valida CPF y CNPJ dentro de PostgreSQL, con las mismas respuestas que la biblioteca."
+---
+
+import { Code } from '@astrojs/starlight/components';
+import script from '../../../../../../packages/sql/brasil_interface.sql?raw';
+
+Un script SQL valida CPF y CNPJ dentro de la base de datos, sin extensión. Sirve para una restricción `CHECK` y para encontrar números incorrectos en datos antiguos. Funciona en PostgreSQL 15 o más nuevo, en una base con codificación UTF8.
+
+Copie el script del final de la página, o [descárguelo de GitHub](https://github.com/brasil-interface/brasil-interface/blob/main/packages/sql/brasil_interface.sql), y ejecútelo en su base:
+
+```sql
+ALTER TABLE customer ADD CONSTRAINT customer_cpf CHECK (brasil_interface.cpf_is_valid(cpf));
+
+SELECT id FROM customer WHERE NOT brasil_interface.cpf_is_valid(cpf);
+```
+
+## Qué responden las funciones
+
+| Función | Acepta | `NULL` |
+|---|---|---|
+| `brasil_interface.cpf_is_valid(text)` | con o sin `.`, `-` y espacios | devuelve `NULL` |
+| `brasil_interface.cnpj_is_valid(text)` | con o sin `.`, `/`, `-` y espacios; letras también | devuelve `NULL` |
+
+- **Columna vacía:** `NULL` pasa el `CHECK`. Use `NOT NULL` si la columna es obligatoria.
+- **Datos antiguos:** `ALTER TABLE` falla si ya hay un número incorrecto. Ejecute antes el `SELECT`.
+- **Actualización:** ejecute el script nuevo sobre el anterior. PostgreSQL no vuelve a comprobar las filas antiguas.
+- **Forma guardada:** `123.456.789-09` y `12345678909` son el mismo CPF, pero textos distintos. Guarde una sola forma, por ejemplo la de `cpf.parse`, antes de crear un índice único.
+
+## El script
+
+En cada cambio, el script responde a los mismos casos de prueba de `cpf.isValid` y `cnpj.isValid` de los diez lenguajes.
+
+<Code code={script} lang="sql" title="brasil_interface.sql" />
