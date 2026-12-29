@@ -284,8 +284,9 @@ def to_json_fn(d: Domain, record: str) -> list[str]:
 def from_json_fn(d: Domain, record: str) -> list[str]:
     """Return the fn that reads a record argument. A field the record does not have is refused (C-OPT-1)."""
     fields = d.types[record]
+    head, tail = f"fn {ident(d)}_{names.snake(record)}(", f") -> Result<{rust.path_of(d)}::{record}, Failure> {{"
     out = [
-        f"fn {ident(d)}_{names.snake(record)}(fields: &Fields) -> Result<{rust.path_of(d)}::{record}, Failure> {{",
+        *rust.fit(head, ["fields: &Fields"], tail, rust.WIDTH - len(head) - len(tail)),
         *("    " + line for line in rust.fit("fields.only(&[", [f'"{n}"' for n in fields], "])?;", ARRAY_WIDTH)),
         f"    Ok({rust.path_of(d)}::{record} {{",
     ]

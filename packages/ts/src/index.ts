@@ -43,6 +43,7 @@ export * as number from "./domains/number.js";
 export * as passport from "./domains/passport.js";
 export * as phone from "./domains/phone.js";
 export * as pis from "./domains/pis.js";
+export * as pixCharge from "./domains/pixCharge.js";
 export * as pixCode from "./domains/pixCode.js";
 export * as pixKey from "./domains/pixKey.js";
 export * as renavam from "./domains/renavam.js";

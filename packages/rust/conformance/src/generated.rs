@@ -52,6 +52,7 @@ mod number;
 mod passport;
 mod phone;
 mod pis;
+mod pix_charge;
 mod pix_code;
 mod pix_key;
 mod renavam;

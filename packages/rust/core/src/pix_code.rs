@@ -115,7 +115,7 @@ fn text(s: &str, max: usize) -> bool {
 }
 
 /// An amount: no sign, no leading zero but `0`, at most two decimals (`pixCode.R21`, `R22`).
-fn is_amount(s: &str) -> bool {
+pub(crate) fn is_amount(s: &str) -> bool {
     let (whole, cents) = s.split_once('.').unwrap_or((s, "00"));
     let whole_ok = whole == "0" || (matches!(whole.len(), 1..=10) && !whole.starts_with('0'));
     whole_ok && all_digits(whole) && matches!(cents.len(), 1 | 2) && all_digits(cents)

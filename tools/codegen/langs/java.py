@@ -206,6 +206,14 @@ def record_json(d: model.Domain, name: str) -> list[str]:
     ]
 
 
+def wrapped(head: str, rest: str) -> list[str]:
+    """Return one line of code, cut after its head when it is over 100 columns, as google-java-format does."""
+    if len(head + rest) <= 100:
+        return [head + rest]
+    indent = " " * (len(head) - len(head.lstrip()) + 4)
+    return [head, indent + rest.lstrip()]
+
+
 def record_input(d: model.Domain, name: str) -> list[str]:
     """Return the method that builds one record from the JSON object of an argument."""
     fields = d.types[name]
@@ -215,8 +223,8 @@ def record_input(d: model.Domain, name: str) -> list[str]:
         optional = model.inner(t, "optional") is not None
         args.append(f'Adapter.{"string" if optional else "field"}(json, fn, "{k}", "{rule}")')
     return [
-        f"{IND}private static {cls(d)}.{name} {names.camel(name)}(String fn, List<?> args, int index) {{",
-        f'{IND * 2}var json = Adapter.object(fn, args, index, {cls(d)}.{name}.class, "{rule}");',
+        *wrapped(f"{IND}private static {cls(d)}.{name} {names.camel(name)}(", "String fn, List<?> args, int index) {"),
+        *wrapped(f"{IND * 2}var json =", f' Adapter.object(fn, args, index, {cls(d)}.{name}.class, "{rule}");'),
         f"{IND * 2}return new {cls(d)}.{name}(",
         *(f"{IND * 4}{a}{',' if i < len(args) - 1 else ');'}" for i, a in enumerate(args)),
         f"{IND}}}",

@@ -3010,6 +3010,13 @@
      "original": "bcb-sgs-28655.json"
     }
    ]
+  },
+  {
+   "id": "bcb-pix-api",
+   "status": "missing",
+   "url": "https://raw.githubusercontent.com/bacen/pix-api/ad1361cbef38f7e5d5631cde41ad8a3ca723d690/openapi.yaml",
+   "checked": "2026-12-29",
+   "reason": "Read in full at the commit in the URL, sha256 acd866ddc139a6d982f1ccee369aed4cda0c5423eb1db949727f7d19365bd0d3. Not copied: its examples have sample tokens that the secret scan of this repository refuses."
   }
  ]
 }

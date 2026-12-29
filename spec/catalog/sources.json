@@ -1554,6 +1554,15 @@
    "status": "read",
    "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.28655/dados?formato=json&dataInicial=01/11/2024&dataFinal=30/11/2026",
    "note": "Reply of the REST API. The calculator page names this series as its IGP-M."
+  },
+  {
+   "id": "bcb-pix-api",
+   "title": "API Pix 2.11.0 (openapi.yaml)",
+   "issuer": "BCB",
+   "tier": 1,
+   "status": "read",
+   "url": "https://raw.githubusercontent.com/bacen/pix-api/ad1361cbef38f7e5d5631cde41ad8a3ca723d690/openapi.yaml",
+   "note": "Official OpenAPI specification of the Pix API, Apache 2.0. Read for the schemas, examples and error types cited, at a fixed commit."
   }
  ]
 }
