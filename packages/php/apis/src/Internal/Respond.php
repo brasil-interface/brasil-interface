@@ -29,7 +29,8 @@ final class Respond
 
                 return ['refused' => "{$fn} takes {$counts}"];
             }
-            // A missing argument is null: it is not text, so the request is refused for it, not read past the end.
+            // A missing argument is null, so nothing reads past the end. A text argument is then refused as not text, and an
+            // integer argument is invalid_argument by its own rule.
             $args = \array_pad(\array_values(\array_map(static fn(mixed $arg): mixed => self::whole($arg), $args)), \count($params), null);
 
             return ['returns' => self::send($fn, $args, self::optionsOf($fn, $req), [])];

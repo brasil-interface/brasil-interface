@@ -57,6 +57,7 @@ No identifier normalisation applies. The inputs are checked as follows, before a
 | `bcbSgs.R11` | `selic` is `getSeries` with code 11, with the same arguments, options and checks (R2 to R10). Series 11 is the Selic rate: the average adjusted rate of overnight repo operations backed by federal bonds. It is published in % a.d. (per day): each value is one day's rate, not an annual rate. | selic | `bcb-dados-abertos-selic-11` (dataset page of series 11, Portal de Dados Abertos), `bcb-sgs-soap-11` (getUltimoValorXML reply: NOME 'Taxa de juros - Selic', PERIODICIDADE D, UNIDADE '% a.d.') | consensus | read |
 | `bcbSgs.R12` | `ipca` is `getSeries` with code 433, with the same arguments, options and checks (R2 to R10). Series 433 is the IPCA. Each value is the change for one month, in percent (not an index, not an annual rate). The BCB SGS web service gives the name `Índice nacional de preços ao consumidor-amplo (IPCA)`, periodicity M, unit `Var. % mensal`. Official source: `bcb-sgs-soap-433` (request and reply saved in spec/evidence). | ipca | `bcb-sgs-soap-433` (getUltimoValorXML reply: NOME, PERIODICIDADE M, UNIDADE 'Var. % mensal') | consensus | read |
 | `bcbSgs.R13` | `cdi` is `getSeries` with code 12, with the same arguments, options and checks (R2 to R10). Series 12 is the CDI rate. Each value is one day's rate, in % a.d., not an annual rate. The BCB SGS web service gives the name `Taxa de juros - CDI`, periodicity D, unit `% a.d.`. Official source: `bcb-sgs-soap-12` (request and reply saved in spec/evidence). | cdi | `bcb-sgs-soap-12` (getUltimoValorXML reply: NOME 'Taxa de juros - CDI', PERIODICIDADE D, UNIDADE '% a.d.') | consensus | read |
+| `bcbSgs.R14` | Check order (C-SIG-12): options first (R10), then `code` (R1, `getSeries` only), then `startDate`, then `endDate`, and last `startDate` after `endDate` (R2). The first failure decides the error, before any request. | getSeries, selic, ipca, cdi | C-SIG-12; C-OPT-1 | convention | n/a |
 
 Worked example for R3. For `startDate` 2012-02-29 and `endDate` 2030-01-01 the windows are 2012-02-29 to 2022-02-28, then 2022-03-01 to 2030-01-01. The first window ends the day before 1 March 2022 (the same day ten years after 29 February 2012 does not exist). Derived from R3 (convention), not from a source.
 
@@ -94,7 +95,10 @@ Worked example for R4. `getSeries(433, 2024-01-01, 2024-03-31)` makes one call: 
 | `433`, `2024-02-30`, `2024-03-31` | getSeries | error `invalid_input`, no request | R2 | convention | fixture `sem-requisicao` |
 | `433`, `2024-03-31`, `2024-01-01` | getSeries | error `invalid_argument`, no request | R2 | convention | fixture `sem-requisicao` |
 | `9007199254740992`, `2024-01-01`, `2024-03-31` | getSeries | error `invalid_argument`, no request | R1 | convention | fixture `sem-requisicao` |
-| `0`, `2024-02-30`, `2024-03-31` | getSeries | error `invalid_argument`, no request | R1, R2 | convention | C-SIG-12 |
+| `0`, `2024-02-30`, `2024-03-31` | getSeries | error `invalid_argument`, no request | R1, R2, R14 | convention | C-SIG-12 |
+| `0`, `2024-02-30`, `2024-03-31`, `timeout: 0` | getSeries | error `invalid_argument` (field `timeout`), no request | R10, R14 | convention | C-SIG-12 |
+| `0`, `2024-03-31`, `2024-01-01` | getSeries | error `invalid_argument` (field `code`), no request | R1, R14 | convention | C-SIG-12 |
+| `433`, `2024-03-31`, `2023-02-29` | getSeries | error `invalid_input`, no request | R2, R14 | convention | C-SIG-12 |
 | `433`, `9995-01-01`, `9999-12-31` | getSeries | `[]`, one call: the window does not pass year 9999 | R3, R6 | convention | fixture `sgs-433-fim-do-calendario`, recorded 2026-12-20 |
 | `433`, `2024-01-01`, `2024-01-01`, `timeout: 0` | getSeries | error `invalid_argument`, no request | R10 | convention | C-NET-2 |
 | `433`, `2024-01-01`, `2024-01-01`, `baseUrl: api.bcb.gov.br` | getSeries | error `invalid_argument`, no request | R10 | convention | C-NET-2 |

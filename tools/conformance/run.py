@@ -62,13 +62,15 @@ class CaseFile(TypedDict):
 
 
 def same_error(want: dict[str, JSON], got: JSON, fn: str, *, oracle: bool = False) -> bool:
-    """Return whether an error reply is the wanted one: kind, function, rule (DEC-338), and `retryAfter` if named.
+    """Return whether an error is the wanted one: kind, function, rule (DEC-338), `field` and `retryAfter` if named.
 
-    An oracle is not a library: its errors have no rule.
+    An oracle is not a library: its errors have no rule and no field.
     """
     if not isinstance(got, dict) or (got.get("kind"), got.get("function")) != (want["kind"], fn):
         return False
     if not oracle and got.get("rule") != want["rule"]:
+        return False
+    if not oracle and "field" in want and got.get("field") != want["field"]:
         return False
     after, seen = want.get("retryAfter"), got.get("retryAfter")
     if isinstance(after, int) and isinstance(seen, int):

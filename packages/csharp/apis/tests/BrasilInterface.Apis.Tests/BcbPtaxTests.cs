@@ -114,9 +114,13 @@ public class BcbPtaxTests
     [InlineData("2024-03-15 ")]
     [InlineData(" 2024-03-15")]
     [InlineData("+024-03-15")]
+    [InlineData("-024-03-15")]
+    [InlineData("2024-03-15\n")]
+    [InlineData("2024-03-15\0")]
     [InlineData("12024-03-15")]
     [InlineData("2024-03-1")]
     [InlineData("\u0662\u0660\u0662\u0664-03-15")]
+    [InlineData("\uff12\uff10\uff12\uff14-03-15")]
     public async Task ADateThatIsNoRealDayIsInvalidInputNamingTheDate(string? date)
     {
         using var script = new Script();

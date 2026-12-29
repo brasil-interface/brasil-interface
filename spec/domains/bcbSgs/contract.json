@@ -187,6 +187,15 @@
           "status": "read"
         }
       ]
+    },
+    {
+      "id": "bcbSgs.R14",
+      "text": {
+        "pt-BR": "Ordem de checagem (C-SIG-12): primeiro as opções (R10), depois `code` (R1, só em `getSeries`), depois `startDate`, depois `endDate`, e por fim `startDate` depois de `endDate` (R2). A primeira falha decide o erro, antes de qualquer requisição.",
+        "en": "Check order (C-SIG-12): options first (R10), then `code` (R1, `getSeries` only), then `startDate`, then `endDate`, and last `startDate` after `endDate` (R2). The first failure decides the error, before any request."
+      },
+      "provenance": "convention",
+      "sources": []
     }
   ],
   "functions": {
@@ -243,7 +252,8 @@
         "bcbSgs.R7",
         "bcbSgs.R8",
         "bcbSgs.R9",
-        "bcbSgs.R10"
+        "bcbSgs.R10",
+        "bcbSgs.R14"
       ],
       "errors": [
         "invalid_argument",
@@ -320,7 +330,8 @@
         "bcbSgs.R8",
         "bcbSgs.R9",
         "bcbSgs.R10",
-        "bcbSgs.R11"
+        "bcbSgs.R11",
+        "bcbSgs.R14"
       ],
       "errors": [
         "invalid_argument",
@@ -397,7 +408,8 @@
         "bcbSgs.R8",
         "bcbSgs.R9",
         "bcbSgs.R10",
-        "bcbSgs.R12"
+        "bcbSgs.R12",
+        "bcbSgs.R14"
       ],
       "errors": [
         "invalid_argument",
@@ -474,7 +486,8 @@
         "bcbSgs.R8",
         "bcbSgs.R9",
         "bcbSgs.R10",
-        "bcbSgs.R13"
+        "bcbSgs.R13",
+        "bcbSgs.R14"
       ],
       "errors": [
         "invalid_argument",
@@ -1372,7 +1385,8 @@
       },
       "rules": [
         "bcbSgs.R1",
-        "bcbSgs.R2"
+        "bcbSgs.R2",
+        "bcbSgs.R14"
       ],
       "source": {
         "kind": "convention",
@@ -1868,6 +1882,85 @@
         "network",
         "synthetic"
       ]
+    },
+    {
+      "id": "bcbSgs.getSeries.0020",
+      "fn": "bcbSgs.getSeries",
+      "args": [
+        0,
+        "2024-02-30",
+        "2024-03-31"
+      ],
+      "options": {
+        "timeout": 0
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-NET-2",
+          "field": "timeout"
+        }
+      },
+      "rules": [
+        "bcbSgs.R10",
+        "bcbSgs.R14"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-SIG-12"
+      },
+      "fixture": "sem-requisicao"
+    },
+    {
+      "id": "bcbSgs.getSeries.0021",
+      "fn": "bcbSgs.getSeries",
+      "args": [
+        0,
+        "2024-03-31",
+        "2024-01-01"
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bcbSgs.R1",
+          "field": "code"
+        }
+      },
+      "rules": [
+        "bcbSgs.R1",
+        "bcbSgs.R14"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-SIG-12"
+      },
+      "fixture": "sem-requisicao"
+    },
+    {
+      "id": "bcbSgs.getSeries.0022",
+      "fn": "bcbSgs.getSeries",
+      "args": [
+        433,
+        "2024-03-31",
+        "2023-02-29"
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "bcbSgs.R2"
+        }
+      },
+      "rules": [
+        "bcbSgs.R2",
+        "bcbSgs.R14"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-SIG-12"
+      },
+      "fixture": "sem-requisicao"
     }
   ]
 }

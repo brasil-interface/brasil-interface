@@ -379,6 +379,48 @@
      "body": "{\"value\":[{\"paridadeCompra\":1.0,\"paridadeVenda\":1.0,\"cotacaoCompra\":4.99310000000000000001,\"cotacaoVenda\":4.9937,\"dataHoraCotacao\":\"2024-03-15 15:16:04.201\",\"tipoBoletim\":\"Fechamento PTAX\"}]}"
     }
    }
+  ],
+  "getRate-x019": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoMoedaDia(moeda=@moeda,dataCotacao=@dataCotacao)?@moeda='USD'&@dataCotacao='03-15-2024'&$format=json"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json;charset=UTF-8"
+     },
+     "body": {
+      "value": [
+       {
+        "paridadeCompra": 1.0,
+        "paridadeVenda": 1.0,
+        "cotacaoCompra": 4.9,
+        "cotacaoVenda": 4.91,
+        "dataHoraCotacao": "2024-03-15 09:00:00.000",
+        "tipoBoletim": "Fechamento PTAX"
+       },
+       {
+        "paridadeCompra": 1.0,
+        "paridadeVenda": 1.0,
+        "cotacaoCompra": 4.9931,
+        "cotacaoVenda": 4.9937,
+        "dataHoraCotacao": "2024-03-15 15:16:04.201",
+        "tipoBoletim": "Fechamento PTAX"
+       },
+       {
+        "paridadeCompra": 1.0,
+        "paridadeVenda": 1.0,
+        "cotacaoCompra": 6.1,
+        "cotacaoVenda": 6.2,
+        "dataHoraCotacao": "2024-03-15 15:16:04.201",
+        "tipoBoletim": "Fechamento PTAX"
+       }
+      ]
+     }
+    }
+   }
   ]
  },
  "cases": [
@@ -691,6 +733,26 @@
     "bcbPtax.R4"
    ],
    "fixture": "getRate-x018"
+  },
+  {
+   "id": "bcbPtax.getRate.x019",
+   "fn": "bcbPtax.getRate",
+   "args": [
+    "USD",
+    "2024-03-15"
+   ],
+   "expect": {
+    "returns": {
+     "date": "2024-03-15",
+     "currency": "USD",
+     "buy": "4.9931",
+     "sell": "4.9937"
+    }
+   },
+   "rules": [
+    "bcbPtax.R4"
+   ],
+   "fixture": "getRate-x019"
   }
  ]
 }

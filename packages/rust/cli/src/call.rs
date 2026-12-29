@@ -171,18 +171,35 @@ pub fn run(request: &Request) -> Result<Value, Failure> {
     send(request, command.params, &[])
 }
 
-/// Runs the call. `unsent` names the arguments that already went as the empty text.
+/// Runs the call. `unsent` names the arguments and record fields that already went as the empty text.
 fn send(request: &Request, params: &[(&str, Kind)], unsent: &[&str]) -> Result<Value, Failure> {
     let result = generated::call(request);
-    let Err(Failure::Unsent {
-        argument: Some(i), ..
-    }) = result
-    else {
-        return result;
+    let (name, args) = match &result {
+        Err(Failure::Unsent {
+            argument: Some(i), ..
+        }) => {
+            let sent = |(n, arg): (usize, &Value)| if n == *i { json!("") } else { arg.clone() };
+            let args: Vec<Value> = request.args.iter().enumerate().map(sent).collect();
+            (params.get(*i).map(|(name, _)| *name), args)
+        }
+        // A record field that is missing or not text: the library's error of a field before it comes
+        // first (DEC-366).
+        Err(Failure::Request {
+            field: Some(name), ..
+        }) if request
+            .args
+            .iter()
+            .filter_map(Value::as_object)
+            .any(|fields| !fields.get(name).is_some_and(Value::is_string)) =>
+        {
+            let mut args = request.args.to_vec();
+            for fields in args.iter_mut().filter_map(Value::as_object_mut) {
+                fields.insert(name.clone(), json!(""));
+            }
+            (Some(name.as_str()), args)
+        }
+        _ => return result,
     };
-    let sent = |(n, arg): (usize, &Value)| if n == i { json!("") } else { arg.clone() };
-    let args: Vec<Value> = request.args.iter().enumerate().map(sent).collect();
-    let name = params.iter().skip(i).take(1).map(|(name, _)| *name);
     let unsent: Vec<&str> = unsent.iter().copied().chain(name).collect();
     let empty = Request {
         args: &args,

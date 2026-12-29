@@ -13,7 +13,7 @@ Response, exactly one key besides nothing else:
 | Key | When |
 |---|---|
 | `{"returns": <json>}` | The function returned. Records use the spec's lowerCamel field names; "no result" is `null`; Go `(T, false)` and Rust `None` become `null` |
-| `{"error": {"kind": "invalid_input", "function": "cpf.format", "message": "...", "rule": null, "field": null}}` | The library raised **its own** error type (C-ERR-4). All five are read from the public fields of the error object, never made up by the adapter. The runner compares `kind`, `function` and `rule` with the case (DEC-338), never `message`. `field` is `null` when the error does not say; an `invalid_argument` always names its `field`. A `rate_limited` error also has `retryAfter`, in seconds, when the reply gave one |
+| `{"error": {"kind": "invalid_input", "function": "cpf.format", "message": "...", "rule": null, "field": null}}` | The library raised **its own** error type (C-ERR-4). All five are read from the public fields of the error object, never made up by the adapter. The runner compares `kind`, `function` and `rule` with the case (DEC-338), and `field` when the case names it, never `message`. `field` is `null` when the error does not say; an `invalid_argument` always names its `field`. A `rate_limited` error also has `retryAfter`, in seconds, when the reply gave one |
 | `{"refused": "<text>"}` | The adapter cannot send the request, so the library did not answer it: an argument that the language cannot hold ("not representable: ..."), or more arguments than the function takes. The program goes on with the next line. A failure when a case applies to the language |
 | `{"crash": "<text>"}` | Anything else escaped: another exception type, a panic, an unknown `fn`. Always a failure (C-ERR-6) |
 

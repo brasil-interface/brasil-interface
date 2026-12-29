@@ -13,6 +13,29 @@ String _kindName(ErrorKind kind) => kind.name.replaceAllMapped(
   (m) => '_${m.group(0)!.toLowerCase()}',
 );
 
+/// The call as the library answers it. A record field that is missing or not
+/// text goes as the empty text, which every field refuses, so the library's
+/// error of a field before it comes first (DEC-366).
+Object? _call(String fn, List<Object?> args, Options options) {
+  final unsent = <String, BrasilInterfaceException>{};
+  var sent = args;
+  while (true) {
+    try {
+      return registry[fn]!(sent, options);
+    } on BrasilInterfaceException catch (e) {
+      final record = sent.firstOrNull;
+      if (record is! Map<String, Object?> || record[e.field] is String) {
+        if (unsent.containsKey(e.field)) throw unsent.values.first;
+        rethrow;
+      }
+      unsent[e.field!] = e;
+      sent = [
+        {...record, e.field!: ''},
+      ];
+    }
+  }
+}
+
 /// The call. An argument that is not text goes as the empty text, which every
 /// function refuses, so an error of an option or of another argument still
 /// comes first (C-SIG-12). [unsent] names the arguments that already went so.
@@ -23,7 +46,7 @@ Object? _send(
   List<String> unsent = const [],
 ]) {
   try {
-    return registry[fn]!(args, options);
+    return _call(fn, args, options);
   } on NotText catch (refusal) {
     final names = [...unsent, params[fn]![refusal.index]];
     final sent = [...args]..[refusal.index] = '';

@@ -408,6 +408,14 @@ def test_same_error_is_false_without_an_error() -> None:
     assert not run.same_error({"kind": "upstream", "rule": "C-ERR-2"}, None, "f")
 
 
+def test_same_error_compares_the_field_when_the_case_names_it() -> None:
+    """Two fields can break the same rule, so a case may name the one that comes first (DEC-366)."""
+    want: dict[str, JSON] = {"kind": "invalid_argument", "rule": "pixCode.R34", "field": "pixKey"}
+    assert run.same_error(want, {**want, "function": "f"}, "f")
+    assert not run.same_error(want, {**want, "function": "f", "field": "amount"}, "f")
+    assert run.same_error(want, {"kind": "invalid_argument", "function": "f"}, "f", oracle=True)
+
+
 def test_same_error_does_not_ask_an_oracle_for_a_rule() -> None:
     """An oracle gives only the kind and the function."""
     want: dict[str, JSON] = {"kind": "invalid_input", "rule": "cbo.R2"}

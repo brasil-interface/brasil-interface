@@ -149,8 +149,8 @@
     {
       "id": "cnpj.R6",
       "text": {
-        "pt-BR": "DV2 (posição 14): pesos 6,5,4,3,2,9,8,7,6,5,4,3,2 nas posições 1-13 (com o DV1); s2 = Σ; r2 = s2 mod 11; DV2 = 0 se r2 for 0 ou 1, senão DV2 = 11 − r2",
-        "en": "DV2 (position 14): weights 6,5,4,3,2,9,8,7,6,5,4,3,2 on positions 1-13 (DV1 included); s2 = Σ; r2 = s2 mod 11; DV2 = 0 if r2 is 0 or 1, otherwise DV2 = 11 − r2"
+        "pt-BR": "DV2 (posição 14): pesos 6,5,4,3,2,9,8,7,6,5,4,3,2 nas posições 1-13 (com o DV1); s2 = Σ; r2 = s2 mod 11; DV2 = 0 se r2 for 0 ou 1, senão DV2 = 11 − r2. O exemplo 1 da FAQ da Receita (Q23), `AA345678/0003-29`, não segue essa conta, que dá `86`: aqui ele é inválido",
+        "en": "DV2 (position 14): weights 6,5,4,3,2,9,8,7,6,5,4,3,2 on positions 1-13 (DV1 included); s2 = Σ; r2 = s2 mod 11; DV2 = 0 if r2 is 0 or 1, otherwise DV2 = 11 − r2. Example 1 of the Receita FAQ (Q23), `AA345678/0003-29`, does not follow this sum, which gives `86`: it is invalid here"
       },
       "provenance": "consensus",
       "sources": [

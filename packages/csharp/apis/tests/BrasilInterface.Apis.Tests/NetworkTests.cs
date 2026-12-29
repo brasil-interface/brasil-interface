@@ -184,7 +184,7 @@ public class NetworkTests
     [Fact]
     public void AWaitOfExactlyTheCapIsKeptAndOneSecondMoreIsNoWait()
     {
-        // The cap is 2147483647 seconds (C-NET-3): a date exactly that far is still a wait, one second further is none.
+        // The cap is 2147483647 seconds (C-NET-3, DEC-343): a date exactly that far is still a wait, one second further is none.
         DateTimeOffset now = new(2015, 10, 21, 7, 27, 59, TimeSpan.Zero);
         Assert.Equal(TimeSpan.FromSeconds(int.MaxValue), Http.RetryAfterOf(HttpDate(now.AddSeconds(int.MaxValue)), now));
         Assert.Null(Http.RetryAfterOf(HttpDate(now.AddSeconds(int.MaxValue + 1.0)), now));

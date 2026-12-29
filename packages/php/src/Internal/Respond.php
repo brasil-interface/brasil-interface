@@ -29,7 +29,8 @@ final class Respond
 
                 return ['refused' => "{$fn} takes {$counts}"];
             }
-            // A missing argument is null: it is not text, so the request is refused for it, not read past the end.
+            // A missing argument is null, so nothing reads past the end. A text argument is then refused as not text, and an
+            // integer argument is invalid_argument by its own rule.
             $args = \array_pad(\array_values(\array_map(static fn(mixed $arg): mixed => self::whole($arg), $args)), \count($params), null);
 
             return ['returns' => self::send($fn, $args, self::optionsOf($fn, $req), [])];
@@ -73,7 +74,7 @@ final class Respond
     private static function send(string $fn, array $args, array $options, array $unsent): mixed
     {
         try {
-            $value = Registry::call($fn, $args, $options);
+            $value = self::call($fn, $args, $options);
         } catch (NotText $e) {
             $names = Registry::params($fn);
             $empty = static fn(mixed $arg, string $name): mixed => $name === $e->name ? '' : $arg;
@@ -88,6 +89,30 @@ final class Respond
         }
 
         return $unsent === [] ? $value : throw new NotText($unsent[0]);
+    }
+
+    /**
+     * The call as the library answers it. A record field that is missing or not text goes as the empty text, which every
+     * field refuses, so the library's error of a field before it comes first (DEC-366).
+     *
+     * @param list<mixed> $args
+     * @param array<array-key, mixed> $options
+     * @param array<string, BrasilInterfaceException> $unsent the error of each field already sent as the empty text
+     */
+    private static function call(string $fn, array $args, array $options, array $unsent = []): mixed
+    {
+        try {
+            return Registry::call($fn, $args, $options);
+        } catch (BrasilInterfaceException $e) {
+            $record = $args[0] ?? null;
+            $field = (string) $e->field;
+            if (!$record instanceof \stdClass || \is_string($record->{$field} ?? null)) {
+                throw isset($unsent[$field]) ? \reset($unsent) : $e;
+            }
+            $args = [(object) [...\get_object_vars($record), $field => '']];
+
+            return self::call($fn, $args, $options, $unsent + [$field => $e]);
+        }
     }
 
     /**
