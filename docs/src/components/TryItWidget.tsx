@@ -21,6 +21,7 @@ export default function TryItWidget({ locale, domain, op, kind, embedded = true 
 
   const isGenerate = kind === 'generate';
   const isPixBuild = domain === 'pixCode' && op === 'build';
+  const recordFields = Object.entries(input.record);
   const isGetHolidays = domain === 'date' && op === 'getHolidays';
   const takesNoInput =
     (domain === 'bank' && op === 'list') ||
@@ -97,7 +98,7 @@ export default function TryItWidget({ locale, domain, op, kind, embedded = true 
           void run(input);
         }}
       >
-        {!isGenerate && !isPixBuild && !isGetHolidays && !takesNoInput && (
+        {!isGenerate && !isPixBuild && !isGetHolidays && !takesNoInput && recordFields.length === 0 && (
           <label class="bi-try-field">
             <span>{domain === 'date' ? t.dateLabel : domain === 'municipality' && op === 'getCodeByName' ? t.nameLabel : t.valueLabel}</span>
             <input
@@ -171,6 +172,22 @@ export default function TryItWidget({ locale, domain, op, kind, embedded = true 
               onInput={(e) => update({ asOf: (e.currentTarget as HTMLInputElement).value })}
             />
           </label>
+        )}
+
+        {recordFields.length > 0 && (
+          <div class="bi-try-grid">
+            {recordFields.map(([name, value]) => (
+              <label class="bi-try-field" key={name}>
+                <span>{name}</span>
+                <input
+                  type="text"
+                  class="bi-try-input mono"
+                  value={value}
+                  onInput={(e) => update({ record: { ...input.record, [name]: (e.currentTarget as HTMLInputElement).value } })}
+                />
+              </label>
+            ))}
+          </div>
         )}
 
         {isPixBuild && (

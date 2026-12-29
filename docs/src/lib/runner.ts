@@ -49,6 +49,8 @@ export interface RunInput {
   amount: string;
   txid: string;
   description: string;
+  /** The fields of a record argument, by spec name. The preset names them, and the widget shows one input for each. */
+  record: Record<string, string>;
 }
 
 export type RunResult =
