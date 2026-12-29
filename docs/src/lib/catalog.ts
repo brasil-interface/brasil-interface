@@ -191,6 +191,8 @@ const DOMAIN_TITLE_ES: Record<string, string> = {
   iban: 'IBAN',
   nfeKey: 'Clave de acceso NF-e',
   nfseKey: 'Clave de acceso NFS-e',
+  cteKey: 'Clave de acceso CT-e',
+  mdfeKey: 'Clave de acceso MDF-e',
   rg: 'RG (registro general)',
   licensePlate: 'Placa de vehículo',
   municipality: 'Municipio',
@@ -280,7 +282,7 @@ export const CATEGORY_GROUPS: {
     id: 'documents',
     label: { 'pt-BR': 'Documentos', en: 'Documents', es: 'Documentos' },
     package: 'core',
-    domains: ['cpf', 'cnpj', 'pis', 'cnh', 'voterId', 'renavam', 'ie', 'licensePlate', 'caepf', 'cei', 'cno', 'rg', 'cns', 'nfeKey', 'nfseKey', 'cfop', 'cest', 'cst', 'csosn'],
+    domains: ['cpf', 'cnpj', 'pis', 'cnh', 'voterId', 'renavam', 'ie', 'licensePlate', 'caepf', 'cei', 'cno', 'rg', 'cns', 'nfeKey', 'nfseKey', 'cteKey', 'mdfeKey', 'cfop', 'cest', 'cst', 'csosn'],
   },
   {
     id: 'payments',

@@ -28,6 +28,7 @@ export const DEFAULT_INPUT: RunInput = {
   amount: '',
   txid: '***',
   description: '',
+  record: {},
 };
 
 const CHIP_LABELS: Record<Locale, Record<string, string>> = {
