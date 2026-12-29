@@ -56,6 +56,7 @@ impl Server {
         body: &str,
     ) -> Outcome<(String, Value)> {
         let mut stream = TcpStream::connect(("127.0.0.1", self.port))?;
+        stream.set_read_timeout(Some(Duration::from_secs(2)))?;
         let length = body.len();
         write!(
             stream,

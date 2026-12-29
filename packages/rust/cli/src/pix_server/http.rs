@@ -41,7 +41,7 @@ pub fn read(stream: &mut (impl Read + Write)) -> Option<Request> {
     let (method, rest) = first.split_once(' ')?;
     let target = rest.split(' ').next().unwrap_or_default();
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
-    let (mut length, mut chunked) = (0, false);
+    let (mut length, mut chunked, mut expect_continue) = (0, false, false);
     loop {
         let header = line(&mut input)?;
         if header.is_empty() {
@@ -54,10 +54,15 @@ pub fn read(stream: &mut (impl Read + Write)) -> Option<Request> {
             "host" => _ = local(&format!("http://{}", value.trim().to_ascii_lowercase()))?,
             "content-length" => length = value.trim().parse().ok()?,
             "transfer-encoding" => chunked = true,
-            // The client waits for this line before it sends the body.
-            "expect" => _ = write!(input.get_mut().get_mut(), "HTTP/1.1 100 Continue\r\n\r\n"),
+            // Defer 100-continue until all headers (including Origin/Host) are checked.
+            "expect" if value.trim().eq_ignore_ascii_case("100-continue") => {
+                expect_continue = true;
+            }
             _ => {}
         }
+    }
+    if expect_continue {
+        _ = write!(input.get_mut().get_mut(), "HTTP/1.1 100 Continue\r\n\r\n");
     }
     let mut body = Vec::new();
     if chunked {
@@ -134,11 +139,17 @@ pub fn answer(stream: &mut impl Write, answer: &Answer) {
     } else {
         answer.body.to_string()
     };
-    let head = format!(
-        "HTTP/1.1 {} {reason}\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nX-Simulador: brasil-interface\r\nConnection: close\r\n\r\n",
-        answer.status,
-        body.len()
-    );
+    let head = if answer.status == 204 {
+        format!(
+            "HTTP/1.1 204 {reason}\r\nX-Simulador: brasil-interface\r\nConnection: close\r\n\r\n"
+        )
+    } else {
+        format!(
+            "HTTP/1.1 {} {reason}\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nX-Simulador: brasil-interface\r\nConnection: close\r\n\r\n",
+            answer.status,
+            body.len()
+        )
+    };
     _ = stream.write_all((head + &body).as_bytes());
 }
 
@@ -158,6 +169,7 @@ pub fn local(url: &str) -> Option<(&'static str, u16, &str)> {
     }
     let rest = url.strip_prefix("http://")?;
     let (place, path) = rest.split_at(rest.find('/').unwrap_or(rest.len()));
+    let place = place.to_ascii_lowercase();
     let mut names = ["localhost", "127.0.0.1", "[::1]"].into_iter();
     names.find_map(|name| {
         let port = place.strip_prefix(name)?;

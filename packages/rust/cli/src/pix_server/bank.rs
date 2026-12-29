@@ -256,14 +256,26 @@ impl Bank {
                 Value::Null
             };
             self.finish(form, id, end, why);
+            if form == &REC
+                && let Some(confirmation) = self.confirmation_of(id)
+            {
+                confirmation.set("CANCELADA");
+            }
             return Ok(Answer {
                 status: 200,
                 body: self.shown(id),
             });
         }
-        if !charge && form != &REC || body.get("status").is_some() {
+        if !charge && form != &REC
+            || body.get("status").is_some()
+            || (form == &REC && status == "APROVADA")
+        {
             let reason = "O status não é aceito, ou veio com outras alterações.";
             return Err(violation(form, &format!("{}.status", form.name), reason));
+        }
+        if form == &REC && body.get("politicaRetentativa").is_some() {
+            let reason = "A política de retentativa não pode ser alterada.";
+            return Err(violation(form, "rec.politicaRetentativa", reason));
         }
         let request = checked(form, &given)?;
         self.records.entry(id.to_owned()).and_modify(|record| {
@@ -296,10 +308,13 @@ impl Bank {
     /// Adds a notice when the webhook is registered. The API adds the name of the list to its address.
     pub fn tell(&mut self, webhook: &str, name: &str, body: Value) {
         if let Some(webhook) = self.webhooks.get(webhook) {
-            let url = format!(
-                "{}/{name}",
-                text(webhook, "/webhookUrl").trim_end_matches('/')
-            );
+            let raw = text(webhook, "/webhookUrl");
+            let (base, query) = raw.split_once('?').unwrap_or((raw, ""));
+            let url = if query.is_empty() {
+                format!("{}/{name}", base.trim_end_matches('/'))
+            } else {
+                format!("{}/{name}?{query}", base.trim_end_matches('/'))
+            };
             self.notices.push(Notice { url, body });
         }
     }

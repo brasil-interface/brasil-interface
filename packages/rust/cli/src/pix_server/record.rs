@@ -156,16 +156,17 @@ pub fn checked(form: &'static Form, body: &Value) -> Result<Value, Answer> {
             "O campo não respeita o schema, ou o simulador não o aceita.",
         )
     })?;
-    for path in [
-        "dataDeVencimento",
-        "dataInicial",
-        "dataExpiracaoSolicitacao",
-    ] {
+    for path in ["dataDeVencimento", "dataInicial"] {
         let date = text(&request, &format!("/calendario/{path}"));
         if !date.is_empty() && date.get(..10) < Some(today().as_str()) {
             let property = format!("{}.calendario.{path}", form.name);
             return Err(violation(form, &property, "A data já passou."));
         }
+    }
+    let expires = text(&request, "/calendario/dataExpiracaoSolicitacao");
+    if !expires.is_empty() && super::clock::instant(expires) < super::clock::instant(&now()) {
+        let property = format!("{}.calendario.dataExpiracaoSolicitacao", form.name);
+        return Err(violation(form, &property, "A data já passou."));
     }
     Ok(request)
 }

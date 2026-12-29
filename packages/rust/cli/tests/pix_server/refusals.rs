@@ -1,6 +1,7 @@
 //! What the simulator refuses, with the error types of the API.
 
 use super::support::{Outcome, Server, TXID, charge, confirmation, due, text};
+use crate::recurrence;
 
 use serde_json::{Value, json};
 use std::net::TcpListener;
@@ -185,4 +186,65 @@ fn each_request_names_the_property_at_fault() -> Outcome {
         ("PATCH", &path, &bad),
         (400, "CobOperacaoInvalida", "cob.valor.original"),
     )
+}
+
+#[test]
+fn recurrence_patch_and_expired_confirmation_are_refused() -> Outcome {
+    let server = Server::start()?;
+    let rec = server.ok("POST", "/rec", &recurrence("NAO_PERMITE"))?;
+    let id = text(&rec, "/idRec").to_owned();
+    let rec_path = format!("/rec/{id}");
+
+    // Expired confirmation timestamp is refused by instant, not only date prefix.
+    let mut expired = confirmation(&id);
+    expired["calendario"]["dataExpiracaoSolicitacao"] = json!("2020-01-01T00:00:00Z");
+    server.refuses(
+        ("POST", "/solicrec", &expired),
+        (
+            400,
+            "SolicRecOperacaoInvalida",
+            "solicrec.calendario.dataExpiracaoSolicitacao",
+        ),
+    )?;
+
+    // Changing politicaRetentativa on PATCH /rec is refused.
+    server.refuses(
+        (
+            "PATCH",
+            &rec_path,
+            &json!({ "politicaRetentativa": "PERMITE_3R_7D" }),
+        ),
+        (400, "RecOperacaoInvalida", "rec.politicaRetentativa"),
+    )?;
+
+    // Cancelling a CRIADA recurrence also cancels its active solicrec.
+    let solic = server.ok("POST", "/solicrec", &confirmation(&id))?;
+    let solic_id = text(&solic, "/idSolicRec").to_owned();
+    server.ok("PATCH", &rec_path, &json!({ "status": "CANCELADA" }))?;
+    let got_solic = server.ok("GET", &format!("/solicrec/{solic_id}"), &json!({}))?;
+    assert_eq!(text(&got_solic, "/status"), "CANCELADA");
+
+    // Editing an APROVADA recurrence is refused, and uppercase/query webhookUrl is accepted.
+    let rec2 = server.ok("POST", "/rec", &recurrence("NAO_PERMITE"))?;
+    let id2 = text(&rec2, "/idRec").to_owned();
+    server.ok("POST", &format!("/simulador/rec/{id2}/aprovar"), &json!({}))?;
+    server.refuses(
+        (
+            "PATCH",
+            &format!("/rec/{id2}"),
+            &json!({ "vinculo": { "objeto": "Outro" } }),
+        ),
+        (400, "RecOperacaoInvalida", "rec.status"),
+    )?;
+    server.ok(
+        "PUT",
+        "/webhookrec",
+        &json!({ "webhookUrl": "http://LocalHost:9/avisos?k=1" }),
+    )?;
+    server.ok(
+        "PATCH",
+        &format!("/rec/{id2}"),
+        &json!({ "status": "CANCELADA" }),
+    )?;
+    Ok(())
 }
