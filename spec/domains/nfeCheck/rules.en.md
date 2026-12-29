@@ -26,8 +26,8 @@ Pre-send validation over already-read NF-e fields (access key, issuer CNPJ, opti
 | Rule id | Statement | Applies to | Source (id + locator) | Provenance | Status |
 |---|---|---|---|---|---|
 | `nfeCheck.R1` | All monetary amounts are non-negative integer cents (`>= 0`). In `expectedTotal`, any negative amount raises `invalid_input`; in `check`, it adds `"negative_amount"` | check, expectedTotal | `nfe-moc-7-0-anexo-i-w16`, W16-10 | convention | n/a |
-| `nfeCheck.R2` | `expectedTotal` computes `vNF = vProd - vDesc - vICMSDeson + vST + vFCPST + vFrete + vSeg + vOutro + vII + vIPI + vIPIDevol + vServ` (MOC 7.0 Anexo I W16-10, Msg 610) | check, expectedTotal | `nfe-moc-7-0-anexo-i-w16`, W16-10 | official | read |
-| `nfeCheck.R3` | `check` validates `accessKey` via `nfeKey.isValid` (`"invalid_access_key"`), `issuerCnpj` via `cnpj.isValid` (`"invalid_issuer_cnpj"`), consistency between `accessKey` and `issuerCnpj` (`"issuer_key_mismatch"`), optional `recipientDocument` via `cpf.isValid` or `cnpj.isValid` (`"invalid_recipient_document"`), negative amounts (`"negative_amount"`), and equality of `invoiceTotalCents` with R2 (`"total_mismatch"`), in this fixed order (DEC-451) | check | `nfe-moc-7-0-anexo-i-w16`, W16-10 | official | read |
+| `nfeCheck.R2` | `expectedTotal` computes `vNF = productsTotalCents - discountCents - icmsDesonCents + additionsCents`, where `additionsCents = vST + vFCPST + vFrete + vSeg + vOutro + vII + vIPI + vIPIDevol + vServ` (MOC 7.0 Anexo I W16-10, Msg 610) | check, expectedTotal | `nfe-moc-7-0-anexo-i-w16`, W16-10 | official | read |
+| `nfeCheck.R3` | `check` validates `accessKey` via `nfeKey.isValid` (`"invalid_access_key"`), `issuerCnpj` via `cnpj.isValid` (`"invalid_issuer_cnpj"`), consistency between `accessKey` and `issuerCnpj` (`"issuer_key_mismatch"`), `recipientDocument` (when non-empty) via `cpf.isValid` or `cnpj.isValid` (`"invalid_recipient_document"`), negative amounts (`"negative_amount"`), and equality of `invoiceTotalCents` with R2 (`"total_mismatch"`), in this fixed order (DEC-451) | check | `nfe-moc-7-0-anexo-i-w16`, W16-10 | official | read |
 
 ## Edge cases
 

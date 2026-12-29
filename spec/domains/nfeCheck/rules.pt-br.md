@@ -26,8 +26,8 @@ Conferência pré-envio de campos já lidos de uma NF-e (chave de acesso, CNPJ d
 | Id da regra | Enunciado | Aplica-se a | Fonte (id + localização) | Proveniência | Status |
 |---|---|---|---|---|---|
 | `nfeCheck.R1` | Todos os valores monetários são inteiros em centavos e não negativos (`>= 0`). Em `expectedTotal`, valor negativo gera `invalid_input`; em `check`, inclui `"negative_amount"` | check, expectedTotal | `nfe-moc-7-0-anexo-i-w16`, W16-10 | convention | n/a |
-| `nfeCheck.R2` | `expectedTotal` calcula `vNF = vProd - vDesc - vICMSDeson + vST + vFCPST + vFrete + vSeg + vOutro + vII + vIPI + vIPIDevol + vServ` (MOC 7.0 Anexo I W16-10, Msg 610) | check, expectedTotal | `nfe-moc-7-0-anexo-i-w16`, W16-10 | official | read |
-| `nfeCheck.R3` | `check` valida `accessKey` via `nfeKey.isValid` (`"invalid_access_key"`), `issuerCnpj` via `cnpj.isValid` (`"invalid_issuer_cnpj"`), consistência entre `accessKey` e `issuerCnpj` (`"issuer_key_mismatch"`), `recipientDocument` opcional via `cpf.isValid` ou `cnpj.isValid` (`"invalid_recipient_document"`), valores negativos (`"negative_amount"`), e igualdade de `invoiceTotalCents` com R2 (`"total_mismatch"`), nesta ordem fixa (DEC-451) | check | `nfe-moc-7-0-anexo-i-w16`, W16-10 | official | read |
+| `nfeCheck.R2` | `expectedTotal` calcula `vNF = productsTotalCents - discountCents - icmsDesonCents + additionsCents`, onde `additionsCents = vST + vFCPST + vFrete + vSeg + vOutro + vII + vIPI + vIPIDevol + vServ` (MOC 7.0 Anexo I W16-10, Msg 610) | check, expectedTotal | `nfe-moc-7-0-anexo-i-w16`, W16-10 | official | read |
+| `nfeCheck.R3` | `check` valida `accessKey` via `nfeKey.isValid` (`"invalid_access_key"`), `issuerCnpj` via `cnpj.isValid` (`"invalid_issuer_cnpj"`), consistência entre `accessKey` e `issuerCnpj` (`"issuer_key_mismatch"`), `recipientDocument` (quando não vazio) via `cpf.isValid` ou `cnpj.isValid` (`"invalid_recipient_document"`), valores negativos (`"negative_amount"`), e igualdade de `invoiceTotalCents` com R2 (`"total_mismatch"`), nesta ordem fixa (DEC-451) | check | `nfe-moc-7-0-anexo-i-w16`, W16-10 | official | read |
 
 ## Casos de borda
 
