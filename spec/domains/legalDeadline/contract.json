@@ -216,8 +216,8 @@
     {
       "id": "legalDeadline.R13",
       "text": {
-        "pt-BR": "As regras de conta são as de hoje, para qualquer ano. Os feriados seguem a vigência deles em `date`",
-        "en": "The counting rules are those of today, for any year. The holidays follow their own time in force in `date`"
+        "pt-BR": "As regras de hoje valem para qualquer ano: a conta, os dias sem expediente de R5 e R6 e o recesso de R8. Só os feriados de `date` seguem a vigência deles",
+        "en": "The rules of today apply to any year: the count, the days without court hours of R5 and R6, and the recess of R8. Only the holidays of `date` follow their own time in force"
       },
       "provenance": "convention",
       "sources": []
@@ -2137,7 +2137,9 @@
       "args": [
         "2026-03-02",
         5,
-        {}
+        {
+          "a": "2026-03-19"
+        }
       ],
       "expect": {
         "error": {
@@ -2810,7 +2812,9 @@
       "args": [
         "2026-03-02",
         5,
-        {}
+        {
+          "a": "2026-03-19"
+        }
       ],
       "expect": {
         "error": {
@@ -3483,7 +3487,9 @@
       "args": [
         "2026-03-02",
         5,
-        {}
+        {
+          "a": "2026-03-19"
+        }
       ],
       "expect": {
         "error": {
@@ -4156,7 +4162,9 @@
       "args": [
         "2026-03-02",
         5,
-        {}
+        {
+          "a": "2026-03-19"
+        }
       ],
       "expect": {
         "error": {

@@ -6,6 +6,7 @@ mod replay;
 
 use std::error::Error;
 use std::io::Write;
+use std::iter::repeat;
 use std::process::{Command, Output, Stdio};
 
 use brasili::generated::{COMMANDS, Kind};
@@ -146,15 +147,36 @@ fn word(value: &Value) -> String {
         .map_or_else(|| value.to_string(), str::to_owned)
 }
 
+/// An argument as the word the command line takes for its kind, or `None` when no word means it:
+/// text for a number, or a list whose items are not plain words. The eval conformance run covers
+/// those.
+fn argument(kind: Kind, value: &Value) -> Option<String> {
+    match kind {
+        Kind::Int if value.is_string() => None,
+        Kind::List => {
+            let items = value.as_array()?.iter().map(|item| {
+                item.as_str()
+                    .filter(|text| !text.is_empty() && !text.contains(','))
+            });
+            Some(items.collect::<Option<Vec<_>>>()?.join(","))
+        }
+        _ => Some(word(value)),
+    }
+}
+
 /// The command of a case, and what it must print with which exit code. `None` for a case with a
 /// property or a pattern.
 fn command(case: &Value) -> Option<(Vec<String>, i32, Value)> {
     let (domain, op) = get(case, "fn").as_str()?.split_once('.')?;
+    let id = get(case, "fn");
+    let command = COMMANDS.iter().copied().flatten().find(|c| c.id == id)?;
     let mut argv = vec![kebab(domain), kebab(op), "--json".to_owned()];
     for (name, value) in get(case, "options").as_object().into_iter().flatten() {
-        // A bool flag takes no value (C-NAME-6), so `--formatted yes` cannot be typed. The eval
-        // conformance run covers that case with the JSON options.
-        if name == "formatted" && !value.is_boolean() {
+        // An option the function does not have cannot be typed, and a bool flag takes no value
+        // (C-NAME-6), so neither can `--formatted yes`. The eval conformance run covers both cases
+        // with the JSON options.
+        let option = command.options.iter().find(|o| o.json == name)?;
+        if option.kind == Kind::Flag && !value.is_boolean() {
             return None;
         }
         // A null option is absent (DEC-334), but the command line has no null: `--mode null` is a
@@ -171,15 +193,12 @@ fn command(case: &Value) -> Option<(Vec<String>, i32, Value)> {
             }
         }
     }
-    let words = get(case, "args");
-    // Text in place of a number is the number on the command line. The eval conformance run covers it.
-    let id = get(case, "fn");
-    let command = COMMANDS.iter().copied().flatten().find(|c| c.id == id)?;
-    let mut kinds = command.params.iter().map(|(_, kind)| kind);
-    if (words.as_array()?.iter()).any(|a| kinds.next() == Some(&Kind::Int) && a.is_string()) {
-        return None;
+    // An argument beyond the parameters goes as it is, and the command refuses it.
+    let kinds = command.params.iter().map(|(_, kind)| *kind);
+    for (value, kind) in (get(case, "args").as_array()?.iter()).zip(kinds.chain(repeat(Kind::Text)))
+    {
+        argv.push(argument(kind, value)?);
     }
-    argv.extend(words.as_array()?.iter().map(word));
     let expect = &get(case, "expect");
     if let Some(error) = expect.get("error") {
         return Some((argv, 1, get(error, "kind").clone()));

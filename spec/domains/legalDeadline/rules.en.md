@@ -50,7 +50,7 @@ Dates are not trimmed (C-SIG-10, DEC-262).
 | `legalDeadline.R10` | The criminal deadline starts on the first court business day after `date`, outside the recess of R8. That is day 1 | getCriminalDueDate, getUrgentCriminalDueDate | `stf-sumula-310` texto; `lei-1408-1951` art. 3 | consensus | read |
 | `legalDeadline.R11` | From day 1 on, every day counts, except those of the recess of R8. If day number `days` is not a court business day, the deadline falls due on the next one that is, outside the recess | getCriminalDueDate, getUrgentCriminalDueDate | `decreto-lei-3689-1941` art. 798; `lei-1408-1951` art. 3 | official | read |
 | `legalDeadline.R12` | The administrative deadline counts every day after `date`, with no suspension. If day number `days` is not a business day of `date.isBusinessDay` or is in `closedDays`, it falls due on the next business day that is not | getAdministrativeDueDate | `lei-9784-1999` art. 66, 67 | official | read |
-| `legalDeadline.R13` | The counting rules are those of today, for any year. The holidays follow their own time in force in `date` | getCivilDueDate, getCriminalDueDate, getUrgentCriminalDueDate, getAdministrativeDueDate | DEC-406 | convention | n/a |
+| `legalDeadline.R13` | The rules of today apply to any year: the count, the days without court hours of R5 and R6, and the recess of R8. Only the holidays of `date` follow their own time in force | getCivilDueDate, getCriminalDueDate, getUrgentCriminalDueDate, getAdministrativeDueDate | DEC-406 | convention | n/a |
 | `legalDeadline.R14` | A due day after 9999-12-31 raises `out_of_range` | getCivilDueDate, getCriminalDueDate, getUrgentCriminalDueDate, getAdministrativeDueDate | `date.addBusinessDays` | convention | n/a |
 
 ## Edge cases
