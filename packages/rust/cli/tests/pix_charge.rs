@@ -165,7 +165,7 @@ fn a_function_the_domain_does_not_have_is_refused() {
         args: &args,
         options: &options,
     });
-    assert!(refused.is_err(), "{refused:?}");
+    assert!(refused.is_err());
 }
 
 #[test]
