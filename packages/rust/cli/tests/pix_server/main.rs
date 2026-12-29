@@ -109,10 +109,16 @@ fn refuses_after_payment(server: &Server, id: &str) -> Outcome {
     let gone = format!("/pix/{id}/devolucao/9");
     server.refuses(("GET", &gone, null), (404, "PixDevolucaoNaoEncontrada", ""))?;
     server.refuses(("GET", "/pix/E1", null), (404, "PixNaoEncontrado", ""))?;
-    server.refuses(
-        ("GET", "/pix?inicio=2020", null),
-        (400, "PixConsultaInvalida", ""),
-    )?;
+    for query in [
+        "inicio=2020",
+        "inicio=2020-01-01&fim=2020-01-02",
+        "inicio=2020-01-02T00:00:00Z&fim=2020-01-01T00:00:00Z",
+    ] {
+        server.refuses(
+            ("GET", &format!("/pix?{query}"), null),
+            (400, "PixConsultaInvalida", ""),
+        )?;
+    }
     let pay = format!("/simulador/pagar/{TXID}");
     server.refuses(
         ("POST", &pay, null),

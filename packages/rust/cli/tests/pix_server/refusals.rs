@@ -105,6 +105,16 @@ fn what_it_does_not_have_is_an_error_of_the_api() -> Outcome {
 }
 
 #[test]
+fn a_page_with_its_own_name_for_this_computer_is_refused_with_an_answer() -> Outcome {
+    let server = Server::start()?;
+    let body = "x".repeat(900_000);
+    let (head, answer) = server.send_from("example.com", "POST", "/cob", &body)?;
+    assert!(head.starts_with("HTTP/1.1 400 "), "{head}");
+    assert!(text(&answer, "/type").ends_with("/RequisicaoInvalida"));
+    Ok(())
+}
+
+#[test]
 fn a_port_in_use_ends_the_command() -> Outcome {
     let busy = TcpListener::bind("127.0.0.1:0")?;
     let port = busy.local_addr()?.port().to_string();

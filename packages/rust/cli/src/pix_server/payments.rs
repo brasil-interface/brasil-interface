@@ -1,7 +1,7 @@
 //! The payments of the simulator, and their refunds.
 
 use super::bank::{Bank, ISPB, Reply};
-use super::clock::now;
+use super::clock::{instant, now};
 use super::forms::{COBR, REFUND};
 use super::http::Answer;
 use super::record::{checked, problem, set, text, violation};
@@ -131,17 +131,18 @@ impl Bank {
                 .find(|(name, _)| name == wanted)
                 .map(|(_, v)| v)
         };
+        let invalid = |detail| Err(problem(400, "PixConsultaInvalida", detail));
         let (Some(from), Some(to)) = (of("inicio"), of("fim")) else {
-            return Err(problem(
-                400,
-                "PixConsultaInvalida",
-                "Faltam os parâmetros inicio e fim.",
-            ));
+            return invalid("Faltam os parâmetros inicio e fim.");
         };
-        // Both are cut at the second: text in the same form and in UTC sorts by time.
+        let (Some(start), Some(end)) = (instant(from), instant(to)) else {
+            return invalid("Os parâmetros inicio e fim seguem a RFC 3339: 2026-01-31T12:00:00Z.");
+        };
+        if end < start {
+            return invalid("O parâmetro fim é anterior a inicio.");
+        }
         let inside = |payment: &&Value| {
-            let at = text(payment, "/horario").get(..19);
-            at >= from.get(..19) && at <= to.get(..19)
+            instant(text(payment, "/horario")).is_some_and(|at| (start..=end).contains(&at))
         };
         let pix: Vec<&Value> = self.payments.values().filter(inside).collect();
         let pages = json!({

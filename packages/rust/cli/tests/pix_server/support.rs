@@ -32,11 +32,22 @@ impl Server {
 
     /// The head of the answer, and its body as JSON or null.
     pub fn send(&self, method: &str, path: &str, body: &str) -> Outcome<(String, Value)> {
+        self.send_from("127.0.0.1", method, path, body)
+    }
+
+    /// The same, for a request that names another host.
+    pub fn send_from(
+        &self,
+        host: &str,
+        method: &str,
+        path: &str,
+        body: &str,
+    ) -> Outcome<(String, Value)> {
         let mut stream = TcpStream::connect(("127.0.0.1", self.port))?;
         let length = body.len();
         write!(
             stream,
-            "{method} {path} HTTP/1.1\r\nContent-Length: {length}\r\n\r\n{body}"
+            "{method} {path} HTTP/1.1\r\nHost: {host}\r\nContent-Length: {length}\r\n\r\n{body}"
         )?;
         let mut text = String::new();
         stream.read_to_string(&mut text)?;

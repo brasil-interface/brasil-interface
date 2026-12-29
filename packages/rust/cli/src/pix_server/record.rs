@@ -102,7 +102,7 @@ pub fn unreadable() -> Answer {
     problem(
         400,
         "RequisicaoInvalida",
-        "A requisição não é HTTP ou passa de 1 MiB.",
+        "A requisição não é HTTP, passa de 1 MiB, vem de uma página web ou usa um Host que não é deste computador.",
     )
 }
 

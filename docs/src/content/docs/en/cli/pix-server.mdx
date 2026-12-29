@@ -56,6 +56,7 @@ These paths are the simulator's own, and play the payer:
 
 ## How it differs from a PSP
 
+- **Browser:** it refuses requests from web pages, with the header `Origin`, and a `Host` that is not this computer.
 - **Notices:** they go only to `http://` addresses on this computer, once, with no new attempt.
 - **Amounts:** interest, fine and discount do not count in the payment.
 - **Refund:** it settles at once.

@@ -79,7 +79,7 @@ fn attend(mut stream: TcpStream, bank: &Mutex<Bank>) {
     // A client that stops in the middle frees its thread.
     _ = stream.set_read_timeout(Some(PATIENCE));
     let Some(request) = http::read(&mut stream) else {
-        return http::answer(&mut stream, &record::unreadable());
+        return http::refuse(&mut stream, &record::unreadable());
     };
     let (answer, notices) = bank
         .lock()

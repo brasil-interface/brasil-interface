@@ -2,8 +2,8 @@
 //! server on this computer.
 
 use serde_json::Value;
-use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{TcpStream, ToSocketAddrs};
+use std::io::{self, BufRead, BufReader, Read, Write};
+use std::net::{Shutdown, TcpStream, ToSocketAddrs};
 use std::time::Duration;
 
 /// The most a request can have, head and body.
@@ -33,7 +33,8 @@ pub struct Notice {
     pub body: Value,
 }
 
-/// The request on the stream, or `None` when it is not HTTP or is over 1 MiB.
+/// The request on the stream, or `None` when it is not HTTP, is over 1 MiB, or comes from a web page:
+/// a page open in the browser can reach this computer, and must not drive the simulator.
 pub fn read(stream: &mut (impl Read + Write)) -> Option<Request> {
     let mut input = BufReader::new(stream.take(LIMIT));
     let first = line(&mut input)?;
@@ -48,6 +49,9 @@ pub fn read(stream: &mut (impl Read + Write)) -> Option<Request> {
         }
         let (name, value) = header.split_once(':')?;
         match name.to_ascii_lowercase().as_str() {
+            "origin" => return None,
+            // A page can point its own name at 127.0.0.1 (DNS rebinding).
+            "host" => _ = local(&format!("http://{}", value.trim()))?,
             "content-length" => length = value.trim().parse().ok()?,
             "transfer-encoding" => chunked = true,
             // The client waits for this line before it sends the body.
@@ -136,6 +140,14 @@ pub fn answer(stream: &mut impl Write, answer: &Answer) {
         body.len()
     );
     _ = stream.write_all((head + &body).as_bytes());
+}
+
+/// Writes the answer to a request that was not read to its end. What is left is read and dropped: to
+/// close over it would reset the connection, and the client could lose the answer.
+pub fn refuse(stream: &mut TcpStream, refusal: &Answer) {
+    answer(stream, refusal);
+    _ = stream.shutdown(Shutdown::Write);
+    _ = io::copy(&mut stream.take(LIMIT), &mut io::sink());
 }
 
 /// The host, the port and the path of an `http://` address on this computer. The simulator calls no

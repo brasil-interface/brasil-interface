@@ -56,6 +56,7 @@ Estas rutas son solo del simulador y hacen el papel del pagador:
 
 ## En qué se diferencia de un PSP
 
+- **Navegador:** rechaza solicitudes de páginas web, con el encabezado `Origin`, y un `Host` que no es de este equipo.
 - **Avisos:** van solo a direcciones `http://` de este equipo, una vez, sin nuevo intento.
 - **Valores:** los intereses, la multa y el descuento no entran en el pago.
 - **Devolución:** se concluye al momento.
