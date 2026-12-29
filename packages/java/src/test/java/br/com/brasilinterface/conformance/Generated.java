@@ -62,6 +62,7 @@ final class Generated {
       case "pixCharge" -> GeneratedPixCharge.dispatch(fn, args, o);
       case "pixCode" -> GeneratedPixCode.dispatch(fn, args, o);
       case "pixKey" -> GeneratedPixKey.dispatch(fn, args, o);
+      case "pixPayment" -> GeneratedPixPayment.dispatch(fn, args, o);
       case "renavam" -> GeneratedRenavam.dispatch(fn, args, o);
       case "rent" -> GeneratedRent.dispatch(fn, args, o);
       case "rg" -> GeneratedRg.dispatch(fn, args, o);
@@ -127,6 +128,7 @@ final class Generated {
       case "pixCharge" -> GeneratedPixCharge.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "pixCode" -> GeneratedPixCode.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "pixKey" -> GeneratedPixKey.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "pixPayment" -> GeneratedPixPayment.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "renavam" -> GeneratedRenavam.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "rent" -> GeneratedRent.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "rg" -> GeneratedRg.OPTION_KEYS.getOrDefault(fn, Set.of());
@@ -192,6 +194,7 @@ final class Generated {
       case "pixCharge" -> Optional.ofNullable(GeneratedPixCharge.PARAMS.get(fn));
       case "pixCode" -> Optional.ofNullable(GeneratedPixCode.PARAMS.get(fn));
       case "pixKey" -> Optional.ofNullable(GeneratedPixKey.PARAMS.get(fn));
+      case "pixPayment" -> Optional.ofNullable(GeneratedPixPayment.PARAMS.get(fn));
       case "renavam" -> Optional.ofNullable(GeneratedRenavam.PARAMS.get(fn));
       case "rent" -> Optional.ofNullable(GeneratedRent.PARAMS.get(fn));
       case "rg" -> Optional.ofNullable(GeneratedRg.PARAMS.get(fn));

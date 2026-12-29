@@ -57,6 +57,7 @@ defmodule BrasilInterface.Registry do
     "pixCharge" => "PixCharge",
     "pixCode" => "PixCode",
     "pixKey" => "PixKey",
+    "pixPayment" => "PixPayment",
     "renavam" => "Renavam",
     "rent" => "Rent",
     "rg" => "Rg",

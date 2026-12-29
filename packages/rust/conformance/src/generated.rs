@@ -55,6 +55,7 @@ mod pis;
 mod pix_charge;
 mod pix_code;
 mod pix_key;
+mod pix_payment;
 mod renavam;
 mod rent;
 mod rg;

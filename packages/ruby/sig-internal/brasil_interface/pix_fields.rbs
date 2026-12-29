@@ -1,0 +1,27 @@
+module BrasilInterface
+  module PixFields
+    MONEY: Regexp
+    CONTROL: Regexp
+
+    def self?.quote: (String text) -> String
+    def self?.money: (Integer value) -> String
+    def self?.cents: (String text) -> Integer?
+
+    class Reader
+      @fn: String
+      @shape: String
+      @control: String?
+      @given: Hash[Symbol | String, value]
+
+      def initialize: (String fn, String shape, untyped klass, untyped fields, ?control: String?) -> void
+      def bad!: (String name, String rule) -> bot
+      def optional: (String name) -> String?
+      def required: (String name) -> String
+      def positive: (String name, String rule, String text) -> Integer
+      def text_field: (String name, String rule, Integer max, String text) -> String
+      def member: (String json, String name, String rule, Integer max) -> String
+      def document: (String id, String rule) -> String
+      def choice: (String name, String rule, Array[String] codes, String text) -> String
+    end
+  end
+end

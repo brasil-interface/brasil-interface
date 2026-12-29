@@ -22,8 +22,8 @@ use crate::calendar::{day, iso_date, parse};
 use crate::date::business::Calendar;
 use crate::error::{invalid_argument, invalid_input, out_of_range};
 use crate::norm::{all_digits, bounded, trim};
-use crate::pix_code::is_amount;
-use crate::{cnpj, cpf, pix_key};
+use crate::pix_fields::{cents, document_member, money, quote, text_field};
+use crate::pix_key;
 
 /// The last day of the calendar (C-SIG-10).
 const LAST_DAY: i64 = day(9999, 12, 31);
@@ -95,11 +95,12 @@ pub fn build_due(fields: &DueChargeInput) -> Result<String, Error> {
         let message = "dueDate must be a day that exists";
         invalid_argument(FUNCTION, "dueDate", "pixCharge.R10", message)
     })?;
-    let document = document_member(FUNCTION, &fields.payer_tax_id)?;
+    let document = document_member(FUNCTION, "pixCharge.R6", &fields.payer_tax_id)?;
     let name = text_field(
         FUNCTION,
         "payerName",
         "pixCharge.R7",
+        "pixCharge.R2",
         200,
         &fields.payer_name,
     )?;
@@ -278,75 +279,6 @@ fn receiver(function: &'static str, value: &str) -> Result<String, Error> {
     }
 }
 
-/// An amount above zero in hundredths, such as `37.50` as 3750 (`pixCharge.R5`, and the values of
-/// `pixCharge.R12` to `R15` under `rule`).
-fn cents(
-    function: &'static str,
-    field: &'static str,
-    rule: &'static str,
-    text: &str,
-) -> Result<i64, Error> {
-    let value = is_amount(text).then(|| {
-        let (whole, places) = text.split_once('.').unwrap_or((text, ""));
-        format!("{whole}{places:0<2}")
-            .parse::<i64>()
-            .unwrap_or_default()
-    });
-    let message = "the amount must be above zero, with up to two places";
-    value
-        .filter(|&v| v > 0)
-        .ok_or_else(|| invalid_argument(function, field, rule, message))
-}
-
-/// Hundredths as JSON text with two places, such as `"37.50"`.
-fn money(hundredths: i64) -> String {
-    format!("\"{}.{:02}\"", hundredths / 100, hundredths % 100)
-}
-
-/// Text as JSON text. The text has no control character, so only `"` and `\` need a backslash
-/// (`pixCharge.R3`).
-fn quote(text: &str) -> String {
-    format!("\"{}\"", text.replace('\\', r"\\").replace('"', r#"\""#))
-}
-
-/// Text of `max` characters at most, and at least one, with no control character (`pixCharge.R2`,
-/// `R7`, `R9`), as JSON text.
-fn text_field(
-    function: &'static str,
-    field: &'static str,
-    rule: &'static str,
-    max: usize,
-    value: &str,
-) -> Result<String, Error> {
-    if !(1..=max).contains(&value.chars().count()) {
-        let message = "the text is empty or too long";
-        return Err(invalid_argument(function, field, rule, message));
-    }
-    if value.chars().any(char::is_control) {
-        let message = "the text has a control character";
-        return Err(invalid_argument(function, field, "pixCharge.R2", message));
-    }
-    Ok(quote(value))
-}
-
-/// The `cpf` or `cnpj` member of the payer, without the mask, when the check digits are right
-/// (`pixCharge.R6`).
-fn document_member(function: &'static str, id: &str) -> Result<String, Error> {
-    if cpf::is_valid(id) {
-        cpf::parse(id).map(|document| format!("\"cpf\":\"{document}\""))
-    } else if cnpj::is_valid(id) {
-        cnpj::parse(id).map(|document| format!("\"cnpj\":\"{document}\""))
-    } else {
-        let message = "payerTaxId must be a CPF or CNPJ with valid check digits";
-        Err(invalid_argument(
-            function,
-            "payerTaxId",
-            "pixCharge.R6",
-            message,
-        ))
-    }
-}
-
 /// The `devedor` object, with the comma before it (`pixCharge.R6`, `R7`).
 fn payer_member(document: &str, name: &str) -> String {
     format!(r#","devedor":{{{document},"nome":{name}}}"#)
@@ -359,11 +291,20 @@ fn payer_of(
     tax_id: Option<&str>,
     name: Option<&str>,
 ) -> Result<String, Error> {
-    let document = tax_id.map(|id| document_member(function, id)).transpose()?;
+    let document = tax_id
+        .map(|id| document_member(function, "pixCharge.R6", id))
+        .transpose()?;
     match (document, name) {
         (None, None) => Ok(String::new()),
         (Some(document), Some(name)) => {
-            let name = text_field(function, "payerName", "pixCharge.R7", 200, name)?;
+            let name = text_field(
+                function,
+                "payerName",
+                "pixCharge.R7",
+                "pixCharge.R2",
+                200,
+                name,
+            )?;
             Ok(payer_member(&document, &name))
         }
         _ => {
@@ -478,7 +419,14 @@ fn bound(pair: &Pair, amount: i64, amounts: &str) -> i64 {
 fn closing(function: &'static str, key: &str, message: Option<&str>) -> Result<String, Error> {
     let shown = match message {
         Some(text) => {
-            let text = text_field(function, "message", "pixCharge.R9", 140, text)?;
+            let text = text_field(
+                function,
+                "message",
+                "pixCharge.R9",
+                "pixCharge.R2",
+                140,
+                text,
+            )?;
             format!(r#","solicitacaoPagador":{text}"#)
         }
         None => String::new(),

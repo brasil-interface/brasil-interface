@@ -7,13 +7,12 @@
 /// `import 'package:brasil_interface/pix_charge.dart' as pix_charge;`
 library;
 
-import 'package:brasil_interface/cnpj.dart' as cnpj;
-import 'package:brasil_interface/cpf.dart' as cpf;
 import 'package:brasil_interface/pix_key.dart' as pix_key;
 import 'package:brasil_interface/src/errors.dart';
 import 'package:brasil_interface/src/holidays.dart';
 import 'package:brasil_interface/src/iso_date.dart';
 import 'package:brasil_interface/src/normalise.dart';
+import 'package:brasil_interface/src/pix_fields.dart';
 
 export 'package:brasil_interface/src/errors.dart'
     show BrasilInterfaceException, ErrorKind;
@@ -126,76 +125,37 @@ final class DueChargeInput {
 }
 
 final RegExp _txid = RegExp(r'^[0-9A-Za-z]{26,35}$'); // R1
-final RegExp _money = RegExp(r'^(0|[1-9][0-9]{0,9})(?:\.([0-9]{1,2}))?$'); // R5
 final RegExp _seconds = RegExp(r'^[0-9]{1,10}$'); // R8
 final RegExp _days = RegExp(r'^[0-9]{1,4}$'); // R11
-final RegExp _control = RegExp(r'\p{Cc}', unicode: true); // R2
-final RegExp _quoted = RegExp(r'["\\]'); // R3
 const int _hundred = 10000; // 100 percent, in hundredths
 const int _maxSeconds = 2147483647; // R8
 const int _defaultSeconds = 86400; // R8: one day
 const int _defaultDays = 30; // R11
 final int _lastDay = dayOf('9999-12-31'); // R19
 
-/// The error for a bad field of [fn], named by its rule in pixCharge.
-BrasilInterfaceException _bad(String fn, String field, String rule) =>
-    badArgument(fn, field, 'pixCharge.$rule', 'bad $field');
-
-/// [text] as a JSON string: only `"` and `\` take a `\` before them (R3).
-String _quote(String text) =>
-    '"${text.replaceAllMapped(_quoted, (m) => '\\${m[0]}')}"';
-
 /// The `chave` of a charge: the Pix key that receives, trimmed and quoted (R4).
 String _receiver(String fn, String receiver) {
-  if (!pix_key.isValid(receiver)) throw _bad(fn, 'receiver', 'R4');
-  return _quote(trim(receiver));
-}
-
-/// [text] in hundredths, when it is an amount above zero (R5), else null.
-int? _cents(String text) {
-  final m = _money.firstMatch(text);
-  if (m == null) return null;
-  final value = int.parse(m[1]! + (m[2] ?? '').padRight(2, '0'));
-  return value > 0 ? value : null;
-}
-
-/// [value] in hundredths as a JSON string with two places (R5).
-String _money2(int value) =>
-    '"${value ~/ 100}.${(value % 100).toString().padLeft(2, '0')}"';
-
-/// The `cpf` or `cnpj` member of the payer, without the mask (R6).
-String _document(String fn, String id) {
-  if (cpf.isValid(id)) return '"cpf":"${cpf.parse(id)}"';
-  if (cnpj.isValid(id)) return '"cnpj":"${cnpj.parse(id)}"';
-  throw _bad(fn, 'payerTaxId', 'R6');
-}
-
-/// Text of [max] characters at most, with no control character, as a JSON
-/// string. A length outside 1 to [max] breaks [rule] (R2, R7, R9).
-String _text(String fn, String field, String rule, int max, String text) {
-  final length = text.runes.length;
-  if (length < 1 || length > max) throw _bad(fn, field, rule);
-  if (_control.hasMatch(text)) throw _bad(fn, field, 'R2');
-  return _quote(text);
+  if (!pix_key.isValid(receiver)) throw fieldBad(fn, 'receiver', 'R4');
+  return quote(trim(receiver));
 }
 
 /// The `devedor` member, with a comma before it. Neither part is nothing; one
 /// without the other breaks R7. The document is checked before the name.
 String _payer(String fn, String? id, String? name) {
-  final document = id == null ? null : _document(fn, id);
+  final document = id == null ? null : documentMember(fn, id, 'R6');
   if (document == null && name == null) return '';
-  if (document == null || name == null) throw _bad(fn, 'payerName', 'R7');
-  final nome = _text(fn, 'payerName', 'R7', 200, name);
+  if (document == null || name == null) throw fieldBad(fn, 'payerName', 'R7');
+  final nome = fieldText(fn, 'payerName', 'R7', 200, name, control: 'R2');
   return ',"devedor":{$document,"nome":$nome}';
 }
 
 /// The `calendario` expiry in seconds, one day without it (R8).
 int _expiration(String fn, String? text) {
   if (text == null) return _defaultSeconds;
-  if (!_seconds.hasMatch(text)) throw _bad(fn, 'expiration', 'R8');
+  if (!_seconds.hasMatch(text)) throw fieldBad(fn, 'expiration', 'R8');
   final seconds = int.parse(text);
   if (seconds < 1 || seconds > _maxSeconds) {
-    throw _bad(fn, 'expiration', 'R8');
+    throw fieldBad(fn, 'expiration', 'R8');
   }
   return seconds;
 }
@@ -203,7 +163,7 @@ int _expiration(String fn, String? text) {
 /// The `validadeAposVencimento` in days, 30 without it (R11).
 int _validityDays(String fn, String? text) {
   if (text == null) return _defaultDays;
-  if (!_days.hasMatch(text)) throw _bad(fn, 'validityDays', 'R11');
+  if (!_days.hasMatch(text)) throw fieldBad(fn, 'validityDays', 'R11');
   return int.parse(text);
 }
 
@@ -218,11 +178,11 @@ int _validityDays(String fn, String? text) {
   String? value,
 ) {
   if (type != null && (type.length != 1 || !types.contains(type))) {
-    throw _bad(fn, '${name}Type', rule);
+    throw fieldBad(fn, '${name}Type', rule);
   }
   if (type == null && value == null) return null;
-  if (type == null || value == null) throw _bad(fn, '${name}Value', rule);
-  final cents = _cents(value) ?? (throw _bad(fn, '${name}Value', rule));
+  if (type == null || value == null) throw fieldBad(fn, '${name}Value', rule);
+  final cents = centsOf(value) ?? (throw fieldBad(fn, '${name}Value', rule));
   return (type: type, value: cents);
 }
 
@@ -230,14 +190,15 @@ int _validityDays(String fn, String? text) {
 /// it, or nothing when [pair] is null.
 String _member(String name, ({String type, int value})? pair) => pair == null
     ? ''
-    : ',"$name":{"modalidade":${pair.type},"valorPerc":${_money2(pair.value)}}';
+    : ',"$name":{"modalidade":${pair.type},"valorPerc":${money2(pair.value)}}';
 
 /// The closing members, `chave` and `solicitacaoPagador`, and the end of the
 /// body. [receiver] is already quoted.
 String _close(String fn, String receiver, String? message) {
   final text = message == null
       ? ''
-      : ',"solicitacaoPagador":${_text(fn, 'message', 'R9', 140, message)}';
+      : ',"solicitacaoPagador":'
+            '${fieldText(fn, 'message', 'R9', 140, message, control: 'R2')}';
   return ',"chave":$receiver$text}';
 }
 
@@ -253,12 +214,12 @@ bool isValidTxid(String value) => _txid.hasMatch(bounded(value) ?? '');
 String buildImmediate(ImmediateChargeInput fields) {
   const fn = 'pixCharge.buildImmediate';
   final receiver = _receiver(fn, fields.receiver);
-  final amount = _cents(fields.amount) ?? (throw _bad(fn, 'amount', 'R5'));
+  final amount = centsOf(fields.amount) ?? (throw fieldBad(fn, 'amount', 'R5'));
   final payer = _payer(fn, fields.payerTaxId, fields.payerName);
   final seconds = _expiration(fn, fields.expiration);
   final close = _close(fn, receiver, fields.message);
   return '{"calendario":{"expiracao":$seconds}$payer'
-      ',"valor":{"original":${_money2(amount)}}$close';
+      ',"valor":{"original":${money2(amount)}}$close';
 }
 
 /// The JSON body of a charge with a due date, for `PUT /cobv/{txid}` of the
@@ -267,8 +228,9 @@ String buildImmediate(ImmediateChargeInput fields) {
 String buildDue(DueChargeInput fields) {
   const fn = 'pixCharge.buildDue';
   final receiver = _receiver(fn, fields.receiver);
-  final amount = _cents(fields.amount) ?? (throw _bad(fn, 'amount', 'R5'));
-  final due = parseDay(fields.dueDate) ?? (throw _bad(fn, 'dueDate', 'R10'));
+  final amount = centsOf(fields.amount) ?? (throw fieldBad(fn, 'amount', 'R5'));
+  final due =
+      parseDay(fields.dueDate) ?? (throw fieldBad(fn, 'dueDate', 'R10'));
   final payer = _payer(fn, fields.payerTaxId, fields.payerName);
   final days = _validityDays(fn, fields.validityDays);
   final fine = _pair(
@@ -297,7 +259,7 @@ String buildDue(DueChargeInput fields) {
   );
   if (rebate != null &&
       rebate.value >= (rebate.type == '1' ? amount : _hundred)) {
-    throw _bad(fn, 'rebateValue', 'R14');
+    throw fieldBad(fn, 'rebateValue', 'R14');
   }
   final discount = _pair(
     fn,
@@ -309,22 +271,22 @@ String buildDue(DueChargeInput fields) {
   );
   if (discount != null &&
       discount.value >= ('134'.contains(discount.type) ? amount : _hundred)) {
-    throw _bad(fn, 'discountValue', 'R15');
+    throw fieldBad(fn, 'discountValue', 'R15');
   }
   final until = fields.discountDate;
   final fixed = discount != null && '12'.contains(discount.type);
   final last = until == null ? null : parseDay(until);
   if (fixed ? last == null || last > due : until != null) {
-    throw _bad(fn, 'discountDate', 'R15');
+    throw fieldBad(fn, 'discountDate', 'R15');
   }
   var desconto = '';
   if (discount != null) {
-    final perc = '"valorPerc":${_money2(discount.value)}';
+    final perc = '"valorPerc":${money2(discount.value)}';
     final how = fixed ? '"descontoDataFixa":[{"data":"$until",$perc}]' : perc;
     desconto = ',"desconto":{"modalidade":${discount.type},$how}';
   }
   final values =
-      '"original":${_money2(amount)}${_member('multa', fine)}'
+      '"original":${money2(amount)}${_member('multa', fine)}'
       '${_member('juros', interest)}${_member('abatimento', rebate)}$desconto';
   final close = _close(fn, receiver, fields.message);
   return '{"calendario":{"dataDeVencimento":"${fields.dueDate}",'

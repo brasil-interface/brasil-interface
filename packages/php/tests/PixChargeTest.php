@@ -94,7 +94,7 @@ final class PixChargeTest extends TestCase
         self::assertSame(['2026-08-03', '2026-07-31'], $closed);
     }
 
-    public function testTextThatIsNotUtf8IsNoPayerName(): void
+    public function testTextThatIsNotUtf8IsNotText(): void
     {
         $this->assertRaises(ErrorKind::InvalidArgument, 'pixCharge.R3', fn() => PixCharge::buildDue(new DueChargeInput(
             receiver: self::RECEIVER,

@@ -1,4 +1,5 @@
 import { BrasilInterfaceError } from "../errors.js";
+import { codePoints } from "../normalise.js";
 import * as cnpj from "./cnpj.js";
 import * as cpf from "./cpf.js";
 
@@ -28,14 +29,6 @@ interface Found {
   value: string;
   from: number;
   to: number;
-}
-
-function codePoints(text: string): number {
-  let count = 0;
-  for (const _ of text) {
-    count++;
-  }
-  return count;
 }
 
 function checkText(fn: string, text: unknown): void {

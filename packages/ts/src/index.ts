@@ -46,6 +46,7 @@ export * as pis from "./domains/pis.js";
 export * as pixCharge from "./domains/pixCharge.js";
 export * as pixCode from "./domains/pixCode.js";
 export * as pixKey from "./domains/pixKey.js";
+export * as pixPayment from "./domains/pixPayment.js";
 export * as renavam from "./domains/renavam.js";
 export * as rent from "./domains/rent.js";
 export * as rg from "./domains/rg.js";

@@ -69,13 +69,6 @@ defmodule BrasilInterface.PixChargeTest do
             }} = PixCharge.build_due(%{@charge | discount_date: "2026-07-20"})
   end
 
-  test "bytes that are not UTF-8 are not text" do
-    charge = Map.put(@charge, :message, <<"aluguel ", 0xFF>>)
-
-    assert {:error, %Error{kind: :invalid_argument, field: "message", rule: "pixCharge.R3"}} =
-             PixCharge.build_due(charge)
-  end
-
   test "the closed days are not changed" do
     closed = ["2026-08-03", "2026-07-31"]
     assert PixCharge.get_last_payment_date("2026-07-31", 0, closed) == {:ok, "2026-08-04"}
@@ -105,5 +98,17 @@ defmodule BrasilInterface.PixChargeTest do
 
     error = assert_raise Error, fn -> PixCharge.get_last_payment_date!("x", 0, []) end
     assert error.rule == "pixCharge.R18"
+  end
+
+  test "a field that is not valid UTF-8 is not text" do
+    fields = %ImmediateChargeInput{
+      receiver: "cobranca@example.com",
+      amount: "37.00",
+      payer_tax_id: "11222333000181",
+      payer_name: <<0xFF>>
+    }
+
+    assert {:error, %Error{kind: :invalid_argument, rule: "pixCharge.R3", field: "payerName"}} =
+             PixCharge.build_immediate(fields)
   end
 end
