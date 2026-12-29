@@ -90,6 +90,7 @@
    },
    "rules": [
     "nfeRejection.R1",
+    "nfeRejection.R2",
     "nfeRejection.R3"
    ],
    "source": {
@@ -359,6 +360,39 @@
    "tags": [
     "dynamic-only"
    ]
+  },
+  {
+   "id": "nfeRejection.isValid.0013",
+   "fn": "nfeRejection.isValid",
+   "args": [
+    "204                                                                                                                                                                                                                                                             "
+   ],
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "nfeRejection.R1",
+    "nfeRejection.R2"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-NORM-8"
+   }
+  },
+  {
+   "id": "nfeRejection.isValid.0014",
+   "fn": "nfeRejection.isValid",
+   "args": [
+    "204                                                                                                                                                                                                                                                              "
+   ],
+   "expect": {
+    "returns": false
+   },
+   "rules": [],
+   "source": {
+    "kind": "convention",
+    "rule": "C-NORM-8"
+   }
   }
  ]
 }

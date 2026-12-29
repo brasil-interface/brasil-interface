@@ -183,4 +183,4 @@ Fonte: ENCAT / Portal Nacional da NF-e — MOC 7.0 Anexo I (Leiaute e Regras de 
 https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=J+I+v4eN00E=
 
 Terms: Public government technical manual. No restrictive licence is stated.
-Changes: Extracted 612 unique three-digit cStat codes with category (`processing`, `rejected`, `denied`) and verbatim MOC 7.0 message.
+Changes: Extracted 612 unique three-digit cStat codes with category (`processing`, `rejected`, `denied`) and verbatim MOC 7.0 message. Code `142` is kept as `rejected` (dropping §4.4.1 duplicate); codes `489`, `640`, `641`, `701`, and `721` join their two §4.4.2 messages with ` / ` (DEC-450).

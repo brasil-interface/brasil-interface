@@ -3056,7 +3056,7 @@
     {
      "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=J+I+v4eN00E=",
      "sha256": "e15d2d06e6c7b31584bae1c86f3769c288d13f471fd4e5bb10f7342d425b33b4",
-     "format": "pdf",
+     "format": "txt",
      "files": [
       "nfe-moc-7-0-anexo-i-cstat.txt"
      ],

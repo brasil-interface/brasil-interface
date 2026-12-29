@@ -233,6 +233,22 @@
       "tags": ["dynamic-only"]
     },
     {
+      "id": "nfeRejection.isValid.0013",
+      "fn": "nfeRejection.isValid",
+      "args": ["204                                                                                                                                                                                                                                                             "],
+      "expect": { "returns": true },
+      "rules": ["nfeRejection.R1", "nfeRejection.R2"],
+      "source": { "kind": "convention", "rule": "C-NORM-8" }
+    },
+    {
+      "id": "nfeRejection.isValid.0014",
+      "fn": "nfeRejection.isValid",
+      "args": ["204                                                                                                                                                                                                                                                              "],
+      "expect": { "returns": false },
+      "rules": [],
+      "source": { "kind": "convention", "rule": "C-NORM-8" }
+    },
+    {
       "id": "nfeRejection.get.0001",
       "fn": "nfeRejection.get",
       "args": ["100"],
@@ -285,7 +301,7 @@
           "message": "Rejeição: Duplicidade de NF-e [nRec:999999999999999]"
         }
       },
-      "rules": ["nfeRejection.R1", "nfeRejection.R3"],
+      "rules": ["nfeRejection.R1", "nfeRejection.R2", "nfeRejection.R3"],
       "source": { "kind": "convention", "rule": "C-NORM-2" }
     },
     {
