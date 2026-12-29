@@ -60,7 +60,7 @@ public sealed class IpeadataTests
         using var badHandler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new StringContent(
-                "{\"value\":[{\"SERCODIGO\":\"S\",\"VALDATA\":\"2024-01-01\",\"VALVALOR\":1e325,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"}]}",
+                "{\"value\":[{\"SERCODIGO\":\"S\",\"VALDATA\":\"2024-01-01\",\"VALVALOR\":1e-2147483648,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"}]}",
                 Encoding.UTF8,
                 "application/json"),
         });

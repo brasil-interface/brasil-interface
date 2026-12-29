@@ -16,7 +16,7 @@ MAX_EXP = 324
 DEFAULT_BASE = "https://www.ipeadata.gov.br"
 API_PREFIX = "/api/odata4"
 DECIMAL_RE = re.compile(r"^(-?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?$")
-DATE_PREFIX_RE = re.compile(r"^([0-9]{4}-[0-9]{2}-[0-9]{2})(?:$|T)")
+DATE_PREFIX_RE = re.compile(r"^([0-9]{4}-[0-9]{2}-[0-9]{2})(?:\Z|T)")
 
 
 def series_code_of(raw: object) -> str:

@@ -56,3 +56,4 @@ IPEADATA publishes public Brazilian macroeconomic, regional and social time seri
 
 1. The fixtures with real observations keep the first 3 rows of each live series (recorded 2026-12-29), not full time series.
 2. `getValues` returns every observation for a series with no paging or filtering arguments (DEC-530).
+3. In `$metadata`, `<Function Name="ValoresSerie">` declares singular return type `Ipeadata.OData4.Models.Valor`, whereas live responses return a collection in `{"value": [...]}`.

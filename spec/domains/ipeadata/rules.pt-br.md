@@ -56,3 +56,4 @@ O IPEADATA publica séries temporais públicas brasileiras macroeconômicas, reg
 
 1. Os fixtures com observações reais guardam as 3 primeiras linhas de cada série ao vivo (gravadas em 2026-12-29), não a série completa.
 2. `getValues` devolve todas as observações da série sem paginação nem filtros (DEC-530).
+3. No `$metadata`, `<Function Name="ValoresSerie">` declara tipo de retorno singular `Ipeadata.OData4.Models.Valor`, enquanto a resposta ao vivo devolve uma coleção em `{"value": [...]}`.

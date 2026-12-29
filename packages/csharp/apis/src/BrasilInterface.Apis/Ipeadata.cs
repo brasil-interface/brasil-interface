@@ -226,7 +226,7 @@ public static class Ipeadata
         int exp = 0;
         if (m.Groups[4].Success)
         {
-            if (!int.TryParse(m.Groups[4].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out exp) || Math.Abs(exp) > MaxExp)
+            if (!int.TryParse(m.Groups[4].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out exp) || exp is < -MaxExp or > MaxExp)
             {
                 throw Item.Mismatch(fn);
             }

@@ -210,7 +210,7 @@ fn plain_decimal(client: &Client, raw: &RawValue) -> Result<Option<String>, ApiE
             e.parse::<i32>().map_err(|_| bad())?
         }
     };
-    if exp.abs() > MAX_EXP {
+    if !(-MAX_EXP..=MAX_EXP).contains(&exp) {
         return Err(bad());
     }
     let digits = format!("{int_part}{frac_part}");
@@ -366,10 +366,12 @@ mod tests {
             let rv: Box<RawValue> = from_str(raw).unwrap();
             assert_eq!(plain_decimal(&client, &rv).unwrap().as_deref(), want);
         }
-        let bad: Box<RawValue> = from_str("1e325").unwrap();
-        assert_eq!(
-            plain_decimal(&client, &bad).unwrap_err().kind,
-            ApiErrorKind::Upstream
-        );
+        for raw in ["1e325", "1e-2147483648"] {
+            let bad: Box<RawValue> = from_str(raw).unwrap();
+            assert_eq!(
+                plain_decimal(&client, &bad).unwrap_err().kind,
+                ApiErrorKind::Upstream
+            );
+        }
     }
 }

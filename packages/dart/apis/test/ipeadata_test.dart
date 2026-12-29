@@ -39,4 +39,39 @@ void main() {
     );
     expect(seen.first, equals("/api/odata4/Metadados('A%27%27B%2AC')"));
   });
+
+  test('reports ipeadata.R1 for lone surrogate', () async {
+    await expectLater(
+      () => ipeadata.getMetadata('\uD800'),
+      throwsA(
+        isA<ipeadata.BrasilInterfaceApiException>()
+            .having((e) => e.kind, 'kind', ipeadata.ErrorKind.invalidInput)
+            .having((e) => e.rule, 'rule', 'ipeadata.R1'),
+      ),
+    );
+  });
+
+  test('rejects signed minimum exponent as upstream', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(server.close);
+    server.listen((req) {
+      req.response.headers.contentType = ContentType.json;
+      req.response.write(
+        '{"value":[{"SERCODIGO":"S","VALDATA":"2024-01-01",'
+        '"VALVALOR":1e-9223372036854775808,"NIVNOME":"","TERCODIGO":""}]}',
+      );
+      unawaited(req.response.close());
+    });
+    final base = 'http://127.0.0.1:${server.port}';
+    await expectLater(
+      () => ipeadata.getValues('S', baseUrl: base),
+      throwsA(
+        isA<ipeadata.BrasilInterfaceApiException>().having(
+          (e) => e.kind,
+          'kind',
+          ipeadata.ErrorKind.upstream,
+        ),
+      ),
+    );
+  });
 }

@@ -68,5 +68,14 @@ final class IpeadataTest {
               BrasilInterfaceApiException.class, () -> Ipeadata.getValues("S", at(server)));
       assertEquals(ApiErrorKind.UPSTREAM, err.getKind());
     }
+    String badDate =
+        "{\"value\":[{\"SERCODIGO\":\"S\",\"VALDATA\":\"2024-01-01\\n\","
+            + "\"VALVALOR\":1.0,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"}]}";
+    try (LocalServer server = new LocalServer(LocalServer.reply(ok(badDate)))) {
+      BrasilInterfaceApiException err =
+          assertThrows(
+              BrasilInterfaceApiException.class, () -> Ipeadata.getValues("S", at(server)));
+      assertEquals(ApiErrorKind.UPSTREAM, err.getKind());
+    }
   }
 }

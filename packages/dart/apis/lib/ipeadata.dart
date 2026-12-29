@@ -121,7 +121,24 @@ final RegExp _decimalToken = RegExp(
 final RegExp _datePrefix = RegExp(r'^([0-9]{4}-[0-9]{2}-[0-9]{2})(?:$|T)');
 
 String _seriesCodeOf(String fn, String value) {
-  final text = trim(underCap(fn, 'seriesCode', value, rule: 'ipeadata.R1'));
+  if (value.runes.length > 256) {
+    throw badArgument(
+      fn,
+      'seriesCode',
+      'ipeadata.R1',
+      'seriesCode is over 256 code points',
+    );
+  }
+  if (!wellFormed(value)) {
+    throw BrasilInterfaceApiException(
+      ErrorKind.invalidInput,
+      fn,
+      '$fn: seriesCode is not valid text',
+      rule: 'ipeadata.R1',
+      field: 'seriesCode',
+    );
+  }
+  final text = trim(value);
   if (text.isEmpty) {
     throw badArgument(fn, 'seriesCode', 'ipeadata.R1', 'seriesCode is empty');
   }
@@ -190,7 +207,9 @@ String? _plainDecimal(
   var exp = 0;
   if (expStr != null) {
     final parsed = int.tryParse(expStr);
-    if (parsed == null || parsed.abs() > _maxExp) throw mismatch(fn);
+    if (parsed == null || parsed < -_maxExp || parsed > _maxExp) {
+      throw mismatch(fn);
+    }
     exp = parsed;
   }
   final digits = intPart + fracPart;

@@ -90,3 +90,22 @@ def test_rejects_bad_exponent_and_missing_key() -> None:
     finally:
         srv.close()
         thread.join(timeout=1)
+
+
+def test_rejects_trailing_newline_date_and_lone_surrogate_rule() -> None:
+    """Verify VALDATA rejects trailing newline and lone surrogate names ipeadata.R1."""
+    with pytest.raises(BrasilInterfaceApiError) as err:
+        ipeadata.get_metadata("\ud800")
+    assert err.value.kind == ApiErrorKind.INVALID_INPUT
+    assert err.value.rule == "ipeadata.R1"
+
+    base, _seen, srv, thread = _serve(
+        '{"value":[{"SERCODIGO":"S","VALDATA":"2024-01-01\\n","VALVALOR":1.0,"NIVNOME":"","TERCODIGO":""}]}',
+    )
+    try:
+        with pytest.raises(BrasilInterfaceApiError) as err:
+            ipeadata.get_values("S", base_url=base)
+        assert err.value.kind == ApiErrorKind.UPSTREAM
+    finally:
+        srv.close()
+        thread.join(timeout=1)

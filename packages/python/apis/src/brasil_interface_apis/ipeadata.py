@@ -8,7 +8,7 @@ from typing import Final
 
 from brasil_interface_apis._decimal import decimal_of
 from brasil_interface_apis._isodate import parse_day
-from brasil_interface_apis._text import check_text, trim, within_cap
+from brasil_interface_apis._text import trim, within_cap
 from brasil_interface_apis.errors import (
     ApiErrorKind,
     BrasilInterfaceApiError,
@@ -43,7 +43,7 @@ _INT32_MAX: Final = 2**31 - 1
 _MAX_EXP: Final = 324
 _INT_RE: Final = re.compile(r"-?[0-9]+")
 _DECIMAL_TOKEN: Final = re.compile(r"^(-?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?$")
-_DATE_PREFIX: Final = re.compile(r"^([0-9]{4}-[0-9]{2}-[0-9]{2})(?:$|T)")
+_DATE_PREFIX: Final = re.compile(r"^([0-9]{4}-[0-9]{2}-[0-9]{2})(?:\Z|T)")
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,7 +89,15 @@ def _series_code_of(fn: str, value: object) -> str:
             "ipeadata.R1",
             "seriesCode is longer than 256 code points",
         )
-    check_text(fn, "seriesCode", value)
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise bad_input(
+            fn,
+            "seriesCode",
+            "ipeadata.R1",
+            "seriesCode is not valid text",
+        ) from None
     text = trim(value)
     if not text:
         raise bad_argument(fn, "seriesCode", "ipeadata.R1", "seriesCode is empty")
