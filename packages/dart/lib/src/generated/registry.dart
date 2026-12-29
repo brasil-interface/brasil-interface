@@ -31,6 +31,7 @@ import 'package:brasil_interface/src/generated/registry/gtin.dart';
 import 'package:brasil_interface/src/generated/registry/iban.dart';
 import 'package:brasil_interface/src/generated/registry/ie.dart';
 import 'package:brasil_interface/src/generated/registry/isbn.dart';
+import 'package:brasil_interface/src/generated/registry/legal_deadline.dart';
 import 'package:brasil_interface/src/generated/registry/legal_nature.dart';
 import 'package:brasil_interface/src/generated/registry/legal_process.dart';
 import 'package:brasil_interface/src/generated/registry/license_plate.dart';
@@ -112,6 +113,7 @@ const Map<String, List<String>> declared = {
   ...ibanDeclared,
   ...ieDeclared,
   ...isbnDeclared,
+  ...legalDeadlineDeclared,
   ...legalNatureDeclared,
   ...legalProcessDeclared,
   ...licensePlateDeclared,
@@ -170,6 +172,7 @@ const Map<String, List<String>> params = {
   ...ibanParams,
   ...ieParams,
   ...isbnParams,
+  ...legalDeadlineParams,
   ...legalNatureParams,
   ...legalProcessParams,
   ...licensePlateParams,
@@ -218,6 +221,14 @@ String readText(List<Object?> a, int i) {
 String readUf(List<Object?> a, int i) {
   final value = a[i];
   return value is String ? value : '';
+}
+
+/// A list of texts, or the error of [rule] on the argument [name].
+List<String> readTexts(Object? value, String fn, String name, String rule) {
+  if (value is List<Object?> && value.every((item) => item is String)) {
+    return value.cast<String>();
+  }
+  throw badArgument(fn, name, rule, '$name is not a list of strings');
 }
 
 /// A JSON number as an int. A whole number written `2.0` or `1e20` is one
@@ -276,6 +287,7 @@ final Map<String, Entry> registry = {
   ...ibanEntries,
   ...ieEntries,
   ...isbnEntries,
+  ...legalDeadlineEntries,
   ...legalNatureEntries,
   ...legalProcessEntries,
   ...licensePlateEntries,

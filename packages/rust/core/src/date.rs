@@ -10,7 +10,7 @@
 //! assert_eq!(date::is_holiday_with("2026-07-09", sp), Ok(true));
 //! ```
 
-use crate::calendar::{day, iso_date, parse, weekday, year_of};
+use crate::calendar::{day, easter, iso_date, parse, weekday, year_of};
 use crate::error::{invalid_argument, invalid_input, unsupported};
 use crate::generated_data::{DATE_HOLIDAYS, DateHolidaysRow};
 use crate::number;
@@ -41,17 +41,6 @@ pub struct Holiday {
     pub scope: String,
 }
 
-/// Easter Sunday of a year (`date.R11`: Meeus, Jones and Butcher).
-const fn easter(year: i64) -> i64 {
-    let (golden, century, rest) = (year % 19, year / 100, year % 100);
-    let moon_shift = (century - (century + 8) / 25 + 1) / 3;
-    let epact = (19 * golden + century - century / 4 - moon_shift + 15) % 30;
-    let to_sunday = (32 + 2 * (century % 4) + 2 * (rest / 4) - epact - rest % 4) % 7;
-    let late = (golden + 11 * epact + 22 * to_sunday) / 451;
-    let n = epact + to_sunday - 7 * late + 114;
-    day(year, n / 31, n % 31 + 1)
-}
-
 /// The day a row's rule gives in a year: `MM-DD`, `easter+n`, `easter-n` or `date.R13`.
 fn day_of_rule(rule: &str, year: i64) -> i64 {
     let number = |s: &str| s.parse::<i64>().unwrap_or_default();
@@ -71,7 +60,7 @@ fn day_of_rule(rule: &str, year: i64) -> i64 {
 
 /// The day a row gives in a year, or `None` when its law is not in force on that day
 /// (`date.R5`). ISO dates compare as text.
-fn day_of_row(row: &DateHolidaysRow, year: i64) -> Option<i64> {
+pub(crate) fn day_of_row(row: &DateHolidaysRow, year: i64) -> Option<i64> {
     let day = day_of_rule(row.rule, year);
     let date = iso_date(day)?;
     let from = row.valid_from.unwrap_or(&date);
@@ -85,9 +74,10 @@ fn date_of(row: &DateHolidaysRow, year: i64) -> Option<String> {
 }
 
 /// The holiday rows of the country and of the UF given, if any (`date.R7`).
-fn rows(
+pub(crate) fn rows(
     function: &'static str,
     uf: Option<&str>,
+    rule: &'static str,
 ) -> Result<impl Iterator<Item = &'static DateHolidaysRow>, Error> {
     let scope = uf.map_or(Ok("BR"), |uf| uf::canonical(function, uf))?;
     let in_scope = move |row: &&DateHolidaysRow| row.uf == "BR" || row.uf == scope;
@@ -95,7 +85,7 @@ fn rows(
     if held.any(|row| row.answer == "unsupported") {
         return Err(unsupported(
             function,
-            "date.R7",
+            rule,
             "the holidays of this UF are on hold",
         ));
     }
@@ -120,7 +110,7 @@ pub fn is_holiday(date: &str) -> Result<bool, Error> {
 /// holidays are on hold.
 pub fn is_holiday_with(date: &str, options: IsHolidayOptions) -> Result<bool, Error> {
     let IsHolidayOptions { uf } = options;
-    let mut rows = rows("date.isHoliday", uf.as_deref())?;
+    let mut rows = rows("date.isHoliday", uf.as_deref(), "date.R7")?;
     Ok(parse(date).is_some_and(|day| {
         let year = year_of(day);
         rows.any(|row| date_of(row, year).as_deref() == Some(date))
@@ -144,7 +134,7 @@ pub fn get_holidays(year: i64) -> Result<Vec<Holiday>, Error> {
 pub fn get_holidays_with(year: i64, options: GetHolidaysOptions) -> Result<Vec<Holiday>, Error> {
     const FUNCTION: &str = "date.getHolidays";
     let GetHolidaysOptions { uf } = options;
-    let rows = rows(FUNCTION, uf.as_deref())?;
+    let rows = rows(FUNCTION, uf.as_deref(), "date.R7")?;
     if !(1..=9999).contains(&year) {
         return Err(invalid_argument(
             FUNCTION,
@@ -166,7 +156,7 @@ pub fn get_holidays_with(year: i64, options: GetHolidaysOptions) -> Result<Vec<H
     Ok(holidays)
 }
 
-mod business;
+pub(crate) mod business;
 pub use business::{
     AddBusinessDaysOptions, BusinessDayOptions, DifferenceInBusinessDaysOptions,
     IsBusinessDayOptions, SubBusinessDaysOptions, add_business_days, add_business_days_with,

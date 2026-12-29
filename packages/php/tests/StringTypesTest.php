@@ -8,6 +8,7 @@ use BrasilInterface\Currency;
 use BrasilInterface\Date;
 use BrasilInterface\DocumentScan;
 use BrasilInterface\Ie;
+use BrasilInterface\LegalDeadline;
 use BrasilInterface\Municipality;
 use BrasilInterface\PixCode;
 use BrasilInterface\Pis;
@@ -36,6 +37,10 @@ final class StringTypesTest extends TestCase
         yield 'boleto.isValid' => [[Boleto::class, 'isValid'], [42]];
         yield 'currency.format' => [[Currency::class, 'format'], [null]];
         yield 'date.isHoliday' => [[Date::class, 'isHoliday'], [42]];
+        yield 'legalDeadline.getCivilDueDate' => [[LegalDeadline::class, 'getCivilDueDate'], [42, 1, []]];
+        yield 'legalDeadline.getCriminalDueDate' => [[LegalDeadline::class, 'getCriminalDueDate'], [42, 1, []]];
+        yield 'legalDeadline.getUrgentCriminalDueDate' => [[LegalDeadline::class, 'getUrgentCriminalDueDate'], [42, 1, []]];
+        yield 'legalDeadline.getAdministrativeDueDate' => [[LegalDeadline::class, 'getAdministrativeDueDate'], [42, 1, []]];
         yield 'ie.isValid' => [[Ie::class, 'isValid'], [42, 'SP']];
         yield 'ie.uf' => [[Ie::class, 'isValid'], ['110042490114', 42]];
         yield 'municipality.getByCode' => [[Municipality::class, 'getByCode'], [[]]];

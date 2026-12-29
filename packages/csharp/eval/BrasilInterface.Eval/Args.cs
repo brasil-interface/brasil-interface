@@ -61,6 +61,15 @@ internal static class Args
             : throw new BrasilInterfaceException(ErrorKind.InvalidArgument, Function(request), rule, $"{Function(request)}: uf is not text", "uf");
     }
 
+    /// <summary>A list argument, all text. Anything else breaks <c>rule</c>.</summary>
+    internal static string[] Texts(JsonElement request, int index, string name, string rule)
+    {
+        JsonElement value = request.GetProperty("args")[index];
+        return value.ValueKind == JsonValueKind.Array && value.EnumerateArray().All(item => item.ValueKind == JsonValueKind.String)
+            ? value.EnumerateArray().Select(item => item.GetString()!).ToArray()
+            : throw BadField(request, name, rule, "is not a list of text");
+    }
+
     private static string Function(JsonElement request) => request.GetProperty("fn").GetString() ?? "";
 
     /// <summary>

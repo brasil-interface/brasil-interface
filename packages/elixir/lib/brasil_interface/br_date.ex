@@ -9,11 +9,10 @@ defmodule BrasilInterface.BrDate do
   """
 
   alias BrasilInterface.BrDate.Words
-  alias BrasilInterface.Data
   alias BrasilInterface.Error
+  alias BrasilInterface.Holidays
   alias BrasilInterface.IsoDate
   alias BrasilInterface.Options
-  alias BrasilInterface.Uf
 
   defmodule Holiday do
     @moduledoc "A holiday of a year: its ISO date, name and scope (`BR` or a UF)."
@@ -71,7 +70,7 @@ defmodule BrasilInterface.BrDate do
 
     case IsoDate.parse_day(date) do
       nil -> false
-      day -> elem(business?(rows, day, %{}), 0)
+      day -> elem(Holidays.business?(rows, day, %{}), 0)
     end
   end
 
@@ -106,7 +105,7 @@ defmodule BrasilInterface.BrDate do
   defp count_between(rows, lo, hi) do
     {count, _years} =
       Enum.reduce((lo + 1)..hi//1, {0, %{}}, fn day, {count, years} ->
-        {open?, years} = business?(rows, day, years)
+        {open?, years} = Holidays.business?(rows, day, years)
         {if(open?, do: count + 1, else: count), years}
       end)
 
@@ -166,35 +165,10 @@ defmodule BrasilInterface.BrDate do
     cur = day + step
 
     if IsoDate.in_range?(cur) do
-      {open?, years} = business?(rows, cur, years)
+      {open?, years} = Holidays.business?(rows, cur, years)
       count_business(cur, if(open?, do: left - 1, else: left), step, rows, years, error)
     else
       {:error, error}
-    end
-  end
-
-  # Monday to Friday, and not a holiday of the scope. Returns the year cache with the answer.
-  defp business?(rows, day, years) do
-    if IsoDate.weekday(day) in [0, 6] do
-      {false, years}
-    else
-      {holidays, years} = holidays_of(rows, IsoDate.from_day(day).year, years)
-      {IsoDate.iso(day) not in holidays, years}
-    end
-  end
-
-  defp holidays_of(rows, year, years) do
-    case Map.fetch(years, year) do
-      {:ok, holidays} ->
-        {holidays, years}
-
-      :error ->
-        holidays =
-          rows
-          |> Enum.map(&date_of(&1, year))
-          |> Enum.reject(&is_nil/1)
-
-        {holidays, Map.put(years, year, holidays)}
     end
   end
 
@@ -207,7 +181,7 @@ defmodule BrasilInterface.BrDate do
   defdelegate convert_to_words!(value), to: Words
 
   defp holiday_in([uf, _rule, _from, _until, _answer, name] = row, year) do
-    case date_of(row, year) do
+    case Holidays.date_of(row, year) do
       nil -> []
       date -> [%Holiday{date: date, name: name, scope: uf}]
     end
@@ -222,35 +196,15 @@ defmodule BrasilInterface.BrDate do
 
   # National rows, plus the UF's. A UF with a row on hold is `unsupported` for every date (R7).
   defp rows_for(function, opts) do
-    with {:ok, %{uf: uf}} <- Options.take(function, opts, uf: {:any, nil}),
-         {:ok, scope} <- scope(function, uf) do
-      rows = Enum.filter(Data.date_holidays(), fn [row_uf | _rest] -> row_uf in ["BR", scope] end)
-      on_hold? = Enum.any?(rows, &(answer(&1) == "unsupported"))
-
-      if on_hold?,
-        do: {:error, on_hold_error(function, scope)},
-        else: {:ok, Enum.filter(rows, &(answer(&1) == "holiday"))}
+    with {:ok, %{uf: uf}} <- Options.take(function, opts, uf: {:any, nil}) do
+      Holidays.rows(function, uf)
     end
   end
-
-  defp on_hold_error(function, scope) do
-    Error.new(
-      :unsupported,
-      function,
-      "#{function}: the holidays of #{scope} are on hold",
-      "date.R7"
-    )
-  end
-
-  defp scope(_function, nil), do: {:ok, "BR"}
-  defp scope(function, uf), do: Uf.of(function, uf)
-
-  defp answer([_uf, _rule, _from, _until, answer, _name]), do: answer
 
   defp holiday_on?(rows, date) do
     case IsoDate.parse_day(date) do
       nil -> false
-      day -> Enum.any?(rows, &(date_of(&1, year_of(date)) == IsoDate.iso(day)))
+      day -> Enum.any?(rows, &(Holidays.date_of(&1, year_of(date)) == IsoDate.iso(day)))
     end
   end
 
@@ -259,40 +213,4 @@ defmodule BrasilInterface.BrDate do
     |> String.slice(0, 4)
     |> String.to_integer()
   end
-
-  # The date a row gives in a year, when its law is in force on that date (R5).
-  defp date_of([_uf, rule, from, until, _answer, _name], year) do
-    day = day_of_rule(rule, year)
-    date = IsoDate.iso(day)
-    if (from || date) <= date and date <= (until || date), do: date
-  end
-
-  # The day a row's rule gives in a year: `MM-DD`, `easter+n`, `easter-n` or the SC rule (R13, R14).
-  defp day_of_rule("easter" <> offset, year), do: easter(year) + String.to_integer(offset)
-
-  defp day_of_rule("date.R13", year) do
-    day = IsoDate.day_in(year, 11, 25)
-    weekday = IsoDate.weekday(day)
-    if weekday in [0, 6], do: day, else: day + 7 - weekday
-  end
-
-  defp day_of_rule(<<mm::binary-size(2), "-", dd::binary-size(2)>>, year),
-    do: IsoDate.day_in(year, String.to_integer(mm), String.to_integer(dd))
-
-  # Easter Sunday of a year, as a day (date.R11: Meeus, Jones and Butcher).
-  defp easter(year) do
-    a = rem(year, 19)
-    b = div(year, 100)
-    c = rem(year, 100)
-    h = epact(a, b)
-    l = rem(32 + 2 * rem(b, 4) + 2 * div(c, 4) - h - rem(c, 4), 7)
-    day_of_easter(year, h + l - 7 * div(a + 11 * h + 22 * l, 451) + 114)
-  end
-
-  # Day `n` of the year counts from March 1 to the 31st, then April (Meeus: month n/31, day n mod 31 + 1).
-  defp day_of_easter(year, n), do: IsoDate.day_in(year, div(n, 31), rem(n, 31) + 1)
-
-  defp epact(a, b), do: rem(19 * a + b - div(b, 4) - golden_shift(b) + 15, 30)
-
-  defp golden_shift(b), do: div(b - div(b + 8, 25) + 1, 3)
 end

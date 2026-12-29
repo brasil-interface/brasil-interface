@@ -76,6 +76,16 @@ def test_pin_breaks_a_const_after_the_type_when_the_head_is_too_long() -> None:
     ]
 
 
+def test_pin_breaks_a_const_twice_when_its_second_line_is_too_long() -> None:
+    fn = make_fn(op="checkSomethingVeryLongForTheSecondLine")
+    lines = dart.pin(CORE, make_domain([]), fn)
+    assert lines[-3:] == [
+        "const PinDemoCheckSomethingVeryLongForTheSecondLine",
+        "pinDemoCheckSomethingVeryLongForTheSecondLine =",
+        "    demo.checkSomethingVeryLongForTheSecondLine;",
+    ]
+
+
 def test_pin_moves_a_typedef_too_wide_for_one_line_after_the_equals_sign() -> None:
     op = "checkSomethingVeryLongForTheTypedefHeaderLineThatOverflows"
     options = [model.Option("obfuscate", "bool", default=False)]

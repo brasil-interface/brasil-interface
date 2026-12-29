@@ -54,7 +54,9 @@ def owned_type(t: str, m: str) -> str:
 
 
 def param_type(t: str, m: str) -> str:
-    """Return the Rust type of a parameter: text and records are borrowed."""
+    """Return the Rust type of a parameter: text, records and lists of texts are borrowed."""
+    if inner(t, "list") is not None:
+        return "&[&str]"
     owned = owned_type(t, m)
     return {"String": "&str", "i64": "i64"}.get(owned) or f"&{owned}"
 

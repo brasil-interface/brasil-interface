@@ -116,6 +116,8 @@ def argument(p: Package, d: model.Domain, f: model.Function, i: int) -> str:
         return f"{name}: self::{names.camel(record)}('{f.id}', '{name}', $args[{i}])"
     if name == "uf":
         return f"uf: {shared(p)}::argUf('{f.id}', $args[{i}], '{UF_RULES.get(d.id, 'C-NORM-9')}')"
+    if (rule := model.list_rule(f.params[i])) is not None:
+        return f"{name}: {shared(p)}::argList('{f.id}', '{name}', $args[{i}], '{rule}')"
     if typ in TEXT_TYPES:
         return f"{name}: {shared(p)}::argText('{name}', $args[{i}])"
     return f"{name}: $args[{i}]"
@@ -236,13 +238,32 @@ def arg_readers(p: Package) -> list[str]:
     ]
 
 
+def list_reader(p: Package) -> list[str]:
+    """Return the reader of a list argument: a value that is not a list of texts breaks its rule."""
+    return [
+        "    /** @return list<string> */",
+        "    public static function argList(string $fn, string $name, mixed $value, string $rule): array",
+        "    {",
+        "        $texts = is_array($value) ? array_values(array_filter($value, is_string(...))) : null;",
+        "        if ($texts !== null && $texts === $value) {",
+        "            return $texts;",
+        "        }",
+        "",
+        f'        throw \\{p.ns}\\{p.error}::badArgument($fn, $name, $rule, "{{$name}} must be a list of strings");',
+        "    }",
+        "",
+    ]
+
+
 def readers(p: Package, domains: list[model.Domain]) -> str:
     """Return Readers.php: the readers the package's domains use, so a new domain touches it only for a new kind."""
     used = {helper(o) for d in domains for f in d.functions for o in f.options}
     text = any(x["type"] in TEXT_TYPES for d in domains for f in d.functions for x in f.params)
+    lists = any(model.list_rule(x) for d in domains for f in d.functions for x in f.params)
     records = any(model.records_in(d, [x["type"] for f in d.functions for x in f.params]) for d in domains)
     body = [
         *(arg_readers(p) if text else []),
+        *(list_reader(p) if lists else []),
         *(line for name in HELPERS if name in used for line in helper_lines(p, name)),
         *(record_field_readers(p) if records else []),
     ]

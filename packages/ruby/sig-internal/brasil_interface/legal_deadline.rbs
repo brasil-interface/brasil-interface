@@ -1,0 +1,16 @@
+module BrasilInterface
+  module LegalDeadline
+    private def self.criminal_due_date: (String fn, untyped date, untyped days, untyped closed_days, bool recess, uf: untyped, federal_court: untyped) -> String
+    private def criminal_due_date: (String fn, untyped date, untyped days, untyped closed_days, bool recess, uf: untyped, federal_court: untyped) -> String
+    private def self.court_calendar: (String fn, untyped uf, bool federal) -> ^(Integer day) -> bool
+    private def court_calendar: (String fn, untyped uf, bool federal) -> ^(Integer day) -> bool
+    private def self.court_holidays: (Integer year, bool federal) -> Array[String]
+    private def court_holidays: (Integer year, bool federal) -> Array[String]
+    private def self.outside_recess?: (Integer day) -> bool
+    private def outside_recess?: (Integer day) -> bool
+    private def self.read: (String fn, untyped date, untyped days, untyped closed_days) -> [Integer, Array[Integer?]]
+    private def read: (String fn, untyped date, untyped days, untyped closed_days) -> [Integer, Array[Integer?]]
+    private def self.nth: (String fn, Integer from, untyped n, ^(Integer day) -> bool counts) -> Integer
+    private def nth: (String fn, Integer from, untyped n, ^(Integer day) -> bool counts) -> Integer
+  end
+end

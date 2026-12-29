@@ -173,3 +173,10 @@ def test_a_record_parameter_without_a_rule_is_refused(tmp_path: Path, monkeypatc
     point_model_at(monkeypatch, tmp_path)
     with pytest.raises(SystemExit, match="demo: the record parameter DemoInput names no rule"):
         model.record_rule(model.load()[0], "DemoInput")
+
+
+def test_a_list_parameter_names_the_rule_of_its_error() -> None:
+    assert model.list_rule({"name": "value", "type": "text"}) is None
+    assert model.list_rule({"name": "days", "type": "list<date>", "rule": "a.R3"}) == "a.R3"
+    with pytest.raises(SystemExit, match="the list parameter days names no rule"):
+        model.list_rule({"name": "days", "type": "list<date>"})

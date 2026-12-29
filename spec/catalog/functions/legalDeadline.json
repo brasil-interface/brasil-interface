@@ -1,0 +1,100 @@
+[
+ {
+  "id": "legalDeadline.getAdministrativeDueDate",
+  "domain": "legalDeadline",
+  "op": "getAdministrativeDueDate",
+  "family": "calendar",
+  "kind": "calendar",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "lei-13105-2015",
+   "decreto-lei-3689-1941",
+   "lei-9784-1999"
+  ],
+  "note": ""
+ },
+ {
+  "id": "legalDeadline.getCivilDueDate",
+  "domain": "legalDeadline",
+  "op": "getCivilDueDate",
+  "family": "calendar",
+  "kind": "calendar",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "lei-13105-2015",
+   "decreto-lei-5452-1943",
+   "decreto-lei-3689-1941",
+   "lei-1408-1951",
+   "decreto-lei-8292-1945",
+   "lei-5010-1966",
+   "lei-9784-1999"
+  ],
+  "note": ""
+ },
+ {
+  "id": "legalDeadline.getCriminalDueDate",
+  "domain": "legalDeadline",
+  "op": "getCriminalDueDate",
+  "family": "calendar",
+  "kind": "calendar",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "consensus",
+  "sourceStatus": "read",
+  "sources": [
+   "lei-13105-2015",
+   "decreto-lei-5452-1943",
+   "decreto-lei-3689-1941",
+   "lei-1408-1951",
+   "decreto-lei-8292-1945",
+   "lei-5010-1966",
+   "stf-sumula-310",
+   "lei-9784-1999"
+  ],
+  "note": ""
+ },
+ {
+  "id": "legalDeadline.getUrgentCriminalDueDate",
+  "domain": "legalDeadline",
+  "op": "getUrgentCriminalDueDate",
+  "family": "calendar",
+  "kind": "calendar",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "consensus",
+  "sourceStatus": "read",
+  "sources": [
+   "lei-13105-2015",
+   "decreto-lei-5452-1943",
+   "decreto-lei-3689-1941",
+   "lei-1408-1951",
+   "decreto-lei-8292-1945",
+   "lei-5010-1966",
+   "stf-sumula-310",
+   "lei-9784-1999"
+  ],
+  "note": ""
+ }
+]

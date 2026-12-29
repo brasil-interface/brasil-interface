@@ -45,6 +45,7 @@ final class Generated {
       case "iban" -> GeneratedIban.dispatch(fn, args, o);
       case "ie" -> GeneratedIe.dispatch(fn, args, o);
       case "isbn" -> GeneratedIsbn.dispatch(fn, args, o);
+      case "legalDeadline" -> GeneratedLegalDeadline.dispatch(fn, args, o);
       case "legalNature" -> GeneratedLegalNature.dispatch(fn, args, o);
       case "legalProcess" -> GeneratedLegalProcess.dispatch(fn, args, o);
       case "licensePlate" -> GeneratedLicensePlate.dispatch(fn, args, o);
@@ -106,6 +107,7 @@ final class Generated {
       case "iban" -> GeneratedIban.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "ie" -> GeneratedIe.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "isbn" -> GeneratedIsbn.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "legalDeadline" -> GeneratedLegalDeadline.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "legalNature" -> GeneratedLegalNature.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "legalProcess" -> GeneratedLegalProcess.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "licensePlate" -> GeneratedLicensePlate.OPTION_KEYS.getOrDefault(fn, Set.of());
@@ -167,6 +169,7 @@ final class Generated {
       case "iban" -> Optional.ofNullable(GeneratedIban.PARAMS.get(fn));
       case "ie" -> Optional.ofNullable(GeneratedIe.PARAMS.get(fn));
       case "isbn" -> Optional.ofNullable(GeneratedIsbn.PARAMS.get(fn));
+      case "legalDeadline" -> Optional.ofNullable(GeneratedLegalDeadline.PARAMS.get(fn));
       case "legalNature" -> Optional.ofNullable(GeneratedLegalNature.PARAMS.get(fn));
       case "legalProcess" -> Optional.ofNullable(GeneratedLegalProcess.PARAMS.get(fn));
       case "licensePlate" -> Optional.ofNullable(GeneratedLicensePlate.PARAMS.get(fn));

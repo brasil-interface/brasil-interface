@@ -1,6 +1,7 @@
 //! Helpers for the generated dispatch and for everything that calls it: the command line, the MCP
 //! server and the conformance eval program. Hand-written.
 
+use std::iter;
 use std::time::Duration;
 
 use brasil_interface::Error;
@@ -274,6 +275,16 @@ impl<'a> Request<'a> {
         })
     }
 
+    /// A list argument, all strings. Anything else breaks `rule`.
+    pub fn texts(&self, i: usize, name: &str, rule: &'static str) -> Result<Vec<&'a str>, Failure> {
+        let items = self.args.get(i).and_then(Value::as_array);
+        let texts = items.and_then(|items| items.iter().map(Value::as_str).collect());
+        texts.ok_or_else(|| {
+            let message = format!("argument {i} is not a list of strings");
+            Failure::naming(self.id, name, rule, message)
+        })
+    }
+
     /// A boolean option, `false` when absent.
     pub fn flag(&self, name: &str) -> Result<bool, Failure> {
         self.flag_or(name, false)
@@ -377,6 +388,9 @@ pub fn value_of(kind: Kind, text: &str) -> Value {
             int.or_else(|| text.parse::<f64>().ok().map(Value::from))
         }
         Kind::Record => serde_json::from_str(text).ok(),
+        // Items separated by commas. Empty text is the empty list.
+        Kind::List if text.is_empty() => Some(array(iter::empty())),
+        Kind::List => Some(array(text.split(',').map(Value::from))),
     };
     parsed.unwrap_or_else(|| Value::String(text.to_owned()))
 }

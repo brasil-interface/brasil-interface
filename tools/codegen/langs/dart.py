@@ -133,6 +133,10 @@ def argument_lines(fn: str, p: model.Param, i: int) -> list[str]:
     record = model.record_name(p["type"])
     if record is not None:
         return [f"final arg{i} = _{names.camel(record)}(a[{i}], '{fn}');"]
+    if (rule := model.list_rule(p)) is not None:
+        # 4 columns of indent inside an entry
+        items = [f"a[{i}]", f"'{fn}'", f"'{p['name']}'", f"'{rule}'"]
+        return [line[4:] for line in fit(f"    final arg{i} = readTexts(", items, ");")]
     if p["type"] == "int":
         return [f"final arg{i} = readInt(a[{i}]);"]
     return [f"final arg{i} = {'readUf' if p['name'] == 'uf' else 'readText'}(a, {i});"]
@@ -172,6 +176,20 @@ def text_helper() -> list[str]:
         "String readText(List<Object?> a, int i) {",
         "  final value = a[i];",
         "  return value is String ? value : throw NotText(i);",
+        "}",
+        "",
+    ]
+
+
+def list_helper() -> list[str]:
+    """Return the reader of a list argument. A value that is not a list of texts breaks its rule."""
+    return [
+        "/// A list of texts, or the error of [rule] on the argument [name].",
+        "List<String> readTexts(Object? value, String fn, String name, String rule) {",
+        "  if (value is List<Object?> && value.every((item) => item is String)) {",
+        "    return value.cast<String>();",
+        "  }",
+        "  throw badArgument(fn, name, rule, '$name is not a list of strings');",
         "}",
         "",
     ]
@@ -344,6 +362,7 @@ def registry(p: Package, domains: list[model.Domain]) -> str:
     helpers = [
         *(text_helper() if any(SCALARS.get(t) == "String" for t in types) else []),
         *(uf_helper() if any(x["name"] == "uf" for x in params) else []),
+        *(list_helper() if any(model.list_rule(x) for x in params) else []),
         *(int_helper() if "int" in types else []),
         *(record_helpers() if any(model.record_name(t) for t in types) else []),
     ]
@@ -436,7 +455,8 @@ def pin(p: Package, d: model.Domain, f: model.Function) -> list[str]:
         return [*typedef, const]
     if len(decl) <= WIDTH:  # dart format's own break: after "=", indented four
         return [*typedef, decl, f"    {target};"]
-    return [*typedef, f"const Pin{stem}", f"pin{stem} = {target};"]
+    const = f"pin{stem} = {target};"
+    return [*typedef, f"const Pin{stem}", *([const] if len(const) <= WIDTH else [f"pin{stem} =", f"    {target};"])]
 
 
 def pins_area(p: Package, d: model.Domain) -> str:

@@ -1,0 +1,8 @@
+module BrasilInterface
+  module LegalDeadline
+    def self?.get_civil_due_date: (untyped date, untyped days, untyped closed_days, ?uf: value, ?federal_court: value) -> String
+    def self?.get_criminal_due_date: (untyped date, untyped days, untyped closed_days, ?uf: value, ?federal_court: value) -> String
+    def self?.get_urgent_criminal_due_date: (untyped date, untyped days, untyped closed_days, ?uf: value, ?federal_court: value) -> String
+    def self?.get_administrative_due_date: (untyped date, untyped days, untyped closed_days, ?uf: value) -> String
+  end
+end

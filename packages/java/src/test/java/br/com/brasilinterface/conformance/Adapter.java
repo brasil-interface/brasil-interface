@@ -58,6 +58,15 @@ final class Adapter {
     return value instanceof Long whole ? whole : -1;
   }
 
+  /** A list argument at {@code index}, all strings. Anything else breaks {@code rule}. */
+  static List<String> texts(String fn, List<?> args, int index, String name, String rule) {
+    if (args.get(index) instanceof List<?> items
+        && items.stream().allMatch(String.class::isInstance)) {
+      return items.stream().map(String.class::cast).toList();
+    }
+    throw Boundary.invalid(fn, name, rule, name + " is not a list of strings");
+  }
+
   /** A JSON object argument at {@code index}. It may name only the components of {@code record}. */
   static Map<?, ?> object(String fn, List<?> args, int index, Class<?> record, String rule) {
     if (!(args.get(index) instanceof Map<?, ?> json)) {
