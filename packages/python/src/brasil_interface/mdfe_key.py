@@ -1,9 +1,11 @@
 # Copyright 2023-2026 Pietro Bondioli
-"""MDF-e access key: 44 characters, model 58, and a check digit (mdfeKey.R1 to mdfeKey.R17)."""
+"""MDF-e access key: 44 characters, model 58, and a check digit (mdfeKey.R1 to mdfeKey.R18)."""
 
+import re
 from dataclasses import dataclass
 from typing import Final
 
+from brasil_interface import cnpj
 from brasil_interface._transport_key import (
     build_key,
     format_key,
@@ -12,6 +14,7 @@ from brasil_interface._transport_key import (
     parse_key,
     read_key,
 )
+from brasil_interface.errors import bad_argument
 
 __all__ = [
     "MdfeKeyInfo",
@@ -52,6 +55,7 @@ class MdfeKeyInput:
     numeric_code: str
 
 
+_PERSON_SERIES: Final = re.compile(r"9[2-6][0-9]")  # R18
 _KIND: Final = key_kind("mdfeKey", {"58": "123"}, 2012)
 
 
@@ -76,5 +80,15 @@ def get_info(value: str) -> MdfeKeyInfo:
 
 
 def build(fields: MdfeKeyInput) -> str:
-    """Return an MDF-e access key from its fields and its check digit (mdfeKey.R11)."""
-    return build_key(_KIND, fields, "58")
+    """Return an MDF-e access key from its fields and its check digit (mdfeKey.R11 to R18)."""
+    key = build_key(_KIND, fields, "58")
+    if not _series_fits(company=cnpj.is_valid(fields.issuer), key=key):
+        fn = "mdfeKey.build"
+        raise bad_argument(fn, "series", "mdfeKey.R18", "the series does not fit the issuer")
+    return key
+
+
+def _series_fits(*, company: bool, key: str) -> bool:
+    """Return whether a company, or a person, may use the series of the key (mdfeKey.R18)."""
+    reserved = _PERSON_SERIES.fullmatch(key[22:25]) is not None
+    return not reserved if company else reserved or key[34] == "3"

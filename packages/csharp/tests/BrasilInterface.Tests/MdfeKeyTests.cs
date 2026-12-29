@@ -133,7 +133,20 @@ public class MdfeKeyTests
     [InlineData("172.868.097-25", "00017286809725")]
     [InlineData("00017286809725", "00017286809725")]
     public void BuildTakesTheCnpjOrTheCpf(string issuer, string expected) =>
-        Assert.Equal(expected, MdfeKey.GetInfo(MdfeKey.Build(Set("issuer", issuer))).Issuer);
+        Assert.Equal(expected, MdfeKey.GetInfo(MdfeKey.Build(Fields with { Issuer = issuer, EmissionType = "3" })).Issuer);
+
+    [Theory]
+    [InlineData("172.868.097-25", "1")]
+    [InlineData("172.868.097-25", "919")]
+    [InlineData("172.868.097-25", "970")]
+    [InlineData("47300005000101", "920")]
+    [InlineData("47300005000101", "969")]
+    public void BuildRefusesASeriesThatDoesNotFitTheIssuer(string issuer, string series)
+    {
+        BrasilInterfaceException e = Thrown(() => MdfeKey.Build(Fields with { Issuer = issuer, Series = series }));
+        Assert.Equal("mdfeKey.R18", e.Rule);
+        Assert.Equal("series", e.Field);
+    }
 
     [Theory]
     [InlineData("uf", "20", "R12")]

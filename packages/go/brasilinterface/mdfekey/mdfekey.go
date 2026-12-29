@@ -3,7 +3,12 @@
 // only.
 package mdfekey
 
-import "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/internal/transportkey"
+import (
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/cnpj"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/internal/norm"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/internal/transportkey"
+)
 
 // model is the only model of an MDF-e. Its record has no model field, so Build sets it.
 const model = "58"
@@ -48,12 +53,13 @@ func GetInfo(v string) (Info, error) {
 }
 
 // Build returns the MDF-e access key of in, with its check digit (mdfeKey.R11). The first field that breaks its rule
-// is invalid_argument with that rule. A nil in is refused by mdfeKey.R11.
+// is invalid_argument with that rule. A nil in is refused by mdfeKey.R11, and a series that does not fit the issuer by
+// mdfeKey.R18.
 func Build(in *Input) (string, error) {
 	if in == nil {
 		return transportkey.Build(kind, nil)
 	}
-	return transportkey.Build(kind, &transportkey.Input{
+	key, err := transportkey.Build(kind, &transportkey.Input{
 		Uf:           in.Uf,
 		YearMonth:    in.YearMonth,
 		Issuer:       in.Issuer,
@@ -63,4 +69,24 @@ func Build(in *Input) (string, error) {
 		EmissionType: in.EmissionType,
 		NumericCode:  in.NumericCode,
 	})
+	if err != nil {
+		return "", err
+	}
+	if !seriesFits(in.Issuer, key) {
+		return "", norm.Fail(
+			brasilinterface.KindInvalidArgument, "mdfeKey.build", "series", "mdfeKey.R18", "series does not fit issuer",
+		)
+	}
+	return key, nil
+}
+
+// seriesFits reports whether the series of key is one of a company, or of a person: 920 to 969, or any in the emission
+// type 3 (mdfeKey.R18). The series has 3 digits, so comparing the text compares the numbers.
+func seriesFits(issuer, key string) bool {
+	series := key[22:25]
+	reserved := "920" <= series && series <= "969"
+	if cnpj.IsValid(issuer) {
+		return !reserved
+	}
+	return reserved || key[34] == '3'
 }

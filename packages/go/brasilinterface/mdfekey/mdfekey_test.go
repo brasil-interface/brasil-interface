@@ -30,8 +30,10 @@ const (
 	ruleDigits    = "mdfeKey.R15"
 	ruleEmission  = "mdfeKey.R16"
 	ruleNumeric   = "mdfeKey.R17"
+	ruleSeries    = "mdfeKey.R18"
 
 	fieldIssuer = "issuer"
+	fieldSeries = "series"
 	period      = "2026-07"
 	padded      = "00017286809725"
 )
@@ -146,6 +148,7 @@ func TestBuildTakesTheIssuer(t *testing.T) {
 	} {
 		in := fields()
 		in.Issuer = c.issuer
+		in.EmissionType = "3"
 		got, err := mdfekey.Build(&in)
 		info, infoErr := mdfekey.GetInfo(got)
 		if err != nil || infoErr != nil || info.Issuer != c.want {
@@ -166,14 +169,19 @@ func TestBuildNamesTheFirstField(t *testing.T) {
 		{fieldIssuer, ruleIssuer, func(i *mdfekey.Input) { i.Issuer = "00000000000000" }},
 		{fieldIssuer, ruleIssuer, func(i *mdfekey.Input) { i.Issuer = "00117286809725" }},
 		{fieldIssuer, ruleIssuer, func(i *mdfekey.Input) { i.Issuer = "000ABCDEFGHIJK" }},
-		{"series", ruleDigits, func(i *mdfekey.Input) { i.Series = "" }},
-		{"series", ruleDigits, func(i *mdfekey.Input) { i.Series = "1000" }},
+		{fieldSeries, ruleDigits, func(i *mdfekey.Input) { i.Series = "" }},
+		{fieldSeries, ruleDigits, func(i *mdfekey.Input) { i.Series = "1000" }},
 		{"number", ruleDigits, func(i *mdfekey.Input) { i.Number = "0" }},
 		{"number", ruleDigits, func(i *mdfekey.Input) { i.Number = "1234567890" }},
 		{"emissionType", ruleEmission, func(i *mdfekey.Input) { i.EmissionType = "4" }},
 		{"emissionType", ruleEmission, func(i *mdfekey.Input) { i.EmissionType = "" }},
 		{"numericCode", ruleNumeric, func(i *mdfekey.Input) { i.NumericCode = "x" }},
 		{"uf", ruleUF, func(i *mdfekey.Input) { i.Uf = "20"; i.Number = "0" }},
+		{fieldSeries, ruleSeries, func(i *mdfekey.Input) { i.Issuer = padded }},
+		{fieldSeries, ruleSeries, func(i *mdfekey.Input) { i.Issuer = padded; i.Series = "919" }},
+		{fieldSeries, ruleSeries, func(i *mdfekey.Input) { i.Issuer = padded; i.Series = "970" }},
+		{fieldSeries, ruleSeries, func(i *mdfekey.Input) { i.Series = "920" }},
+		{fieldSeries, ruleSeries, func(i *mdfekey.Input) { i.Series = "969"; i.EmissionType = "3" }},
 	} {
 		in := fields()
 		c.edit(&in)

@@ -1,4 +1,6 @@
+import { badArgument } from "../errors.js";
 import { buildKey, formatKey, isValidKey, keyKind, parseKey, readKey } from "../transportKey.js";
+import * as cnpj from "./cnpj.js";
 
 /** What {@link getInfo} returns for a valid MDF-e access key (R7, R8). */
 export interface MdfeKeyInfo {
@@ -40,7 +42,8 @@ export interface MdfeKeyInput {
   numericCode: string;
 }
 
-const KIND = keyKind("mdfeKey", { "58": "123" }, 2012, true);
+const PERSON_SERIES = /^9[2-6][0-9]$/u;
+const KIND = keyKind("mdfeKey", { "58": "123" }, 2012);
 
 /**
  * Tells whether the value is an MDF-e access key: 44 characters after normalisation, the layout of R4, a model of R5
@@ -79,5 +82,20 @@ export function getInfo(value: string): MdfeKeyInfo {
  * (`invalid_argument`) for the first field that is wrong, or for one the record does not have.
  */
 export function build(fields: MdfeKeyInput): string {
-  return buildKey(KIND, fields, "58");
+  const key = buildKey(KIND, fields, "58");
+  if (!seriesFits(cnpj.isValid(fields.issuer), key)) {
+    throw badArgument(
+      "mdfeKey.build",
+      "series",
+      "mdfeKey.R18",
+      "the series does not fit the issuer",
+    );
+  }
+  return key;
+}
+
+/** Whether the series of the key is one of a company, or of a person: 920 to 969, or any in the emission type 3 (R18). */
+function seriesFits(isCompany: boolean, key: string): boolean {
+  const reserved = PERSON_SERIES.test(key.slice(22, 25));
+  return isCompany ? !reserved : reserved || key.charAt(34) === "3";
 }

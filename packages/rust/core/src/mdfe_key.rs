@@ -1,5 +1,5 @@
 //! MDF-e access key, 44 characters: 43 positions and a check digit. The model is 58
-//! (`mdfeKey.R1`-`mdfeKey.R17`).
+//! (`mdfeKey.R1`-`mdfeKey.R18`).
 //!
 //! ```
 //! use brasil_interface::mdfe_key;
@@ -12,6 +12,8 @@
 //! ```
 
 use crate::Error;
+use crate::cnpj;
+use crate::error::invalid_argument;
 use crate::explain::{Outcome, Recorder};
 use crate::transport_key::{self, KeyInfo, Kind};
 
@@ -51,7 +53,8 @@ pub struct MdfeKeyInput {
     pub year_month: String,
     /// A valid CNPJ or CPF, masked or not (`mdfeKey.R14`).
     pub issuer: String,
-    /// One to three digits (`mdfeKey.R15`).
+    /// One to three digits (`mdfeKey.R15`): 920 to 969 for a CPF, unless the emission type is 3, and
+    /// never for a CNPJ (`mdfeKey.R18`).
     pub series: String,
     /// One to nine digits, not zero (`mdfeKey.R15`).
     pub number: String,
@@ -105,7 +108,7 @@ pub fn get_info(value: &str) -> Result<MdfeKeyInfo, Error> {
 /// [`ErrorKind::InvalidArgument`](crate::ErrorKind::InvalidArgument) for the first field that breaks
 /// its rule, named by its spec name in [`Error::field`](crate::Error::field).
 pub fn build(fields: &MdfeKeyInput) -> Result<String, Error> {
-    transport_key::build(
+    let key = transport_key::build(
         &KIND,
         "mdfeKey.build",
         [
@@ -118,10 +121,70 @@ pub fn build(fields: &MdfeKeyInput) -> Result<String, Error> {
             ("emissionType", fields.emission_type.as_str()),
             ("numericCode", fields.numeric_code.as_str()),
         ],
-    )
+    )?;
+    if series_fits(cnpj::is_valid(&fields.issuer), &key) {
+        return Ok(key);
+    }
+    Err(invalid_argument(
+        "mdfeKey.build",
+        "series",
+        "mdfeKey.R18",
+        "the series does not fit the issuer",
+    ))
+}
+
+/// Whether the series of `key` is one of a company, or of a person: 920 to 969, or any in the
+/// emission type 3 (`mdfeKey.R18`). The series has 3 digits, so the text compares as the number.
+fn series_fits(company: bool, key: &str) -> bool {
+    let reserved = ("920"..="969").contains(&&key[22..25]);
+    if company {
+        !reserved
+    } else {
+        reserved || &key[34..35] == "3"
+    }
 }
 
 /// The steps of `isValid`, for `brasili explain`.
 pub(crate) fn explain(value: &str, t: &mut Recorder) -> Outcome {
     transport_key::explain(&KIND, "mdfeKey.explain", value, t)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_series_fits_the_issuer() {
+        let build_with = |issuer: &str, series: &str, emission_type: &str| {
+            build(&MdfeKeyInput {
+                uf: "35".into(),
+                year_month: "2026-07".into(),
+                issuer: issuer.into(),
+                series: series.into(),
+                number: "1".into(),
+                emission_type: emission_type.into(),
+                numeric_code: "00000001".into(),
+            })
+        };
+        let (company, person) = ("47300005000101", "17286809725");
+        for (issuer, series, emission_type) in [
+            (person, "920", "1"),
+            (person, "969", "1"),
+            (person, "1", "3"),
+            (company, "919", "1"),
+            (company, "970", "1"),
+        ] {
+            assert!(build_with(issuer, series, emission_type).is_ok());
+        }
+        for (issuer, series, emission_type) in [
+            (person, "1", "1"),
+            (person, "919", "1"),
+            (person, "970", "1"),
+            (company, "920", "1"),
+            (company, "969", "3"),
+        ] {
+            let error = build_with(issuer, series, emission_type).unwrap_err();
+            assert_eq!((error.rule, error.field), ("mdfeKey.R18", Some("series")));
+        }
+    }
 }

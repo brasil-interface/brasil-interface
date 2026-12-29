@@ -5,11 +5,14 @@
 /// Import with a prefix: `import 'package:brasil_interface/mdfe_key.dart' as mdfe_key;`
 library;
 
+import 'package:brasil_interface/cnpj.dart' as cnpj;
+import 'package:brasil_interface/src/errors.dart';
 import 'package:brasil_interface/src/transport_key.dart';
 
 export 'package:brasil_interface/src/errors.dart'
     show BrasilInterfaceException, ErrorKind;
 
+final RegExp _personSeries = RegExp(r'^9[2-6][0-9]$');
 final KeyKind _kind = KeyKind('mdfeKey', {'58': '123'}, 2012);
 
 /// What [getInfo] returns for a valid MDF-e access key.
@@ -38,7 +41,8 @@ final class MdfeKeyInput {
   /// A valid CNPJ or CPF, masked or not (R14).
   final String issuer;
 
-  /// 1 to 3 digits (R15).
+  /// 1 to 3 digits (R15): 920 to 969 for a CPF, unless [emissionType] is 3, and
+  /// never for a CNPJ (R18).
   final String series;
 
   /// 1 to 9 digits, not zero (R15).
@@ -71,13 +75,31 @@ MdfeKeyInfo getInfo(String value) => readKey(_kind, value);
 /// Builds an MDF-e access key from [fields] and computes the check digit
 /// (R11). Throws `invalid_argument` for the first field that is wrong, with its
 /// rule and its name.
-String build(MdfeKeyInput fields) => buildKey(_kind, {
-  'uf': fields.uf,
-  'yearMonth': fields.yearMonth,
-  'issuer': fields.issuer,
-  'model': '58',
-  'series': fields.series,
-  'number': fields.number,
-  'emissionType': fields.emissionType,
-  'numericCode': fields.numericCode,
-});
+String build(MdfeKeyInput fields) {
+  final key = buildKey(_kind, {
+    'uf': fields.uf,
+    'yearMonth': fields.yearMonth,
+    'issuer': fields.issuer,
+    'model': '58',
+    'series': fields.series,
+    'number': fields.number,
+    'emissionType': fields.emissionType,
+    'numericCode': fields.numericCode,
+  });
+  if (!_seriesFits(key, company: cnpj.isValid(fields.issuer))) {
+    throw badArgument(
+      'mdfeKey.build',
+      'series',
+      'mdfeKey.R18',
+      'the series does not fit the issuer',
+    );
+  }
+  return key;
+}
+
+/// Whether the series of [key] is one of a company, or of a person: 920 to
+/// 969, or any in the emission type 3 (R18).
+bool _seriesFits(String key, {required bool company}) {
+  final reserved = _personSeries.hasMatch(key.substring(22, 25));
+  return company ? !reserved : reserved || key[34] == '3';
+}

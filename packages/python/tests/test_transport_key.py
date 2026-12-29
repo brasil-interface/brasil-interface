@@ -1,5 +1,5 @@
 # Copyright 2023-2026 Pietro Bondioli
-"""CT-e and MDF-e access keys (cteKey and mdfeKey, R1 to R17), one test set per area."""
+"""CT-e and MDF-e access keys (cteKey and mdfeKey, R1 to R18), one test set per area."""
 
 import dataclasses
 import json
@@ -185,6 +185,36 @@ def test_build_checks_fields_in_key_order_and_the_mdfe_model_is_fixed() -> None:
     with pytest.raises(BrasilInterfaceError) as caught:
         mdfe_key.build(mdfe_input(year_month="2011-12"))
     assert caught.value.rule == "mdfeKey.R13"
+
+
+@pytest.mark.parametrize(
+    ("issuer", "series", "emission_type", "rule"),
+    [
+        ("17286809725", "920", "1", None),
+        ("17286809725", "969", "1", None),
+        ("17286809725", "1", "3", None),
+        ("17286809725", "1", "1", "mdfeKey.R18"),
+        ("17286809725", "919", "1", "mdfeKey.R18"),
+        ("17286809725", "970", "1", "mdfeKey.R18"),
+        ("47300005000101", "919", "1", None),
+        ("47300005000101", "920", "1", "mdfeKey.R18"),
+        ("47300005000101", "969", "3", "mdfeKey.R18"),
+    ],
+)
+def test_the_series_of_an_mdfe_fits_the_issuer(
+    issuer: str,
+    series: str,
+    emission_type: str,
+    rule: str | None,
+) -> None:
+    """A person takes 920 to 969, or any series in emission type 3. A company, the rest (R18)."""
+    fields = mdfe_input(issuer=issuer, series=series, emission_type=emission_type)
+    if rule is None:
+        assert mdfe_key.get_info(mdfe_key.build(fields)).series == series.zfill(3)
+        return
+    with pytest.raises(BrasilInterfaceError) as caught:
+        mdfe_key.build(fields)
+    assert (caught.value.rule, caught.value.field) == (rule, "series")
 
 
 def test_build_refuses_an_argument_that_is_not_a_record() -> None:

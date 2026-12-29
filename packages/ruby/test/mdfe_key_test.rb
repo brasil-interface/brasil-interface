@@ -60,7 +60,7 @@ class MdfeKeyTest < Minitest::Test
       ["172.868.097-25", "00017286809725"],
       ["00017286809725", "00017286809725"]
     ].each do |issuer, expected|
-      assert_equal expected, KEY.get_info(KEY.build(INPUT.new(**FIELDS.merge(issuer:)))).issuer
+      assert_equal expected, KEY.get_info(KEY.build(INPUT.new(**FIELDS.merge(issuer:, emission_type: "3")))).issuer
     end
   end
 
@@ -74,6 +74,9 @@ class MdfeKeyTest < Minitest::Test
       [:number, "0", "R15", "number"],
       [:emission_type, "4", "R16", "emissionType"],
       [:numeric_code, "x", "R17", "numericCode"],
+      [:issuer, "17286809725", "R18", "series"],
+      [:series, "920", "R18", "series"],
+      [:series, "969", "R18", "series"],
       [:number, 1, "R11", "number"],
       [:uf, nil, "R11", "uf"]
     ].each do |name, value, rule, field|
@@ -81,6 +84,12 @@ class MdfeKeyTest < Minitest::Test
         KEY.build(INPUT.new(**FIELDS.merge(name => value)))
       end
     end
+  end
+
+  def test_build_takes_a_cpf_in_the_series_of_a_person
+    key = KEY.build(INPUT.new(**FIELDS.merge(issuer: "17286809725", series: "920")))
+
+    assert_equal "920", KEY.get_info(key).series
   end
 
   def test_build_refuses_the_first_wrong_field_and_a_model_it_does_not_take

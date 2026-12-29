@@ -13,8 +13,6 @@ export interface KeyKind {
   readonly models: Readonly<Record<string, string>>;
   /** The first year of the document (R13). */
   readonly firstYear: number;
-  /** Whether the series must fit the kind of issuer (mdfeKey.R18). */
-  readonly seriesByIssuer: boolean;
   readonly shape: Shape;
 }
 
@@ -40,7 +38,6 @@ const YEAR_MONTH = /^20[0-9]{2}-(?:0[1-9]|1[0-2])$/u;
 const PADDED_CPF = /^000[0-9]{11}$/u;
 const ZEROS = /^0+$/u;
 const SERIES = /^[0-9]{1,3}$/u;
-const PERSON_SERIES = /^9[2-6][0-9]$/u;
 const NUMBER = /^(?!0+$)[0-9]{1,9}$/u;
 const NUMERIC_CODE = /^[0-9]{8}$/u;
 
@@ -49,7 +46,6 @@ export function keyKind(
   domain: string,
   models: Readonly<Record<string, string>>,
   firstYear: number,
-  seriesByIssuer = false,
 ): KeyKind {
   const shape: Shape = {
     separators: " ",
@@ -69,7 +65,7 @@ export function keyKind(
       return LAYOUT.test(s) ? `${domain}.R5` : `${domain}.R4`;
     },
   };
-  return { domain, models, firstYear, seriesByIssuer, shape };
+  return { domain, models, firstYear, shape };
 }
 
 /** Whether position 44 is the check digit of the first 43 characters (R6). */
@@ -159,12 +155,6 @@ const READERS: readonly FieldReader[] = [
   },
 ];
 
-/** Whether the series is of a company, or of a person: 920 to 969, or any in the emission type 3 (mdfeKey.R18). */
-function seriesFits(isCompany: boolean, body: string): boolean {
-  const reserved = PERSON_SERIES.test(body.slice(22, 25));
-  return isCompany ? !reserved : reserved || body.charAt(34) === "3";
-}
-
 /**
  * Builds a key from its fields (R11). The first wrong one throws. `only` is the model of a kind that has just one,
  * which its record does not have.
@@ -189,9 +179,6 @@ export function buildKey(kind: KeyKind, fields: unknown, only?: string): string 
       throw badArgument(fn, name, `${kind.domain}.${broken}`, `bad ${name}`);
     }
     body += text;
-  }
-  if (kind.seriesByIssuer && !seriesFits(cnpj.isValid(String(given["issuer"])), body)) {
-    throw badArgument(fn, "series", `${kind.domain}.R18`, "the series does not fit the issuer");
   }
   return body + keyCheckDigit(body);
 }
