@@ -252,6 +252,35 @@ class ClientTest {
   }
 
   @Test
+  void theLargestPortIsAccepted() {
+    assertEquals(
+        "http://127.0.0.1:65535",
+        clientWith("http://127.0.0.1:65535", Duration.ofSeconds(1)).baseUrl());
+  }
+
+  @Test
+  void wholeNumbersUpToTheLargestSafeIntegerAreRead() {
+    // 2^53 - 1 is the largest whole number a JSON number holds exactly; 2^53 is refused.
+    assertEquals("9007199254740991", new Item(FN, Map.of("id", 9_007_199_254_740_991.0)).id());
+    assertEquals(
+        Optional.of(9_007_199_254_740_991L),
+        new Item(FN, Map.of("code", 9_007_199_254_740_991.0)).optLong("code"));
+    assertUpstream(() -> new Item(FN, Map.of("id", 9_007_199_254_740_992.0)).id());
+    assertUpstream(() -> new Item(FN, Map.of("code", 9_007_199_254_740_992.0)).optLong("code"));
+  }
+
+  @Test
+  void cepRuleNamesTheSymbolTheLetterOrTheLengthThatBreaks() {
+    assertEquals("cep.R2", ruleOf(() -> Cep.getAddressInfo("1234!678")));
+    assertEquals("cep.R3", ruleOf(() -> Cep.getAddressInfo("1234ABCD")));
+    assertEquals("cep.R1", ruleOf(() -> Cep.getAddressInfo("1234567")));
+  }
+
+  private static String ruleOf(Executable call) {
+    return assertThrows(BrasilInterfaceApiException.class, call).getRule();
+  }
+
+  @Test
   void bcbSgsChecksItsArgumentsBeforeAnyRequest() {
     assertInvalid(() -> BcbSgs.getSeries(0, "2024-01-01", "2024-01-02"));
     assertInvalid(() -> BcbSgs.getSeries(1L << 53, "2024-01-01", "2024-01-02"));

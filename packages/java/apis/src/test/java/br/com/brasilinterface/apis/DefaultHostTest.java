@@ -368,6 +368,14 @@ class DefaultHostTest {
   }
 
   @Test
+  void streetOfThreeCharactersIsSearched() {
+    assertDefaultHost(
+        ADDRESSES,
+        "https://viacep.com.br/ws/SP/Sao%20Paulo/abc/json/",
+        () -> Cep.getInfoByAddress("SP", "Sao Paulo", "abc"));
+  }
+
+  @Test
   void brasilApiReplyOutsideItsShapeIsUpstream() {
     assertDefaultHost(
         "[{\"nome\":\"a\",\"valor\":0}]",

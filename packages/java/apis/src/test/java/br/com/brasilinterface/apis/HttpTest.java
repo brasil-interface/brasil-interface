@@ -320,6 +320,8 @@ class HttpTest {
       Thread.currentThread().interrupt();
       try {
         assertKind(ApiErrorKind.NETWORK, () -> Http.get(client(server.url(), TWO_SECONDS), "/x"));
+        // The caller's thread keeps its interrupt, so its own code sees the cancel.
+        assertTrue(Thread.currentThread().isInterrupted());
       } finally {
         Thread.interrupted();
       }
