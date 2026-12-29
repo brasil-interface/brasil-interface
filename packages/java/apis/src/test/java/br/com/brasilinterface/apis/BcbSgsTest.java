@@ -57,6 +57,24 @@ class BcbSgsTest {
   }
 
   @Test
+  void codeOneAndTheLargestSafeCodeAreRead() throws Exception {
+    String empty = "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n[]";
+    try (LocalServer server = new LocalServer(LocalServer.reply(empty), LocalServer.reply(empty))) {
+      assertEquals(List.of(), BcbSgs.getSeries(1, "2024-01-01", "2024-01-02", at(server)));
+      assertEquals(
+          List.of(),
+          BcbSgs.getSeries(9_007_199_254_740_991L, "2024-01-01", "2024-01-02", at(server)));
+      assertEquals(
+          List.of(
+              "GET /dados/serie/bcdata.sgs.1/dados?formato=json&dataInicial=01/01/2024"
+                  + "&dataFinal=02/01/2024 HTTP/1.1",
+              "GET /dados/serie/bcdata.sgs.9007199254740991/dados?formato=json"
+                  + "&dataInicial=01/01/2024&dataFinal=02/01/2024 HTTP/1.1"),
+          server.requestLines());
+    }
+  }
+
+  @Test
   void a404WithAnErroObjectIsNoReadingsAndAnyOther404IsNotFound() throws Exception {
     String erro = "{\"erro\":{\"detail\":\"Value(s) not found\"}}";
     String noValues =

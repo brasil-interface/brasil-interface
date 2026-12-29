@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
@@ -29,6 +30,46 @@ class BrasilApiTest {
   void domainLongerThan253CharactersIsInvalidArgument() {
     String longest = "a".repeat(251) + ".br";
     assertKind(ApiErrorKind.INVALID_ARGUMENT, () -> BrasilApi.registroBrAvailability(longest));
+  }
+
+  @Test
+  void theEdgesOfTheYearAndCityRangesAreSent() throws Exception {
+    String empty = "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n[]";
+    String missing = "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n";
+    try (LocalServer server =
+        new LocalServer(
+            LocalServer.reply(empty),
+            LocalServer.reply(empty),
+            LocalServer.reply(missing),
+            LocalServer.reply(missing))) {
+      ClientOptions options =
+          ClientOptions.builder().baseUrl(server.url()).timeout(Duration.ofSeconds(2)).build();
+      assertEquals(List.of(), BrasilApi.holidays(1900, options));
+      assertEquals(List.of(), BrasilApi.holidays(2199, options));
+      assertEquals(Optional.empty(), BrasilApi.cptec(1, options));
+      assertEquals(Optional.empty(), BrasilApi.cptec(9_007_199_254_740_991L, options));
+      assertEquals(
+          List.of(
+              "GET /api/feriados/v1/1900 HTTP/1.1",
+              "GET /api/feriados/v1/2199 HTTP/1.1",
+              "GET /api/cptec/v1/clima/previsao/1 HTTP/1.1",
+              "GET /api/cptec/v1/clima/previsao/9007199254740991 HTTP/1.1"),
+          server.requestLines());
+    }
+  }
+
+  @Test
+  void domainOf253CharactersIsSent() throws Exception {
+    String domain = "a".repeat(250) + ".br";
+    String json = "{\"fqdn\":\"" + domain + "\",\"status\":\"AVAILABLE\"}";
+    String reply = "HTTP/1.1 200 OK\r\nContent-Length: " + json.length() + "\r\n\r\n" + json;
+    try (LocalServer server = new LocalServer(LocalServer.reply(reply))) {
+      ClientOptions options =
+          ClientOptions.builder().baseUrl(server.url()).timeout(Duration.ofSeconds(2)).build();
+      assertEquals(
+          new BrasilApi.DomainAvailability(domain, true),
+          BrasilApi.registroBrAvailability(domain, options));
+    }
   }
 
   @Test
