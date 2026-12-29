@@ -110,8 +110,8 @@
     {
       "id": "pixAutomatic.R3",
       "text": {
-        "pt-BR": "O resultado é o corpo JSON do pedido, sem espaços, escrito como em `pixCharge.R3`, com os campos na ordem dos casos. Campo opcional ausente ou `null` não aparece. Campo obrigatório ausente, `null` ou que não é texto gera `invalid_argument`. Com mais de um campo errado, o erro é do primeiro na ordem do tipo; onde o tipo da linguagem exige o campo, um campo ausente pode vir antes",
-        "en": "The result is the JSON body of the request, with no spaces, written as in `pixCharge.R3`, with the fields in the order of the cases. An optional field that is absent or `null` is left out. A required field that is absent, `null` or not text raises `invalid_argument`. With more than one wrong field, the error is of the first one in the order of the type; where the type of the language requires the field, an absent one can come first"
+        "pt-BR": "O resultado é o corpo JSON do pedido, sem espaços, escrito como em `pixCharge.R3`, com os campos na ordem dos casos. Campo opcional ausente ou `null` não aparece, menos `adjustToBusinessDay` (R13). Campo obrigatório ausente, `null` ou que não é texto gera `invalid_argument`. Com mais de um campo errado, o erro é do primeiro na ordem do tipo; onde o tipo da linguagem exige o campo, um campo ausente pode vir antes",
+        "en": "The result is the JSON body of the request, with no spaces, written as in `pixCharge.R3`, with the fields in the order of the cases. An optional field that is absent or `null` is left out, except `adjustToBusinessDay` (R13). A required field that is absent, `null` or not text raises `invalid_argument`. With more than one wrong field, the error is of the first one in the order of the type; where the type of the language requires the field, an absent one can come first"
       },
       "provenance": "convention",
       "sources": []
@@ -254,8 +254,8 @@
     {
       "id": "pixAutomatic.R13",
       "text": {
-        "pt-BR": "`adjustToBusinessDay` é `true` ou `false`: se um vencimento em dia não útil passa para o próximo dia útil. Sem ele, vale `true`",
-        "en": "`adjustToBusinessDay` is `true` or `false`: whether a due date that is not a business day moves to the next one. Without it, it is `true`"
+        "pt-BR": "`adjustToBusinessDay` é `true` ou `false`: se um vencimento em dia não útil passa para o próximo dia útil. Sem ele, o corpo leva `true`",
+        "en": "`adjustToBusinessDay` is `true` or `false`: whether a due date that is not a business day moves to the next one. Without it, the body carries `true`"
       },
       "provenance": "official",
       "sources": [
@@ -4990,6 +4990,89 @@
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
+          "recurrenceId": "                                                                                                                                                                                                                                    RR1234567820240115abcdefghijk",
+          "amount": "106.07",
+          "dueDate": "2024-04-15",
+          "account": "012682",
+          "accountType": "CORRENTE",
+          "branch": "9708",
+          "adjustToBusinessDay": "true",
+          "message": "Serviços de Streamming de Música e Filmes."
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "pixAutomatic.R9"
+        }
+      },
+      "rules": [
+        "pixAutomatic.R9"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "pixAutomatic.R9"
+      }
+    },
+    {
+      "id": "pixAutomatic.buildConfirmation.0049",
+      "fn": "pixAutomatic.buildConfirmation",
+      "args": [
+        {
+          "recurrenceId": "                                                                                                                                                                                                                                    RR1234567820240115abcdefghijk",
+          "expiresAt": "2023-12-20T12:17:11.926Z",
+          "payerTaxId": "12345678909",
+          "ispb": "91193552",
+          "account": "550689",
+          "branch": "2569"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "pixAutomatic.R9"
+        }
+      },
+      "rules": [
+        "pixAutomatic.R9"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "pixAutomatic.R9"
+      }
+    },
+    {
+      "id": "pixAutomatic.buildConfirmation.0050",
+      "fn": "pixAutomatic.buildConfirmation",
+      "args": [
+        {
+          "recurrenceId": "RN123456782024011577825445612",
+          "expiresAt": "2023-12-20T12:17:11.926Z",
+          "payerTaxId": "                                                                                                                                                                                                                                                      12345678909",
+          "ispb": "91193552",
+          "account": "550689",
+          "branch": "2569"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "pixAutomatic.R11"
+        }
+      },
+      "rules": [
+        "pixAutomatic.R11"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "pixAutomatic.R11"
+      }
+    },
+    {
+      "id": "pixAutomatic.buildCharge.0011",
+      "fn": "pixAutomatic.buildCharge",
+      "args": [
+        {
           "recurrenceId": "RR1234567820240115abcdefghijk",
           "amount": "106.07",
           "dueDate": "2024-04-31",
@@ -5015,7 +5098,7 @@
       }
     },
     {
-      "id": "pixAutomatic.buildCharge.0011",
+      "id": "pixAutomatic.buildCharge.0012",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
@@ -5044,7 +5127,7 @@
       }
     },
     {
-      "id": "pixAutomatic.buildCharge.0012",
+      "id": "pixAutomatic.buildCharge.0013",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
@@ -5073,7 +5156,7 @@
       }
     },
     {
-      "id": "pixAutomatic.buildCharge.0013",
+      "id": "pixAutomatic.buildCharge.0014",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
@@ -5102,7 +5185,7 @@
       }
     },
     {
-      "id": "pixAutomatic.buildCharge.0014",
+      "id": "pixAutomatic.buildCharge.0015",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
@@ -5131,7 +5214,7 @@
       }
     },
     {
-      "id": "pixAutomatic.buildCharge.0015",
+      "id": "pixAutomatic.buildCharge.0016",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
@@ -5160,7 +5243,7 @@
       }
     },
     {
-      "id": "pixAutomatic.buildCharge.0016",
+      "id": "pixAutomatic.buildCharge.0017",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
@@ -5189,7 +5272,7 @@
       }
     },
     {
-      "id": "pixAutomatic.buildCharge.0017",
+      "id": "pixAutomatic.buildCharge.0018",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
@@ -5218,7 +5301,7 @@
       }
     },
     {
-      "id": "pixAutomatic.buildCharge.0018",
+      "id": "pixAutomatic.buildCharge.0019",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
@@ -5247,7 +5330,7 @@
       }
     },
     {
-      "id": "pixAutomatic.buildCharge.0019",
+      "id": "pixAutomatic.buildCharge.0020",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
@@ -5276,7 +5359,7 @@
       }
     },
     {
-      "id": "pixAutomatic.buildCharge.0020",
+      "id": "pixAutomatic.buildCharge.0021",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
@@ -5305,7 +5388,7 @@
       }
     },
     {
-      "id": "pixAutomatic.buildCharge.0021",
+      "id": "pixAutomatic.buildCharge.0022",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
@@ -5334,7 +5417,7 @@
       }
     },
     {
-      "id": "pixAutomatic.buildCharge.0022",
+      "id": "pixAutomatic.buildCharge.0023",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
@@ -5363,7 +5446,7 @@
       }
     },
     {
-      "id": "pixAutomatic.buildCharge.0023",
+      "id": "pixAutomatic.buildCharge.0024",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
@@ -5392,7 +5475,7 @@
       }
     },
     {
-      "id": "pixAutomatic.buildCharge.0024",
+      "id": "pixAutomatic.buildCharge.0025",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
@@ -5421,40 +5504,12 @@
       }
     },
     {
-      "id": "pixAutomatic.buildCharge.0025",
-      "fn": "pixAutomatic.buildCharge",
-      "args": [
-        {
-          "recurrenceId": "RR1234567820240115abcdefghijk",
-          "dueDate": "2024-04-15",
-          "account": "012682",
-          "accountType": "CORRENTE",
-          "branch": "9708",
-          "adjustToBusinessDay": "true",
-          "message": "Serviços de Streamming de Música e Filmes."
-        }
-      ],
-      "expect": {
-        "error": {
-          "kind": "invalid_argument",
-          "rule": "pixAutomatic.R3"
-        }
-      },
-      "rules": [
-        "pixAutomatic.R3"
-      ],
-      "source": {
-        "kind": "convention",
-        "rule": "pixAutomatic.R3"
-      }
-    },
-    {
       "id": "pixAutomatic.buildCharge.0026",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
           "recurrenceId": "RR1234567820240115abcdefghijk",
-          "amount": "106.07",
+          "dueDate": "2024-04-15",
           "account": "012682",
           "accountType": "CORRENTE",
           "branch": "9708",
@@ -5483,7 +5538,7 @@
         {
           "recurrenceId": "RR1234567820240115abcdefghijk",
           "amount": "106.07",
-          "dueDate": "2024-04-15",
+          "account": "012682",
           "accountType": "CORRENTE",
           "branch": "9708",
           "adjustToBusinessDay": "true",
@@ -5512,7 +5567,7 @@
           "recurrenceId": "RR1234567820240115abcdefghijk",
           "amount": "106.07",
           "dueDate": "2024-04-15",
-          "account": "012682",
+          "accountType": "CORRENTE",
           "branch": "9708",
           "adjustToBusinessDay": "true",
           "message": "Serviços de Streamming de Música e Filmes."
@@ -5534,6 +5589,34 @@
     },
     {
       "id": "pixAutomatic.buildCharge.0029",
+      "fn": "pixAutomatic.buildCharge",
+      "args": [
+        {
+          "recurrenceId": "RR1234567820240115abcdefghijk",
+          "amount": "106.07",
+          "dueDate": "2024-04-15",
+          "account": "012682",
+          "branch": "9708",
+          "adjustToBusinessDay": "true",
+          "message": "Serviços de Streamming de Música e Filmes."
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "pixAutomatic.R3"
+        }
+      },
+      "rules": [
+        "pixAutomatic.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "pixAutomatic.R3"
+      }
+    },
+    {
+      "id": "pixAutomatic.buildCharge.0030",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
@@ -5563,7 +5646,7 @@
       }
     },
     {
-      "id": "pixAutomatic.buildCharge.0030",
+      "id": "pixAutomatic.buildCharge.0031",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
@@ -5591,7 +5674,7 @@
       }
     },
     {
-      "id": "pixAutomatic.buildCharge.0031",
+      "id": "pixAutomatic.buildCharge.0032",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
@@ -5620,7 +5703,7 @@
       }
     },
     {
-      "id": "pixAutomatic.buildCharge.0032",
+      "id": "pixAutomatic.buildCharge.0033",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
@@ -5652,7 +5735,7 @@
       ]
     },
     {
-      "id": "pixAutomatic.buildCharge.0033",
+      "id": "pixAutomatic.buildCharge.0034",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         {
@@ -5685,7 +5768,7 @@
       ]
     },
     {
-      "id": "pixAutomatic.buildCharge.0034",
+      "id": "pixAutomatic.buildCharge.0035",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         null
@@ -5705,7 +5788,7 @@
       }
     },
     {
-      "id": "pixAutomatic.buildCharge.0035",
+      "id": "pixAutomatic.buildCharge.0036",
       "fn": "pixAutomatic.buildCharge",
       "args": [
         []

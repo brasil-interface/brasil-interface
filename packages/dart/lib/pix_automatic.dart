@@ -265,9 +265,8 @@ RecurrenceIdInfo getRecurrenceInfo(String value) {
 
 /// The `idRec` member of a recurrence id, trimmed (R9).
 String _idRec(String fn, String value) {
-  final id = trim(value);
-  if (!isValidRecurrenceId(id)) throw fieldBad(fn, 'recurrenceId', 'R9');
-  return '"idRec":"$id"';
+  if (!isValidRecurrenceId(value)) throw fieldBad(fn, 'recurrenceId', 'R9');
+  return '"idRec":"${trim(value)}"';
 }
 
 /// A day that exists, as it comes (R6).

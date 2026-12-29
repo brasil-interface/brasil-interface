@@ -335,8 +335,8 @@ public static class PixAutomatic
         /// <summary>The recurrence id, trimmed and quoted as <c>idRec</c> (R9).</summary>
         public string Id(string? value)
         {
-            string id = Normalise.Trim(Required("recurrenceId", value));
-            return PixAutomatic.IsValidRecurrenceId(id) ? "\"idRec\":\"" + id + "\"" : throw Bad("recurrenceId", "R9");
+            string id = Required("recurrenceId", value);
+            return PixAutomatic.IsValidRecurrenceId(id) ? "\"idRec\":\"" + Normalise.Trim(id) + "\"" : throw Bad("recurrenceId", "R9");
         }
 
         /// <summary>The account of a bank account, quoted as <c>conta</c> (R11).</summary>

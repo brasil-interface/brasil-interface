@@ -127,11 +127,11 @@ class Reader extends FieldReader {
   }
 
   id(): string {
-    const id = trimmed(this.required("recurrenceId")) as string;
+    const id = this.required("recurrenceId");
     if (!isValidRecurrenceId(id)) {
       throw this.bad("recurrenceId", "R9");
     }
-    return `"idRec":"${id}"`;
+    return `"idRec":"${trimmed(id)}"`;
   }
 
   account(): string {

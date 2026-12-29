@@ -432,11 +432,11 @@ public final class PixAutomatic {
 
     /** The {@code idRec} member, with the id trimmed (R9). */
     String id(@Nullable String value) {
-      String id = Normalise.trim(required("recurrenceId", value));
+      String id = required("recurrenceId", value);
       if (!isValidRecurrenceId(id)) {
         throw bad("recurrenceId", "pixAutomatic.R9");
       }
-      return "\"idRec\":\"" + id + "\"";
+      return "\"idRec\":\"" + Normalise.trim(id) + "\"";
     }
 
     /** The {@code conta} member of the account (R11). */

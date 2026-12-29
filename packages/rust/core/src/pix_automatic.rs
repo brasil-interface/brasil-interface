@@ -275,9 +275,8 @@ fn parts(value: &str) -> Option<(bool, &str, String)> {
 
 /// The recurrence id, trimmed, when [`is_valid_recurrence_id`] accepts it (`pixAutomatic.R9`).
 fn recurrence_id<'a>(function: &'static str, value: &'a str) -> Result<&'a str, Error> {
-    let id = trim(value);
-    if is_valid_recurrence_id(id) {
-        Ok(id)
+    if is_valid_recurrence_id(value) {
+        Ok(trim(value))
     } else {
         let message = "recurrenceId must be a recurrence id";
         Err(invalid_argument(

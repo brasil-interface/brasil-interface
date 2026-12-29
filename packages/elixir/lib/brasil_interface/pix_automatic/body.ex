@@ -265,10 +265,8 @@ defmodule BrasilInterface.PixAutomatic.Body do
   # The recurrence id, trimmed, as `idRec` (R9).
   defp recurrence_id(function, value) do
     with {:ok, text} <- required(function, "recurrenceId", value) do
-      id = Normalise.trimmed(text)
-
-      if Id.valid?(id),
-        do: {:ok, ~s("idRec":"#{id}")},
+      if Id.valid?(text),
+        do: {:ok, ~s("idRec":"#{Normalise.trimmed(text)}")},
         else: {:error, PixFields.bad(function, "recurrenceId", "pixAutomatic.R9")}
     end
   end

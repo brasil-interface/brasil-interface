@@ -166,11 +166,10 @@ func (r reader) journey(v *string) string {
 
 // id is the recurrence id v, trimmed, as the member "idRec" (pixAutomatic.R9).
 func (r reader) id(v string) string {
-	id := norm.Trim(v)
-	if r.Valid("recurrenceId", v) && !IsValidRecurrenceId(id) {
+	if r.Valid("recurrenceId", v) && !IsValidRecurrenceId(v) {
 		r.Wrong("recurrenceId", "pixAutomatic.R9")
 	}
-	return `"idRec":"` + id + `"`
+	return `"idRec":"` + norm.Trim(v) + `"`
 }
 
 // account is the account v, 1 to 20 characters, as the member "conta" (pixAutomatic.R11).

@@ -53,10 +53,10 @@ module BrasilInterface
 
       # The recurrence id, trimmed, as `"idRec"` (R9).
       def id
-        id = Normalise.trim(required("recurrenceId"))
+        id = required("recurrenceId")
         bad!("recurrenceId", "R9") unless PixAutomatic.valid_recurrence_id?(id)
 
-        %("idRec":"#{id}")
+        %("idRec":"#{Normalise.trim(id)}")
       end
 
       # The account of the receiver or the payer, as `"conta"` (R11).
