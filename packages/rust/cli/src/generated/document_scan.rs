@@ -19,7 +19,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         cli_op: "find",
         params: &[("text", Kind::Text)],
         summary: "Lists the valid CPFs and CNPJs in a text, with the position of each.",
-        help: "Lists the valid CPFs and CNPJs in a text, with the position of each.\n\nProvenance: convention, sources: Lei 15.321/2025 (LDO 2026) art. 163: CPF masking in published data.",
+        help: "Lists the valid CPFs and CNPJs in a text, with the position of each.\n\nProvenance: convention.",
         mcp_tool: "convert",
         options: &[],
     },
@@ -40,7 +40,7 @@ pub const COMMANDS: &[CommandSpec] = &[
 pub const MCP_MEMBERS: &[McpMember] = &[
     McpMember {
         tool: "convert",
-        line: "- documentScan.find(text): Lists the valid CPFs and CNPJs in a text, with the position of each. Provenance: convention, sources: Lei 15.321/2025 (LDO 2026) art. 163: CPF masking in published data.",
+        line: "- documentScan.find(text): Lists the valid CPFs and CNPJs in a text, with the position of each. Provenance: convention.",
         input: "{\"type\":\"object\",\"properties\":{\"domain\":{\"type\":\"string\",\"const\":\"documentScan\"},\"op\":{\"type\":\"string\",\"const\":\"find\"},\"args\":{\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"}],\"items\":false,\"minItems\":1,\"maxItems\":1},\"options\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}},\"required\":[\"domain\",\"op\",\"args\"],\"additionalProperties\":false}",
         output: "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"type\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"},\"start\":{\"type\":\"integer\"},\"end\":{\"type\":\"integer\"}},\"required\":[\"type\",\"value\",\"start\",\"end\"],\"additionalProperties\":false}}",
         object: false,

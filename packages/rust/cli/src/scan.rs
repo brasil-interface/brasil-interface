@@ -8,8 +8,8 @@ use crate::output;
 use brasil_interface::document_scan;
 use clap::{Arg, ArgAction, ArgMatches, Command};
 use serde_json::json;
-use std::fs;
-use std::io::{self, Read};
+use std::fs::File;
+use std::io::{self, BufRead, BufReader};
 use std::process::ExitCode;
 
 const FOUND: u8 = 1;
@@ -54,20 +54,19 @@ pub fn run(matches: &ArgMatches, json: bool) -> ExitCode {
     }
     let mut code = 0;
     for file in files {
-        let result = read(file).and_then(|bytes| {
-            if mask {
-                masked(bytes).map(|text| (text, 0))
-            } else {
-                report(file, &bytes, json)
-            }
-        });
+        let result = if file == STDIN {
+            let stdin = io::stdin();
+            scan_reader(file, &mut stdin.lock(), mask, json)
+        } else {
+            File::open(file)
+                .map_err(|error| error.to_string())
+                .and_then(|opened| scan_reader(file, &mut BufReader::new(opened), mask, json))
+        };
         match result {
-            Ok((text, found)) => {
-                if let Some(stopped) = output::write(&text) {
-                    // The reader went away: the scan did not end, and 0 would say nothing was found.
-                    return if mask { stopped } else { USAGE.into() };
-                }
-                code = code.max(found);
+            Ok(Outcome::Done(found)) => code = code.max(found),
+            Ok(Outcome::Stopped(stopped)) => {
+                // The reader went away: the scan did not end, and 0 would say nothing was found.
+                return if mask { stopped } else { USAGE.into() };
             }
             Err(message) => {
                 eprintln!("brasili: {}: {}", output::escape(file), message);
@@ -78,63 +77,75 @@ pub fn run(matches: &ArgMatches, json: bool) -> ExitCode {
     ExitCode::from(code)
 }
 
-fn read(file: &str) -> Result<Vec<u8>, String> {
-    let mut bytes = Vec::new();
-    if file == STDIN {
-        io::stdin().lock().read_to_end(&mut bytes).map(|_| bytes)
-    } else {
-        fs::read(file)
-    }
-    .map_err(|error| error.to_string())
-    .and_then(|bytes| {
-        // In UTF-16 every digit has a zero byte next to it, so nothing would be found.
-        if bytes.starts_with(&[0xFF, 0xFE]) || bytes.starts_with(&[0xFE, 0xFF]) {
-            Err("UTF-16 text is not supported, convert it to UTF-8".to_owned())
+enum Outcome {
+    Done(u8),
+    Stopped(ExitCode),
+}
+
+fn scan_reader(
+    file: &str,
+    reader: &mut dyn BufRead,
+    mask: bool,
+    json: bool,
+) -> Result<Outcome, String> {
+    let mut raw = Vec::new();
+    let mut line_no = 0usize;
+    let mut found_any = false;
+    loop {
+        raw.clear();
+        let read = reader
+            .read_until(b'\n', &mut raw)
+            .map_err(|error| error.to_string())?;
+        if read == 0 {
+            break;
+        }
+        line_no += 1;
+        if (line_no == 1 && (raw.starts_with(&[0xFF, 0xFE]) || raw.starts_with(&[0xFE, 0xFF])))
+            || raw.contains(&0)
+        {
+            return Err(
+                "UTF-16/UTF-32 or binary text is not supported, convert it to UTF-8".to_owned(),
+            );
+        }
+        let end = if raw.ends_with(b"\r\n") {
+            raw.truncate(raw.len() - 2);
+            "\r\n"
+        } else if raw.ends_with(b"\n") {
+            raw.pop();
+            "\n"
         } else {
-            Ok(bytes)
-        }
-    })
-}
-
-/// The text with each document masked. Bytes that are not UTF-8 are refused, since they could not
-/// be written back as they were.
-fn masked(bytes: Vec<u8>) -> Result<String, String> {
-    let text = String::from_utf8(bytes).map_err(|_| "not UTF-8 text".to_owned())?;
-    each_line(&text, document_scan::mask).map(|lines| lines.join("\n"))
-}
-
-/// One line per document, and the exit code. Bytes that are not UTF-8 are read as an unknown
-/// character: the documents are ASCII, so the ones in a Latin-1 file are found too.
-fn report(file: &str, bytes: &[u8], json: bool) -> Result<(String, u8), String> {
-    let text = String::from_utf8_lossy(bytes);
-    let mut out = String::new();
-    for (i, found) in each_line(&text, document_scan::find)?.iter().enumerate() {
-        for item in found {
-            let (line, column, kind) = (i + 1, item.start + 1, item.r#type);
-            // One document is far under the cap, so its mask cannot fail.
-            let mask = document_scan::mask(&item.value).unwrap_or_default();
-            let place = if json {
-                json!({ "file": file, "line": line, "column": column, "type": kind, "masked": mask })
-                    .to_string()
-            } else {
-                format!("{}:{line}:{column}: {kind} {mask}", output::escape(file))
-            };
-            out.push_str(&place);
-            out.push('\n');
+            ""
+        };
+        let over_cap = |_| format!("line {line_no} is over 1,000,000 characters");
+        let out = if mask {
+            let line = std::str::from_utf8(&raw).map_err(|_| "not UTF-8 text".to_owned())?;
+            format!("{}{end}", document_scan::mask(line).map_err(over_cap)?)
+        } else {
+            let line = String::from_utf8_lossy(&raw);
+            let mut found = String::new();
+            for item in document_scan::find(&line).map_err(over_cap)? {
+                found_any = true;
+                let (column, kind) = (item.start + 1, item.r#type);
+                let masked = document_scan::mask(&item.value).unwrap_or_default();
+                let place = if json {
+                    json!({ "file": file, "line": line_no, "column": column, "type": kind, "masked": masked })
+                        .to_string()
+                } else {
+                    format!(
+                        "{}:{line_no}:{column}: {kind} {masked}",
+                        output::escape(file)
+                    )
+                };
+                found.push_str(&place);
+                found.push('\n');
+            }
+            found
+        };
+        if !out.is_empty()
+            && let Some(stopped) = output::write(&out)
+        {
+            return Ok(Outcome::Stopped(stopped));
         }
     }
-    let code = if out.is_empty() { 0 } else { FOUND };
-    Ok((out, code))
-}
-
-fn each_line<T>(
-    text: &str,
-    search: impl Fn(&str) -> Result<T, brasil_interface::Error>,
-) -> Result<Vec<T>, String> {
-    text.split('\n')
-        .enumerate()
-        .map(|(i, line)| {
-            search(line).map_err(|_| format!("line {} is over 1,000,000 characters", i + 1))
-        })
-        .collect()
+    Ok(Outcome::Done(if !mask && found_any { FOUND } else { 0 }))
 }

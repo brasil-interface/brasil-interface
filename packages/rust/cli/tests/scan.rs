@@ -143,3 +143,61 @@ fn the_document_scan_commands_refuse_a_text_over_the_cap() -> TestResult {
     }
     Ok(())
 }
+
+#[test]
+fn scan_preserves_crlf_line_endings_when_masking() -> Result<(), Box<dyn Error>> {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_brasili"))
+        .args(["scan", "--mask"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    if let Some(mut stdin) = child.stdin.take() {
+        stdin.write_all(b"cpf 172.868.097-25\r\n")?;
+    }
+    let out = child.wait_with_output()?;
+    assert_eq!(out.status.code(), Some(0));
+    assert_eq!(String::from_utf8(out.stdout)?, "cpf ***.868.097-**\r\n");
+    Ok(())
+}
+
+#[test]
+fn scan_refuses_nul_bytes_such_as_utf16_without_bom() -> Result<(), Box<dyn Error>> {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_brasili"))
+        .args(["scan"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    if let Some(mut stdin) = child.stdin.take() {
+        stdin.write_all(b"a\0b\n")?;
+    }
+    let out = child.wait_with_output()?;
+    assert_eq!(out.status.code(), Some(2));
+    Ok(())
+}
+
+#[test]
+fn scan_mask_refuses_line_over_cap() -> Result<(), Box<dyn Error>> {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_brasili"))
+        .args(["scan", "--mask"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    if let Some(mut stdin) = child.stdin.take() {
+        stdin.write_all(&vec![b'a'; 1_000_001])?;
+    }
+    let out = child.wait_with_output()?;
+    assert_eq!(out.status.code(), Some(2));
+    Ok(())
+}
+
+#[test]
+fn scan_refuses_directory_read_error() -> Result<(), Box<dyn Error>> {
+    let out = Command::new(env!("CARGO_BIN_EXE_brasili"))
+        .args(["scan", "."])
+        .output()?;
+    assert_eq!(out.status.code(), Some(2));
+    Ok(())
+}
