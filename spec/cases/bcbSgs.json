@@ -963,7 +963,8 @@
    },
    "rules": [
     "bcbSgs.R1",
-    "bcbSgs.R2"
+    "bcbSgs.R2",
+    "bcbSgs.R14"
    ],
    "source": {
     "kind": "convention",
@@ -1187,6 +1188,85 @@
     "network",
     "synthetic"
    ]
+  },
+  {
+   "id": "bcbSgs.getSeries.0020",
+   "fn": "bcbSgs.getSeries",
+   "args": [
+    0,
+    "2024-02-30",
+    "2024-03-31"
+   ],
+   "options": {
+    "timeout": 0
+   },
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "C-NET-2",
+     "field": "timeout"
+    }
+   },
+   "rules": [
+    "bcbSgs.R10",
+    "bcbSgs.R14"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-SIG-12"
+   },
+   "fixture": "sem-requisicao"
+  },
+  {
+   "id": "bcbSgs.getSeries.0021",
+   "fn": "bcbSgs.getSeries",
+   "args": [
+    0,
+    "2024-03-31",
+    "2024-01-01"
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "bcbSgs.R1",
+     "field": "code"
+    }
+   },
+   "rules": [
+    "bcbSgs.R1",
+    "bcbSgs.R14"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-SIG-12"
+   },
+   "fixture": "sem-requisicao"
+  },
+  {
+   "id": "bcbSgs.getSeries.0022",
+   "fn": "bcbSgs.getSeries",
+   "args": [
+    433,
+    "2024-03-31",
+    "2023-02-29"
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "invalid_input",
+     "rule": "bcbSgs.R2"
+    }
+   },
+   "rules": [
+    "bcbSgs.R2",
+    "bcbSgs.R14"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-SIG-12"
+   },
+   "fixture": "sem-requisicao"
   },
   {
    "id": "bcbSgs.ipca.0001",

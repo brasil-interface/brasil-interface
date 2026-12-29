@@ -3313,7 +3313,8 @@
    "expect": {
     "error": {
      "kind": "invalid_argument",
-     "rule": "pixCode.R22"
+     "rule": "pixCode.R22",
+     "field": "amount"
     }
    },
    "rules": [
@@ -3341,7 +3342,8 @@
    "expect": {
     "error": {
      "kind": "invalid_argument",
-     "rule": "pixCode.R33"
+     "rule": "pixCode.R33",
+     "field": "pixKey"
     }
    },
    "rules": [
@@ -3369,7 +3371,8 @@
    "expect": {
     "error": {
      "kind": "invalid_argument",
-     "rule": "pixCode.R33"
+     "rule": "pixCode.R33",
+     "field": "pixKey"
     }
    },
    "rules": [
@@ -3379,10 +3382,7 @@
    "source": {
     "kind": "derived",
     "rule": "pixCode.R34"
-   },
-   "tags": [
-    "dynamic-only"
-   ]
+   }
   },
   {
    "id": "pixCode.build.0040",
@@ -3400,7 +3400,8 @@
    "expect": {
     "error": {
      "kind": "invalid_argument",
-     "rule": "pixCode.R34"
+     "rule": "pixCode.R34",
+     "field": "pixKey"
     }
    },
    "rules": [
@@ -3409,10 +3410,7 @@
    "source": {
     "kind": "derived",
     "rule": "pixCode.R34"
-   },
-   "tags": [
-    "dynamic-only"
-   ]
+   }
   },
   {
    "id": "pixCode.build.0041",
@@ -3430,7 +3428,8 @@
    "expect": {
     "error": {
      "kind": "invalid_argument",
-     "rule": "pixCode.R33"
+     "rule": "pixCode.R33",
+     "field": "pixKey"
     }
    },
    "rules": [
@@ -3440,10 +3439,7 @@
    "source": {
     "kind": "derived",
     "rule": "pixCode.R34"
-   },
-   "tags": [
-    "dynamic-only"
-   ]
+   }
   },
   {
    "id": "pixCode.build.0042",
@@ -3461,7 +3457,8 @@
    "expect": {
     "error": {
      "kind": "invalid_argument",
-     "rule": "pixCode.R24"
+     "rule": "pixCode.R24",
+     "field": "merchantName"
     }
    },
    "rules": [
@@ -3471,10 +3468,7 @@
    "source": {
     "kind": "derived",
     "rule": "pixCode.R34"
-   },
-   "tags": [
-    "dynamic-only"
-   ]
+   }
   },
   {
    "id": "pixCode.build.0043",
@@ -3487,7 +3481,8 @@
    "expect": {
     "error": {
      "kind": "invalid_argument",
-     "rule": "pixCode.R33"
+     "rule": "pixCode.R33",
+     "field": "pixKey"
     }
    },
    "rules": [
@@ -3497,10 +3492,7 @@
    "source": {
     "kind": "derived",
     "rule": "pixCode.R34"
-   },
-   "tags": [
-    "dynamic-only"
-   ]
+   }
   },
   {
    "id": "pixCode.build.0044",
@@ -3754,6 +3746,91 @@
     "unknown-option",
     "wrong-case"
    ]
+  },
+  {
+   "id": "pixCode.build.0051",
+   "fn": "pixCode.build",
+   "args": [
+    {
+     "description": 5,
+     "txid": 5,
+     "amount": 5,
+     "merchantCity": 5,
+     "merchantName": 5,
+     "pixKey": "123e4567-e12b-12d1-a456-426655440000"
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "pixCode.R34",
+     "field": "merchantName"
+    }
+   },
+   "rules": [
+    "pixCode.R34"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "pixCode.R34"
+   }
+  },
+  {
+   "id": "pixCode.build.0052",
+   "fn": "pixCode.build",
+   "args": [
+    {
+     "pixKey": "123e4567-e12b-12d1-a456-426655440000",
+     "merchantName": "Fulano de Tal",
+     "merchantCity": "BRASILIA",
+     "amount": 5,
+     "txid": "a b",
+     "description": null
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "pixCode.R34",
+     "field": "amount"
+    }
+   },
+   "rules": [
+    "pixCode.R34"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "pixCode.R34"
+   }
+  },
+  {
+   "id": "pixCode.build.0053",
+   "fn": "pixCode.build",
+   "args": [
+    {
+     "pixKey": "123e4567-e12b-12d1-a456-426655440000",
+     "merchantName": "Fulano de Tal",
+     "merchantCity": "BRASILIA-BRASILIA",
+     "amount": null,
+     "txid": 5,
+     "description": 5
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "pixCode.R25",
+     "field": "merchantCity"
+    }
+   },
+   "rules": [
+    "pixCode.R25",
+    "pixCode.R34"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "pixCode.R34"
+   }
   }
  ]
 }

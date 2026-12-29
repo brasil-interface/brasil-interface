@@ -87,7 +87,7 @@ public final class Eval {
   private static @Nullable Object send(
       String fn, List<String> params, List<?> args, Map<?, ?> options, List<String> unsent) {
     try {
-      return Generated.dispatch(fn, args, options);
+      return call(fn, args, options);
     } catch (Adapter.NotText refusal) {
       List<@Nullable Object> sent = new ArrayList<>(args);
       sent.set(refusal.index, "");
@@ -102,6 +102,30 @@ public final class Eval {
         }
       }
       throw refusal;
+    }
+  }
+
+  /**
+   * The call as the library answers it. A record field that is missing or not text goes as the empty
+   * text, which every field refuses, so the library's error of a field before it comes first
+   * (DEC-366).
+   */
+  private static @Nullable Object call(String fn, List<?> args, Map<?, ?> options) {
+    Map<String, BrasilInterfaceException> unsent = new LinkedHashMap<>();
+    List<?> sent = args;
+    while (true) {
+      try {
+        return Generated.dispatch(fn, sent, options);
+      } catch (BrasilInterfaceException e) {
+        String field = e.getField().orElse("");
+        if (!Adapter.RULE_FIELD.equals(e.getRule()) || !(sent.get(0) instanceof Map<?, ?> json)) {
+          throw unsent.containsKey(field) ? unsent.values().iterator().next() : e;
+        }
+        unsent.put(field, e);
+        Map<Object, @Nullable Object> record = new LinkedHashMap<>(json);
+        record.put(field, "");
+        sent = List.of(record);
+      }
     }
   }
 

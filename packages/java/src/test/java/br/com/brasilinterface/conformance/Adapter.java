@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
  */
 final class Adapter {
   /** The rule of a record field of the wrong type. The one record argument is PixCodeInput. */
-  private static final String RULE_FIELD = "pixCode.R34";
+  static final String RULE_FIELD = "pixCode.R34";
 
   private Adapter() {}
 
