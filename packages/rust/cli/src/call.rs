@@ -269,7 +269,7 @@ impl<'a> Request<'a> {
         })?;
         Ok(Fields {
             function: self.id,
-            fields,
+            values: fields,
             rule,
         })
     }
@@ -332,14 +332,14 @@ fn whole(value: &Value) -> Option<i64> {
 /// The fields of a record argument.
 pub struct Fields<'a> {
     function: &'a str,
-    fields: &'a Map<String, Value>,
+    values: &'a Map<String, Value>,
     rule: &'static str,
 }
 
 impl Fields<'_> {
     /// Refuses a field the record does not have (C-OPT-1).
     pub fn only(&self, names: &[&str]) -> Result<(), Failure> {
-        let unknown = self.fields.keys().find(|k| !names.contains(&k.as_str()));
+        let unknown = self.values.keys().find(|k| !names.contains(&k.as_str()));
         unknown.map_or(Ok(()), |name| {
             Err(self.refuse(name, "C-OPT-1", format!("unknown field {name}")))
         })
@@ -353,12 +353,10 @@ impl Fields<'_> {
 
     /// A string field, `None` when it is absent or null.
     pub fn optional(&self, name: &str) -> Result<Option<String>, Failure> {
-        match self.fields.get(name) {
+        match self.values.get(name) {
             None | Some(Value::Null) => Ok(None),
             Some(Value::String(text)) => Ok(Some(text.clone())),
-            Some(_) => {
-                Err(self.refuse(name, self.rule, format!("field {name} is not a string")))
-            }
+            Some(_) => Err(self.refuse(name, self.rule, format!("field {name} is not a string"))),
         }
     }
 

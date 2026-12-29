@@ -9,9 +9,9 @@ import (
 
 // Signature pins: each fails to build when a public function drifts from the spec.
 var (
-	_ func(string) bool                  = ctekey.IsValid
-	_ func(string) (string, error)       = ctekey.Format
-	_ func(string) (string, error)       = ctekey.Parse
-	_ func(string) (ctekey.Info, error)  = ctekey.GetInfo
-	_ func(ctekey.Input) (string, error) = ctekey.Build
+	_ func(string) bool                   = ctekey.IsValid
+	_ func(string) (string, error)        = ctekey.Format
+	_ func(string) (string, error)        = ctekey.Parse
+	_ func(string) (ctekey.Info, error)   = ctekey.GetInfo
+	_ func(*ctekey.Input) (string, error) = ctekey.Build
 )

@@ -1,0 +1,5 @@
+module BrasilInterface
+  module MdfeKey
+    KIND: TransportKey::Kind
+  end
+end

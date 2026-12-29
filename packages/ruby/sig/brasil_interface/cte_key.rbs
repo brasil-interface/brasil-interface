@@ -1,0 +1,36 @@
+module BrasilInterface
+  module CteKey
+    class CteKeyInfo < Data
+      attr_reader uf: String
+      attr_reader year_month: String
+      attr_reader issuer: String
+      attr_reader model: String
+      attr_reader series: String
+      attr_reader number: String
+      attr_reader emission_type: String
+      attr_reader numeric_code: String
+      attr_reader check_digit: String
+
+      def self.new: (uf: String, year_month: String, issuer: String, model: String, series: String, number: String, emission_type: String, numeric_code: String, check_digit: String) -> instance
+    end
+
+    class CteKeyInput < Data
+      attr_reader uf: value
+      attr_reader year_month: value
+      attr_reader issuer: value
+      attr_reader model: value
+      attr_reader series: value
+      attr_reader number: value
+      attr_reader emission_type: value
+      attr_reader numeric_code: value
+
+      def self.new: (uf: value, year_month: value, issuer: value, model: value, series: value, number: value, emission_type: value, numeric_code: value) -> instance
+    end
+
+    def self?.valid?: (value) -> bool
+    def self?.format: (value) -> String
+    def self?.parse: (value) -> String
+    def self?.get_info: (value) -> CteKeyInfo
+    def self?.build: (untyped fields) -> String
+  end
+end

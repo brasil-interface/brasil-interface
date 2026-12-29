@@ -26,7 +26,7 @@ var cteKeyInputArg = recordArg[ctekey.Input]{
 		}
 	},
 	check: func(in ctekey.Input) error {
-		_, err := ctekey.Build(in)
+		_, err := ctekey.Build(&in)
 		return err
 	},
 }
@@ -66,7 +66,7 @@ func init() {
 			if err != nil {
 				return nil, err
 			}
-			return ctekey.Build(v0)
+			return ctekey.Build(&v0)
 		},
 	})
 	maps.Copy(optionKeys, map[string][]string{

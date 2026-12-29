@@ -25,7 +25,7 @@ var mdfeKeyInputArg = recordArg[mdfekey.Input]{
 		}
 	},
 	check: func(in mdfekey.Input) error {
-		_, err := mdfekey.Build(in)
+		_, err := mdfekey.Build(&in)
 		return err
 	},
 }
@@ -65,7 +65,7 @@ func init() {
 			if err != nil {
 				return nil, err
 			}
-			return mdfekey.Build(v0)
+			return mdfekey.Build(&v0)
 		},
 	})
 	maps.Copy(optionKeys, map[string][]string{

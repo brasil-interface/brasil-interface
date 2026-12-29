@@ -9,9 +9,9 @@ import (
 
 // Signature pins: each fails to build when a public function drifts from the spec.
 var (
-	_ func(string) bool                   = mdfekey.IsValid
-	_ func(string) (string, error)        = mdfekey.Format
-	_ func(string) (string, error)        = mdfekey.Parse
-	_ func(string) (mdfekey.Info, error)  = mdfekey.GetInfo
-	_ func(mdfekey.Input) (string, error) = mdfekey.Build
+	_ func(string) bool                    = mdfekey.IsValid
+	_ func(string) (string, error)         = mdfekey.Format
+	_ func(string) (string, error)         = mdfekey.Parse
+	_ func(string) (mdfekey.Info, error)   = mdfekey.GetInfo
+	_ func(*mdfekey.Input) (string, error) = mdfekey.Build
 )

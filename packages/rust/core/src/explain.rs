@@ -7,8 +7,9 @@
 
 use crate::Error;
 use crate::{
-    boleto, caepf, cei, certidao, cnh, cno, cnpj, cns, cpf, credit_card, gtin, iban, ie, isbn,
-    legal_process, nfe_key, nfse_key, pis, pix_code, pix_key, renavam, rg, suframa, vin, voter_id,
+    boleto, caepf, cei, certidao, cnh, cno, cnpj, cns, cpf, credit_card, cte_key, gtin, iban, ie,
+    isbn, legal_process, mdfe_key, nfe_key, nfse_key, pis, pix_code, pix_key, renavam, rg, suframa,
+    vin, voter_id,
 };
 
 /// One input of a weighted sum.
@@ -188,11 +189,13 @@ pub const DOMAINS: &[(&str, Explain)] = &[
     ("cns", Explain::Value(cns::explain)),
     ("cpf", Explain::Value(cpf::explain)),
     ("creditCard", Explain::Value(credit_card::explain)),
+    ("cteKey", Explain::Value(cte_key::explain)),
     ("gtin", Explain::Value(gtin::explain)),
     ("iban", Explain::Value(iban::explain)),
     ("ie", Explain::ValueAndUf(ie::explain)),
     ("isbn", Explain::Value(isbn::explain)),
     ("legalProcess", Explain::Value(legal_process::explain)),
+    ("mdfeKey", Explain::Value(mdfe_key::explain)),
     ("nfeKey", Explain::Value(nfe_key::explain)),
     ("nfseKey", Explain::Value(nfse_key::explain)),
     ("pis", Explain::Value(pis::explain)),
