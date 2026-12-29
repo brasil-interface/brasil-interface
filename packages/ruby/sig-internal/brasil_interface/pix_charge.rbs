@@ -1,34 +1,21 @@
 module BrasilInterface
   module PixCharge
     TXID: Regexp
-    MONEY: Regexp
     SECONDS: Regexp
     MAX_SECONDS: Integer
     STANDARD_EXPIRATION: Integer
     DAYS: Regexp
     STANDARD_VALIDITY: Integer
-    CONTROL: Regexp
     HUNDRED: Integer
 
-    class Reader
-      @fn: String
-      @given: Hash[String, value]
-
+    class Reader < PixFields::Reader
       def initialize: (String fn, untyped klass, untyped fields) -> void
-      def bad!: (String name, String rule) -> bot
-      def optional: (String name) -> String?
-      def required: (String name) -> String
       def receiver: () -> String
-      def positive: (String name, String rule, String text) -> Integer
       def whole: (String name, String rule, Regexp shape, Integer standard) -> Integer
-      def text_field: (String name, String rule, Integer max, String text) -> String
-      def payer_document: (String id) -> String
       def payer: (String document, String name) -> String
       def optional_payer: () -> String
       def pair: (String name, String rule, String types) -> { type: String, value: Integer }?
       def closing: (String receiver) -> String
-      private def quote: (String text) -> String
-      private def cents: (String text) -> Integer?
     end
 
     private def self.money: (Integer value) -> String

@@ -134,3 +134,12 @@ export function canonicalOrThrow(fn: string, value: unknown, shape: Shape): stri
     rule: brokenRule(s, shape),
   });
 }
+
+/** The code points of `text`, counted without an array, for a long text. */
+export function codePoints(text: string): number {
+  let count = 0;
+  for (const _ of text) {
+    count++;
+  }
+  return count;
+}

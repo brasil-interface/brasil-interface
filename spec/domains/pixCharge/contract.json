@@ -708,6 +708,40 @@
       ]
     },
     {
+      "id": "pixCharge.isValidTxid.0017",
+      "fn": "pixCharge.isValidTxid",
+      "args": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                                                                                                                                                                                                                                "
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "pixCharge.R1"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pixCharge.R1"
+      }
+    },
+    {
+      "id": "pixCharge.isValidTxid.0018",
+      "fn": "pixCharge.isValidTxid",
+      "args": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa                                                                                                                                                                                                                                 "
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "pixCharge.R1"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pixCharge.R1"
+      }
+    },
+    {
       "id": "pixCharge.buildImmediate.0001",
       "fn": "pixCharge.buildImmediate",
       "args": [

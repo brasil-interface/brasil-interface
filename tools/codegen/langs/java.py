@@ -208,7 +208,7 @@ def record_json(d: model.Domain, name: str) -> list[str]:
 
 def wrapped(head: str, rest: str) -> list[str]:
     """Return one line of code, cut after its head when it is over 100 columns, as google-java-format does."""
-    if len(head + rest) <= 100:
+    if len(head + rest) <= WIDTH:
         return [head + rest]
     indent = " " * (len(head) - len(head.lstrip()) + 4)
     return [head, indent + rest.lstrip()]

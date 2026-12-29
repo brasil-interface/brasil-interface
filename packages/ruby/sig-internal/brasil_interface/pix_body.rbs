@@ -1,0 +1,25 @@
+module BrasilInterface
+  module PixBody
+    AMOUNT: Regexp
+    STRING: Regexp
+    MAX_DEPTH: Integer
+    MAX_CODE_POINTS: Integer
+
+    class Reader
+      @fn: String
+      @rule: String
+
+      def initialize: (String fn, String rule) -> void
+      def bad!: (String what, ?String rule) -> bot
+      def parse: (value body) -> Hash[String, value]
+      def object: (value value, String what) -> Hash[String, value]
+      def child: (Hash[String, value] node, String name) -> Hash[String, value]
+      def list: (Hash[String, value] node, String name, ?String rule) -> Array[Hash[String, value]]?
+      def optional: (Hash[String, value] node, String name) -> String?
+      def text: (Hash[String, value] node, String name) -> String
+      def optional_amount: (Hash[String, value] node, String name) -> String?
+      def amount: (Hash[String, value] node, String name) -> String
+      private def read_json: (value body) -> Hash[String, value]
+    end
+  end
+end

@@ -109,7 +109,7 @@ public static class DocumentScan
     }
 
     /// <summary>The code points from one UTF-16 index to another. A low surrogate ends a pair its high surrogate began, so it is not counted.</summary>
-    private static int CodePoints(string s, int from, int to)
+    internal static int CodePoints(string s, int from, int to)
     {
         int count = 0;
         for (int i = from; i < to; i++)

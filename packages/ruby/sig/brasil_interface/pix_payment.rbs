@@ -1,0 +1,52 @@
+module BrasilInterface
+  module PixPayment
+    class RefundInput < Data
+      attr_reader amount: String
+      attr_reader nature: String?
+      attr_reader description: String?
+
+      def self.new: (amount: String, ?nature: String?, ?description: String?) -> instance
+      def initialize: (amount: String, ?nature: String?, ?description: String?) -> void
+    end
+
+    class PixPaymentInfo < Data
+      attr_reader end_to_end_id: String
+      attr_reader amount: String
+      attr_reader paid_at: String
+      attr_reader txid: String?
+      attr_reader receiver: String?
+      attr_reader message: String?
+
+      def self.new: (end_to_end_id: String, amount: String, paid_at: String, txid: String?, receiver: String?, message: String?) -> instance
+    end
+
+    class PixRefundInfo < Data
+      attr_reader end_to_end_id: String
+      attr_reader refund_id: String
+      attr_reader return_id: String
+      attr_reader amount: String
+      attr_reader status: String
+      attr_reader nature: String
+      attr_reader requested_at: String?
+      attr_reader settled_at: String?
+      attr_reader reason: String?
+
+      def self.new: (end_to_end_id: String, refund_id: String, return_id: String, amount: String, status: String, nature: String, requested_at: String?, settled_at: String?, reason: String?) -> instance
+    end
+
+    class PixChargeNotice < Data
+      attr_reader type: String
+      attr_reader txid: String
+      attr_reader status: String
+      attr_reader amount: String?
+      attr_reader pix_code: String?
+
+      def self.new: (type: String, txid: String, status: String, amount: String?, pix_code: String?) -> instance
+    end
+
+    def self?.build_refund: (untyped fields) -> String
+    def self?.get_payments: (value body) -> Array[PixPaymentInfo]
+    def self?.get_refunds: (value body) -> Array[PixRefundInfo]
+    def self?.get_charges: (value body) -> Array[PixChargeNotice]
+  end
+end

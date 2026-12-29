@@ -1,6 +1,6 @@
 import { BrasilInterfaceError } from "../errors.js";
 import { parseDay } from "../isoDate.js";
-import { trimmed } from "../normalise.js";
+import { bounded, trimmed } from "../normalise.js";
 import { BodyReader, type Node } from "../pixBody.js";
 import { FieldReader, money } from "../pixFields.js";
 import { isValidTxid } from "./pixCharge.js";
@@ -155,7 +155,7 @@ class Reader extends FieldReader {
 
 /** Whether the value is a well-formed recurrence id, `idRec` (R1). Never throws because of the value. */
 export function isValidRecurrenceId(value: string): boolean {
-  const [id, , , year, month, day] = ID.exec(trimmed(value) ?? "") ?? [];
+  const [id, , , year, month, day] = ID.exec(bounded(value) ?? "") ?? [];
   return id !== undefined && parseDay(`${year}-${month}-${day}`) !== undefined;
 }
 

@@ -29,6 +29,12 @@ class PixChargeTest < Minitest::Test
       JSON.parse(body)["valor"])
   end
 
+  def test_a_field_that_is_not_valid_utf8_is_not_text
+    assert_error(:invalid_argument, "pixCharge.buildImmediate", "pixCharge.R3", field: "message") do
+      PIX.build_immediate(IMMEDIATE.new(receiver: "cobranca@example.com", amount: "37.00", message: "\xff"))
+    end
+  end
+
   def test_an_error_names_the_field_and_the_rule
     assert_error(:invalid_argument, "pixCharge.buildDue", "pixCharge.R15", field: "discountDate") do
       PIX.build_due(DUE.new(**FIELDS, discount_date: "2026-07-20"))

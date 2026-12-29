@@ -102,8 +102,8 @@
     {
       "id": "pixPayment.R5",
       "text": {
-        "pt-BR": "O corpo é um objeto JSON (RFC 8259), com espaços em volta ou não. Outro valor gera `invalid_input`, e também um campo lido que tem o tipo errado ou está vazio. Um campo opcional ausente ou `null` é nenhum. Campos que a função não lê são ignorados: a API pode ganhar campos e status novos, e um status vem como está. Todo valor em reais tem de 1 a 10 dígitos, um ponto e duas casas. As horas vêm como estão",
-        "en": "The body is a JSON object (RFC 8259), with or without spaces around it. Any other value raises `invalid_input`, and so does a field that is read and has the wrong type or is empty. An optional field that is absent or `null` is none. Fields the function does not read are ignored: the API can gain fields and statuses, and a status comes as it is. Every amount in reais has 1 to 10 digits, a point and two places. Times come as they are"
+        "pt-BR": "O corpo tem até 1.000.000 de caracteres, no lugar do limite de C-NORM-8, e é um objeto JSON (RFC 8259), com espaços em volta ou não. Outro valor gera `invalid_input`, e também um campo lido que tem o tipo errado ou está vazio. Um campo opcional ausente ou `null` é nenhum. Campos que a função não lê são ignorados: a API pode ganhar campos e status novos, e um status vem como está. Todo valor em reais tem de 1 a 10 dígitos, um ponto e duas casas. As horas vêm como estão",
+        "en": "The body has up to 1,000,000 characters, in place of the cap of C-NORM-8, and is a JSON object (RFC 8259), with or without spaces around it. Any other value raises `invalid_input`, and so does a field that is read and has the wrong type or is empty. An optional field that is absent or `null` is none. Fields the function does not read are ignored: the API can gain fields and statuses, and a status comes as it is. Every amount in reais has 1 to 10 digits, a point and two places. Times come as they are"
       },
       "provenance": "official",
       "sources": [

@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace BrasilInterface;
@@ -94,13 +93,11 @@ public static class PixCharge
     private const long DefaultValidityDays = 30; // R11
     private static readonly long LastDay = IsoDate.DayOf(9999, 12, 31);
     private static readonly Regex TxidForm = Rx(@"\A[0-9A-Za-z]{26,35}\z");
-    private static readonly Regex MoneyForm = Rx(@"\A(0|[1-9][0-9]{0,9})(?:\.([0-9]{1,2}))?\z");
     private static readonly Regex SecondsForm = Rx(@"\A[0-9]{1,10}\z");
     private static readonly Regex DaysForm = Rx(@"\A[0-9]{1,4}\z");
-    private static readonly Regex JsonEscape = Rx(@"[""\\]");
 
     /// <summary>Whether the value can be the txid of a charge: 26 to 35 letters and digits, with the ends trimmed (R1). Never throws.</summary>
-    public static bool IsValidTxid(string? value) => value is not null && TxidForm.IsMatch(Normalise.Trim(value));
+    public static bool IsValidTxid(string? value) => TxidForm.IsMatch(Normalise.Bounded(value) ?? "");
 
     /// <summary>
     /// Builds the JSON body of an immediate charge, for <c>PUT /cob/{txid}</c> or <c>POST /cob</c> of the Pix API (R3). It sends
@@ -109,12 +106,12 @@ public static class PixCharge
     public static string BuildImmediate(ImmediateChargeInput? fields)
     {
         const string fn = "pixCharge.buildImmediate";
+        var r = new Reader(fn);
         if (fields is null)
         {
-            throw NoFields(fn);
+            throw r.Bad("fields", "R3");
         }
 
-        var r = new Reader(fn);
         string key = r.Key(fields.Receiver);
         long amount = r.Positive("amount", "R5", r.Required("amount", fields.Amount));
         string payer = r.OptionalPayer(fields.PayerTaxId, fields.PayerName);
@@ -125,7 +122,7 @@ public static class PixCharge
         }
 
         return "{\"calendario\":{\"expiracao\":" + Int(seconds) + "}" + payer
-            + ",\"valor\":{\"original\":" + Money(amount) + "}" + End(r, key, fields.Message);
+            + ",\"valor\":{\"original\":" + PixFields.Money(amount) + "}" + End(r, key, fields.Message);
     }
 
     /// <summary>
@@ -135,17 +132,17 @@ public static class PixCharge
     public static string BuildDue(DueChargeInput? fields)
     {
         const string fn = "pixCharge.buildDue";
+        var r = new Reader(fn);
         if (fields is null)
         {
-            throw NoFields(fn);
+            throw r.Bad("fields", "R3");
         }
 
-        var r = new Reader(fn);
         string key = r.Key(fields.Receiver);
         long amount = r.Positive("amount", "R5", r.Required("amount", fields.Amount));
         string dueDate = r.Required("dueDate", fields.DueDate);
         long due = IsoDate.ParseDay(dueDate) ?? throw r.Bad("dueDate", "R10");
-        string payer = r.Payer(r.Document(r.Required("payerTaxId", fields.PayerTaxId)), r.Required("payerName", fields.PayerName));
+        string payer = r.Payer(r.Document(r.Required("payerTaxId", fields.PayerTaxId), "R6"), r.Required("payerName", fields.PayerName));
         long days = r.Whole("validityDays", "R11", DaysForm, DefaultValidityDays, fields.ValidityDays);
         var fine = r.Pair("fine", "R12", "12", fields.FineType, fields.FineValue);
         var interest = r.Pair("interest", "R13", "12345678", fields.InterestType, fields.InterestValue);
@@ -169,7 +166,7 @@ public static class PixCharge
             throw r.Bad("discountDate", "R15");
         }
 
-        string values = "\"original\":" + Money(amount);
+        string values = "\"original\":" + PixFields.Money(amount);
         if (fine is { } f)
         {
             values += ",\"multa\":" + Mode(f);
@@ -187,7 +184,7 @@ public static class PixCharge
 
         if (discount is { } desc)
         {
-            string perc = "\"valorPerc\":" + Money(desc.Value);
+            string perc = "\"valorPerc\":" + PixFields.Money(desc.Value);
             string how = fixedDate ? "\"descontoDataFixa\":[{\"data\":\"" + until + "\"," + perc + "}]" : perc;
             values += ",\"desconto\":{\"modalidade\":" + desc.Type + "," + how + "}";
         }
@@ -255,36 +252,9 @@ public static class PixCharge
         return IsoDate.InRange(last) ? IsoDate.Of(last) : throw PastEnd();
     }
 
-    /// <summary>The error for a fields argument that is not a record (R3).</summary>
-    private static BrasilInterfaceException NoFields(string fn) =>
-        BrasilInterfaceException.BadArgument(fn, "fields", "pixCharge.R3", "fields must be an object");
-
     /// <summary>The error for a closedDays argument that is not a list of dates (R17).</summary>
     private static BrasilInterfaceException ClosedDaysError(string fn) =>
         BrasilInterfaceException.BadArgument(fn, "closedDays", "pixCharge.R17", "closedDays must be a list of dates");
-
-    /// <summary>Text as a JSON string. The fields have no control character, so only the quote and the backslash need one (R3).</summary>
-    private static string Quote(string text) => "\"" + JsonEscape.Replace(text, @"\$0") + "\"";
-
-    /// <summary>The amount in hundredths, or null when the text is not the form of R5 or is zero.</summary>
-    private static long? Cents(string text)
-    {
-        Match m = MoneyForm.Match(text);
-        if (!m.Success)
-        {
-            return null;
-        }
-
-        long cents = long.Parse(m.Groups[1].Value + m.Groups[2].Value.PadRight(2, '0'), CultureInfo.InvariantCulture);
-        return cents > 0 ? cents : null;
-    }
-
-    /// <summary>Hundredths with two places, in quotes (R5).</summary>
-    private static string Money(long cents)
-    {
-        string digits = Int(cents).PadLeft(3, '0');
-        return "\"" + digits[..^2] + "." + digits[^2..] + "\"";
-    }
 
     private static string Int(long n) => n.ToString(CultureInfo.InvariantCulture);
 
@@ -292,53 +262,25 @@ public static class PixCharge
 
     /// <summary>The fine, interest, rebate or discount object: the type and the value, in percent or reais (R12 to R15).</summary>
     private static string Mode((string Type, long Value) pair) =>
-        "{\"modalidade\":" + pair.Type + ",\"valorPerc\":" + Money(pair.Value) + "}";
+        "{\"modalidade\":" + pair.Type + ",\"valorPerc\":" + PixFields.Money(pair.Value) + "}";
 
     /// <summary>The closing members: <c>chave</c>, and <c>solicitacaoPagador</c> when there is a message (R4, R9).</summary>
     private static string End(Reader r, string key, string? message) =>
         ",\"chave\":" + key + (message is null ? "" : ",\"solicitacaoPagador\":" + r.Text("message", "R9", 140, message)) + "}";
 
     /// <summary>Reads the fields of one charge in the order of the type, and gives the error of the first one that is wrong.</summary>
-    private sealed class Reader(string fn)
+    private sealed class Reader(string fn) : PixFields.FieldReader(fn, "R3", "R2")
     {
-        /// <summary>The error for a field, named by the field and the rule it breaks (C-ERR-3).</summary>
-        public BrasilInterfaceException Bad(string field, string rule) =>
-            BrasilInterfaceException.BadArgument(fn, field, "pixCharge." + rule, $"bad {field}");
-
-        /// <summary>The text of a field that must be there (R3).</summary>
-        public string Required(string field, string? value) => value ?? throw Bad(field, "R3");
-
         /// <summary>The Pix key that receives, trimmed and quoted (R4).</summary>
         public string Key(string? value)
         {
             string key = Required("receiver", value);
-            return PixKey.IsValid(key) ? Quote(Normalise.Trim(key)) : throw Bad("receiver", "R4");
+            return PixKey.IsValid(key) ? PixFields.Quote(Normalise.Trim(key)) : throw Bad("receiver", "R4");
         }
-
-        /// <summary>An amount above zero, in hundredths (R5, or the rule given).</summary>
-        public long Positive(string field, string rule, string text) => Cents(text) ?? throw Bad(field, rule);
 
         /// <summary>A whole number in the shape given, or the standard value when the field is absent.</summary>
         public long Whole(string field, string rule, Regex shape, long standard, string? text) =>
             text is null ? standard : shape.IsMatch(text) ? long.Parse(text, CultureInfo.InvariantCulture) : throw Bad(field, rule);
-
-        /// <summary>A text of 1 to <paramref name="max"/> characters with no control character, quoted (R2, or the rule given).</summary>
-        public string Text(string field, string rule, int max, string text)
-        {
-            int length = Normalise.CodePoints(text);
-            if (length < 1 || length > max)
-            {
-                throw Bad(field, rule);
-            }
-
-            return text.Any(char.IsControl) ? throw Bad(field, "R2") : Quote(text);
-        }
-
-        /// <summary>The <c>cpf</c> or <c>cnpj</c> member of the payer, without the mask (R6).</summary>
-        public string Document(string id) =>
-            Cpf.IsValid(id) ? "\"cpf\":\"" + Cpf.Parse(id) + "\""
-            : Cnpj.IsValid(id) ? "\"cnpj\":\"" + Cnpj.Parse(id) + "\""
-            : throw Bad("payerTaxId", "R6");
 
         /// <summary>The <c>devedor</c> member, with a comma before it. The name is read after the document (R7).</summary>
         public string Payer(string document, string name) =>
@@ -347,7 +289,7 @@ public static class PixCharge
         /// <summary>The <c>devedor</c> member of an immediate charge, or "" when both the document and the name are left out (R6, R7).</summary>
         public string OptionalPayer(string? id, string? name)
         {
-            string? document = id is null ? null : Document(id);
+            string? document = id is null ? null : Document(id, "R6");
             if (document is null && name is null)
             {
                 return "";

@@ -201,7 +201,9 @@ fn call_pix_automatic_get_recurrences(request: &Request) -> Result<Value, Failur
 fn call_pix_automatic_get_charges(request: &Request) -> Result<Value, Failure> {
     let body = request.text(0)?;
     let result = pix_automatic::get_charges(body)?;
-    Ok(array(result.iter().map(pix_automatic_recurring_charge_notice)))
+    Ok(array(
+        result.iter().map(pix_automatic_recurring_charge_notice),
+    ))
 }
 
 fn pix_automatic_recurrence_id_info(item: &pix_automatic::RecurrenceIdInfo) -> Value {

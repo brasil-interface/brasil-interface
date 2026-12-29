@@ -1,17 +1,16 @@
 # Copyright 2023-2026 Pietro Bondioli
 """Pix charges: txids, the JSON body of a charge, and its last payment day (pixCharge.R1 to R19)."""
 
-import dataclasses
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Final, NamedTuple, NoReturn
+from typing import Final, NamedTuple
 
-from brasil_interface import cnpj, cpf, pix_key
+from brasil_interface import pix_key
 from brasil_interface._holidays import Calendar, rows_for
 from brasil_interface._isodate import LAST, iso_date, parse_day
-from brasil_interface._json import camel
 from brasil_interface._normalise import bounded, trim
+from brasil_interface._pix_fields import FieldReader, money, quote
 from brasil_interface.errors import BrasilInterfaceError, ErrorKind, bad_argument
 
 __all__ = [
@@ -24,11 +23,9 @@ __all__ = [
 ]
 
 _TXID: Final = re.compile(r"[0-9A-Za-z]{26,35}")  # pixCharge.R1
-_MONEY: Final = re.compile(r"(0|[1-9][0-9]{0,9})(?:\.([0-9]{1,2}))?")  # pixCharge.R5
 _SECONDS: Final = re.compile(r"[0-9]{1,10}")  # pixCharge.R8
 _MAX_SECONDS: Final = 2_147_483_647  # pixCharge.R8
 _DAYS: Final = re.compile(r"[0-9]{1,4}")  # pixCharge.R11
-_CONTROL: Final = re.compile(r"[\x00-\x1f\x7f-\x9f]")  # pixCharge.R2
 _HUNDRED: Final = 10_000  # 100 percent, in hundredths
 
 
@@ -91,100 +88,36 @@ class _Pair(NamedTuple):
     value: int
 
 
-def _quote(text: str) -> str:
-    r"""Return the text as a JSON string, with a backslash before each quote and backslash (R3)."""
-    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
-
-
-def _cents(text: str) -> int | None:
-    """Return an amount above zero in hundredths (R5), or None."""
-    match = _MONEY.fullmatch(text)
-    if match is None:
-        return None
-    whole, places = match.group(1), match.group(2) or ""
-    return int(whole + places.ljust(2, "0")) or None
-
-
-def _money(value: int) -> str:
-    """Return hundredths as a JSON string with two places, such as `"37.00"`."""
-    digits = str(value).zfill(3)
-    return f'"{digits[:-2]}.{digits[-2:]}"'
-
-
-class _Reader:
+class _Reader(FieldReader):
     """Reads the fields of a charge in declaration order, and fails at the first wrong one."""
 
+    control = "pixCharge.R2"
+
     def __init__(self, fn: str, record: object) -> None:
-        if not isinstance(record, ImmediateChargeInput | DueChargeInput):
-            raise bad_argument(fn, "fields", "pixCharge.R3", "fields must be a record")
-        self._fn = fn
-        self._given = {camel(f.name): getattr(record, f.name) for f in dataclasses.fields(record)}
-
-    def fail(self, name: str, rule: str) -> NoReturn:
-        """Raise invalid_argument for a field that is wrong, by its spec name and rule."""
-        raise bad_argument(self._fn, name, rule, f"bad {name}")
-
-    def optional(self, name: str) -> str | None:
-        """Return the text of a field, or None when it is absent (R3)."""
-        value = self._given[name]
-        if value is None:
-            return None
-        if not isinstance(value, str):
-            self.fail(name, "pixCharge.R3")
-        return value
-
-    def required(self, name: str) -> str:
-        """Return the text of a field that must be there (R3)."""
-        text = self.optional(name)
-        if text is None:
-            self.fail(name, "pixCharge.R3")
-        return text
+        super().__init__(fn, "pixCharge.R3", record)
 
     def receiver(self) -> str:
         """Return the Pix key that receives, trimmed and in quotes (R4)."""
         key = self.required("receiver")
         if not pix_key.is_valid(key):
             self.fail("receiver", "pixCharge.R4")
-        return _quote(trim(key))
-
-    def cents(self, name: str, rule: str, text: str) -> int:
-        """Return an amount above zero in hundredths, or raise `rule`."""
-        value = _cents(text)
-        if value is None:
-            self.fail(name, rule)
-        return value
-
-    def document(self, tax_id: str) -> str:
-        """Return the `cpf` or `cnpj` member of the payer, without the mask (R6)."""
-        if cpf.is_valid(tax_id):
-            return f'"cpf":"{cpf.parse(tax_id)}"'
-        if not cnpj.is_valid(tax_id):
-            self.fail("payerTaxId", "pixCharge.R6")
-        return f'"cnpj":"{cnpj.parse(tax_id)}"'
-
-    def text(self, name: str, rule: str, limit: int, text: str) -> str:
-        """Return a text of 1 to `limit` characters, in quotes, with no control character (R2)."""
-        if not 1 <= len(text) <= limit:
-            self.fail(name, rule)
-        if _CONTROL.search(text):
-            self.fail(name, "pixCharge.R2")
-        return _quote(text)
-
-    def payer(self, document: str, name: str) -> str:
-        """Return the `devedor` object, with the comma before it (R7)."""
-        nome = self.text("payerName", "pixCharge.R7", 200, name)
-        return f',"devedor":{{{document},"nome":{nome}}}'
+        return quote(trim(key))
 
     def immediate_payer(self) -> str:
         """Return the `devedor` of an immediate charge, which may have none (R7)."""
         tax_id = self.optional("payerTaxId")
-        document = None if tax_id is None else self.document(tax_id)
+        document = None if tax_id is None else self.document(tax_id, "pixCharge.R6")
         name = self.optional("payerName")
         if document is None and name is None:
             return ""
         if document is None or name is None:
             self.fail("payerName", "pixCharge.R7")
         return self.payer(document, name)
+
+    def payer(self, document: str, name: str) -> str:
+        """Return the `devedor` object, with the comma before it (R7)."""
+        nome = self.text("payerName", "pixCharge.R7", 200, name)
+        return f',"devedor":{{{document},"nome":{nome}}}'
 
     def whole(self, name: str, rule: str, shape: re.Pattern[str], standard: int) -> int:
         """Return a whole number written in digits, or `standard` when it is absent."""
@@ -239,7 +172,7 @@ def build_immediate(fields: ImmediateChargeInput) -> str:
     if not 1 <= seconds <= _MAX_SECONDS:
         read.fail("expiration", "pixCharge.R8")
     head = f'"calendario":{{"expiracao":{seconds}}}'
-    return f'{{{head}{payer},"valor":{{"original":{_money(amount)}}}{read.end(key)}'
+    return f'{{{head}{payer},"valor":{{"original":{money(amount)}}}{read.end(key)}'
 
 
 def build_due(fields: DueChargeInput) -> str:
@@ -255,7 +188,7 @@ def build_due(fields: DueChargeInput) -> str:
     due = parse_day(due_text)
     if due is None:
         read.fail("dueDate", "pixCharge.R10")
-    document = read.document(read.required("payerTaxId"))
+    document = read.document(read.required("payerTaxId"), "pixCharge.R6")
     payer = read.payer(document, read.required("payerName"))
     days = read.whole("validityDays", "pixCharge.R11", _DAYS, 30)
     fine = read.pair("fine", "pixCharge.R12", "12")
@@ -272,12 +205,12 @@ def build_due(fields: DueChargeInput) -> str:
     misplaced = (last is None or last > due) if fixed else until is not None
     if misplaced:
         read.fail("discountDate", "pixCharge.R15")
-    values = f'"original":{_money(amount)}'
+    values = f'"original":{money(amount)}'
     for name, pair in (("multa", fine), ("juros", interest), ("abatimento", rebate)):
         if pair is not None:
-            values += f',"{name}":{{"modalidade":{pair.kind},"valorPerc":{_money(pair.value)}}}'
+            values += f',"{name}":{{"modalidade":{pair.kind},"valorPerc":{money(pair.value)}}}'
     if discount is not None:
-        value = f'"valorPerc":{_money(discount.value)}'
+        value = f'"valorPerc":{money(discount.value)}'
         how = f'"descontoDataFixa":[{{"data":"{until}",{value}}}]' if fixed else value
         values += f',"desconto":{{"modalidade":{discount.kind},{how}}}'
     head = f'"calendario":{{"dataDeVencimento":"{due_text}","validadeAposVencimento":{days}}}'

@@ -99,4 +99,16 @@ defmodule BrasilInterface.PixChargeTest do
     error = assert_raise Error, fn -> PixCharge.get_last_payment_date!("x", 0, []) end
     assert error.rule == "pixCharge.R18"
   end
+
+  test "a field that is not valid UTF-8 is not text" do
+    fields = %ImmediateChargeInput{
+      receiver: "cobranca@example.com",
+      amount: "37.00",
+      payer_tax_id: "11222333000181",
+      payer_name: <<0xFF>>
+    }
+
+    assert {:error, %Error{kind: :invalid_argument, rule: "pixCharge.R3", field: "payerName"}} =
+             PixCharge.build_immediate(fields)
+  end
 end

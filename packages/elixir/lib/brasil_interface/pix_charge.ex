@@ -12,6 +12,7 @@ defmodule BrasilInterface.PixCharge do
   alias BrasilInterface.Normalise
   alias BrasilInterface.PixCharge.Body
   alias BrasilInterface.PixCharge.PaymentDate
+  alias BrasilInterface.PixFields
 
   defmodule ImmediateChargeInput do
     @moduledoc "The fields of an immediate charge (pixCharge.buildImmediate), all text (pixCharge.R3)."
@@ -73,7 +74,7 @@ defmodule BrasilInterface.PixCharge do
   @doc "Whether `value` is the txid of a charge: 26 to 35 letters and digits, trimmed (pixCharge.R1). A value that is not text gives `false`."
   @spec valid_txid?(term()) :: boolean()
   def valid_txid?(value) do
-    case Normalise.trimmed(value) do
+    case Normalise.bounded(value) do
       nil -> false
       text -> Regex.match?(@txid, text)
     end
@@ -133,12 +134,5 @@ defmodule BrasilInterface.PixCharge do
     |> Error.unwrap!()
   end
 
-  defp not_a_record(function) do
-    Error.bad_argument(
-      function,
-      "fields",
-      "pixCharge.R3",
-      "#{function}: fields must be an object"
-    )
-  end
+  defp not_a_record(function), do: PixFields.not_a_record(function, "pixCharge.R3")
 end

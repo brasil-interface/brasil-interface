@@ -1,6 +1,8 @@
 import { BrasilInterfaceError } from "./errors.js";
+import { codePoints } from "./normalise.js";
 import { isAbsent, isRecord } from "./options.js";
 
+const MAX_CODE_POINTS = 1_000_000; // the cap of the body, in place of C-NORM-8
 const AMOUNT = /^[0-9]{1,10}\.[0-9]{2}$/u;
 
 /** A JSON object of the body. */
@@ -24,7 +26,10 @@ export class BodyReader {
   }
 
   parse(body: unknown): Node {
-    if (typeof body !== "string") {
+    if (
+      typeof body !== "string" ||
+      (body.length > MAX_CODE_POINTS && codePoints(body) > MAX_CODE_POINTS)
+    ) {
       throw this.bad("body");
     }
     let value: unknown;

@@ -7,6 +7,7 @@ namespace BrasilInterface;
 use BrasilInterface\Internal\Holidays;
 use BrasilInterface\Internal\Isodate;
 use BrasilInterface\Internal\Normalise;
+use BrasilInterface\Internal\PixFields;
 
 /**
  * The JSON body of a Pix charge, for the Pix API (pixCharge.R1 to R19). The text is built here, with no JSON library, and nothing is sent.
@@ -16,10 +17,8 @@ use BrasilInterface\Internal\Normalise;
 final class PixCharge
 {
     private const TXID = '/\A[0-9A-Za-z]{26,35}\z/'; // R1
-    private const MONEY = '/\A(0|[1-9][0-9]{0,9})(?:\.([0-9]{1,2}))?\z/'; // R5
     private const SECONDS = '/\A[0-9]{1,10}\z/'; // R8
     private const DAYS = '/\A[0-9]{1,4}\z/'; // R11
-    private const CONTROL = '/\p{Cc}/u'; // R2
     private const MAX_SECONDS = 2147483647; // R8
     private const DEFAULT_SECONDS = 86400; // R8: one day
     private const DEFAULT_DAYS = 30; // R11
@@ -30,7 +29,7 @@ final class PixCharge
      */
     public static function isValidTxid(string $value): bool
     {
-        return \preg_match(self::TXID, Normalise::trimmed($value)) === 1;
+        return \preg_match(self::TXID, Normalise::bounded($value) ?? '') === 1;
     }
 
     /**
@@ -41,17 +40,25 @@ final class PixCharge
     public static function buildImmediate(ImmediateChargeInput $fields): string
     {
         $fn = 'pixCharge.buildImmediate';
+        PixFields::utf8($fn, 'pixCharge.R3', [
+            'receiver' => $fields->receiver,
+            'amount' => $fields->amount,
+            'payerTaxId' => $fields->payerTaxId,
+            'payerName' => $fields->payerName,
+            'expiration' => $fields->expiration,
+            'message' => $fields->message,
+        ]);
         $receiver = self::receiver($fn, $fields->receiver);
-        $amount = self::hundredths($fn, 'amount', 'pixCharge.R5', $fields->amount);
+        $amount = PixFields::hundredths($fn, 'amount', 'pixCharge.R5', $fields->amount);
         $payer = self::payer($fn, $fields->payerTaxId, $fields->payerName);
         $seconds = self::whole($fn, 'expiration', 'pixCharge.R8', self::SECONDS, $fields->expiration, self::DEFAULT_SECONDS);
         if ($seconds < 1 || $seconds > self::MAX_SECONDS) {
-            throw self::bad($fn, 'expiration', 'pixCharge.R8');
+            throw PixFields::bad($fn, 'expiration', 'pixCharge.R8');
         }
         $message = self::message($fn, $fields->message);
 
         return '{"calendario":{"expiracao":' . $seconds . '}' . $payer
-            . ',"valor":{"original":' . self::money($amount) . '}' . self::closing($receiver, $message);
+            . ',"valor":{"original":' . PixFields::money($amount) . '}' . self::closing($receiver, $message);
     }
 
     /**
@@ -63,29 +70,47 @@ final class PixCharge
     public static function buildDue(DueChargeInput $fields): string
     {
         $fn = 'pixCharge.buildDue';
+        PixFields::utf8($fn, 'pixCharge.R3', [
+            'receiver' => $fields->receiver,
+            'amount' => $fields->amount,
+            'dueDate' => $fields->dueDate,
+            'payerTaxId' => $fields->payerTaxId,
+            'payerName' => $fields->payerName,
+            'validityDays' => $fields->validityDays,
+            'fineType' => $fields->fineType,
+            'fineValue' => $fields->fineValue,
+            'interestType' => $fields->interestType,
+            'interestValue' => $fields->interestValue,
+            'rebateType' => $fields->rebateType,
+            'rebateValue' => $fields->rebateValue,
+            'discountType' => $fields->discountType,
+            'discountValue' => $fields->discountValue,
+            'discountDate' => $fields->discountDate,
+            'message' => $fields->message,
+        ]);
         $receiver = self::receiver($fn, $fields->receiver);
-        $amount = self::hundredths($fn, 'amount', 'pixCharge.R5', $fields->amount);
-        $due = Isodate::parseDay($fields->dueDate) ?? throw self::bad($fn, 'dueDate', 'pixCharge.R10');
+        $amount = PixFields::hundredths($fn, 'amount', 'pixCharge.R5', $fields->amount);
+        $due = Isodate::parseDay($fields->dueDate) ?? throw PixFields::bad($fn, 'dueDate', 'pixCharge.R10');
         $payer = self::payer($fn, $fields->payerTaxId, $fields->payerName);
         $days = self::whole($fn, 'validityDays', 'pixCharge.R11', self::DAYS, $fields->validityDays, self::DEFAULT_DAYS);
         $fine = self::pair($fn, 'fine', 'pixCharge.R12', '12', $fields->fineType, $fields->fineValue);
         $interest = self::pair($fn, 'interest', 'pixCharge.R13', '12345678', $fields->interestType, $fields->interestValue);
         $rebate = self::pair($fn, 'rebate', 'pixCharge.R14', '12', $fields->rebateType, $fields->rebateValue);
         if ($rebate !== null && $rebate[1] >= ($rebate[0] === '1' ? $amount : self::HUNDRED)) {
-            throw self::bad($fn, 'rebateValue', 'pixCharge.R14');
+            throw PixFields::bad($fn, 'rebateValue', 'pixCharge.R14');
         }
         $discount = self::pair($fn, 'discount', 'pixCharge.R15', '123456', $fields->discountType, $fields->discountValue);
         if ($discount !== null && $discount[1] >= (\str_contains('134', $discount[0]) ? $amount : self::HUNDRED)) {
-            throw self::bad($fn, 'discountValue', 'pixCharge.R15');
+            throw PixFields::bad($fn, 'discountValue', 'pixCharge.R15');
         }
         $fixed = $discount !== null && \str_contains('12', $discount[0]);
         $last = Isodate::parseDay($fields->discountDate);
         if ($fixed ? ($last === null || $last > $due) : $fields->discountDate !== null) {
-            throw self::bad($fn, 'discountDate', 'pixCharge.R15');
+            throw PixFields::bad($fn, 'discountDate', 'pixCharge.R15');
         }
         $message = self::message($fn, $fields->message);
 
-        $values = '"original":' . self::money($amount);
+        $values = '"original":' . PixFields::money($amount);
         if ($fine !== null) {
             $values .= ',"multa":' . self::charge($fine);
         }
@@ -96,7 +121,7 @@ final class PixCharge
             $values .= ',"abatimento":' . self::charge($rebate);
         }
         if ($discount !== null) {
-            $percent = '"valorPerc":' . self::money($discount[1]);
+            $percent = '"valorPerc":' . PixFields::money($discount[1]);
             $how = $fixed ? '"descontoDataFixa":[{"data":"' . $fields->discountDate . '",' . $percent . '}]' : $percent;
             $values .= ',"desconto":{"modalidade":' . $discount[0] . ',' . $how . '}';
         }
@@ -142,10 +167,10 @@ final class PixCharge
     private static function receiver(string $fn, string $receiver): string
     {
         if (!PixKey::isValid($receiver)) {
-            throw self::bad($fn, 'receiver', 'pixCharge.R4');
+            throw PixFields::bad($fn, 'receiver', 'pixCharge.R4');
         }
 
-        return self::quote(Normalise::trimmed($receiver));
+        return PixFields::quote(Normalise::trimmed($receiver));
     }
 
     /**
@@ -153,28 +178,15 @@ final class PixCharge
      */
     private static function payer(string $fn, ?string $taxId, ?string $name): string
     {
-        $document = $taxId === null ? null : self::document($fn, $taxId);
+        $document = $taxId === null ? null : PixFields::document($fn, $taxId, 'pixCharge.R6');
         if ($document === null && $name === null) {
             return '';
         }
         if ($document === null || $name === null) {
-            throw self::bad($fn, 'payerName', 'pixCharge.R7');
+            throw PixFields::bad($fn, 'payerName', 'pixCharge.R7');
         }
 
-        return ',"devedor":{' . $document . ',"nome":' . self::text($fn, 'payerName', 'pixCharge.R7', 200, $name) . '}';
-    }
-
-    /** The `cpf` or `cnpj` member of the payer, masked or not, without the mask (pixCharge.R6). */
-    private static function document(string $fn, string $id): string
-    {
-        if (Cpf::isValid($id)) {
-            return '"cpf":"' . Cpf::parse($id) . '"';
-        }
-        if (Cnpj::isValid($id)) {
-            return '"cnpj":"' . Cnpj::parse($id) . '"';
-        }
-
-        throw self::bad($fn, 'payerTaxId', 'pixCharge.R6');
+        return ',"devedor":{' . $document . ',"nome":' . PixFields::text($fn, 'payerName', 'pixCharge.R7', 200, $name, 'pixCharge.R2') . '}';
     }
 
     /** A whole number from its text, or `$standard` when the field is absent (pixCharge.R8, R11). */
@@ -184,24 +196,10 @@ final class PixCharge
             return $standard;
         }
         if (\preg_match($shape, $text) !== 1) {
-            throw self::bad($fn, $field, $rule);
+            throw PixFields::bad($fn, $field, $rule);
         }
 
         return (int) $text;
-    }
-
-    /** An amount above zero, in hundredths, from its text (pixCharge.R5, and the values of R12 to R15). */
-    private static function hundredths(string $fn, string $field, string $rule, string $text): int
-    {
-        if (\preg_match(self::MONEY, $text, $m) !== 1) {
-            throw self::bad($fn, $field, $rule);
-        }
-        $value = (int) ($m[1] . \str_pad($m[2] ?? '', 2, '0'));
-        if ($value === 0) {
-            throw self::bad($fn, $field, $rule);
-        }
-
-        return $value;
     }
 
     /**
@@ -213,39 +211,22 @@ final class PixCharge
     private static function pair(string $fn, string $name, string $rule, string $types, ?string $type, ?string $value): ?array
     {
         if ($type !== null && (\strlen($type) !== 1 || !\str_contains($types, $type))) {
-            throw self::bad($fn, "{$name}Type", $rule);
+            throw PixFields::bad($fn, "{$name}Type", $rule);
         }
         if ($type === null && $value === null) {
             return null;
         }
         if ($type === null || $value === null) {
-            throw self::bad($fn, "{$name}Value", $rule);
+            throw PixFields::bad($fn, "{$name}Value", $rule);
         }
 
-        return [$type, self::hundredths($fn, "{$name}Value", $rule, $value)];
+        return [$type, PixFields::hundredths($fn, "{$name}Value", $rule, $value)];
     }
 
     /** The text shown to the payer, or null when absent (pixCharge.R9). */
     private static function message(string $fn, ?string $text): ?string
     {
-        return $text === null ? null : self::text($fn, 'message', 'pixCharge.R9', 140, $text);
-    }
-
-    /**
-     * The text as a JSON string, when it has from 1 to `$max` code points and no control character (pixCharge.R2). Text that is not
-     * valid UTF-8 has no code points, so it breaks the length rule.
-     */
-    private static function text(string $fn, string $field, string $rule, int $max, string $text): string
-    {
-        $length = \mb_check_encoding($text, 'UTF-8') ? \mb_strlen($text, 'UTF-8') : 0;
-        if ($length < 1 || $length > $max) {
-            throw self::bad($fn, $field, $rule);
-        }
-        if (\preg_match(self::CONTROL, $text) === 1) {
-            throw self::bad($fn, $field, 'pixCharge.R2');
-        }
-
-        return self::quote($text);
+        return $text === null ? null : PixFields::text($fn, 'message', 'pixCharge.R9', 140, $text, 'pixCharge.R2');
     }
 
     /** The closing members: `chave`, then `solicitacaoPagador` when there is a message (pixCharge.R3). */
@@ -261,19 +242,7 @@ final class PixCharge
      */
     private static function charge(array $pair): string
     {
-        return '{"modalidade":' . $pair[0] . ',"valorPerc":' . self::money($pair[1]) . '}';
-    }
-
-    /** Hundredths with two places, in quotes (pixCharge.R5). */
-    private static function money(int $hundredths): string
-    {
-        return \sprintf('"%d.%02d"', \intdiv($hundredths, 100), $hundredths % 100);
-    }
-
-    /** Text as a JSON string. The text has no control character, so only `"` and `\` take a backslash (pixCharge.R3). */
-    private static function quote(string $text): string
-    {
-        return '"' . \strtr($text, ['\\' => '\\\\', '"' => '\\"']) . '"';
+        return '{"modalidade":' . $pair[0] . ',"valorPerc":' . PixFields::money($pair[1]) . '}';
     }
 
     /**
@@ -289,10 +258,5 @@ final class PixCharge
         }
 
         return $day;
-    }
-
-    private static function bad(string $fn, string $field, string $rule): BrasilInterfaceException
-    {
-        return BrasilInterfaceException::badArgument($fn, $field, $rule, "bad {$field}");
     }
 }

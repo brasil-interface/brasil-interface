@@ -1,7 +1,7 @@
 import { BrasilInterfaceError, badArgument } from "../errors.js";
 import { Calendar, rowsFor } from "../holidays.js";
 import { inRange, isoDate, parseDay } from "../isoDate.js";
-import { trimmed } from "../normalise.js";
+import { bounded, trimmed } from "../normalise.js";
 import { rejectUndeclared } from "../options.js";
 import { FieldReader, money, quote } from "../pixFields.js";
 import * as pixKey from "./pixKey.js";
@@ -146,7 +146,7 @@ class Reader extends FieldReader {
 
 /** Whether the value can be the txid of a charge: 26 to 35 letters and digits (R1). Never throws because of the value. */
 export function isValidTxid(value: string): boolean {
-  return TXID.test(trimmed(value) ?? "");
+  return TXID.test(bounded(value) ?? "");
 }
 
 /**

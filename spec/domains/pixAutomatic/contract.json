@@ -251,8 +251,8 @@
     {
       "id": "pixAutomatic.R14",
       "text": {
-        "pt-BR": "O corpo é um objeto JSON (RFC 8259), com espaços em volta ou não. Outro valor gera `invalid_input`, e também um campo lido que tem o tipo errado ou está vazio. Um campo opcional ausente ou `null` é nenhum. Campos que a função não lê são ignorados: a API pode ganhar campos e status novos, e um status vem como está. O motivo do fim vem de `encerramento.rejeicao` ou, sem ela, de `encerramento.cancelamento`: `codigo` em `reasonCode` e `descricao` em `reason`, ambos opcionais",
-        "en": "The body is a JSON object (RFC 8259), with or without spaces around it. Any other value raises `invalid_input`, and so does a field that is read and has the wrong type or is empty. An optional field that is absent or `null` is none. Fields the function does not read are ignored: the API can gain fields and statuses, and a status comes as it is. The reason for the end comes from `encerramento.rejeicao` or, without it, from `encerramento.cancelamento`: `codigo` in `reasonCode` and `descricao` in `reason`, both optional"
+        "pt-BR": "O corpo tem até 1.000.000 de caracteres, no lugar do limite de C-NORM-8, e é um objeto JSON (RFC 8259), com espaços em volta ou não. Outro valor gera `invalid_input`, e também um campo lido que tem o tipo errado ou está vazio. Um campo opcional ausente ou `null` é nenhum. Campos que a função não lê são ignorados: a API pode ganhar campos e status novos, e um status vem como está. O motivo do fim vem de `encerramento.rejeicao` ou, sem ela, de `encerramento.cancelamento`: `codigo` em `reasonCode` e `descricao` em `reason`, ambos opcionais",
+        "en": "The body has up to 1,000,000 characters, in place of the cap of C-NORM-8, and is a JSON object (RFC 8259), with or without spaces around it. Any other value raises `invalid_input`, and so does a field that is read and has the wrong type or is empty. An optional field that is absent or `null` is none. Fields the function does not read are ignored: the API can gain fields and statuses, and a status comes as it is. The reason for the end comes from `encerramento.rejeicao` or, without it, from `encerramento.cancelamento`: `codigo` in `reasonCode` and `descricao` in `reason`, both optional"
       },
       "provenance": "official",
       "sources": [
@@ -1124,6 +1124,61 @@
       "id": "pixAutomatic.isValidRecurrenceId.0018",
       "fn": "pixAutomatic.isValidRecurrenceId",
       "args": [
+        "RR1234567820240115abcdefghijk                                                                                                                                                                                                                                   "
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "pixAutomatic.R1"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pixAutomatic.R1"
+      }
+    },
+    {
+      "id": "pixAutomatic.isValidRecurrenceId.0019",
+      "fn": "pixAutomatic.isValidRecurrenceId",
+      "args": [
+        "RR1234567820240115abcdefghijk                                                                                                                                                                                                                                    "
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "pixAutomatic.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "pixAutomatic.R1"
+      }
+    },
+    {
+      "id": "pixAutomatic.getRecurrenceInfo.0018",
+      "fn": "pixAutomatic.getRecurrenceInfo",
+      "args": [
+        "RR1234567820240115abcdefghijk                                                                                                                                                                                                                                    "
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "pixAutomatic.R1"
+        }
+      },
+      "rules": [
+        "pixAutomatic.R2",
+        "pixAutomatic.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "pixAutomatic.R2"
+      }
+    },
+    {
+      "id": "pixAutomatic.isValidRecurrenceId.0020",
+      "fn": "pixAutomatic.isValidRecurrenceId",
+      "args": [
         null
       ],
       "expect": {
@@ -1141,7 +1196,7 @@
       ]
     },
     {
-      "id": "pixAutomatic.getRecurrenceInfo.0018",
+      "id": "pixAutomatic.getRecurrenceInfo.0019",
       "fn": "pixAutomatic.getRecurrenceInfo",
       "args": [
         null

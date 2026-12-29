@@ -36,3 +36,12 @@ test("the body of a charge that was built is not a notification", () => {
     expect.objectContaining({ kind: "invalid_input", rule: "pixPayment.R6" }),
   );
 });
+
+test("a body has up to 1,000,000 characters, counted as code points", () => {
+  const start = '{"pix":[],"x":"';
+  const body = `${start}${"😀".repeat(1_000_000 - start.length - 2)}"}`;
+  expect(pixPayment.getPayments(body)).toEqual([]);
+  expect(() => pixPayment.getPayments(`${body} `)).toThrow(
+    expect.objectContaining({ kind: "invalid_input", rule: "pixPayment.R5" }),
+  );
+});

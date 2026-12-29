@@ -1,0 +1,23 @@
+module BrasilInterface
+  module PixAutomatic
+    ID: Regexp
+    TIME: Regexp
+    ISPB: Regexp
+    LOCATION: Regexp
+    MAX_LOCATION: Integer
+    FREQUENCIES: Array[String]
+    POLICIES: Array[String]
+    ACCOUNT_TYPES: Array[String]
+
+    class Reader < PixFields::Reader
+      def initialize: (String fn, untyped klass, untyped fields) -> void
+      def day: (String name, String text) -> String
+      def id: () -> String
+      def account: () -> String
+      def value: () -> String
+    end
+
+    private def self.recurrence_notice: (PixBody::Reader read, Hash[String, value] node) -> RecurrenceNotice
+    private def recurrence_notice: (PixBody::Reader read, Hash[String, value] node) -> RecurrenceNotice
+  end
+end

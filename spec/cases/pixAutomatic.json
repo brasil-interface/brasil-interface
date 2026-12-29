@@ -5835,6 +5835,27 @@
    "id": "pixAutomatic.getRecurrenceInfo.0018",
    "fn": "pixAutomatic.getRecurrenceInfo",
    "args": [
+    "RR1234567820240115abcdefghijk                                                                                                                                                                                                                                    "
+   ],
+   "expect": {
+    "error": {
+     "kind": "invalid_input",
+     "rule": "pixAutomatic.R1"
+    }
+   },
+   "rules": [
+    "pixAutomatic.R2",
+    "pixAutomatic.R1"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "pixAutomatic.R2"
+   }
+  },
+  {
+   "id": "pixAutomatic.getRecurrenceInfo.0019",
+   "fn": "pixAutomatic.getRecurrenceInfo",
+   "args": [
     null
    ],
    "expect": {
@@ -6922,6 +6943,40 @@
   },
   {
    "id": "pixAutomatic.isValidRecurrenceId.0018",
+   "fn": "pixAutomatic.isValidRecurrenceId",
+   "args": [
+    "RR1234567820240115abcdefghijk                                                                                                                                                                                                                                   "
+   ],
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "pixAutomatic.R1"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "pixAutomatic.R1"
+   }
+  },
+  {
+   "id": "pixAutomatic.isValidRecurrenceId.0019",
+   "fn": "pixAutomatic.isValidRecurrenceId",
+   "args": [
+    "RR1234567820240115abcdefghijk                                                                                                                                                                                                                                    "
+   ],
+   "expect": {
+    "returns": false
+   },
+   "rules": [
+    "pixAutomatic.R1"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "pixAutomatic.R1"
+   }
+  },
+  {
+   "id": "pixAutomatic.isValidRecurrenceId.0020",
    "fn": "pixAutomatic.isValidRecurrenceId",
    "args": [
     null

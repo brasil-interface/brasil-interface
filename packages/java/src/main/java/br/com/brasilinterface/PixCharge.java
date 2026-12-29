@@ -1,9 +1,9 @@
 package br.com.brasilinterface;
 
-import java.math.BigDecimal;
+import static br.com.brasilinterface.PixFields.money;
+
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Set;
@@ -17,11 +17,9 @@ import org.jspecify.annotations.Nullable;
  */
 public final class PixCharge {
   private static final Pattern TXID = Pattern.compile("[0-9A-Za-z]{26,35}"); // R1
-  private static final Pattern MONEY = Pattern.compile("(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?"); // R5
   private static final Pattern SECONDS = Pattern.compile("[0-9]{1,10}");
   private static final long MAX_SECONDS = 2_147_483_647L;
   private static final Pattern DAYS = Pattern.compile("[0-9]{1,4}");
-  private static final Pattern CONTROL = Pattern.compile("\\p{Cc}"); // R2
   private static final long HUNDRED = 10_000; // 100 percent, in hundredths
 
   private PixCharge() {}
@@ -127,7 +125,7 @@ public final class PixCharge {
    * because of the value.
    */
   public static boolean isValidTxid(@Nullable String value) {
-    return value != null && TXID.matcher(Normalise.trim(value)).matches();
+    return Normalise.bounded(value).filter(text -> TXID.matcher(text).matches()).isPresent();
   }
 
   /**
@@ -179,7 +177,7 @@ public final class PixCharge {
     long due = parsed.getAsLong();
     final String payer =
         read.payer(
-            read.document(read.required("payerTaxId", fields.payerTaxId())),
+            read.document(read.required("payerTaxId", fields.payerTaxId()), "pixCharge.R6"),
             read.required("payerName", fields.payerName()));
     final long days = read.whole("validityDays", "pixCharge.R11", DAYS, fields.validityDays(), 30);
     final Pair fine =
@@ -298,19 +296,6 @@ public final class PixCharge {
     return closed;
   }
 
-  /**
-   * Text as a JSON string. The fields have no control character, so only two characters need a
-   * backslash (R3).
-   */
-  private static String quote(String text) {
-    return "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
-  }
-
-  /** Hundredths as a JSON string with two places, such as {@code "37.00"}. */
-  private static String money(long cents) {
-    return "\"" + String.format(Locale.ROOT, "%d.%02d", cents / 100, cents % 100) + "\"";
-  }
-
   /** The {@code multa}, {@code juros} or {@code abatimento} object, or empty when there is none. */
   private static String part(String name, @Nullable Pair pair) {
     if (pair == null) {
@@ -340,23 +325,9 @@ public final class PixCharge {
   /**
    * The checks of one charge, in the order of its fields. Each one throws at the first wrong field.
    */
-  private static final class Reader {
-    private final String fn;
-
+  private static final class Reader extends PixFields {
     Reader(String fn) {
-      this.fn = fn;
-    }
-
-    BrasilInterfaceException bad(String field, String rule) {
-      return BrasilInterfaceException.badArgument(fn, field, rule, fn + ": bad " + field);
-    }
-
-    /** A required text field. Null is refused (R3). */
-    String required(String field, @Nullable String value) {
-      if (value == null) {
-        throw bad(field, "pixCharge.R3");
-      }
-      return value;
+      super(fn, "pixCharge.R3", "pixCharge.R2");
     }
 
     /** The Pix key that receives, quoted and without the spaces at its ends (R4). */
@@ -373,18 +344,6 @@ public final class PixCharge {
       return positive("amount", "pixCharge.R5", required("amount", value));
     }
 
-    /** An amount above zero, in hundredths (R5). */
-    long positive(String field, String rule, String value) {
-      if (!MONEY.matcher(value).matches()) {
-        throw bad(field, rule);
-      }
-      long cents = new BigDecimal(value).movePointRight(2).longValueExact();
-      if (cents == 0) {
-        throw bad(field, rule);
-      }
-      return cents;
-    }
-
     /** A whole number of seconds or days, or {@code standard} when left out. */
     long whole(String field, String rule, Pattern shape, Optional<String> value, long standard) {
       if (value.isEmpty()) {
@@ -398,7 +357,7 @@ public final class PixCharge {
 
     /** The {@code devedor} object of an immediate charge, or empty when it has no payer (R7). */
     String optionalPayer(Optional<String> taxId, Optional<String> name) {
-      @Nullable String document = taxId.isPresent() ? document(taxId.get()) : null;
+      @Nullable String document = taxId.isPresent() ? document(taxId.get(), "pixCharge.R6") : null;
       if (document == null && name.isEmpty()) {
         return "";
       }
@@ -408,17 +367,6 @@ public final class PixCharge {
       return payer(document, name.get());
     }
 
-    /** The {@code cpf} or {@code cnpj} member of the payer, without the mask (R6). */
-    String document(String id) {
-      if (Cpf.isValid(id)) {
-        return "\"cpf\":\"" + Cpf.parse(id) + "\"";
-      }
-      if (Cnpj.isValid(id)) {
-        return "\"cnpj\":\"" + Cnpj.parse(id) + "\"";
-      }
-      throw bad("payerTaxId", "pixCharge.R6");
-    }
-
     /** The {@code devedor} object, with a leading comma. */
     String payer(String document, String name) {
       return ",\"devedor\":{"
@@ -426,18 +374,6 @@ public final class PixCharge {
           + ",\"nome\":"
           + text("payerName", "pixCharge.R7", 200, name)
           + "}";
-    }
-
-    /** A text field of 1 to {@code max} code points, quoted. A control character breaks R2. */
-    String text(String field, String rule, int max, String value) {
-      int length = value.codePointCount(0, value.length());
-      if (length < 1 || length > max) {
-        throw bad(field, rule);
-      }
-      if (CONTROL.matcher(value).find()) {
-        throw bad(field, "pixCharge.R2");
-      }
-      return quote(value);
     }
 
     /**
