@@ -28,8 +28,8 @@ type Senator struct {
 	Gender   string  `json:"gender"`
 	Party    *string `json:"party"`
 	Uf       string  `json:"uf"`
-	PhotoURL *string `json:"photoUrl"`
-	PageURL  *string `json:"pageUrl"`
+	Photo    *string `json:"photo"`
+	Page     *string `json:"page"`
 	Email    *string `json:"email"`
 }
 
@@ -45,18 +45,6 @@ type Matter struct {
 	Summary            *string `json:"summary"`
 	Author             *string `json:"author"`
 	PresentedOn        *string `json:"presentedOn"`
-}
-
-type listEnvelope struct {
-	Root listRoot `json:"ListaParlamentarEmExercicio"`
-}
-
-type listRoot struct {
-	Parlamentares listHolder `json:"Parlamentares"`
-}
-
-type listHolder struct {
-	Parlamentar []json.RawMessage `json:"Parlamentar"`
 }
 
 // ListSenators returns the senators currently in office, in the order returned by the API (senado.R2, senado.R5).
@@ -153,14 +141,29 @@ func fetchEntity[T any](
 	return &value, nil
 }
 
+func arrayOf(c *client.Client, raw json.RawMessage) ([]json.RawMessage, error) {
+	if len(raw) == 0 || raw[0] != '[' {
+		return nil, c.Shape()
+	}
+	var items []json.RawMessage
+	if err := json.Unmarshal(raw, &items); err != nil {
+		return nil, c.Shape()
+	}
+	return items, nil
+}
+
 func decodeSenators(c *client.Client, body []byte) ([]Senator, error) {
-	var env listEnvelope
-	if err := c.Decode(body, &env); err != nil {
+	psRaw, err := decodeEntityRaw(c, body, "ListaParlamentarEmExercicio", "Parlamentares")
+	if err != nil {
 		return nil, err
 	}
-	items := env.Root.Parlamentares.Parlamentar
-	if items == nil {
-		return nil, c.Shape()
+	ps, err := objectOf(c, psRaw)
+	if err != nil {
+		return nil, err
+	}
+	items, err := arrayOf(c, ps["Parlamentar"])
+	if err != nil {
+		return nil, err
 	}
 	out := make([]Senator, 0, len(items))
 	for _, raw := range items {
@@ -235,8 +238,8 @@ func senatorOf(c *client.Client, raw json.RawMessage) (Senator, error) {
 		Gender:   r.reqStr("SexoParlamentar"),
 		Party:    r.optStr("SiglaPartidoParlamentar"),
 		Uf:       r.reqStr("UfParlamentar"),
-		PhotoURL: r.optStr("UrlFotoParlamentar"),
-		PageURL:  r.optStr("UrlPaginaParlamentar"),
+		Photo:    r.optStr("UrlFotoParlamentar"),
+		Page:     r.optStr("UrlPaginaParlamentar"),
 		Email:    r.optStr("EmailParlamentar"),
 	}
 	if !r.ok {

@@ -134,8 +134,8 @@ final class Senado
             gender: self::reqStr($fn, $ip, 'SexoParlamentar'),
             party: self::optStr($fn, $ip, 'SiglaPartidoParlamentar'),
             uf: self::reqStr($fn, $ip, 'UfParlamentar'),
-            photoUrl: self::optStr($fn, $ip, 'UrlFotoParlamentar'),
-            pageUrl: self::optStr($fn, $ip, 'UrlPaginaParlamentar'),
+            photo: self::optStr($fn, $ip, 'UrlFotoParlamentar'),
+            page: self::optStr($fn, $ip, 'UrlPaginaParlamentar'),
             email: self::optStr($fn, $ip, 'EmailParlamentar'),
         );
     }

@@ -7,11 +7,11 @@ module BrasilInterface
       attr_reader gender: String
       attr_reader party: String?
       attr_reader uf: String
-      attr_reader photo_url: String?
-      attr_reader page_url: String?
+      attr_reader photo: String?
+      attr_reader page: String?
       attr_reader email: String?
 
-      def self.new: (code: String, name: String, full_name: String, gender: String, party: String?, uf: String, photo_url: String?, page_url: String?, email: String?) -> instance
+      def self.new: (code: String, name: String, full_name: String, gender: String, party: String?, uf: String, photo: String?, page: String?, email: String?) -> instance
     end
 
     class Matter < Data

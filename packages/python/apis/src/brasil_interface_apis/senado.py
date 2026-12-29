@@ -42,8 +42,8 @@ class Senator:
     gender: str
     party: str | None
     uf: str
-    photo_url: str | None
-    page_url: str | None
+    photo: str | None
+    page: str | None
     email: str | None
 
 
@@ -104,8 +104,8 @@ def _senator_of(fn: str, holder: object) -> Senator:
         gender=_req_str(fn, ip, "SexoParlamentar"),
         party=_opt_str(fn, ip, "SiglaPartidoParlamentar"),
         uf=_req_str(fn, ip, "UfParlamentar"),
-        photo_url=_opt_str(fn, ip, "UrlFotoParlamentar"),
-        page_url=_opt_str(fn, ip, "UrlPaginaParlamentar"),
+        photo=_opt_str(fn, ip, "UrlFotoParlamentar"),
+        page=_opt_str(fn, ip, "UrlPaginaParlamentar"),
         email=_opt_str(fn, ip, "EmailParlamentar"),
     )
 

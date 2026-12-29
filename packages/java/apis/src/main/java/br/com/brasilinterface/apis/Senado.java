@@ -20,8 +20,8 @@ public final class Senado {
       String gender,
       Optional<String> party,
       String uf,
-      Optional<String> photoUrl,
-      Optional<String> pageUrl,
+      Optional<String> photo,
+      Optional<String> page,
       Optional<String> email) {}
 
   /** Identification and basic details of a legislative matter (senado.R7). */
@@ -37,7 +37,7 @@ public final class Senado {
       Optional<String> author,
       Optional<String> presentedOn) {}
 
-  private static Map<String, @Nullable Object> fetchObj(Http.Client client, String path) {
+  private static Map<?, ?> fetchObj(Http.Client client, String path) {
     Http.Reply reply = Http.get(client, path);
     if (reply.status() == 404) {
       throw Http.notFound(client.fn(), "senado.R8");
@@ -54,9 +54,9 @@ public final class Senado {
   public static List<Senator> listSenators(ClientOptions options) {
     String fn = "senado.listSenators";
     Http.Client client = Http.clientOf(fn, BASE, options);
-    Map<String, @Nullable Object> body = fetchObj(client, "/dadosabertos/senador/lista/atual.json");
-    Map<String, @Nullable Object> root = obj(fn, body.get("ListaParlamentarEmExercicio"));
-    Map<String, @Nullable Object> ps = obj(fn, root.get("Parlamentares"));
+    Map<?, ?> body = fetchObj(client, "/dadosabertos/senador/lista/atual.json");
+    Map<?, ?> root = obj(fn, body.get("ListaParlamentarEmExercicio"));
+    Map<?, ?> ps = obj(fn, root.get("Parlamentares"));
     Object list = ps.get("Parlamentar");
     if (!(list instanceof List<?> items)) {
       throw Http.mismatch(fn);
@@ -74,9 +74,8 @@ public final class Senado {
     String fn = "senado.getSenator";
     Http.Client client = Http.clientOf(fn, BASE, options);
     checkCode(fn, code);
-    Map<String, @Nullable Object> body =
-        fetchObj(client, "/dadosabertos/senador/" + code + ".json");
-    Map<String, @Nullable Object> det = obj(fn, body.get("DetalheParlamentar"));
+    Map<?, ?> body = fetchObj(client, "/dadosabertos/senador/" + code + ".json");
+    Map<?, ?> det = obj(fn, body.get("DetalheParlamentar"));
     Object parl = det.get("Parlamentar");
     return isNone(parl) ? Optional.empty() : Optional.of(senatorOf(fn, parl));
   }
@@ -91,9 +90,8 @@ public final class Senado {
     String fn = "senado.getMatter";
     Http.Client client = Http.clientOf(fn, BASE, options);
     checkCode(fn, code);
-    Map<String, @Nullable Object> body =
-        fetchObj(client, "/dadosabertos/materia/" + code + ".json");
-    Map<String, @Nullable Object> det = obj(fn, body.get("DetalheMateria"));
+    Map<?, ?> body = fetchObj(client, "/dadosabertos/materia/" + code + ".json");
+    Map<?, ?> det = obj(fn, body.get("DetalheMateria"));
     Object mat = det.get("Materia");
     return isNone(mat) ? Optional.empty() : Optional.of(matterOf(fn, mat));
   }
@@ -109,15 +107,14 @@ public final class Senado {
     }
   }
 
-  @SuppressWarnings("unchecked")
-  private static Map<String, @Nullable Object> obj(String fn, @Nullable Object value) {
+  private static Map<?, ?> obj(String fn, @Nullable Object value) {
     if (!(value instanceof Map<?, ?> map)) {
       throw Http.mismatch(fn);
     }
-    return (Map<String, @Nullable Object>) map;
+    return map;
   }
 
-  private static String reqStr(String fn, Map<String, @Nullable Object> map, String key) {
+  private static String reqStr(String fn, Map<?, ?> map, String key) {
     Object value = map.get(key);
     if (!(value instanceof String s)) {
       throw Http.mismatch(fn);
@@ -125,7 +122,7 @@ public final class Senado {
     return s;
   }
 
-  private static Optional<String> optStr(String fn, Map<String, @Nullable Object> map, String key) {
+  private static Optional<String> optStr(String fn, Map<?, ?> map, String key) {
     Object value = map.get(key);
     if (isNone(value)) {
       return Optional.empty();
@@ -136,8 +133,7 @@ public final class Senado {
     return Optional.of(s);
   }
 
-  private static Optional<String> optDate(
-      String fn, Map<String, @Nullable Object> map, String key) {
+  private static Optional<String> optDate(String fn, Map<?, ?> map, String key) {
     Optional<String> value = optStr(fn, map, key);
     if (value.isPresent() && BcbSgs.dayOf(value.get()).isEmpty()) {
       throw Http.mismatch(fn);
@@ -146,7 +142,7 @@ public final class Senado {
   }
 
   private static Senator senatorOf(String fn, @Nullable Object holder) {
-    Map<String, @Nullable Object> ip = obj(fn, obj(fn, holder).get("IdentificacaoParlamentar"));
+    Map<?, ?> ip = obj(fn, obj(fn, holder).get("IdentificacaoParlamentar"));
     return new Senator(
         reqStr(fn, ip, "CodigoParlamentar"),
         reqStr(fn, ip, "NomeParlamentar"),
@@ -160,10 +156,10 @@ public final class Senado {
   }
 
   private static Matter matterOf(String fn, @Nullable Object raw) {
-    Map<String, @Nullable Object> m = obj(fn, raw);
-    Map<String, @Nullable Object> im = obj(fn, m.get("IdentificacaoMateria"));
+    Map<?, ?> m = obj(fn, raw);
+    Map<?, ?> im = obj(fn, m.get("IdentificacaoMateria"));
     Object dbRaw = m.get("DadosBasicosMateria");
-    Map<String, @Nullable Object> db = isNone(dbRaw) ? Map.of() : obj(fn, dbRaw);
+    Map<?, ?> db = isNone(dbRaw) ? Map.of() : obj(fn, dbRaw);
     String tram = reqStr(fn, im, "IndicadorTramitando");
     boolean inProgress;
     if ("Sim".equals(tram)) {

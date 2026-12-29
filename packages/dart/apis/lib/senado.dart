@@ -22,8 +22,8 @@ final class Senator {
     required this.gender,
     required this.party,
     required this.uf,
-    required this.photoUrl,
-    required this.pageUrl,
+    required this.photo,
+    required this.page,
     required this.email,
   });
 
@@ -46,10 +46,10 @@ final class Senator {
   final String uf;
 
   /// Official photo URL, or null.
-  final String? photoUrl;
+  final String? photo;
 
   /// Official Senate profile URL, or null.
-  final String? pageUrl;
+  final String? page;
 
   /// Institutional Senate e-mail, or null.
   final String? email;
@@ -158,8 +158,8 @@ Senator _senatorOf(String fn, Object? holder) {
     gender: _reqStr(fn, ip, 'SexoParlamentar'),
     party: _optStr(fn, ip, 'SiglaPartidoParlamentar'),
     uf: _reqStr(fn, ip, 'UfParlamentar'),
-    photoUrl: _optStr(fn, ip, 'UrlFotoParlamentar'),
-    pageUrl: _optStr(fn, ip, 'UrlPaginaParlamentar'),
+    photo: _optStr(fn, ip, 'UrlFotoParlamentar'),
+    page: _optStr(fn, ip, 'UrlPaginaParlamentar'),
     email: _optStr(fn, ip, 'EmailParlamentar'),
   );
 }

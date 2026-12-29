@@ -23,8 +23,8 @@ Map<String, Object?> _jsonSenator(senado.Senator r) => {
   'gender': r.gender,
   'party': r.party,
   'uf': r.uf,
-  'photoUrl': r.photoUrl,
-  'pageUrl': r.pageUrl,
+  'photo': r.photo,
+  'page': r.page,
   'email': r.email,
 };
 

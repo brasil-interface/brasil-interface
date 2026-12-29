@@ -11,8 +11,8 @@ public sealed record Senator(
     string Gender,
     string? Party,
     string Uf,
-    Uri? PhotoUrl,
-    Uri? PageUrl,
+    string? Photo,
+    string? Page,
     string? Email);
 
 /// <summary>Identification and basic details of a legislative matter (senado.R7).</summary>
@@ -184,17 +184,6 @@ public static class Senado
         return value;
     }
 
-    private static Uri? OptUri(string fn, JsonElement? obj, string key)
-    {
-        string? value = OptStr(fn, obj, key);
-        if (value is null)
-        {
-            return null;
-        }
-
-        return Uri.TryCreate(value, UriKind.Absolute, out Uri? uri) ? uri : throw Item.Mismatch(fn);
-    }
-
     private static Senator SenatorOf(string fn, JsonElement holder)
     {
         JsonElement ip = ReqObj(fn, ReqObj(fn, holder), "IdentificacaoParlamentar");
@@ -205,8 +194,8 @@ public static class Senado
             ReqStr(fn, ip, "SexoParlamentar"),
             OptStr(fn, ip, "SiglaPartidoParlamentar"),
             ReqStr(fn, ip, "UfParlamentar"),
-            OptUri(fn, ip, "UrlFotoParlamentar"),
-            OptUri(fn, ip, "UrlPaginaParlamentar"),
+            OptStr(fn, ip, "UrlFotoParlamentar"),
+            OptStr(fn, ip, "UrlPaginaParlamentar"),
             OptStr(fn, ip, "EmailParlamentar"));
     }
 

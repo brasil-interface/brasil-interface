@@ -66,8 +66,8 @@ def senator_of(holder: object) -> dict[str, Any]:
         "gender": req_str(ip, "SexoParlamentar"),
         "party": opt_str(ip, "SiglaPartidoParlamentar"),
         "uf": req_str(ip, "UfParlamentar"),
-        "photoUrl": opt_str(ip, "UrlFotoParlamentar"),
-        "pageUrl": opt_str(ip, "UrlPaginaParlamentar"),
+        "photo": opt_str(ip, "UrlFotoParlamentar"),
+        "page": opt_str(ip, "UrlPaginaParlamentar"),
         "email": opt_str(ip, "EmailParlamentar"),
     }
 

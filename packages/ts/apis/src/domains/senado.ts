@@ -11,8 +11,8 @@ export interface Senator {
   readonly gender: string;
   readonly party: string | null;
   readonly uf: string;
-  readonly photoUrl: string | null;
-  readonly pageUrl: string | null;
+  readonly photo: string | null;
+  readonly page: string | null;
   readonly email: string | null;
 }
 
@@ -76,8 +76,8 @@ function senatorOf(fn: string, holder: unknown): Senator {
     gender: textOf(fn, ip["SexoParlamentar"]),
     party: optText(fn, ip, "SiglaPartidoParlamentar"),
     uf: textOf(fn, ip["UfParlamentar"]),
-    photoUrl: optText(fn, ip, "UrlFotoParlamentar"),
-    pageUrl: optText(fn, ip, "UrlPaginaParlamentar"),
+    photo: optText(fn, ip, "UrlFotoParlamentar"),
+    page: optText(fn, ip, "UrlPaginaParlamentar"),
     email: optText(fn, ip, "EmailParlamentar"),
   };
 }
@@ -114,10 +114,8 @@ async function fetchJson(
   fn: string,
   path: string,
   options: ClientOptions | undefined,
-  validate?: () => void,
 ): Promise<Record<string, unknown>> {
   const client = clientOf(fn, BASE_URL, options);
-  validate?.();
   const reply = await get(client, path);
   if (reply.status === 404) {
     throw new BrasilInterfaceApiError("not_found", fn, `${fn}: HTTP 404`, { rule: "senado.R8" });

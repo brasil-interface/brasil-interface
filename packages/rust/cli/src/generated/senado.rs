@@ -120,14 +120,14 @@ pub const MCP_MEMBERS: &[McpMember] = &[
         tool: "api_call",
         line: "- senado.listSenators(): List senators currently in office. Provenance: consensus, sources: Senado Federal Dados Abertos REST API; Senado Federal Dados Abertos XSD schemas (DetalheParlamentarv6, DetalheMateriav7).",
         input: "{\"type\":\"object\",\"properties\":{\"domain\":{\"type\":\"string\",\"const\":\"senado\"},\"op\":{\"type\":\"string\",\"const\":\"listSenators\"},\"args\":{\"type\":\"array\",\"maxItems\":0},\"options\":{\"type\":\"object\",\"properties\":{\"timeout\":{\"type\":\"integer\"},\"userAgent\":{\"type\":\"string\"}},\"additionalProperties\":false}},\"required\":[\"domain\",\"op\",\"args\"],\"additionalProperties\":false}",
-        output: "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"name\":{\"type\":\"string\"},\"fullName\":{\"type\":\"string\"},\"gender\":{\"type\":\"string\"},\"party\":{\"type\":[\"string\",\"null\"]},\"uf\":{\"type\":\"string\"},\"photoUrl\":{\"type\":[\"string\",\"null\"]},\"pageUrl\":{\"type\":[\"string\",\"null\"]},\"email\":{\"type\":[\"string\",\"null\"]}},\"required\":[\"code\",\"name\",\"fullName\",\"gender\",\"party\",\"uf\",\"photoUrl\",\"pageUrl\",\"email\"],\"additionalProperties\":false}}",
+        output: "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"name\":{\"type\":\"string\"},\"fullName\":{\"type\":\"string\"},\"gender\":{\"type\":\"string\"},\"party\":{\"type\":[\"string\",\"null\"]},\"uf\":{\"type\":\"string\"},\"photo\":{\"type\":[\"string\",\"null\"]},\"page\":{\"type\":[\"string\",\"null\"]},\"email\":{\"type\":[\"string\",\"null\"]}},\"required\":[\"code\",\"name\",\"fullName\",\"gender\",\"party\",\"uf\",\"photo\",\"page\",\"email\"],\"additionalProperties\":false}}",
         object: false,
     },
     McpMember {
         tool: "api_call",
         line: "- senado.getSenator(code): Look up a senator's identification details by numeric code. Provenance: consensus, sources: Senado Federal Dados Abertos REST API; Senado Federal Dados Abertos XSD schemas (DetalheParlamentarv6, DetalheMateriav7).",
         input: "{\"type\":\"object\",\"properties\":{\"domain\":{\"type\":\"string\",\"const\":\"senado\"},\"op\":{\"type\":\"string\",\"const\":\"getSenator\"},\"args\":{\"type\":\"array\",\"prefixItems\":[{\"type\":\"integer\"}],\"items\":false,\"minItems\":1,\"maxItems\":1},\"options\":{\"type\":\"object\",\"properties\":{\"timeout\":{\"type\":\"integer\"},\"userAgent\":{\"type\":\"string\"}},\"additionalProperties\":false}},\"required\":[\"domain\",\"op\",\"args\"],\"additionalProperties\":false}",
-        output: "{\"type\":[\"object\",\"null\"],\"properties\":{\"code\":{\"type\":\"string\"},\"name\":{\"type\":\"string\"},\"fullName\":{\"type\":\"string\"},\"gender\":{\"type\":\"string\"},\"party\":{\"type\":[\"string\",\"null\"]},\"uf\":{\"type\":\"string\"},\"photoUrl\":{\"type\":[\"string\",\"null\"]},\"pageUrl\":{\"type\":[\"string\",\"null\"]},\"email\":{\"type\":[\"string\",\"null\"]}},\"required\":[\"code\",\"name\",\"fullName\",\"gender\",\"party\",\"uf\",\"photoUrl\",\"pageUrl\",\"email\"],\"additionalProperties\":false}",
+        output: "{\"type\":[\"object\",\"null\"],\"properties\":{\"code\":{\"type\":\"string\"},\"name\":{\"type\":\"string\"},\"fullName\":{\"type\":\"string\"},\"gender\":{\"type\":\"string\"},\"party\":{\"type\":[\"string\",\"null\"]},\"uf\":{\"type\":\"string\"},\"photo\":{\"type\":[\"string\",\"null\"]},\"page\":{\"type\":[\"string\",\"null\"]},\"email\":{\"type\":[\"string\",\"null\"]}},\"required\":[\"code\",\"name\",\"fullName\",\"gender\",\"party\",\"uf\",\"photo\",\"page\",\"email\"],\"additionalProperties\":false}",
         object: false,
     },
     McpMember {
@@ -197,8 +197,8 @@ fn senado_senator(item: &senado::Senator) -> Value {
         "gender": item.gender,
         "party": item.party,
         "uf": item.uf,
-        "photoUrl": item.photo_url,
-        "pageUrl": item.page_url,
+        "photo": item.photo,
+        "page": item.page,
         "email": item.email,
     })
 }

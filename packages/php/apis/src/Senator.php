@@ -14,8 +14,8 @@ final readonly class Senator
         public string $gender,
         public ?string $party,
         public string $uf,
-        public ?string $photoUrl,
-        public ?string $pageUrl,
+        public ?string $photo,
+        public ?string $page,
         public ?string $email,
     ) {}
 }

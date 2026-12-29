@@ -157,8 +157,8 @@
      "gender": "Masculino",
      "party": "REPUBLICANOS",
      "uf": "AC",
-     "photoUrl": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg",
-     "pageUrl": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672",
+     "photo": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg",
+     "page": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672",
      "email": "sen.alanrick@senado.leg.br"
     }
    },
@@ -190,8 +190,8 @@
      "gender": "Masculino",
      "party": "PP",
      "uf": "MG",
-     "photoUrl": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5257.jpg",
-     "pageUrl": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5257",
+     "photo": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5257.jpg",
+     "page": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5257",
      "email": null
     }
    },
@@ -390,8 +390,8 @@
       "gender": "Masculino",
       "party": "REPUBLICANOS",
       "uf": "AC",
-      "photoUrl": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg",
-      "pageUrl": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672",
+      "photo": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg",
+      "page": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672",
       "email": "sen.alanrick@senado.leg.br"
      },
      {
@@ -401,8 +401,8 @@
       "gender": "Masculino",
       "party": "PP",
       "uf": "MG",
-      "photoUrl": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5257.jpg",
-      "pageUrl": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5257",
+      "photo": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5257.jpg",
+      "page": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5257",
       "email": null
      }
     ]

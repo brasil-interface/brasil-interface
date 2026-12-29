@@ -4,7 +4,7 @@ defmodule BrasilInterface.Senado.Senator do
 
   alias BrasilInterface.Apis.Shape
 
-  defstruct [:code, :name, :full_name, :gender, :party, :uf, :photo_url, :page_url, :email]
+  defstruct [:code, :name, :full_name, :gender, :party, :uf, :photo, :page, :email]
 
   @type t :: %__MODULE__{
           code: String.t(),
@@ -13,8 +13,8 @@ defmodule BrasilInterface.Senado.Senator do
           gender: String.t(),
           party: String.t() | nil,
           uf: String.t(),
-          photo_url: String.t() | nil,
-          page_url: String.t() | nil,
+          photo: String.t() | nil,
+          page: String.t() | nil,
           email: String.t() | nil
         }
 
@@ -33,8 +33,8 @@ defmodule BrasilInterface.Senado.Senator do
       gender: req_str(fun, ip, "SexoParlamentar"),
       party: opt_str(fun, ip, "SiglaPartidoParlamentar"),
       uf: req_str(fun, ip, "UfParlamentar"),
-      photo_url: opt_str(fun, ip, "UrlFotoParlamentar"),
-      page_url: opt_str(fun, ip, "UrlPaginaParlamentar"),
+      photo: opt_str(fun, ip, "UrlFotoParlamentar"),
+      page: opt_str(fun, ip, "UrlPaginaParlamentar"),
       email: opt_str(fun, ip, "EmailParlamentar")
     }
   end

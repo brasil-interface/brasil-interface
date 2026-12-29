@@ -64,8 +64,8 @@ final class GeneratedSenado {
     json.put("gender", i.gender());
     json.put("party", Adapter.orNull(i.party()));
     json.put("uf", i.uf());
-    json.put("photoUrl", Adapter.orNull(i.photoUrl()));
-    json.put("pageUrl", Adapter.orNull(i.pageUrl()));
+    json.put("photo", Adapter.orNull(i.photo()));
+    json.put("page", Adapter.orNull(i.page()));
     json.put("email", Adapter.orNull(i.email()));
     return json;
   }

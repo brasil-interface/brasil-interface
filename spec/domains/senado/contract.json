@@ -19,8 +19,8 @@
       "gender": "string",
       "party": "optional<string>",
       "uf": "string",
-      "photoUrl": "optional<string>",
-      "pageUrl": "optional<string>",
+      "photo": "optional<string>",
+      "page": "optional<string>",
       "email": "optional<string>"
     },
     "Matter": {
@@ -94,8 +94,8 @@
     {
       "id": "senado.R5",
       "text": {
-        "pt-BR": "A resposta de sucesso de `listSenators` é um objeto JSON com o objeto `ListaParlamentarEmExercicio`, contendo o objeto `Parlamentares` e a lista `Parlamentar`. Cada item é um objeto com `IdentificacaoParlamentar` que vira `Senator`: `code` (`CodigoParlamentar`, texto), `name` (`NomeParlamentar`, texto), `fullName` (`NomeCompletoParlamentar`, texto), `gender` (`SexoParlamentar`, texto), `party` (`SiglaPartidoParlamentar`, texto opcional), `uf` (`UfParlamentar`, texto), `photoUrl` (`UrlFotoParlamentar`, texto opcional), `pageUrl` (`UrlPaginaParlamentar`, texto opcional) e `email` (`EmailParlamentar`, texto opcional; ausente em 1 dos 81 senadores em 2026-12-29). Campo opcional ausente ou `null` vira none. A lista mantém a ordem devolvida pelo serviço. Qualquer forma diferente ou campo obrigatório ausente gera `upstream`.",
-        "en": "A success reply of `listSenators` is a JSON object with object `ListaParlamentarEmExercicio`, containing object `Parlamentares` and list `Parlamentar`. Each item is an object with `IdentificacaoParlamentar` mapped to `Senator`: `code` (`CodigoParlamentar`, string), `name` (`NomeParlamentar`, string), `fullName` (`NomeCompletoParlamentar`, string), `gender` (`SexoParlamentar`, string), `party` (`SiglaPartidoParlamentar`, optional string), `uf` (`UfParlamentar`, string), `photoUrl` (`UrlFotoParlamentar`, optional string), `pageUrl` (`UrlPaginaParlamentar`, optional string) and `email` (`EmailParlamentar`, optional string; missing on 1 of 81 senators on 2026-12-29). A missing or `null` optional field becomes none. The list keeps the service order. Any other shape or missing required field raises `upstream`."
+        "pt-BR": "A resposta de sucesso de `listSenators` é um objeto JSON com o objeto `ListaParlamentarEmExercicio`, contendo o objeto `Parlamentares` e a lista `Parlamentar`. Cada item é um objeto com `IdentificacaoParlamentar` que vira `Senator`: `code` (`CodigoParlamentar`, texto), `name` (`NomeParlamentar`, texto), `fullName` (`NomeCompletoParlamentar`, texto), `gender` (`SexoParlamentar`, texto), `party` (`SiglaPartidoParlamentar`, texto opcional), `uf` (`UfParlamentar`, texto), `photo` (`UrlFotoParlamentar`, texto opcional), `page` (`UrlPaginaParlamentar`, texto opcional) e `email` (`EmailParlamentar`, texto opcional; ausente em 1 dos 81 senadores em 2026-12-29). Campo opcional ausente ou `null` vira none. A lista mantém a ordem devolvida pelo serviço. Qualquer forma diferente ou campo obrigatório ausente gera `upstream`.",
+        "en": "A success reply of `listSenators` is a JSON object with object `ListaParlamentarEmExercicio`, containing object `Parlamentares` and list `Parlamentar`. Each item is an object with `IdentificacaoParlamentar` mapped to `Senator`: `code` (`CodigoParlamentar`, string), `name` (`NomeParlamentar`, string), `fullName` (`NomeCompletoParlamentar`, string), `gender` (`SexoParlamentar`, string), `party` (`SiglaPartidoParlamentar`, optional string), `uf` (`UfParlamentar`, string), `photo` (`UrlFotoParlamentar`, optional string), `page` (`UrlPaginaParlamentar`, optional string) and `email` (`EmailParlamentar`, optional string; missing on 1 of 81 senators on 2026-12-29). A missing or `null` optional field becomes none. The list keeps the service order. Any other shape or missing required field raises `upstream`."
       },
       "provenance": "consensus",
       "sources": [
@@ -237,8 +237,8 @@
           "gender": "IdentificacaoParlamentar.SexoParlamentar",
           "party": "IdentificacaoParlamentar.SiglaPartidoParlamentar (optional)",
           "uf": "IdentificacaoParlamentar.UfParlamentar",
-          "photoUrl": "IdentificacaoParlamentar.UrlFotoParlamentar (optional)",
-          "pageUrl": "IdentificacaoParlamentar.UrlPaginaParlamentar (optional)",
+          "photo": "IdentificacaoParlamentar.UrlFotoParlamentar (optional)",
+          "page": "IdentificacaoParlamentar.UrlPaginaParlamentar (optional)",
           "email": "IdentificacaoParlamentar.EmailParlamentar (optional)"
         }
       }
@@ -308,8 +308,8 @@
           "gender": "IdentificacaoParlamentar.SexoParlamentar",
           "party": "IdentificacaoParlamentar.SiglaPartidoParlamentar (optional)",
           "uf": "IdentificacaoParlamentar.UfParlamentar",
-          "photoUrl": "IdentificacaoParlamentar.UrlFotoParlamentar (optional)",
-          "pageUrl": "IdentificacaoParlamentar.UrlPaginaParlamentar (optional)",
+          "photo": "IdentificacaoParlamentar.UrlFotoParlamentar (optional)",
+          "page": "IdentificacaoParlamentar.UrlPaginaParlamentar (optional)",
           "email": "IdentificacaoParlamentar.EmailParlamentar (optional)"
         }
       }
@@ -401,8 +401,8 @@
             "gender": "Masculino",
             "party": "REPUBLICANOS",
             "uf": "AC",
-            "photoUrl": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg",
-            "pageUrl": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672",
+            "photo": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg",
+            "page": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672",
             "email": "sen.alanrick@senado.leg.br"
           },
           {
@@ -412,8 +412,8 @@
             "gender": "Masculino",
             "party": "PP",
             "uf": "MG",
-            "photoUrl": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5257.jpg",
-            "pageUrl": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5257",
+            "photo": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5257.jpg",
+            "page": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5257",
             "email": null
           }
         ]
@@ -517,8 +517,8 @@
           "gender": "Masculino",
           "party": "REPUBLICANOS",
           "uf": "AC",
-          "photoUrl": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg",
-          "pageUrl": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672",
+          "photo": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg",
+          "page": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672",
           "email": "sen.alanrick@senado.leg.br"
         }
       },
@@ -550,8 +550,8 @@
           "gender": "Masculino",
           "party": "PP",
           "uf": "MG",
-          "photoUrl": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5257.jpg",
-          "pageUrl": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5257",
+          "photo": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5257.jpg",
+          "page": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5257",
           "email": null
         }
       },

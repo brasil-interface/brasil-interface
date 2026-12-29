@@ -4,7 +4,7 @@ module BrasilInterface
   # Senado Federal Open Data API client (senado.R1 to R10).
   module Senado
     # Public identification details of a senator (senado.R5, senado.R6, DEC-512).
-    Senator = Data.define(:code, :name, :full_name, :gender, :party, :uf, :photo_url, :page_url, :email)
+    Senator = Data.define(:code, :name, :full_name, :gender, :party, :uf, :photo, :page, :email)
     # Identification and basic details of a legislative matter (senado.R7).
     Matter = Data.define(:code, :identification, :subtype, :subtype_description, :number, :year, :in_progress,
       :summary, :author, :presented_on)
@@ -99,7 +99,7 @@ module BrasilInterface
       Senator.new(code: req_str(fn, ip, "CodigoParlamentar"), name: req_str(fn, ip, "NomeParlamentar"),
         full_name: req_str(fn, ip, "NomeCompletoParlamentar"), gender: req_str(fn, ip, "SexoParlamentar"),
         party: opt_str(fn, ip, "SiglaPartidoParlamentar"), uf: req_str(fn, ip, "UfParlamentar"),
-        photo_url: opt_str(fn, ip, "UrlFotoParlamentar"), page_url: opt_str(fn, ip, "UrlPaginaParlamentar"),
+        photo: opt_str(fn, ip, "UrlFotoParlamentar"), page: opt_str(fn, ip, "UrlPaginaParlamentar"),
         email: opt_str(fn, ip, "EmailParlamentar"))
     end
 

@@ -25,9 +25,9 @@ pub struct Senator {
     /// State abbreviation (UF).
     pub uf: String,
     /// Official photo URL, if present.
-    pub photo_url: Option<String>,
+    pub photo: Option<String>,
     /// Official Senate profile URL, if present.
-    pub page_url: Option<String>,
+    pub page: Option<String>,
     /// Institutional Senate e-mail, if present.
     pub email: Option<String>,
 }
@@ -127,8 +127,8 @@ fn senator_of(client: &Client, value: &Value) -> Result<Senator, ApiError> {
         gender: req_str(client, ip, "SexoParlamentar")?,
         party: opt_str(client, ip, "SiglaPartidoParlamentar")?,
         uf: req_str(client, ip, "UfParlamentar")?,
-        photo_url: opt_str(client, ip, "UrlFotoParlamentar")?,
-        page_url: opt_str(client, ip, "UrlPaginaParlamentar")?,
+        photo: opt_str(client, ip, "UrlFotoParlamentar")?,
+        page: opt_str(client, ip, "UrlPaginaParlamentar")?,
         email: opt_str(client, ip, "EmailParlamentar")?,
     })
 }
