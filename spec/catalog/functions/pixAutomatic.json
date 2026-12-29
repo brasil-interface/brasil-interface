@@ -1,0 +1,135 @@
+[
+ {
+  "id": "pixAutomatic.buildCharge",
+  "domain": "pixAutomatic",
+  "op": "buildCharge",
+  "family": "payments",
+  "kind": "build",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "bcb-pix-api"
+  ],
+  "note": ""
+ },
+ {
+  "id": "pixAutomatic.buildConfirmation",
+  "domain": "pixAutomatic",
+  "op": "buildConfirmation",
+  "family": "payments",
+  "kind": "build",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "bcb-pix-api"
+  ],
+  "note": ""
+ },
+ {
+  "id": "pixAutomatic.buildRecurrence",
+  "domain": "pixAutomatic",
+  "op": "buildRecurrence",
+  "family": "payments",
+  "kind": "build",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "bcb-pix-api"
+  ],
+  "note": ""
+ },
+ {
+  "id": "pixAutomatic.getCharges",
+  "domain": "pixAutomatic",
+  "op": "getCharges",
+  "family": "payments",
+  "kind": "convert",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "bcb-pix-api"
+  ],
+  "note": ""
+ },
+ {
+  "id": "pixAutomatic.getRecurrenceInfo",
+  "domain": "pixAutomatic",
+  "op": "getRecurrenceInfo",
+  "family": "payments",
+  "kind": "inspect",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "bcb-pix-api"
+  ],
+  "note": ""
+ },
+ {
+  "id": "pixAutomatic.getRecurrences",
+  "domain": "pixAutomatic",
+  "op": "getRecurrences",
+  "family": "payments",
+  "kind": "convert",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "bcb-pix-api"
+  ],
+  "note": ""
+ },
+ {
+  "id": "pixAutomatic.isValidRecurrenceId",
+  "domain": "pixAutomatic",
+  "op": "isValidRecurrenceId",
+  "family": "payments",
+  "kind": "predicate",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "bcb-pix-api"
+  ],
+  "note": ""
+ }
+]

@@ -37,6 +37,10 @@ impl Object {
             .find(|(key, _)| key == name)
             .map(|(_, value)| value)
     }
+
+    pub const fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
 }
 
 /// The reader of one body: the function it is for, and the rule of the body and of its fields.

@@ -186,6 +186,12 @@ PHONE_AREA_CODES = {
     "99": "MA",
 }
 
+# pixAutomatic.R5
+PIX_AUTOMATIC_CHOICES = {
+    "frequency": ["SEMANAL", "MENSAL", "TRIMESTRAL", "SEMESTRAL", "ANUAL"],
+    "retryPolicy": ["NAO_PERMITE", "PERMITE_3R_7D"],
+}
+
 # state.R3
 STATE_REGIONS = {
     "CO": "Centro-Oeste",

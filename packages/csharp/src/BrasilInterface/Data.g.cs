@@ -173,6 +173,14 @@ internal static class Data
             ["99"] = "MA",
         };
 
+    // pixAutomatic.R5
+    internal static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> PixAutomaticChoices =
+        new Dictionary<string, IReadOnlyList<string>>
+        {
+            ["frequency"] = ["SEMANAL", "MENSAL", "TRIMESTRAL", "SEMESTRAL", "ANUAL"],
+            ["retryPolicy"] = ["NAO_PERMITE", "PERMITE_3R_7D"],
+        };
+
     // state.R3
     internal static readonly IReadOnlyDictionary<string, string> StateRegions =
         new Dictionary<string, string>

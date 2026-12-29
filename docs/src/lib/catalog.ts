@@ -203,6 +203,7 @@ const DOMAIN_TITLE_ES: Record<string, string> = {
   pis: 'PIS/PASEP',
   pixCharge: 'Cobro Pix',
   pixPayment: 'Pix recibido',
+  pixAutomatic: 'Pix Automático',
   pixCode: 'Código BR de Pix',
   renavam: 'RENAVAM',
   voterId: 'Título electoral',
@@ -300,7 +301,7 @@ export const CATEGORY_GROUPS: {
     id: 'payments',
     label: { 'pt-BR': 'Pagamentos', en: 'Payments', es: 'Pagos' },
     package: 'core',
-    domains: ['pixCode', 'pixCharge', 'pixPayment', 'boleto', 'iban', 'bank', 'rent'],
+    domains: ['pixCode', 'pixCharge', 'pixPayment', 'pixAutomatic', 'boleto', 'iban', 'bank', 'rent'],
   },
   {
     id: 'data',

@@ -93,6 +93,11 @@ def phoneAreaCodes : List (String × String) :=
     ("98", "MA"),
     ("99", "MA") ]
 
+/-- pixAutomatic.R5 -/
+def pixAutomaticChoices : List (String × List String) :=
+  [ ("frequency", ["SEMANAL", "MENSAL", "TRIMESTRAL", "SEMESTRAL", "ANUAL"]),
+    ("retryPolicy", ["NAO_PERMITE", "PERMITE_3R_7D"]) ]
+
 /-- state.R3 -/
 def stateRegions : List (String × String) :=
   [ ("CO", "Centro-Oeste"),

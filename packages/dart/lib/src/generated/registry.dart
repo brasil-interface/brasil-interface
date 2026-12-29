@@ -45,6 +45,7 @@ import 'package:brasil_interface/src/generated/registry/number.dart';
 import 'package:brasil_interface/src/generated/registry/passport.dart';
 import 'package:brasil_interface/src/generated/registry/phone.dart';
 import 'package:brasil_interface/src/generated/registry/pis.dart';
+import 'package:brasil_interface/src/generated/registry/pix_automatic.dart';
 import 'package:brasil_interface/src/generated/registry/pix_charge.dart';
 import 'package:brasil_interface/src/generated/registry/pix_code.dart';
 import 'package:brasil_interface/src/generated/registry/pix_key.dart';
@@ -131,6 +132,7 @@ const Map<String, List<String>> declared = {
   ...passportDeclared,
   ...phoneDeclared,
   ...pisDeclared,
+  ...pixAutomaticDeclared,
   ...pixChargeDeclared,
   ...pixCodeDeclared,
   ...pixKeyDeclared,
@@ -194,6 +196,7 @@ const Map<String, List<String>> params = {
   ...passportParams,
   ...phoneParams,
   ...pisParams,
+  ...pixAutomaticParams,
   ...pixChargeParams,
   ...pixCodeParams,
   ...pixKeyParams,
@@ -313,6 +316,7 @@ final Map<String, Entry> registry = {
   ...passportEntries,
   ...phoneEntries,
   ...pisEntries,
+  ...pixAutomaticEntries,
   ...pixChargeEntries,
   ...pixCodeEntries,
   ...pixKeyEntries,

@@ -6,7 +6,7 @@ namespace BrasilInterface;
 
 /// <summary>
 /// The rules the Pix bodies share: the JSON quoting, the amounts and the reader of the text fields (pixFields.ts).
-/// Internal: the public functions are in <see cref="PixCharge"/>, <see cref="PixPayment"/> and <c>PixAutomatic</c>.
+/// Internal: the public functions are in <see cref="PixCharge"/>, <see cref="PixPayment"/> and <see cref="PixAutomatic"/>.
 /// </summary>
 internal static class PixFields
 {
