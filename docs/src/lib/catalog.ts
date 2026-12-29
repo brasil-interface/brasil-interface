@@ -275,6 +275,12 @@ export function mcpRefHref(locale: Locale): string {
   return '/mcp/ferramentas/';
 }
 
+export function sqlHref(locale: Locale): string {
+  if (locale === 'en') return '/en/sql/';
+  if (locale === 'es') return '/es/sql/';
+  return '/sql/';
+}
+
 // A split domain (DEC-3) has one entry per package with the same id; `package` picks the entry a category lists.
 export const CATEGORY_GROUPS: {
   id: string;

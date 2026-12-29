@@ -58,6 +58,8 @@
             dart = [ dart ];
             elixir = [ elixir erlang ];
             docs = [ nodejs_24 ];
+            # The oldest PostgreSQL the script supports.
+            sql = [ postgresql_15 ];
           };
           # Host profiles can leak -L/usr/lib and host libs into the shell; native builds must not see them.
           mk = extra: pkgs.mkShell {
