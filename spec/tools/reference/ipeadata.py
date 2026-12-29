@@ -48,6 +48,7 @@ def present(row: dict[str, Any], name: str) -> object:
 
 
 def req_str(row: dict[str, Any], name: str) -> str:
+    """Return a required string field or raise upstream."""
     v = present(row, name)
     if not isinstance(v, str):
         raise RefError(kind="upstream")
@@ -55,6 +56,7 @@ def req_str(row: dict[str, Any], name: str) -> str:
 
 
 def opt_str(row: dict[str, Any], name: str) -> str | None:
+    """Return an optional string field (null -> None) or raise upstream."""
     v = present(row, name)
     if v is None:
         return None
@@ -64,6 +66,7 @@ def opt_str(row: dict[str, Any], name: str) -> str | None:
 
 
 def opt_bool(row: dict[str, Any], name: str) -> bool | None:
+    """Return an optional boolean field (null -> None) or raise upstream."""
     v = present(row, name)
     if v is None:
         return None
@@ -73,6 +76,7 @@ def opt_bool(row: dict[str, Any], name: str) -> bool | None:
 
 
 def req_int32(row: dict[str, Any], name: str) -> int:
+    """Return a required Edm.Int32 field or raise upstream."""
     v = present(row, name)
     text = decimal_text(v)
     if not re.fullmatch(r"-?[0-9]+", text):
@@ -119,6 +123,7 @@ def plain_decimal(v: object) -> str | None:
 
 
 def iso_date_prefix(raw: object) -> str:
+    """Return the validated YYYY-MM-DD prefix of an ISO date or DateTimeOffset string."""
     if not isinstance(raw, str):
         raise RefError(kind="upstream")
     m = DATE_PREFIX_RE.match(raw)
@@ -131,6 +136,7 @@ def iso_date_prefix(raw: object) -> str:
 
 
 def metadata_of(item: object) -> dict[str, Any]:
+    """Parse one Metadados row into a SeriesMetadata dict (ipeadata.R3)."""
     if not isinstance(item, dict):
         raise RefError(kind="upstream")
     row = cast("dict[str, Any]", item)
@@ -154,6 +160,7 @@ def metadata_of(item: object) -> dict[str, Any]:
 
 
 def value_of(item: object) -> dict[str, Any]:
+    """Parse one Valor row into a SeriesValue dict (ipeadata.R4)."""
     if not isinstance(item, dict):
         raise RefError(kind="upstream")
     row = cast("dict[str, Any]", item)
