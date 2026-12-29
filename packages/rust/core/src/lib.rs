@@ -37,6 +37,7 @@ pub mod cst_ibs_cbs;
 pub mod cte_key;
 pub mod currency;
 pub mod date;
+pub mod document_scan;
 pub mod email;
 #[doc(hidden)]
 pub mod explain;

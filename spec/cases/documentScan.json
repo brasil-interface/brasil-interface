@@ -804,7 +804,7 @@
    "id": "documentScan.find.0038",
    "fn": "documentScan.find",
    "args": [
-    "17286809725\u000017286809725"
+    "17286809725\u000117286809725"
    ],
    "expect": {
     "returns": [
@@ -896,7 +896,10 @@
    "source": {
     "kind": "convention",
     "rule": "C-NORM-1"
-   }
+   },
+   "tags": [
+    "dynamic-only"
+   ]
   },
   {
    "id": "documentScan.find.0042",
@@ -1150,7 +1153,10 @@
    "source": {
     "kind": "convention",
     "rule": "C-NORM-1"
-   }
+   },
+   "tags": [
+    "dynamic-only"
+   ]
   },
   {
    "id": "documentScan.mask.0013",

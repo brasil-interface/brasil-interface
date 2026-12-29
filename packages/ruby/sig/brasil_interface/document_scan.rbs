@@ -1,0 +1,33 @@
+module BrasilInterface
+  module DocumentScan
+    class DocumentMatch < Data
+      attr_reader type: String
+      attr_reader value: String
+      attr_reader start: Integer
+      attr_reader end: Integer
+
+      def self.new: (type: String, value: String, start: Integer, end: Integer) -> instance
+    end
+
+    class Found < Data
+      attr_reader type: String
+      attr_reader value: String
+      attr_reader from: Integer
+      attr_reader to: Integer
+
+      def self.new: (type: String, value: String, from: Integer, to: Integer) -> instance
+    end
+
+    MAX_CODE_POINTS: Integer
+    CANDIDATE: Regexp
+    ZEROS: Regexp
+    CNPJ_MASK: String
+
+    def self?.find: (value) -> Array[DocumentMatch]
+    def self?.mask: (value) -> String
+    private def self.checked: (String fn, value value) -> String
+    private def checked: (String fn, value value) -> String
+    private def self.matches: (String text) -> Array[Found]
+    private def matches: (String text) -> Array[Found]
+  end
+end
