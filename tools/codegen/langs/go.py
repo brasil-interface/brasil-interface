@@ -22,6 +22,8 @@ SCALARS = {"string": "string", "bool": "bool", "decimal": "string", "date": "str
 READERS = {"string": "argString", "int64": "argInt"}
 # The rule of a uf argument that is not text: C-NORM-9, except where a domain names its own (state.R5).
 UF_RULES = {"state": "state.R5"}
+# The largest record passed by value: gocritic's hugeParam reports a bigger one.
+MAX_VALUE_BYTES = 80
 # The client options every network call takes (C-NET-5), sorted as the generator emits them.
 CLIENT_OPTIONS = ["baseUrl", "timeout", "userAgent"]
 
@@ -81,6 +83,22 @@ def go_type(d: model.Domain, t: str) -> str:
     return f"{pkg(d)}.{short}"
 
 
+def by_pointer(d: model.Domain, t: str) -> bool:
+    """Return whether a parameter is a pointer: a record over the size gocritic's hugeParam lets through.
+
+    A required text field is a string (16 bytes), an optional one a pointer (8 bytes).
+    """
+    name = model.record_name(t)
+    if name is None:
+        return False
+    return sum(8 if model.inner(f, "optional") is not None else 16 for f in d.types[name].values()) > MAX_VALUE_BYTES
+
+
+def param_type(d: model.Domain, t: str) -> str:
+    """Return the Go type of a parameter."""
+    return f"{'*' if by_pointer(d, t) else ''}{go_type(d, t)}"
+
+
 def result_types(d: model.Domain, f: model.Function) -> list[str]:
     """Return the Go results: none is a nil pointer when the call can also fail, else a false bool (C-ERR-5)."""
     item = model.inner(f.returns, "optional")
@@ -93,7 +111,7 @@ def result_types(d: model.Domain, f: model.Function) -> list[str]:
 def pin(d: model.Domain, f: model.Function) -> tuple[str, str]:
     """Return the pinned signature of a function and the native function it must equal."""
     params = ["context.Context"] if d.package == "apis" else []
-    params += [go_type(d, p["type"]) for p in f.params]
+    params += [param_type(d, p["type"]) for p in f.params]
     if f.options:
         params.append(f"...{option_type(d, f)}")
     results = result_types(d, f)
@@ -166,7 +184,7 @@ def adapter(d: model.Domain, f: model.Function) -> list[str]:
             "return nil, err",
             "}",
         ]
-        args.append(f"v{i}")
+        args.append(f"{'&' if by_pointer(d, p['type']) else ''}v{i}")
     if f.options:
         args.append("opts...")
     call = f"{pkg(d)}.{names.pascal(f.op)}({', '.join(args)})"
@@ -206,7 +224,7 @@ def record_arg(d: model.Domain, f: model.Function, record: str) -> list[str]:
         "}",
         "},",
         f"check: func(in {go}) error {{",
-        f"_, err := {pkg(d)}.{names.pascal(f.op)}(in)",
+        f"_, err := {pkg(d)}.{names.pascal(f.op)}({'&' if by_pointer(d, record) else ''}in)",
         "return err",
         "},",
         "}",

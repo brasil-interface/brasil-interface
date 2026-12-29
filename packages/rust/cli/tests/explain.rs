@@ -166,7 +166,7 @@ fn the_failing_rules_are_those_of_the_errors() -> TestResult {
     let digits = compared
         .iter()
         .filter(|(_, kind)| *kind == "invalid_check_digit");
-    assert_eq!(digits.count(), 12, "{compared:?}");
+    assert_eq!(digits.count(), 14, "{compared:?}");
     Ok(())
 }
 
