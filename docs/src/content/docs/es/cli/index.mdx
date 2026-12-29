@@ -19,7 +19,7 @@ Consulta la lista completa de comandos en la [Referencia de la CLI](/es/cli/refe
 | Debian, Ubuntu | `sudo apt install ./brasili_1.1.0-1_amd64.deb` |
 | Fedora, RHEL | `sudo dnf install ./brasili-1.1.0-1.x86_64.rpm` |
 | con Rust | `cargo install brasili` |
-| con Nix | `nix run github:brasil-interface/brasil-interface#brasili -- cpf is-valid 172.868.097-25` |
+| con Nix | `nix profile install github:brasil-interface/brasil-interface#brasili` |
 
 Una versión nueva llega a WinGet unos días después que a los demás canales, porque Microsoft revisa cada una.
 
@@ -31,6 +31,13 @@ curl -fsSL https://raw.githubusercontent.com/brasil-interface/brasil-interface/m
 
 ```powershell
 $env:BRASILI_VERSION = '1.1.0'; irm https://raw.githubusercontent.com/brasil-interface/brasil-interface/main/release/cli/install.ps1 | iex
+```
+
+Con Nix (hay que activar los flakes: `experimental-features = nix-command flakes`), `nix run` la ejecuta sin instalarla y `nix profile install` la instala. Los dos compilan la CLI desde el código, lo que tarda unos minutos la primera vez. Sin versión usan la rama `main`, que puede ir por delante de la última versión publicada; para fijar una versión, usa su tag:
+
+```sh
+nix run github:brasil-interface/brasil-interface#brasili -- cpf is-valid 172.868.097-25
+nix profile install "github:brasil-interface/brasil-interface/rust-cli-v1.1.0#brasili"
 ```
 
 Los binarios para Linux (x86_64 y arm64) son estáticos y funcionan en cualquier distribución. Los `.deb` y `.rpm`, para amd64 y arm64, están en la [página de versiones](https://github.com/brasil-interface/brasil-interface/releases). Para comprobar que un archivo salió de nuestro CI:

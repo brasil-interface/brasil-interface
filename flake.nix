@@ -22,8 +22,10 @@
           # nixpkgs links aws-lc-sys (TLS for the API clients) to its own AWS-LC.
           nativeBuildInputs = [ pkgs.pkg-config ];
           buildInputs = [ pkgs.aws-lc ];
+          # The licence and the terms of the bundled tables go with every copy, as in the archives and the .deb.
+          postInstall = "install -Dm644 -t $out/share/doc/brasili cli/LICENSE cli/NOTICE cli/*.NOTICE.md";
           meta = {
-            description = "Command line and MCP server for Brazilian documents, Pix codes and boletos";
+            description = "Command line and MCP server for Brazilian documents, municipalities, holidays, Pix codes and boletos";
             homepage = "https://brasil-interface.com.br/en/cli/";
             license = pkgs.lib.licenses.mit;
             mainProgram = "brasili";

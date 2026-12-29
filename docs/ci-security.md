@@ -11,6 +11,7 @@ The repo is public and will use self-hosted runners. The rule: **code from a pul
 | `push` to `main` | self-hosted when `vars.TRUSTED_RUNNER_LABEL` is set, else GitHub-hosted | `contents: read` | none |
 | `schedule`, `workflow_dispatch` on `main` (mutation) | self-hosted when the label is set | `contents: read` | none |
 | mutation issue job (`mutation.yml`, `issue`, main only, after the ratchet) | GitHub-hosted (`ubuntu-latest`) | `contents: read`; only this job adds `issues: write` | none |
+| `pull_request` touching the flake or the Rust code (`nix.yml`) | GitHub-hosted only (Linux, macOS) | read-only | none |
 | `pull_request` touching the CLI build (`cli-build.yml`) | GitHub-hosted only (Linux, macOS, Windows) | read-only | none |
 | `workflow_dispatch` on another branch (mutation) | GitHub-hosted only | `contents: read`; a `full` run reports the scores, but no issue job and no baseline change | none |
 | release train (`release-train.yml`, `push` to `main` that changes `release/plan.json`) | GitHub-hosted only | read-only; the tags job adds `id-token: write` | none stored; the tags job gets a one-hour GitHub App token in `release-train`, after a required review |
