@@ -55,6 +55,7 @@ mod number;
 mod passport;
 mod phone;
 mod pis;
+mod pix_charge;
 mod pix_code;
 mod pix_key;
 mod renavam;
@@ -187,6 +188,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     passport::DOMAINS,
     phone::DOMAINS,
     pis::DOMAINS,
+    pix_charge::DOMAINS,
     pix_code::DOMAINS,
     pix_key::DOMAINS,
     renavam::DOMAINS,
@@ -252,6 +254,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     passport::COMMANDS,
     phone::COMMANDS,
     pis::COMMANDS,
+    pix_charge::COMMANDS,
     pix_code::COMMANDS,
     pix_key::COMMANDS,
     renavam::COMMANDS,
@@ -317,6 +320,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     passport::MCP_MEMBERS,
     phone::MCP_MEMBERS,
     pis::MCP_MEMBERS,
+    pix_charge::MCP_MEMBERS,
     pix_code::MCP_MEMBERS,
     pix_key::MCP_MEMBERS,
     renavam::MCP_MEMBERS,
@@ -486,6 +490,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "passport" => passport::call(op, request),
         "phone" => phone::call(op, request),
         "pis" => pis::call(op, request),
+        "pixCharge" => pix_charge::call(op, request),
         "pixCode" => pix_code::call(op, request),
         "pixKey" => pix_key::call(op, request),
         "renavam" => renavam::call(op, request),

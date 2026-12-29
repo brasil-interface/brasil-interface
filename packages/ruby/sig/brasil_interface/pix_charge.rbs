@@ -1,0 +1,42 @@
+module BrasilInterface
+  module PixCharge
+    class ImmediateChargeInput < Data
+      attr_reader receiver: value
+      attr_reader amount: value
+      attr_reader payer_tax_id: value
+      attr_reader payer_name: value
+      attr_reader expiration: value
+      attr_reader message: value
+
+      def self.new: (receiver: value, amount: value, ?payer_tax_id: value, ?payer_name: value, ?expiration: value, ?message: value) -> instance
+      def initialize: (receiver: value, amount: value, ?payer_tax_id: value, ?payer_name: value, ?expiration: value, ?message: value) -> void
+    end
+
+    class DueChargeInput < Data
+      attr_reader receiver: value
+      attr_reader amount: value
+      attr_reader due_date: value
+      attr_reader payer_tax_id: value
+      attr_reader payer_name: value
+      attr_reader validity_days: value
+      attr_reader fine_type: value
+      attr_reader fine_value: value
+      attr_reader interest_type: value
+      attr_reader interest_value: value
+      attr_reader rebate_type: value
+      attr_reader rebate_value: value
+      attr_reader discount_type: value
+      attr_reader discount_value: value
+      attr_reader discount_date: value
+      attr_reader message: value
+
+      def self.new: (receiver: value, amount: value, due_date: value, payer_tax_id: value, payer_name: value, ?validity_days: value, ?fine_type: value, ?fine_value: value, ?interest_type: value, ?interest_value: value, ?rebate_type: value, ?rebate_value: value, ?discount_type: value, ?discount_value: value, ?discount_date: value, ?message: value) -> instance
+      def initialize: (receiver: value, amount: value, due_date: value, payer_tax_id: value, payer_name: value, ?validity_days: value, ?fine_type: value, ?fine_value: value, ?interest_type: value, ?interest_value: value, ?rebate_type: value, ?rebate_value: value, ?discount_type: value, ?discount_value: value, ?discount_date: value, ?message: value) -> void
+    end
+
+    def self?.valid_txid?: (value value) -> bool
+    def self?.build_immediate: (untyped fields) -> String
+    def self?.build_due: (untyped fields) -> String
+    def self?.get_last_payment_date: (value due_date, value validity_days, value closed_days, ?uf: value) -> String
+  end
+end
