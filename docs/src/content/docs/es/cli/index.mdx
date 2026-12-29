@@ -85,6 +85,21 @@ Pasa `-` como primer argumento para leer un valor por línea desde `stdin`. Impr
 cat cpfs.txt | brasili cpf is-valid - --json | jq -c .
 ```
 
+## Documentos en archivos (`scan`)
+
+`brasili scan [ARCHIVO]...` busca CPF y CNPJ en archivos, o en stdin cuando no hay archivo o el archivo es `-`. Usa las reglas de [`documentScan`](/es/funciones/documentScan/find/): la forma del documento, con o sin máscara, y los dígitos verificadores correctos. El número nunca se imprime, solo el lugar y la máscara, así que la salida puede ir al registro del CI.
+
+```sh
+brasili scan app.log fixtures/*.json
+# app.log:12:6: cpf ***.868.097-**
+
+brasili scan --mask app.log > app.enmascarado.log
+```
+
+`--json` imprime un objeto por línea, con `file`, `line`, `column`, `type` y `masked`. `--mask` imprime el texto de una entrada con cada documento cubierto.
+
+El código de salida es `0` si no se encuentra nada, `1` si se encuentra algo y `2` si una entrada no se puede leer. La salida `0` no prueba que un archivo esté limpio: un número escrito de otra forma, como con espacios, no se encuentra.
+
 ## Códigos de salida
 
 | Código | Significado |

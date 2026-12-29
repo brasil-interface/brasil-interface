@@ -6,6 +6,7 @@ use BrasilInterface\Boleto;
 use BrasilInterface\Cpf;
 use BrasilInterface\Currency;
 use BrasilInterface\Date;
+use BrasilInterface\DocumentScan;
 use BrasilInterface\Ie;
 use BrasilInterface\Municipality;
 use BrasilInterface\PixCode;
@@ -24,6 +25,8 @@ final class StringTypesTest extends TestCase
     /** @return iterable<string, array{callable, list<mixed>}> */
     public static function calls(): iterable
     {
+        yield 'documentScan.find' => [[DocumentScan::class, 'find'], [42]];
+        yield 'documentScan.mask' => [[DocumentScan::class, 'mask'], [42]];
         yield 'cpf.isValid' => [[Cpf::class, 'isValid'], [42]];
         yield 'cpf.format' => [[Cpf::class, 'format'], [42]];
         yield 'cpf.getInfo' => [[Cpf::class, 'getInfo'], [42]];

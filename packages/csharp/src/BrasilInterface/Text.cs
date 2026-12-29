@@ -67,7 +67,7 @@ public static class Text
     }
 
     // C-NORM-1: a lone surrogate is not text. A high surrogate followed by a low one is one code point.
-    private static bool IsWellFormed(string value)
+    internal static bool IsWellFormed(string value)
     {
         for (int i = 0; i < value.Length; i++)
         {

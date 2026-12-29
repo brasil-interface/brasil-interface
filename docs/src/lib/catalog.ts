@@ -185,6 +185,7 @@ const DOMAIN_TITLE_ES: Record<string, string> = {
   cst: 'CST del ICMS',
   currency: 'Moneda',
   date: 'Fechas y feriados',
+  documentScan: 'Búsqueda de documentos en texto',
   email: 'Correo electrónico',
   ibge: 'IBGE (localidades y CNAE)',
   ie: 'Inscripción estatal (SP)',
@@ -294,7 +295,7 @@ export const CATEGORY_GROUPS: {
     id: 'data',
     label: { 'pt-BR': 'Dados e Formatação', en: 'Data & Formatting', es: 'Datos y Formato' },
     package: 'core',
-    domains: ['currency', 'date', 'municipality', 'cep', 'email', 'cid10', 'cnae'],
+    domains: ['currency', 'date', 'municipality', 'cep', 'email', 'cid10', 'cnae', 'documentScan'],
   },
   {
     id: 'apis',

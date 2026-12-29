@@ -98,6 +98,22 @@ cat planilha.csv | brasili cpf is-valid - --column cpf --separator ';'
 
 Quoted fields, doubled quotes, commas and line breaks inside quotes, CRLF or LF line ends (a lone CR also ends a line) and a UTF-8 byte order mark are read as RFC 4180 describes them. A blank line is a row with an empty value, so every row gives one result line; the line break that ends the file adds no row. The separator is a comma unless `--separator` names one character, so use `;` for a file from a Brazilian spreadsheet. A missing column, a row with another number of fields than the header, or input that is not UTF-8 exits `2` and prints nothing to stdout. A header that names the column more than once is refused too, with the same exit code.
 
+## Documents in files (`scan`)
+
+`brasili scan [FILE]...` looks for CPFs and CNPJs in files, or in stdin when there is no file or the file is `-`. It uses the rules of [`documentScan`](/en/functions/documentScan/find/): the shape of the document, with or without its mask, and the right check digits. The number itself is never printed, only its place and its mask, so the output can go to a CI log.
+
+```sh
+brasili scan app.log fixtures/*.json
+# app.log:12:6: cpf ***.868.097-**
+# app.log:40:1: cnpj **.***.***/****-**
+
+brasili scan --mask app.log > app.masked.log
+```
+
+`--json` prints one object per line, with `file`, `line`, `column`, `type` and `masked`. `--mask` prints the text of one input with each document covered.
+
+It exits `0` when nothing is found, `1` when something is and `2` when an input cannot be read: a missing file, a folder, UTF-16 text or a line over 1,000,000 characters. The other inputs are still searched. Exit `0` does not prove that a file is clean: a number written in another form, such as with spaces, is not found.
+
 ## Data tables (`brasili data`)
 
 `brasili data list` prints the name of each bundled table. `brasili data export <table> --format csv` prints the header line and one line per row on stdout. The provenance (data version, licence, sources, and the notice when the table has one) goes to stderr. `--format json` prints one object: the provenance under `provenance`, then `columns`, and `rows`, where each row is keyed by column name. If the reader closes the pipe early, as `| head` does, the command stops quietly and exits `0`.
