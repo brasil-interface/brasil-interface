@@ -120,3 +120,26 @@ fn a_closed_output_never_exits_0_when_something_was_found() -> TestResult {
     }
     Ok(())
 }
+
+/// `document-scan` takes one text of up to 1,000,000 characters, here a line of stdin.
+#[test]
+fn the_document_scan_commands_refuse_a_text_over_the_cap() -> TestResult {
+    let long = "a".repeat(1_000_001);
+    for op in ["find", "mask"] {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_brasili"))
+            .args(["document-scan", op, "-"])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()?;
+        child
+            .stdin
+            .take()
+            .ok_or("no stdin")?
+            .write_all(long.as_bytes())?;
+        let out = child.wait_with_output()?;
+        assert_eq!(out.status.code(), Some(1), "{op}");
+        let text = String::from_utf8(out.stdout)?;
+        assert!(text.contains(": invalid_input: "), "{text}");
+    }
+    Ok(())
+}
