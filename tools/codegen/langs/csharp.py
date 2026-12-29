@@ -110,6 +110,8 @@ def argument(d: model.Domain, x: model.Param, i: int) -> str:
     record = model.record_name(x["type"])
     if record is not None:
         return f'Args.Record<{record}>(r, {i}, "{model.record_rule(d, record)}")'
+    if (rule := model.list_rule(x)) is not None:
+        return f'Args.Texts(r, {i}, "{x["name"]}", "{rule}")'
     if x["name"] == "uf":
         return f'Args.UfArg(r, {i}, "{UF_RULES.get(d.id, "C-NORM-9")}")'
     return f"Args.{'Whole' if x['type'] == 'int' else 'Str'}(r, {i})"

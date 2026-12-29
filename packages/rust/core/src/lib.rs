@@ -45,6 +45,7 @@ pub mod gtin;
 pub mod iban;
 pub mod ie;
 pub mod isbn;
+pub mod legal_deadline;
 pub mod legal_nature;
 pub mod legal_process;
 pub mod license_plate;

@@ -160,7 +160,7 @@ func dateOf(r *holidaysRow, year int64) (string, bool) {
 func dayOfRule(rule string, year int64) int64 {
 	if off, ok := strings.CutPrefix(rule, "easter"); ok {
 		n, _ := strconv.Atoi(off)
-		return easter(year) + int64(n)
+		return calendar.Easter(year) + int64(n)
 	}
 	if rule == "date.R13" {
 		d := calendar.Day(year, 11, 25)
@@ -173,17 +173,6 @@ func dayOfRule(rule string, year int64) int64 {
 	m, _ := strconv.Atoi(month)
 	d, _ := strconv.Atoi(day)
 	return calendar.Day(year, int64(m), int64(d))
-}
-
-// easter is the day of Easter Sunday of a year (date.R11, Meeus, Jones and Butcher).
-func easter(year int64) int64 {
-	golden, century, rest := year%19, year/100, year%100
-	moonShift := (century - (century+8)/25 + 1) / 3
-	epact := (19*golden + century - century/4 - moonShift + 15) % 30
-	toSunday := (32 + 2*(century%4) + 2*(rest/4) - epact - rest%4) % 7
-	late := (golden + 11*epact + 22*toSunday) / 451
-	n := epact + toSunday - 7*late + 114
-	return calendar.Day(year, n/31, n%31+1)
 }
 
 // BusinessDayOption configures the business-day functions: the UF whose holidays also count (date.R17).

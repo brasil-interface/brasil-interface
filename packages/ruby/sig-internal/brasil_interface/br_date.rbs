@@ -1,17 +1,5 @@
 module BrasilInterface
   module BrDate
-    private def self.rows_for: (String fn, untyped uf) -> Array[Array[String?]]
-    private def rows_for: (String fn, untyped uf) -> Array[Array[String?]]
-    private def self.date_of: (Array[String?] row, Integer year) -> String?
-    private def date_of: (Array[String?] row, Integer year) -> String?
-    private def self.day_of_rule: (String rule, Integer year) -> Integer
-    private def day_of_rule: (String rule, Integer year) -> Integer
-    private def self.easter: (Integer year) -> Integer
-    private def easter: (Integer year) -> Integer
-    private def self.day_in: (Integer year, Integer month, Integer day) -> Integer
-    private def day_in: (Integer year, Integer month, Integer day) -> Integer
-    private def self.business_days: (Array[Array[String?]] rows) -> ^(Integer day) -> bool
-    private def business_days: (Array[Array[String?]] rows) -> ^(Integer day) -> bool
     private def self.walk: (String fn, untyped date, untyped n, untyped uf, Integer step) -> String
     private def walk: (String fn, untyped date, untyped n, untyped uf, Integer step) -> String
     private def self.out_of_range: (String fn, String rule) -> Error

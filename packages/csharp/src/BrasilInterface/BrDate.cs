@@ -50,8 +50,8 @@ public static class BrDate
         public string? Uf { get; init; }
     }
 
-    /// <summary>National rows and the UF's. A UF with a row on hold is unsupported for every date (R7).</summary>
-    private static List<DateHolidaysRow> RowsFor(string function, string? uf)
+    /// <summary>National rows and the UF's. A UF with a row on hold is unsupported for every date (R7, or the caller's rule).</summary>
+    internal static List<DateHolidaysRow> RowsFor(string function, string? uf, string rule = "date.R7")
     {
         string scope = uf is null ? "BR" : Uf.Of(function, uf);
         List<DateHolidaysRow> rows = Data.DateHolidays.Where(row => row.Uf == "BR" || row.Uf == scope).ToList();
@@ -60,7 +60,7 @@ public static class BrDate
             throw new BrasilInterfaceException(
                 ErrorKind.Unsupported,
                 function,
-                "date.R7",
+                rule,
                 $"{function}: the holidays of {scope} are on hold");
         }
 
@@ -68,7 +68,7 @@ public static class BrDate
     }
 
     /// <summary>Easter Sunday of a year, as a day (date.R11: Meeus, Jones and Butcher).</summary>
-    private static long Easter(long year)
+    internal static long Easter(long year)
     {
         long a = year % 19;
         long b = year / 100;
@@ -265,12 +265,18 @@ public static class BrDate
     /// The business days of one scope (date.R17). Each year's holidays are read once per call, when the walk first
     /// reaches that year (DEC-261).
     /// </summary>
-    private sealed class BusinessDays
+    internal sealed class BusinessDays
     {
         private readonly List<DateHolidaysRow> _rows;
+        private readonly Func<long, IEnumerable<long>>? _closed;
         private readonly Dictionary<long, HashSet<long>> _years = new();
 
-        public BusinessDays(List<DateHolidaysRow> rows) => _rows = rows;
+        /// <summary>The rows of the scope, and the days that close a year on top of them (legalDeadline.R5).</summary>
+        public BusinessDays(List<DateHolidaysRow> rows, Func<long, IEnumerable<long>>? closed = null)
+        {
+            _rows = rows;
+            _closed = closed;
+        }
 
         /// <summary>Monday to Friday, and not a holiday of the scope.</summary>
         public bool IsBusiness(long day)
@@ -284,6 +290,11 @@ public static class BrDate
             if (!_years.TryGetValue(year, out HashSet<long>? holidays))
             {
                 holidays = _rows.Select(row => DayOfRow(row, year)).OfType<long>().ToHashSet();
+                if (_closed is not null)
+                {
+                    holidays.UnionWith(_closed(year));
+                }
+
                 _years[year] = holidays;
             }
 

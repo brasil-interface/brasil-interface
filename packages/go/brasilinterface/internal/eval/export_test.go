@@ -10,3 +10,6 @@ func RespondWith(line []byte, reg map[string]Entry) map[string]any {
 
 // ArgInt is the argument reader the adapters use, for the adapter test.
 var ArgInt = argInt
+
+// ArgStrings is the list-of-text argument reader the adapters use, for the adapter test.
+var ArgStrings = argStrings

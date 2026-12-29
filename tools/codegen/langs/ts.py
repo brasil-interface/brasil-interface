@@ -177,7 +177,12 @@ def pins(d: model.Domain, f: model.Function) -> list[str]:
     if f.options:
         fields = [x for o in f.options if (x := option_literal(o)) is not None]
         head = f"export const opts{stem}: {options_type(d, f)} = {{"
-        out += fit(head, fields, "};", pad=" ") if fields else [f"{head}}};"]
+        if not fields:
+            out += wrap(head[:-2], "{};")
+        elif len(head) <= WIDTH:
+            out += fit(head, fields, "};", pad=" ")
+        else:  # Biome moves the whole literal to its own line when even its brace does not fit.
+            out += [head[:-2], *(f"  {line}" for line in fit("{", fields, "};", pad=" "))]
     return out
 
 

@@ -28,6 +28,17 @@ final class Readers
         throw \BrasilInterface\BrasilInterfaceException::badArgument($fn, "uf", $rule, "uf must be a string");
     }
 
+    /** @return list<string> */
+    public static function argList(string $fn, string $name, mixed $value, string $rule): array
+    {
+        $texts = is_array($value) ? array_values(array_filter($value, is_string(...))) : null;
+        if ($texts !== null && $texts === $value) {
+            return $texts;
+        }
+
+        throw \BrasilInterface\BrasilInterfaceException::badArgument($fn, $name, $rule, "{$name} must be a list of strings");
+    }
+
     /** @param array<mixed> $given */
     public static function flag(string $fn, array $given, string $name, bool $default): bool
     {

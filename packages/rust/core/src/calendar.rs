@@ -11,7 +11,7 @@ pub const fn day(year: i64, month: i64, day: i64) -> i64 {
 }
 
 /// The year, month and day of a day in years 1 to 9999.
-const fn civil(n: i64) -> (i64, i64, i64) {
+pub const fn civil(n: i64) -> (i64, i64, i64) {
     let z = n + 719_468;
     let era = z.div_euclid(146_097);
     let of_era = z.rem_euclid(146_097);
@@ -21,6 +21,17 @@ const fn civil(n: i64) -> (i64, i64, i64) {
     let month = if m < 10 { m + 3 } else { m - 9 };
     let year = year_of_era + era * 400 + (month <= 2) as i64;
     (year, month, of_year - (153 * m + 2) / 5 + 1)
+}
+
+/// Easter Sunday of a year, as a day (date.R11: Meeus, Jones and Butcher).
+pub const fn easter(year: i64) -> i64 {
+    let (golden, century, rest) = (year % 19, year / 100, year % 100);
+    let moon_shift = (century - (century + 8) / 25 + 1) / 3;
+    let epact = (19 * golden + century - century / 4 - moon_shift + 15) % 30;
+    let to_sunday = (32 + 2 * (century % 4) + 2 * (rest / 4) - epact - rest % 4) % 7;
+    let late = (golden + 11 * epact + 22 * to_sunday) / 451;
+    let n = epact + to_sunday - 7 * late + 114;
+    day(year, n / 31, n % 31 + 1)
 }
 
 /// The ISO date of a day, or `None` outside years 0001 to 9999 (C-SIG-10).

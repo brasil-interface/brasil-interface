@@ -127,8 +127,20 @@ def argument(p: model.Param, i: int, fn: str) -> str:
     """Return the expression that reads argument i, for the function fn that errors name."""
     if name := model.record_name(p["type"]):
         return f'{names.camel(name)}("{fn}", args, {i})'
+    if (rule := model.list_rule(p)) is not None:
+        return f'Adapter.texts("{fn}", args, {i}, "{p["name"]}", "{rule}")'
     reader = "number" if p["type"] == "int" else "uf" if p["name"] == "uf" else "text"
     return f"Adapter.{reader}(args, {i})"
+
+
+def argument_lines(var: str, read: str) -> list[str]:
+    """Return the statement that reads one argument, as google-java-format breaks it when it is too wide."""
+    if len(f"{IND * 2}var {var} = {read};") <= WIDTH:
+        return [f"var {var} = {read};"]
+    if len(f"{IND * 4}{read};") <= WIDTH:
+        return [f"var {var} =", f"{IND * 2}{read};"]
+    head, _, items = read.partition("(")
+    return [f"var {var} =", f"{IND * 2}{head}(", f"{IND * 4}{items};"]
 
 
 def gen_cls(d: model.Domain) -> str:
@@ -160,7 +172,8 @@ def handler(d: model.Domain, f: model.Function) -> list[str]:
     head = f"private static @Nullable Object {handler_name(d, f)}({', '.join(signature)}) {{"
     args = [names.camel(p["name"]) for p in f.params]
     body = options_lines(d, f) if f.options else []
-    body += [f"var {a} = {argument(p, i, f.id)};" for i, (a, p) in enumerate(zip(args, f.params, strict=True))]
+    for i, (a, p) in enumerate(zip(args, f.params, strict=True)):
+        body += argument_lines(a, argument(p, i, f.id))
     args += ["options"] if f.options else []
     call = f"{cls(d)}.{names.camel(f.op)}({', '.join(args)})"
     result = to_json(d, f.returns, "result")
@@ -174,9 +187,10 @@ def handler_name(d: model.Domain, f: model.Function) -> str:
 
 
 def arm(d: model.Domain, f: model.Function) -> str:
-    """Return the switch arm of one function."""
+    """Return the switch arm of one function. The call moves to its own line when the arm is too wide."""
     args = [*(["args"] if f.params else []), *(["o"] if f.options else [])]
-    return f'{IND * 3}case "{f.id}" -> {handler_name(d, f)}({", ".join(args)});'
+    head, call = f'{IND * 3}case "{f.id}" ->', f"{handler_name(d, f)}({', '.join(args)});"
+    return f"{head} {call}" if len(f"{head} {call}") <= WIDTH else f"{head}\n{IND * 5}{call}"
 
 
 def record_json(d: model.Domain, name: str) -> list[str]:
@@ -225,6 +239,7 @@ def map_field(typ: str, name: str, entries: list[tuple[str, str]]) -> list[str]:
     if len(f"{IND * 5}{joined});") <= WIDTH:
         return [head, f"{IND * 3}Map.ofEntries(", f"{IND * 5}{joined});", ""]
     rows = [*(f"{IND * 5}{x}," for x in items[:-1]), f"{IND * 5}{items[-1]});"]
+    rows = [x if len(x) <= WIDTH else x.replace("Map.entry(", f"Map.entry(\n{IND * 7}", 1) for x in rows]
     return [head, f"{IND * 3}Map.ofEntries(", *rows, ""]
 
 
@@ -336,7 +351,13 @@ def pin_field(name: str, typ: str, target: str) -> list[str]:
         return [f"{head} {target};"]
     if len(head) <= WIDTH:
         return [head, f"{IND * 3}{target};"]
-    return [f"{IND}static final {typ}", f"{IND * 3}{name} = {target};"]
+    lines = [f"{IND}static final {typ}"]
+    if len(lines[0]) > WIDTH:  # google-java-format breaks after the `<`
+        kind, _, args = typ.partition("<")
+        lines = [f"{IND}static final {kind}<", f"{IND * 5}{args}"]
+    if len(f"{IND * 3}{name} = {target};") <= WIDTH:
+        return [*lines, f"{IND * 3}{name} = {target};"]
+    return [*lines, f"{IND * 3}{name} =", f"{IND * 5}{target};"]
 
 
 def pin(d: model.Domain, f: model.Function, name: str, params: list[str]) -> tuple[list[str], str]:

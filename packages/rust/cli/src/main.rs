@@ -118,14 +118,16 @@ fn operation(command: &CommandSpec) -> Command {
         .about(command.summary)
         .long_about(command.help);
     for (i, (name, kind)) in command.params.iter().enumerate() {
-        let what = if *kind == Kind::Record {
-            "One JSON object"
-        } else {
-            "The value to use"
+        let what = match kind {
+            Kind::Record => "One JSON object",
+            Kind::List => "Values separated by commas, or \"\" for none",
+            _ => "The value to use",
         };
         let arg = Arg::new(*name).required(true).allow_hyphen_values(true);
         cmd = cmd.arg(if i == 0 {
             arg.help(format!("{what}, or - to read one per line from stdin"))
+        } else if *kind == Kind::List {
+            arg.help(what)
         } else {
             arg
         });

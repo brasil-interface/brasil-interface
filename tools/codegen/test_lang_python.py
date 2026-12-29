@@ -147,6 +147,12 @@ def test_pin_wraps_a_long_assignment_in_parentheses() -> None:
     assert f" = (\n    demo.{op}\n)\n" in text
 
 
+def test_pin_shortens_a_docstring_longer_than_a_line() -> None:
+    op = "aVeryLongOperationNameForThePinTest"
+    lines = python.pin(make_domain([]), replace(make_fn(), id=f"demo.{op}", op=op))
+    assert lines[1] == f'    """Signature of demo.{op}."""'
+
+
 def test_pin_without_parameters_has_only_self() -> None:
     lines = python.pin(make_domain([]), make_fn(params=[], returns="string"))
     assert "    def __call__(self) -> str:" in lines

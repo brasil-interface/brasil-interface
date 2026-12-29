@@ -38,6 +38,7 @@ mod iban;
 mod ibge;
 mod ie;
 mod isbn;
+mod legal_deadline;
 mod legal_nature;
 mod legal_process;
 mod license_plate;

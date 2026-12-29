@@ -179,6 +179,13 @@ def test_table_lines_split_a_long_cell_into_adjacent_literals() -> None:
     assert "        'consignação industrial.'," in lines
 
 
+def test_ts_moves_an_options_literal_to_its_own_line_when_its_brace_does_not_fit() -> None:
+    f = make_fn("getSomethingWithAnExtremelyLongName", options=[model.Option("recess", "bool", default=False)])
+    head = f"export const optsDemoGetSomethingWithAnExtremelyLongName: {ts.options_type(make_domain([f]), f)} ="
+    assert len(head) + 2 > ts.WIDTH
+    assert ts.pins(make_domain([f]), f)[-2:] == [head, "  { recess: false };"]
+
+
 def test_ts_writes_one_registry_and_pins_file_per_domain() -> None:
     """Two pull requests that add different domains touch different files, and one line each in the index."""
     a, b = make_domain([make_fn()]), make_domain([make_fn()])

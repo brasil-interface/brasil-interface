@@ -297,6 +297,16 @@ def record_rule(d: "Domain", record: str) -> str:
     raise SystemExit(msg)
 
 
+def list_rule(p: Param) -> str | None:
+    """Return the rule a list argument breaks when it is not a list of texts, or None when `p` is not a list."""
+    if inner(p["type"], "list") is None:
+        return None
+    if "rule" not in p:
+        msg = f"the list parameter {p['name']} names no rule"
+        raise SystemExit(msg)
+    return p["rule"]
+
+
 def records_in(d: "Domain", roots: list[str]) -> list[str]:
     """Return the record types reachable from the given types, in contract order."""
     seen: set[str] = set()

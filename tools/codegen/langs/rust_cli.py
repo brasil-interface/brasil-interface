@@ -32,6 +32,7 @@ from tools.codegen.model import (
     Option,
     catalog,
     inner,
+    list_rule,
     record_name,
     record_rule,
     records_in,
@@ -65,6 +66,8 @@ def kind_of(t: str) -> str:
     """Return the `Kind` of a parameter or an option."""
     if t.startswith("record<"):
         return "Record"
+    if t.startswith("list<"):
+        return "List"
     return KINDS.get(t, "Text")
 
 
@@ -184,6 +187,8 @@ def argument(d: Domain, f: Function, i: int) -> str:
     name = record_name(t)
     if name is not None:
         return f'let {var} = &{ident(d)}_{names.snake(name)}(&request.record({i}, "{record_rule(d, name)}")?)?;'
+    if (rule := list_rule(f.params[i])) is not None:
+        return f'let {var} = &request.texts({i}, "{f.params[i]["name"]}", "{rule}")?;'
     if f.params[i]["name"] == "uf":
         return f"let {var} = request.uf({i}, {uf_rule(f)})?;"
     return f"let {var} = request.int({i});" if t == "int" else f"let {var} = request.text({i})?;"
@@ -231,7 +236,9 @@ def op_fn_lines(d: Domain, f: Function) -> list[str]:
         body += rust.fit(f"let options = {rust.options_type(d, f, m)} {{", fields, "};", STRUCT_WIDTH, " ")
         target += "_with"
         args.append("options")
-    body.append(f"let result = {target}({', '.join(args)}){'?' if f.can_fail else ''};")
+    call = f"{target}({', '.join(args)}){'?' if f.can_fail else ''};"
+    one = f"let result = {call}"
+    body += [one] if len(f"    {one}") <= rust.WIDTH else ["let result =", f"    {call}"]
     value = json_of(f.returns, "result", ident(d))
     if fallible(f):
         return [

@@ -1,0 +1,10 @@
+module BrasilInterface
+  module Calendar
+    def self?.rows_for: (String fn, value uf, ?String rule) -> Array[Array[String?]]
+    def self?.date_of: (Array[String?] row, Integer year) -> String?
+    def self?.day_of_rule: (String rule, Integer year) -> Integer
+    def self?.easter: (Integer year) -> Integer
+    def self?.day_in: (Integer year, Integer month, Integer day) -> Integer
+    def self?.business_days: (Array[Array[String?]] rows) -> ^(Integer day) -> bool
+  end
+end

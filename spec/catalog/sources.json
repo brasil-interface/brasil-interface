@@ -1401,6 +1401,78 @@
    "status": "read",
    "url": "https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=/vyTwObecyA=",
    "note": "Read 2026-12-29: group ide, with the regular expressions and domains."
+  },
+  {
+   "id": "lei-13105-2015",
+   "title": "Lei 13.105/2015 (Código de Processo Civil)",
+   "issuer": "Presidência",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13105.htm",
+   "note": "Read in full for the articles cited; copy in spec/evidence."
+  },
+  {
+   "id": "decreto-lei-3689-1941",
+   "title": "Decreto-Lei 3.689/1941 (Código de Processo Penal)",
+   "issuer": "Presidência",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689compilado.htm",
+   "note": "Read in full for the articles cited; copy in spec/evidence."
+  },
+  {
+   "id": "decreto-lei-5452-1943",
+   "title": "Decreto-Lei 5.452/1943 (CLT)",
+   "issuer": "Presidência",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm",
+   "note": "Read in full for the articles cited; copy in spec/evidence."
+  },
+  {
+   "id": "lei-1408-1951",
+   "title": "Lei 1.408/1951 (court deadlines)",
+   "issuer": "Presidência",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/1950-1969/l1408.htm",
+   "note": "Read in full for the articles cited; copy in spec/evidence."
+  },
+  {
+   "id": "lei-5010-1966",
+   "title": "Lei 5.010/1966 (federal courts)",
+   "issuer": "Presidência",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/l5010.htm",
+   "note": "Read in full for the articles cited; copy in spec/evidence."
+  },
+  {
+   "id": "lei-9784-1999",
+   "title": "Lei 9.784/1999 (federal administrative procedure)",
+   "issuer": "Presidência",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+   "note": "Read in full for the articles cited; copy in spec/evidence."
+  },
+  {
+   "id": "decreto-lei-8292-1945",
+   "title": "Decreto-Lei 8.292/1945 (Justice Day)",
+   "issuer": "Câmara dos Deputados",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-8292-5-dezembro-1945-457483-publicacaooriginal-1-pe.html",
+   "note": "Original publication, read on the Câmara site."
+  },
+  {
+   "id": "stf-sumula-310",
+   "title": "STF, Súmula 310 (start of a court deadline)",
+   "issuer": "STF, copy by JurisWay",
+   "tier": 2,
+   "status": "read",
+   "url": "https://jurisway.org.br/explica/sumulas-stf/11610",
+   "note": "The STF site answers 403 to automated reads, so this is a copy."
   }
  ]
 }
