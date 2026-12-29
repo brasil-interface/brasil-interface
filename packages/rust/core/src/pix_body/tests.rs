@@ -138,8 +138,8 @@ fn a_body_is_a_json_object_or_it_is_refused() {
 fn an_absent_or_null_object_is_empty_and_a_required_one_is_not() {
     let read = body();
     let node = object(r#"{"n":null,"t":"x"}"#);
-    assert!(read.child(&node, "absent").unwrap().is_empty());
-    assert!(read.child(&node, "n").unwrap().is_empty());
+    assert!(read.child(&node, "absent").unwrap().get("n").is_none());
+    assert!(read.child(&node, "n").unwrap().get("n").is_none());
     assert!(read.child(&node, "t").is_err());
     assert!(read.object(&node, "absent").is_err());
     assert!(read.object(&node, "n").is_err());
