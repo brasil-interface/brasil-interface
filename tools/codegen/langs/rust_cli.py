@@ -241,9 +241,12 @@ def op_fn_lines(d: Domain, f: Function) -> list[str]:
     body += [one] if len(f"    {one}") <= rust.WIDTH else ["let result =", f"    {call}"]
     value = json_of(f.returns, "result", ident(d))
     if fallible(f):
+        result = [f"Ok({value})"]
+        if value.startswith("array(") and len(value) > ARRAY_WIDTH:
+            result = ["Ok(array(", f"    {value.removeprefix('array(').removesuffix(')')},", "))"]
         return [
             f"fn {call_fn(d, f)}(request: &Request) -> Result<Value, Failure> {{",
-            *["    " + line for line in [*body, f"Ok({value})"]],
+            *["    " + line for line in [*body, *result]],
             "}",
             "",
         ]
