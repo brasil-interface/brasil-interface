@@ -19,6 +19,7 @@ module BrasilInterface
       def required: (String name) -> String
       def positive: (String name, String rule, String text) -> Integer
       def text_field: (String name, String rule, Integer max, String text) -> String
+      def member: (String json, String name, String rule, Integer max) -> String
       def document: (String id, String rule) -> String
       def choice: (String name, String rule, Array[String] codes, String text) -> String
     end

@@ -87,6 +87,12 @@ export class FieldReader {
     return quote(text);
   }
 
+  /** The member `"name":"text"` and a comma, or nothing when the field is absent. */
+  member(json: string, name: string, rule: string, max: number): string {
+    const text = this.optional(name);
+    return text === undefined ? "" : `"${json}":${this.text(name, rule, max, text)},`;
+  }
+
   /** The `cpf` or `cnpj` member of the payer. */
   document(id: string, rule: string): string {
     if (cpf.isValid(id)) {
