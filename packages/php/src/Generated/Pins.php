@@ -38,6 +38,7 @@ final class Pins
             ...CteKeyPins::check(),
             ...CurrencyPins::check(),
             ...DatePins::check(),
+            ...DocumentScanPins::check(),
             ...EmailPins::check(),
             ...GtinPins::check(),
             ...IbanPins::check(),

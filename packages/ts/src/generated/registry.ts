@@ -24,6 +24,7 @@ import { entries as cstIbsCbs } from "./registry/cstIbsCbs.js";
 import { entries as cteKey } from "./registry/cteKey.js";
 import { entries as currency } from "./registry/currency.js";
 import { entries as date } from "./registry/date.js";
+import { entries as documentScan } from "./registry/documentScan.js";
 import { entries as email } from "./registry/email.js";
 import { entries as gtin } from "./registry/gtin.js";
 import { entries as iban } from "./registry/iban.js";
@@ -86,6 +87,7 @@ export const registry: Readonly<Record<string, Entry>> = {
   ...cteKey,
   ...currency,
   ...date,
+  ...documentScan,
   ...email,
   ...gtin,
   ...iban,

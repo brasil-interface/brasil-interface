@@ -1,0 +1,1382 @@
+{
+  "$schema": "../../../spec/schema/contract.schema.json",
+  "domain": "documentScan",
+  "status": "draft",
+  "specVersion": "0.1.0",
+  "title": {
+    "pt-BR": "Busca de documentos em texto",
+    "en": "Document scan"
+  },
+  "summary": {
+    "pt-BR": "Acha CPFs e CNPJs válidos no meio de um texto e troca cada um por uma máscara.",
+    "en": "Finds valid CPFs and CNPJs inside a text and replaces each with a mask."
+  },
+  "normalisation": {
+    "separators": [],
+    "case": "none",
+    "mask": null
+  },
+  "types": {
+    "DocumentMatch": {
+      "type": "string",
+      "value": "string",
+      "start": "int",
+      "end": "int"
+    }
+  },
+  "rules": [
+    {
+      "id": "documentScan.R1",
+      "text": {
+        "pt-BR": "O texto tem até 1.000.000 de pontos de código. Mais que isso, ou um valor que não é texto, gera `invalid_input`. Texto vazio é aceito",
+        "en": "The text has up to 1,000,000 code points. More than that, or a value that is not text, raises `invalid_input`. Empty text is accepted"
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "documentScan.R2",
+      "text": {
+        "pt-BR": "Um candidato a CPF são 11 dígitos ASCII, com ou sem cada separador da máscara `000.000.000-00` no seu lugar. Nenhum outro caractere cabe no meio, nem espaço",
+        "en": "A CPF candidate is 11 ASCII digits, with or without each separator of the mask `000.000.000-00` in its place. No other character fits inside, not even a space"
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "documentScan.R3",
+      "text": {
+        "pt-BR": "Um candidato a CNPJ são 12 letras ou dígitos ASCII e 2 dígitos ASCII, com ou sem cada separador da máscara `AA.AAA.AAA/AAAA-DD` no seu lugar. Letra minúscula vale como maiúscula",
+        "en": "A CNPJ candidate is 12 ASCII letters or digits and 2 ASCII digits, with or without each separator of the mask `AA.AAA.AAA/AAAA-DD` in its place. A lower-case letter counts as upper case"
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "documentScan.R4",
+      "text": {
+        "pt-BR": "O candidato não pode ter letra ou dígito ASCII logo antes nem logo depois. Qualquer outro caractere, ou o começo ou o fim do texto, serve de borda",
+        "en": "The candidate cannot have an ASCII letter or digit right before or right after it. Any other character, or the start or end of the text, is a border"
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "documentScan.R5",
+      "text": {
+        "pt-BR": "O candidato conta quando `cpf.isValid` ou `cnpj.isValid` o aceita. Um CNPJ só de zeros não conta",
+        "en": "The candidate counts when `cpf.isValid` or `cnpj.isValid` accepts it. A CNPJ of only zeros does not count"
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "documentScan.R6",
+      "text": {
+        "pt-BR": "A busca vai da esquerda para a direita e testa CNPJ antes de CPF em cada posição. Depois de um achado ela segue do fim dele. Depois de um candidato recusado ela segue da posição seguinte ao começo dele",
+        "en": "The search goes from left to right and tries CNPJ before CPF at each position. After a match it goes on from the end of the match. After a refused candidate it goes on from the position next to its start"
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "documentScan.R7",
+      "text": {
+        "pt-BR": "`find` devolve os achados na ordem do texto: `type` é `cpf` ou `cnpj`; `value` é a forma canônica; `start` e `end` são posições em pontos de código, contadas de zero, e `end` é a posição logo depois do último caractere. Sem achado, a lista é vazia",
+        "en": "`find` returns the matches in text order: `type` is `cpf` or `cnpj`; `value` is the canonical form; `start` and `end` are positions in code points, counted from zero, and `end` is the position right after the last character. With no match the list is empty"
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "documentScan.R8",
+      "text": {
+        "pt-BR": "`mask` troca cada CPF por `***.ddd.ddd-**`, com as posições 4 a 9 à vista, como `cpf.R8`, mesmo que ele esteja escrito sem máscara",
+        "en": "`mask` replaces each CPF with `***.ddd.ddd-**`, with positions 4 to 9 in view, as `cpf.R8` does, even when it is written without a mask"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "lei-15321-2025",
+          "locator": "art. 163",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "documentScan.R9",
+      "text": {
+        "pt-BR": "`mask` troca cada CNPJ por `**.***.***/****-**`, sem nenhum caractere à vista",
+        "en": "`mask` replaces each CNPJ with `**.***.***/****-**`, with no character in view"
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "documentScan.R10",
+      "text": {
+        "pt-BR": "O resto do texto volta igual. O que `mask` escreve não é candidato, então aplicar `mask` de novo não muda nada",
+        "en": "The rest of the text comes back the same. What `mask` writes is not a candidate, so applying `mask` again changes nothing"
+      },
+      "provenance": "convention",
+      "sources": []
+    }
+  ],
+  "functions": {
+    "find": {
+      "kind": "inspect",
+      "summary": {
+        "pt-BR": "Lista os CPFs e CNPJs válidos de um texto, com a posição de cada um.",
+        "en": "Lists the valid CPFs and CNPJs in a text, with the position of each."
+      },
+      "params": [
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "list<record<DocumentMatch>>"
+      },
+      "rules": [
+        "documentScan.R1",
+        "documentScan.R2",
+        "documentScan.R3",
+        "documentScan.R4",
+        "documentScan.R5",
+        "documentScan.R6",
+        "documentScan.R7"
+      ],
+      "errors": [
+        "invalid_input"
+      ]
+    },
+    "mask": {
+      "kind": "convert",
+      "summary": {
+        "pt-BR": "Devolve o texto com cada CPF e CNPJ válido coberto por asteriscos.",
+        "en": "Returns the text with each valid CPF and CNPJ covered by asterisks."
+      },
+      "params": [
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "string"
+      },
+      "rules": [
+        "documentScan.R1",
+        "documentScan.R2",
+        "documentScan.R3",
+        "documentScan.R4",
+        "documentScan.R5",
+        "documentScan.R6",
+        "documentScan.R8",
+        "documentScan.R9",
+        "documentScan.R10"
+      ],
+      "errors": [
+        "invalid_input"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "documentScan.find.0001",
+      "fn": "documentScan.find",
+      "args": [
+        "cpf 172.868.097-25, tel. 11 91234-5678"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cpf",
+            "value": "17286809725",
+            "start": 4,
+            "end": 18
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R2",
+        "documentScan.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R2"
+      }
+    },
+    {
+      "id": "documentScan.find.0002",
+      "fn": "documentScan.find",
+      "args": [
+        "cpf=17286809725&x=1"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cpf",
+            "value": "17286809725",
+            "start": 4,
+            "end": 15
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R2"
+      }
+    },
+    {
+      "id": "documentScan.find.0003",
+      "fn": "documentScan.find",
+      "args": [
+        "CNPJ 47.300.005/0001-01."
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cnpj",
+            "value": "47300005000101",
+            "start": 5,
+            "end": 23
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R3"
+      }
+    },
+    {
+      "id": "documentScan.find.0004",
+      "fn": "documentScan.find",
+      "args": [
+        "47300005000101"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cnpj",
+            "value": "47300005000101",
+            "start": 0,
+            "end": 14
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R3"
+      }
+    },
+    {
+      "id": "documentScan.find.0005",
+      "fn": "documentScan.find",
+      "args": [
+        "12.ABC.345/01DE-35"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cnpj",
+            "value": "12ABC34501DE35",
+            "start": 0,
+            "end": 18
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R3"
+      }
+    },
+    {
+      "id": "documentScan.find.0006",
+      "fn": "documentScan.find",
+      "args": [
+        "12.abc.345/01de-35"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cnpj",
+            "value": "12ABC34501DE35",
+            "start": 0,
+            "end": 18
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R3"
+      }
+    },
+    {
+      "id": "documentScan.find.0007",
+      "fn": "documentScan.find",
+      "args": [
+        "12abc34501de35"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cnpj",
+            "value": "12ABC34501DE35",
+            "start": 0,
+            "end": 14
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R3"
+      }
+    },
+    {
+      "id": "documentScan.find.0008",
+      "fn": "documentScan.find",
+      "args": [
+        "172868097-25 47300005/0001-01"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cpf",
+            "value": "17286809725",
+            "start": 0,
+            "end": 12
+          },
+          {
+            "type": "cnpj",
+            "value": "47300005000101",
+            "start": 13,
+            "end": 29
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R2",
+        "documentScan.R3",
+        "documentScan.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R2"
+      }
+    },
+    {
+      "id": "documentScan.find.0009",
+      "fn": "documentScan.find",
+      "args": [
+        "172.868097-25"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cpf",
+            "value": "17286809725",
+            "start": 0,
+            "end": 13
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R2"
+      }
+    },
+    {
+      "id": "documentScan.find.0010",
+      "fn": "documentScan.find",
+      "args": [
+        "47.300.005/0001-01 172.868.097-25 17286809725"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cnpj",
+            "value": "47300005000101",
+            "start": 0,
+            "end": 18
+          },
+          {
+            "type": "cpf",
+            "value": "17286809725",
+            "start": 19,
+            "end": 33
+          },
+          {
+            "type": "cpf",
+            "value": "17286809725",
+            "start": 34,
+            "end": 45
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R7"
+      }
+    },
+    {
+      "id": "documentScan.find.0011",
+      "fn": "documentScan.find",
+      "args": [
+        "😀 ação 17286809725"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cpf",
+            "value": "17286809725",
+            "start": 7,
+            "end": 18
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R7"
+      }
+    },
+    {
+      "id": "documentScan.find.0012",
+      "fn": "documentScan.find",
+      "args": [
+        "\"17286809725\"\r\n\t47300005000101\n"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cpf",
+            "value": "17286809725",
+            "start": 1,
+            "end": 12
+          },
+          {
+            "type": "cnpj",
+            "value": "47300005000101",
+            "start": 16,
+            "end": 30
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R7"
+      }
+    },
+    {
+      "id": "documentScan.find.0013",
+      "fn": "documentScan.find",
+      "args": [
+        "172.868.097-26"
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "documentScan.R5"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R5"
+      }
+    },
+    {
+      "id": "documentScan.find.0014",
+      "fn": "documentScan.find",
+      "args": [
+        "47.300.005/0001-02"
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "documentScan.R5"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R5"
+      }
+    },
+    {
+      "id": "documentScan.find.0015",
+      "fn": "documentScan.find",
+      "args": [
+        "111.111.111-11 00000000000 00000000000000 00.000.000/0000-00"
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "documentScan.R5"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R5"
+      }
+    },
+    {
+      "id": "documentScan.find.0016",
+      "fn": "documentScan.find",
+      "args": [
+        "172868097251"
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "documentScan.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R4"
+      }
+    },
+    {
+      "id": "documentScan.find.0017",
+      "fn": "documentScan.find",
+      "args": [
+        "117286809725"
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "documentScan.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R4"
+      }
+    },
+    {
+      "id": "documentScan.find.0018",
+      "fn": "documentScan.find",
+      "args": [
+        "172.868.097-25x"
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "documentScan.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R4"
+      }
+    },
+    {
+      "id": "documentScan.find.0019",
+      "fn": "documentScan.find",
+      "args": [
+        "x47.300.005/0001-01"
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "documentScan.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R4"
+      }
+    },
+    {
+      "id": "documentScan.find.0020",
+      "fn": "documentScan.find",
+      "args": [
+        "/users/17286809725/"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cpf",
+            "value": "17286809725",
+            "start": 7,
+            "end": 18
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R4"
+      }
+    },
+    {
+      "id": "documentScan.find.0021",
+      "fn": "documentScan.find",
+      "args": [
+        "id_17286809725_v2"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cpf",
+            "value": "17286809725",
+            "start": 3,
+            "end": 14
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R4"
+      }
+    },
+    {
+      "id": "documentScan.find.0022",
+      "fn": "documentScan.find",
+      "args": [
+        "é17286809725ç"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cpf",
+            "value": "17286809725",
+            "start": 1,
+            "end": 12
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R4"
+      }
+    },
+    {
+      "id": "documentScan.find.0023",
+      "fn": "documentScan.find",
+      "args": [
+        "11.172.868.097-25"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cpf",
+            "value": "17286809725",
+            "start": 3,
+            "end": 17
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R4",
+        "documentScan.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R4"
+      }
+    },
+    {
+      "id": "documentScan.find.0024",
+      "fn": "documentScan.find",
+      "args": [
+        "172.868.097-25-1"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cpf",
+            "value": "17286809725",
+            "start": 0,
+            "end": 14
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R4"
+      }
+    },
+    {
+      "id": "documentScan.find.0025",
+      "fn": "documentScan.find",
+      "args": [
+        "172 868 097 25"
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "documentScan.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R2"
+      }
+    },
+    {
+      "id": "documentScan.find.0026",
+      "fn": "documentScan.find",
+      "args": [
+        "172-868-097-25"
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "documentScan.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R2"
+      }
+    },
+    {
+      "id": "documentScan.find.0027",
+      "fn": "documentScan.find",
+      "args": [
+        "172..868.097-25"
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "documentScan.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R2"
+      }
+    },
+    {
+      "id": "documentScan.find.0028",
+      "fn": "documentScan.find",
+      "args": [
+        "47/300/005/0001-01"
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "documentScan.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R3"
+      }
+    },
+    {
+      "id": "documentScan.find.0029",
+      "fn": "documentScan.find",
+      "args": [
+        "１７２８６８０９７２５"
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "documentScan.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R2"
+      }
+    },
+    {
+      "id": "documentScan.find.0030",
+      "fn": "documentScan.find",
+      "args": [
+        "1728680972٥"
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "documentScan.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R2"
+      }
+    },
+    {
+      "id": "documentScan.find.0031",
+      "fn": "documentScan.find",
+      "args": [
+        "172.868.097\n-25"
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "documentScan.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R2"
+      }
+    },
+    {
+      "id": "documentScan.find.0032",
+      "fn": "documentScan.find",
+      "args": [
+        "172.868.097–25"
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "documentScan.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R2"
+      }
+    },
+    {
+      "id": "documentScan.find.0033",
+      "fn": "documentScan.find",
+      "args": [
+        ""
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "documentScan.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R1"
+      }
+    },
+    {
+      "id": "documentScan.find.0034",
+      "fn": "documentScan.find",
+      "args": [
+        "sem documento"
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "documentScan.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R1"
+      }
+    },
+    {
+      "id": "documentScan.find.0035",
+      "fn": "documentScan.find",
+      "args": [
+        "35260747300005000101550010000000011000000013"
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "documentScan.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R4"
+      }
+    },
+    {
+      "id": "documentScan.find.0036",
+      "fn": "documentScan.find",
+      "args": [
+        "172.868.097-26 172.868.097-25"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cpf",
+            "value": "17286809725",
+            "start": 15,
+            "end": 29
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R5",
+        "documentScan.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R5"
+      }
+    },
+    {
+      "id": "documentScan.find.0037",
+      "fn": "documentScan.find",
+      "args": [
+        "17286809725.17286809725"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cpf",
+            "value": "17286809725",
+            "start": 0,
+            "end": 11
+          },
+          {
+            "type": "cpf",
+            "value": "17286809725",
+            "start": 12,
+            "end": 23
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R6"
+      }
+    },
+    {
+      "id": "documentScan.find.0038",
+      "fn": "documentScan.find",
+      "args": [
+        "17286809725\u000017286809725"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cpf",
+            "value": "17286809725",
+            "start": 0,
+            "end": 11
+          },
+          {
+            "type": "cpf",
+            "value": "17286809725",
+            "start": 12,
+            "end": 23
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R6"
+      }
+    },
+    {
+      "id": "documentScan.find.0039",
+      "fn": "documentScan.find",
+      "args": [
+        "00000000191"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cpf",
+            "value": "00000000191",
+            "start": 0,
+            "end": 11
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R5"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R5"
+      }
+    },
+    {
+      "id": "documentScan.find.0040",
+      "fn": "documentScan.find",
+      "args": [
+        "01234567890"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "type": "cpf",
+            "value": "01234567890",
+            "start": 0,
+            "end": 11
+          }
+        ]
+      },
+      "rules": [
+        "documentScan.R5"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R5"
+      }
+    },
+    {
+      "id": "documentScan.mask.0001",
+      "fn": "documentScan.mask",
+      "args": [
+        "cpf 172.868.097-25, tel. 11 91234-5678"
+      ],
+      "expect": {
+        "returns": "cpf ***.868.097-**, tel. 11 91234-5678"
+      },
+      "rules": [
+        "documentScan.R8"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "documentScan.R8"
+      }
+    },
+    {
+      "id": "documentScan.mask.0002",
+      "fn": "documentScan.mask",
+      "args": [
+        "17286809725"
+      ],
+      "expect": {
+        "returns": "***.868.097-**"
+      },
+      "rules": [
+        "documentScan.R8"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "documentScan.R8"
+      }
+    },
+    {
+      "id": "documentScan.mask.0003",
+      "fn": "documentScan.mask",
+      "args": [
+        "172868097-25"
+      ],
+      "expect": {
+        "returns": "***.868.097-**"
+      },
+      "rules": [
+        "documentScan.R8"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "documentScan.R8"
+      }
+    },
+    {
+      "id": "documentScan.mask.0004",
+      "fn": "documentScan.mask",
+      "args": [
+        "CNPJ 47.300.005/0001-01."
+      ],
+      "expect": {
+        "returns": "CNPJ **.***.***/****-**."
+      },
+      "rules": [
+        "documentScan.R9"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R9"
+      }
+    },
+    {
+      "id": "documentScan.mask.0005",
+      "fn": "documentScan.mask",
+      "args": [
+        "12abc34501de35"
+      ],
+      "expect": {
+        "returns": "**.***.***/****-**"
+      },
+      "rules": [
+        "documentScan.R9"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R9"
+      }
+    },
+    {
+      "id": "documentScan.mask.0006",
+      "fn": "documentScan.mask",
+      "args": [
+        "😀 47300005000101\r\n17286809725 fim"
+      ],
+      "expect": {
+        "returns": "😀 **.***.***/****-**\r\n***.868.097-** fim"
+      },
+      "rules": [
+        "documentScan.R8",
+        "documentScan.R9"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R8"
+      }
+    },
+    {
+      "id": "documentScan.mask.0007",
+      "fn": "documentScan.mask",
+      "args": [
+        "172.868.097-26"
+      ],
+      "expect": {
+        "returns": "172.868.097-26"
+      },
+      "rules": [
+        "documentScan.R5"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R5"
+      }
+    },
+    {
+      "id": "documentScan.mask.0008",
+      "fn": "documentScan.mask",
+      "args": [
+        "***.868.097-** **.***.***/****-**"
+      ],
+      "expect": {
+        "returns": "***.868.097-** **.***.***/****-**"
+      },
+      "rules": [
+        "documentScan.R10"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R10"
+      }
+    },
+    {
+      "id": "documentScan.mask.0009",
+      "fn": "documentScan.mask",
+      "args": [
+        ""
+      ],
+      "expect": {
+        "returns": ""
+      },
+      "rules": [
+        "documentScan.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R1"
+      }
+    },
+    {
+      "id": "documentScan.mask.0010",
+      "fn": "documentScan.mask",
+      "args": [
+        "  ação\n"
+      ],
+      "expect": {
+        "returns": "  ação\n"
+      },
+      "rules": [
+        "documentScan.R10"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "documentScan.R10"
+      }
+    },
+    {
+      "id": "documentScan.mask.0011",
+      "fn": "documentScan.mask",
+      "args": [
+        "17286809725/17286809725"
+      ],
+      "expect": {
+        "returns": "***.868.097-**/***.868.097-**"
+      },
+      "rules": [
+        "documentScan.R8"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "documentScan.R8"
+      }
+    },
+    {
+      "id": "documentScan.find.0041",
+      "fn": "documentScan.find",
+      "args": [
+        null
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "documentScan.R1"
+        }
+      },
+      "rules": [
+        "documentScan.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-1"
+      }
+    },
+    {
+      "id": "documentScan.find.0042",
+      "fn": "documentScan.find",
+      "args": [
+        17286809725
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "documentScan.R1"
+        }
+      },
+      "rules": [
+        "documentScan.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-1"
+      },
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "documentScan.find.0043",
+      "fn": "documentScan.find",
+      "args": [
+        []
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "documentScan.R1"
+        }
+      },
+      "rules": [
+        "documentScan.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-1"
+      },
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "documentScan.mask.0012",
+      "fn": "documentScan.mask",
+      "args": [
+        null
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "documentScan.R1"
+        }
+      },
+      "rules": [
+        "documentScan.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-1"
+      }
+    },
+    {
+      "id": "documentScan.mask.0013",
+      "fn": "documentScan.mask",
+      "args": [
+        17286809725
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "documentScan.R1"
+        }
+      },
+      "rules": [
+        "documentScan.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-1"
+      },
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "documentScan.mask.0014",
+      "fn": "documentScan.mask",
+      "args": [
+        []
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "documentScan.R1"
+        }
+      },
+      "rules": [
+        "documentScan.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-1"
+      },
+      "tags": [
+        "dynamic-only"
+      ]
+    }
+  ]
+}

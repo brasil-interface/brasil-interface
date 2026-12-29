@@ -1,0 +1,40 @@
+[
+ {
+  "id": "documentScan.find",
+  "domain": "documentScan",
+  "op": "find",
+  "family": "words-and-text",
+  "kind": "inspect",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "convention",
+  "sourceStatus": null,
+  "sources": [
+   "lei-15321-2025"
+  ],
+  "note": ""
+ },
+ {
+  "id": "documentScan.mask",
+  "domain": "documentScan",
+  "op": "mask",
+  "family": "words-and-text",
+  "kind": "convert",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "lei-15321-2025"
+  ],
+  "note": ""
+ }
+]

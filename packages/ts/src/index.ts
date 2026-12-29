@@ -23,6 +23,7 @@ export * as cstIbsCbs from "./domains/cstIbsCbs.js";
 export * as cteKey from "./domains/cteKey.js";
 export * as currency from "./domains/currency.js";
 export * as date from "./domains/date.js";
+export * as documentScan from "./domains/documentScan.js";
 export * as email from "./domains/email.js";
 export * as gtin from "./domains/gtin.js";
 export * as iban from "./domains/iban.js";

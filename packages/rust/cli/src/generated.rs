@@ -34,6 +34,7 @@ mod cst_ibs_cbs;
 mod cte_key;
 mod currency;
 mod date;
+mod document_scan;
 mod email;
 mod gtin;
 mod iban;
@@ -161,6 +162,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     cte_key::DOMAINS,
     currency::DOMAINS,
     date::DOMAINS,
+    document_scan::DOMAINS,
     email::DOMAINS,
     gtin::DOMAINS,
     iban::DOMAINS,
@@ -222,6 +224,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     cte_key::COMMANDS,
     currency::COMMANDS,
     date::COMMANDS,
+    document_scan::COMMANDS,
     email::COMMANDS,
     gtin::COMMANDS,
     iban::COMMANDS,
@@ -283,6 +286,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     cte_key::MCP_MEMBERS,
     currency::MCP_MEMBERS,
     date::MCP_MEMBERS,
+    document_scan::MCP_MEMBERS,
     email::MCP_MEMBERS,
     gtin::MCP_MEMBERS,
     iban::MCP_MEMBERS,
@@ -448,6 +452,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "cteKey" => cte_key::call(op, request),
         "currency" => currency::call(op, request),
         "date" => date::call(op, request),
+        "documentScan" => document_scan::call(op, request),
         "email" => email::call(op, request),
         "gtin" => gtin::call(op, request),
         "iban" => iban::call(op, request),
