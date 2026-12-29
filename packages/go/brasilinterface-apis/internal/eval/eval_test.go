@@ -112,6 +112,10 @@ func TestEveryFunctionRefusesABadOption(t *testing.T) {
 		"brasilApi.cptec":                  {244},
 		"cep.getAddressInfo":               {"01001000"},
 		getInfoByAddress:                   {"SP", "São Paulo", "Paulista"},
+		"siconfi.listEntities":             nil,
+		"siconfi.getRreo":                  {2024, 1, 3550308},
+		"siconfi.getRgf":                   {2024, 1, 3550308, "E"},
+		"siconfi.getDca":                   {2023, 3550308},
 	}
 	coverEveryFunction(t, cases)
 	for fn, args := range cases {
@@ -351,6 +355,10 @@ func TestEveryEntryChecksItsArguments(t *testing.T) {
 		"brasilApi.cptec":                  {244},
 		"cep.getAddressInfo":               {"01001000"},
 		getInfoByAddress:                   {"SP", "São Paulo", "Paulista"},
+		"siconfi.listEntities":             nil,
+		"siconfi.getRreo":                  {2024, 1, 3550308},
+		"siconfi.getRgf":                   {2024, 1, 3550308, "E"},
+		"siconfi.getDca":                   {2023, 3550308},
 	}
 	coverEveryFunction(t, entries)
 	for fn, args := range entries {

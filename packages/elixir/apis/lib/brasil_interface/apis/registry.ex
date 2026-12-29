@@ -14,7 +14,8 @@ defmodule BrasilInterface.Apis.Registry do
     "bcbSgs" => "BcbSgs",
     "brasilApi" => "BrasilApi",
     "cep" => "Cep",
-    "ibge" => "Ibge"
+    "ibge" => "Ibge",
+    "siconfi" => "Siconfi"
   }
   @domains Map.new(@names, fn {id, name} -> {id, Module.concat(__MODULE__, name)} end)
 

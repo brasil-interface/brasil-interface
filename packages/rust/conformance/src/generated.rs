@@ -61,6 +61,7 @@ mod renavam;
 mod rent;
 mod rg;
 mod service_item;
+mod siconfi;
 mod state;
 mod suframa;
 mod test_person;

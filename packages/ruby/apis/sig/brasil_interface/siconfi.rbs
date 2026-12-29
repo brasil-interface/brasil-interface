@@ -1,0 +1,78 @@
+module BrasilInterface
+  module Siconfi
+    class SiconfiEntity < Data
+      attr_reader ibge_code: Integer
+      attr_reader name: String
+      attr_reader is_capital: bool
+      attr_reader region: String
+      attr_reader uf: String?
+      attr_reader sphere: String
+      attr_reader year: Integer
+      attr_reader population: Integer
+      attr_reader cnpj: String
+
+      def self.new: (ibge_code: Integer, name: String, is_capital: bool, region: String, uf: String?, sphere: String, year: Integer, population: Integer, cnpj: String) -> instance
+    end
+
+    class RreoEntry < Data
+      attr_reader year: Integer
+      attr_reader statement_type: String
+      attr_reader period: Integer
+      attr_reader periodicity: String
+      attr_reader institution: String
+      attr_reader ibge_code: Integer
+      attr_reader uf: String
+      attr_reader population: Integer
+      attr_reader annex: String
+      attr_reader sphere: String
+      attr_reader label: String
+      attr_reader column: String
+      attr_reader account_code: String
+      attr_reader account: String
+      attr_reader value: String
+
+      def self.new: (year: Integer, statement_type: String, period: Integer, periodicity: String, institution: String, ibge_code: Integer, uf: String, population: Integer, annex: String, sphere: String, label: String, column: String, account_code: String, account: String, value: String) -> instance
+    end
+
+    class RgfEntry < Data
+      attr_reader year: Integer
+      attr_reader period: Integer
+      attr_reader periodicity: String
+      attr_reader institution: String
+      attr_reader ibge_code: Integer
+      attr_reader uf: String
+      attr_reader power: String
+      attr_reader population: Integer
+      attr_reader annex: String
+      attr_reader sphere: String
+      attr_reader label: String
+      attr_reader column: String
+      attr_reader account_code: String
+      attr_reader account: String
+      attr_reader value: String
+
+      def self.new: (year: Integer, period: Integer, periodicity: String, institution: String, ibge_code: Integer, uf: String, power: String, population: Integer, annex: String, sphere: String, label: String, column: String, account_code: String, account: String, value: String) -> instance
+    end
+
+    class DcaEntry < Data
+      attr_reader year: Integer
+      attr_reader institution: String
+      attr_reader ibge_code: Integer
+      attr_reader uf: String
+      attr_reader annex: String
+      attr_reader label: String
+      attr_reader column: String
+      attr_reader account_code: String
+      attr_reader account: String
+      attr_reader value: String
+      attr_reader population: Integer
+
+      def self.new: (year: Integer, institution: String, ibge_code: Integer, uf: String, annex: String, label: String, column: String, account_code: String, account: String, value: String, population: Integer) -> instance
+    end
+
+    def self?.list_entities: (?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Array[SiconfiEntity]
+    def self?.get_rreo: (untyped year, untyped period, untyped entity_code, ?statement_type: Symbol | String, ?annex: String?, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Array[RreoEntry]
+    def self?.get_rgf: (untyped year, untyped period, untyped entity_code, untyped power, ?periodicity: Symbol | String, ?statement_type: Symbol | String, ?annex: String?, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Array[RgfEntry]
+    def self?.get_dca: (untyped year, untyped entity_code, ?annex: String?, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Array[DcaEntry]
+  end
+end

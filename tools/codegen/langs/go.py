@@ -137,7 +137,8 @@ def option_lines(d: model.Domain, f: model.Function) -> list[str]:
     fail = ["if err != nil {", "return nil, err", "}"]
     if d.package == "apis":
         if own_options(f):
-            return [f"opts, err := {pkg(d)}Opts(o)", *fail]
+            fn = f"{names.camel(f.op)}Opts" if sum(1 for g in d.functions if own_options(g)) > 1 else f"{pkg(d)}Opts"
+            return [f"opts, err := {fn}(o)", *fail]
         return ["opts, err := clientOpts(o)", *fail]
     out: list[str] = []
     for i, opt in enumerate(f.options):

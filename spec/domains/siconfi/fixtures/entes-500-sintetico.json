@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/entes"
+    },
+    "response": {
+      "status": 500,
+      "headers": {
+        "content-type": "text/plain"
+      },
+      "body": "Internal Server Error"
+    }
+  }
+]

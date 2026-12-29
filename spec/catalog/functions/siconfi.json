@@ -1,0 +1,82 @@
+[
+  {
+    "id": "siconfi.listEntities",
+    "domain": "siconfi",
+    "op": "listEntities",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "siconfi-api-swagger",
+      "siconfi-api-live"
+    ],
+    "note": "DEC-520, DEC-521, DEC-522. Tesouro Nacional SICONFI ORDS /entes."
+  },
+  {
+    "id": "siconfi.getRreo",
+    "domain": "siconfi",
+    "op": "getRreo",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "siconfi-api-swagger",
+      "siconfi-api-live"
+    ],
+    "note": "DEC-520, DEC-521, DEC-522, DEC-523. Tesouro Nacional SICONFI ORDS /rreo."
+  },
+  {
+    "id": "siconfi.getRgf",
+    "domain": "siconfi",
+    "op": "getRgf",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "siconfi-api-swagger",
+      "siconfi-api-live"
+    ],
+    "note": "DEC-520, DEC-521, DEC-522, DEC-523. Tesouro Nacional SICONFI ORDS /rgf."
+  },
+  {
+    "id": "siconfi.getDca",
+    "domain": "siconfi",
+    "op": "getDca",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "siconfi-api-swagger",
+      "siconfi-api-live"
+    ],
+    "note": "DEC-520, DEC-521, DEC-522, DEC-523. Tesouro Nacional SICONFI ORDS /dca."
+  }
+]

@@ -1,0 +1,44 @@
+module BrasilInterface
+  module Siconfi
+    private def self.encode_value: (String text) -> String
+    private def encode_value: (String text) -> String
+    private def self.whole_arg: (String fn, String field, String rule, untyped value, Integer lo, Integer hi) -> Integer
+    private def whole_arg: (String fn, String field, String rule, untyped value, Integer lo, Integer hi) -> Integer
+    private def self.power_arg: (String fn, untyped value) -> String
+    private def power_arg: (String fn, untyped value) -> String
+    private def self.annex_opt: (String fn, untyped value) -> String?
+    private def annex_opt: (String fn, untyped value) -> String?
+    private def self.choice_opt: (String fn, String field, String rule, untyped value, Hash[Symbol, String] allowed) -> String
+    private def choice_opt: (String fn, String field, String rule, untyped value, Hash[Symbol, String] allowed) -> String
+    private def self.fetch_all: (String fn, untyped client, String path) -> Array[untyped]
+    private def fetch_all: (String fn, untyped client, String path) -> Array[untyped]
+    private def self.count_of: (String fn, Apis::Item row, String name) -> Integer
+    private def count_of: (String fn, Apis::Item row, String name) -> Integer
+    private def self.capital_of: (String fn, String value) -> bool
+    private def capital_of: (String fn, String value) -> bool
+    private def self.entity_of: (String fn, untyped raw, String number_key) -> SiconfiEntity
+    private def entity_of: (String fn, untyped raw, String number_key) -> SiconfiEntity
+    private def self.rreo_of: (String fn, untyped raw, String number_key) -> RreoEntry
+    private def rreo_of: (String fn, untyped raw, String number_key) -> RreoEntry
+    private def self.rgf_of: (String fn, untyped raw, String number_key) -> RgfEntry
+    private def rgf_of: (String fn, untyped raw, String number_key) -> RgfEntry
+    private def self.dca_of: (String fn, untyped raw, String number_key) -> DcaEntry
+    private def dca_of: (String fn, untyped raw, String number_key) -> DcaEntry
+    BASE_URL: String
+    PREFIX: String
+    MAX_PAGES: Integer
+    COUNT_MAX: Integer
+    YEAR_MIN: Integer
+    YEAR_MAX: Integer
+    ENTITY_MIN: Integer
+    ENTITY_MAX: Integer
+    POWERS: Array[String]
+    RREO_STATEMENTS: Hash[Symbol, String]
+    RGF_STATEMENTS: Hash[Symbol, String]
+    PERIODICITIES: Hash[Symbol, String]
+    ENTITY_FIELDS: Array[String]
+    RREO_FIELDS: Array[String]
+    RGF_FIELDS: Array[String]
+    DCA_FIELDS: Array[String]
+  end
+end

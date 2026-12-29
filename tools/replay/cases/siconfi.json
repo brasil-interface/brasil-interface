@@ -1,0 +1,344 @@
+{
+ "$comment": "Error replies and odd bodies that no recorded fixture shows, with the answer the cited rules give.",
+ "domain": "siconfi",
+ "package": "apis",
+ "fixtures": {
+  "listEntities-x001": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/entes"
+    },
+    "response": {
+     "status": 429,
+     "headers": {
+      "retry-after": "30"
+     },
+     "body": ""
+    }
+   }
+  ],
+  "listEntities-x002": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/entes"
+    },
+    "response": {
+     "status": 404,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "code": "NotFound"
+     }
+    }
+   }
+  ],
+  "listEntities-x003": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/entes"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "items": [],
+      "hasMore": true
+     }
+    }
+   }
+  ],
+  "listEntities-x004": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/entes"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "items": [
+       {
+        "cod_ibge": 1,
+        "ente": "União",
+        "capital": "2",
+        "regiao": "BR",
+        "uf": null,
+        "esfera": "U",
+        "exercicio": 2027,
+        "populacao": 8569324,
+        "cnpj": "00394411000109"
+       }
+      ],
+      "hasMore": false
+     }
+    }
+   }
+  ],
+  "listEntities-x005": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/entes"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "items": [
+       {
+        "cod_ibge": 1,
+        "ente": "União",
+        "capital": "0  ",
+        "regiao": "BR",
+        "uf": null,
+        "esfera": "U",
+        "exercicio": 2027,
+        "populacao": 8569324,
+        "cnpj": "00394411000109"
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "getRreo-x001": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2024&nr_periodo=1&co_tipo_demonstrativo=RREO&id_ente=3550308"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"items\":[{\"exercicio\":2024,\"demonstrativo\":\"RREO\",\"periodo\":1,\"periodicidade\":\"B\",\"instituicao\":\"Prefeitura Municipal de São Paulo - SP\",\"cod_ibge\":3550308,\"uf\":\"SP\",\"populacao\":12200180,\"anexo\":\"RREO-Anexo 01\",\"esfera\":\"M\",\"rotulo\":\"Padrão\",\"coluna\":\"PREVISÃO INICIAL\",\"cod_conta\":\"ReceitasExcetoIntraOrcamentarias\",\"conta\":\"RECEITAS (EXCETO INTRA-ORÇAMENTÁRIAS) (I)\",\"valor\":1e5}],\"hasMore\":false}"
+    }
+   }
+  ],
+  "getRreo-x002": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2024&nr_periodo=1&co_tipo_demonstrativo=RREO&id_ente=3550308"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "items": [
+       {
+        "exercicio": 2024,
+        "demonstrativo": "RREO",
+        "periodo": 1,
+        "periodicidade": "B",
+        "instituicao": "Prefeitura Municipal de São Paulo - SP",
+        "cod_ibge": 3550308,
+        "uf": "SP",
+        "populacao": 12200180,
+        "anexo": "RREO-Anexo 01",
+        "rotulo": "Padrão",
+        "coluna": "PREVISÃO INICIAL",
+        "cod_conta": "ReceitasExcetoIntraOrcamentarias",
+        "conta": "RECEITAS (EXCETO INTRA-ORÇAMENTÁRIAS) (I)",
+        "valor": 100
+       }
+      ],
+      "hasMore": false
+     }
+    }
+   }
+  ],
+  "getRreo-x003": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2024&nr_periodo=1&co_tipo_demonstrativo=RREO&id_ente=3550308"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "items": [
+       {
+        "exercicio": 2024,
+        "demonstrativo": "RREO",
+        "periodo": 1,
+        "periodicidade": "B",
+        "instituicao": "Prefeitura Municipal de São Paulo - SP",
+        "cod_ibge": 3550308,
+        "uf": "SP",
+        "populacao": 12200180,
+        "anexo": "RREO-Anexo 01",
+        "esfera": "M",
+        "rotulo": "Padrão",
+        "coluna": "PREVISÃO INICIAL",
+        "cod_conta": "ReceitasExcetoIntraOrcamentarias",
+        "conta": "RECEITAS (EXCETO INTRA-ORÇAMENTÁRIAS) (I)",
+        "valor": "100"
+       }
+      ],
+      "hasMore": false
+     }
+    }
+   }
+  ]
+ },
+ "cases": [
+  {
+   "id": "siconfi.listEntities.x001",
+   "fn": "siconfi.listEntities",
+   "args": [],
+   "options": {},
+   "fixture": "listEntities-x001",
+   "expect": {
+    "error": {
+     "kind": "rate_limited",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "siconfi.R9"
+   ]
+  },
+  {
+   "id": "siconfi.listEntities.x002",
+   "fn": "siconfi.listEntities",
+   "args": [],
+   "options": {},
+   "fixture": "listEntities-x002",
+   "expect": {
+    "error": {
+     "kind": "not_found",
+     "rule": "siconfi.R9"
+    }
+   },
+   "rules": [
+    "siconfi.R9"
+   ]
+  },
+  {
+   "id": "siconfi.listEntities.x003",
+   "fn": "siconfi.listEntities",
+   "args": [],
+   "options": {},
+   "fixture": "listEntities-x003",
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "siconfi.R2"
+    }
+   },
+   "rules": [
+    "siconfi.R2"
+   ]
+  },
+  {
+   "id": "siconfi.listEntities.x004",
+   "fn": "siconfi.listEntities",
+   "args": [],
+   "options": {},
+   "fixture": "listEntities-x004",
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "siconfi.R3"
+    }
+   },
+   "rules": [
+    "siconfi.R3"
+   ]
+  },
+  {
+   "id": "siconfi.listEntities.x005",
+   "fn": "siconfi.listEntities",
+   "args": [],
+   "options": {},
+   "fixture": "listEntities-x005",
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "siconfi.R2"
+    }
+   },
+   "rules": [
+    "siconfi.R2"
+   ]
+  },
+  {
+   "id": "siconfi.getRreo.x001",
+   "fn": "siconfi.getRreo",
+   "args": [
+    2024,
+    1,
+    3550308
+   ],
+   "options": {},
+   "fixture": "getRreo-x001",
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "siconfi.R8"
+   ]
+  },
+  {
+   "id": "siconfi.getRreo.x002",
+   "fn": "siconfi.getRreo",
+   "args": [
+    2024,
+    1,
+    3550308
+   ],
+   "options": {},
+   "fixture": "getRreo-x002",
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "siconfi.R8"
+   ]
+  },
+  {
+   "id": "siconfi.getRreo.x003",
+   "fn": "siconfi.getRreo",
+   "args": [
+    2024,
+    1,
+    3550308
+   ],
+   "options": {},
+   "fixture": "getRreo-x003",
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "siconfi.R8"
+   ]
+  }
+ ]
+}
