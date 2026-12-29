@@ -111,14 +111,6 @@ func (r *Reader) Text(field, rule string, limit int, s string) string {
 	return Quote(s)
 }
 
-// Member is the member "key":"text" and a comma, or nothing when v is nil, because the field is absent.
-func (r *Reader) Member(key, field, rule string, limit int, v *string) string {
-	if v == nil {
-		return ""
-	}
-	return `"` + key + `":` + r.Text(field, rule, limit, *v) + ","
-}
-
 // Document is the payer's CPF or CNPJ, without its mask, as the member "cpf" or "cnpj". A value that is neither breaks
 // rule.
 func (r *Reader) Document(id, rule string) string {

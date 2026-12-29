@@ -65,10 +65,6 @@ internal static class PixFields
             return text.Any(char.IsControl) ? throw Bad(field, control ?? rule) : Quote(text);
         }
 
-        /// <summary>The member <c>"json":"text",</c> with its comma, or nothing when the field is absent.</summary>
-        public string Member(string json, string field, string rule, int max, string? text) =>
-            text is null ? "" : "\"" + json + "\":" + Text(field, rule, max, text) + ",";
-
         /// <summary>The <c>cpf</c> or <c>cnpj</c> member of the payer, without the mask.</summary>
         public string Document(string id, string rule) =>
             Cpf.IsValid(id) ? "\"cpf\":\"" + Cpf.Parse(id) + "\""

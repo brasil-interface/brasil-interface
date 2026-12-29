@@ -71,12 +71,6 @@ module BrasilInterface
         PixFields.quote(text)
       end
 
-      # The member `"json":"text",` with its comma, or nothing when the field is absent.
-      def member(json, name, rule, max)
-        text = optional(name)
-        text.nil? ? "" : %("#{json}":#{text_field(name, rule, max, text)},)
-      end
-
       # The `cpf` or `cnpj` member of the payer, without the mask.
       def document(id, rule)
         return %("cpf":"#{Cpf.parse(id)}") if Cpf.valid?(id)
