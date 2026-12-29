@@ -58,6 +58,7 @@ mod pis;
 mod pix_code;
 mod pix_key;
 mod renavam;
+mod rent;
 mod rg;
 mod service_item;
 mod state;
@@ -188,6 +189,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     pix_code::DOMAINS,
     pix_key::DOMAINS,
     renavam::DOMAINS,
+    rent::DOMAINS,
     rg::DOMAINS,
     service_item::DOMAINS,
     state::DOMAINS,
@@ -251,6 +253,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     pix_code::COMMANDS,
     pix_key::COMMANDS,
     renavam::COMMANDS,
+    rent::COMMANDS,
     rg::COMMANDS,
     service_item::COMMANDS,
     state::COMMANDS,
@@ -314,6 +317,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     pix_code::MCP_MEMBERS,
     pix_key::MCP_MEMBERS,
     renavam::MCP_MEMBERS,
+    rent::MCP_MEMBERS,
     rg::MCP_MEMBERS,
     service_item::MCP_MEMBERS,
     state::MCP_MEMBERS,
@@ -481,6 +485,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "pixCode" => pix_code::call(op, request),
         "pixKey" => pix_key::call(op, request),
         "renavam" => renavam::call(op, request),
+        "rent" => rent::call(op, request),
         "rg" => rg::call(op, request),
         "serviceItem" => service_item::call(op, request),
         "state" => state::call(op, request),

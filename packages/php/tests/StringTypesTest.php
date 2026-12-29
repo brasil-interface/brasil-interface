@@ -13,6 +13,7 @@ use BrasilInterface\Municipality;
 use BrasilInterface\PixCode;
 use BrasilInterface\Pis;
 use BrasilInterface\Renavam;
+use BrasilInterface\Rent;
 use BrasilInterface\VoterId;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -37,6 +38,7 @@ final class StringTypesTest extends TestCase
         yield 'boleto.isValid' => [[Boleto::class, 'isValid'], [42]];
         yield 'currency.format' => [[Currency::class, 'format'], [null]];
         yield 'date.isHoliday' => [[Date::class, 'isHoliday'], [42]];
+        yield 'rent.adjust' => [[Rent::class, 'adjust'], [42, []]];
         yield 'legalDeadline.getCivilDueDate' => [[LegalDeadline::class, 'getCivilDueDate'], [42, 1, []]];
         yield 'legalDeadline.getCriminalDueDate' => [[LegalDeadline::class, 'getCriminalDueDate'], [42, 1, []]];
         yield 'legalDeadline.getUrgentCriminalDueDate' => [[LegalDeadline::class, 'getUrgentCriminalDueDate'], [42, 1, []]];

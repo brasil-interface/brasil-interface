@@ -86,7 +86,7 @@ pub struct ConvertToWordsOptions {
 }
 
 /// The whole reais with no leading zeros, and two digits of centavos (`currency.R1`, `R2`, `R19`).
-fn amount(function: &'static str, value: &str) -> Result<(String, String), Error> {
+pub(crate) fn amount(function: &'static str, value: &str) -> Result<(String, String), Error> {
     let text = bounded(value).unwrap_or_default();
     let (whole, cents) = text.split_once('.').unwrap_or((text, "0"));
     let shape_ok = !whole.is_empty() && matches!(cents.len(), 1 | 2);

@@ -1,0 +1,18 @@
+module BrasilInterface
+  module Rent
+    private def self.factor_of: (untyped monthly_rates) -> Integer
+    private def factor_of: (untyped monthly_rates) -> Integer
+    private def self.rate_of: (untyped value) -> Integer?
+    private def rate_of: (untyped value) -> Integer?
+    private def self.rounded: (Integer n, Integer d) -> Integer
+    private def rounded: (Integer n, Integer d) -> Integer
+    private def self.decimal: (Integer units, Integer places) -> String
+    private def decimal: (Integer units, Integer places) -> String
+    FN: String
+    AMOUNT: Regexp
+    RATE: Regexp
+    ONE: Integer
+    FACTOR_SCALE: Integer
+    LIMIT: Integer
+  end
+end

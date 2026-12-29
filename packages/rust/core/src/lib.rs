@@ -62,6 +62,7 @@ pub mod pis;
 pub mod pix_code;
 pub mod pix_key;
 pub mod renavam;
+pub mod rent;
 pub mod rg;
 pub mod service_item;
 pub mod state;

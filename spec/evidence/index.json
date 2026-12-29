@@ -2848,6 +2848,86 @@
      "original": "stf-sumula-310.html"
     }
    ]
+  },
+  {
+   "id": "lei-8245-1991",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.planalto.gov.br/ccivil_03/leis/l8245.htm",
+     "sha256": "571a0c441332b8054606bbd784d5aaccddd5c893260b82aa65a35dbff3633ac5",
+     "format": "html",
+     "files": [
+      "lei-8245-1991.txt"
+     ],
+     "original": "lei-8245-1991.html"
+    }
+   ]
+  },
+  {
+   "id": "lei-10192-2001",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.planalto.gov.br/ccivil_03/leis/l10192.htm",
+     "sha256": "d01e6587fe8458878dcf8b48b64fb39a128e6bbefb998e15c72e75688c31de9d",
+     "format": "html",
+     "files": [
+      "lei-10192-2001.txt"
+     ],
+     "original": "lei-10192-2001.html"
+    }
+   ]
+  },
+  {
+   "id": "lei-10406-2002",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm",
+     "sha256": "795a58a625c39f1e408167317589b18dbb9982af72848a236b7fad371ab3297b",
+     "format": "html",
+     "files": [
+      "lei-10406-2002.txt"
+     ],
+     "original": "lei-10406-2002.html"
+    }
+   ]
+  },
+  {
+   "id": "bcb-calculadora-metodologia",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www3.bcb.gov.br/CALCIDADAO/publico/metodologiaCorrigirIndice.do?method=metodologiaCorrigirIndice",
+     "sha256": "396755196bc6e52a2467c11de3e99e3935b9fca24453d5defa5be1ca98114eea",
+     "format": "html",
+     "files": [
+      "bcb-calculadora-metodologia.html"
+     ],
+     "original": "bcb-calculadora-metodologia.html"
+    }
+   ]
+  },
+  {
+   "id": "bcb-sgs-28655",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.28655/dados?formato=json&dataInicial=01/11/2024&dataFinal=30/11/2026",
+     "sha256": "be6cfa3f14b5aa1763168cf57c044a03d8bb2c9a2f50ad58b3b45f032ced584a",
+     "format": "json",
+     "files": [
+      "bcb-sgs-28655.json"
+     ],
+     "original": "bcb-sgs-28655.json"
+    }
+   ]
   }
  ]
 }
