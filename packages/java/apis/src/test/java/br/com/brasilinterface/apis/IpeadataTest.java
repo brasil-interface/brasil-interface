@@ -40,10 +40,14 @@ final class IpeadataTest {
   void expandsScientificNotationAndRejectsOverflow() throws Exception {
     String payload =
         "{\"value\":["
-            + "{\"SERCODIGO\":\"S\",\"VALDATA\":\"1979-12-01T00:00:00-02:00\",\"VALVALOR\":7.6183E-09,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"},"
-            + "{\"SERCODIGO\":\"S\",\"VALDATA\":\"1980-01-01\",\"VALVALOR\":1.23e4,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"},"
-            + "{\"SERCODIGO\":\"S\",\"VALDATA\":\"1980-02-01\",\"VALVALOR\":-0.0,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"},"
-            + "{\"SERCODIGO\":\"S\",\"VALDATA\":\"1980-03-01\",\"VALVALOR\":null,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"}"
+            + "{\"SERCODIGO\":\"S\",\"VALDATA\":\"1979-12-01T00:00:00-02:00\","
+            + "\"VALVALOR\":7.6183E-09,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"},"
+            + "{\"SERCODIGO\":\"S\",\"VALDATA\":\"1980-01-01\","
+            + "\"VALVALOR\":1.23e4,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"},"
+            + "{\"SERCODIGO\":\"S\",\"VALDATA\":\"1980-02-01\","
+            + "\"VALVALOR\":-0.0,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"},"
+            + "{\"SERCODIGO\":\"S\",\"VALDATA\":\"1980-03-01\","
+            + "\"VALVALOR\":null,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"}"
             + "]}";
     try (LocalServer server = new LocalServer(LocalServer.reply(ok(payload)))) {
       List<Ipeadata.SeriesValue> rows = Ipeadata.getValues("S", at(server));
@@ -56,7 +60,8 @@ final class IpeadataTest {
           rows.stream().map(Ipeadata.SeriesValue::value).toList());
     }
     String bad =
-        "{\"value\":[{\"SERCODIGO\":\"S\",\"VALDATA\":\"2024-01-01\",\"VALVALOR\":1e325,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"}]}";
+        "{\"value\":[{\"SERCODIGO\":\"S\",\"VALDATA\":\"2024-01-01\","
+            + "\"VALVALOR\":1e325,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"}]}";
     try (LocalServer server = new LocalServer(LocalServer.reply(ok(bad)))) {
       BrasilInterfaceApiException err =
           assertThrows(

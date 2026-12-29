@@ -26,9 +26,9 @@ const (
 )
 
 var (
-	intPattern   = regexp.MustCompile(`^-?[0-9]+$`)
-	decimalToken = regexp.MustCompile(`^(-?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?$`)
-	datePrefix   = regexp.MustCompile(`^([0-9]{4}-[0-9]{2}-[0-9]{2})(?:$|T)`)
+	intPattern   = regexp.MustCompile(`^-?\d+$`)
+	decimalToken = regexp.MustCompile(`^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$`)
+	datePrefix   = regexp.MustCompile(`^(\d{4}-\d{2}-\d{2})(?:$|T)`)
 )
 
 // SeriesMetadata is the metadata record of one IPEADATA series (ipeadata.R3).
@@ -88,35 +88,22 @@ type rawValue struct {
 // GetMetadata returns metadata for one IPEADATA series, or nil when not found (ipeadata.R3, R5).
 func GetMetadata(ctx context.Context, seriesCode string, opts ...apis.Option) (*SeriesMetadata, error) {
 	const fn = "ipeadata.getMetadata"
-	c, err := client.New(ctx, fn, baseURL, opts)
+	c, code, err := prepare(ctx, fn, seriesCode, opts)
 	if err != nil {
 		return nil, err
-	}
-	code, err := seriesCodeOf(fn, seriesCode)
-	if err != nil {
-		return nil, err
-	}
-	reply, err := c.Get(ctx, apiPrefix+"/Metadados('"+encodeLiteral(code)+"')")
-	if err != nil {
-		return nil, err
-	}
-	if reply.NotFound {
-		return nil, c.Error(apis.KindNotFound, "ipeadata.R6", "HTTP 404")
 	}
 	var envelope struct {
 		Value []rawMeta `json:"value"`
 	}
-	if err := c.Decode(reply.Body, &envelope); err != nil {
+	if err := fetchEnvelope(ctx, c, apiPrefix+"/Metadados('"+code+"')", &envelope); err != nil {
 		return nil, err
 	}
-	if envelope.Value == nil {
+	if envelope.Value == nil || len(envelope.Value) > 1 {
 		return nil, c.Shape()
 	}
 	if len(envelope.Value) == 0 {
-		return nil, nil
-	}
-	if len(envelope.Value) != 1 {
-		return nil, c.Shape()
+		var none *SeriesMetadata
+		return none, nil
 	}
 	m, ok := metadataOf(&envelope.Value[0])
 	if !ok {
@@ -128,33 +115,49 @@ func GetMetadata(ctx context.Context, seriesCode string, opts ...apis.Option) (*
 // GetValues returns every observation for one IPEADATA series in service order (ipeadata.R4, R5).
 func GetValues(ctx context.Context, seriesCode string, opts ...apis.Option) ([]SeriesValue, error) {
 	const fn = "ipeadata.getValues"
-	c, err := client.New(ctx, fn, baseURL, opts)
+	c, code, err := prepare(ctx, fn, seriesCode, opts)
 	if err != nil {
 		return nil, err
-	}
-	code, err := seriesCodeOf(fn, seriesCode)
-	if err != nil {
-		return nil, err
-	}
-	reply, err := c.Get(ctx, apiPrefix+"/ValoresSerie(SERCODIGO='"+encodeLiteral(code)+"')")
-	if err != nil {
-		return nil, err
-	}
-	if reply.NotFound {
-		return nil, c.Error(apis.KindNotFound, "ipeadata.R6", "HTTP 404")
 	}
 	var envelope struct {
 		Value []rawValue `json:"value"`
 	}
-	if err := c.Decode(reply.Body, &envelope); err != nil {
+	if err := fetchEnvelope(ctx, c, apiPrefix+"/ValoresSerie(SERCODIGO='"+code+"')", &envelope); err != nil {
 		return nil, err
 	}
 	if envelope.Value == nil {
 		return nil, c.Shape()
 	}
-	out := make([]SeriesValue, 0, len(envelope.Value))
-	for i := range envelope.Value {
-		v, ok := valueOf(&envelope.Value[i])
+	return decodeValues(c, envelope.Value)
+}
+
+func prepare(ctx context.Context, fn, seriesCode string, opts []apis.Option) (*client.Client, string, error) {
+	c, err := client.New(ctx, fn, baseURL, opts)
+	if err != nil {
+		return nil, "", err
+	}
+	code, err := seriesCodeOf(fn, seriesCode)
+	if err != nil {
+		return nil, "", err
+	}
+	return c, encodeLiteral(code), nil
+}
+
+func fetchEnvelope(ctx context.Context, c *client.Client, path string, dst any) error {
+	reply, err := c.Get(ctx, path)
+	if err != nil {
+		return err
+	}
+	if reply.NotFound {
+		return c.Error(apis.KindNotFound, "ipeadata.R6", "HTTP 404")
+	}
+	return c.Decode(reply.Body, dst)
+}
+
+func decodeValues(c *client.Client, rows []rawValue) ([]SeriesValue, error) {
+	out := make([]SeriesValue, 0, len(rows))
+	for i := range rows {
+		v, ok := valueOf(&rows[i])
 		if !ok {
 			return nil, c.Shape()
 		}
@@ -280,46 +283,55 @@ func (r *reader) plainDecimal(raw json.RawMessage) *string {
 		r.ok = false
 		return nil
 	}
-	sign, intPart, fracPart, expStr := m[1], m[2], m[3], m[4]
-	exp := 0
-	if expStr != "" {
-		parsed, err := strconv.Atoi(expStr)
-		if err != nil || parsed > maxExp || parsed < -maxExp {
-			r.ok = false
-			return nil
-		}
-		exp = parsed
+	exp, ok := parseExp(m[4])
+	if !ok {
+		r.ok = false
+		return nil
 	}
-	digits := intPart + fracPart
-	point := len(intPart) + exp
-	var out string
-	switch {
-	case point <= 0:
-		out = "0." + strings.Repeat("0", -point) + digits
-	case point >= len(digits):
-		out = digits + strings.Repeat("0", point-len(digits))
-	default:
-		out = digits[:point] + "." + digits[point:]
-	}
-	if dot := strings.IndexByte(out, '.'); dot >= 0 {
-		head := strings.TrimLeft(out[:dot], "0")
-		if head == "" {
-			head = "0"
-		}
-		tail := strings.TrimRight(out[dot+1:], "0")
-		if tail == "" {
-			out = head
-		} else {
-			out = head + "." + tail
-		}
-	} else {
-		out = strings.TrimLeft(out, "0")
-		if out == "" {
-			out = "0"
-		}
-	}
+	out := trimExpanded(expandDigits(m[2], m[3], exp))
 	if out != "0" {
-		out = sign + out
+		out = m[1] + out
 	}
 	return &out
+}
+
+func parseExp(raw string) (int, bool) {
+	if raw == "" {
+		return 0, true
+	}
+	parsed, err := strconv.Atoi(raw)
+	return parsed, err == nil && parsed <= maxExp && parsed >= -maxExp
+}
+
+func expandDigits(intPart, fracPart string, exp int) string {
+	digits := intPart + fracPart
+	point := len(intPart) + exp
+	switch {
+	case point <= 0:
+		return "0." + strings.Repeat("0", -point) + digits
+	case point >= len(digits):
+		return digits + strings.Repeat("0", point-len(digits))
+	default:
+		return digits[:point] + "." + digits[point:]
+	}
+}
+
+func trimExpanded(out string) string {
+	dot := strings.IndexByte(out, '.')
+	if dot < 0 {
+		head := strings.TrimLeft(out, "0")
+		if head == "" {
+			return "0"
+		}
+		return head
+	}
+	head := strings.TrimLeft(out[:dot], "0")
+	if head == "" {
+		head = "0"
+	}
+	tail := strings.TrimRight(out[dot+1:], "0")
+	if tail == "" {
+		return head
+	}
+	return head + "." + tail
 }

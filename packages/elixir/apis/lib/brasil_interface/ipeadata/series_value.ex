@@ -34,10 +34,10 @@ defmodule BrasilInterface.Ipeadata.SeriesValue do
     text = Shape.text(fun, raw, key)
 
     case Regex.run(@date_prefix, text) do
-      [_, day] ->
+      [_full, day] ->
         if IsoDate.parse_day(day) == nil, do: raise(Shape.mismatch(fun)), else: day
 
-      _ ->
+      _other ->
         raise Shape.mismatch(fun)
     end
   end
@@ -52,51 +52,56 @@ defmodule BrasilInterface.Ipeadata.SeriesValue do
 
   defp expand(fun, token) do
     case Regex.run(@decimal_token, token) do
-      [_, sign, int_part] ->
+      [_full, sign, int_part] ->
         format_parts(sign, int_part, "", 0)
 
-      [_, sign, int_part, frac_part] ->
+      [_full, sign, int_part, frac_part] ->
         format_parts(sign, int_part, frac_part, 0)
 
-      [_, sign, int_part, frac_part, exp_str] ->
-        exp = String.to_integer(exp_str)
-        if abs(exp) > @max_exp, do: raise(Shape.mismatch(fun))
-        format_parts(sign, int_part, frac_part, exp)
+      [_full, sign, int_part, frac_part, exp_str] ->
+        expand_with_exp(fun, sign, int_part, frac_part, exp_str)
 
-      _ ->
+      _other ->
         raise Shape.mismatch(fun)
     end
+  end
+
+  defp expand_with_exp(fun, sign, int_part, frac_part, exp_str) do
+    exp = String.to_integer(exp_str)
+    if abs(exp) > @max_exp, do: raise(Shape.mismatch(fun))
+    format_parts(sign, int_part, frac_part, exp)
   end
 
   defp format_parts(sign, int_part, frac_part, exp) do
     digits = int_part <> frac_part
     point = String.length(int_part) + exp
-
-    expanded =
-      cond do
-        point <= 0 ->
-          "0." <> String.duplicate("0", -point) <> digits
-
-        point >= String.length(digits) ->
-          digits <> String.duplicate("0", point - String.length(digits))
-
-        true ->
-          String.slice(digits, 0, point) <> "." <> String.slice(digits, point..-1//1)
-      end
-
-    trimmed =
-      case String.split(expanded, ".", parts: 2) do
-        [head, tail] ->
-          h = String.trim_leading(head, "0")
-          h = if h == "", do: "0", else: h
-          t = String.trim_trailing(tail, "0")
-          if t == "", do: h, else: h <> "." <> t
-
-        [head] ->
-          h = String.trim_leading(head, "0")
-          if h == "", do: "0", else: h
-      end
-
+    trimmed = trim_expanded(expand_digits(digits, point))
     if trimmed == "0", do: "0", else: sign <> trimmed
   end
+
+  defp expand_digits(digits, point) when point <= 0,
+    do: "0." <> String.duplicate("0", -point) <> digits
+
+  defp expand_digits(digits, point) do
+    len = String.length(digits)
+
+    if point >= len,
+      do: digits <> String.duplicate("0", point - len),
+      else: String.slice(digits, 0, point) <> "." <> String.slice(digits, point..-1//1)
+  end
+
+  defp trim_expanded(expanded) do
+    case String.split(expanded, ".", parts: 2) do
+      [head, tail] -> join_trimmed(trim_zero_left(head), String.trim_trailing(tail, "0"))
+      [head] -> trim_zero_left(head)
+    end
+  end
+
+  defp trim_zero_left(s) do
+    h = String.trim_leading(s, "0")
+    if h == "", do: "0", else: h
+  end
+
+  defp join_trimmed(head, ""), do: head
+  defp join_trimmed(head, tail), do: head <> "." <> tail
 end

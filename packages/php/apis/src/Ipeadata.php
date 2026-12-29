@@ -62,10 +62,10 @@ final class Ipeadata
         $code = self::encodeLiteral(self::seriesCodeOf($fn, $seriesCode));
         $rows = self::fetchRows($fn, $client, self::API_PREFIX . "/ValoresSerie(SERCODIGO='{$code}')");
 
-        return \array_values(\array_map(
+        return \array_map(
             static fn(mixed $row): SeriesValue => self::valueOf($fn, $row, $client->numberKey),
             $rows,
-        ));
+        );
     }
 
     /** @return list<mixed> */
@@ -73,7 +73,7 @@ final class Ipeadata
     {
         $body = Http::getJson($client, $path, null, true, 'ipeadata.R6');
         $value = $body instanceof \stdClass ? ($body->value ?? null) : null;
-        if (!\is_array($value)) {
+        if (!\is_array($value) || !\array_is_list($value)) {
             throw Http::upstream($fn, 'the reply has an unknown shape');
         }
 

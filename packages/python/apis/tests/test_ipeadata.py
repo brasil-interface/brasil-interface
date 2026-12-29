@@ -3,38 +3,50 @@
 
 from __future__ import annotations
 
+import socket
 import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
 from brasil_interface_apis import ApiErrorKind, BrasilInterfaceApiError, ipeadata
 
 
-def _serve(body: str, status: int = 200) -> tuple[str, list[str], HTTPServer]:
+def _serve(body: str, status: int = 200) -> tuple[str, list[str], socket.socket, threading.Thread]:
     seen: list[str] = []
+    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(4)
+    port = srv.getsockname()[1]
+    data = body.encode("utf-8")
+    reply = (
+        f"HTTP/1.1 {status} OK\r\n"
+        "Content-Type: application/json\r\n"
+        f"Content-Length: {len(data)}\r\n"
+        "Connection: close\r\n\r\n"
+    ).encode() + data
 
-    class Handler(BaseHTTPRequestHandler):
-        def do_GET(self) -> None:
-            seen.append(self.path)
-            data = body.encode("utf-8")
-            self.send_response(status)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(data)))
-            self.end_headers()
-            self.wfile.write(data)
+    def loop() -> None:
+        while True:
+            try:
+                conn, _addr = srv.accept()
+            except OSError:
+                return
+            with conn:
+                head = conn.recv(4096).decode("latin-1")
+                if head:
+                    first = head.split("\r\n", 1)[0].split(" ")
+                    if len(first) > 1:
+                        seen.append(first[1])
+                conn.sendall(reply)
 
-        def log_message(self, format: str, *args: object) -> None:
-            del format, args
-
-    server = HTTPServer(("127.0.0.1", 0), Handler)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread = threading.Thread(target=loop, daemon=True)
     thread.start()
-    return f"http://127.0.0.1:{server.server_port}", seen, server
+    return f"http://127.0.0.1:{port}", seen, srv, thread
 
 
 def test_encodes_quotes_and_punctuation() -> None:
-    base, seen, server = _serve('{"value":[]}')
+    """Verify OData quote doubling and RFC 3986 percent-encoding."""
+    base, seen, srv, thread = _serve('{"value":[]}')
     try:
         assert ipeadata.get_metadata("A'B*C", base_url=base) is None
         assert ipeadata.get_values("A'B*C", base_url=base) == []
@@ -43,11 +55,12 @@ def test_encodes_quotes_and_punctuation() -> None:
             "/api/odata4/ValoresSerie(SERCODIGO='A%27%27B%2AC')",
         ]
     finally:
-        server.shutdown()
-        server.server_close()
+        srv.close()
+        thread.join(timeout=1)
 
 
 def test_expands_scientific_notation_and_null() -> None:
+    """Verify exact decimal expansion for scientific notation, -0.0, and null."""
     payload = (
         '{"value":['
         '{"SERCODIGO":"S","VALDATA":"1979-12-01T00:00:00-02:00","VALVALOR":7.6183E-09,"NIVNOME":"","TERCODIGO":""},'
@@ -56,23 +69,24 @@ def test_expands_scientific_notation_and_null() -> None:
         '{"SERCODIGO":"S","VALDATA":"1980-03-01","VALVALOR":null,"NIVNOME":"","TERCODIGO":""}'
         "]}"
     )
-    base, _seen, server = _serve(payload)
+    base, _seen, srv, thread = _serve(payload)
     try:
         rows = ipeadata.get_values("S", base_url=base)
         assert [r.value for r in rows] == ["0.0000000076183", "12300", "0", None]
     finally:
-        server.shutdown()
-        server.server_close()
+        srv.close()
+        thread.join(timeout=1)
 
 
 def test_rejects_bad_exponent_and_missing_key() -> None:
-    base, _seen, server = _serve(
-        '{"value":[{"SERCODIGO":"S","VALDATA":"2024-01-01","VALVALOR":1e325,"NIVNOME":"","TERCODIGO":""}]}'
+    """Verify exponents past binary64 range raise upstream."""
+    base, _seen, srv, thread = _serve(
+        '{"value":[{"SERCODIGO":"S","VALDATA":"2024-01-01","VALVALOR":1e325,"NIVNOME":"","TERCODIGO":""}]}',
     )
     try:
         with pytest.raises(BrasilInterfaceApiError) as err:
             ipeadata.get_values("S", base_url=base)
         assert err.value.kind == ApiErrorKind.UPSTREAM
     finally:
-        server.shutdown()
-        server.server_close()
+        srv.close()
+        thread.join(timeout=1)

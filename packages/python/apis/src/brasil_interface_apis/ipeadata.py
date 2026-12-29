@@ -214,7 +214,12 @@ def get_metadata(
     code = _encode_literal(_series_code_of(fn, series_code))
     reply = get(client, f"{_API_PREFIX}/Metadados('{code}')")
     if reply.status == NOT_FOUND_STATUS:
-        raise BrasilInterfaceApiError(ApiErrorKind.NOT_FOUND, fn, f"{fn}: HTTP 404", rule="ipeadata.R6")
+        raise BrasilInterfaceApiError(
+            ApiErrorKind.NOT_FOUND,
+            fn,
+            f"{fn}: HTTP 404",
+            rule="ipeadata.R6",
+        )
     rows = items_of(fn, field_of(fn, object_of(fn, json_of(reply.text)), "value"))
     if not rows:
         return None
@@ -237,6 +242,11 @@ def get_values(
     code = _encode_literal(_series_code_of(fn, series_code))
     reply = get(client, f"{_API_PREFIX}/ValoresSerie(SERCODIGO='{code}')")
     if reply.status == NOT_FOUND_STATUS:
-        raise BrasilInterfaceApiError(ApiErrorKind.NOT_FOUND, fn, f"{fn}: HTTP 404", rule="ipeadata.R6")
+        raise BrasilInterfaceApiError(
+            ApiErrorKind.NOT_FOUND,
+            fn,
+            f"{fn}: HTTP 404",
+            rule="ipeadata.R6",
+        )
     rows = items_of(fn, field_of(fn, object_of(fn, json_of(reply.text)), "value"))
     return [_value_of(fn, row) for row in rows]

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:brasil_interface_apis/ipeadata.dart' as ipeadata;
@@ -15,10 +16,19 @@ void main() {
         req.response.write('{"value":[]}');
       } else {
         req.response.write(
-          '{"value":[{"SERCODIGO":"S","VALDATA":"1979-12-01T00:00:00-02:00","VALVALOR":7.6183E-09,"NIVNOME":"","TERCODIGO":""},{"SERCODIGO":"S","VALDATA":"1980-01-01","VALVALOR":1.23e4,"NIVNOME":"","TERCODIGO":""},{"SERCODIGO":"S","VALDATA":"1980-02-01","VALVALOR":-0.0,"NIVNOME":"","TERCODIGO":""},{"SERCODIGO":"S","VALDATA":"1980-03-01","VALVALOR":null,"NIVNOME":"","TERCODIGO":""}]}',
+          '{"value":['
+          '{"SERCODIGO":"S","VALDATA":"1979-12-01T00:00:00-02:00",'
+          '"VALVALOR":7.6183E-09,"NIVNOME":"","TERCODIGO":""},'
+          '{"SERCODIGO":"S","VALDATA":"1980-01-01",'
+          '"VALVALOR":1.23e4,"NIVNOME":"","TERCODIGO":""},'
+          '{"SERCODIGO":"S","VALDATA":"1980-02-01",'
+          '"VALVALOR":-0.0,"NIVNOME":"","TERCODIGO":""},'
+          '{"SERCODIGO":"S","VALDATA":"1980-03-01",'
+          '"VALVALOR":null,"NIVNOME":"","TERCODIGO":""}'
+          ']}',
         );
       }
-      req.response.close();
+      unawaited(req.response.close());
     });
     final base = 'http://127.0.0.1:${server.port}';
     expect(await ipeadata.getMetadata("A'B*C", baseUrl: base), isNull);

@@ -34,20 +34,49 @@ final class SeriesMetadata {
     required this.numeric,
   });
 
+  /// Series code (`SERCODIGO`).
   final String code;
+
+  /// Series name (`SERNOME`).
   final String? name;
+
+  /// Methodology comment (`SERCOMENTARIO`).
   final String? comment;
+
+  /// Last update ISO timestamp (`SERATUALIZACAO`).
   final String? updatedAt;
+
+  /// Database name (`BASNOME`).
   final String? base;
+
+  /// Source acronym (`FNTSIGLA`).
   final String? sourceAcronym;
+
+  /// Full source name (`FNTNOME`).
   final String? sourceName;
+
+  /// Source URL (`FNTURL`).
   final String? sourceUrl;
+
+  /// Periodicity (`PERNOME`).
   final String? frequency;
+
+  /// Measurement unit (`UNINOME`).
   final String? unit;
+
+  /// Multiplier (`MULNOME`).
   final String? multiplier;
+
+  /// Series status (`SERSTATUS`).
   final String? status;
+
+  /// Theme code (`TEMCODIGO`).
   final int themeCode;
+
+  /// Country code (`PAICODIGO`).
   final String? countryCode;
+
+  /// Whether observations are numeric (`SERNUMERICA`).
   final bool? numeric;
 }
 
@@ -62,10 +91,19 @@ final class SeriesValue {
     required this.territoryCode,
   });
 
+  /// Series code (`SERCODIGO`).
   final String code;
+
+  /// ISO date `YYYY-MM-DD` from `VALDATA`.
   final String date;
+
+  /// Plain decimal value from `VALVALOR`, or null when null (DEC-530).
   final String? value;
+
+  /// Geographic level (`NIVNOME`).
   final String territoryLevel;
+
+  /// Geographic code (`TERCODIGO`).
   final String territoryCode;
 }
 

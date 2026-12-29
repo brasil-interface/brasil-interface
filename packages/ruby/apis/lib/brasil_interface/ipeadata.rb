@@ -93,8 +93,10 @@ module BrasilInterface
       match = token && DECIMAL_TOKEN.match(token)
       raise Apis::Http.mismatch(fn) unless match
 
-      sign, int_part, frac_part, exp_str = match.captures
-      frac = frac_part || ""
+      sign = match[1] || ""
+      int_part = match[2] || raise(Apis::Http.mismatch(fn))
+      frac = match[3] || ""
+      exp_str = match[4]
       exp = exp_str ? exp_str.to_i : 0
       raise Apis::Http.mismatch(fn) if exp.abs > MAX_EXP
 
@@ -102,23 +104,23 @@ module BrasilInterface
       point = int_part.length + exp
       out =
         if point <= 0
-          "0.#{'0' * (-point)}#{digits}"
+          "0.#{"0" * (-point)}#{digits}"
         elsif point >= digits.length
-          "#{digits}#{'0' * (point - digits.length)}"
+          "#{digits}#{"0" * (point - digits.length)}"
         else
           "#{digits[0, point]}.#{digits[point..]}"
         end
       if out.include?(".")
-        head, tail = out.split(".", 2)
-        head = head.sub(/\A0+/, "")
+        parts = out.split(".", 2)
+        head = (parts[0] || "").sub(/\A0+/, "")
         head = "0" if head.empty?
-        tail = tail.sub(/0+\z/, "")
+        tail = (parts[1] || "").sub(/0+\z/, "")
         out = tail.empty? ? head : "#{head}.#{tail}"
       else
         out = out.sub(/\A0+/, "")
         out = "0" if out.empty?
       end
-      out == "0" ? "0" : "#{sign}#{out}"
+      (out == "0") ? "0" : "#{sign}#{out}"
     end
 
     def iso_date_prefix(fn, row, name)

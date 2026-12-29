@@ -19,7 +19,8 @@ public final class Ipeadata {
   private static final Pattern INT_TEXT = Pattern.compile("-?[0-9]+");
   private static final Pattern DECIMAL_TOKEN =
       Pattern.compile("(-?)([0-9]+)(?:\\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?");
-  private static final Pattern DATE_PREFIX = Pattern.compile("^([0-9]{4}-[0-9]{2}-[0-9]{2})(?:$|T)");
+  private static final Pattern DATE_PREFIX =
+      Pattern.compile("^([0-9]{4}-[0-9]{2}-[0-9]{2})(?:$|T)");
   private static final String[] META_FIELDS = {
     "SERCODIGO",
     "SERNOME",
@@ -174,18 +175,14 @@ public final class Ipeadata {
 
   private static long reqInt32(String fn, Item item, String key) {
     String text = item.decimal(key);
-    if (!INT_TEXT.matcher(text).matches()) {
+    if (!INT_TEXT.matcher(text).matches() || text.length() > 11) {
       throw Http.mismatch(fn);
     }
-    try {
-      long n = Long.parseLong(text);
-      if (n < Integer.MIN_VALUE || n > Integer.MAX_VALUE) {
-        throw Http.mismatch(fn);
-      }
-      return n;
-    } catch (NumberFormatException e) {
+    long n = Long.parseLong(text);
+    if (n < Integer.MIN_VALUE || n > Integer.MAX_VALUE) {
       throw Http.mismatch(fn);
     }
+    return n;
   }
 
   private static String isoDatePrefix(String fn, Item item, String key) {
@@ -213,17 +210,17 @@ public final class Ipeadata {
     if (!m.matches()) {
       throw Http.mismatch(fn);
     }
-    String sign = m.group(1);
     String intPart = m.group(2);
     String fracPart = m.group(3) == null ? "" : m.group(3);
     String expStr = m.group(4);
     int exp = 0;
     if (expStr != null) {
-      try {
-        exp = Integer.parseInt(expStr);
-      } catch (NumberFormatException e) {
+      String expDigits =
+          expStr.startsWith("+") || expStr.startsWith("-") ? expStr.substring(1) : expStr;
+      if (expDigits.replaceFirst("^0+", "").length() > 4) {
         throw Http.mismatch(fn);
       }
+      exp = Integer.parseInt(expStr);
       if (Math.abs(exp) > MAX_EXP) {
         throw Http.mismatch(fn);
       }
@@ -252,7 +249,7 @@ public final class Ipeadata {
         out = "0";
       }
     }
-    return Optional.of("0".equals(out) ? "0" : sign + out);
+    return Optional.of("0".equals(out) ? "0" : m.group(1) + out);
   }
 
   private static SeriesMetadata metadataOf(String fn, Object raw) {

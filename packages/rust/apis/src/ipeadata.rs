@@ -1,4 +1,4 @@
-//! IPEADATA OData v4 client: series metadata and observations (`ipeadata.R1`-`ipeadata.R8`).
+//! IPEADATA `OData` v4 client: series metadata and observations (`ipeadata.R1`-`ipeadata.R8`).
 
 use std::fmt::Write as _;
 
@@ -172,7 +172,7 @@ fn iso_date_prefix(client: &Client, raw: &str) -> Result<String, ApiError> {
     let Some(day) = raw.get(..10) else {
         return Err(client.error(ApiErrorKind::Upstream, "invalid VALDATA"));
     };
-    if raw.len() > 10 && raw.as_bytes()[10] != b'T' {
+    if matches!(raw.as_bytes().get(10), Some(b) if *b != b'T') {
         return Err(client.error(ApiErrorKind::Upstream, "invalid VALDATA"));
     }
     if calendar::parse(ISO, day).is_none() {
@@ -187,17 +187,16 @@ fn plain_decimal(client: &Client, raw: &RawValue) -> Result<Option<String>, ApiE
         return Ok(None);
     }
     let bad = || client.error(ApiErrorKind::Upstream, "invalid VALVALOR");
-    let (sign, rest) = token
-        .strip_prefix('-')
-        .map_or(("", token), |r| ("-", r));
-    let (mantissa, exp_str) = match rest.find(['e', 'E']) {
-        Some(pos) => (&rest[..pos], Some(&rest[pos + 1..])),
-        None => (rest, None),
-    };
+    let (sign, rest) = token.strip_prefix('-').map_or(("", token), |r| ("-", r));
+    let (mantissa, exp_str) = rest.find(['e', 'E']).map_or((rest, None), |pos| {
+        let (m, e) = rest.split_at(pos);
+        (m, e.get(1..))
+    });
     let (int_part, frac_part) = mantissa.split_once('.').unwrap_or((mantissa, ""));
     if int_part.is_empty()
         || !int_part.bytes().all(|b| b.is_ascii_digit())
-        || (mantissa.contains('.') && (frac_part.is_empty() || !frac_part.bytes().all(|b| b.is_ascii_digit())))
+        || (mantissa.contains('.')
+            && (frac_part.is_empty() || !frac_part.bytes().all(|b| b.is_ascii_digit())))
     {
         return Err(bad());
     }
@@ -217,13 +216,17 @@ fn plain_decimal(client: &Client, raw: &RawValue) -> Result<Option<String>, ApiE
     let digits = format!("{int_part}{frac_part}");
     let point = i32::try_from(int_part.len()).map_err(|_| bad())? + exp;
     let mut out = if point <= 0 {
-        format!("0.{}{digits}", "0".repeat(usize::try_from(-point).map_err(|_| bad())?))
+        format!(
+            "0.{}{digits}",
+            "0".repeat(usize::try_from(-point).map_err(|_| bad())?)
+        )
     } else {
         let p = usize::try_from(point).map_err(|_| bad())?;
         if p >= digits.len() {
             format!("{digits}{}", "0".repeat(p - digits.len()))
         } else {
-            format!("{}.{}", &digits[..p], &digits[p..])
+            let (left, right) = digits.split_at(p);
+            format!("{left}.{right}")
         }
     };
     if let Some((head_raw, tail_raw)) = out.split_once('.') {
@@ -304,9 +307,9 @@ pub fn get_metadata_with(
     let path = format!("{API_PREFIX}/Metadados('{code}')");
     let body = client.get_body_or_404(&path, None, "ipeadata.R6")?;
     let mut envelope: Envelope<RawMeta> = client.read(&body)?;
-    match envelope.value.len() {
-        0 => Ok(None),
-        1 => convert_meta(&client, envelope.value.pop().unwrap()).map(Some),
+    match (envelope.value.len(), envelope.value.pop()) {
+        (0, _) => Ok(None),
+        (1, Some(row)) => convert_meta(&client, row).map(Some),
         _ => Err(client.error(ApiErrorKind::Upstream, "expected at most one metadata row")),
     }
 }
@@ -364,6 +367,9 @@ mod tests {
             assert_eq!(plain_decimal(&client, &rv).unwrap().as_deref(), want);
         }
         let bad: Box<RawValue> = from_str("1e325").unwrap();
-        assert_eq!(plain_decimal(&client, &bad).unwrap_err().kind, ApiErrorKind::Upstream);
+        assert_eq!(
+            plain_decimal(&client, &bad).unwrap_err().kind,
+            ApiErrorKind::Upstream
+        );
     }
 }

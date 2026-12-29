@@ -24,14 +24,14 @@ defmodule BrasilInterface.Ipeadata do
     with {:ok, client} <- Http.client(fun, @base_url, opts),
          {:ok, code} <- series_code_of(fun, series_code),
          {:ok, body} <-
-           Http.get_json(client, "#{@api_prefix}/Metadados('#{literal(code)}')", nil, true, "ipeadata.R6") do
-      Http.shaped(fun, fn ->
-        case rows_of(fun, body) do
-          [] -> nil
-          [row] -> SeriesMetadata.read(fun, Shape.object(fun, row))
-          _ -> raise Shape.mismatch(fun)
-        end
-      end)
+           Http.get_json(
+             client,
+             "#{@api_prefix}/Metadados('#{literal(code)}')",
+             nil,
+             true,
+             "ipeadata.R6"
+           ) do
+      Http.shaped(fun, fn -> one_metadata(fun, rows_of(fun, body)) end)
     end
   end
 
@@ -52,11 +52,14 @@ defmodule BrasilInterface.Ipeadata do
              "ipeadata.R6"
            ) do
       Http.shaped(fun, fn ->
-        rows_of(fun, body)
-        |> Shape.list(fun, &SeriesValue.read(fun, &1))
+        Shape.list(rows_of(fun, body), fun, &SeriesValue.read(fun, &1))
       end)
     end
   end
+
+  defp one_metadata(_fun, []), do: nil
+  defp one_metadata(fun, [row]), do: SeriesMetadata.read(fun, Shape.object(fun, row))
+  defp one_metadata(fun, _other), do: raise(Shape.mismatch(fun))
 
   defp series_code_of(fun, value) do
     cond do
@@ -92,12 +95,10 @@ defmodule BrasilInterface.Ipeadata do
   end
 
   defp rows_of(fun, body) do
-    fun
-    |> Shape.object(body)
-    |> Map.get("value")
-    |> case do
-      list when is_list(list) -> list
-      _ -> raise Shape.mismatch(fun)
-    end
+    obj = Shape.object(fun, body)
+    expect_list(fun, Map.get(obj, "value"))
   end
+
+  defp expect_list(_fun, list) when is_list(list), do: list
+  defp expect_list(fun, _other), do: raise(Shape.mismatch(fun))
 end

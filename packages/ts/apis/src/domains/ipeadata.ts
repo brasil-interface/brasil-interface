@@ -40,8 +40,11 @@ const INT32_MIN = -2_147_483_648;
 const INT32_MAX = 2_147_483_647;
 const MAX_EXP = 324;
 const INT_TEXT = /^-?[0-9]+$/u;
-const DECIMAL_TOKEN = /^(-?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?$/u;
-const DATE_PREFIX = /^([0-9]{4}-[0-9]{2}-[0-9]{2})(?:$|T)/u;
+const LEADING_ZEROS = /^0+/u;
+const TRAILING_ZEROS = /0+$/u;
+const DECIMAL_TOKEN =
+  /^(?<sign>-?)(?<int>[0-9]+)(?:\.(?<frac>[0-9]+))?(?:[eE](?<exp>[+-]?[0-9]+))?$/u;
+const DATE_PREFIX = /^(?<day>[0-9]{4}-[0-9]{2}-[0-9]{2})(?:$|T)/u;
 
 /** RFC 3986 percent-encoding of UTF-8 bytes outside unreserved ASCII chars (ipeadata.R2). */
 function encodeValue(text: string): string {
@@ -109,39 +112,45 @@ function numberToken(value: unknown): string | undefined {
   return keys.length === 1 && typeof text === "string" ? text : undefined;
 }
 
+function trimExpanded(out: string): string {
+  const dot = out.indexOf(".");
+  if (dot < 0) {
+    return out.replace(LEADING_ZEROS, "") || "0";
+  }
+  const head = out.slice(0, dot).replace(LEADING_ZEROS, "") || "0";
+  const tail = out.slice(dot + 1).replace(TRAILING_ZEROS, "");
+  return tail === "" ? head : `${head}.${tail}`;
+}
+
 /** Expand a JSON number token (including e/E with |exp| <= 324) to plain decimal text (DEC-530). */
 function plainDecimal(fn: string, value: unknown): string | null {
   if (value === null) {
     return null;
   }
   const raw = numberToken(value);
-  const match = raw === undefined ? null : DECIMAL_TOKEN.exec(raw);
-  if (match === null) {
+  const groups = raw === undefined ? undefined : DECIMAL_TOKEN.exec(raw)?.groups;
+  if (groups === undefined) {
     throw mismatch(fn);
   }
-  const [, sign = "", intPart = "", fracPart = "", expStr] = match;
+  const sign = groups["sign"] ?? "";
+  const intPart = groups["int"] ?? "";
+  const fracPart = groups["frac"] ?? "";
+  const expStr = groups["exp"];
   const exp = expStr === undefined ? 0 : Number.parseInt(expStr, 10);
   if (!Number.isFinite(exp) || Math.abs(exp) > MAX_EXP) {
     throw mismatch(fn);
   }
   const digits = intPart + fracPart;
   const point = intPart.length + exp;
-  let out: string;
+  let expanded: string;
   if (point <= 0) {
-    out = `0.${"0".repeat(-point)}${digits}`;
+    expanded = `0.${"0".repeat(-point)}${digits}`;
   } else if (point >= digits.length) {
-    out = `${digits}${"0".repeat(point - digits.length)}`;
+    expanded = `${digits}${"0".repeat(point - digits.length)}`;
   } else {
-    out = `${digits.slice(0, point)}.${digits.slice(point)}`;
+    expanded = `${digits.slice(0, point)}.${digits.slice(point)}`;
   }
-  if (out.includes(".")) {
-    const dot = out.indexOf(".");
-    const head = out.slice(0, dot).replace(/^0+/u, "") || "0";
-    const tail = out.slice(dot + 1).replace(/0+$/u, "");
-    out = tail === "" ? head : `${head}.${tail}`;
-  } else {
-    out = out.replace(/^0+/u, "") || "0";
-  }
+  const out = trimExpanded(expanded);
   return out === "0" ? "0" : `${sign}${out}`;
 }
 
@@ -149,12 +158,8 @@ function isoDatePrefix(fn: string, value: unknown): string {
   if (typeof value !== "string") {
     throw mismatch(fn);
   }
-  const match = DATE_PREFIX.exec(value);
-  if (match === null) {
-    throw mismatch(fn);
-  }
-  const day = match[1] ?? "";
-  if (parseDay(day) === undefined) {
+  const day = DATE_PREFIX.exec(value)?.groups?.["day"] ?? "";
+  if (day === "" || parseDay(day) === undefined) {
     throw mismatch(fn);
   }
   return day;
@@ -201,7 +206,7 @@ function metadataOf(fn: string, row: unknown): SeriesMetadata {
   };
 }
 
-function valueOf(fn: string, row: unknown): SeriesValue {
+function seriesValueOf(fn: string, row: unknown): SeriesValue {
   const item = new Item(fn, row);
   const record = row as Record<string, unknown>;
   for (const key of ["SERCODIGO", "VALDATA", "VALVALOR", "NIVNOME", "TERCODIGO"]) {
@@ -209,14 +214,18 @@ function valueOf(fn: string, row: unknown): SeriesValue {
   }
   return {
     code: item.text("SERCODIGO"),
-    date: isoDatePrefix(fn, record["VALDATA"]),
-    value: plainDecimal(fn, record["VALVALOR"]),
+    date: isoDatePrefix(fn, requireKey(fn, record, "VALDATA")),
+    value: plainDecimal(fn, requireKey(fn, record, "VALVALOR")),
     territoryLevel: item.text("NIVNOME"),
     territoryCode: item.text("TERCODIGO"),
   };
 }
 
-async function fetchValueList(fn: string, path: string, client: ReturnType<typeof clientOf>): Promise<unknown[]> {
+async function fetchValueList(
+  fn: string,
+  path: string,
+  client: ReturnType<typeof clientOf>,
+): Promise<unknown[]> {
   const reply = await get(client, path);
   if (reply.status === 404) {
     throw new BrasilInterfaceApiError("not_found", fn, `${fn}: HTTP 404`, { rule: "ipeadata.R6" });
@@ -261,5 +270,5 @@ export async function getValues(
   const client = clientOf(fn, BASE_URL, options);
   const code = encodeValue(seriesCodeOf(fn, seriesCode).replaceAll("'", "''"));
   const rows = await fetchValueList(fn, `${API_PREFIX}/ValoresSerie(SERCODIGO='${code}')`, client);
-  return rows.map((row) => valueOf(fn, row));
+  return rows.map((row) => seriesValueOf(fn, row));
 }
