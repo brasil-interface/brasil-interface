@@ -210,7 +210,8 @@ jobs:
           powershell -NoProfile -ExecutionPolicy Bypass -File dist/release/install.ps1
           if ($LASTEXITCODE -ne 0) { exit 1 }
           if ((& "$env:RUNNER_TEMP\pinned\brasili.exe" cpf is-valid 172.868.097-25) -ne 'true') { exit 1 }
-      - name: .deb on Debian and .rpm on Fedora
+      # The commands the docs give. No package index is needed: the binary is static and has no dependency.
+      - name: .deb on Debian and Ubuntu, .rpm on Fedora
         if: runner.os == 'Linux'
         run: |
           arch=$([ "$RUNNER_ARCH" = ARM64 ] && echo arm64 || echo amd64)
@@ -218,10 +219,13 @@ jobs:
           deb=$(cd dist/release && ls brasili_*_"$arch".deb)
           rpm=$(cd dist/release && ls brasili-*."$rpm_arch".rpm)
           run() { docker run --rm -v "$PWD/dist/release:/d:ro" "$1" sh -euc "$2"; }
-          run debian@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 \
-            "dpkg -i /d/$deb && test \"\$(brasili cpf is-valid 172.868.097-25)\" = true"
+          # debian, then ubuntu 24.04
+          for image in debian@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 \
+            ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09; do
+            run "$image" "apt-get install -y /d/$deb && test \"\$(brasili cpf is-valid 172.868.097-25)\" = true"
+          done
           run fedora@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5 \
-            "rpm -i /d/$rpm && test \"\$(brasili cpf is-valid 172.868.097-25)\" = true"
+            "dnf install -y --disablerepo='*' /d/$rpm && test \"\$(brasili cpf is-valid 172.868.097-25)\" = true"
       # The wrapper and this platform's package, from the tarballs; npm must skip the other platforms.
       - name: npm wrapper
         run: |
