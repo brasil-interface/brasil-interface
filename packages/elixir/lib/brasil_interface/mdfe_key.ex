@@ -73,14 +73,38 @@ defmodule BrasilInterface.MdfeKey do
   @spec format(String.t()) :: {:ok, String.t()} | {:error, Error.t()}
   def format(value), do: TransportKey.format(@kind, value)
 
+  @doc "Like `format/1`, raising on error."
+  @spec format!(String.t()) :: String.t()
+  def format!(value) do
+    value
+    |> format()
+    |> Error.unwrap!()
+  end
+
   @doc "Return the 44-character canonical form. The check digit is not checked."
   @spec parse(String.t()) :: {:ok, String.t()} | {:error, Error.t()}
   def parse(value), do: TransportKey.parse(@kind, value)
+
+  @doc "Like `parse/1`, raising on error."
+  @spec parse!(String.t()) :: String.t()
+  def parse!(value) do
+    value
+    |> parse()
+    |> Error.unwrap!()
+  end
 
   @doc "The fields of a valid MDF-e access key (mdfeKey.R6, mdfeKey.R7). A wrong check digit gives `invalid_check_digit`."
   @spec get_info(String.t()) :: {:ok, Info.t()} | {:error, Error.t()}
   def get_info(value) do
     with {:ok, fields} <- TransportKey.get_info(@kind, value), do: {:ok, struct(Info, fields)}
+  end
+
+  @doc "Like `get_info/1`, raising on error."
+  @spec get_info!(String.t()) :: Info.t()
+  def get_info!(value) do
+    value
+    |> get_info()
+    |> Error.unwrap!()
   end
 
   @doc "Build an MDF-e access key from its fields and compute the check digit (mdfeKey.R11 to mdfeKey.R18). A wrong field gives `invalid_argument`."
@@ -89,6 +113,14 @@ defmodule BrasilInterface.MdfeKey do
     with {:ok, key} <- TransportKey.build(@kind, fields, "58") do
       if series_fits?(Cnpj.valid?(fields.issuer), key), do: {:ok, key}, else: bad_series()
     end
+  end
+
+  @doc "Like `build/1`, raising on error."
+  @spec build!(term()) :: String.t()
+  def build!(fields) do
+    fields
+    |> build()
+    |> Error.unwrap!()
   end
 
   # Whether the series is one of a company, or of a person: 920 to 969, or any in the emission type 3 (R18).

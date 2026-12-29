@@ -176,4 +176,15 @@ defmodule BrasilInterface.CteKeyTest do
     assert {:error, %Error{kind: :invalid_argument, rule: "cteKey.R11", field: "fields"}} =
              CteKey.build(nil)
   end
+
+  test "the ! functions return the value alone, and raise the error" do
+    assert CteKey.format!(@valid) == elem(CteKey.format(@valid), 1)
+    assert CteKey.parse!(@valid) == @valid
+    assert %CteKey.Info{issuer: "47300005000101"} = CteKey.get_info!(@valid)
+    assert CteKey.build!(@fields) == @valid
+
+    for call <- [&CteKey.format!/1, &CteKey.parse!/1, &CteKey.get_info!/1, &CteKey.build!/1] do
+      assert_raise Error, fn -> call.("1") end
+    end
+  end
 end

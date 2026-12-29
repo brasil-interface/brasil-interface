@@ -77,9 +77,25 @@ defmodule BrasilInterface.CteKey do
   @spec format(String.t()) :: {:ok, String.t()} | {:error, Error.t()}
   def format(value), do: TransportKey.format(@kind, value)
 
+  @doc "Like `format/1`, raising on error."
+  @spec format!(String.t()) :: String.t()
+  def format!(value) do
+    value
+    |> format()
+    |> Error.unwrap!()
+  end
+
   @doc "Return the 44-character canonical form. The check digit is not checked."
   @spec parse(String.t()) :: {:ok, String.t()} | {:error, Error.t()}
   def parse(value), do: TransportKey.parse(@kind, value)
+
+  @doc "Like `parse/1`, raising on error."
+  @spec parse!(String.t()) :: String.t()
+  def parse!(value) do
+    value
+    |> parse()
+    |> Error.unwrap!()
+  end
 
   @doc "The fields of a valid CT-e access key (cteKey.R6, cteKey.R7). A wrong check digit gives `invalid_check_digit`."
   @spec get_info(String.t()) :: {:ok, Info.t()} | {:error, Error.t()}
@@ -87,7 +103,23 @@ defmodule BrasilInterface.CteKey do
     with {:ok, fields} <- TransportKey.get_info(@kind, value), do: {:ok, struct(Info, fields)}
   end
 
+  @doc "Like `get_info/1`, raising on error."
+  @spec get_info!(String.t()) :: Info.t()
+  def get_info!(value) do
+    value
+    |> get_info()
+    |> Error.unwrap!()
+  end
+
   @doc "Build a CT-e access key from its fields and compute the check digit (cteKey.R11). A wrong field gives `invalid_argument`."
   @spec build(term()) :: {:ok, String.t()} | {:error, Error.t()}
   def build(fields), do: TransportKey.build(@kind, fields)
+
+  @doc "Like `build/1`, raising on error."
+  @spec build!(term()) :: String.t()
+  def build!(fields) do
+    fields
+    |> build()
+    |> Error.unwrap!()
+  end
 end
