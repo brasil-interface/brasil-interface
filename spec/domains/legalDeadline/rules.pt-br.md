@@ -50,7 +50,7 @@ Datas não são aparadas (C-SIG-10, DEC-262).
 | `legalDeadline.R10` | O prazo penal começa no primeiro dia útil forense depois de `date`, fora do recesso de R8. Esse é o dia 1 | getCriminalDueDate, getUrgentCriminalDueDate | `stf-sumula-310` texto; `lei-1408-1951` art. 3 | consensus | read |
 | `legalDeadline.R11` | Do dia 1 em diante contam todos os dias, menos os do recesso de R8. Se o dia de número `days` não é dia útil forense, o prazo vence no próximo que é, fora do recesso | getCriminalDueDate, getUrgentCriminalDueDate | `decreto-lei-3689-1941` art. 798; `lei-1408-1951` art. 3 | official | read |
 | `legalDeadline.R12` | O prazo administrativo conta todos os dias depois de `date`, sem suspensão. Se o dia de número `days` não é dia útil de `date.isBusinessDay` ou está em `closedDays`, vence no próximo dia útil que não está | getAdministrativeDueDate | `lei-9784-1999` art. 66, 67 | official | read |
-| `legalDeadline.R13` | As regras de conta são as de hoje, para qualquer ano. Os feriados seguem a vigência deles em `date` | getCivilDueDate, getCriminalDueDate, getUrgentCriminalDueDate, getAdministrativeDueDate | DEC-406 | convention | n/a |
+| `legalDeadline.R13` | As regras de hoje valem para qualquer ano: a conta, os dias sem expediente de R5 e R6 e o recesso de R8. Só os feriados de `date` seguem a vigência deles | getCivilDueDate, getCriminalDueDate, getUrgentCriminalDueDate, getAdministrativeDueDate | DEC-406 | convention | n/a |
 | `legalDeadline.R14` | Vencimento depois de 9999-12-31 gera `out_of_range` | getCivilDueDate, getCriminalDueDate, getUrgentCriminalDueDate, getAdministrativeDueDate | `date.addBusinessDays` | convention | n/a |
 
 ## Casos de borda
