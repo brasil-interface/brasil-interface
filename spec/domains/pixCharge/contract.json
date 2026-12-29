@@ -1631,8 +1631,8 @@
       "fn": "pixCharge.buildImmediate",
       "args": [
         {
-          "receiver": "cobranca@example.com",
-          "amount": "0",
+          "receiver": "                                                                                                                                                                                                                                                      12345678909",
+          "amount": "37.00",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
@@ -1642,15 +1642,15 @@
       "expect": {
         "error": {
           "kind": "invalid_argument",
-          "rule": "pixCharge.R5"
+          "rule": "pixCharge.R4"
         }
       },
       "rules": [
-        "pixCharge.R5"
+        "pixCharge.R4"
       ],
       "source": {
         "kind": "convention",
-        "rule": "pixCharge.R5"
+        "rule": "pixCharge.R4"
       }
     },
     {
@@ -1659,7 +1659,7 @@
       "args": [
         {
           "receiver": "cobranca@example.com",
-          "amount": "0.00",
+          "amount": "0",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
@@ -1686,7 +1686,7 @@
       "args": [
         {
           "receiver": "cobranca@example.com",
-          "amount": "-1.00",
+          "amount": "0.00",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
@@ -1713,7 +1713,7 @@
       "args": [
         {
           "receiver": "cobranca@example.com",
-          "amount": "+1.00",
+          "amount": "-1.00",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
@@ -1740,7 +1740,7 @@
       "args": [
         {
           "receiver": "cobranca@example.com",
-          "amount": "1,00",
+          "amount": "+1.00",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
@@ -1767,7 +1767,7 @@
       "args": [
         {
           "receiver": "cobranca@example.com",
-          "amount": "1.",
+          "amount": "1,00",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
@@ -1794,7 +1794,7 @@
       "args": [
         {
           "receiver": "cobranca@example.com",
-          "amount": ".50",
+          "amount": "1.",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
@@ -1821,7 +1821,7 @@
       "args": [
         {
           "receiver": "cobranca@example.com",
-          "amount": "1.000",
+          "amount": ".50",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
@@ -1848,7 +1848,7 @@
       "args": [
         {
           "receiver": "cobranca@example.com",
-          "amount": "01.00",
+          "amount": "1.000",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
@@ -1875,7 +1875,7 @@
       "args": [
         {
           "receiver": "cobranca@example.com",
-          "amount": "10000000000",
+          "amount": "01.00",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
@@ -1902,7 +1902,7 @@
       "args": [
         {
           "receiver": "cobranca@example.com",
-          "amount": "1e3",
+          "amount": "10000000000",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
@@ -1929,7 +1929,7 @@
       "args": [
         {
           "receiver": "cobranca@example.com",
-          "amount": " 1.00",
+          "amount": "1e3",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
@@ -1956,7 +1956,7 @@
       "args": [
         {
           "receiver": "cobranca@example.com",
-          "amount": "",
+          "amount": " 1.00",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
@@ -1983,7 +1983,7 @@
       "args": [
         {
           "receiver": "cobranca@example.com",
-          "amount": "１",
+          "amount": "",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
@@ -2010,8 +2010,8 @@
       "args": [
         {
           "receiver": "cobranca@example.com",
-          "amount": "37.00",
-          "payerTaxId": "12345678900",
+          "amount": "１",
+          "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
           "message": "Serviço realizado."
@@ -2020,15 +2020,15 @@
       "expect": {
         "error": {
           "kind": "invalid_argument",
-          "rule": "pixCharge.R6"
+          "rule": "pixCharge.R5"
         }
       },
       "rules": [
-        "pixCharge.R6"
+        "pixCharge.R5"
       ],
       "source": {
         "kind": "convention",
-        "rule": "pixCharge.R6"
+        "rule": "pixCharge.R5"
       }
     },
     {
@@ -2038,7 +2038,7 @@
         {
           "receiver": "cobranca@example.com",
           "amount": "37.00",
-          "payerTaxId": "1234",
+          "payerTaxId": "12345678900",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
           "message": "Serviço realizado."
@@ -2065,7 +2065,7 @@
         {
           "receiver": "cobranca@example.com",
           "amount": "37.00",
-          "payerTaxId": "",
+          "payerTaxId": "1234",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
           "message": "Serviço realizado."
@@ -2092,7 +2092,7 @@
         {
           "receiver": "cobranca@example.com",
           "amount": "37.00",
-          "payerTaxId": "11111111111",
+          "payerTaxId": "",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
           "message": "Serviço realizado."
@@ -2119,7 +2119,7 @@
         {
           "receiver": "cobranca@example.com",
           "amount": "37.00",
-          "payerTaxId": "12345678000196",
+          "payerTaxId": "11111111111",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
           "message": "Serviço realizado."
@@ -2146,8 +2146,8 @@
         {
           "receiver": "cobranca@example.com",
           "amount": "37.00",
-          "payerTaxId": "12345678000195",
-          "payerName": "",
+          "payerTaxId": "12345678000196",
+          "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
           "message": "Serviço realizado."
         }
@@ -2155,15 +2155,15 @@
       "expect": {
         "error": {
           "kind": "invalid_argument",
-          "rule": "pixCharge.R7"
+          "rule": "pixCharge.R6"
         }
       },
       "rules": [
-        "pixCharge.R7"
+        "pixCharge.R6"
       ],
       "source": {
         "kind": "convention",
-        "rule": "pixCharge.R7"
+        "rule": "pixCharge.R6"
       }
     },
     {
@@ -2174,7 +2174,7 @@
           "receiver": "cobranca@example.com",
           "amount": "37.00",
           "payerTaxId": "12345678000195",
-          "payerName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "payerName": "",
           "expiration": "3600",
           "message": "Serviço realizado."
         }
@@ -2201,7 +2201,7 @@
           "receiver": "cobranca@example.com",
           "amount": "37.00",
           "payerTaxId": "12345678000195",
-          "payerName": "a\nb",
+          "payerName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
           "expiration": "3600",
           "message": "Serviço realizado."
         }
@@ -2209,15 +2209,15 @@
       "expect": {
         "error": {
           "kind": "invalid_argument",
-          "rule": "pixCharge.R2"
+          "rule": "pixCharge.R7"
         }
       },
       "rules": [
-        "pixCharge.R2"
+        "pixCharge.R7"
       ],
       "source": {
         "kind": "convention",
-        "rule": "pixCharge.R2"
+        "rule": "pixCharge.R7"
       }
     },
     {
@@ -2228,7 +2228,7 @@
           "receiver": "cobranca@example.com",
           "amount": "37.00",
           "payerTaxId": "12345678000195",
-          "payerName": "a\tb",
+          "payerName": "a\nb",
           "expiration": "3600",
           "message": "Serviço realizado."
         }
@@ -2255,7 +2255,7 @@
           "receiver": "cobranca@example.com",
           "amount": "37.00",
           "payerTaxId": "12345678000195",
-          "payerName": "",
+          "payerName": "a\tb",
           "expiration": "3600",
           "message": "Serviço realizado."
         }
@@ -2282,7 +2282,7 @@
           "receiver": "cobranca@example.com",
           "amount": "37.00",
           "payerTaxId": "12345678000195",
-          "payerName": "",
+          "payerName": "",
           "expiration": "3600",
           "message": "Serviço realizado."
         }
@@ -2309,6 +2309,33 @@
           "receiver": "cobranca@example.com",
           "amount": "37.00",
           "payerTaxId": "12345678000195",
+          "payerName": "",
+          "expiration": "3600",
+          "message": "Serviço realizado."
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "pixCharge.R2"
+        }
+      },
+      "rules": [
+        "pixCharge.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "pixCharge.R2"
+      }
+    },
+    {
+      "id": "pixCharge.buildImmediate.0063",
+      "fn": "pixCharge.buildImmediate",
+      "args": [
+        {
+          "receiver": "cobranca@example.com",
+          "amount": "37.00",
+          "payerTaxId": "12345678000195",
           "payerName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
           "expiration": "3600",
           "message": "Serviço realizado."
@@ -2329,7 +2356,7 @@
       }
     },
     {
-      "id": "pixCharge.buildImmediate.0063",
+      "id": "pixCharge.buildImmediate.0064",
       "fn": "pixCharge.buildImmediate",
       "args": [
         {
@@ -2356,39 +2383,13 @@
       }
     },
     {
-      "id": "pixCharge.buildImmediate.0064",
-      "fn": "pixCharge.buildImmediate",
-      "args": [
-        {
-          "receiver": "cobranca@example.com",
-          "amount": "37.00",
-          "payerName": "Empresa de Serviços SA",
-          "expiration": "3600",
-          "message": "Serviço realizado."
-        }
-      ],
-      "expect": {
-        "error": {
-          "kind": "invalid_argument",
-          "rule": "pixCharge.R7"
-        }
-      },
-      "rules": [
-        "pixCharge.R7"
-      ],
-      "source": {
-        "kind": "convention",
-        "rule": "pixCharge.R7"
-      }
-    },
-    {
       "id": "pixCharge.buildImmediate.0065",
       "fn": "pixCharge.buildImmediate",
       "args": [
         {
           "receiver": "cobranca@example.com",
           "amount": "37.00",
-          "payerTaxId": "12345678000195",
+          "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
           "message": "Serviço realizado."
         }
@@ -2415,7 +2416,6 @@
           "receiver": "cobranca@example.com",
           "amount": "37.00",
           "payerTaxId": "12345678000195",
-          "payerName": null,
           "expiration": "3600",
           "message": "Serviço realizado."
         }
@@ -2442,23 +2442,23 @@
           "receiver": "cobranca@example.com",
           "amount": "37.00",
           "payerTaxId": "12345678000195",
-          "payerName": "Empresa de Serviços SA",
-          "expiration": "0",
+          "payerName": null,
+          "expiration": "3600",
           "message": "Serviço realizado."
         }
       ],
       "expect": {
         "error": {
           "kind": "invalid_argument",
-          "rule": "pixCharge.R8"
+          "rule": "pixCharge.R7"
         }
       },
       "rules": [
-        "pixCharge.R8"
+        "pixCharge.R7"
       ],
       "source": {
         "kind": "convention",
-        "rule": "pixCharge.R8"
+        "rule": "pixCharge.R7"
       }
     },
     {
@@ -2470,7 +2470,7 @@
           "amount": "37.00",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
-          "expiration": "-1",
+          "expiration": "0",
           "message": "Serviço realizado."
         }
       ],
@@ -2497,7 +2497,7 @@
           "amount": "37.00",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
-          "expiration": "1.5",
+          "expiration": "-1",
           "message": "Serviço realizado."
         }
       ],
@@ -2524,7 +2524,7 @@
           "amount": "37.00",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
-          "expiration": "2147483648",
+          "expiration": "1.5",
           "message": "Serviço realizado."
         }
       ],
@@ -2551,7 +2551,7 @@
           "amount": "37.00",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
-          "expiration": "",
+          "expiration": "2147483648",
           "message": "Serviço realizado."
         }
       ],
@@ -2578,7 +2578,7 @@
           "amount": "37.00",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
-          "expiration": "x",
+          "expiration": "",
           "message": "Serviço realizado."
         }
       ],
@@ -2605,7 +2605,7 @@
           "amount": "37.00",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
-          "expiration": " 60",
+          "expiration": "x",
           "message": "Serviço realizado."
         }
       ],
@@ -2632,7 +2632,7 @@
           "amount": "37.00",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
-          "expiration": "99999999999999999999",
+          "expiration": " 60",
           "message": "Serviço realizado."
         }
       ],
@@ -2659,22 +2659,22 @@
           "amount": "37.00",
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
-          "expiration": "3600",
-          "message": ""
+          "expiration": "99999999999999999999",
+          "message": "Serviço realizado."
         }
       ],
       "expect": {
         "error": {
           "kind": "invalid_argument",
-          "rule": "pixCharge.R9"
+          "rule": "pixCharge.R8"
         }
       },
       "rules": [
-        "pixCharge.R9"
+        "pixCharge.R8"
       ],
       "source": {
         "kind": "convention",
-        "rule": "pixCharge.R9"
+        "rule": "pixCharge.R8"
       }
     },
     {
@@ -2687,7 +2687,7 @@
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
-          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          "message": ""
         }
       ],
       "expect": {
@@ -2714,21 +2714,21 @@
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
-          "message": "a\nb"
+          "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
         }
       ],
       "expect": {
         "error": {
           "kind": "invalid_argument",
-          "rule": "pixCharge.R2"
+          "rule": "pixCharge.R9"
         }
       },
       "rules": [
-        "pixCharge.R2"
+        "pixCharge.R9"
       ],
       "source": {
         "kind": "convention",
-        "rule": "pixCharge.R2"
+        "rule": "pixCharge.R9"
       }
     },
     {
@@ -2741,7 +2741,7 @@
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
-          "message": "\u0001"
+          "message": "a\nb"
         }
       ],
       "expect": {
@@ -2768,7 +2768,7 @@
           "payerTaxId": "12345678000195",
           "payerName": "Empresa de Serviços SA",
           "expiration": "3600",
-          "message": ""
+          "message": "\u0001"
         }
       ],
       "expect": {
@@ -2787,6 +2787,33 @@
     },
     {
       "id": "pixCharge.buildImmediate.0080",
+      "fn": "pixCharge.buildImmediate",
+      "args": [
+        {
+          "receiver": "cobranca@example.com",
+          "amount": "37.00",
+          "payerTaxId": "12345678000195",
+          "payerName": "Empresa de Serviços SA",
+          "expiration": "3600",
+          "message": ""
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "pixCharge.R2"
+        }
+      },
+      "rules": [
+        "pixCharge.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "pixCharge.R2"
+      }
+    },
+    {
+      "id": "pixCharge.buildImmediate.0081",
       "fn": "pixCharge.buildImmediate",
       "args": [
         {
@@ -2813,7 +2840,7 @@
       }
     },
     {
-      "id": "pixCharge.buildImmediate.0081",
+      "id": "pixCharge.buildImmediate.0082",
       "fn": "pixCharge.buildImmediate",
       "args": [
         {
@@ -2839,7 +2866,7 @@
       }
     },
     {
-      "id": "pixCharge.buildImmediate.0082",
+      "id": "pixCharge.buildImmediate.0083",
       "fn": "pixCharge.buildImmediate",
       "args": [
         {
@@ -2866,7 +2893,7 @@
       }
     },
     {
-      "id": "pixCharge.buildImmediate.0083",
+      "id": "pixCharge.buildImmediate.0084",
       "fn": "pixCharge.buildImmediate",
       "args": [
         {
@@ -2892,7 +2919,7 @@
       }
     },
     {
-      "id": "pixCharge.buildImmediate.0084",
+      "id": "pixCharge.buildImmediate.0085",
       "fn": "pixCharge.buildImmediate",
       "args": [
         {
@@ -2919,7 +2946,7 @@
       }
     },
     {
-      "id": "pixCharge.buildImmediate.0085",
+      "id": "pixCharge.buildImmediate.0086",
       "fn": "pixCharge.buildImmediate",
       "args": [
         {
@@ -2949,7 +2976,7 @@
       ]
     },
     {
-      "id": "pixCharge.buildImmediate.0086",
+      "id": "pixCharge.buildImmediate.0087",
       "fn": "pixCharge.buildImmediate",
       "args": [
         {
@@ -2979,7 +3006,7 @@
       ]
     },
     {
-      "id": "pixCharge.buildImmediate.0087",
+      "id": "pixCharge.buildImmediate.0088",
       "fn": "pixCharge.buildImmediate",
       "args": [
         {
@@ -3010,7 +3037,7 @@
       ]
     },
     {
-      "id": "pixCharge.buildImmediate.0088",
+      "id": "pixCharge.buildImmediate.0089",
       "fn": "pixCharge.buildImmediate",
       "args": [
         null
@@ -3030,7 +3057,7 @@
       }
     },
     {
-      "id": "pixCharge.buildImmediate.0089",
+      "id": "pixCharge.buildImmediate.0090",
       "fn": "pixCharge.buildImmediate",
       "args": [
         []
@@ -3050,7 +3077,7 @@
       }
     },
     {
-      "id": "pixCharge.buildImmediate.0090",
+      "id": "pixCharge.buildImmediate.0091",
       "fn": "pixCharge.buildImmediate",
       "args": [
         {
@@ -3078,7 +3105,7 @@
       }
     },
     {
-      "id": "pixCharge.buildImmediate.0091",
+      "id": "pixCharge.buildImmediate.0092",
       "fn": "pixCharge.buildImmediate",
       "args": [
         {
@@ -4070,6 +4097,76 @@
       "fn": "pixCharge.buildDue",
       "args": [
         {
+          "receiver": "                                                                                                                                                                                                                                                      12345678909",
+          "amount": "123.45",
+          "dueDate": "2020-12-31",
+          "payerTaxId": "11222333000181",
+          "payerName": "Empresa de Alimentos SA",
+          "validityDays": "30",
+          "fineType": "2",
+          "fineValue": "15.00",
+          "interestType": "2",
+          "interestValue": "2.00",
+          "discountType": "1",
+          "discountValue": "30.00",
+          "discountDate": "2020-11-30",
+          "message": "Cobrança dos serviços prestados."
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "pixCharge.R4"
+        }
+      },
+      "rules": [
+        "pixCharge.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "pixCharge.R4"
+      }
+    },
+    {
+      "id": "pixCharge.buildDue.0032",
+      "fn": "pixCharge.buildDue",
+      "args": [
+        {
+          "receiver": "cobranca@example.com",
+          "amount": "123.45",
+          "dueDate": "2020-12-31",
+          "payerTaxId": "                                                                                                                                                                                                                                                      12345678909",
+          "payerName": "Empresa de Alimentos SA",
+          "validityDays": "30",
+          "fineType": "2",
+          "fineValue": "15.00",
+          "interestType": "2",
+          "interestValue": "2.00",
+          "discountType": "1",
+          "discountValue": "30.00",
+          "discountDate": "2020-11-30",
+          "message": "Cobrança dos serviços prestados."
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "pixCharge.R6"
+        }
+      },
+      "rules": [
+        "pixCharge.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "pixCharge.R6"
+      }
+    },
+    {
+      "id": "pixCharge.buildDue.0033",
+      "fn": "pixCharge.buildDue",
+      "args": [
+        {
           "receiver": "cobranca@example.com",
           "amount": "0.00",
           "dueDate": "2020-12-31",
@@ -4101,7 +4198,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0032",
+      "id": "pixCharge.buildDue.0034",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4136,7 +4233,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0033",
+      "id": "pixCharge.buildDue.0035",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4171,7 +4268,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0034",
+      "id": "pixCharge.buildDue.0036",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4206,7 +4303,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0035",
+      "id": "pixCharge.buildDue.0037",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4241,7 +4338,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0036",
+      "id": "pixCharge.buildDue.0038",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4276,7 +4373,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0037",
+      "id": "pixCharge.buildDue.0039",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4311,7 +4408,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0038",
+      "id": "pixCharge.buildDue.0040",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4346,7 +4443,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0039",
+      "id": "pixCharge.buildDue.0041",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4381,7 +4478,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0040",
+      "id": "pixCharge.buildDue.0042",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4416,7 +4513,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0041",
+      "id": "pixCharge.buildDue.0043",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4451,7 +4548,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0042",
+      "id": "pixCharge.buildDue.0044",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4486,7 +4583,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0043",
+      "id": "pixCharge.buildDue.0045",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4521,7 +4618,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0044",
+      "id": "pixCharge.buildDue.0046",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4556,7 +4653,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0045",
+      "id": "pixCharge.buildDue.0047",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4591,7 +4688,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0046",
+      "id": "pixCharge.buildDue.0048",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4626,7 +4723,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0047",
+      "id": "pixCharge.buildDue.0049",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4661,7 +4758,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0048",
+      "id": "pixCharge.buildDue.0050",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4696,7 +4793,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0049",
+      "id": "pixCharge.buildDue.0051",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4731,7 +4828,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0050",
+      "id": "pixCharge.buildDue.0052",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4766,7 +4863,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0051",
+      "id": "pixCharge.buildDue.0053",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4801,7 +4898,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0052",
+      "id": "pixCharge.buildDue.0054",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4836,7 +4933,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0053",
+      "id": "pixCharge.buildDue.0055",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4871,7 +4968,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0054",
+      "id": "pixCharge.buildDue.0056",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4905,7 +5002,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0055",
+      "id": "pixCharge.buildDue.0057",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4939,7 +5036,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0056",
+      "id": "pixCharge.buildDue.0058",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -4973,7 +5070,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0057",
+      "id": "pixCharge.buildDue.0059",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5007,7 +5104,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0058",
+      "id": "pixCharge.buildDue.0060",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5043,7 +5140,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0059",
+      "id": "pixCharge.buildDue.0061",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5079,7 +5176,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0060",
+      "id": "pixCharge.buildDue.0062",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5113,7 +5210,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0061",
+      "id": "pixCharge.buildDue.0063",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5147,7 +5244,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0062",
+      "id": "pixCharge.buildDue.0064",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5182,7 +5279,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0063",
+      "id": "pixCharge.buildDue.0065",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5217,7 +5314,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0064",
+      "id": "pixCharge.buildDue.0066",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5252,7 +5349,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0065",
+      "id": "pixCharge.buildDue.0067",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5289,7 +5386,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0066",
+      "id": "pixCharge.buildDue.0068",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5326,7 +5423,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0067",
+      "id": "pixCharge.buildDue.0069",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5363,7 +5460,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0068",
+      "id": "pixCharge.buildDue.0070",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5400,7 +5497,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0069",
+      "id": "pixCharge.buildDue.0071",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5437,7 +5534,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0070",
+      "id": "pixCharge.buildDue.0072",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5472,7 +5569,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0071",
+      "id": "pixCharge.buildDue.0073",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5507,7 +5604,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0072",
+      "id": "pixCharge.buildDue.0074",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5542,7 +5639,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0073",
+      "id": "pixCharge.buildDue.0075",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5577,7 +5674,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0074",
+      "id": "pixCharge.buildDue.0076",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5612,7 +5709,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0075",
+      "id": "pixCharge.buildDue.0077",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5646,7 +5743,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0076",
+      "id": "pixCharge.buildDue.0078",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5680,7 +5777,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0077",
+      "id": "pixCharge.buildDue.0079",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5714,7 +5811,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0078",
+      "id": "pixCharge.buildDue.0080",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5730,75 +5827,6 @@
           "interestValue": "2.00",
           "discountType": "6",
           "discountValue": "100",
-          "message": "Cobrança dos serviços prestados."
-        }
-      ],
-      "expect": {
-        "error": {
-          "kind": "invalid_argument",
-          "rule": "pixCharge.R15"
-        }
-      },
-      "rules": [
-        "pixCharge.R15"
-      ],
-      "source": {
-        "kind": "convention",
-        "rule": "pixCharge.R15"
-      }
-    },
-    {
-      "id": "pixCharge.buildDue.0079",
-      "fn": "pixCharge.buildDue",
-      "args": [
-        {
-          "receiver": "cobranca@example.com",
-          "amount": "123.45",
-          "dueDate": "2020-12-31",
-          "payerTaxId": "11222333000181",
-          "payerName": "Empresa de Alimentos SA",
-          "validityDays": "30",
-          "fineType": "2",
-          "fineValue": "15.00",
-          "interestType": "2",
-          "interestValue": "2.00",
-          "discountType": "1",
-          "discountValue": "30.00",
-          "message": "Cobrança dos serviços prestados."
-        }
-      ],
-      "expect": {
-        "error": {
-          "kind": "invalid_argument",
-          "rule": "pixCharge.R15"
-        }
-      },
-      "rules": [
-        "pixCharge.R15"
-      ],
-      "source": {
-        "kind": "convention",
-        "rule": "pixCharge.R15"
-      }
-    },
-    {
-      "id": "pixCharge.buildDue.0080",
-      "fn": "pixCharge.buildDue",
-      "args": [
-        {
-          "receiver": "cobranca@example.com",
-          "amount": "123.45",
-          "dueDate": "2020-12-31",
-          "payerTaxId": "11222333000181",
-          "payerName": "Empresa de Alimentos SA",
-          "validityDays": "30",
-          "fineType": "2",
-          "fineValue": "15.00",
-          "interestType": "2",
-          "interestValue": "2.00",
-          "discountType": "1",
-          "discountValue": "30.00",
-          "discountDate": "2021-01-01",
           "message": "Cobrança dos serviços prestados."
         }
       ],
@@ -5833,7 +5861,6 @@
           "interestValue": "2.00",
           "discountType": "1",
           "discountValue": "30.00",
-          "discountDate": "2020-11-31",
           "message": "Cobrança dos serviços prestados."
         }
       ],
@@ -5853,6 +5880,76 @@
     },
     {
       "id": "pixCharge.buildDue.0082",
+      "fn": "pixCharge.buildDue",
+      "args": [
+        {
+          "receiver": "cobranca@example.com",
+          "amount": "123.45",
+          "dueDate": "2020-12-31",
+          "payerTaxId": "11222333000181",
+          "payerName": "Empresa de Alimentos SA",
+          "validityDays": "30",
+          "fineType": "2",
+          "fineValue": "15.00",
+          "interestType": "2",
+          "interestValue": "2.00",
+          "discountType": "1",
+          "discountValue": "30.00",
+          "discountDate": "2021-01-01",
+          "message": "Cobrança dos serviços prestados."
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "pixCharge.R15"
+        }
+      },
+      "rules": [
+        "pixCharge.R15"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "pixCharge.R15"
+      }
+    },
+    {
+      "id": "pixCharge.buildDue.0083",
+      "fn": "pixCharge.buildDue",
+      "args": [
+        {
+          "receiver": "cobranca@example.com",
+          "amount": "123.45",
+          "dueDate": "2020-12-31",
+          "payerTaxId": "11222333000181",
+          "payerName": "Empresa de Alimentos SA",
+          "validityDays": "30",
+          "fineType": "2",
+          "fineValue": "15.00",
+          "interestType": "2",
+          "interestValue": "2.00",
+          "discountType": "1",
+          "discountValue": "30.00",
+          "discountDate": "2020-11-31",
+          "message": "Cobrança dos serviços prestados."
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "pixCharge.R15"
+        }
+      },
+      "rules": [
+        "pixCharge.R15"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "pixCharge.R15"
+      }
+    },
+    {
+      "id": "pixCharge.buildDue.0084",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5887,7 +5984,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0083",
+      "id": "pixCharge.buildDue.0085",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5920,7 +6017,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0084",
+      "id": "pixCharge.buildDue.0086",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5956,7 +6053,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0085",
+      "id": "pixCharge.buildDue.0087",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -5990,7 +6087,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0086",
+      "id": "pixCharge.buildDue.0088",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -6025,7 +6122,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0087",
+      "id": "pixCharge.buildDue.0089",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -6059,7 +6156,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0088",
+      "id": "pixCharge.buildDue.0090",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -6094,7 +6191,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0089",
+      "id": "pixCharge.buildDue.0091",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -6128,7 +6225,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0090",
+      "id": "pixCharge.buildDue.0092",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -6163,7 +6260,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0091",
+      "id": "pixCharge.buildDue.0093",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -6197,7 +6294,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0092",
+      "id": "pixCharge.buildDue.0094",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -6232,7 +6329,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0093",
+      "id": "pixCharge.buildDue.0095",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -6266,7 +6363,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0094",
+      "id": "pixCharge.buildDue.0096",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -6301,7 +6398,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0095",
+      "id": "pixCharge.buildDue.0097",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -6339,7 +6436,7 @@
       ]
     },
     {
-      "id": "pixCharge.buildDue.0096",
+      "id": "pixCharge.buildDue.0098",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -6377,7 +6474,7 @@
       ]
     },
     {
-      "id": "pixCharge.buildDue.0097",
+      "id": "pixCharge.buildDue.0099",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -6416,7 +6513,7 @@
       ]
     },
     {
-      "id": "pixCharge.buildDue.0098",
+      "id": "pixCharge.buildDue.0100",
       "fn": "pixCharge.buildDue",
       "args": [
         null
@@ -6436,7 +6533,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0099",
+      "id": "pixCharge.buildDue.0101",
       "fn": "pixCharge.buildDue",
       "args": [
         []
@@ -6456,7 +6553,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0100",
+      "id": "pixCharge.buildDue.0102",
       "fn": "pixCharge.buildDue",
       "args": [
         {
@@ -6492,7 +6589,7 @@
       }
     },
     {
-      "id": "pixCharge.buildDue.0101",
+      "id": "pixCharge.buildDue.0103",
       "fn": "pixCharge.buildDue",
       "args": [
         {

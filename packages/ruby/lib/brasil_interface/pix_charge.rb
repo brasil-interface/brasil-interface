@@ -58,10 +58,10 @@ module BrasilInterface
 
       # The receiver, a Pix key that pixKey accepts, trimmed and quoted (R4).
       def receiver
-        text = Normalise.trim(required("receiver")) || bad!("receiver", "R4")
+        text = required("receiver")
         bad!("receiver", "R4") unless PixKey.valid?(text)
 
-        quote(text)
+        quote(Normalise.trim(text).to_s)
       end
 
       # The amount in hundredths, above zero (R5).
