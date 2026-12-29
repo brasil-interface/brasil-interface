@@ -96,12 +96,15 @@ func TestAChargeWithDueDateIsJSONThatReadsBack(t *testing.T) {
 		`"chave":"cobranca@example.com"}`)
 }
 
-func TestANameThatIsNotUTF8IsNotText(t *testing.T) {
+func TestAPayerThatIsNotUTF8IsNotText(t *testing.T) {
 	t.Parallel()
 	in := dueCharge()
 	in.PayerName = "\xff"
 	_, err := pixcharge.BuildDue(&in)
 	wantError(t, err, brasilinterface.KindInvalidArgument, fnBuildDue, "payerName", "pixCharge.R3")
+	in.PayerTaxId = "\xff"
+	_, err = pixcharge.BuildDue(&in)
+	wantError(t, err, brasilinterface.KindInvalidArgument, fnBuildDue, "payerTaxId", "pixCharge.R3")
 }
 
 func TestFieldsThatAreNotUTF8AreNotText(t *testing.T) {
