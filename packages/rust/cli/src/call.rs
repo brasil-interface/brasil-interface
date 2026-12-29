@@ -370,9 +370,7 @@ impl Fields<'_> {
         match self.fields.get(name) {
             None | Some(Value::Null) => Ok(None),
             Some(Value::String(text)) => Ok(Some(text.clone())),
-            Some(_) => {
-                Err(self.refuse(name, RULE_FIELD, format!("field {name} is not a string")))
-            }
+            Some(_) => Err(self.refuse(name, RULE_FIELD, format!("field {name} is not a string"))),
         }
     }
 

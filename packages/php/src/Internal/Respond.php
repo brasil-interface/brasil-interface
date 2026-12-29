@@ -97,21 +97,21 @@ final class Respond
      *
      * @param list<mixed> $args
      * @param array<array-key, mixed> $options
+     * @param array<string, BrasilInterfaceException> $unsent the error of each field already sent as the empty text
      */
-    private static function call(string $fn, array $args, array $options): mixed
+    private static function call(string $fn, array $args, array $options, array $unsent = []): mixed
     {
-        $unsent = [];
-        while (true) {
-            try {
-                return Registry::call($fn, $args, $options);
-            } catch (BrasilInterfaceException $e) {
-                $record = $args[0] ?? null;
-                if ($e->rule !== 'pixCode.R34' || !$record instanceof \stdClass) {
-                    throw isset($unsent[$e->field]) ? \reset($unsent) : $e;
-                }
-                $unsent[$e->field] = $e;
-                $args = [(object) [...\get_object_vars($record), $e->field => '']];
+        try {
+            return Registry::call($fn, $args, $options);
+        } catch (BrasilInterfaceException $e) {
+            $record = $args[0] ?? null;
+            $field = (string) $e->field;
+            if ($e->rule !== 'pixCode.R34' || !$record instanceof \stdClass) {
+                throw isset($unsent[$field]) ? \reset($unsent) : $e;
             }
+            $args = [(object) [...\get_object_vars($record), $field => '']];
+
+            return self::call($fn, $args, $options, $unsent + [$field => $e]);
         }
     }
 

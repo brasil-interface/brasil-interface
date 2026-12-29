@@ -106,8 +106,8 @@ public final class Eval {
   }
 
   /**
-   * The call as the library answers it. A record field that is missing or not text goes as the empty
-   * text, which every field refuses, so the library's error of a field before it comes first
+   * The call as the library answers it. A record field that is missing or not text goes as the
+   * empty text, which every field refuses, so the library's error of a field before it comes first
    * (DEC-366).
    */
   private static @Nullable Object call(String fn, List<?> args, Map<?, ?> options) {
