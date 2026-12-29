@@ -192,6 +192,143 @@ defmodule BrasilInterface.Data do
   end
 
   @doc false
+  @spec test_person_names() :: %{String.t() => [String.t()]}
+  def test_person_names do
+    %{
+      "female" => [
+        "Maria",
+        "Ana",
+        "Francisca",
+        "Julia",
+        "Antonia",
+        "Juliana",
+        "Adriana",
+        "Fernanda",
+        "Marcia",
+        "Patricia",
+        "Amanda",
+        "Alice",
+        "Leticia",
+        "Aline",
+        "Laura",
+        "Bruna",
+        "Mariana",
+        "Jessica",
+        "Sandra",
+        "Beatriz",
+        "Vitoria",
+        "Camila",
+        "Larissa",
+        "Gabriela",
+        "Luciana",
+        "Vanessa",
+        "Helena",
+        "Luana",
+        "Isabela",
+        "Vera"
+      ],
+      "male" => [
+        "Jose",
+        "Joao",
+        "Antonio",
+        "Francisco",
+        "Pedro",
+        "Carlos",
+        "Lucas",
+        "Luiz",
+        "Paulo",
+        "Gabriel",
+        "Marcos",
+        "Davi",
+        "Rafael",
+        "Luis",
+        "Daniel",
+        "Miguel",
+        "Gustavo",
+        "Felipe",
+        "Guilherme",
+        "Eduardo",
+        "Matheus",
+        "Bruno",
+        "Marcelo",
+        "Arthur",
+        "Leonardo",
+        "Rodrigo",
+        "Andre",
+        "Samuel",
+        "Fernando",
+        "Fabio"
+      ],
+      "family" => [
+        "Silva",
+        "Santos",
+        "Oliveira",
+        "Souza",
+        "Pereira",
+        "Ferreira",
+        "Lima",
+        "Alves",
+        "Rodrigues",
+        "Costa",
+        "Sousa",
+        "Gomes",
+        "Nascimento",
+        "Araujo",
+        "Ribeiro",
+        "Almeida",
+        "Jesus",
+        "Barbosa",
+        "Soares",
+        "Carvalho",
+        "Martins",
+        "Lopes",
+        "Vieira",
+        "Rocha",
+        "Dias",
+        "Goncalves",
+        "Fernandes",
+        "Santana",
+        "Andrade",
+        "Batista"
+      ]
+    }
+  end
+
+  @doc false
+  @spec test_person_places() :: [[String.t()]]
+  def test_person_places do
+    [
+      ["RO", "Porto Velho", "1100205", "69", "76801000", "76999999", "2"],
+      ["AC", "Rio Branco", "1200401", "68", "69900000", "69990999", "2"],
+      ["AM", "Manaus", "1302603", "92", "69400000", "69895999", "2"],
+      ["RR", "Boa Vista", "1400100", "95", "69301000", "69390999", "2"],
+      ["PA", "Belém", "1501402", "91", "66010000", "68890999", "2"],
+      ["AP", "Macapá", "1600303", "96", "68900000", "68997999", "2"],
+      ["TO", "Palmas", "1721000", "63", "77001000", "77995999", "1"],
+      ["MA", "São Luís", "2111300", "98", "65002000", "65995999", "3"],
+      ["PI", "Teresina", "2211001", "86", "64000000", "64995999", "3"],
+      ["CE", "Fortaleza", "2304400", "85", "60010000", "63970999", "3"],
+      ["RN", "Natal", "2408102", "84", "59010000", "59995999", "4"],
+      ["PB", "João Pessoa", "2507507", "83", "58010000", "58995999", "4"],
+      ["PE", "Recife", "2611606", "81", "50010000", "56980999", "4"],
+      ["AL", "Maceió", "2704302", "82", "57010000", "57995999", "4"],
+      ["SE", "Aracaju", "2800308", "79", "49000000", "49995999", "5"],
+      ["BA", "Salvador", "2927408", "71", "40000000", "48990999", "5"],
+      ["MG", "Belo Horizonte", "3106200", "31", "30001000", "39998999", "6"],
+      ["ES", "Vitória", "3205309", "27", "29000000", "29980999", "7"],
+      ["RJ", "Rio de Janeiro", "3304557", "21", "20010000", "28999999", "7"],
+      ["SP", "São Paulo", "3550308", "11", "01001000", "19990999", "8"],
+      ["PR", "Curitiba", "4106902", "41", "80001000", "87990999", "9"],
+      ["SC", "Florianópolis", "4205407", "48", "88010000", "89998999", "9"],
+      ["RS", "Porto Alegre", "4314902", "51", "90001000", "99990999", "0"],
+      ["MS", "Campo Grande", "5002704", "67", "79002000", "79995999", "1"],
+      ["MT", "Cuiabá", "5103403", "65", "78005000", "78899999", "1"],
+      ["GO", "Goiânia", "5208707", "62", "73700000", "76740999", "1"],
+      ["DF", "Brasília", "5300108", "61", "70002000", "72773999", "1"]
+    ]
+  end
+
+  @doc false
   @spec voter_id_uf_codes() :: %{String.t() => String.t()}
   def voter_id_uf_codes do
     %{

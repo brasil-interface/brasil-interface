@@ -20,10 +20,25 @@ def java_value(v: str | list[str]) -> str:
     return json.dumps(v, ensure_ascii=False)  # the text is UTF-8 in the source, as the text blocks are
 
 
+def map_entry(key: str, value: str | list[str]) -> list[str]:
+    """Return one entry of a Map field, with a long list one item per line as google-java-format breaks it."""
+    one = f"{IND * 5}Map.entry({json.dumps(key)}, {java_value(value)}),"
+    if not isinstance(value, list) or len(one) <= WIDTH:
+        return [one]
+    items = [f"{IND * 9}{java_value(x)}" for x in value]
+    return [
+        f"{IND * 5}Map.entry(",
+        f"{IND * 7}{json.dumps(key)},",
+        f"{IND * 7}List.of(",
+        *(f"{x}," for x in items[:-1]),
+        f"{items[-1]})),",
+    ]
+
+
 def key_table(name: str, table: model.KeyTable) -> list[str]:
     """Return a table read by key as a Map field."""
     typ = "List<String>" if any(isinstance(v, list) for v in table.values.values()) else "String"
-    entries = [f"{IND * 5}Map.entry({json.dumps(k)}, {java_value(v)})," for k, v in table.values.items()]
+    entries = [line for k, v in table.values.items() for line in map_entry(k, v)]
     entries[-1] = entries[-1][:-1] + ");"
     return [
         f"{IND}// {table.rule}",

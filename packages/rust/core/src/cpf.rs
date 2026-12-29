@@ -54,7 +54,7 @@ fn canonical(function: &'static str, value: &str) -> Result<String, Error> {
 }
 
 /// DV1, position 10 (`cpf.R3`). Reads the first nine digits of `d`.
-fn dv1(d: &[u32], t: &mut impl Trace) -> u32 {
+pub(crate) fn dv1(d: &[u32], t: &mut impl Trace) -> u32 {
     let sum = weighted(t, "cpf.R3", 1.., d, &[10, 9, 8, 7, 6, 5, 4, 3, 2]);
     mod11_complement(t, "cpf.R3", sum)
 }
@@ -69,7 +69,7 @@ fn wrong_digit_rule(d: &[u32]) -> &'static str {
 }
 
 /// DV2, position 11 (`cpf.R4`). Reads the first ten digits of `d`.
-fn dv2(d: &[u32], t: &mut impl Trace) -> u32 {
+pub(crate) fn dv2(d: &[u32], t: &mut impl Trace) -> u32 {
     let sum = weighted(t, "cpf.R4", 1.., d, &[11, 10, 9, 8, 7, 6, 5, 4, 3, 2]);
     mod11_complement(t, "cpf.R4", sum)
 }

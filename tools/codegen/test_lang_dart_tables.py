@@ -25,6 +25,12 @@ def test_table_lines_write_a_key_table_of_lists_as_a_list_map() -> None:
     assert "const Map<String, List<String>> demoRegions = {" in text
 
 
+def test_table_lines_break_a_long_list_one_item_per_line() -> None:
+    table = model.KeyTable("demo.R1", {"1": ["y" * 60, "z" * 60]})
+    text = _dart_tables.table_lines(make_domain([]), "regions", table)
+    assert text[2:-2] == ["  '1': [", f"    '{'y' * 60}',", f"    '{'z' * 60}',", "  ],"]
+
+
 def test_table_lines_write_a_row_table_as_a_list_of_records() -> None:
     table = model.RowTable("demo.R1", ["code", "name"], [["1", "x"]], large=False)
     text = _dart_tables.table_lines(make_domain([]), "codes", table)

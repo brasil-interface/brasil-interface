@@ -139,7 +139,7 @@ def key_table(name: str, table: KeyTable) -> list[str]:
     """Return a table read by key, as a slice of pairs."""
     is_list = any(isinstance(v, list) for v in table.values.values())
     ty = "&[(&str, &[&str])]" if is_list else "&[(&str, &str)]"
-    pairs = [[json.dumps(k), rs_value(v)] for k, v in table.values.items()]
+    pairs = [[json.dumps(k), "\n".join(cell_lines(v, none=False))] for k, v in table.values.items()]
     entries = [line for cells in pairs for line in tuple_lines(cells, "    ", ",")]
     return [
         f"/// {table.rule}.",
@@ -258,13 +258,6 @@ def large_table(name: str, table: RowTable) -> str:
             "",
         ]
     )
-
-
-def rs_value(v: str | list[str]) -> str:
-    """Return one data value as a Rust literal: a string, or a slice of strings."""
-    if isinstance(v, list):
-        return "&[" + ", ".join(json.dumps(x, ensure_ascii=False) for x in v) + "]"
-    return json.dumps(v, ensure_ascii=False)
 
 
 def data_files(domains: list[Domain]) -> dict[str, str]:

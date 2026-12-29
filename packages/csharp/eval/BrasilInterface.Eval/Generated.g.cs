@@ -67,6 +67,7 @@ internal static class Registry
             ServiceItemRegistry.DeclaredOptions,
             StateRegistry.DeclaredOptions,
             SuframaRegistry.DeclaredOptions,
+            TestPersonRegistry.DeclaredOptions,
             TextRegistry.DeclaredOptions,
             VinRegistry.DeclaredOptions,
             VoterIdRegistry.DeclaredOptions
@@ -128,6 +129,7 @@ internal static class Registry
             ServiceItemRegistry.Params,
             StateRegistry.Params,
             SuframaRegistry.Params,
+            TestPersonRegistry.Params,
             TextRegistry.Params,
             VinRegistry.Params,
             VoterIdRegistry.Params
@@ -188,6 +190,7 @@ internal static class Registry
             ServiceItemRegistry.Calls,
             StateRegistry.Calls,
             SuframaRegistry.Calls,
+            TestPersonRegistry.Calls,
             TextRegistry.Calls,
             VinRegistry.Calls,
             VoterIdRegistry.Calls

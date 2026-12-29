@@ -21,6 +21,8 @@ module BrasilInterface
     SERVICE_ITEM_SUBITEMS: Array[[String, String]]
     STATE_STATES: Array[[String, String, String, String, String?, String]]
     STATE_REGIONS: Hash[String, String]
+    TEST_PERSON_NAMES: Hash[String, Array[String]]
+    TEST_PERSON_PLACES: Array[[String, String, String, String, String, String, String]]
     NCM_NCM: Array[[String]]
     LEGAL_NATURE_LEGAL_NATURE: Array[[String, String, String]]
     LEGAL_NATURE_CATEGORIES: Hash[String, String]

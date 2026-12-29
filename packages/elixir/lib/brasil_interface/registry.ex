@@ -62,6 +62,7 @@ defmodule BrasilInterface.Registry do
     "serviceItem" => "ServiceItem",
     "state" => "State",
     "suframa" => "Suframa",
+    "testPerson" => "TestPerson",
     "text" => "Text",
     "vin" => "Vin",
     "voterId" => "VoterId"

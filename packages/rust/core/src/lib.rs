@@ -67,6 +67,7 @@ pub mod rg;
 pub mod service_item;
 pub mod state;
 pub mod suframa;
+pub mod test_person;
 pub mod text;
 pub mod vin;
 pub mod voter_id;

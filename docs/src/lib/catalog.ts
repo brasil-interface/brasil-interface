@@ -198,6 +198,7 @@ const DOMAIN_TITLE_ES: Record<string, string> = {
   licensePlate: 'Placa de vehículo',
   legalDeadline: 'Plazos procesales',
   rent: 'Alquiler',
+  testPerson: 'Persona de prueba',
   municipality: 'Municipio',
   pis: 'PIS/PASEP',
   pixCode: 'Código BR de Pix',
@@ -297,7 +298,7 @@ export const CATEGORY_GROUPS: {
     id: 'data',
     label: { 'pt-BR': 'Dados e Formatação', en: 'Data & Formatting', es: 'Datos y Formato' },
     package: 'core',
-    domains: ['currency', 'date', 'municipality', 'cep', 'email', 'cid10', 'cnae', 'documentScan', 'legalDeadline'],
+    domains: ['currency', 'date', 'municipality', 'cep', 'email', 'cid10', 'cnae', 'documentScan', 'legalDeadline', 'testPerson'],
   },
   {
     id: 'apis',
