@@ -195,13 +195,14 @@ def record_json(d: model.Domain, name: str) -> list[str]:
 def record_input(d: model.Domain, name: str) -> list[str]:
     """Return the method that builds one record from the JSON object of an argument."""
     fields = d.types[name]
+    rule = model.record_rule(d, name)
     args: list[str] = []
     for k, t in fields.items():
         optional = model.inner(t, "optional") is not None
-        args.append(f'Adapter.{"string" if optional else "field"}(json, fn, "{k}")')
+        args.append(f'Adapter.{"string" if optional else "field"}(json, fn, "{k}", "{rule}")')
     return [
         f"{IND}private static {cls(d)}.{name} {names.camel(name)}(String fn, List<?> args, int index) {{",
-        f"{IND * 2}var json = Adapter.object(fn, args, index, {cls(d)}.{name}.class);",
+        f'{IND * 2}var json = Adapter.object(fn, args, index, {cls(d)}.{name}.class, "{rule}");',
         f"{IND * 2}return new {cls(d)}.{name}(",
         *(f"{IND * 4}{a}{',' if i < len(args) - 1 else ');'}" for i, a in enumerate(args)),
         f"{IND}}}",

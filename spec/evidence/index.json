@@ -2656,6 +2656,70 @@
      "original": "bcb-sgs-soap-433-response.xml"
     }
    ]
+  },
+  {
+   "id": "cte-moc-400",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=0eu1YksSGXM=",
+     "sha256": "aa06733d7b45cac1ab31864a1ac14e9eb376409fb938e5d9065c3ce88356aac4",
+     "format": "pdf",
+     "files": [
+      "cte-moc-400.txt"
+     ],
+     "original": "cte-moc-400.pdf"
+    }
+   ]
+  },
+  {
+   "id": "cte-moc-400-anexo-i",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=6aFNuknaWsc=",
+     "sha256": "3ce1914e5171908f5e6b9f311b19ebb8562ce6b2a0084c541e3ad0b0ced65c9b",
+     "format": "pdf",
+     "files": [
+      "cte-moc-400-anexo-i.txt"
+     ],
+     "original": "cte-moc-400-anexo-i.pdf"
+    }
+   ]
+  },
+  {
+   "id": "mdfe-moc-300b",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=QWruTo/rvI8=",
+     "sha256": "f8501acf8880c6b6705d286ee56acf59657de491c92e9d45aba7c666119932d7",
+     "format": "pdf",
+     "files": [
+      "mdfe-moc-300b.txt"
+     ],
+     "original": "mdfe-moc-300b.pdf"
+    }
+   ]
+  },
+  {
+   "id": "mdfe-moc-300b-anexo-i",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=/vyTwObecyA=",
+     "sha256": "823ca492144eb928821c8ac6d5440f7625397d7b90a770003256559c6d6abe78",
+     "format": "pdf",
+     "files": [
+      "mdfe-moc-300b-anexo-i.txt"
+     ],
+     "original": "mdfe-moc-300b-anexo-i.pdf"
+    }
+   ]
   }
  ]
 }

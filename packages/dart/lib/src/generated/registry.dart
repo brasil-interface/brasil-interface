@@ -22,6 +22,7 @@ import 'package:brasil_interface/src/generated/registry/credit_card.dart';
 import 'package:brasil_interface/src/generated/registry/csosn.dart';
 import 'package:brasil_interface/src/generated/registry/cst.dart';
 import 'package:brasil_interface/src/generated/registry/cst_ibs_cbs.dart';
+import 'package:brasil_interface/src/generated/registry/cte_key.dart';
 import 'package:brasil_interface/src/generated/registry/currency.dart';
 import 'package:brasil_interface/src/generated/registry/date.dart';
 import 'package:brasil_interface/src/generated/registry/email.dart';
@@ -32,6 +33,7 @@ import 'package:brasil_interface/src/generated/registry/isbn.dart';
 import 'package:brasil_interface/src/generated/registry/legal_nature.dart';
 import 'package:brasil_interface/src/generated/registry/legal_process.dart';
 import 'package:brasil_interface/src/generated/registry/license_plate.dart';
+import 'package:brasil_interface/src/generated/registry/mdfe_key.dart';
 import 'package:brasil_interface/src/generated/registry/municipality.dart';
 import 'package:brasil_interface/src/generated/registry/nbs.dart';
 import 'package:brasil_interface/src/generated/registry/ncm.dart';
@@ -100,6 +102,7 @@ const Map<String, List<String>> declared = {
   ...csosnDeclared,
   ...cstDeclared,
   ...cstIbsCbsDeclared,
+  ...cteKeyDeclared,
   ...currencyDeclared,
   ...dateDeclared,
   ...emailDeclared,
@@ -110,6 +113,7 @@ const Map<String, List<String>> declared = {
   ...legalNatureDeclared,
   ...legalProcessDeclared,
   ...licensePlateDeclared,
+  ...mdfeKeyDeclared,
   ...municipalityDeclared,
   ...nbsDeclared,
   ...ncmDeclared,
@@ -155,6 +159,7 @@ const Map<String, List<String>> params = {
   ...csosnParams,
   ...cstParams,
   ...cstIbsCbsParams,
+  ...cteKeyParams,
   ...currencyParams,
   ...dateParams,
   ...emailParams,
@@ -165,6 +170,7 @@ const Map<String, List<String>> params = {
   ...legalNatureParams,
   ...legalProcessParams,
   ...licensePlateParams,
+  ...mdfeKeyParams,
   ...municipalityParams,
   ...nbsParams,
   ...ncmParams,
@@ -220,18 +226,18 @@ int readInt(Object? value) => switch (value) {
   _ => -1,
 };
 
-/// A record argument of [fn]. One that is not an object is `pixCode.R34`.
-Map<String, Object?> readRecord(Object? value, String fn) =>
+/// A record argument of [fn]. One that is not an object breaks [rule].
+Map<String, Object?> readRecord(Object? value, String fn, String rule) =>
     value is Map<String, Object?>
     ? value
-    : throw badArgument(fn, 'fields', 'pixCode.R34', 'not an object');
+    : throw badArgument(fn, 'fields', rule, 'not an object');
 
-/// Field [key] of a record argument of [fn]. One that is not a [T] is
-/// `pixCode.R34`: missing or null when it is required, or not text.
-T readField<T>(Map<String, Object?> r, String key, String fn) {
+/// Field [key] of a record argument of [fn]. One that is not a [T] breaks
+/// [rule]: missing or null when it is required, or not text.
+T readField<T>(Map<String, Object?> r, String key, String fn, String rule) {
   final value = r[key];
   if (value is T) return value;
-  throw badArgument(fn, key, 'pixCode.R34', 'bad $key');
+  throw badArgument(fn, key, rule, 'bad $key');
 }
 
 /// Every public function by id, as the eval program dispatches it.
@@ -258,6 +264,7 @@ final Map<String, Entry> registry = {
   ...csosnEntries,
   ...cstEntries,
   ...cstIbsCbsEntries,
+  ...cteKeyEntries,
   ...currencyEntries,
   ...dateEntries,
   ...emailEntries,
@@ -268,6 +275,7 @@ final Map<String, Entry> registry = {
   ...legalNatureEntries,
   ...legalProcessEntries,
   ...licensePlateEntries,
+  ...mdfeKeyEntries,
   ...municipalityEntries,
   ...nbsEntries,
   ...ncmEntries,

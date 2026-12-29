@@ -30,6 +30,9 @@ def make_fn(
     )
 
 
+INFO_PARAM: model.Param = {"name": "fields", "type": "record<Info>", "rule": "demo.R1"}
+
+
 def make_domain(
     functions: list[model.Function],
     types: dict[str, dict[str, str]] | None = None,
@@ -232,7 +235,7 @@ def test_json_helper_keeps_a_short_record_on_one_line() -> None:
 
 def test_json_helper_wraps_a_long_record_one_field_per_line() -> None:
     fields = {f"field{i}": "string" for i in range(8)}
-    lines = dart.json_helper(make_domain([], {"Info": fields}), "Info")
+    lines = dart.json_helper(make_domain([make_fn(params=[INFO_PARAM])], {"Info": fields}), "Info")
     assert lines[0] == "Map<String, Object?> _jsonInfo(demo.Info r) => {"
     assert lines[1] == "  'field0': r.field0,"
     assert lines[-1] == "};"
@@ -259,17 +262,17 @@ def test_fit_wraps_at_the_width_it_is_given() -> None:
 
 
 def test_record_helper_checks_each_key_and_keeps_a_short_helper_on_one_line() -> None:
-    domain = make_domain([], {"Info": {"uf": "optional<string>"}})
+    domain = make_domain([make_fn(params=[INFO_PARAM])], {"Info": {"uf": "optional<string>"}})
     assert dart.record_helper(domain, "Info") == [
         "demo.Info _info(Object? value, String fn) {",
-        "  final r = readRecord(value, fn);",
+        "  final r = readRecord(value, fn, 'demo.R1');",
         "  const keys = ['uf'];",
         "  for (final key in r.keys) {",
         "    if (!keys.contains(key)) {",
         "      throw badArgument(fn, key, 'C-OPT-1', 'unknown field $key');",
         "    }",
         "  }",
-        "  return demo.Info(uf: readField(r, 'uf', fn));",
+        "  return demo.Info(uf: readField(r, 'uf', fn, 'demo.R1'));",
         "}",
         "",
     ]
@@ -277,11 +280,11 @@ def test_record_helper_checks_each_key_and_keeps_a_short_helper_on_one_line() ->
 
 def test_record_helper_wraps_a_long_helper_one_field_per_line() -> None:
     fields = {f"field{i}": "string" for i in range(8)}
-    lines = dart.record_helper(make_domain([], {"Info": fields}), "Info")
+    lines = dart.record_helper(make_domain([make_fn(params=[INFO_PARAM])], {"Info": fields}), "Info")
     assert lines[2] == "  const keys = ["
     assert lines[3] == "    'field0',"
     assert "  return demo.Info(" in lines
-    assert lines[lines.index("  return demo.Info(") + 1] == "    field0: readField(r, 'field0', fn),"
+    assert lines[lines.index("  return demo.Info(") + 1] == "    field0: readField(r, 'field0', fn, 'demo.R1'),"
     assert lines[-3:] == ["  );", "}", ""]
 
 
@@ -307,7 +310,7 @@ def test_registry_area_lists_the_record_helpers_and_every_entry() -> None:
 
 
 def test_registry_area_adds_an_argument_record_helper_when_one_is_read() -> None:
-    fn = make_fn(params=[{"name": "fields", "type": "record<Info>"}])
+    fn = make_fn(params=[INFO_PARAM])
     text = dart.registry_area(CORE, make_domain([fn], {"Info": {"uf": "string"}}))
     assert "final arg0 = _info(a[0], 'demo.check');" in text
 
@@ -328,11 +331,11 @@ def test_registry_index_holds_only_the_readers_its_areas_use() -> None:
     number = dart.registry(CORE, [make_domain([make_fn(params=[{"name": "n", "type": "int"}])])])
     assert "int readInt(Object? value) =>" in number
     assert "readText" not in number
-    params: list[model.Param] = [{"name": "uf", "type": "string"}, {"name": "fields", "type": "record<Info>"}]
+    params: list[model.Param] = [{"name": "uf", "type": "string"}, INFO_PARAM]
     both = dart.registry(CORE, [make_domain([make_fn(params=params)], {"Info": {"uf": "string"}})])
     assert "String readUf(List<Object?> a, int i) {" in both
-    assert "Map<String, Object?> readRecord(Object? value, String fn) =>" in both
-    assert "T readField<T>(Map<String, Object?> r, String key, String fn) {" in both
+    assert "Map<String, Object?> readRecord(Object? value, String fn, String rule) =>" in both
+    assert "T readField<T>(Map<String, Object?> r, String key, String fn, String rule) {" in both
 
 
 def test_an_entry_reads_its_options_before_its_arguments() -> None:

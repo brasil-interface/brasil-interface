@@ -18,9 +18,6 @@ import org.jspecify.annotations.Nullable;
  * invalid_argument} naming it.
  */
 final class Adapter {
-  /** The rule of a record field of the wrong type. The one record argument is PixCodeInput. */
-  private static final String RULE_FIELD = "pixCode.R34";
-
   private Adapter() {}
 
   /** The argument at {@code index} is not text, which a Java String cannot hold (C-NORM-1). */
@@ -62,9 +59,9 @@ final class Adapter {
   }
 
   /** A JSON object argument at {@code index}. It may name only the components of {@code record}. */
-  static Map<?, ?> object(String fn, List<?> args, int index, Class<?> record) {
+  static Map<?, ?> object(String fn, List<?> args, int index, Class<?> record, String rule) {
     if (!(args.get(index) instanceof Map<?, ?> json)) {
-      throw Boundary.invalid(fn, "fields", RULE_FIELD, "fields is not an object");
+      throw Boundary.invalid(fn, "fields", rule, "fields is not an object");
     }
     Set<String> names =
         Arrays.stream(record.getRecordComponents())
@@ -79,16 +76,16 @@ final class Adapter {
   }
 
   /** A required text field of a JSON object. One that is missing, null or not text is refused. */
-  static String field(Map<?, ?> json, String fn, String key) {
-    return string(json, fn, key)
-        .orElseThrow(() -> Boundary.invalid(fn, key, RULE_FIELD, key + " is required"));
+  static String field(Map<?, ?> json, String fn, String key, String rule) {
+    return string(json, fn, key, rule)
+        .orElseThrow(() -> Boundary.invalid(fn, key, rule, key + " is required"));
   }
 
   /** An optional text field, or empty when the request leaves it out or sends null. */
-  static Optional<String> string(Map<?, ?> json, String fn, String key) {
+  static Optional<String> string(Map<?, ?> json, String fn, String key, String rule) {
     Object value = json.get(key);
     if (value != null && !(value instanceof String)) {
-      throw Boundary.invalid(fn, key, RULE_FIELD, key + " is not text");
+      throw Boundary.invalid(fn, key, rule, key + " is not text");
     }
     return Optional.ofNullable((String) value);
   }

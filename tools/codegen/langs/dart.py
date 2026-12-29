@@ -191,20 +191,20 @@ def uf_helper() -> list[str]:
 
 
 def record_helpers() -> list[str]:
-    """Return the readers of a record argument and its fields. The one record argument is PixCodeInput (pixCode.R34)."""
+    """Return the readers of a record argument and its fields. A wrong one breaks the rule its contract names."""
     return [
-        "/// A record argument of [fn]. One that is not an object is `pixCode.R34`.",
-        "Map<String, Object?> readRecord(Object? value, String fn) =>",
+        "/// A record argument of [fn]. One that is not an object breaks [rule].",
+        "Map<String, Object?> readRecord(Object? value, String fn, String rule) =>",
         "    value is Map<String, Object?>",
         "    ? value",
-        "    : throw badArgument(fn, 'fields', 'pixCode.R34', 'not an object');",
+        "    : throw badArgument(fn, 'fields', rule, 'not an object');",
         "",
-        "/// Field [key] of a record argument of [fn]. One that is not a [T] is",
-        "/// `pixCode.R34`: missing or null when it is required, or not text.",
-        "T readField<T>(Map<String, Object?> r, String key, String fn) {",
+        "/// Field [key] of a record argument of [fn]. One that is not a [T] breaks",
+        "/// [rule]: missing or null when it is required, or not text.",
+        "T readField<T>(Map<String, Object?> r, String key, String fn, String rule) {",
         "  final value = r[key];",
         "  if (value is T) return value;",
-        "  throw badArgument(fn, key, 'pixCode.R34', 'bad $key');",
+        "  throw badArgument(fn, key, rule, 'bad $key');",
         "}",
         "",
     ]
@@ -300,6 +300,7 @@ def json_helper(d: model.Domain, record: str) -> list[str]:
 
 def record_helper(d: model.Domain, record: str) -> list[str]:
     """Return the JSON map -> record helper of a record argument. An undeclared field is invalid_argument (C-OPT-1)."""
+    rule = model.record_rule(d, record)
     const = fit("  const keys = [", [literal(k) for k in sorted(d.types[record])], "];")
     check = [
         "  for (final key in r.keys) {",
@@ -308,10 +309,18 @@ def record_helper(d: model.Domain, record: str) -> list[str]:
         "    }",
         "  }",
     ]
-    fields = [f"{names.camel(k)}: readField(r, '{k}', fn)" for k in d.types[record]]
+    fields = [f"{names.camel(k)}: readField(r, '{k}', fn, '{rule}')" for k in d.types[record]]
     typ = f"{alias(d)}.{record}"
     head = f"{typ} _{names.camel(record)}(Object? value, String fn) {{"
-    return [head, "  final r = readRecord(value, fn);", *const, *check, *fit(f"  return {typ}(", fields, ");"), "}", ""]
+    return [
+        head,
+        f"  final r = readRecord(value, fn, '{rule}');",
+        *const,
+        *check,
+        *fit(f"  return {typ}(", fields, ");"),
+        "}",
+        "",
+    ]
 
 
 def imports(p: Package, domains: list[model.Domain]) -> list[str]:

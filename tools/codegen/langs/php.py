@@ -42,9 +42,6 @@ HELPERS = {
 HELPER_RULE = {"uf": "C-NORM-9"}
 # The rule of a uf argument that is not text, where the domain has its own.
 UF_RULES = {"state": "state.R5"}
-# The rule of a record argument and of its fields when they are wrong. A record the spec names breaks its own rule
-# (PixCodeInput is R34); the others keep C-OPT-1 for the argument and C-OPT-2 for a field.
-RECORD_RULES = {"PixCodeInput": "pixCode.R34"}
 
 
 def cls(d: model.Domain) -> str:
@@ -154,12 +151,6 @@ def helper_lines(p: Package, name: str) -> list[str]:
     ]
 
 
-def record_rules(record: str) -> tuple[str, str]:
-    """Return the rule of a record argument that is not an object, and the rule of a field of it that is wrong."""
-    named = RECORD_RULES.get(record)
-    return (named, named) if named is not None else ("C-OPT-1", "C-OPT-2")
-
-
 def record_field_readers(p: Package) -> list[str]:
     """Return the readers of a record's text fields: a field that is not text, or null when required, is refused."""
     error = f"\\{p.ns}\\{p.error}::badArgument"
@@ -193,16 +184,16 @@ def record_field_readers(p: Package) -> list[str]:
 
 def record_lines(p: Package, d: model.Domain, record: str) -> list[str]:
     """Return the Registry function that builds a record argument from its JSON object, refusing an undeclared key."""
-    whole, field = record_rules(record)
+    rule = model.record_rule(d, record)
     rows: list[str] = []
     for name, t in d.types[record].items():
         reader = "optionalField" if model.inner(t, "optional") is not None else "requiredField"
-        rows.append(f"            {name}: {shared(p)}::{reader}($fn, $given, '{name}', '{field}'),")
+        rows.append(f"            {name}: {shared(p)}::{reader}($fn, $given, '{name}', '{rule}'),")
     return [
         f"    private static function {names.camel(record)}(string $fn, string $arg, mixed $json): \\{p.ns}\\{record}",
         "    {",
         "        if (!$json instanceof \\stdClass) {",
-        f'            throw \\{p.ns}\\{p.error}::badArgument($fn, $arg, "{whole}", "{{$arg}} must be an object");',
+        f'            throw \\{p.ns}\\{p.error}::badArgument($fn, $arg, "{rule}", "{{$arg}} must be an object");',
         "        }",
         "        $given = get_object_vars($json);",
         f"        $unknown = array_diff_key($given, array_flip({lit(sorted(d.types[record]))}));",

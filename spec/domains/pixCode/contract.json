@@ -647,7 +647,8 @@
    "params": [
     {
      "name": "fields",
-     "type": "record<PixCodeInput>"
+     "type": "record<PixCodeInput>",
+     "rule": "pixCode.R34"
     }
    ],
    "returns": {

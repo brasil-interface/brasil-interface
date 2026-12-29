@@ -224,6 +224,34 @@ def test_adapter_without_arguments_or_options_ignores_both() -> None:
     ]
 
 
+def test_record_arg_builds_the_record_names_its_rule_and_checks_it_with_the_function() -> None:
+    f = fn(
+        kind="build", params=[{"name": "fields", "type": "record<DemoInput>", "rule": "demo.R1"}], errors=["demo.E1"]
+    )
+    d = make_domain([f])
+    d.types["DemoInput"] = {"uf": "string", "note": "optional<string>"}
+    assert "v0, err := demoInputArg.arg(a, 0)" in go.adapter(d, f)
+    assert go.record_arg(d, f, "DemoInput") == [
+        "// demoInputArg reads the record argument of demo.check.",
+        "var demoInputArg = recordArg[demo.Input]{",
+        'fields:   []string{"uf", "note"},',
+        'optional: []string{"note"},',
+        'rule:     "demo.R1",',
+        "read: func(t []*string) demo.Input {",
+        "return demo.Input{",
+        "Uf:   orEmpty(t[0]),",
+        "Note: t[1],",
+        "}",
+        "},",
+        "check: func(in demo.Input) error {",
+        "_, err := demo.Check(in)",
+        "return err",
+        "},",
+        "}",
+        "",
+    ]
+
+
 def test_adapter_reads_an_option_first_then_an_argument_into_a_fallible_call() -> None:
     f = fn(
         options=[model.Option("strict", "bool", default=False)],

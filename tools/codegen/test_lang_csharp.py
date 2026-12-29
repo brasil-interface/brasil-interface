@@ -117,8 +117,9 @@ def test_option_init_reads_each_option_type_from_the_request() -> None:
 
 
 def test_argument_reads_a_record_an_int_or_a_string_by_position() -> None:
-    d = make_domain()
-    assert csharp.argument(d, {"name": "x", "type": "record<CpfInfo>"}, 0) == "Args.Record<CpfInfo>(r, 0)"
+    info: model.Param = {"name": "x", "type": "record<CpfInfo>", "rule": "cpf.R1"}
+    d = make_domain([make_fn(params=[info])])
+    assert csharp.argument(d, info, 0) == 'Args.Record<CpfInfo>(r, 0, "cpf.R1")'
     assert csharp.argument(d, {"name": "count", "type": "int"}, 1) == "Args.Whole(r, 1)"
     assert csharp.argument(d, {"name": "value", "type": "string"}, 2) == "Args.Str(r, 2)"
 

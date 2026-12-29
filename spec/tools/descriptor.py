@@ -32,6 +32,7 @@ import brasilapi
 import cep
 import currency
 import date
+import dfekey
 import focus
 import ibge
 import network
@@ -413,6 +414,7 @@ def normalised(
     if (
         fn["kind"] == "format"
         and "lengths" not in fn
+        and not c["normalisation"].get("mask")
         and any(k.get("parseAndFormat") for k in c.get("constraints", []))
     ):
         s, bad = check(c, args[0], "permissive", full=False, call=call)
@@ -478,6 +480,14 @@ NETWORK: dict[str, Callable[[dict[str, Any], dict[str, Any], network.Http], obje
 }
 
 
+OFFLINE: dict[str, Callable[[dict[str, Any], dict[str, Any]], object]] = {
+    "currency": lambda _, case: currency.answer(case),
+    "date": date.answer,
+    "phone": lambda _, case: phone.answer(case),
+    "pixCode": lambda _, case: pixcode.answer(case),
+}
+
+
 def bad_option(fn: dict[str, Any], opts: dict[str, Any]) -> bool:
     """Return whether an option is unknown, of the wrong type, or outside its enum (C-OPT-1, C-OPT-2). A null passes."""
     known = {o["name"]: o for o in fn.get("options", [])}
@@ -499,15 +509,17 @@ def domain_answer(c: dict[str, Any], case: dict[str, Any]) -> object:
             return check(c, v, "permissive", full=full, call=(c["functions"][o], [v]))
 
         return boleto.answer(c, case, status)
-    if c["domain"] == "currency":
-        return currency.answer(case)
-    if c["domain"] == "pixCode":
-        return pixcode.answer(case)
-    if c["domain"] == "date":
-        return date.answer(c, case)
-    if c["domain"] == "phone" and case["fn"] == "phone.format":
-        return phone.answer(case)
-    return None
+    if c["domain"] in ("cteKey", "mdfeKey"):
+
+        def valid_document(domain: str, v: str) -> tuple[str, str | None]:
+            """Return the check of a value under the cnpj or the cpf contract."""
+            return check(json.loads((SPEC / "domains" / domain / "contract.json").read_text()), v, "permissive")
+
+        return dfekey.answer(case, valid_document)
+    if c["domain"] == "phone" and case["fn"] != "phone.format":
+        return None
+    offline = OFFLINE.get(c["domain"])
+    return offline(c, case) if offline else None
 
 
 def run(c: dict[str, Any], case: dict[str, Any], path: Path) -> object:

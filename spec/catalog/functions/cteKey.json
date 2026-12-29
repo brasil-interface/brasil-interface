@@ -1,0 +1,107 @@
+[
+ {
+  "id": "cteKey.build",
+  "domain": "cteKey",
+  "op": "build",
+  "family": "fiscal-keys",
+  "kind": "build",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "cte-moc-400",
+   "cte-moc-400-anexo-i",
+   "nfe-ntcj-2025-001"
+  ],
+  "note": ""
+ },
+ {
+  "id": "cteKey.format",
+  "domain": "cteKey",
+  "op": "format",
+  "family": "fiscal-keys",
+  "kind": "format",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "cte-moc-400",
+   "cte-moc-400-anexo-i",
+   "nfe-ntcj-2025-001"
+  ],
+  "note": ""
+ },
+ {
+  "id": "cteKey.getInfo",
+  "domain": "cteKey",
+  "op": "getInfo",
+  "family": "fiscal-keys",
+  "kind": "inspect",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "cte-moc-400",
+   "cte-moc-400-anexo-i",
+   "nfe-ntcj-2025-001"
+  ],
+  "note": ""
+ },
+ {
+  "id": "cteKey.isValid",
+  "domain": "cteKey",
+  "op": "isValid",
+  "family": "fiscal-keys",
+  "kind": "predicate",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "cte-moc-400",
+   "cte-moc-400-anexo-i",
+   "nfe-ntcj-2025-001"
+  ],
+  "note": ""
+ },
+ {
+  "id": "cteKey.parse",
+  "domain": "cteKey",
+  "op": "parse",
+  "family": "fiscal-keys",
+  "kind": "parse",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "cte-moc-400",
+   "cte-moc-400-anexo-i",
+   "nfe-ntcj-2025-001"
+  ],
+  "note": ""
+ }
+]
