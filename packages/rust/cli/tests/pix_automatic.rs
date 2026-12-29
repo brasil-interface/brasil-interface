@@ -118,9 +118,15 @@ fn a_builder_refuses_a_missing_or_wrong_field_and_names_its_rule() -> TestResult
     let error = error_of(&["pix-automatic", "build-charge", &wrong])?;
     assert_eq!(error["function"], "pixAutomatic.buildCharge");
     assert_eq!(error["rule"], "pixAutomatic.R12");
-    let extra = with_field(CONFIRMATION, "other", Some(json!("1")))?;
-    let error = error_of(&["pix-automatic", "build-confirmation", &extra])?;
-    assert_eq!(error["rule"], "C-OPT-1");
+    for (op, record) in [
+        ("build-recurrence", RECURRENCE),
+        ("build-confirmation", CONFIRMATION),
+        ("build-charge", CHARGE),
+    ] {
+        let extra = with_field(record, "other", Some(json!("1")))?;
+        let error = error_of(&["pix-automatic", op, &extra])?;
+        assert_eq!(error["rule"], "C-OPT-1", "{op}");
+    }
     Ok(())
 }
 
