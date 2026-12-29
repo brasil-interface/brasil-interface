@@ -121,9 +121,35 @@ fn a_builder_refuses_a_missing_or_wrong_field_and_names_its_rule() -> TestResult
     let extra = with_field(CONFIRMATION, "other", Some(json!("1")))?;
     let error = error_of(&["pix-automatic", "build-confirmation", &extra])?;
     assert_eq!(error["rule"], "C-OPT-1");
-    let not_text = with_field(RECURRENCE, "amount", Some(json!(1)))?;
-    let error = error_of(&["pix-automatic", "build-recurrence", &not_text])?;
-    assert_eq!(error["rule"], "pixAutomatic.R3");
+    Ok(())
+}
+
+#[test]
+fn a_builder_refuses_each_field_that_is_not_text() -> TestResult {
+    let records = [
+        (
+            "build-recurrence",
+            RECURRENCE,
+            "contract payerTaxId payerName startDate frequency retryPolicy endDate description amount minimumAmount location txid",
+        ),
+        (
+            "build-confirmation",
+            CONFIRMATION,
+            "recurrenceId expiresAt payerTaxId ispb account branch",
+        ),
+        (
+            "build-charge",
+            CHARGE,
+            "recurrenceId amount dueDate account accountType branch adjustToBusinessDay message",
+        ),
+    ];
+    for (op, record, names) in records {
+        for name in names.split(' ') {
+            let wrong = with_field(record, name, Some(json!(1)))?;
+            let error = error_of(&["pix-automatic", op, &wrong])?;
+            assert_eq!(error["rule"], "pixAutomatic.R3", "{op} {name}");
+        }
+    }
     Ok(())
 }
 
