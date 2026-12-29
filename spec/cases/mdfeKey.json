@@ -476,6 +476,272 @@
    "fn": "mdfeKey.build",
    "args": [
     {
+     "uf": "35",
+     "yearMonth": "2026-07",
+     "issuer": "47300005000101",
+     "series": "919",
+     "number": "000000001",
+     "emissionType": "1",
+     "numericCode": "00000001"
+    }
+   ],
+   "expect": {
+    "returns": "35260747300005000101589190000000011000000011"
+   },
+   "rules": [
+    "mdfeKey.R18"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "mdfeKey.R18"
+   }
+  },
+  {
+   "id": "mdfeKey.build.0020",
+   "fn": "mdfeKey.build",
+   "args": [
+    {
+     "uf": "35",
+     "yearMonth": "2026-07",
+     "issuer": "47300005000101",
+     "series": "920",
+     "number": "000000001",
+     "emissionType": "1",
+     "numericCode": "00000001"
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "mdfeKey.R18"
+    }
+   },
+   "rules": [
+    "mdfeKey.R18"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "mdfeKey.R18"
+   }
+  },
+  {
+   "id": "mdfeKey.build.0021",
+   "fn": "mdfeKey.build",
+   "args": [
+    {
+     "uf": "35",
+     "yearMonth": "2026-07",
+     "issuer": "47300005000101",
+     "series": "969",
+     "number": "000000001",
+     "emissionType": "3",
+     "numericCode": "00000001"
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "mdfeKey.R18"
+    }
+   },
+   "rules": [
+    "mdfeKey.R18"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "mdfeKey.R18"
+   }
+  },
+  {
+   "id": "mdfeKey.build.0022",
+   "fn": "mdfeKey.build",
+   "args": [
+    {
+     "uf": "35",
+     "yearMonth": "2026-07",
+     "issuer": "47300005000101",
+     "series": "970",
+     "number": "000000001",
+     "emissionType": "1",
+     "numericCode": "00000001"
+    }
+   ],
+   "expect": {
+    "returns": "35260747300005000101589700000000011000000017"
+   },
+   "rules": [
+    "mdfeKey.R18"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "mdfeKey.R18"
+   }
+  },
+  {
+   "id": "mdfeKey.build.0023",
+   "fn": "mdfeKey.build",
+   "args": [
+    {
+     "uf": "35",
+     "yearMonth": "2026-07",
+     "issuer": "00017286809725",
+     "series": "919",
+     "number": "000000001",
+     "emissionType": "1",
+     "numericCode": "10000000"
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "mdfeKey.R18"
+    }
+   },
+   "rules": [
+    "mdfeKey.R18"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "mdfeKey.R18"
+   }
+  },
+  {
+   "id": "mdfeKey.build.0024",
+   "fn": "mdfeKey.build",
+   "args": [
+    {
+     "uf": "35",
+     "yearMonth": "2026-07",
+     "issuer": "00017286809725",
+     "series": "920",
+     "number": "000000001",
+     "emissionType": "2",
+     "numericCode": "10000000"
+    }
+   ],
+   "expect": {
+    "returns": "35260700017286809725589200000000012100000000"
+   },
+   "rules": [
+    "mdfeKey.R18"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "mdfeKey.R18"
+   }
+  },
+  {
+   "id": "mdfeKey.build.0025",
+   "fn": "mdfeKey.build",
+   "args": [
+    {
+     "uf": "35",
+     "yearMonth": "2026-07",
+     "issuer": "00017286809725",
+     "series": "969",
+     "number": "000000001",
+     "emissionType": "1",
+     "numericCode": "10000000"
+    }
+   ],
+   "expect": {
+    "returns": "35260700017286809725589690000000011100000001"
+   },
+   "rules": [
+    "mdfeKey.R18"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "mdfeKey.R18"
+   }
+  },
+  {
+   "id": "mdfeKey.build.0026",
+   "fn": "mdfeKey.build",
+   "args": [
+    {
+     "uf": "35",
+     "yearMonth": "2026-07",
+     "issuer": "00017286809725",
+     "series": "970",
+     "number": "000000001",
+     "emissionType": "2",
+     "numericCode": "10000000"
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "mdfeKey.R18"
+    }
+   },
+   "rules": [
+    "mdfeKey.R18"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "mdfeKey.R18"
+   }
+  },
+  {
+   "id": "mdfeKey.build.0027",
+   "fn": "mdfeKey.build",
+   "args": [
+    {
+     "uf": "35",
+     "yearMonth": "2026-07",
+     "issuer": "00017286809725",
+     "series": "001",
+     "number": "000000001",
+     "emissionType": "3",
+     "numericCode": "10000000"
+    }
+   ],
+   "expect": {
+    "returns": "35260700017286809725580010000000013100000003"
+   },
+   "rules": [
+    "mdfeKey.R18"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "mdfeKey.R18"
+   }
+  },
+  {
+   "id": "mdfeKey.build.0028",
+   "fn": "mdfeKey.build",
+   "args": [
+    {
+     "uf": "35",
+     "yearMonth": "2026-07",
+     "issuer": "00017286809725",
+     "series": "001",
+     "number": "000000001",
+     "emissionType": "1",
+     "numericCode": "x"
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "mdfeKey.R17"
+    }
+   },
+   "rules": [
+    "mdfeKey.R17",
+    "mdfeKey.R18"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "mdfeKey.R18"
+   }
+  },
+  {
+   "id": "mdfeKey.build.0029",
+   "fn": "mdfeKey.build",
+   "args": [
+    {
      "uf": "20",
      "yearMonth": "2026-07",
      "issuer": "47300005000101",
@@ -500,7 +766,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0020",
+   "id": "mdfeKey.build.0030",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -528,7 +794,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0021",
+   "id": "mdfeKey.build.0031",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -556,7 +822,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0022",
+   "id": "mdfeKey.build.0032",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -584,7 +850,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0023",
+   "id": "mdfeKey.build.0033",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -612,7 +878,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0024",
+   "id": "mdfeKey.build.0034",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -640,7 +906,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0025",
+   "id": "mdfeKey.build.0035",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -668,7 +934,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0026",
+   "id": "mdfeKey.build.0036",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -696,7 +962,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0027",
+   "id": "mdfeKey.build.0037",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -724,7 +990,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0028",
+   "id": "mdfeKey.build.0038",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -752,7 +1018,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0029",
+   "id": "mdfeKey.build.0039",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -780,7 +1046,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0030",
+   "id": "mdfeKey.build.0040",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -808,7 +1074,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0031",
+   "id": "mdfeKey.build.0041",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -836,7 +1102,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0032",
+   "id": "mdfeKey.build.0042",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -864,7 +1130,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0033",
+   "id": "mdfeKey.build.0043",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -892,7 +1158,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0034",
+   "id": "mdfeKey.build.0044",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -920,7 +1186,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0035",
+   "id": "mdfeKey.build.0045",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -948,7 +1214,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0036",
+   "id": "mdfeKey.build.0046",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -976,7 +1242,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0037",
+   "id": "mdfeKey.build.0047",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -1004,7 +1270,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0038",
+   "id": "mdfeKey.build.0048",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -1032,7 +1298,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0039",
+   "id": "mdfeKey.build.0049",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -1060,7 +1326,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0040",
+   "id": "mdfeKey.build.0050",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -1088,7 +1354,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0041",
+   "id": "mdfeKey.build.0051",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -1116,7 +1382,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0042",
+   "id": "mdfeKey.build.0052",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -1144,7 +1410,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0043",
+   "id": "mdfeKey.build.0053",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -1172,7 +1438,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0044",
+   "id": "mdfeKey.build.0054",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -1200,7 +1466,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0045",
+   "id": "mdfeKey.build.0055",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -1228,7 +1494,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0046",
+   "id": "mdfeKey.build.0056",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -1256,7 +1522,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0047",
+   "id": "mdfeKey.build.0057",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -1284,7 +1550,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0048",
+   "id": "mdfeKey.build.0058",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -1312,7 +1578,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0049",
+   "id": "mdfeKey.build.0059",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -1339,7 +1605,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0050",
+   "id": "mdfeKey.build.0060",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -1361,7 +1627,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0051",
+   "id": "mdfeKey.build.0061",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -1390,7 +1656,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0052",
+   "id": "mdfeKey.build.0062",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -1422,7 +1688,7 @@
    ]
   },
   {
-   "id": "mdfeKey.build.0053",
+   "id": "mdfeKey.build.0063",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -1454,7 +1720,7 @@
    ]
   },
   {
-   "id": "mdfeKey.build.0054",
+   "id": "mdfeKey.build.0064",
    "fn": "mdfeKey.build",
    "args": [
     {
@@ -1485,7 +1751,7 @@
    ]
   },
   {
-   "id": "mdfeKey.build.0055",
+   "id": "mdfeKey.build.0065",
    "fn": "mdfeKey.build",
    "args": [
     null
@@ -1505,7 +1771,7 @@
    }
   },
   {
-   "id": "mdfeKey.build.0056",
+   "id": "mdfeKey.build.0066",
    "fn": "mdfeKey.build",
    "args": [
     []
