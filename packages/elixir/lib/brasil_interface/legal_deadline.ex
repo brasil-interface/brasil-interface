@@ -154,13 +154,26 @@ defmodule BrasilInterface.LegalDeadline do
   end
 
   defp check_closed(function, closed_days) do
-    if is_list(closed_days) and Enum.all?(closed_days, &IsoDate.parse_day/1) do
-      {:ok, MapSet.new(closed_days, &IsoDate.parse_day/1)}
-    else
-      message = "#{function}: closedDays must be a list of dates"
-      {:error, Error.bad_argument(function, "closedDays", "legalDeadline.R3", message)}
+    case parse_closed(closed_days, []) do
+      {:ok, days} ->
+        {:ok, MapSet.new(days)}
+
+      :error ->
+        message = "#{function}: closedDays must be a list of dates"
+        {:error, Error.bad_argument(function, "closedDays", "legalDeadline.R3", message)}
     end
   end
+
+  defp parse_closed([], acc), do: {:ok, acc}
+
+  defp parse_closed([day | rest], acc) do
+    case IsoDate.parse_day(day) do
+      nil -> :error
+      parsed -> parse_closed(rest, [parsed | acc])
+    end
+  end
+
+  defp parse_closed(_other, _acc), do: :error
 
   defp check_date(function, date) do
     case IsoDate.parse_day(date) do
