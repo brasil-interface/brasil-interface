@@ -30,7 +30,7 @@ def _error_of(fn: Callable[..., str], *args: object, **kwargs: object) -> Brasil
 def test_counts_court_business_days_in_a_civil_deadline() -> None:
     """The civil count skips weekends and holidays, and the start day is not counted (R7)."""
     assert get_civil_due_date("2026-03-02", 15, []) == "2026-03-23"
-    assert get_civil_due_date("2026-03-02", 15, ["2026-03-19", "2026-03-19"]) == "2026-03-24"
+    assert get_civil_due_date("2026-03-02", 15, ("2026-03-19", "2026-03-19")) == "2026-03-24"
     assert get_civil_due_date("2026-07-08", 1, [], uf="SP") == "2026-07-10"
 
 

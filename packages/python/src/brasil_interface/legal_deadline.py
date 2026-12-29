@@ -47,7 +47,7 @@ def _read(fn: str, date: str, days: int, closed_days: Sequence[str]) -> tuple[in
     if type(days) is not int or days < 1:
         msg = "days must be a whole number, 1 or more"
         raise bad_argument(fn, "days", "legalDeadline.R2", msg)
-    items = closed_days if isinstance(closed_days, list) else [None]
+    items = closed_days if isinstance(closed_days, (list, tuple)) else [None]
     closed: set[int] = set()
     for item in items:
         day = parse_day(item)
