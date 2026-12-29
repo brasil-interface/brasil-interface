@@ -176,6 +176,12 @@ def test_table_function_types_list_values_and_writes_nil_cells() -> None:
     assert '      ["y", "z"]' in rows
 
 
+def test_table_function_breaks_a_long_list_of_a_key_table() -> None:
+    lines = elixir.table_function("names", model.KeyTable("r", {"a": ["y" * 60, "z" * 60], "b": ["x"]}))
+    broken = ['      "a" => [', f'        "{"y" * 60}",', f'        "{"z" * 60}"', "      ],", '      "b" => ["x"]']
+    assert "\n".join(broken) in "\n".join(lines)
+
+
 def test_table_function_breaks_a_wide_row_across_lines() -> None:
     wide = "w" * 50
     rows = elixir.table_function("rows", model.RowTable("r", ["a", "b"], [[wide, wide], ["y", "z"]], large=False))

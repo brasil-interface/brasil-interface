@@ -101,6 +101,12 @@ def stateRegions : List (String × String) :=
     ("S", "Sul"),
     ("SE", "Sudeste") ]
 
+/-- testPerson.R3 -/
+def testPersonNames : List (String × List String) :=
+  [ ("female", ["Maria", "Ana", "Francisca", "Julia", "Antonia", "Juliana", "Adriana", "Fernanda", "Marcia", "Patricia", "Amanda", "Alice", "Leticia", "Aline", "Laura", "Bruna", "Mariana", "Jessica", "Sandra", "Beatriz", "Vitoria", "Camila", "Larissa", "Gabriela", "Luciana", "Vanessa", "Helena", "Luana", "Isabela", "Vera"]),
+    ("male", ["Jose", "Joao", "Antonio", "Francisco", "Pedro", "Carlos", "Lucas", "Luiz", "Paulo", "Gabriel", "Marcos", "Davi", "Rafael", "Luis", "Daniel", "Miguel", "Gustavo", "Felipe", "Guilherme", "Eduardo", "Matheus", "Bruno", "Marcelo", "Arthur", "Leonardo", "Rodrigo", "Andre", "Samuel", "Fernando", "Fabio"]),
+    ("family", ["Silva", "Santos", "Oliveira", "Souza", "Pereira", "Ferreira", "Lima", "Alves", "Rodrigues", "Costa", "Sousa", "Gomes", "Nascimento", "Araujo", "Ribeiro", "Almeida", "Jesus", "Barbosa", "Soares", "Carvalho", "Martins", "Lopes", "Vieira", "Rocha", "Dias", "Goncalves", "Fernandes", "Santana", "Andrade", "Batista"]) ]
+
 /-- voterId.R3 -/
 def voterIdUfCodes : List (String × String) :=
   [ ("01", "SP"),

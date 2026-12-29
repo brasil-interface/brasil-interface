@@ -200,10 +200,17 @@ def object_key(k: str) -> str:
 def key_table(name: str, table: model.KeyTable) -> list[str]:
     """Return a table read by key, as an object, and the type of its keys."""
     kind = "readonly string[]" if any(isinstance(v, list) for v in table.values.values()) else "string"
+    rows: list[str] = []
+    for k, v in table.values.items():
+        one = f"  {object_key(k)}: {json.dumps(v, ensure_ascii=False)},"
+        if isinstance(v, list) and len(one) > WIDTH:
+            rows += [f"  {object_key(k)}: [", *(f"    {json.dumps(x, ensure_ascii=False)}," for x in v), "  ],"]
+        else:
+            rows.append(one)
     return [
         f"// {table.rule}",
         f"export const {name} = {{",
-        *(f"  {object_key(k)}: {json.dumps(v, ensure_ascii=False)}," for k, v in table.values.items()),
+        *rows,
         f"}} as const satisfies Readonly<Record<string, {kind}>>;",
         f"export type {names.pascal(name)}Key = keyof typeof {name};",
         "",

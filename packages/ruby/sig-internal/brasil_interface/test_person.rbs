@@ -1,0 +1,14 @@
+module BrasilInterface
+  module TestPerson
+    private def self.drawer: (Integer seed) -> ^(Integer n) -> Integer
+    private def drawer: (Integer seed) -> ^(Integer n) -> Integer
+    private def self.cpf_of: (String region, ^(Integer n) -> Integer draw) -> String
+    private def cpf_of: (String region, ^(Integer n) -> Integer draw) -> String
+    private def self.with_check_digit: (String digits) -> String
+    private def with_check_digit: (String digits) -> String
+    private def self.padded: (Integer number, Integer length) -> String
+    private def padded: (Integer number, Integer length) -> String
+    FN: String
+    MODULUS: Integer
+  end
+end

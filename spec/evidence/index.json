@@ -2850,6 +2850,88 @@
    ]
   },
   {
+   "id": "ibge-nomes-2022",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://servicodados.ibge.gov.br/api/v3/nomes/2022/localidade/0/ranking/nome?sexo=F",
+     "sha256": "f3a0ab36d99300cda96a8251d4e58d1ec5a6ce932e45a338122e5e4cb19d8150",
+     "format": "json",
+     "files": [
+      "ibge-nomes-2022-f.json"
+     ],
+     "original": "ibge-nomes-2022-f.json"
+    },
+    {
+     "url": "https://servicodados.ibge.gov.br/api/v3/nomes/2022/localidade/0/ranking/nome?sexo=M",
+     "sha256": "32ae74f75bd0fa77e190893f014b092a465652fe68c14899bdf90ee5f0f0b0d0",
+     "format": "json",
+     "files": [
+      "ibge-nomes-2022-m.json"
+     ],
+     "original": "ibge-nomes-2022-m.json"
+    },
+    {
+     "url": "https://servicodados.ibge.gov.br/api/v3/nomes/2022/localidade/0/ranking/sobrenome",
+     "sha256": "5bd587617724d34b7938214d760bc8562937d0b2a90cbcb0c04980c9709c5e0f",
+     "format": "json",
+     "files": [
+      "ibge-nomes-2022-s.json"
+     ],
+     "original": "ibge-nomes-2022-s.json"
+    }
+   ]
+  },
+  {
+   "id": "rfb-folheto-cpf",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.gov.br/receitafederal/pt-br/assuntos/educacao-fiscal/educacao-fiscal/publicacoes/folhetos/cpf.pdf",
+     "sha256": "f9f17813a833d114ea64653648438ceec0e709645193913b2b623268c8264017",
+     "format": "pdf",
+     "files": [
+      "rfb-folheto-cpf.txt"
+     ],
+     "original": "rfb-folheto-cpf.pdf"
+    }
+   ]
+  },
+  {
+   "id": "rfb-composicao",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.gov.br/receitafederal/pt-br/composicao",
+     "sha256": "8bb32a8217906ac04fec71366879ea671eac517b624f750ae9feeedbee9d2166",
+     "format": "html",
+     "files": [
+      "rfb-composicao.html"
+     ],
+     "original": "rfb-composicao.html"
+    }
+   ]
+  },
+  {
+   "id": "ietf-rfc2606",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.rfc-editor.org/rfc/rfc2606.txt",
+     "sha256": "b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0",
+     "format": "txt",
+     "files": [
+      "ietf-rfc2606.txt"
+     ],
+     "original": "ietf-rfc2606.txt"
+    }
+   ]
+  },
+  {
    "id": "lei-8245-1991",
    "status": "present",
    "fetched": "2026-12-29",

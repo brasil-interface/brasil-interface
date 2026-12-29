@@ -1,0 +1,24 @@
+module BrasilInterface
+  module TestPerson
+    class FakePerson < Data
+      attr_reader name: String
+      attr_reader sex: String
+      attr_reader birth_date: String
+      attr_reader mother_name: String
+      attr_reader cpf: String
+      attr_reader email: String
+      attr_reader phone: String
+      attr_reader street: String
+      attr_reader number: String
+      attr_reader neighborhood: String
+      attr_reader city: String
+      attr_reader municipality_code: String
+      attr_reader uf: String
+      attr_reader cep: String
+
+      def self.new: (name: String, sex: String, birth_date: String, mother_name: String, cpf: String, email: String, phone: String, street: String, number: String, neighborhood: String, city: String, municipality_code: String, uf: String, cep: String) -> instance
+    end
+
+    def self?.from_seed: (value) -> FakePerson
+  end
+end

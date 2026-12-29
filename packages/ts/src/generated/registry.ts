@@ -52,6 +52,7 @@ import { entries as rg } from "./registry/rg.js";
 import { entries as serviceItem } from "./registry/serviceItem.js";
 import { entries as state } from "./registry/state.js";
 import { entries as suframa } from "./registry/suframa.js";
+import { entries as testPerson } from "./registry/testPerson.js";
 import { entries as text } from "./registry/text.js";
 import { entries as vin } from "./registry/vin.js";
 import { entries as voterId } from "./registry/voterId.js";
@@ -117,6 +118,7 @@ export const registry: Readonly<Record<string, Entry>> = {
   ...serviceItem,
   ...state,
   ...suframa,
+  ...testPerson,
   ...text,
   ...vin,
   ...voterId,

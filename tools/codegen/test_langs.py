@@ -179,11 +179,36 @@ def test_table_lines_split_a_long_cell_into_adjacent_literals() -> None:
     assert "        'consignação industrial.'," in lines
 
 
+def test_rust_key_table_breaks_a_long_list_one_item_per_line() -> None:
+    table = model.KeyTable("demo.R1", {"a": ["x", "y"], "b": ["y" * 40, "z" * 40]})
+    assert "\n".join(rust.key_table("DEMO", table)[2:-2]).splitlines() == [
+        '    ("a", &["x", "y"]),',
+        "    (",
+        '        "b",',
+        "        &[",
+        f'            "{"y" * 40}",',
+        f'            "{"z" * 40}",',
+        "        ],",
+        "    ),",
+    ]
+
+
 def test_ts_moves_an_options_literal_to_its_own_line_when_its_brace_does_not_fit() -> None:
     f = make_fn("getSomethingWithAnExtremelyLongName", options=[model.Option("recess", "bool", default=False)])
     head = f"export const optsDemoGetSomethingWithAnExtremelyLongName: {ts.options_type(make_domain([f]), f)} ="
     assert len(head) + 2 > ts.WIDTH
     assert ts.pins(make_domain([f]), f)[-2:] == [head, "  { recess: false };"]
+
+
+def test_ts_key_table_breaks_a_long_list_one_item_per_line() -> None:
+    table = model.KeyTable("demo.R1", {"a": ["x"], "b": ["y" * 60, "z" * 60]})
+    assert ts.key_table("demo", table)[2:-3] == [
+        '  a: ["x"],',
+        "  b: [",
+        f'    "{"y" * 60}",',
+        f'    "{"z" * 60}",',
+        "  ],",
+    ]
 
 
 def test_ts_writes_one_registry_and_pins_file_per_domain() -> None:

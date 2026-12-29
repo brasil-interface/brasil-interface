@@ -168,7 +168,12 @@ def table_function(name: str, table: model.KeyTable | model.RowTable) -> list[st
         lists = any(isinstance(v, list) for v in table.values.values())
         spec = f"%{{String.t() => {'[String.t()]' if lists else 'String.t()'}}}"
         opening, closing = "%{", "}"
-        rows = [[f"      {literal(k)} => {literal(v)}"] for k, v in table.values.items()]
+        rows = [
+            fit(f"      {literal(k)} => [", [literal(x) for x in v], "]", WIDTH - 1)
+            if isinstance(v, list)
+            else [f"      {literal(k)} => {literal(v)}"]
+            for k, v in table.values.items()
+        ]
     else:
         spec = "[[String.t() | nil]]" if any(None in r for r in table.rows) else "[[String.t()]]"
         opening, closing = "[", "]"
