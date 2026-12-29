@@ -12,6 +12,7 @@
 use crate::Error;
 use crate::calendar::parse;
 use crate::error::{invalid_argument, invalid_input};
+use crate::generated_data::PIX_AUTOMATIC_CHOICES;
 use crate::norm::{all_digits, bounded, trim};
 use crate::pix_charge::is_valid_txid;
 use crate::pix_fields::{cents, choice, document_member, money, text_field};
@@ -23,10 +24,6 @@ pub use notice::{RecurrenceNotice, RecurringChargeNotice, get_charges, get_recur
 #[cfg(test)]
 mod tests;
 
-/// The frequencies of a recurrence (`pixAutomatic.R5`).
-const FREQUENCIES: [&str; 5] = ["SEMANAL", "MENSAL", "TRIMESTRAL", "SEMESTRAL", "ANUAL"];
-/// The retry policies of a recurrence (`pixAutomatic.R5`).
-const POLICIES: [&str; 2] = ["NAO_PERMITE", "PERMITE_3R_7D"];
 /// The account types of a charge (`pixAutomatic.R12`).
 const ACCOUNT_TYPES: [&str; 3] = ["CORRENTE", "POUPANCA", "PAGAMENTO"];
 /// The largest location number, the largest integer JavaScript keeps exactly (`pixAutomatic.R8`).
@@ -82,14 +79,14 @@ pub fn build_recurrence(fields: &RecurrenceInput) -> Result<String, Error> {
         FUNCTION,
         "frequency",
         "pixAutomatic.R5",
-        &FREQUENCIES,
+        choices("frequency"),
         &fields.frequency,
     )?;
     let policy = choice(
         FUNCTION,
         "retryPolicy",
         "pixAutomatic.R5",
-        &POLICIES,
+        choices("retryPolicy"),
         &fields.retry_policy,
     )?;
     let end = match fields.end_date.as_deref() {
@@ -417,4 +414,12 @@ fn location(function: &'static str, text: &str) -> Result<u64, Error> {
         let message = "location must be 0 to 9007199254740991";
         invalid_argument(function, "location", "pixAutomatic.R8", message)
     })
+}
+
+/// The codes the Pix API takes in a field (`pixAutomatic.R5`).
+fn choices(field: &str) -> &'static [&'static str] {
+    PIX_AUTOMATIC_CHOICES
+        .iter()
+        .find(|(name, _)| *name == field)
+        .map_or(&[], |(_, codes)| *codes)
 }

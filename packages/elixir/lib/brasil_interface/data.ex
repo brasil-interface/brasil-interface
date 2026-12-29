@@ -180,6 +180,15 @@ defmodule BrasilInterface.Data do
   end
 
   @doc false
+  @spec pix_automatic_choices() :: %{String.t() => [String.t()]}
+  def pix_automatic_choices do
+    %{
+      "frequency" => ["SEMANAL", "MENSAL", "TRIMESTRAL", "SEMESTRAL", "ANUAL"],
+      "retryPolicy" => ["NAO_PERMITE", "PERMITE_3R_7D"]
+    }
+  end
+
+  @doc false
   @spec state_regions() :: %{String.t() => String.t()}
   def state_regions do
     %{

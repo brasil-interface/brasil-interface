@@ -77,7 +77,9 @@ def clause(d: model.Domain, f: model.Function) -> list[str]:
         if record is not None:
             # CpfInfo is Cpf.Info: the domain module already says it.
             struct = f"{module(d)}.{record.removeprefix(names.pascal(d.id))}"
-            records.append(f'      {name} = Wire.record("{f.id}", {struct}, {name})')
+            line = f'      {name} = Wire.record("{f.id}", {struct}, {name})'
+            wrapped = f'      {name} =\n        Wire.record("{f.id}", {struct}, {name})\n'
+            records.append(line if len(line) <= WIDTH else wrapped)
     opt = "o" if f.options else "_o"
     call = f"{module(d)}.{fn_name(f)}({', '.join([*params, *(['o'] if f.options else [])])})"
     head = f"    call = fn [{', '.join(params)}], {opt} ->"

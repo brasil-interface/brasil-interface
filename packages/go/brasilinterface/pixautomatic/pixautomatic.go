@@ -255,9 +255,8 @@ func BuildRecurrence(in *RecurrenceInput) (string, error) {
 	document := read.Document(in.PayerTaxId, "pixAutomatic.R4")
 	name := read.Text("payerName", "pixAutomatic.R4", 140, in.PayerName)
 	start := read.day("startDate", in.StartDate)
-	frequency := read.Choice("frequency", "pixAutomatic.R5",
-		[]string{"SEMANAL", "MENSAL", "TRIMESTRAL", "SEMESTRAL", "ANUAL"}, in.Frequency)
-	policy := read.Choice("retryPolicy", "pixAutomatic.R5", []string{"NAO_PERMITE", "PERMITE_3R_7D"}, in.RetryPolicy)
+	frequency := read.Choice("frequency", "pixAutomatic.R5", choices["frequency"], in.Frequency)
+	policy := read.Choice("retryPolicy", "pixAutomatic.R5", choices["retryPolicy"], in.RetryPolicy)
 	end := read.end(start, in.EndDate)
 	about := read.description(in.Description)
 	value := read.value(in.Amount, in.MinimumAmount)

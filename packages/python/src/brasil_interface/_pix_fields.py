@@ -3,6 +3,7 @@
 
 import dataclasses
 import re
+from collections.abc import Sequence
 from typing import Final, NoReturn
 
 from brasil_interface import cnpj, cpf
@@ -92,7 +93,7 @@ class FieldReader:
             self.fail("payerTaxId", rule)
         return f'"cnpj":"{cnpj.parse(tax_id)}"'
 
-    def choice(self, name: str, rule: str, codes: tuple[str, ...], text: str) -> str:
+    def choice(self, name: str, rule: str, codes: Sequence[str], text: str) -> str:
         """Return the text when it is one of the codes, or raise `rule`."""
         if text not in codes:
             self.fail(name, rule)

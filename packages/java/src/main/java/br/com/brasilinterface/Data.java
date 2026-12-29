@@ -167,6 +167,12 @@ final class Data {
           Map.entry("98", "MA"),
           Map.entry("99", "MA"));
 
+  // pixAutomatic.R5
+  static final Map<String, List<String>> PIX_AUTOMATIC_CHOICES =
+      Map.ofEntries(
+          Map.entry("frequency", List.of("SEMANAL", "MENSAL", "TRIMESTRAL", "SEMESTRAL", "ANUAL")),
+          Map.entry("retryPolicy", List.of("NAO_PERMITE", "PERMITE_3R_7D")));
+
   // state.R3
   static final Map<String, String> STATE_REGIONS =
       Map.ofEntries(

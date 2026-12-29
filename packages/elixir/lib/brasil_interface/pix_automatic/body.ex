@@ -4,6 +4,7 @@ defmodule BrasilInterface.PixAutomatic.Body do
   # The JSON bodies of a recurrence, its confirmation and its charges, written by hand (pixAutomatic.R3). The fields are
   # read in the order of their type, and the first wrong one is the error.
 
+  alias BrasilInterface.Data
   alias BrasilInterface.Error
   alias BrasilInterface.IsoDate
   alias BrasilInterface.Normalise
@@ -12,8 +13,6 @@ defmodule BrasilInterface.PixAutomatic.Body do
   alias BrasilInterface.PixFields
 
   @shape "pixAutomatic.R3"
-  @frequencies ~w(SEMANAL MENSAL TRIMESTRAL SEMESTRAL ANUAL)
-  @policies ~w(NAO_PERMITE PERMITE_3R_7D)
   @types ~w(CORRENTE POUPANCA PAGAMENTO)
   @time ~r/
     \A([0-9]{4}-[0-9]{2}-[0-9]{2})T
@@ -59,7 +58,7 @@ defmodule BrasilInterface.PixAutomatic.Body do
              function,
              "frequency",
              "pixAutomatic.R5",
-             @frequencies,
+             Data.pix_automatic_choices()["frequency"],
              fields.frequency
            ),
          {:ok, policy} <-
@@ -67,7 +66,7 @@ defmodule BrasilInterface.PixAutomatic.Body do
              function,
              "retryPolicy",
              "pixAutomatic.R5",
-             @policies,
+             Data.pix_automatic_choices()["retryPolicy"],
              fields.retry_policy
            ) do
       {:ok,

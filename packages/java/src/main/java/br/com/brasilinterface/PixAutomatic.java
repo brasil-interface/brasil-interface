@@ -5,6 +5,7 @@ import static br.com.brasilinterface.PixFields.money;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -24,9 +25,6 @@ public final class PixAutomatic {
   private static final Pattern ISPB = Pattern.compile("[0-9A-Z]{8}");
   private static final Pattern LOCATION = Pattern.compile("[0-9]{1,16}");
   private static final long MAX_LOCATION = 9_007_199_254_740_991L;
-  private static final List<String> FREQUENCIES =
-      List.of("SEMANAL", "MENSAL", "TRIMESTRAL", "SEMESTRAL", "ANUAL");
-  private static final List<String> POLICIES = List.of("NAO_PERMITE", "PERMITE_3R_7D");
   private static final List<String> ACCOUNT_TYPES = List.of("CORRENTE", "POUPANCA", "PAGAMENTO");
 
   private PixAutomatic() {}
@@ -196,13 +194,13 @@ public final class PixAutomatic {
         read.choice(
             "frequency",
             "pixAutomatic.R5",
-            FREQUENCIES,
+            Objects.requireNonNull(Data.PIX_AUTOMATIC_CHOICES.get("frequency")),
             read.required("frequency", fields.frequency()));
     final String policy =
         read.choice(
             "retryPolicy",
             "pixAutomatic.R5",
-            POLICIES,
+            Objects.requireNonNull(Data.PIX_AUTOMATIC_CHOICES.get("retryPolicy")),
             read.required("retryPolicy", fields.retryPolicy()));
     String end = "";
     if (fields.endDate().isPresent()) {

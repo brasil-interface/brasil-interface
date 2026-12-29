@@ -1,4 +1,5 @@
 import { BrasilInterfaceError } from "../errors.js";
+import { pixAutomaticChoices } from "../generated/data.js";
 import { parseDay } from "../isoDate.js";
 import { bounded, trimmed } from "../normalise.js";
 import { BodyReader, type Node } from "../pixBody.js";
@@ -189,10 +190,18 @@ export function buildRecurrence(fields: RecurrenceInput): string {
   const document = read.document(read.required("payerTaxId"), "R4");
   const name = read.text("payerName", "R4", 140, read.required("payerName"));
   const start = read.day("startDate", read.required("startDate"));
-  const frequencies = ["SEMANAL", "MENSAL", "TRIMESTRAL", "SEMESTRAL", "ANUAL"];
-  const frequency = read.choice("frequency", "R5", frequencies, read.required("frequency"));
-  const policies = ["NAO_PERMITE", "PERMITE_3R_7D"];
-  const policy = read.choice("retryPolicy", "R5", policies, read.required("retryPolicy"));
+  const frequency = read.choice(
+    "frequency",
+    "R5",
+    pixAutomaticChoices.frequency,
+    read.required("frequency"),
+  );
+  const policy = read.choice(
+    "retryPolicy",
+    "R5",
+    pixAutomaticChoices.retryPolicy,
+    read.required("retryPolicy"),
+  );
   let end = read.optional("endDate");
   if (end !== undefined) {
     if (read.day("endDate", end) < start) {

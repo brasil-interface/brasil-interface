@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace BrasilInterface;
 
+use BrasilInterface\Generated\PixAutomaticData;
 use BrasilInterface\Internal\Isodate;
 use BrasilInterface\Internal\Normalise;
 use BrasilInterface\Internal\PixBody;
@@ -21,8 +22,6 @@ final class PixAutomatic
     private const ISPB = '/\A[0-9A-Z]{8}\z/'; // R11
     private const LOCATION = '/\A[0-9]{1,16}\z/'; // R8
     private const MAX_LOCATION = 9007199254740991; // R8: the largest safe integer
-    private const FREQUENCIES = ['SEMANAL', 'MENSAL', 'TRIMESTRAL', 'SEMESTRAL', 'ANUAL'];
-    private const POLICIES = ['NAO_PERMITE', 'PERMITE_3R_7D'];
     private const ACCOUNT_TYPES = ['CORRENTE', 'POUPANCA', 'PAGAMENTO'];
 
     /** Whether the value is a well-formed recurrence id, `idRec` (pixAutomatic.R1). Never throws because of the value. */
@@ -71,8 +70,8 @@ final class PixAutomatic
         $document = PixFields::document($fn, $fields->payerTaxId, 'pixAutomatic.R4');
         $name = PixFields::text($fn, 'payerName', 'pixAutomatic.R4', 140, $fields->payerName);
         $start = self::day($fn, 'startDate', $fields->startDate);
-        $frequency = PixFields::choice($fn, 'frequency', 'pixAutomatic.R5', self::FREQUENCIES, $fields->frequency);
-        $policy = PixFields::choice($fn, 'retryPolicy', 'pixAutomatic.R5', self::POLICIES, $fields->retryPolicy);
+        $frequency = PixFields::choice($fn, 'frequency', 'pixAutomatic.R5', PixAutomaticData::CHOICES['frequency'], $fields->frequency);
+        $policy = PixFields::choice($fn, 'retryPolicy', 'pixAutomatic.R5', PixAutomaticData::CHOICES['retryPolicy'], $fields->retryPolicy);
         $end = '';
         if ($fields->endDate !== null) {
             if (self::day($fn, 'endDate', $fields->endDate) < $start) {

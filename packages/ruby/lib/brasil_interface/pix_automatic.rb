@@ -86,8 +86,6 @@ module BrasilInterface
     ISPB = /\A[0-9A-Z]{8}\z/ # R11
     LOCATION = /\A[0-9]{1,16}\z/ # R8
     MAX_LOCATION = 9_007_199_254_740_991 # R8: a safe integer
-    FREQUENCIES = %w[SEMANAL MENSAL TRIMESTRAL SEMESTRAL ANUAL].freeze # R5
-    POLICIES = %w[NAO_PERMITE PERMITE_3R_7D].freeze # R5
     ACCOUNT_TYPES = %w[CORRENTE POUPANCA PAGAMENTO].freeze # R12
 
     module_function
@@ -120,8 +118,8 @@ module BrasilInterface
       document = read.document(read.required("payerTaxId"), "R4")
       name = read.text_field("payerName", "R4", 140, read.required("payerName"))
       start = read.day("startDate", read.required("startDate"))
-      frequency = read.choice("frequency", "R5", FREQUENCIES, read.required("frequency"))
-      policy = read.choice("retryPolicy", "R5", POLICIES, read.required("retryPolicy"))
+      frequency = read.choice("frequency", "R5", Tables::PIX_AUTOMATIC_CHOICES.fetch("frequency"), read.required("frequency"))
+      policy = read.choice("retryPolicy", "R5", Tables::PIX_AUTOMATIC_CHOICES.fetch("retryPolicy"), read.required("retryPolicy"))
       last = read.optional("endDate")
       final = ""
       unless last.nil?
@@ -222,6 +220,6 @@ module BrasilInterface
     end
 
     private_class_method :recurrence_notice
-    private_constant :ID, :TIME, :ISPB, :LOCATION, :MAX_LOCATION, :FREQUENCIES, :POLICIES, :ACCOUNT_TYPES, :Reader
+    private_constant :ID, :TIME, :ISPB, :LOCATION, :MAX_LOCATION, :ACCOUNT_TYPES, :Reader
   end
 end

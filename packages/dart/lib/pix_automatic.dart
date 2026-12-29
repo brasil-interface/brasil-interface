@@ -9,6 +9,7 @@ library;
 
 import 'package:brasil_interface/pix_charge.dart' as pix_charge;
 import 'package:brasil_interface/src/errors.dart';
+import 'package:brasil_interface/src/generated/pix_automatic_data.dart';
 import 'package:brasil_interface/src/iso_date.dart';
 import 'package:brasil_interface/src/normalise.dart';
 import 'package:brasil_interface/src/pix_body.dart';
@@ -327,17 +328,20 @@ String buildRecurrence(RecurrenceInput fields) {
   final document = documentMember(fn, fields.payerTaxId, 'R4');
   final name = fieldText(fn, 'payerName', 'R4', 140, fields.payerName);
   final start = _day(fn, 'startDate', fields.startDate);
-  final frequency = _choice(fn, 'frequency', 'R5', [
-    'SEMANAL',
-    'MENSAL',
-    'TRIMESTRAL',
-    'SEMESTRAL',
-    'ANUAL',
-  ], fields.frequency);
-  final policy = _choice(fn, 'retryPolicy', 'R5', [
-    'NAO_PERMITE',
-    'PERMITE_3R_7D',
-  ], fields.retryPolicy);
+  final frequency = _choice(
+    fn,
+    'frequency',
+    'R5',
+    pixAutomaticChoices['frequency']!,
+    fields.frequency,
+  );
+  final policy = _choice(
+    fn,
+    'retryPolicy',
+    'R5',
+    pixAutomaticChoices['retryPolicy']!,
+    fields.retryPolicy,
+  );
   final endDate = fields.endDate;
   var end = '';
   if (endDate != null) {

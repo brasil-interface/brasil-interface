@@ -573,6 +573,13 @@ export const phoneAreaCodes = {
 } as const satisfies Readonly<Record<string, string>>;
 export type PhoneAreaCodesKey = keyof typeof phoneAreaCodes;
 
+// pixAutomatic.R5
+export const pixAutomaticChoices = {
+  frequency: ["SEMANAL", "MENSAL", "TRIMESTRAL", "SEMESTRAL", "ANUAL"],
+  retryPolicy: ["NAO_PERMITE", "PERMITE_3R_7D"],
+} as const satisfies Readonly<Record<string, readonly string[]>>;
+export type PixAutomaticChoicesKey = keyof typeof pixAutomaticChoices;
+
 // state.R3
 export const stateRegions = {
   CO: "Centro-Oeste",

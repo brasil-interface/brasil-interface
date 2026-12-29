@@ -28,7 +28,9 @@ defmodule BrasilInterface.Registry.PixAutomatic do
 
   def fetch("pixAutomatic.buildConfirmation") do
     call = fn [fields], _o ->
-      fields = Wire.record("pixAutomatic.buildConfirmation", PixAutomatic.ConfirmationInput, fields)
+      fields =
+        Wire.record("pixAutomatic.buildConfirmation", PixAutomatic.ConfirmationInput, fields)
+
       PixAutomatic.build_confirmation(fields)
     end
 

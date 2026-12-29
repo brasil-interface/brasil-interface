@@ -5,6 +5,7 @@ import re
 from dataclasses import dataclass
 from typing import Final
 
+from brasil_interface._data import PIX_AUTOMATIC_CHOICES
 from brasil_interface._isodate import parse_day
 from brasil_interface._normalise import bounded, trim
 from brasil_interface._pix_body import BodyReader, Node
@@ -36,8 +37,6 @@ _TIME: Final = re.compile(
 _ISPB: Final = re.compile(r"[0-9A-Z]{8}")  # R11
 _LOCATION: Final = re.compile(r"[0-9]{1,16}")  # R8
 _MAX_SAFE_INTEGER: Final = 9_007_199_254_740_991  # R8: the largest whole number a JSON reader keeps
-_FREQUENCIES: Final = ("SEMANAL", "MENSAL", "TRIMESTRAL", "SEMESTRAL", "ANUAL")  # R5
-_POLICIES: Final = ("NAO_PERMITE", "PERMITE_3R_7D")  # R5
 _ACCOUNT_TYPES: Final = ("CORRENTE", "POUPANCA", "PAGAMENTO")  # R12
 
 
@@ -230,10 +229,15 @@ def build_recurrence(fields: RecurrenceInput) -> str:
     frequency = read.choice(
         "frequency",
         "pixAutomatic.R5",
-        _FREQUENCIES,
+        PIX_AUTOMATIC_CHOICES["frequency"],
         read.required("frequency"),
     )
-    policy = read.choice("retryPolicy", "pixAutomatic.R5", _POLICIES, read.required("retryPolicy"))
+    policy = read.choice(
+        "retryPolicy",
+        "pixAutomatic.R5",
+        PIX_AUTOMATIC_CHOICES["retryPolicy"],
+        read.required("retryPolicy"),
+    )
     end = read.optional("endDate")
     end_member = ""
     if end is not None:

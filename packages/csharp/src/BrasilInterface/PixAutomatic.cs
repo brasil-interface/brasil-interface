@@ -124,8 +124,6 @@ public static class PixAutomatic
     private static readonly Regex TimeForm = new(@"\A([0-9]{4}-[0-9]{2}-[0-9]{2})T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])\z", RegexOptions.CultureInvariant);
     private static readonly Regex IspbForm = new(@"\A[0-9A-Z]{8}\z", RegexOptions.CultureInvariant);
     private static readonly Regex LocationForm = new(@"\A[0-9]{1,16}\z", RegexOptions.CultureInvariant);
-    private static readonly string[] Frequencies = ["SEMANAL", "MENSAL", "TRIMESTRAL", "SEMESTRAL", "ANUAL"];
-    private static readonly string[] Policies = ["NAO_PERMITE", "PERMITE_3R_7D"];
     private static readonly string[] AccountTypes = ["CORRENTE", "POUPANCA", "PAGAMENTO"];
     private const long MaxSafeInteger = 9_007_199_254_740_991; // pixAutomatic.R8
 
@@ -172,8 +170,8 @@ public static class PixAutomatic
         string document = r.Document(r.Required("payerTaxId", fields.PayerTaxId), "R4");
         string name = r.Text("payerName", "R4", 140, r.Required("payerName", fields.PayerName));
         string start = r.Day("startDate", r.Required("startDate", fields.StartDate));
-        string frequency = r.Choice("frequency", "R5", Frequencies, r.Required("frequency", fields.Frequency));
-        string policy = r.Choice("retryPolicy", "R5", Policies, r.Required("retryPolicy", fields.RetryPolicy));
+        string frequency = r.Choice("frequency", "R5", Data.PixAutomaticChoices["frequency"], r.Required("frequency", fields.Frequency));
+        string policy = r.Choice("retryPolicy", "R5", Data.PixAutomaticChoices["retryPolicy"], r.Required("retryPolicy", fields.RetryPolicy));
         string end = "";
         if (fields.EndDate is { } last)
         {

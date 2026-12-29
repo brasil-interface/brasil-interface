@@ -64,6 +64,24 @@
       "reason": "optional<string>"
     }
   },
+  "data": {
+    "choices": {
+      "rule": "pixAutomatic.R5",
+      "values": {
+        "frequency": [
+          "SEMANAL",
+          "MENSAL",
+          "TRIMESTRAL",
+          "SEMESTRAL",
+          "ANUAL"
+        ],
+        "retryPolicy": [
+          "NAO_PERMITE",
+          "PERMITE_3R_7D"
+        ]
+      }
+    }
+  },
   "rules": [
     {
       "id": "pixAutomatic.R1",
