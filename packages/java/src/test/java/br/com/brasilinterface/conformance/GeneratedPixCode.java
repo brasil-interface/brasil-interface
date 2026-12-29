@@ -53,14 +53,14 @@ final class GeneratedPixCode {
   }
 
   private static PixCode.PixCodeInput pixCodeInput(String fn, List<?> args, int index) {
-    var json = Adapter.object(fn, args, index, PixCode.PixCodeInput.class);
+    var json = Adapter.object(fn, args, index, PixCode.PixCodeInput.class, "pixCode.R34");
     return new PixCode.PixCodeInput(
-        Adapter.field(json, fn, "pixKey"),
-        Adapter.field(json, fn, "merchantName"),
-        Adapter.field(json, fn, "merchantCity"),
-        Adapter.string(json, fn, "amount"),
-        Adapter.string(json, fn, "txid"),
-        Adapter.string(json, fn, "description"));
+        Adapter.field(json, fn, "pixKey", "pixCode.R34"),
+        Adapter.field(json, fn, "merchantName", "pixCode.R34"),
+        Adapter.field(json, fn, "merchantCity", "pixCode.R34"),
+        Adapter.string(json, fn, "amount", "pixCode.R34"),
+        Adapter.string(json, fn, "txid", "pixCode.R34"),
+        Adapter.string(json, fn, "description", "pixCode.R34"));
   }
 
   private static Object pixCodeInfoJson(PixCode.PixCodeInfo i) {

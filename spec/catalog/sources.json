@@ -1365,6 +1365,42 @@
    "status": "read",
    "url": "https://www3.bcb.gov.br/wssgs/services/FachadaWSSGS",
    "note": "Official name of SGS 11 from the BCB SGS web service: daily, unit '% a.d.'. Read 2026-12-23; the request and reply are saved as evidence."
+  },
+  {
+   "id": "cte-moc-400",
+   "title": "MOC CT-e 4.00, Visão Geral",
+   "issuer": "ENCAT/CONFAZ",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=0eu1YksSGXM=",
+   "note": "Read 2026-12-29: §2.1.4, §2.1.6, §7.3, §7.4 and rule L03. The portal lists it as version 4.0, February 2023."
+  },
+  {
+   "id": "cte-moc-400-anexo-i",
+   "title": "MOC CT-e 4.00, Anexo I (leiaute e regras de validação)",
+   "issuer": "ENCAT/CONFAZ",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=6aFNuknaWsc=",
+   "note": "Read 2026-12-29: group ide of models 57, 67 and 64, with the regular expressions and domains."
+  },
+  {
+   "id": "mdfe-moc-300b",
+   "title": "MOC MDF-e 3.00b, Visão Geral",
+   "issuer": "ENCAT/CONFAZ",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=QWruTo/rvI8=",
+   "note": "Read 2026-12-29: §2.1.3 to §2.1.7, §7.3, §7.4 and rule G03. August 2022."
+  },
+  {
+   "id": "mdfe-moc-300b-anexo-i",
+   "title": "MOC MDF-e 3.00b, Anexo I (leiaute e regras de validação)",
+   "issuer": "ENCAT/CONFAZ",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=/vyTwObecyA=",
+   "note": "Read 2026-12-29: group ide, with the regular expressions and domains."
   }
  ]
 }

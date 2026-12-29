@@ -33,6 +33,7 @@ from tools.codegen.model import (
     catalog,
     inner,
     record_name,
+    record_rule,
     records_in,
 )
 
@@ -182,7 +183,7 @@ def argument(d: Domain, f: Function, i: int) -> str:
     t, var = f.params[i]["type"], names.snake(f.params[i]["name"])
     name = record_name(t)
     if name is not None:
-        return f"let {var} = &{ident(d)}_{names.snake(name)}(&request.record({i})?)?;"
+        return f'let {var} = &{ident(d)}_{names.snake(name)}(&request.record({i}, "{record_rule(d, name)}")?)?;'
     if f.params[i]["name"] == "uf":
         return f"let {var} = request.uf({i}, {uf_rule(f)})?;"
     return f"let {var} = request.int({i});" if t == "int" else f"let {var} = request.text({i})?;"

@@ -31,6 +31,7 @@ mod credit_card;
 mod csosn;
 mod cst;
 mod cst_ibs_cbs;
+mod cte_key;
 mod currency;
 mod date;
 mod email;
@@ -42,6 +43,7 @@ mod isbn;
 mod legal_nature;
 mod legal_process;
 mod license_plate;
+mod mdfe_key;
 mod municipality;
 mod nbs;
 mod ncm;
@@ -156,6 +158,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     csosn::DOMAINS,
     cst::DOMAINS,
     cst_ibs_cbs::DOMAINS,
+    cte_key::DOMAINS,
     currency::DOMAINS,
     date::DOMAINS,
     email::DOMAINS,
@@ -167,6 +170,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     legal_nature::DOMAINS,
     legal_process::DOMAINS,
     license_plate::DOMAINS,
+    mdfe_key::DOMAINS,
     municipality::DOMAINS,
     nbs::DOMAINS,
     ncm::DOMAINS,
@@ -215,6 +219,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     csosn::COMMANDS,
     cst::COMMANDS,
     cst_ibs_cbs::COMMANDS,
+    cte_key::COMMANDS,
     currency::COMMANDS,
     date::COMMANDS,
     email::COMMANDS,
@@ -226,6 +231,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     legal_nature::COMMANDS,
     legal_process::COMMANDS,
     license_plate::COMMANDS,
+    mdfe_key::COMMANDS,
     municipality::COMMANDS,
     nbs::COMMANDS,
     ncm::COMMANDS,
@@ -274,6 +280,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     csosn::MCP_MEMBERS,
     cst::MCP_MEMBERS,
     cst_ibs_cbs::MCP_MEMBERS,
+    cte_key::MCP_MEMBERS,
     currency::MCP_MEMBERS,
     date::MCP_MEMBERS,
     email::MCP_MEMBERS,
@@ -285,6 +292,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     legal_nature::MCP_MEMBERS,
     legal_process::MCP_MEMBERS,
     license_plate::MCP_MEMBERS,
+    mdfe_key::MCP_MEMBERS,
     municipality::MCP_MEMBERS,
     nbs::MCP_MEMBERS,
     ncm::MCP_MEMBERS,
@@ -437,6 +445,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "csosn" => csosn::call(op, request),
         "cst" => cst::call(op, request),
         "cstIbsCbs" => cst_ibs_cbs::call(op, request),
+        "cteKey" => cte_key::call(op, request),
         "currency" => currency::call(op, request),
         "date" => date::call(op, request),
         "email" => email::call(op, request),
@@ -448,6 +457,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "legalNature" => legal_nature::call(op, request),
         "legalProcess" => legal_process::call(op, request),
         "licensePlate" => license_plate::call(op, request),
+        "mdfeKey" => mdfe_key::call(op, request),
         "municipality" => municipality::call(op, request),
         "nbs" => nbs::call(op, request),
         "ncm" => ncm::call(op, request),

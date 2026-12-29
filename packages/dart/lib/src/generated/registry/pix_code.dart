@@ -28,7 +28,7 @@ Map<String, Object?> _jsonPixCodeInfo(pix_code.PixCodeInfo r) => {
 };
 
 pix_code.PixCodeInput _pixCodeInput(Object? value, String fn) {
-  final r = readRecord(value, fn);
+  final r = readRecord(value, fn, 'pixCode.R34');
   const keys = [
     'amount',
     'description',
@@ -43,12 +43,12 @@ pix_code.PixCodeInput _pixCodeInput(Object? value, String fn) {
     }
   }
   return pix_code.PixCodeInput(
-    pixKey: readField(r, 'pixKey', fn),
-    merchantName: readField(r, 'merchantName', fn),
-    merchantCity: readField(r, 'merchantCity', fn),
-    amount: readField(r, 'amount', fn),
-    txid: readField(r, 'txid', fn),
-    description: readField(r, 'description', fn),
+    pixKey: readField(r, 'pixKey', fn, 'pixCode.R34'),
+    merchantName: readField(r, 'merchantName', fn, 'pixCode.R34'),
+    merchantCity: readField(r, 'merchantCity', fn, 'pixCode.R34'),
+    amount: readField(r, 'amount', fn, 'pixCode.R34'),
+    txid: readField(r, 'txid', fn, 'pixCode.R34'),
+    description: readField(r, 'description', fn, 'pixCode.R34'),
   );
 }
 

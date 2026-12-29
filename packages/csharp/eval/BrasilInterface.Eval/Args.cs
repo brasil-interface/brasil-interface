@@ -9,9 +9,6 @@ namespace BrasilInterface.Eval;
 /// <summary>Reads JSON arguments and options of one request (tools/conformance/PROTOCOL.md).</summary>
 internal static class Args
 {
-    /// <summary>The rule of a record field of the wrong type. The one record argument is PixCodeInput.</summary>
-    private const string RuleField = "pixCode.R34";
-
     private static readonly JsonSerializerOptions RecordJson = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
     /// <summary>A text argument. Null stays null: the library refuses it by its own rule.</summary>
@@ -68,11 +65,11 @@ internal static class Args
 
     /// <summary>
     /// A record argument, by its spec field names. A key the record does not have is invalid_argument (C-OPT-1). A field that
-    /// is missing is null, so the library refuses it when it is required. A field that is not text is pixCode.R34, but the
+    /// is missing is null, so the library refuses it when it is required. A field that is not text breaks `rule`, but the
     /// library's own errors of the fields before it come first (DEC-366): the call throws an <see cref="InvalidCastException"/>
     /// with that error in Data, and <see cref="Program"/> retries the call with the field blank, as it does for an argument.
     /// </summary>
-    internal static T? Record<T>(JsonElement request, int index)
+    internal static T? Record<T>(JsonElement request, int index, string rule)
         where T : class
     {
         JsonElement value = request.GetProperty("args")[index];
@@ -83,7 +80,7 @@ internal static class Args
 
         if (value.ValueKind != JsonValueKind.Object)
         {
-            throw BadField(request, "fields", RuleField, "is not an object");
+            throw BadField(request, "fields", rule, "is not an object");
         }
 
         string[] declared = typeof(T).GetProperties().Select(p => JsonNamingPolicy.CamelCase.ConvertName(p.Name)).ToArray();
@@ -109,7 +106,7 @@ internal static class Args
         if (notText.Count > 0)
         {
             int first = notText.Min(name => Array.IndexOf(declared, name));
-            BrasilInterfaceException error = BadField(request, declared[first], RuleField, "is not text");
+            BrasilInterfaceException error = BadField(request, declared[first], rule, "is not text");
             throw new InvalidCastException(error.Message)
             {
                 Data =
