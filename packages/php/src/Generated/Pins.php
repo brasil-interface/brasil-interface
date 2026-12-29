@@ -42,6 +42,7 @@ final class Pins
             ...EmailPins::check(),
             ...GtinPins::check(),
             ...IbanPins::check(),
+            ...IbsCbsPins::check(),
             ...IePins::check(),
             ...IsbnPins::check(),
             ...LegalDeadlinePins::check(),

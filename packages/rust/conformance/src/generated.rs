@@ -36,6 +36,7 @@ mod email;
 mod gtin;
 mod iban;
 mod ibge;
+mod ibs_cbs;
 mod ie;
 mod isbn;
 mod legal_deadline;

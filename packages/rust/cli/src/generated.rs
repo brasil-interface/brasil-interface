@@ -39,6 +39,7 @@ mod email;
 mod gtin;
 mod iban;
 mod ibge;
+mod ibs_cbs;
 mod ie;
 mod isbn;
 mod legal_deadline;
@@ -177,6 +178,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     gtin::DOMAINS,
     iban::DOMAINS,
     ibge::DOMAINS,
+    ibs_cbs::DOMAINS,
     ie::DOMAINS,
     isbn::DOMAINS,
     legal_deadline::DOMAINS,
@@ -248,6 +250,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     gtin::COMMANDS,
     iban::COMMANDS,
     ibge::COMMANDS,
+    ibs_cbs::COMMANDS,
     ie::COMMANDS,
     isbn::COMMANDS,
     legal_deadline::COMMANDS,
@@ -319,6 +322,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     gtin::MCP_MEMBERS,
     iban::MCP_MEMBERS,
     ibge::MCP_MEMBERS,
+    ibs_cbs::MCP_MEMBERS,
     ie::MCP_MEMBERS,
     isbn::MCP_MEMBERS,
     legal_deadline::MCP_MEMBERS,
@@ -491,6 +495,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "gtin" => gtin::call(op, request),
         "iban" => iban::call(op, request),
         "ibge" => ibge::call(op, request),
+        "ibsCbs" => ibs_cbs::call(op, request),
         "ie" => ie::call(op, request),
         "isbn" => isbn::call(op, request),
         "legalDeadline" => legal_deadline::call(op, request),

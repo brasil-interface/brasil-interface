@@ -38,6 +38,7 @@ defmodule BrasilInterface.Registry do
     "email" => "Email",
     "gtin" => "Gtin",
     "iban" => "Iban",
+    "ibsCbs" => "IbsCbs",
     "ie" => "Ie",
     "isbn" => "Isbn",
     "legalDeadline" => "LegalDeadline",

@@ -1,0 +1,188 @@
+{
+  "$schema": "../../../spec/schema/contract.schema.json",
+  "domain": "ibsCbs",
+  "status": "draft",
+  "specVersion": "0.1.0",
+  "$comment": "Regular-regime CBS and IBS calculation per LC 214/2025 and ReceitaFederal/calculadora-rtc-regime-regular (DEC-452).",
+  "title": {
+    "pt-BR": "Cálculo de CBS e IBS",
+    "en": "CBS and IBS calculation"
+  },
+  "summary": {
+    "pt-BR": "Calcula alíquota efetiva e valores de CBS e IBS (UF e município) em centavos com arredondamento HALF_EVEN.",
+    "en": "Computes effective rate and CBS/IBS (state and municipal) tax amounts in cents with HALF_EVEN rounding."
+  },
+  "normalisation": {
+    "separators": [],
+    "case": "none"
+  },
+  "types": {
+    "IbsCbsResult": {
+      "cbsCents": "int",
+      "ibsUfCents": "int",
+      "ibsMunCents": "int",
+      "ibsTotalCents": "int",
+      "totalCents": "int"
+    }
+  },
+  "rules": [
+    {
+      "id": "ibsCbs.R1",
+      "text": {
+        "pt-BR": "`baseCents` é um inteiro `>= 0` e cada alíquota/redução é um inteiro em `0..1000000` (décimos de milésimo de ponto percentual: `9000` = `0,9000%`, `1000000` = `100,0000%`). Fora dessa faixa gera `invalid_input`",
+        "en": "`baseCents` is an integer `>= 0` and each rate/reduction is an integer in `0..1000000` (ten-thousandths of a percent: `9000` = `0.9000%`, `1000000` = `100.0000%`). Out-of-range values raise `invalid_input`"
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "ibsCbs.R2",
+      "text": {
+        "pt-BR": "`effectiveRate` calcula `roundHalfEven(nominalRate * (1000000 - reductionRate), 1000000)` usando arredondamento `HALF_EVEN` (ABNT NBR 5891)",
+        "en": "`effectiveRate` computes `roundHalfEven(nominalRate * (1000000 - reductionRate), 1000000)` using `HALF_EVEN` (ABNT NBR 5891) rounding"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "rfb-calculadora-rtc",
+          "locator": "ArredondamentoUtils.java (MODO = HALF_EVEN, ESCALA_ALIQUOTA_MAX = 4)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "ibsCbs.R3",
+      "text": {
+        "pt-BR": "`calculate` aplica R2 a `cbsRate`, `ibsUfRate` e `ibsMunRate`, calcula cada tributo como `roundHalfEven(baseCents * efetiva, 1000000)` e soma os valores publicados: `ibsTotalCents = ibsUfCents + ibsMunCents` e `totalCents = cbsCents + ibsTotalCents` (DEC-452)",
+        "en": "`calculate` applies R2 to `cbsRate`, `ibsUfRate`, and `ibsMunRate`, computes each tax as `roundHalfEven(baseCents * effective, 1000000)`, and sums the published amounts: `ibsTotalCents = ibsUfCents + ibsMunCents` and `totalCents = cbsCents + ibsTotalCents` (DEC-452)"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "rfb-calculadora-rtc",
+          "locator": "ArredondamentoUtils.java (MODO = HALF_EVEN, ESCALA_VALOR_FISCAL = 2)",
+          "status": "read"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "effectiveRate": {
+      "kind": "convert",
+      "summary": {
+        "pt-BR": "Calcula a alíquota efetiva após redução (em 1/10000 de ponto percentual) com arredondamento HALF_EVEN.",
+        "en": "Computes the effective rate after reduction (in 1/10000 of a percent) with HALF_EVEN rounding."
+      },
+      "params": [
+        { "name": "nominalRate", "type": "int" },
+        { "name": "reductionRate", "type": "int" }
+      ],
+      "returns": {
+        "type": "int"
+      },
+      "rules": ["ibsCbs.R1", "ibsCbs.R2"],
+      "errors": ["invalid_input"]
+    },
+    "calculate": {
+      "kind": "convert",
+      "summary": {
+        "pt-BR": "Calcula CBS, IBS estadual, IBS municipal e totais em centavos com arredondamento HALF_EVEN.",
+        "en": "Computes CBS, state IBS, municipal IBS, and totals in cents with HALF_EVEN rounding."
+      },
+      "params": [
+        { "name": "baseCents", "type": "int" },
+        { "name": "cbsRate", "type": "int" },
+        { "name": "ibsUfRate", "type": "int" },
+        { "name": "ibsMunRate", "type": "int" },
+        { "name": "reductionRate", "type": "int" }
+      ],
+      "returns": {
+        "type": "record<IbsCbsResult>"
+      },
+      "rules": ["ibsCbs.R1", "ibsCbs.R2", "ibsCbs.R3"],
+      "errors": ["invalid_input"]
+    }
+  },
+  "cases": [
+    {
+      "id": "ibsCbs.effectiveRate.0001",
+      "fn": "ibsCbs.effectiveRate",
+      "args": [9000, 0],
+      "expect": { "returns": 9000 },
+      "rules": ["ibsCbs.R1", "ibsCbs.R2"],
+      "source": { "kind": "derived", "rule": "ibsCbs.R2" }
+    },
+    {
+      "id": "ibsCbs.effectiveRate.0002",
+      "fn": "ibsCbs.effectiveRate",
+      "args": [9000, 600000],
+      "expect": { "returns": 3600 },
+      "rules": ["ibsCbs.R1", "ibsCbs.R2"],
+      "source": { "kind": "derived", "rule": "ibsCbs.R2" }
+    },
+    {
+      "id": "ibsCbs.effectiveRate.0003",
+      "fn": "ibsCbs.effectiveRate",
+      "args": [3, 500000],
+      "expect": { "returns": 2 },
+      "rules": ["ibsCbs.R2"],
+      "source": { "kind": "derived", "rule": "ibsCbs.R2" }
+    },
+    {
+      "id": "ibsCbs.effectiveRate.0004",
+      "fn": "ibsCbs.effectiveRate",
+      "args": [5, 500000],
+      "expect": { "returns": 2 },
+      "rules": ["ibsCbs.R2"],
+      "source": { "kind": "derived", "rule": "ibsCbs.R2" }
+    },
+    {
+      "id": "ibsCbs.effectiveRate.0005",
+      "fn": "ibsCbs.effectiveRate",
+      "args": [-1, 0],
+      "expect": { "error": { "kind": "invalid_input", "rule": "ibsCbs.R1" } },
+      "rules": ["ibsCbs.R1"],
+      "source": { "kind": "convention", "rule": "ibsCbs.R1" }
+    },
+    {
+      "id": "ibsCbs.calculate.0001",
+      "fn": "ibsCbs.calculate",
+      "args": [100000, 9000, 1000, 0, 0],
+      "expect": {
+        "returns": {
+          "cbsCents": 900,
+          "ibsUfCents": 100,
+          "ibsMunCents": 0,
+          "ibsTotalCents": 100,
+          "totalCents": 1000
+        }
+      },
+      "rules": ["ibsCbs.R1", "ibsCbs.R2", "ibsCbs.R3"],
+      "source": { "kind": "derived", "rule": "ibsCbs.R3" }
+    },
+    {
+      "id": "ibsCbs.calculate.0002",
+      "fn": "ibsCbs.calculate",
+      "args": [100000, 88000, 110000, 67000, 600000],
+      "expect": {
+        "returns": {
+          "cbsCents": 3520,
+          "ibsUfCents": 4400,
+          "ibsMunCents": 2680,
+          "ibsTotalCents": 7080,
+          "totalCents": 10600
+        }
+      },
+      "rules": ["ibsCbs.R1", "ibsCbs.R2", "ibsCbs.R3"],
+      "source": { "kind": "derived", "rule": "ibsCbs.R3" }
+    },
+    {
+      "id": "ibsCbs.calculate.0003",
+      "fn": "ibsCbs.calculate",
+      "args": [-1, 9000, 1000, 0, 0],
+      "expect": { "error": { "kind": "invalid_input", "rule": "ibsCbs.R1" } },
+      "rules": ["ibsCbs.R1"],
+      "source": { "kind": "convention", "rule": "ibsCbs.R1" }
+    }
+  ]
+}

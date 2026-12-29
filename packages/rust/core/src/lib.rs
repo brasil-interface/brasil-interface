@@ -43,6 +43,7 @@ pub mod email;
 pub mod explain;
 pub mod gtin;
 pub mod iban;
+pub mod ibs_cbs;
 pub mod ie;
 pub mod isbn;
 pub mod legal_deadline;

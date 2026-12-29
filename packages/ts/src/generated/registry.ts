@@ -28,6 +28,7 @@ import { entries as documentScan } from "./registry/documentScan.js";
 import { entries as email } from "./registry/email.js";
 import { entries as gtin } from "./registry/gtin.js";
 import { entries as iban } from "./registry/iban.js";
+import { entries as ibsCbs } from "./registry/ibsCbs.js";
 import { entries as ie } from "./registry/ie.js";
 import { entries as isbn } from "./registry/isbn.js";
 import { entries as legalDeadline } from "./registry/legalDeadline.js";
@@ -99,6 +100,7 @@ export const registry: Readonly<Record<string, Entry>> = {
   ...email,
   ...gtin,
   ...iban,
+  ...ibsCbs,
   ...ie,
   ...isbn,
   ...legalDeadline,
