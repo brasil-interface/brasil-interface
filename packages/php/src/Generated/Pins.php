@@ -61,6 +61,7 @@ final class Pins
             ...PixCodePins::check(),
             ...PixKeyPins::check(),
             ...RenavamPins::check(),
+            ...RentPins::check(),
             ...RgPins::check(),
             ...ServiceItemPins::check(),
             ...StatePins::check(),

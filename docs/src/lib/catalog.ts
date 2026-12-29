@@ -197,6 +197,7 @@ const DOMAIN_TITLE_ES: Record<string, string> = {
   rg: 'RG (registro general)',
   licensePlate: 'Placa de vehículo',
   legalDeadline: 'Plazos procesales',
+  rent: 'Alquiler',
   municipality: 'Municipio',
   pis: 'PIS/PASEP',
   pixCode: 'Código BR de Pix',
@@ -290,7 +291,7 @@ export const CATEGORY_GROUPS: {
     id: 'payments',
     label: { 'pt-BR': 'Pagamentos', en: 'Payments', es: 'Pagos' },
     package: 'core',
-    domains: ['pixCode', 'boleto', 'iban', 'bank'],
+    domains: ['pixCode', 'boleto', 'iban', 'bank', 'rent'],
   },
   {
     id: 'data',

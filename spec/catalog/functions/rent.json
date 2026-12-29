@@ -1,0 +1,22 @@
+[
+ {
+  "id": "rent.adjust",
+  "domain": "rent",
+  "op": "adjust",
+  "family": "payments",
+  "kind": "convert",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "bcb-calculadora-metodologia",
+   "lei-10192-2001"
+  ],
+  "note": ""
+ }
+]

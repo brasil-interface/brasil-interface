@@ -57,6 +57,7 @@ defmodule BrasilInterface.Registry do
     "pixCode" => "PixCode",
     "pixKey" => "PixKey",
     "renavam" => "Renavam",
+    "rent" => "Rent",
     "rg" => "Rg",
     "serviceItem" => "ServiceItem",
     "state" => "State",

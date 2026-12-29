@@ -1473,6 +1473,51 @@
    "status": "read",
    "url": "https://jurisway.org.br/explica/sumulas-stf/11610",
    "note": "The STF site answers 403 to automated reads, so this is a copy."
+  },
+  {
+   "id": "lei-8245-1991",
+   "title": "Lei 8.245/1991 (tenancy of urban property)",
+   "issuer": "Presidência",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/l8245.htm",
+   "note": "Read in full for the articles cited; copy in spec/evidence."
+  },
+  {
+   "id": "lei-10192-2001",
+   "title": "Lei 10.192/2001 (complementary measures to the Plano Real)",
+   "issuer": "Presidência",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/l10192.htm",
+   "note": "Read in full for the articles cited; copy in spec/evidence."
+  },
+  {
+   "id": "lei-10406-2002",
+   "title": "Lei 10.406/2002 (Código Civil)",
+   "issuer": "Presidência",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm",
+   "note": "Read in full for the articles cited; copy in spec/evidence."
+  },
+  {
+   "id": "bcb-calculadora-metodologia",
+   "title": "Calculadora do Cidadão, metodologia dos índices de preços",
+   "issuer": "BCB",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www3.bcb.gov.br/CALCIDADAO/publico/metodologiaCorrigirIndice.do?method=metodologiaCorrigirIndice",
+   "note": "Method and examples of the citizen calculator, read in full."
+  },
+  {
+   "id": "bcb-sgs-28655",
+   "title": "SGS series 28655, 12/2024 to 11/2026",
+   "issuer": "BCB",
+   "tier": 1,
+   "status": "read",
+   "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.28655/dados?formato=json&dataInicial=01/11/2024&dataFinal=30/11/2026",
+   "note": "Reply of the REST API. The calculator page names this series as its IGP-M."
   }
  ]
 }
