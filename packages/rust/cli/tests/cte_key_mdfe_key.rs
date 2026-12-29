@@ -89,6 +89,18 @@ fn build_refuses_each_missing_field() -> TestResult {
 }
 
 #[test]
+fn build_refuses_an_unknown_field_and_a_value_that_is_no_record() -> TestResult {
+    for (domain, fields) in [("cte-key", CTE_FIELDS), ("mdfe-key", MDFE_FIELDS)] {
+        let extra = fields.replacen('{', r#"{"other":"1","#, 1);
+        for bad in [extra.as_str(), "[]"] {
+            let error = error_of(&[domain, "build", bad])?;
+            assert_eq!(error["kind"], "invalid_argument", "{domain} {bad}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn explain_steps_through_the_check_digit() -> TestResult {
     let report: Value =
         serde_json::from_str(&stdout_of(&["explain", "cte-key", CTE_KEY, "--json"])?)?;
