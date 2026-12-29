@@ -2,9 +2,8 @@ import { BrasilInterfaceError, badArgument } from "../errors.js";
 import { Calendar, rowsFor } from "../holidays.js";
 import { inRange, isoDate, parseDay } from "../isoDate.js";
 import { trimmed } from "../normalise.js";
-import { isAbsent, isRecord, rejectUndeclared } from "../options.js";
-import * as cnpj from "./cnpj.js";
-import * as cpf from "./cpf.js";
+import { rejectUndeclared } from "../options.js";
+import { FieldReader, money, quote } from "../pixFields.js";
 import * as pixKey from "./pixKey.js";
 
 /** The fields {@link buildImmediate} takes, all text. */
@@ -62,11 +61,9 @@ export interface GetLastPaymentDateOptions {
 }
 
 const TXID = /^[0-9A-Za-z]{26,35}$/u;
-const MONEY = /^(0|[1-9][0-9]{0,9})(?:\.([0-9]{1,2}))?$/u;
 const SECONDS = /^[0-9]{1,10}$/u;
 const MAX_SECONDS = 2_147_483_647;
 const DAYS = /^[0-9]{1,4}$/u;
-const CONTROL = /\p{Cc}/u;
 const HUNDRED = 10_000; // 100 percent, in hundredths
 
 const IMMEDIATE = ["receiver", "amount", "payerTaxId", "payerName", "expiration", "message"];
@@ -76,59 +73,12 @@ const DUE = [
   ...["discountType", "discountValue", "discountDate", "message"],
 ];
 
-/** Text as a JSON string. The fields have no control character, so only two characters need a backslash (R3). */
-function quote(text: string): string {
-  return `"${text.replace(/["\\]/gu, "\\$&")}"`;
-}
-
-/** An amount above zero in hundredths (R5), or undefined. */
-function cents(text: string): number | undefined {
-  const [, whole, places = ""] = MONEY.exec(text) ?? [];
-  return whole === undefined ? undefined : Number(whole + places.padEnd(2, "0")) || undefined;
-}
-
-/** Hundredths with two places, in quotes. */
-function money(value: number): string {
-  const digits = String(value).padStart(3, "0");
-  return `"${digits.slice(0, -2)}.${digits.slice(-2)}"`;
-}
-
 /** Reads the fields of a charge in the order of its type, and throws at the first wrong one. */
-class Reader {
-  private readonly given: Readonly<Record<string, unknown>>;
-  private readonly fn: string;
+class Reader extends FieldReader {
+  protected override readonly control = "R2";
 
   constructor(fn: string, declared: readonly string[], fields: unknown) {
-    if (!isRecord(fields)) {
-      throw badArgument(fn, "fields", "pixCharge.R3", "fields must be an object");
-    }
-    rejectUndeclared(fn, declared, fields);
-    this.given = { ...fields };
-    this.fn = fn;
-  }
-
-  bad(name: string, rule: string): BrasilInterfaceError {
-    return badArgument(this.fn, name, `pixCharge.${rule}`, `bad ${name}`);
-  }
-
-  /** The text of a field, or undefined when it is absent. */
-  optional(name: string): string | undefined {
-    const value = this.given[name];
-    if (isAbsent(value)) {
-      return undefined;
-    }
-    if (typeof value !== "string") {
-      throw this.bad(name, "R3");
-    }
-    return value;
-  }
-
-  required(name: string): string {
-    const text = this.optional(name);
-    if (text === undefined) {
-      throw this.bad(name, "R3");
-    }
-    return text;
+    super(fn, "R3", declared, fields);
   }
 
   key(): string {
@@ -137,14 +87,6 @@ class Reader {
       throw this.bad("receiver", "R4");
     }
     return quote(trimmed(key) as string);
-  }
-
-  positive(name: string, rule: string, text: string): number {
-    const value = cents(text);
-    if (value === undefined) {
-      throw this.bad(name, rule);
-    }
-    return value;
   }
 
   /** A whole number of seconds or days, or `standard` when absent. */
@@ -159,28 +101,6 @@ class Reader {
     return Number(text);
   }
 
-  text(name: string, rule: string, max: number, text: string): string {
-    const length = [...text].length;
-    if (length < 1 || length > max) {
-      throw this.bad(name, rule);
-    }
-    if (CONTROL.test(text)) {
-      throw this.bad(name, "R2");
-    }
-    return quote(text);
-  }
-
-  /** The `cpf` or `cnpj` member of the payer. */
-  document(id: string): string {
-    if (cpf.isValid(id)) {
-      return `"cpf":"${cpf.parse(id)}"`;
-    }
-    if (cnpj.isValid(id)) {
-      return `"cnpj":"${cnpj.parse(id)}"`;
-    }
-    throw this.bad("payerTaxId", "R6");
-  }
-
   /** The `devedor` object, after a comma. */
   payer(document: string, name: string): string {
     return `,"devedor":{${document},"nome":${this.text("payerName", "R7", 200, name)}}`;
@@ -189,7 +109,7 @@ class Reader {
   /** The `devedor` object of a charge that may have no payer. */
   optionalPayer(): string {
     const id = this.optional("payerTaxId");
-    const document = id === undefined ? undefined : this.document(id);
+    const document = id === undefined ? undefined : this.document(id, "R6");
     const name = this.optional("payerName");
     if (document === undefined && name === undefined) {
       return "";
@@ -260,7 +180,10 @@ export function buildDue(fields: DueChargeInput): string {
   if (due === undefined) {
     throw read.bad("dueDate", "R10");
   }
-  const payer = read.payer(read.document(read.required("payerTaxId")), read.required("payerName"));
+  const payer = read.payer(
+    read.document(read.required("payerTaxId"), "R6"),
+    read.required("payerName"),
+  );
   const days = read.whole("validityDays", "R11", DAYS, 30);
   const fine = read.pair("fine", "R12", "12");
   const interest = read.pair("interest", "R13", "12345678");

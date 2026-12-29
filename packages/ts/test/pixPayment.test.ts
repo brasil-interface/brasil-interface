@@ -1,0 +1,38 @@
+import { expect, test } from "vitest";
+import { pixCharge, pixPayment } from "../src/index.js";
+
+const PIX = {
+  endToEndId: "E12345678202009091221abcdef12345",
+  valor: "110.00",
+  horario: "2020-09-09T20:15:00.358Z",
+};
+
+test("a refund is JSON that reads back", () => {
+  const description = 'Troco "devolvido" \\';
+  expect(JSON.parse(pixPayment.buildRefund({ amount: "7.9", description }))).toEqual({
+    valor: "7.90",
+    descricao: description,
+  });
+});
+
+test("a payment and its refunds come from the same body", () => {
+  const refund = {
+    id: "1",
+    rtrId: "D12345678202009091221abcdf098765",
+    valor: "10.00",
+    horario: { solicitacao: PIX.horario },
+    status: "EM_PROCESSAMENTO",
+  };
+  const body = JSON.stringify({ pix: [PIX, { ...PIX, devolucoes: [refund] }] });
+  expect(pixPayment.getPayments(body)).toHaveLength(2);
+  expect(pixPayment.getRefunds(body)).toMatchObject([
+    { endToEndId: PIX.endToEndId, refundId: "1", nature: "ORIGINAL", settledAt: null },
+  ]);
+});
+
+test("the body of a charge that was built is not a notification", () => {
+  const body = pixCharge.buildImmediate({ receiver: "cobranca@example.com", amount: "1.00" });
+  expect(() => pixPayment.getPayments(body)).toThrow(
+    expect.objectContaining({ kind: "invalid_input", rule: "pixPayment.R6" }),
+  );
+});

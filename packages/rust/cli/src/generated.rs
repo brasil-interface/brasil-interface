@@ -55,9 +55,11 @@ mod number;
 mod passport;
 mod phone;
 mod pis;
+mod pix_automatic;
 mod pix_charge;
 mod pix_code;
 mod pix_key;
+mod pix_payment;
 mod renavam;
 mod rent;
 mod rg;
@@ -188,9 +190,11 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     passport::DOMAINS,
     phone::DOMAINS,
     pis::DOMAINS,
+    pix_automatic::DOMAINS,
     pix_charge::DOMAINS,
     pix_code::DOMAINS,
     pix_key::DOMAINS,
+    pix_payment::DOMAINS,
     renavam::DOMAINS,
     rent::DOMAINS,
     rg::DOMAINS,
@@ -254,9 +258,11 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     passport::COMMANDS,
     phone::COMMANDS,
     pis::COMMANDS,
+    pix_automatic::COMMANDS,
     pix_charge::COMMANDS,
     pix_code::COMMANDS,
     pix_key::COMMANDS,
+    pix_payment::COMMANDS,
     renavam::COMMANDS,
     rent::COMMANDS,
     rg::COMMANDS,
@@ -320,9 +326,11 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     passport::MCP_MEMBERS,
     phone::MCP_MEMBERS,
     pis::MCP_MEMBERS,
+    pix_automatic::MCP_MEMBERS,
     pix_charge::MCP_MEMBERS,
     pix_code::MCP_MEMBERS,
     pix_key::MCP_MEMBERS,
+    pix_payment::MCP_MEMBERS,
     renavam::MCP_MEMBERS,
     rent::MCP_MEMBERS,
     rg::MCP_MEMBERS,
@@ -490,9 +498,11 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "passport" => passport::call(op, request),
         "phone" => phone::call(op, request),
         "pis" => pis::call(op, request),
+        "pixAutomatic" => pix_automatic::call(op, request),
         "pixCharge" => pix_charge::call(op, request),
         "pixCode" => pix_code::call(op, request),
         "pixKey" => pix_key::call(op, request),
+        "pixPayment" => pix_payment::call(op, request),
         "renavam" => renavam::call(op, request),
         "rent" => rent::call(op, request),
         "rg" => rg::call(op, request),
