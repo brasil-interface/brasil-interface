@@ -49,6 +49,7 @@ mod mdfe_key;
 mod municipality;
 mod nbs;
 mod ncm;
+mod nfe_check;
 mod nfe_key;
 mod nfe_rejection;
 mod nfse_key;
@@ -186,6 +187,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     municipality::DOMAINS,
     nbs::DOMAINS,
     ncm::DOMAINS,
+    nfe_check::DOMAINS,
     nfe_key::DOMAINS,
     nfe_rejection::DOMAINS,
     nfse_key::DOMAINS,
@@ -256,6 +258,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     municipality::COMMANDS,
     nbs::COMMANDS,
     ncm::COMMANDS,
+    nfe_check::COMMANDS,
     nfe_key::COMMANDS,
     nfe_rejection::COMMANDS,
     nfse_key::COMMANDS,
@@ -326,6 +329,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     municipality::MCP_MEMBERS,
     nbs::MCP_MEMBERS,
     ncm::MCP_MEMBERS,
+    nfe_check::MCP_MEMBERS,
     nfe_key::MCP_MEMBERS,
     nfe_rejection::MCP_MEMBERS,
     nfse_key::MCP_MEMBERS,
@@ -500,6 +504,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "municipality" => municipality::call(op, request),
         "nbs" => nbs::call(op, request),
         "ncm" => ncm::call(op, request),
+        "nfeCheck" => nfe_check::call(op, request),
         "nfeKey" => nfe_key::call(op, request),
         "nfeRejection" => nfe_rejection::call(op, request),
         "nfseKey" => nfse_key::call(op, request),

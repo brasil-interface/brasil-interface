@@ -38,6 +38,7 @@ import { entries as mdfeKey } from "./registry/mdfeKey.js";
 import { entries as municipality } from "./registry/municipality.js";
 import { entries as nbs } from "./registry/nbs.js";
 import { entries as ncm } from "./registry/ncm.js";
+import { entries as nfeCheck } from "./registry/nfeCheck.js";
 import { entries as nfeKey } from "./registry/nfeKey.js";
 import { entries as nfeRejection } from "./registry/nfeRejection.js";
 import { entries as nfseKey } from "./registry/nfseKey.js";
@@ -108,6 +109,7 @@ export const registry: Readonly<Record<string, Entry>> = {
   ...municipality,
   ...nbs,
   ...ncm,
+  ...nfeCheck,
   ...nfeKey,
   ...nfeRejection,
   ...nfseKey,

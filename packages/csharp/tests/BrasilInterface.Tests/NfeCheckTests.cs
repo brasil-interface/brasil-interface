@@ -1,0 +1,62 @@
+using Xunit;
+
+namespace BrasilInterface.Tests;
+
+/// <summary>nfeCheck: expectedTotal formula and fixed-order pre-send checks.</summary>
+public class NfeCheckTests
+{
+    private const string ValidKey = "35260747300005000101550010000000011000000013";
+    private const string ValidIssuer = "47.300.005/0001-01";
+    private const string OtherIssuer = "11.222.333/0001-81";
+    private const string ValidCpf = "52998224725";
+
+    [Fact]
+    public void ExpectedTotalComputesVnf()
+    {
+        Assert.Equal(11000L, NfeCheck.ExpectedTotal(10000L, 500L, 200L, 1700L));
+        Assert.Equal(0L, NfeCheck.ExpectedTotal(0L, 0L, 0L, 0L));
+    }
+
+    [Theory]
+    [InlineData(-1, 0, 0, 0)]
+    [InlineData(0, -1, 0, 0)]
+    [InlineData(0, 0, -1, 0)]
+    [InlineData(0, 0, 0, -1)]
+    public void ExpectedTotalRejectsNegativeAmountsWithR1(long products, long discount, long icmsDeson, long additions)
+    {
+        BrasilInterfaceException e = Assert.Throws<BrasilInterfaceException>(() => NfeCheck.ExpectedTotal(products, discount, icmsDeson, additions));
+        Assert.Equal(ErrorKind.InvalidInput, e.Kind);
+        Assert.Equal("nfeCheck.expectedTotal", e.Function);
+        Assert.Equal("nfeCheck.R1", e.Rule);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData(null)]
+    [InlineData(ValidCpf)]
+    [InlineData(OtherIssuer)]
+    public void CheckReturnsEmptyForValidFields(string? recipient) =>
+        Assert.Empty(NfeCheck.Check(ValidKey, ValidIssuer, recipient, 10000, 500, 0, 500, 10000));
+
+    [Fact]
+    public void CheckReportsIssuesInFixedOrder() =>
+        Assert.Equal(
+            ["invalid_access_key", "invalid_issuer_cnpj", "invalid_recipient_document", "total_mismatch"],
+            NfeCheck.Check("35260747300005000101550010000000011000000014", "47300005000102", "123", 10000, 0, 0, 0, 9999));
+
+    [Fact]
+    public void CheckReportsIssuerKeyMismatchOnlyWhenBothValid()
+    {
+        Assert.Equal(["issuer_key_mismatch"], NfeCheck.Check(ValidKey, OtherIssuer, "", 10000, 0, 0, 0, 10000));
+        Assert.Equal(["invalid_access_key"], NfeCheck.Check("bad", OtherIssuer, "", 10000, 0, 0, 0, 10000));
+        Assert.Equal(["invalid_issuer_cnpj"], NfeCheck.Check(ValidKey, "bad", "", 10000, 0, 0, 0, 10000));
+    }
+
+    [Fact]
+    public void CheckReportsNegativeAmountWithoutTotalMismatch()
+    {
+        Assert.Equal(["negative_amount"], NfeCheck.Check(ValidKey, ValidIssuer, "", -100, 0, 0, 0, -100));
+        Assert.Equal(["negative_amount"], NfeCheck.Check(ValidKey, ValidIssuer, "", 100, 0, 0, 0, -1));
+    }
+}

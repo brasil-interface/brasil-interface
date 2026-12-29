@@ -1,0 +1,6 @@
+module BrasilInterface
+  module NfeCheck
+    def self?.expected_total: (value products_total_cents, value discount_cents, value icms_deson_cents, value additions_cents) -> Integer
+    def self?.check: (value access_key, value issuer_cnpj, value recipient_document, value products_total_cents, value discount_cents, value icms_deson_cents, value additions_cents, value invoice_total_cents) -> Array[String]
+  end
+end

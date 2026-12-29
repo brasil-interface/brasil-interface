@@ -1,0 +1,40 @@
+[
+  {
+    "id": "nfeCheck.check",
+    "domain": "nfeCheck",
+    "op": "check",
+    "family": "documents-and-keys",
+    "kind": "inspect",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "official",
+    "sourceStatus": "read",
+    "sources": [
+      "nfe-moc-7-0-anexo-i-w16"
+    ],
+    "note": "Pre-send NF-e field checker over already-read fields (access key, issuer/recipient docs, MOC 7.0 W16-10 totals; DEC-451)."
+  },
+  {
+    "id": "nfeCheck.expectedTotal",
+    "domain": "nfeCheck",
+    "op": "expectedTotal",
+    "family": "documents-and-keys",
+    "kind": "convert",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "official",
+    "sourceStatus": "read",
+    "sources": [
+      "nfe-moc-7-0-anexo-i-w16"
+    ],
+    "note": "Computes the MOC 7.0 Anexo I W16-10 vNF sum in integer cents (DEC-451)."
+  }
+]

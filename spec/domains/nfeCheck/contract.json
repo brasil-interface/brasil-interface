@@ -1,0 +1,204 @@
+{
+  "$schema": "../../../spec/schema/contract.schema.json",
+  "domain": "nfeCheck",
+  "status": "draft",
+  "specVersion": "0.1.0",
+  "$comment": "Pre-send NF-e field checker over already-read fields (DEC-451).",
+  "title": {
+    "pt-BR": "Conferência pré-envio de NF-e",
+    "en": "Pre-send NF-e checker"
+  },
+  "summary": {
+    "pt-BR": "Confere chave de acesso, documentos e fórmula de total (W16-10) de campos já lidos de uma NF-e.",
+    "en": "Checks access key, issuer/recipient documents, and MOC W16-10 total formula over already-read NF-e fields."
+  },
+  "normalisation": {
+    "separators": [],
+    "case": "none"
+  },
+  "rules": [
+    {
+      "id": "nfeCheck.R1",
+      "text": {
+        "pt-BR": "Todos os valores monetários são inteiros em centavos e não negativos (`>= 0`). Em `expectedTotal`, valor negativo gera `invalid_input`; em `check`, inclui `\"negative_amount\"`",
+        "en": "All monetary amounts are non-negative integer cents (`>= 0`). In `expectedTotal`, any negative amount raises `invalid_input`; in `check`, it adds `\"negative_amount\"`"
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "nfeCheck.R2",
+      "text": {
+        "pt-BR": "`expectedTotal` calcula `vNF = productsTotalCents - discountCents - icmsDesonCents + additionsCents`, onde `additionsCents = vST + vFCPST + vFrete + vSeg + vOutro + vII + vIPI + vIPIDevol + vServ` (MOC 7.0 Anexo I W16-10, Msg 610)",
+        "en": "`expectedTotal` computes `vNF = productsTotalCents - discountCents - icmsDesonCents + additionsCents`, where `additionsCents = vST + vFCPST + vFrete + vSeg + vOutro + vII + vIPI + vIPIDevol + vServ` (MOC 7.0 Anexo I W16-10, Msg 610)"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "nfe-moc-7-0-anexo-i-w16",
+          "locator": "W16-10 (Msg 610)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "nfeCheck.R3",
+      "text": {
+        "pt-BR": "`check` valida `accessKey` via `nfeKey.isValid` (`\"invalid_access_key\"`), `issuerCnpj` via `cnpj.isValid` (`\"invalid_issuer_cnpj\"`), consistência entre `accessKey` e `issuerCnpj` (`\"issuer_key_mismatch\"`), `recipientDocument` (quando não vazio) via `cpf.isValid` ou `cnpj.isValid` (`\"invalid_recipient_document\"`), valores negativos (`\"negative_amount\"`), e igualdade de `invoiceTotalCents` com R2 (`\"total_mismatch\"`), nesta ordem fixa (DEC-451)",
+        "en": "`check` validates `accessKey` via `nfeKey.isValid` (`\"invalid_access_key\"`), `issuerCnpj` via `cnpj.isValid` (`\"invalid_issuer_cnpj\"`), consistency between `accessKey` and `issuerCnpj` (`\"issuer_key_mismatch\"`), `recipientDocument` (when non-empty) via `cpf.isValid` or `cnpj.isValid` (`\"invalid_recipient_document\"`), negative amounts (`\"negative_amount\"`), and equality of `invoiceTotalCents` with R2 (`\"total_mismatch\"`), in this fixed order (DEC-451)"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "nfe-moc-7-0-anexo-i-w16",
+          "locator": "W16-10 (Msg 610)",
+          "status": "read"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "expectedTotal": {
+      "kind": "convert",
+      "summary": {
+        "pt-BR": "Calcula o valor total esperado da NF-e (`vNF`, W16-10) em centavos.",
+        "en": "Computes the expected NF-e total (`vNF`, W16-10) in cents."
+      },
+      "params": [
+        { "name": "productsTotalCents", "type": "int" },
+        { "name": "discountCents", "type": "int" },
+        { "name": "icmsDesonCents", "type": "int" },
+        { "name": "additionsCents", "type": "int" }
+      ],
+      "returns": {
+        "type": "int"
+      },
+      "rules": [
+        "nfeCheck.R1",
+        "nfeCheck.R2"
+      ],
+      "errors": [
+        "invalid_input"
+      ]
+    },
+    "check": {
+      "kind": "inspect",
+      "summary": {
+        "pt-BR": "Confere chave, documentos e totais de campos já lidos de uma NF-e, devolvendo os códigos de erro encontrados.",
+        "en": "Checks access key, documents, and totals of already-read NF-e fields, returning the list of issue codes."
+      },
+      "params": [
+        { "name": "accessKey", "type": "string" },
+        { "name": "issuerCnpj", "type": "string" },
+        { "name": "recipientDocument", "type": "string" },
+        { "name": "productsTotalCents", "type": "int" },
+        { "name": "discountCents", "type": "int" },
+        { "name": "icmsDesonCents", "type": "int" },
+        { "name": "additionsCents", "type": "int" },
+        { "name": "invoiceTotalCents", "type": "int" }
+      ],
+      "returns": {
+        "type": "list<string>"
+      },
+      "rules": [
+        "nfeCheck.R1",
+        "nfeCheck.R2",
+        "nfeCheck.R3"
+      ],
+      "errors": []
+    }
+  },
+  "cases": [
+    {
+      "id": "nfeCheck.expectedTotal.0001",
+      "fn": "nfeCheck.expectedTotal",
+      "args": [10000, 500, 200, 1700],
+      "expect": { "returns": 11000 },
+      "rules": ["nfeCheck.R1", "nfeCheck.R2"],
+      "source": { "kind": "derived", "rule": "nfeCheck.R2" }
+    },
+    {
+      "id": "nfeCheck.expectedTotal.0002",
+      "fn": "nfeCheck.expectedTotal",
+      "args": [-1, 0, 0, 0],
+      "expect": { "error": { "kind": "invalid_input", "rule": "nfeCheck.R1" } },
+      "rules": ["nfeCheck.R1"],
+      "source": { "kind": "convention", "rule": "nfeCheck.R1" }
+    },
+    {
+      "id": "nfeCheck.check.0001",
+      "fn": "nfeCheck.check",
+      "args": [
+        "35260747300005000101550010000000011000000013",
+        "47.300.005/0001-01",
+        "",
+        10000,
+        500,
+        0,
+        500,
+        10000
+      ],
+      "expect": { "returns": [] },
+      "rules": ["nfeCheck.R1", "nfeCheck.R2", "nfeCheck.R3"],
+      "source": { "kind": "derived", "rule": "nfeCheck.R3" }
+    },
+    {
+      "id": "nfeCheck.check.0002",
+      "fn": "nfeCheck.check",
+      "args": [
+        "35260747300005000101550010000000011000000014",
+        "47300005000102",
+        "123",
+        10000,
+        0,
+        0,
+        0,
+        9999
+      ],
+      "expect": {
+        "returns": [
+          "invalid_access_key",
+          "invalid_issuer_cnpj",
+          "invalid_recipient_document",
+          "total_mismatch"
+        ]
+      },
+      "rules": ["nfeCheck.R2", "nfeCheck.R3"],
+      "source": { "kind": "derived", "rule": "nfeCheck.R3" }
+    },
+    {
+      "id": "nfeCheck.check.0003",
+      "fn": "nfeCheck.check",
+      "args": [
+        "35260747300005000101550010000000011000000013",
+        "11.222.333/0001-81",
+        "",
+        10000,
+        0,
+        0,
+        0,
+        10000
+      ],
+      "expect": { "returns": ["issuer_key_mismatch"] },
+      "rules": ["nfeCheck.R3"],
+      "source": { "kind": "derived", "rule": "nfeCheck.R3" }
+    },
+    {
+      "id": "nfeCheck.check.0004",
+      "fn": "nfeCheck.check",
+      "args": [
+        "35260747300005000101550010000000011000000013",
+        "47300005000101",
+        "",
+        -100,
+        0,
+        0,
+        0,
+        -100
+      ],
+      "expect": { "returns": ["negative_amount"] },
+      "rules": ["nfeCheck.R1", "nfeCheck.R3"],
+      "source": { "kind": "convention", "rule": "nfeCheck.R1" }
+    }
+  ]
+}

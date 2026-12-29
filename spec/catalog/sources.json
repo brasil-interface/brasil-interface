@@ -784,6 +784,15 @@
    "note": "Official NF-e NT 2025.002 v1.62 (2026-12-24) and 22 other in-force post-MOC-7.0 NTs through 2026-12-24; 501 new 3- and 4-digit cStat codes archived in spec/evidence/nfe-nt-2025-002-v162-cstat.txt (DEC-450)."
   },
   {
+   "id": "nfe-moc-7-0-anexo-i-w16",
+   "title": "MOC 7.0 Anexo I — Regra W16-10 (Total da NF-e)",
+   "issuer": "ENCAT/Receita",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=J+I+v4eN00E=",
+   "note": "Official NF-e/NFC-e MOC 7.0 Anexo I W16-10 (Msg 610) vNF total formula (DEC-451)."
+  },
+  {
    "id": "nfe-nt-2025-002",
    "title": "NF-e NT 2025.002 v1.61",
    "issuer": "ENCAT/Receita",

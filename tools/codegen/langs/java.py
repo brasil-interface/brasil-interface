@@ -488,7 +488,7 @@ def render(domains: list[model.Domain]) -> dict[str, str]:
         test = p.path("test")
         out[f"{test}/conformance/Generated.java"] = index_file(p, areas)
         kinds = {kind for d in areas for f in d.functions for _, kind in pins(d, f)}
-        for n in range(3, 6):
+        for n in range(3, 10):
             if f"Function{n}" in kinds:
                 out[f"{test}/conformance/Function{n}.java"] = wider_file(p, n)
         for d in areas:

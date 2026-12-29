@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { nfeCheck } from "../src/index.js";
+
+describe("nfeCheck", () => {
+  it("computes expectedTotal per MOC 7.0 W16-10", () => {
+    expect(nfeCheck.expectedTotal(10000, 500, 200, 1700)).toBe(11000);
+    expect(() => nfeCheck.expectedTotal(-1, 0, 0, 0)).toThrow();
+  });
+
+  it("checks access key, issuer, recipient, and totals", () => {
+    expect(
+      nfeCheck.check(
+        "35260747300005000101550010000000011000000013",
+        "47.300.005/0001-01",
+        "",
+        10000,
+        500,
+        0,
+        500,
+        10000,
+      ),
+    ).toEqual([]);
+    expect(
+      nfeCheck.check(
+        "35260747300005000101550010000000011000000013",
+        "11.222.333/0001-81",
+        "",
+        10000,
+        0,
+        0,
+        0,
+        10000,
+      ),
+    ).toEqual(["issuer_key_mismatch"]);
+  });
+});
