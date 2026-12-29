@@ -232,7 +232,9 @@ fn pix_automatic_recurring_charge_notice(item: &pix_automatic::RecurringChargeNo
     })
 }
 
-fn pix_automatic_recurrence_input(fields: &Fields) -> Result<pix_automatic::RecurrenceInput, Failure> {
+fn pix_automatic_recurrence_input(
+    fields: &Fields,
+) -> Result<pix_automatic::RecurrenceInput, Failure> {
     fields.only(&[
         "contract",
         "payerTaxId",
@@ -263,7 +265,9 @@ fn pix_automatic_recurrence_input(fields: &Fields) -> Result<pix_automatic::Recu
     })
 }
 
-fn pix_automatic_confirmation_input(fields: &Fields) -> Result<pix_automatic::ConfirmationInput, Failure> {
+fn pix_automatic_confirmation_input(
+    fields: &Fields,
+) -> Result<pix_automatic::ConfirmationInput, Failure> {
     fields.only(&[
         "recurrenceId",
         "expiresAt",
@@ -282,7 +286,9 @@ fn pix_automatic_confirmation_input(fields: &Fields) -> Result<pix_automatic::Co
     })
 }
 
-fn pix_automatic_recurring_charge_input(fields: &Fields) -> Result<pix_automatic::RecurringChargeInput, Failure> {
+fn pix_automatic_recurring_charge_input(
+    fields: &Fields,
+) -> Result<pix_automatic::RecurringChargeInput, Failure> {
     fields.only(&[
         "recurrenceId",
         "amount",
