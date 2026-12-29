@@ -61,6 +61,13 @@ defmodule BrasilInterface.DocumentScanTest do
     assert DocumentScan.find(text) == {:ok, []}
   end
 
+  test "the ! functions return the value alone, and raise the error" do
+    assert [%DocumentScan.Match{type: "cpf"}] = DocumentScan.find!(@cpf)
+    assert DocumentScan.mask!("sem documento") == "sem documento"
+    assert_raise Error, fn -> DocumentScan.find!(nil) end
+    assert_raise Error, fn -> DocumentScan.mask!(nil) end
+  end
+
   test "registry: documentScan.find and documentScan.mask call their functions" do
     text = "cpf #{@cpf}"
 
