@@ -118,17 +118,7 @@ def build(domain: str, fields: object, status: Status) -> str:
     company = status("cnpj", f["issuer"])[1] is None
     if domain == "mdfeKey" and not series_fits(series, f["emissionType"], company=company):
         raise bad()
-    body = (
-        f["uf"]
-        + ym[1]
-        + ym[2]
-        + issuer
-        + model
-        + series
-        + number
-        + f["emissionType"]
-        + f["numericCode"]
-    )
+    body = f["uf"] + ym[1] + ym[2] + issuer + model + series + number + f["emissionType"] + f["numericCode"]
     return body + check_digit(body)
 
 
