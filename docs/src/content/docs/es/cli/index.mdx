@@ -87,7 +87,7 @@ cat cpfs.txt | brasili cpf is-valid - --json | jq -c .
 
 ## Documentos en archivos (`scan`)
 
-`brasili scan [ARCHIVO]...` busca CPF y CNPJ en archivos, o en stdin cuando no hay archivo o el archivo es `-`. Usa las reglas de [`documentScan`](/es/funciones/documentScan/find/): la forma del documento, con o sin máscara, y los dígitos verificadores correctos. El número nunca se imprime, solo el lugar y la máscara, así que la salida puede ir al registro del CI.
+`brasili scan [ARCHIVO]...` busca CPF y CNPJ en archivos, o en stdin cuando no hay archivo o el archivo es `-`. Usa las reglas de [`documentScan`](/es/funciones/documentscan/find/): la forma del documento, con o sin máscara, y los dígitos verificadores correctos. El número nunca se imprime, solo el lugar y la máscara, así que la salida puede ir al registro del CI.
 
 ```sh
 brasili scan app.log fixtures/*.json

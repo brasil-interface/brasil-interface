@@ -100,7 +100,7 @@ Campos entre aspas, aspas duplicadas, vírgulas e quebras de linha dentro das as
 
 ## Documentos em arquivos (`scan`)
 
-`brasili scan [ARQUIVO]...` procura CPFs e CNPJs em arquivos, ou no stdin quando não há arquivo ou o arquivo é `-`. Usa as regras de [`documentScan`](/funcoes/documentScan/find/): a forma do documento, com ou sem máscara, e os dígitos verificadores certos. O número nunca é impresso, só o lugar e a máscara, então a saída pode ir para o log do CI.
+`brasili scan [ARQUIVO]...` procura CPFs e CNPJs em arquivos, ou no stdin quando não há arquivo ou o arquivo é `-`. Usa as regras de [`documentScan`](/funcoes/documentscan/find/): a forma do documento, com ou sem máscara, e os dígitos verificadores certos. O número nunca é impresso, só o lugar e a máscara, então a saída pode ir para o log do CI.
 
 ```sh
 brasili scan app.log fixtures/*.json
