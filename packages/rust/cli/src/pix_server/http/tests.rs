@@ -36,7 +36,7 @@ fn ask(sent: impl AsRef<[u8]>) -> (Option<Request>, Vec<u8>) {
 #[test]
 fn a_request_has_its_path_query_and_body_decoded() {
     let (request, got) = ask(
-        "PUT /webhook/a%40b.c%zz%4?x=1%2B&y&z=%C3%A9 HTTP/1.1\r\nHost: 127.0.0.1:8080\r\nAccept: */*\r\nContent-Length: 2\r\n\r\n{}extra",
+        "PUT /webhook/a%40b.c%zz%4?x=1%2B&y&z=%C3%A9 HTTP/1.1\r\nHost: LocalHost:8080\r\nAccept: */*\r\nContent-Length: 2\r\n\r\n{}extra",
     );
     let expected = Request {
         method: "PUT".to_owned(),

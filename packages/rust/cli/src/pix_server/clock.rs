@@ -48,6 +48,10 @@ pub fn instant(text: &str) -> Option<u64> {
     if zone == "Z" {
         return Some(seconds);
     }
+    // `±HH:MM`, so the call below reads a time that ends in `Z` and goes no deeper.
+    if zone.len() != 6 {
+        return None;
+    }
     let shift = instant(&format!("1970-01-01T{}:00Z", zone.get(1..)?))? - EPOCH * DAY;
     match zone.get(..1) {
         Some("+") => seconds.checked_sub(shift),
@@ -137,11 +141,15 @@ mod tests {
             "2026-01-01T12:00:0012Z",
             "2026-01-01T12:00:00+3",
             "2026-01-01T12:00:00+0300",
+            "2026-01-01T12:00:00+ab:cd",
+            "2026-01-01T12:00:00é3:00",
             "2026-01-01T12:00:00*03:00",
             "2026-01-01T12:00:00Zx",
             "0000-03-01T00:00:00+01:00",
         ] {
             assert_eq!(instant(text), None, "{text}");
         }
+        let long = format!("2026-01-01T12:00:00+00:00{}", ":00".repeat(100_000));
+        assert_eq!(instant(&long), None);
     }
 }

@@ -51,7 +51,7 @@ pub fn read(stream: &mut (impl Read + Write)) -> Option<Request> {
         match name.to_ascii_lowercase().as_str() {
             "origin" => return None,
             // A page can point its own name at 127.0.0.1 (DNS rebinding).
-            "host" => _ = local(&format!("http://{}", value.trim()))?,
+            "host" => _ = local(&format!("http://{}", value.trim().to_ascii_lowercase()))?,
             "content-length" => length = value.trim().parse().ok()?,
             "transfer-encoding" => chunked = true,
             // The client waits for this line before it sends the body.
