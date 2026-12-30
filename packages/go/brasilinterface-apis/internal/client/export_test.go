@@ -14,9 +14,9 @@ var (
 	RetryAfterAt = retryAfterAt
 )
 
-// TimeoutOf is the timeout of the HTTP client under c.
+// TimeoutOf is the per-attempt timeout of c.
 func TimeoutOf(c *Client) time.Duration {
-	return c.http.Timeout
+	return c.timeout
 }
 
 // TransportOf is the transport of the HTTP client under c.

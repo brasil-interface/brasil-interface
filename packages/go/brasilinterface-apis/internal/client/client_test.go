@@ -274,6 +274,26 @@ func TestTimeoutAndNetworkAreRetried(t *testing.T) {
 	}
 }
 
+func TestTimeoutDuringBodyReadIsTimeout(t *testing.T) {
+	t.Parallel()
+	s, _ := server(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Length", "100")
+		w.WriteHeader(200)
+		_, _ = io.WriteString(w, "abc")
+		if f, ok := w.(http.Flusher); ok {
+			f.Flush()
+		}
+		<-r.Context().Done()
+	})
+	short := 50 * time.Millisecond
+	var attempts atomic.Int32
+	c := client.Counted(newClient(t, s.URL, func(cfg *apis.Config) { cfg.Timeout = &short }), &attempts)
+	_, err := c.Get(context.Background(), "/")
+	if kindOf(err) != apis.KindTimeout || !errors.Is(err, apis.ErrTimeout) || attempts.Load() != 3 {
+		t.Errorf("slow body = %v after %d attempts; want timeout after 3", err, attempts.Load())
+	}
+}
+
 func TestBodyPassesFailuresOn(t *testing.T) {
 	t.Parallel()
 	s, _ := server(t, status(500, nil, ""))
