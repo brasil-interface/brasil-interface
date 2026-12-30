@@ -56,7 +56,7 @@ export function expectedTotal(
     throw new BrasilInterfaceError(
       "invalid_input",
       "nfeCheck.expectedTotal",
-      "all monetary amounts must be non-negative integers in cents",
+      "nfeCheck.expectedTotal: all monetary amounts must be non-negative integers in cents",
       { rule: "nfeCheck.R1" },
     );
   }
