@@ -88,8 +88,12 @@ def entry(d: model.Domain, f: model.Function) -> list[str]:
     a = "a" if f.params else "_a"
     o = "o" if f.options else "_o"
     call = f"lambda {a}, {o}: {module(d)}.{names.snake(f.op)}({', '.join(args)})"
+    lines = [f"        {call},"]
+    if len(lines[0]) > LINE_LENGTH:  # ruff format moves the arguments to their own line
+        head = call.index("(") + 1
+        lines = [f"        {call[:head]}", f"            {call[head:-1]},", "        ),"]
     opts = ", ".join(json.dumps(x.name) for x in f.options) + ("," if len(f.options) == 1 else "")
-    return [f'    "{f.id}": (', f"        {call},", f"        {len(f.params)},", f"        ({opts}),", "    ),"]
+    return [f'    "{f.id}": (', *lines, f"        {len(f.params)},", f"        ({opts}),", "    ),"]
 
 
 # The annotation of every area's ENTRIES, wrapped the way ruff format wraps it.

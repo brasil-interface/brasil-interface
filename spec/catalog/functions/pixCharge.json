@@ -1,0 +1,78 @@
+[
+ {
+  "id": "pixCharge.buildDue",
+  "domain": "pixCharge",
+  "op": "buildDue",
+  "family": "payments",
+  "kind": "build",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "bcb-pix-api"
+  ],
+  "note": ""
+ },
+ {
+  "id": "pixCharge.buildImmediate",
+  "domain": "pixCharge",
+  "op": "buildImmediate",
+  "family": "payments",
+  "kind": "build",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "bcb-pix-api"
+  ],
+  "note": ""
+ },
+ {
+  "id": "pixCharge.getLastPaymentDate",
+  "domain": "pixCharge",
+  "op": "getLastPaymentDate",
+  "family": "payments",
+  "kind": "calendar",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "bcb-pix-api"
+  ],
+  "note": ""
+ },
+ {
+  "id": "pixCharge.isValidTxid",
+  "domain": "pixCharge",
+  "op": "isValidTxid",
+  "family": "payments",
+  "kind": "predicate",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "bcb-pix-api"
+  ],
+  "note": ""
+ }
+]

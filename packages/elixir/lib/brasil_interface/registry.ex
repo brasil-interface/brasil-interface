@@ -54,6 +54,7 @@ defmodule BrasilInterface.Registry do
     "passport" => "Passport",
     "phone" => "Phone",
     "pis" => "Pis",
+    "pixCharge" => "PixCharge",
     "pixCode" => "PixCode",
     "pixKey" => "PixKey",
     "renavam" => "Renavam",

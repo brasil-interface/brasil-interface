@@ -33,6 +33,9 @@ const (
 	ruleUF            = "C-NORM-9"
 )
 
+// messageKey is the key of the error text in a response.
+const messageKey = "message"
+
 // invalidArgError is a value the JSON boundary refuses: invalid_argument, naming field (C-OPT-1).
 type invalidArgError struct {
 	field   string
@@ -126,7 +129,7 @@ func respond(line []byte, reg map[string]entry) (resp map[string]any) {
 	switch {
 	case errors.As(err, &lib):
 		e := map[string]any{
-			"kind": string(lib.Kind), "function": lib.Function, "message": lib.Message,
+			"kind": string(lib.Kind), "function": lib.Function, messageKey: lib.Message,
 			"rule": orNull(lib.Rule), "field": orNull(lib.Field),
 		}
 		return map[string]any{"error": e}
