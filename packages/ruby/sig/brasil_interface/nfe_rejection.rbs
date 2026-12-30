@@ -4,8 +4,9 @@ module BrasilInterface
       attr_reader code: String
       attr_reader category: String
       attr_reader message: String
+      attr_reader fix: String?
 
-      def self.new: (code: String, category: String, message: String) -> instance
+      def self.new: (code: String, category: String, message: String, fix: String?) -> instance
     end
 
     def self?.valid?: (value) -> bool

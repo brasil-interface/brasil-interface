@@ -11,438 +11,650 @@ class NfeRejectionNfeRejectionRow(NamedTuple):
     code: str
     category: str
     message: str
+    fix: str | None
 
 
 # nfeRejection.R2
 NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
-    NfeRejectionNfeRejectionRow("100", "processing", "Autorizado o uso da NF-e"),
-    NfeRejectionNfeRejectionRow("101", "processing", "Cancelamento de NF-e homologado"),
-    NfeRejectionNfeRejectionRow("102", "processing", "Inutilização de número homologado"),
-    NfeRejectionNfeRejectionRow("103", "processing", "Lote recebido com sucesso"),
-    NfeRejectionNfeRejectionRow("104", "processing", "Lote processado"),
-    NfeRejectionNfeRejectionRow("105", "processing", "Lote em processamento"),
-    NfeRejectionNfeRejectionRow("106", "processing", "Lote não localizado"),
-    NfeRejectionNfeRejectionRow("107", "processing", "Serviço em Operação"),
+    NfeRejectionNfeRejectionRow("100", "processing", "Autorizado o uso da NF-e", None),
+    NfeRejectionNfeRejectionRow("101", "processing", "Cancelamento de NF-e homologado", None),
+    NfeRejectionNfeRejectionRow("102", "processing", "Inutilização de número homologado", None),
+    NfeRejectionNfeRejectionRow("103", "processing", "Lote recebido com sucesso", None),
+    NfeRejectionNfeRejectionRow("104", "processing", "Lote processado", None),
+    NfeRejectionNfeRejectionRow("105", "processing", "Lote em processamento", None),
+    NfeRejectionNfeRejectionRow("106", "processing", "Lote não localizado", None),
+    NfeRejectionNfeRejectionRow("107", "processing", "Serviço em Operação", None),
     NfeRejectionNfeRejectionRow(
         "108",
         "processing",
         "Serviço Paralisado Momentaneamente (curto prazo)",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("109", "processing", "Serviço Paralisado sem Previsão"),
-    NfeRejectionNfeRejectionRow("110", "processing", "Uso Denegado"),
-    NfeRejectionNfeRejectionRow("111", "processing", "Consulta cadastro com uma ocorrência"),
+    NfeRejectionNfeRejectionRow("109", "processing", "Serviço Paralisado sem Previsão", None),
+    NfeRejectionNfeRejectionRow("110", "processing", "Uso Denegado", None),
+    NfeRejectionNfeRejectionRow("111", "processing", "Consulta cadastro com uma ocorrência", None),
     NfeRejectionNfeRejectionRow(
         "112",
         "processing",
         "Consulta cadastro com mais de uma ocorrência",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("124", "processing", "EPEC Autorizado"),
-    NfeRejectionNfeRejectionRow("128", "processing", "Lote de Evento Processado"),
-    NfeRejectionNfeRejectionRow("135", "processing", "Evento registrado e vinculado a NF-e"),
-    NfeRejectionNfeRejectionRow("136", "processing", "Evento registrado, mas não vinculado a NF-e"),
+    NfeRejectionNfeRejectionRow("124", "processing", "EPEC Autorizado", None),
+    NfeRejectionNfeRejectionRow("128", "processing", "Lote de Evento Processado", None),
+    NfeRejectionNfeRejectionRow("135", "processing", "Evento registrado e vinculado a NF-e", None),
+    NfeRejectionNfeRejectionRow(
+        "136",
+        "processing",
+        "Evento registrado, mas não vinculado a NF-e",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "137",
         "processing",
         "Nenhum documento localizado para o Destinatário",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("138", "processing", "Documento localizado para o Destinatário"),
-    NfeRejectionNfeRejectionRow("139", "processing", "Pedido de Download processado"),
-    NfeRejectionNfeRejectionRow("140", "processing", "Download disponibilizado"),
+    NfeRejectionNfeRejectionRow(
+        "138",
+        "processing",
+        "Documento localizado para o Destinatário",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow("139", "processing", "Pedido de Download processado", None),
+    NfeRejectionNfeRejectionRow("140", "processing", "Download disponibilizado", None),
     NfeRejectionNfeRejectionRow(
         "142",
         "rejected",
         "Rejeição: Ambiente de Contingência EPEC bloqueado para o Emitente",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "150",
         "processing",
         "Autorizado o uso da NF-e, autorização fora de prazo",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "151",
         "processing",
         "Cancelamento de NF-e homologado fora de prazo",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "201",
         "rejected",
         "Rejeição: Número máximo de numeração a inutilizar ultrapassou o limite",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "203",
         "rejected",
         "Rejeição: Emissor não habilitado para emissão da NF-e",
+        (
+            "Verifique na SEFAZ da UF se o CNPJ do emitente está credenciado para emissão de "
+            "NF-e/NFC-e."
+        ),
     ),
     NfeRejectionNfeRejectionRow(
         "204",
         "rejected",
         "Rejeição: Duplicidade de NF-e [nRec:999999999999999]",
+        (
+            "Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada "
+            "anteriormente."
+        ),
     ),
     NfeRejectionNfeRejectionRow(
         "205",
         "rejected",
         "Rejeição: NF-e está denegada na base de dados da SEFAZ [nRec:999999999999999]",
+        "A NF-e já está denegada na SEFAZ e não pode ser reenviada com o mesmo número e série.",
     ),
     NfeRejectionNfeRejectionRow(
         "206",
         "rejected",
         "Rejeição: NF-e já está inutilizada na Base de Dados da SEFAZ",
+        "A numeração informada já foi inutilizada na SEFAZ; utilize o próximo número disponível.",
     ),
-    NfeRejectionNfeRejectionRow("207", "rejected", "Rejeição: CNPJ do emitente inválido"),
-    NfeRejectionNfeRejectionRow("208", "rejected", "Rejeição: CNPJ do destinatário inválido"),
-    NfeRejectionNfeRejectionRow("209", "rejected", "Rejeição: IE do emitente inválida"),
-    NfeRejectionNfeRejectionRow("210", "rejected", "Rejeição: IE do destinatário inválida"),
-    NfeRejectionNfeRejectionRow("211", "rejected", "Rejeição: IE do substituto inválida"),
+    NfeRejectionNfeRejectionRow(
+        "207",
+        "rejected",
+        "Rejeição: CNPJ do emitente inválido",
+        "Corrija o CNPJ do emitente (tag emit/CNPJ): dígito verificador ou formato inválido.",
+    ),
+    NfeRejectionNfeRejectionRow(
+        "208",
+        "rejected",
+        "Rejeição: CNPJ do destinatário inválido",
+        "Corrija o CNPJ do destinatário (tag dest/CNPJ): dígito verificador ou formato inválido.",
+    ),
+    NfeRejectionNfeRejectionRow(
+        "209",
+        "rejected",
+        "Rejeição: IE do emitente inválida",
+        "Corrija a Inscrição Estadual do emitente (tag emit/IE) conforme o cadastro da UF.",
+    ),
+    NfeRejectionNfeRejectionRow(
+        "210",
+        "rejected",
+        "Rejeição: IE do destinatário inválida",
+        "Corrija a Inscrição Estadual do destinatário (tag dest/IE) conforme o cadastro da UF.",
+    ),
+    NfeRejectionNfeRejectionRow("211", "rejected", "Rejeição: IE do substituto inválida", None),
     NfeRejectionNfeRejectionRow(
         "212",
         "rejected",
         "Rejeição: Data de emissão NF-e posterior a data de recebimento",
+        "Ajuste a data/hora de emissão (tag ide/dhEmi), pois está posterior ao relógio da SEFAZ.",
     ),
     NfeRejectionNfeRejectionRow(
         "213",
         "rejected",
         "Rejeição: CNPJ-Base do Emitente difere do CNPJ-Base do Certificado Digital",
+        "Use o certificado digital pertencente ao mesmo CNPJ-Base do emitente (tag emit/CNPJ).",
     ),
     NfeRejectionNfeRejectionRow(
         "214",
         "rejected",
         "Rejeição: Tamanho da mensagem excedeu o limite estabelecido",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("215", "rejected", "Rejeição: Falha no schema XML"),
+    NfeRejectionNfeRejectionRow(
+        "215",
+        "rejected",
+        "Rejeição: Falha no schema XML",
+        (
+            "Valide o XML contra os esquemas XSD oficiais da NF-e para corrigir tags "
+            "obrigatórias ou formatos."
+        ),
+    ),
     NfeRejectionNfeRejectionRow(
         "217",
         "rejected",
         "Rejeição: NF-e não consta na base de dados da SEFAZ",
+        (
+            "Verifique a chave de acesso e o ambiente (produção/homologação); a NF-e não consta "
+            "na SEFAZ."
+        ),
     ),
     NfeRejectionNfeRejectionRow(
         "218",
         "rejected",
         "Rejeição: NF-e já está cancelada na base de dados da SEFAZ [nRec:999999999999999]",
+        "A NF-e já está cancelada na SEFAZ; não é necessário reenviar o cancelamento.",
     ),
-    NfeRejectionNfeRejectionRow("219", "rejected", "Rejeição: Circulação da NF-e verificada"),
+    NfeRejectionNfeRejectionRow("219", "rejected", "Rejeição: Circulação da NF-e verificada", None),
     NfeRejectionNfeRejectionRow(
         "220",
         "rejected",
         "Rejeição: Destinatário com identificação igual à identificação do emitente",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "221",
         "rejected",
         "Rejeição: Confirmado o recebimento da NF-e pelo destinatário",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "222",
         "rejected",
         "Rejeição: Protocolo de Autorização de Uso difere do cadastrado",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "223",
         "rejected",
         "Rejeição: CNPJ/CPF do transmissor do lote difere do CNPJ/CPF do transmissor da consulta",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "224",
         "rejected",
         "Rejeição: A faixa inicial é maior que a faixa final",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("225", "rejected", "Rejeição: Falha no Schema XML do lote de NFe"),
+    NfeRejectionNfeRejectionRow(
+        "225",
+        "rejected",
+        "Rejeição: Falha no Schema XML do lote de NFe",
+        "Valide o XML do lote (enviNFe) contra os esquemas XSD oficiais da NF-e.",
+    ),
     NfeRejectionNfeRejectionRow(
         "226",
         "rejected",
         "Rejeição: Código da UF do Emitente diverge da UF autorizadora",
+        "Alinhe o código da UF do emitente (tag ide/cUF) com o Web Service da UF autorizadora.",
     ),
     NfeRejectionNfeRejectionRow(
         "227",
         "rejected",
         "Rejeição: CPF do Emitente difere do CPF do Certificado Digital",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("228", "rejected", "Rejeição: Data de Emissão muito atrasada"),
-    NfeRejectionNfeRejectionRow("229", "rejected", "Rejeição: IE do emitente não informada"),
-    NfeRejectionNfeRejectionRow("230", "rejected", "Rejeição: IE do emitente não cadastrada"),
+    NfeRejectionNfeRejectionRow(
+        "228",
+        "rejected",
+        "Rejeição: Data de Emissão muito atrasada",
+        "Corrija a data de emissão (tag ide/dhEmi), pois excede o prazo retroativo aceito pela UF.",
+    ),
+    NfeRejectionNfeRejectionRow(
+        "229",
+        "rejected",
+        "Rejeição: IE do emitente não informada",
+        "Informe a Inscrição Estadual do emitente (tag emit/IE).",
+    ),
+    NfeRejectionNfeRejectionRow(
+        "230",
+        "rejected",
+        "Rejeição: IE do emitente não cadastrada",
+        "Verifique se a Inscrição Estadual do emitente está cadastrada na SEFAZ da UF.",
+    ),
     NfeRejectionNfeRejectionRow(
         "231",
         "rejected",
         "Rejeição: IE do emitente não vinculada ao CNPJ",
+        "Informe uma Inscrição Estadual vinculada ao CNPJ do emitente no cadastro da SEFAZ.",
     ),
-    NfeRejectionNfeRejectionRow("232", "rejected", "Rejeição: IE do destinatário não informada"),
-    NfeRejectionNfeRejectionRow("233", "rejected", "Rejeição: IE do destinatário não cadastrada"),
+    NfeRejectionNfeRejectionRow(
+        "232",
+        "rejected",
+        "Rejeição: IE do destinatário não informada",
+        "Informe a Inscrição Estadual do destinatário (tag dest/IE) ou ajuste indIEDest.",
+    ),
+    NfeRejectionNfeRejectionRow(
+        "233",
+        "rejected",
+        "Rejeição: IE do destinatário não cadastrada",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "234",
         "rejected",
         "Rejeição: IE do destinatário não vinculada ao CNPJ",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("235", "rejected", "Rejeição: Inscrição SUFRAMA inválida"),
+    NfeRejectionNfeRejectionRow(
+        "235",
+        "rejected",
+        "Rejeição: Inscrição SUFRAMA inválida",
+        "Corrija o código de inscrição SUFRAMA (tag dest/ISUF).",
+    ),
     NfeRejectionNfeRejectionRow(
         "236",
         "rejected",
         "Rejeição: Chave de Acesso com dígito verificador inválido",
+        "Recalcule o dígito verificador (posição 44, módulo 11) da chave de acesso da NF-e.",
     ),
-    NfeRejectionNfeRejectionRow("237", "rejected", "Rejeição: CPF do destinatário inválido"),
+    NfeRejectionNfeRejectionRow("237", "rejected", "Rejeição: CPF do destinatário inválido", None),
     NfeRejectionNfeRejectionRow(
         "239",
         "rejected",
         "Rejeição: Versão do arquivo XML não suportada (NT 2108.004)",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("240", "rejected", "Rejeição: Irregularidade Fiscal do Emitente"),
-    NfeRejectionNfeRejectionRow("241", "rejected", "Rejeição: Um número da faixa já foi utilizado"),
-    NfeRejectionNfeRejectionRow("243", "rejected", "Rejeição: XML Mal Formado"),
+    NfeRejectionNfeRejectionRow(
+        "240",
+        "rejected",
+        "Rejeição: Irregularidade Fiscal do Emitente",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow(
+        "241",
+        "rejected",
+        "Rejeição: Um número da faixa já foi utilizado",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow("243", "rejected", "Rejeição: XML Mal Formado", None),
     NfeRejectionNfeRejectionRow(
         "244",
         "rejected",
         "Rejeição: Processo de Emissão pelo Contribuinte incompatível com a Série da NF",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("245", "rejected", "Rejeição: CNPJ Emitente não cadastrado"),
-    NfeRejectionNfeRejectionRow("246", "rejected", "Rejeição: CNPJ Destinatário não cadastrado"),
+    NfeRejectionNfeRejectionRow("245", "rejected", "Rejeição: CNPJ Emitente não cadastrado", None),
+    NfeRejectionNfeRejectionRow(
+        "246",
+        "rejected",
+        "Rejeição: CNPJ Destinatário não cadastrado",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "247",
         "rejected",
         "Rejeição: Sigla da UF do Emitente diverge da UF autorizadora",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "248",
         "rejected",
         "Rejeição: UF do Recibo diverge da UF autorizadora",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "249",
         "rejected",
         "Rejeição: UF da Chave de Acesso diverge da UF autorizadora",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("250", "rejected", "Rejeição: UF diverge da UF autorizadora"),
+    NfeRejectionNfeRejectionRow("250", "rejected", "Rejeição: UF diverge da UF autorizadora", None),
     NfeRejectionNfeRejectionRow(
         "251",
         "rejected",
         "Rejeição: UF/Município destinatário não pertence a SUFRAMA",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "252",
         "rejected",
         "Rejeição: Ambiente informado diverge do Ambiente de recebimento",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "253",
         "rejected",
         "Rejeição: Digito Verificador da chave de acesso composta inválida",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "254",
         "rejected",
         "Rejeição: NF-e complementar não possui NF referenciada",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "255",
         "rejected",
         "Rejeição: NF-e complementar possui mais de uma NF referenciada",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "256",
         "rejected",
         "Rejeição: Uma NF-e da faixa já está inutilizada na Base de dados da SEFAZ",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "257",
         "rejected",
         "Rejeição: Solicitante não habilitado para emissão da NF-e",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("258", "rejected", "Rejeição: CNPJ da consulta inválido"),
+    NfeRejectionNfeRejectionRow("258", "rejected", "Rejeição: CNPJ da consulta inválido", None),
     NfeRejectionNfeRejectionRow(
         "259",
         "rejected",
         "Rejeição: CNPJ da consulta não cadastrado como contribuinte na UF",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("260", "rejected", "Rejeição: IE da consulta inválida"),
+    NfeRejectionNfeRejectionRow("260", "rejected", "Rejeição: IE da consulta inválida", None),
     NfeRejectionNfeRejectionRow(
         "261",
         "rejected",
         "Rejeição: IE da consulta não cadastrada como contribuinte na UF",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("262", "rejected", "Rejeição: UF não fornece consulta por CPF"),
-    NfeRejectionNfeRejectionRow("263", "rejected", "Rejeição: CPF da consulta inválido"),
+    NfeRejectionNfeRejectionRow(
+        "262",
+        "rejected",
+        "Rejeição: UF não fornece consulta por CPF",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow("263", "rejected", "Rejeição: CPF da consulta inválido", None),
     NfeRejectionNfeRejectionRow(
         "264",
         "rejected",
         "Rejeição: CPF da consulta não cadastrado como contribuinte na UF",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "265",
         "rejected",
         "Rejeição: Sigla da UF da consulta difere da UF do Web Service",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "266",
         "rejected",
         "Rejeição: Série utilizada não permitida no Web Service",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "267",
         "rejected",
         "Rejeição: Chave de Acesso referenciada inexistente [nRef: xxx]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "268",
         "rejected",
         "Rejeição: NF Complementar referencia uma outra NF-e Complementar",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "269",
         "rejected",
         "Rejeição: CNPJ/CPF Emitente da NF Complementar difere do CNPJ/CPF da NF Referenciada",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "270",
         "rejected",
         "Rejeição: Código Município do Fato Gerador de ICMS inexistente",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "271",
         "rejected",
         "Rejeição: Código Município do Fato Gerador: difere da UF do emitente",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "272",
         "rejected",
         "Rejeição: Código Município do Emitente inexistente",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "273",
         "rejected",
         "Rejeição: Código Município do Emitente: difere da UF do emitente",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "274",
         "rejected",
         "Rejeição: Código Município do Destinatário inexistente",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "275",
         "rejected",
         "Rejeição: Código Município do Destinatário: difere da UF do Destinatário",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "276",
         "rejected",
         "Rejeição: Código Município do Local de Retirada inexistente",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "277",
         "rejected",
         "Rejeição: Código Município do Local de Retirada: difere da UF do Local de Retirada",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "278",
         "rejected",
         "Rejeição: Código Município do Local de Entrega inexistente",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "279",
         "rejected",
         "Rejeição: Código Município do Local de Entrega: difere da UF do Local de Entrega",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("280", "rejected", "Rejeição: Certificado Transmissor inválido"),
+    NfeRejectionNfeRejectionRow(
+        "280",
+        "rejected",
+        "Rejeição: Certificado Transmissor inválido",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "281",
         "rejected",
         "Rejeição: Certificado Transmissor Data Validade",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "282",
         "rejected",
         "Rejeição: Certificado Transmissor sem CNPJ/CPF",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "283",
         "rejected",
         "Rejeição: Certificado Transmissor - erro Cadeia de Certificação",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("284", "rejected", "Rejeição: Certificado Transmissor revogado"),
+    NfeRejectionNfeRejectionRow(
+        "284",
+        "rejected",
+        "Rejeição: Certificado Transmissor revogado",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "285",
         "rejected",
         "Rejeição: Certificado Transmissor difere ICP-Brasil",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "286",
         "rejected",
         "Rejeição: Certificado Transmissor erro no acesso a LCR",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "287",
         "rejected",
         "Rejeição: Código Município do Fato Gerador de ISSQN inexistente [nItem:nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "288",
         "rejected",
         "Rejeição: Código Município do Fato Gerador do Transporte inexistente",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "289",
         "rejected",
         "Rejeição: Código da UF informada diverge da UF solicitada",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("290", "rejected", "Rejeição: Certificado Assinatura inválido"),
+    NfeRejectionNfeRejectionRow(
+        "290",
+        "rejected",
+        "Rejeição: Certificado Assinatura inválido",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "291",
         "rejected",
         "Rejeição: Certificado Assinatura Data Validade",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "292",
         "rejected",
         "Rejeição: Certificado de Assinatura sem CNPJ/CPF",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "293",
         "rejected",
         "Rejeição: Certificado Assinatura - erro Cadeia de Certificação",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("294", "rejected", "Rejeição: Certificado Assinatura revogado"),
+    NfeRejectionNfeRejectionRow(
+        "294",
+        "rejected",
+        "Rejeição: Certificado Assinatura revogado",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "295",
         "rejected",
         "Rejeição: Certificado Assinatura difere ICP-Brasil",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "296",
         "rejected",
         "Rejeição: Certificado Assinatura erro no acesso a LCR",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("297", "rejected", "Rejeição: Assinatura difere do calculado"),
+    NfeRejectionNfeRejectionRow(
+        "297",
+        "rejected",
+        "Rejeição: Assinatura difere do calculado",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "298",
         "rejected",
         "Rejeição: Assinatura difere do padrão do Sistema",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("301", "denied", "Uso Denegado: Irregularidade fiscal do emitente"),
+    NfeRejectionNfeRejectionRow(
+        "301",
+        "denied",
+        "Uso Denegado: Irregularidade fiscal do emitente",
+        (
+            "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir "
+            "novas notas."
+        ),
+    ),
     NfeRejectionNfeRejectionRow(
         "302",
         "denied",
         "Uso Denegado: Irregularidade fiscal do destinatário",
+        "Verifique a situação cadastral do destinatário junto à SEFAZ da UF.",
     ),
     NfeRejectionNfeRejectionRow(
         "303",
         "denied",
         "Uso Denegado: Destinatário não habilitado a operar na UF",
+        "Verifique se o destinatário está habilitado a operar na UF informada.",
     ),
     NfeRejectionNfeRejectionRow(
         "304",
         "rejected",
         "Rejeição: Pedido de Cancelamento para NF-e com evento da Suframa",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "305",
         "rejected",
         "Rejeição: Destinatário bloqueado na UF [NT 2019.001]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "306",
         "rejected",
         "Rejeição: IE do destinatário não está ativa na UF [NT 2019.001]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "315",
         "rejected",
         "Rejeição: Data de Emissão anterior ao início da autorização de Nota Fiscal na UF",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "316",
@@ -451,56 +663,67 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Chave de Acesso referenciada com a mesma Chave de Acesso da Nota Fiscal "
             "atual [nOcor:nnn]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "317",
         "rejected",
         "Rejeição: NF modelo 1 referenciada com data de emissão inválida [nOcor:nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "318",
         "rejected",
         "Rejeição: Contranota de Produtor sem Nota Fiscal referenciada",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "319",
         "rejected",
         "Rejeição: Contranota de Produtor não pode referenciar somente Nota Fiscal de entrada",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "320",
         "rejected",
         "Rejeição: Contranota de Produtor referencia somente NF de outro emitente",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "321",
         "rejected",
         "Rejeição: NF-e de devolução de mercadoria não possui documento fiscal referenciado",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "322",
         "rejected",
         "Rejeição: NF de produtor referenciada com data de emissão inválida [nOcor:nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "323",
         "rejected",
         "Rejeição: CNPJ autorizado para download inválido",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "324",
         "rejected",
         "Rejeição: CNPJ do destinatário já autorizado para download",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "325",
         "rejected",
         "Rejeição: CPF autorizado para download inválido",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "326",
         "rejected",
         "Rejeição: CPF do destinatário já autorizado para download",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "327",
@@ -509,6 +732,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: CFOP inválido para Nota Fiscal com finalidade de devolução de "
             "mercadoria[nItem:nnn]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "328",
@@ -517,37 +741,44 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: CFOP de devolução de mercadoria para NF-e que não tem finalidade de "
             "devolução de mercadoria [nItem:nnn]"
         ),
+        None,
     ),
-    NfeRejectionNfeRejectionRow("329", "rejected", "Rejeição: Número da DI /DSI inválido"),
+    NfeRejectionNfeRejectionRow("329", "rejected", "Rejeição: Número da DI /DSI inválido", None),
     NfeRejectionNfeRejectionRow(
         "330",
         "rejected",
         "Rejeição: Informar o Valor da AFRMM na importação por via marítima",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "331",
         "rejected",
         "Rejeição: Informar o CNPJ do adquirente ou do encomendante nesta forma de importação",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "332",
         "rejected",
         "Rejeição: CNPJ do adquirente ou do encomendante da importação inválido",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "333",
         "rejected",
         "Rejeição: Informar a UF do adquirente ou do encomendante nesta forma de importação",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "334",
         "rejected",
         "Rejeição: Número do processo de drawback não informado na importação",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "335",
         "rejected",
         "Rejeição: Número do processo de drawback na importação inválido",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "336",
@@ -556,37 +787,49 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Informado o grupo de exportação no item em operação que não é com "
             "exterior [nItem: nnn]"
         ),
+        None,
     ),
-    NfeRejectionNfeRejectionRow("337", "rejected", "Rejeição: NFC-e para emitente pessoa física"),
+    NfeRejectionNfeRejectionRow(
+        "337",
+        "rejected",
+        "Rejeição: NFC-e para emitente pessoa física",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "338",
         "rejected",
         "Rejeição: Número do processo de drawback não informado na exportação",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "339",
         "rejected",
         "Rejeição: Número do processo de drawback na exportação inválido",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "340",
         "rejected",
         "Rejeição: Não informado o grupo de exportação indireta no item",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "341",
         "rejected",
         "Rejeição: Número do registro de exportação inválido",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "342",
         "rejected",
         "Rejeição: Chave de Acesso informada na Exportação Indireta com DV inválido",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "343",
         "rejected",
         "Rejeição: Modelo da NF-e informada na Exportação Indireta diferente de 55",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "344",
@@ -595,6 +838,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Duplicidade de NF-e informada na Exportação Indireta (Chave de Acesso "
             "informada mais de uma vez)"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "345",
@@ -603,6 +847,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Chave de Acesso informada na Exportação Indireta não consta como NF-e "
             "referenciada"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "346",
@@ -611,15 +856,17 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Somatório das quantidades informadas na Exportação Indireta não "
             "corresponde a quantidade total do item"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "347",
         "rejected",
         "Rejeição: Informada IE do substituto tributário em operação que não é interestadual",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("348", "rejected", "Rejeição: NFC-e com grupo RECOPI"),
-    NfeRejectionNfeRejectionRow("349", "rejected", "Rejeição: Número RECOPI não informado"),
-    NfeRejectionNfeRejectionRow("350", "rejected", "Rejeição: Número RECOPI inválido"),
+    NfeRejectionNfeRejectionRow("348", "rejected", "Rejeição: NFC-e com grupo RECOPI", None),
+    NfeRejectionNfeRejectionRow("349", "rejected", "Rejeição: Número RECOPI não informado", None),
+    NfeRejectionNfeRejectionRow("350", "rejected", "Rejeição: Número RECOPI inválido", None),
     NfeRejectionNfeRejectionRow(
         "351",
         "rejected",
@@ -627,6 +874,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Valor do ICMS da Operação no CST=51 difere do produto BC e Alíquota [ "
             "nItem: 999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "352",
@@ -635,6 +883,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Valor do ICMS Diferido no CST=51 difere do produto Valor ICMS Operação e "
             "percentual diferimento [nItem: 999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "353",
@@ -643,6 +892,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Valor do ICMS no CST=51 não corresponde a diferença do ICMS operação e "
             "ICMS diferido [nItem: 999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "354",
@@ -651,21 +901,25 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Informado grupo de devolução de tributos para NF-e que não tem finalidade "
             "de devolução de mercadoria"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "355",
         "rejected",
         "Rejeição: Informar o local de saída do Pais no caso da exportação",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "356",
         "rejected",
         "Rejeição: Informar o local de saída do Pais somente no caso da exportação",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "357",
         "rejected",
         "Rejeição: Chave de Acesso do grupo de Exportação Indireta inexistente [nRef: xxx]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "358",
@@ -674,71 +928,85 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Chave de Acesso do grupo de Exportação Indireta cancelada ou denegada "
             "[nRef: xxx ]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "359",
         "rejected",
         "Rejeição: NF-e de venda a Órgão Público sem informar a Nota de Empenho",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "360",
         "rejected",
         "Rejeição: NF-e com Nota de Empenho inválida para a UF.",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "361",
         "rejected",
         "Rejeição: NF-e com Nota de Empenho inexistente na UF.",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "362",
         "rejected",
         "Rejeição: Venda de combustível sem informação do Transportador",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "363",
         "rejected",
         "Rejeição: IE do substituto tributário idêntica à IE do emitente ou do destinatário",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "364",
         "rejected",
         "Rejeição: Total do valor da dedução do ISS difere do somatório dos itens",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "365",
         "rejected",
         "Rejeição: Total de outras retenções difere do somatório dos itens",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "366",
         "rejected",
         "Rejeição: Total do desconto incondicionado ISS difere do somatório dos itens",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "367",
         "rejected",
         "Rejeição: Total do desconto condicionado ISS difere do somatório dos itens",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "368",
         "rejected",
         "Rejeição: Total de ISS retido difere do somatório dos itens",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "369",
         "rejected",
         "Rejeição: Não informado o grupo avulsa na emissão pelo Fisco",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "370",
         "rejected",
         "Rejeição: Processo de emissão pelo Fisco com Tipo de Emissão inválido",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "372",
         "rejected",
         "Rejeição: Destinatário com identificação de estrangeiro com caracteres inválidos",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "373",
@@ -747,31 +1015,37 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Descrição do primeiro item diferente de NOTA FISCAL EMITIDA EM AMBIENTE "
             "DE HOMOLOGACAO - SEM VALOR FISCAL [nItem:nnn]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "374",
         "rejected",
         "Rejeição: CFOP incompatível com o grupo de tributação [nItem: nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "375",
         "rejected",
         "Rejeição: NF-e com lançamento relativo a Cupom Fiscal referencia uma NFC-e [nItem: nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "376",
         "rejected",
         "Rejeição: Data do Desembaraço Aduaneiro inválida [nItem: nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "377",
         "rejected",
         "Rejeição: Código de País do destinatário inexistente",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "378",
         "rejected",
         "Rejeição: Grupo de Combustível sem a informação de Encerrante [nItem: nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "379",
@@ -780,46 +1054,55 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Grupo de Encerrante na NF-e (modelo 55) para CFOP diferente de venda de "
             "combustível para consumidor final [nItem:nnn]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "380",
         "rejected",
         "Rejeição: Valor do Encerrante final não é superior ao Encerrante inicial [nItem: nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "381",
         "rejected",
         "Rejeição: Grupo de tributação ICMS90, informando dados do ICMS-ST [nItem:nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "382",
         "rejected",
         "Rejeição: CFOP não permitido para o CST informado [nItem:nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "383",
         "rejected",
         "Rejeição: Item com CSOSN indevido [nItem: nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "384",
         "rejected",
         "Rejeição: CSOSN não permitido para a UF [nItem: nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "385",
         "rejected",
         "Rejeição: Grupo de tributação ICMSSN900, informando dados do ICMS-ST [nItem: nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "386",
         "rejected",
         "Rejeição: CFOP não permitido para o CSOSN informado [nItem: nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "387",
         "rejected",
         "Rejeição: Código de Enquadramento Legal do IPI inválido [nItem: nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "388",
@@ -828,16 +1111,19 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Código de Situação Tributária do IPI incompatível com o Código de "
             "Enquadramento Legal do IPI [nItem: nnn]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "389",
         "rejected",
         "Rejeição: Código Município ISSQN inexistente [nItem:nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "390",
         "rejected",
         "Rejeição: Nota Fiscal com grupo de devolução de Tributos [nItem: nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "391",
@@ -846,31 +1132,37 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Não informados os dados do cartão de crédito / débito nas Formas de "
             "Pagamento da Nota Fiscal"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "392",
         "rejected",
         "Rejeição: Não informados os dados da operação de pagamento por cartão de crédito / débito",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "393",
         "rejected",
         "Rejeição: NF-e com o grupo de Informações Suplementares",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "394",
         "rejected",
         "Rejeição: Nota Fiscal sem a informação do QR-Code",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "395",
         "rejected",
         "Rejeição: Endereço do site da UF da Consulta via QR-Code diverge do previsto",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "396",
         "rejected",
         "Rejeição: Parâmetro do QR-Code inexistente: [Nome do parâmetro do QR Code: xxx)]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "397",
@@ -879,11 +1171,13 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Parâmetro do QR-Code divergente da Nota Fiscal: [Nome do parâmetro do QR "
             "Code:: xxx)]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "398",
         "rejected",
         "Rejeição: Parâmetro Versão informada no QR-Code diverge do previsto (“2”)",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "399",
@@ -892,6 +1186,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Parâmetro de Identificação do destinatário no QR-Code para Nota Fiscal "
             "sem identificação do destinatário"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "400",
@@ -900,67 +1195,80 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Parâmetro do QR-Code não está no formato hexadecimal: [Nome do parâmetro "
             "do QR Code: xxx)]"
         ),
+        None,
     ),
-    NfeRejectionNfeRejectionRow("401", "rejected", "Rejeição: CPF do emitente inválido"),
+    NfeRejectionNfeRejectionRow("401", "rejected", "Rejeição: CPF do emitente inválido", None),
     NfeRejectionNfeRejectionRow(
         "402",
         "rejected",
         "Rejeição: XML da área de dados com codificação diferente de UTF-8",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "403",
         "rejected",
         "Rejeição: O grupo de informações da NF-e avulsa é de uso exclusivo do Fisco",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "404",
         "rejected",
         "Rejeição: Uso de prefixo de namespace não permitido",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "407",
         "rejected",
         "Rejeição: CPF do Emitente somente no serviço de Nota Fiscal Avulsa no site do Fisco",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "408",
         "rejected",
         "Rejeição: Evento não disponível para Autor pessoa física",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "410",
         "rejected",
         "Rejeição: UF informada no campo cUF não é atendida pelo WebService (NT 2018.004)",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "417",
         "rejected",
         "Rejeição: Total do ICMS superior ao valor limite estabelecido",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "418",
         "rejected",
         "Rejeição: Total do ICMS ST superior ao valor limite estabelecido",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "434",
         "rejected",
         "Rejeição: NF-e sem indicativo do intermediador (NT 2020.006)",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "435",
         "rejected",
         "Rejeição: NF-e não pode ter o indicativo do intermediador (NT 2020.006)",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "436",
         "rejected",
         "Rejeição: Informado 99-Outros como meio de pagamento (NT 2020.006)",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "437",
         "rejected",
         "Rejeição: CNPJ da instituição de pagamento inválido (NT 2020.006)",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "438",
@@ -969,6 +1277,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Obrigatória as informações do intermediador da transação para operação "
             "por site de terceiros (NT 2020.006)"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "439",
@@ -977,32 +1286,43 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Informações do intermediador da transação para operação por site de "
             "terceiros preenchido indevidamente (NT 2020.006)"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "440",
         "rejected",
         "Rejeição: CNPJ do intermediador da transação inválido (NT 2020.006)",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("450", "rejected", "Rejeição: Modelo da NF-e diferente de 55"),
+    NfeRejectionNfeRejectionRow(
+        "450",
+        "rejected",
+        "Rejeição: Modelo da NF-e diferente de 55",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "451",
         "rejected",
         "Rejeição: Processo de Emissão pelo Fisco incompatível com a Série da NF",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "453",
         "rejected",
         "Rejeição: Ano de inutilização não pode ser superior ao Ano atual",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "454",
         "rejected",
         "Rejeição: Ano de inutilização não pode ser inferior a 2006",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "455",
         "rejected",
         "Rejeição: Órgão Autor do evento diferente da UF da Chave de Acesso",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "461",
@@ -1011,62 +1331,79 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Informado campos de percentual de GLP e/ou GLGNn e/ou GLGNi para produto "
             "diferente de GLP [nItem: 999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "462",
         "rejected",
         "Rejeição: Código Identificador do CSC no QR-Code não cadastrado na SEFAZ",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "463",
         "rejected",
         "Rejeição: Código Identificador do CSC no QR-Code foi revogado pela empresa",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "464",
         "rejected",
         "Rejeição: Código de Hash no QR-Code difere do calculado",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "465",
         "rejected",
         "Rejeição: Número de Controle da FCI inexistente",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "466",
         "rejected",
         "Rejeição: Evento com Tipo de Autor incompatível",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "467",
         "rejected",
         "Rejeição: Dados da NF-e divergentes do EPEC [tag: xxxx]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "468",
         "rejected",
         "Rejeição: NF-e com Tipo Emissão = 4, sem EPEC correspondente",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("471", "rejected", "Rejeição: Informado NCM=00 indevidamente"),
+    NfeRejectionNfeRejectionRow(
+        "471",
+        "rejected",
+        "Rejeição: Informado NCM=00 indevidamente",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "472",
         "rejected",
         "Rejeição: CPF consultado difere do CPF do Certificado Digital",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "476",
         "rejected",
         "Rejeição: Código da UF diverge da UF da primeira NF-e do Lote",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "477",
         "rejected",
         "Rejeição: Código do órgão diverge do órgão do primeiro evento do Lote",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "478",
         "rejected",
         "Rejeição: Local da entrega não informado para faturamento direto de veículos novos",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "479",
@@ -1075,26 +1412,31 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Data de Emissão anterior a data de credenciamento ou anterior a Data de "
             "Abertura do estabelecimento"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "480",
         "rejected",
         "Rejeição: Código Município do Emitente diverge do cadastrado na UF",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "481",
         "rejected",
         "Rejeição: Código Regime Tributário do emitente diverge do cadastro na SEFAZ",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "482",
         "rejected",
         "Rejeição: Código do Município do Destinatário diverge do cadastrado na UF",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "483",
         "rejected",
         "Rejeição: Valor do desconto maior que valor do produto [nItem: nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "484",
@@ -1103,11 +1445,13 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Chave de Acesso com tipo de emissão diferente de 4 (posição 35 da Chave "
             "de Acesso)"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "485",
         "rejected",
         "Rejeição: Duplicidade de numeração do EPEC (Modelo, CNPJ ou CPF, Série e Número)",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "486",
@@ -1116,16 +1460,19 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Não informado o Grupo de Autorização para UF que exige a identificação do "
             "Escritório de Contabilidade na Nota Fiscal"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "487",
         "rejected",
         "Rejeição: Escritório de Contabilidade não cadastrado na SEFAZ",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "488",
         "rejected",
         "Rejeição: Vendas do Emitente incompatíveis com o Porte da Empresa",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "489",
@@ -1134,11 +1481,13 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: CNPJ informado inválido (DV ou zeros) / Rejeição: CNPJ informado inválido "
             "(DV ou zeros) [nItem: 999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "490",
         "rejected",
         "Rejeição: CPF informado inválido (DV ou zeros)",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "494",
@@ -1147,16 +1496,19 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Chave de Acesso inexistente "
             "[chNFe:99999999999999999999999999999999999999999999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "495",
         "rejected",
         "Rejeição: CPF do Emitente com Série incompatível",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "501",
         "rejected",
         "Rejeição: Prazo de cancelamento superior ao previsto na Legislação",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "502",
@@ -1165,31 +1517,37 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Erro na Chave de Acesso - Campo Id não corresponde à concatenação dos "
             "campos correspondentes"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "503",
         "rejected",
         "Rejeição: CNPJ do emitente com Série incompatível",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "504",
         "rejected",
         "Rejeição: Data de Entrada/Saída posterior ao permitido",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "505",
         "rejected",
         "Rejeição: Data de Entrada/Saída anterior ao permitido",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "506",
         "rejected",
         "Rejeição: Data de Saída menor que a Data de Emissão",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "508",
         "rejected",
         "Rejeição: CST incompatível na operação com Não Contribuinte [nItem: 999]",
+        "Use um CST/CSOSN compatível com o CRT do emitente (Simples Nacional ou Regime Normal).",
     ),
     NfeRejectionNfeRejectionRow(
         "509",
@@ -1198,6 +1556,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Informado código de município diferente de “9999999” para operação com o "
             "exterior"
         ),
+        "Informe um código de município IBGE (cMun) pertencente à UF declarada.",
     ),
     NfeRejectionNfeRejectionRow(
         "510",
@@ -1206,6 +1565,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Operação com Exterior e Código País destinatário é 1058 (Brasil) ou não "
             "informado"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "511",
@@ -1214,35 +1574,61 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Não é de Operação com Exterior e Código País destinatário difere de 1058 "
             "(Brasil)"
         ),
+        None,
     ),
-    NfeRejectionNfeRejectionRow("512", "rejected", "Rejeição: CNPJ do Local de Retirada inválido"),
+    NfeRejectionNfeRejectionRow(
+        "512",
+        "rejected",
+        "Rejeição: CNPJ do Local de Retirada inválido",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "513",
         "rejected",
         "Rejeição: Código Município do Local de Retirada deve ser 9999999 para UF retirada = “EX”.",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("514", "rejected", "Rejeição: CNPJ do Local de Entrega inválido"),
+    NfeRejectionNfeRejectionRow(
+        "514",
+        "rejected",
+        "Rejeição: CNPJ do Local de Entrega inválido",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "515",
         "rejected",
         "Rejeição: Código Município do Local de Entrega deve ser 9999999 para UF entrega = “EX”.",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "516",
         "rejected",
         "Rejeição: Falha no schema XML \u2013 inexiste a tag raiz esperada para a mensagem",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "517",
         "rejected",
         "Rejeição: Falha no schema XML \u2013 inexiste atributo versao na tag raiz da mensagem",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("518", "rejected", "Rejeição: CFOP de entrada para NF-e de saída"),
-    NfeRejectionNfeRejectionRow("519", "rejected", "Rejeição: CFOP de saída para NF-e de entrada"),
+    NfeRejectionNfeRejectionRow(
+        "518",
+        "rejected",
+        "Rejeição: CFOP de entrada para NF-e de saída",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow(
+        "519",
+        "rejected",
+        "Rejeição: CFOP de saída para NF-e de entrada",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "520",
         "rejected",
         "Rejeição: CFOP de Operação com Exterior e UF destinatário difere de “EX”",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "521",
@@ -1251,11 +1637,13 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Operação Interna e UF do emitente difere da UF do destinatário/remetente "
             "contribuinte do ICMS"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "522",
         "rejected",
         "Rejeição: Chave de Acesso referenciada com UF inválida[nOcor:nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "523",
@@ -1264,31 +1652,37 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: CFOP não é de Operação Estadual e UF emitente igual à UF destinatário "
             "[nItem: 999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "524",
         "rejected",
         "Rejeição: Chave de Acesso referenciada com Ano-Mês inválido [nOcor: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "525",
         "rejected",
         "Rejeição: CFOP de Importação e não informado dados da DI [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "526",
         "rejected",
         "Rejeição: Consulta a uma Chave de Acesso muito antiga",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "527",
         "rejected",
         "Rejeição: Operação de Exportação com informação de ICMS incompatível",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "528",
         "rejected",
         "Rejeição: Valor do ICMS difere do produto BC e Alíquota [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "529",
@@ -1297,51 +1691,61 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: CST incompatível na operação com Contribuinte Isento de Inscrição "
             "Estadual [nItem: 999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "530",
         "rejected",
         "Rejeição: Operação com tributação de ISSQN sem informar a Inscrição Municipal",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "531",
         "rejected",
         "Rejeição: Total da BC ICMS difere do somatório dos itens",
+        "Recalcule o total da BC do ICMS (tag total/ICMSTot/vBC) somando o vBC dos itens.",
     ),
     NfeRejectionNfeRejectionRow(
         "532",
         "rejected",
         "Rejeição: Total do ICMS difere do somatório dos itens",
+        "Recalcule o total do ICMS (tag total/ICMSTot/vICMS) somando o vICMS dos itens.",
     ),
     NfeRejectionNfeRejectionRow(
         "533",
         "rejected",
         "Rejeição: Total da BC ICMS-ST difere do somatório dos itens",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "534",
         "rejected",
         "Rejeição: Total do ICMS-ST difere do somatório dos itens",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "535",
         "rejected",
         "Rejeição: Total do Frete difere do somatório dos itens",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "536",
         "rejected",
         "Rejeição: Total do Seguro difere do somatório dos itens",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "537",
         "rejected",
         "Rejeição: Total do Desconto difere do somatório dos itens",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "538",
         "rejected",
         "Rejeição: Total do IPI difere do somatório dos itens",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "539",
@@ -1350,51 +1754,78 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Duplicidade de NF-e com diferença na Chave de Acesso [chNFe: "
             "99999999999999999999999999999999999999999999][nRec:999999999999999]"
         ),
+        (
+            "Já existe NF-e autorizada com o mesmo número/série e outra chave; consulte a chave "
+            "autorizada ou use novo número."
+        ),
     ),
-    NfeRejectionNfeRejectionRow("540", "rejected", "Rejeição: CPF do Local de Retirada inválido"),
-    NfeRejectionNfeRejectionRow("541", "rejected", "Rejeição: CPF do Local de Entrega inválido"),
-    NfeRejectionNfeRejectionRow("542", "rejected", "Rejeição: CNPJ do Transportador inválido"),
-    NfeRejectionNfeRejectionRow("543", "rejected", "Rejeição: CPF do Transportador inválido"),
-    NfeRejectionNfeRejectionRow("544", "rejected", "Rejeição: IE do Transportador inválida"),
+    NfeRejectionNfeRejectionRow(
+        "540",
+        "rejected",
+        "Rejeição: CPF do Local de Retirada inválido",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow(
+        "541",
+        "rejected",
+        "Rejeição: CPF do Local de Entrega inválido",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow(
+        "542",
+        "rejected",
+        "Rejeição: CNPJ do Transportador inválido",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow("543", "rejected", "Rejeição: CPF do Transportador inválido", None),
+    NfeRejectionNfeRejectionRow("544", "rejected", "Rejeição: IE do Transportador inválida", None),
     NfeRejectionNfeRejectionRow(
         "547",
         "rejected",
         "Rejeição: Chave de Acesso referenciada com Dígito Verificador inválido[nOcor:nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "548",
         "rejected",
         "Rejeição: NF modelo 1 referenciada com data de emissão inválida [nOcor:nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "549",
         "rejected",
         "Rejeição: CNPJ da NF referenciada de produtor inválido [nOcor: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "550",
         "rejected",
         "Rejeição: CPF da NF referenciada de produtor inválido.",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "551",
         "rejected",
         "Rejeição: IE da NF referenciada de produtor inválido.",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "552",
         "rejected",
         "Rejeição: Chave de Acesso referenciada com CNPJ/CPF inválido[nOcor:nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "553",
         "rejected",
         "Rejeição: Tipo autorizador do recibo diverge do Órgão Autorizador.",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "554",
         "rejected",
         "Rejeição: IE do Emitente informada como ISENTO indevidamente",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "556",
@@ -1403,18 +1834,26 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Justificativa de entrada em contingência não deve ser informada para tipo "
             "de emissão normal"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "557",
         "rejected",
         "Rejeição: A Justificativa de entrada em contingência deve ser informada",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "558",
         "rejected",
         "Rejeição: Data de entrada em contingência posterior a data de recebimento",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("559", "rejected", "Rejeição: UF do Transportador não informada"),
+    NfeRejectionNfeRejectionRow(
+        "559",
+        "rejected",
+        "Rejeição: UF do Transportador não informada",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "560",
         "rejected",
@@ -1422,11 +1861,13 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: CNPJ base/CPF do emitente difere do CNPJ base/CPF da primeira NF-e do "
             "lote recebido"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "561",
         "rejected",
         "Rejeição: Mês de Emissão informado na Chave de Acesso difere do Mês de Emissão da NF-e",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "562",
@@ -1435,41 +1876,52 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Código Numérico informado na Chave de Acesso difere do Código Numérico da "
             "NF-e [chNFe:99999999999999999999999999999999999999999999"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "563",
         "rejected",
         "Rejeição: Já existe pedido de Inutilização com a mesma faixa de inutilização",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "564",
         "rejected",
         "Rejeição: Total do Produto / Serviço difere do somatório dos itens",
+        (
+            "Recalcule o total dos produtos e serviços (tag total/ICMSTot/vProd) somando o vProd "
+            "dos itens."
+        ),
     ),
     NfeRejectionNfeRejectionRow(
         "565",
         "rejected",
         "Rejeição: Falha no schema XML \u2013 inexiste a tag raiz esperada para o lote de NF-e",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "568",
         "rejected",
         "Rejeição: Falha no schema XML \u2013 inexiste atributo versao na tag raiz do lote de NF-e",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "569",
         "rejected",
         "Rejeição: Data de entrada em contingência muito atrasada",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "570",
         "rejected",
         "Rejeição: Tipo de Emissão 3, 6 ou 7 só é válido nas contingências SCAN/SVC",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "571",
         "rejected",
         "Rejeição: Processo de emissão pelo Fisco com Certificado de Transmissão incompatível",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "572",
@@ -1478,32 +1930,38 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Erro Atributo ID do evento não corresponde a concatenação dos campos "
             "(“ID” + tpEvento + chNFe + nSeqEvento)"
         ),
+        None,
     ),
-    NfeRejectionNfeRejectionRow("573", "rejected", "Rejeição: Duplicidade de Evento"),
+    NfeRejectionNfeRejectionRow("573", "rejected", "Rejeição: Duplicidade de Evento", None),
     NfeRejectionNfeRejectionRow(
         "574",
         "rejected",
         "Rejeição: O autor do evento diverge do emissor da NF-e",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "575",
         "rejected",
         "Rejeição: O autor do evento diverge do destinatário da NF-e",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "576",
         "rejected",
         "Rejeição: O autor do evento não é um órgão autorizado a gerar o evento",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "577",
         "rejected",
         "Rejeição: A data do evento não pode ser menor que a data de emissão da NF-e",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "578",
         "rejected",
         "Rejeição: A data do evento não pode ser maior que a data do processamento",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "579",
@@ -1512,12 +1970,19 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: A data do evento não pode ser menor que a data de autorização para NF-e "
             "não emitida em contingência"
         ),
+        None,
     ),
-    NfeRejectionNfeRejectionRow("580", "rejected", "Rejeição: O evento exige uma NF-e autorizada"),
+    NfeRejectionNfeRejectionRow(
+        "580",
+        "rejected",
+        "Rejeição: O evento exige uma NF-e autorizada",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "587",
         "rejected",
         "Rejeição: Usar somente o namespace padrão da NF-e",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "588",
@@ -1526,51 +1991,61 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Não é permitida a presença de caracteres de edição no início/fim da "
             "mensagem ou entre as tags da mensagem"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "589",
         "rejected",
         "Rejeição: Número do NSU informado superior ao maior NSU do Ambiente Nacional",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "590",
         "rejected",
         "Rejeição: Informado CST para emissor do Simples Nacional (CRT=1)",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "591",
         "rejected",
         "Rejeição: Informado CSOSN para emissor que não é do Simples Nacional (CRT diferente de 1)",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "592",
         "rejected",
         "Rejeição: A NF-e deve ter pelo menos um item de produto sujeito ao ICMS.",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "593",
         "rejected",
         "Rejeição: CNPJ-Base consultado difere do CNPJ-Base do Certificado Digital",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "594",
         "rejected",
         "Rejeição: O número de sequencia do evento informado é maior que o permitido",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "595",
         "rejected",
         "Rejeição: Obrigatória a informação da justificativa do evento.",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "596",
         "rejected",
         "Rejeição: Evento apresentado fora do prazo: [prazo vigente]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "597",
         "rejected",
         "Rejeição: CFOP de Importação e não informado dados de IPI",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "598",
@@ -1579,135 +2054,179 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: NF-e emitida em ambiente de homologação com Razão Social do destinatário "
             "diferente de NF-E EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "599",
         "rejected",
         "Rejeição: CFOP de Importação e não informado dados de II [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "600",
         "rejected",
         "Rejeição: CSOSN incompatível na operação com Não Contribuinte [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "601",
         "rejected",
         "Rejeição: Total do II difere do somatório dos itens",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "602",
         "rejected",
         "Rejeição: Total do PIS difere do somatório dos itens sujeitos ao ICMS",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "603",
         "rejected",
         "Rejeição: Total da COFINS difere do somatório dos itens sujeitos ao ICMS",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "604",
         "rejected",
         "Rejeição: Total do vOutro difere do somatório dos itens",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "605",
         "rejected",
         "Rejeição: Total do vServ difere do somatório do vProd dos itens sujeitos ao ISSQN",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "606",
         "rejected",
         "Rejeição: Total do vBC do ISS difere do somatório dos itens",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "607",
         "rejected",
         "Rejeição: Total do ISS difere do somatório dos itens",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "608",
         "rejected",
         "Rejeição: Total do PIS difere do somatório dos itens sujeitos ao ISSQN",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "609",
         "rejected",
         "Rejeição: Total da COFINS difere do somatório dos itens sujeitos ao ISSQN",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "610",
         "rejected",
         "Rejeição: Total da NF difere do somatório dos Valores compõe o valor Total da NF.",
+        (
+            "Recalcule vNF (W16) conforme a fórmula W16-10: vProd - vDesc - vICMSDeson + vST + "
+            "vFCPST + vFrete + vSeg + vOutro + vII + vIPI + vIPIDevol + vServ."
+        ),
     ),
-    NfeRejectionNfeRejectionRow("611", "rejected", "Rejeição: GTIN (cEAN) inválido [nItem:999]"),
+    NfeRejectionNfeRejectionRow(
+        "611",
+        "rejected",
+        "Rejeição: GTIN (cEAN) inválido [nItem:999]",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "612",
         "rejected",
         "Rejeição: GTIN da unidade tributável (cEANTrib) inválido [nItem:999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "613",
         "rejected",
         "Rejeição: Chave de Acesso difere da existente em BD",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "614",
         "rejected",
         "Rejeição: Chave de Acesso inválida (Código UF inválido)",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "615",
         "rejected",
         "Rejeição: Chave de Acesso inválida (Ano < 06 ou Ano maior que Ano Corrente)",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "616",
         "rejected",
         "Rejeição: Chave de Acesso inválida (Mês < 1 ou Mês > 12)",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "617",
         "rejected",
         "Rejeição: Chave de Acesso inválida (CNPJ/CPF zerado ou dígito inválido)",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "618",
         "rejected",
         "Rejeição: Chave de Acesso inválida (modelo diferente de 55 e 65)",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "619",
         "rejected",
         "Rejeição: Chave de Acesso inválida (número NF = 0)",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("621", "rejected", "Rejeição: CPF Emitente não cadastrado"),
-    NfeRejectionNfeRejectionRow("622", "rejected", "Rejeição: IE emitente não vinculada ao CPF"),
-    NfeRejectionNfeRejectionRow("623", "rejected", "Rejeição: CPF Destinatário não cadastrado"),
+    NfeRejectionNfeRejectionRow("621", "rejected", "Rejeição: CPF Emitente não cadastrado", None),
+    NfeRejectionNfeRejectionRow(
+        "622",
+        "rejected",
+        "Rejeição: IE emitente não vinculada ao CPF",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow(
+        "623",
+        "rejected",
+        "Rejeição: CPF Destinatário não cadastrado",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "624",
         "rejected",
         "Rejeição: IE Destinatário não vinculada ao CPF",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "625",
         "rejected",
         "Rejeição: Inscrição SUFRAMA deve ser informada na venda com isenção para ZFM [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "626",
         "rejected",
         "Rejeição: CFOP de operação isenta para ZFM diferente do previsto [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "627",
         "rejected",
         "Rejeição: O valor do ICMS desonerado deve ser informado [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "628",
         "rejected",
         "Rejeição: Total da NF superior ao valor limite estabelecido pela SEFAZ [Limite]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "629",
@@ -1716,6 +2235,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Valor do Produto difere do produto Valor Unitário de Comercialização e "
             "Quantidade Comercial [nItem: 999]"
         ),
+        "Corrija o valor do produto (vProd) para coincidir com qCom * vUnCom.",
     ),
     NfeRejectionNfeRejectionRow(
         "630",
@@ -1724,16 +2244,19 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Valor do Produto difere do produto Valor Unitário de Tributação e "
             "Quantidade Tributável [nItem: 999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "631",
         "rejected",
         "Rejeição: CNPJ-Base do Destinatário difere do CNPJ-Base do Certificado Digital",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "632",
         "rejected",
         "Rejeição: Solicitação fora de prazo, a NF-e não está mais disponível para download",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "633",
@@ -1742,16 +2265,19 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: NF-e indisponível para download devido a ausência de Manifestação do "
             "Destinatário"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "634",
         "rejected",
         "Rejeição: Destinatário da NF-e não tem o mesmo CNPJ raiz do solicitante do download",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "635",
         "rejected",
         "Rejeição: NF-e com mesmo número e série já transmitida e aguardando processamento",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "636",
@@ -1760,6 +2286,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: O tipo do evento de cancelamento não corresponde ao tipo do evento a ser "
             "cancelado"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "638",
@@ -1768,6 +2295,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: A quantidade de Pedidos de Prorrogação 1º prazo excede o valor limite de "
             "20 Pedidos de Prorrogação autorizados e sem resposta do Fisco"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "639",
@@ -1776,6 +2304,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: A quantidade de Pedidos de Prorrogação 2° prazo excede o valor limite de "
             "20 Pedidos de Prorrogação autorizados e sem resposta do Fisco."
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "640",
@@ -1784,6 +2313,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: CNPJ/CPF do interessado não possui permissão para consultar esta NF-e / "
             "Rejeição: ID do Pedido de Prorrogação inválido"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "641",
@@ -1792,27 +2322,37 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: A data do evento não pode ser menor que a data de autorização para o "
             "evento / Rejeição: NF-e indisponível para o emitente"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "650",
         "rejected",
         'Rejeição: Evento de "Ciência da Emissão" para NF-e Cancelada ou Denegada',
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "651",
         "rejected",
         'Rejeição: Evento de "Desconhecimento da Operação" para NF-e Cancelada ou Denegada',
+        None,
     ),
-    NfeRejectionNfeRejectionRow("652", "rejected", "Rejeição: NF-e para emitente pessoa física"),
+    NfeRejectionNfeRejectionRow(
+        "652",
+        "rejected",
+        "Rejeição: NF-e para emitente pessoa física",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "653",
         "rejected",
         "Rejeição: NF-e Cancelada, arquivo indisponível para download",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "654",
         "rejected",
         "Rejeição: NF-e Denegada, arquivo indisponível para download",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "655",
@@ -1821,41 +2361,52 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Evento de Ciência da Emissão informado após a manifestação final do "
             "destinatário"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "656",
         "rejected",
         "Rejeição: Consumo indevido pelo aplicativo da empresa [det: DESC_ERRO]",
+        (
+            "Reduza a frequência de consultas ao Web Service da SEFAZ e aguarde o intervalo "
+            "regulamentar (NT 2014.002)."
+        ),
     ),
     NfeRejectionNfeRejectionRow(
         "657",
         "rejected",
         "Rejeição: Código do Órgão diverge do órgão autorizador",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "658",
         "rejected",
         "Rejeição: UF do destinatário da Chave de Acesso diverge da UF autorizadora",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "659",
         "rejected",
         "Rejeição: Ano-Mês da Data de Emissão diverge do Ano_Mês da Chave de Acesso",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "660",
         "rejected",
         "Rejeição: CFOP de Combustível e não informado grupo de combustível da NF-e [nItem: nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "661",
         "rejected",
         "Rejeição: NF-e já existente para o número do EPEC informado",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "662",
         "rejected",
         "Rejeição: Numeração do EPEC está inutilizada na Base de Dados da SEFAZ",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "663",
@@ -1864,21 +2415,25 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Alíquota do ICMS com valor superior a 4 por cento na operação de saída "
             "interestadual com produtos importados [nItem: 999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "678",
         "rejected",
         "Rejeição: NF referenciada com UF diferente da NF-e complementar",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "679",
         "rejected",
         "Rejeição: Chave de Acesso referenciada com Modelo inválido[nOcor:nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "680",
         "rejected",
         "Rejeição: Chave de Acesso referenciada em duplicidade na NF-e [nOcor:nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "681",
@@ -1887,6 +2442,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Duplicidade de NF Modelo 1 referenciada (CNPJ, Modelo, Série e Número) "
             "[nOcor: nnn]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "682",
@@ -1895,11 +2451,13 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Duplicidade de NF de Produtor referenciada (IE, Modelo, Série e Número) "
             "[nOcor: 999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "683",
         "rejected",
         "Rejeição: Chave de Acesso referenciada com Número inválido[nOcor:nnn]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "684",
@@ -1908,26 +2466,31 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Duplicidade de Cupom Fiscal referenciado (Modelo, Número de Ordem e COO) "
             "[nOcor: 999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "685",
         "rejected",
         "Rejeição: Total do Valor Aproximado dos Tributos difere do somatório dos itens",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "686",
         "rejected",
         "Rejeição: NF Complementar referencia uma NF-e cancelada",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "687",
         "rejected",
         "Rejeição: NF Complementar referencia uma NF-e denegada",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "688",
         "rejected",
         "Rejeição: NF referenciada de Produtor com IE inexistente [nRef: xxx]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "689",
@@ -1936,11 +2499,13 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: NF referenciada de Produtor com IE não vinculada ao CNPJ/CPF informado "
             "[nRef: xxx]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "690",
         "rejected",
         "Rejeição: Pedido de Cancelamento para NF-e com CT-e ou MDF-e",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "691",
@@ -1949,36 +2514,43 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Chave de Acesso da NF-e diverge da Chave de Acesso do EPEC [Chave EPEC: "
             "xxxxxxxxx]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "692",
         "rejected",
         "Rejeição: Existe EPEC registrado para esta Série e Número [Chave EPEC: xxxxxxxxxxx]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "693",
         "rejected",
         "Rejeição: Alíquota de ICMS superior à definida para a operação interestadual [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "694",
         "rejected",
         "Rejeição: Não informado o grupo de ICMS para a UF de destino [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "695",
         "rejected",
         "Rejeição: Informado indevidamente o grupo de ICMS para a UF de destino [nItem:999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "696",
         "rejected",
         "Rejeição: Operação com não contribuinte deve indicar operação com consumidor final",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "697",
         "rejected",
         "Rejeição: Alíquota interestadual do ICMS com origem diferente do previsto [nItem:999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "698",
@@ -1987,6 +2559,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Alíquota interestadual do ICMS incompatível com as UF envolvidas na "
             "operação [nItem:999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "699",
@@ -1995,6 +2568,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Percentual do ICMS Interestadual para a UF de destino difere do previsto "
             "para o ano da Data de Emissão [nItem: 999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "701",
@@ -2004,73 +2578,116 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "[nItem: nnn] / Rejeição: Não informado Nota Fiscal referenciada (Lançamento "
             "relativo a Cupom Fiscal) [nItem: nnn]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "702",
         "rejected",
         "Rejeição: NFC-e não é aceita pela UF do Emitente",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "703",
         "rejected",
         "Rejeição: Data-Hora de Emissão posterior ao horário de recebimento",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "704",
         "rejected",
         "Rejeição: NFC-e com Data-Hora de emissão atrasada",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("705", "rejected", "Rejeição: NFC-e com data de entrada/saída"),
-    NfeRejectionNfeRejectionRow("706", "rejected", "Rejeição: NFC-e para operação de entrada"),
+    NfeRejectionNfeRejectionRow(
+        "705",
+        "rejected",
+        "Rejeição: NFC-e com data de entrada/saída",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow(
+        "706",
+        "rejected",
+        "Rejeição: NFC-e para operação de entrada",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "707",
         "rejected",
         "Rejeição: NFC-e para operação interestadual ou com o exterior",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "708",
         "rejected",
         "Rejeição: NFC-e não pode referenciar documento fiscal",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("709", "rejected", "Rejeição: NFC-e com formato de DANFE inválido"),
-    NfeRejectionNfeRejectionRow("710", "rejected", "Rejeição: NF-e com formato de DANFE inválido"),
-    NfeRejectionNfeRejectionRow("711", "rejected", "Rejeição: NF-e com contingência off-line"),
+    NfeRejectionNfeRejectionRow(
+        "709",
+        "rejected",
+        "Rejeição: NFC-e com formato de DANFE inválido",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow(
+        "710",
+        "rejected",
+        "Rejeição: NF-e com formato de DANFE inválido",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow(
+        "711",
+        "rejected",
+        "Rejeição: NF-e com contingência off-line",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "712",
         "rejected",
         "Rejeição: NFC-e com contingência off-line para a UF",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "713",
         "rejected",
         "Rejeição: Tipo de Emissão diferente de 6 ou 7 para contingência da SVC acessada",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "714",
         "rejected",
         "Rejeição: NFC-e com contingência inválida (tpEmis=2, 4 (a critério da UF) ou 5)",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("715", "rejected", "Rejeição: NFC-e com finalidade inválida"),
+    NfeRejectionNfeRejectionRow("715", "rejected", "Rejeição: NFC-e com finalidade inválida", None),
     NfeRejectionNfeRejectionRow(
         "716",
         "rejected",
         "Rejeição: NFC-e em operação não destinada a consumidor final",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("717", "rejected", "Rejeição: NFC-e em operação não presencial"),
+    NfeRejectionNfeRejectionRow(
+        "717",
+        "rejected",
+        "Rejeição: NFC-e em operação não presencial",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "718",
         "rejected",
         "Rejeição: NFC-e não deve informar IE de Substituto Tributário",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "719",
         "rejected",
         "Rejeição: NF-e sem a identificação do destinatário",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "720",
         "rejected",
         "Rejeição: Na operação com Exterior deve ser informada tag idEstrangeiro",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "721",
@@ -2079,76 +2696,118 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Informado idEstrangeiro e Operação não é com consumidor final. / "
             "Rejeição: Operação interestadual deve informar CNPJ ou CPF"
         ),
+        None,
     ),
-    NfeRejectionNfeRejectionRow("722", "rejected", "Rejeição: CFOP de Transporte Inexistente"),
-    NfeRejectionNfeRejectionRow("724", "rejected", "Rejeição: NF-e sem o nome do destinatário"),
-    NfeRejectionNfeRejectionRow("725", "rejected", "Rejeição: NFC-e com CFOP inválido[nItem:nnn]"),
+    NfeRejectionNfeRejectionRow(
+        "722",
+        "rejected",
+        "Rejeição: CFOP de Transporte Inexistente",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow(
+        "724",
+        "rejected",
+        "Rejeição: NF-e sem o nome do destinatário",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow(
+        "725",
+        "rejected",
+        "Rejeição: NFC-e com CFOP inválido[nItem:nnn]",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "726",
         "rejected",
         "Rejeição: NF-e sem a informação de endereço do destinatário",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "727",
         "rejected",
         "Rejeição: Operação com Exterior e UF diferente de EX",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "728",
         "rejected",
         "Rejeição: NF-e sem informação da IE do destinatário",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "729",
         "rejected",
         "Rejeição: NFC-e com informação da IE do destinatário",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("730", "rejected", "Rejeição: NFC-e com Inscrição Suframa"),
+    NfeRejectionNfeRejectionRow("730", "rejected", "Rejeição: NFC-e com Inscrição Suframa", None),
     NfeRejectionNfeRejectionRow(
         "731",
         "rejected",
         "Rejeição: CFOP de operação com Exterior e idDest <> 3",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "732",
         "rejected",
         "Rejeição: CFOP de operação interestadual e idDest <> 2",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "733",
         "rejected",
         "Rejeição: CFOP de operação interna e idDest <> 1",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "734",
         "rejected",
         "Rejeição: NFC-e com Unidade de Comercialização inválida [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "735",
         "rejected",
         "Rejeição: NFC-e com Unidade de Tributação inválida [nItem: 999]",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("736", "rejected", "Rejeição: NFC-e com grupo de Veículos novos"),
+    NfeRejectionNfeRejectionRow(
+        "736",
+        "rejected",
+        "Rejeição: NFC-e com grupo de Veículos novos",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "737",
         "rejected",
         "Rejeição: Pagamento com cartão de crédito em sistema de automação não integrado",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("738", "rejected", "Rejeição: NFC-e com grupo de Armamentos"),
-    NfeRejectionNfeRejectionRow("739", "rejected", "Rejeição: Código de País do ISSQN Inexistente"),
+    NfeRejectionNfeRejectionRow("738", "rejected", "Rejeição: NFC-e com grupo de Armamentos", None),
+    NfeRejectionNfeRejectionRow(
+        "739",
+        "rejected",
+        "Rejeição: Código de País do ISSQN Inexistente",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "740",
         "rejected",
         "Rejeição: Item com Repasse de ICMS retido por Substituto Tributário [nItem: nnn]",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("741", "rejected", "Rejeição: NFC-e com Partilha de ICMS entre UF"),
-    NfeRejectionNfeRejectionRow("742", "rejected", "Rejeição: NFC-e com grupo do IPI"),
-    NfeRejectionNfeRejectionRow("743", "rejected", "Rejeição: NFC-e com grupo do II"),
-    NfeRejectionNfeRejectionRow("745", "rejected", "Rejeição: NF-e sem grupo do PIS"),
-    NfeRejectionNfeRejectionRow("746", "rejected", "Rejeição: NFC-e com grupo do PIS-ST"),
-    NfeRejectionNfeRejectionRow("748", "rejected", "Rejeição: NF-e sem grupo da COFINS"),
-    NfeRejectionNfeRejectionRow("749", "rejected", "Rejeição: NFC-e com grupo da COFINS-ST"),
+    NfeRejectionNfeRejectionRow(
+        "741",
+        "rejected",
+        "Rejeição: NFC-e com Partilha de ICMS entre UF",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow("742", "rejected", "Rejeição: NFC-e com grupo do IPI", None),
+    NfeRejectionNfeRejectionRow("743", "rejected", "Rejeição: NFC-e com grupo do II", None),
+    NfeRejectionNfeRejectionRow("745", "rejected", "Rejeição: NF-e sem grupo do PIS", None),
+    NfeRejectionNfeRejectionRow("746", "rejected", "Rejeição: NFC-e com grupo do PIS-ST", None),
+    NfeRejectionNfeRejectionRow("748", "rejected", "Rejeição: NF-e sem grupo da COFINS", None),
+    NfeRejectionNfeRejectionRow("749", "rejected", "Rejeição: NFC-e com grupo da COFINS-ST", None),
     NfeRejectionNfeRejectionRow(
         "750",
         "rejected",
@@ -2156,6 +2815,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: NFC-e com valor total superior ao permitido para destinatário não "
             "identificado (Código) [Limite]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "751",
@@ -2164,6 +2824,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: NFC-e com valor total superior ao permitido para destinatário não "
             "identificado (Nome) [Limite]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "752",
@@ -2172,78 +2833,112 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: NFC-e com valor total superior ao permitido para destinatário não "
             "identificado (Endereço) [Limite]"
         ),
+        None,
     ),
-    NfeRejectionNfeRejectionRow("753", "rejected", "Rejeição: NFC-e com Frete"),
-    NfeRejectionNfeRejectionRow("754", "rejected", "Rejeição: NFC-e com dados do Transportador"),
+    NfeRejectionNfeRejectionRow("753", "rejected", "Rejeição: NFC-e com Frete", None),
+    NfeRejectionNfeRejectionRow(
+        "754",
+        "rejected",
+        "Rejeição: NFC-e com dados do Transportador",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "755",
         "rejected",
         "Rejeição: NFC-e com dados de Retenção do ICMS no Transporte",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "756",
         "rejected",
         "Rejeição: NFC-e com dados do veículo de Transporte",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "757",
         "rejected",
         "Rejeição: NFC-e com dados de Reboque do veículo de Transporte",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "758",
         "rejected",
         "Rejeição: NFC-e com dados do Vagão de Transporte",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "759",
         "rejected",
         "Rejeição: NFC-e com dados da Balsa de Transporte",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "760",
         "rejected",
         "Rejeição: NFC-e com dados de cobrança (Fatura, Duplicata)",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "761",
         "rejected",
         "Rejeição: Código de Produto ANP inexistente [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "762",
         "rejected",
         "Rejeição: NFC-e com dados de compras (Empenho, Pedido, Contrato)",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "763",
         "rejected",
         "Rejeição: NFC-e com dados de aquisição de Cana",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("765", "rejected", "Rejeição: Lote só poderá conter NF-e ou NFC-e"),
-    NfeRejectionNfeRejectionRow("766", "rejected", "Rejeição: Item com CST indevido [nItem:nnn]"),
-    NfeRejectionNfeRejectionRow("770", "rejected", "Rejeição: CFOP Inexistente [nItem:nnn]"),
+    NfeRejectionNfeRejectionRow(
+        "765",
+        "rejected",
+        "Rejeição: Lote só poderá conter NF-e ou NFC-e",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow(
+        "766",
+        "rejected",
+        "Rejeição: Item com CST indevido [nItem:nnn]",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow("770", "rejected", "Rejeição: CFOP Inexistente [nItem:nnn]", None),
     NfeRejectionNfeRejectionRow(
         "771",
         "rejected",
         "Rejeição: Informado idEstrangeiro em operação interestadual",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "772",
         "rejected",
         "Rejeição: Operação Interestadual e UF de destino igual à UF de origem",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "773",
         "rejected",
         "Rejeição: Operação Interna e UF de destino difere da UF de origem",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "774",
         "rejected",
         "Rejeição: NFC-e com indicador de item não participante do total [nItem: 999]",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("775", "rejected", "Rejeição: Modelo da NFC-e diferente de 65"),
+    NfeRejectionNfeRejectionRow(
+        "775",
+        "rejected",
+        "Rejeição: Modelo da NFC-e diferente de 65",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "777",
         "rejected",
@@ -2251,62 +2946,79 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Obrigatória a informação do NCM completo (redação dada pela NT 2013/005 v "
             "1.20) [nItem: 999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "778",
         "rejected",
         "Rejeição: Informado NCM inexistente[nItem:nnn]",
+        "Informe um código NCM de 8 dígitos vigente na tabela TIPI/Siscomex.",
     ),
     NfeRejectionNfeRejectionRow(
         "779",
         "rejected",
         "Rejeição: NFC-e com NCM incompatível [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "780",
         "rejected",
         "Rejeição: Total da NFC-e superior ao valor limite estabelecido pela SEFAZ [Limite]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "781",
         "rejected",
         "Rejeição: Emissor não habilitado para emissão da NFC-e",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("783", "rejected", "Rejeição: NFC-e não é autorizada pela SVC"),
+    NfeRejectionNfeRejectionRow(
+        "783",
+        "rejected",
+        "Rejeição: NFC-e não é autorizada pela SVC",
+        None,
+    ),
     NfeRejectionNfeRejectionRow(
         "784",
         "rejected",
         "Rejeição: NFC-e não permite o evento de Carta de Correção",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "785",
         "rejected",
         "Rejeição: NFC-e com entrega a domicílio não permitida pela UF",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "786",
         "rejected",
         "Rejeição: NFC-e de entrega a domicílio sem dados do Transportador",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "787",
         "rejected",
         "Rejeição: NFC-e de entrega a domicílio sem a identificação do destinatário",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "788",
         "rejected",
         "Rejeição: NFC-e de entrega a domicílio sem o endereço do destinatário",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "789",
         "rejected",
         "Rejeição: NFC-e para destinatário contribuinte de ICMS",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "790",
         "rejected",
         "Rejeição: Operação com Exterior para destinatário Contribuinte de ICMS",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "791",
@@ -2315,11 +3027,13 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: NF-e com indicação de destinatário isento de IE, com a informação da IE "
             "do destinatário"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "792",
         "rejected",
         "Rejeição: Informada a IE do destinatário para operação com destinatário no Exterior",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "793",
@@ -2328,16 +3042,19 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Valor do ICMS relativo ao Fundo de Combate à Pobreza na UF de destino "
             "difere do calculado [nItem: 999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "794",
         "rejected",
         "Rejeição: NF-e com indicativo de NFC-e com entrega a domicílio",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "795",
         "rejected",
         "Rejeição: Total do ICMS desonerado difere do somatório dos itens",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "798",
@@ -2346,6 +3063,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Valor total do ICMS relativo Fundo de Combate à Pobreza (FCP) da UF de "
             "destino difere do somatório do valor dos itens"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "799",
@@ -2354,6 +3072,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Valor total do ICMS Interestadual da UF de destino difere do somatório "
             "dos itens"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "800",
@@ -2362,26 +3081,31 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Valor total do ICMS Interestadual da UF do remetente difere do somatório "
             "dos itens"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "805",
         "rejected",
         "Rejeição: A SEFAZ do destinatário não permite Contribuinte Isento de Inscrição Estadual",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "806",
         "rejected",
         "Rejeição: Operação com ICMS-ST sem informação do CEST [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "807",
         "rejected",
         "Rejeição: NFC-e com grupo de ICMS para a UF do destinatário",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "811",
         "rejected",
         "Rejeição: Pedido de Prorrogação deferido impede o cancelamento da NF-e",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "812",
@@ -2390,16 +3114,19 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Regime Tributário SN, com excesso de sublimite não é permitido para "
             "Emitentes desta UF"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "813",
         "rejected",
         "Rejeição: QR-Code com sequência de escape para o e-comercial. Usar CDATA",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "814",
         "rejected",
         "Rejeição: Nota Fiscal com grupo de comércio exterior",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "815",
@@ -2408,6 +3135,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Valor do ICMS Interestadual para UF de Destino difere do calculado "
             "[nItem: 999] (Valor Informado: XXX, Valor Calculado:XXX)"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "816",
@@ -2416,6 +3144,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Valor do ICMS Interestadual para UF do Remetente difere do calculado "
             "[nItem: 999] (Valor Informado: XXX, Valor Calculado:XXX)"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "817",
@@ -2424,26 +3153,31 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Unidade Tributável incompatível com o NCM informado na operação com "
             "Comércio Exterior [nItem: 999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "827",
         "rejected",
         "Rejeição: Obrigatório informar o tipo de autorização",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "828",
         "rejected",
         "Rejeição: Não permitido informar o campo tipo de autorização",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "829",
         "rejected",
         "Rejeição: Condição de uso não informado para o tipo de autorização de uso",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "830",
         "rejected",
         "Rejeição: Não permitido preencher o campo Condição de Uso",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "850",
@@ -2452,21 +3186,25 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Data de vencimento da parcela não informada ou menor que a Data de "
             "vencimento da parcela anterior [nOcor: 999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "851",
         "rejected",
         "Rejeição: Soma do valor das parcelas difere do Valor Líquido da Fatura",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "852",
         "rejected",
         "Rejeição: Número da parcela inválido ou não informado [nOcor: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "854",
         "rejected",
         "Rejeição: Unidade Tributável (tag:uTrib) incompatível com produto informado [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "855",
@@ -2475,21 +3213,25 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Somatório percentuais de GLP derivado do petróleo, GLGNn e GLGNi "
             "diferente de 100 [nItem: 999]."
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "856",
         "rejected",
         "Rejeição: Campo valor de partida não preenchido para produto GLP [nItem: 999].",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "857",
         "rejected",
         "Rejeição: Informado Duplicata Mercantil como Forma de Pagamento",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "858",
         "rejected",
         "Rejeição: Grupo de Tributação informado indevidamente [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "859",
@@ -2498,26 +3240,31 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Total do FCP retido anteriormente por Substituição Tributária difere do "
             "somatório dos itens"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "860",
         "rejected",
         "Rejeição: Valor do FCP informado difere de base de cálculo*alíquota [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "861",
         "rejected",
         "Rejeição: Total do FCP difere do somatório dos itens",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "862",
         "rejected",
         "Rejeição: Total do FCP ST difere do somatório dos itens",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "863",
         "rejected",
         "Rejeição: Total do IPI devolvido difere do somatório dos itens",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "864",
@@ -2526,11 +3273,13 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: NF-e com indicativo de Operação presencial, fora do estabelecimento e não "
             "informada NF referenciada"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "865",
         "rejected",
         "Rejeição: Total dos pagamentos menor que o total da nota",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "866",
@@ -2539,22 +3288,26 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Ausência de troco quando o valor dos pagamentos informados for maior que "
             "o total da nota"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "868",
         "rejected",
         "Rejeição: Grupos Veiculo Transporte e Reboque não devem ser informados",
+        None,
     ),
-    NfeRejectionNfeRejectionRow("869", "rejected", "Rejeição: Valor do troco incorreto"),
+    NfeRejectionNfeRejectionRow("869", "rejected", "Rejeição: Valor do troco incorreto", None),
     NfeRejectionNfeRejectionRow(
         "870",
         "rejected",
         "Rejeição: Data de validade incompatível com data de fabricação [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "871",
         "rejected",
         "Rejeição: O campo Meio de Pagamento deve ser preenchido com a opção Sem Pagamento",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "873",
@@ -2563,16 +3316,19 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Operação com medicamentos e não informado os campos de rastreabilidade "
             "[nItem: 999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "874",
         "rejected",
         "Rejeição: Percentual de FCP inválido [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "875",
         "rejected",
         "Rejeição: Percentual de FCPST inválido [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "876",
@@ -2581,16 +3337,19 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Operação interestadual para Consumidor Final e valor do FCP informado em "
             "campo diferente de vFCPUFDest (id:NA13) [nItem: 999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "877",
         "rejected",
         "Rejeição: Data de fabricação maior que a data de processamento [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "878",
         "rejected",
         "Rejeição: Endereço do site da UF da Consulta por chave de acesso diverge do previsto",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "879",
@@ -2599,66 +3358,79 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Informado item “Produzido em Escala NÃO Relevante” e não informado CNPJ "
             "do Fabricante [nItem: 999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "880",
         "rejected",
         "Rejeição: Percentual de FCP igual a zero [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "881",
         "rejected",
         "Rejeição: Percentual de FCPST igual a zero [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "882",
         "rejected",
         "Rejeição: GTIN (cEAN) com prefixo inválido [nItem:999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "883",
         "rejected",
         "Rejeição: GTIN (cEAN) sem informação [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "884",
         "rejected",
         "Rejeição: GTIN da unidade tributável (cEANTrib) com prefixo inválido [nItem:999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "885",
         "rejected",
         "Rejeição: GTIN informado, mas não informado o GTIN da unidade tributável [nItem:999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "886",
         "rejected",
         "Rejeição: GTIN da unidade tributável informado, mas não informado o GTIN [nItem:999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "888",
         "rejected",
         "Rejeição: GTIN da unidade tributável (cEANTrib) sem informação [nItem:999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "889",
         "rejected",
         "Rejeição: Obrigatória a informação do GTIN para o produto [nItem: 999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "890",
         "rejected",
         "Rejeição: GTIN inexistente no Cadastro Centralizado de GTIN (CCG) [nItem:999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "891",
         "rejected",
         "Rejeição: GTIN incompatível com a NCM [nItem:999; NCM esperada: 99999999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "892",
         "rejected",
         "Rejeição: GTIN incompatível com CEST [nItem:999; CEST esperado: 9999999]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "893",
@@ -2667,6 +3439,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: GTIN da unidade tributável diverge do GTIN Contido cadastrado no CCG "
             "[nItem:999; GTIN Contido esperado: 99999999999999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "894",
@@ -2675,6 +3448,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: GTIN da unidade tributável inexistente no Cadastro Centralizado de GTIN "
             "(CCG) [nItem:999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "895",
@@ -2683,6 +3457,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: GTIN da unidade tributável incompatível com a NCM [nItem:999; NCM "
             "esperada: 99999999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "896",
@@ -2691,11 +3466,13 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: GTIN da unidade tributável incompatível com CEST [nItem:999; CEST "
             "esperado: 9999999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "899",
         "rejected",
         "Rejeição: Informado incorretamente o campo meio de pagamento",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "900",
@@ -2704,31 +3481,37 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Data de vencimento da parcela não informada ou menor que Data de Emissão "
             "[nOcor: 999]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "901",
         "rejected",
         "Rejeição: Valor do Desconto da Fatura maior que Valor Original da Fatura",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "902",
         "rejected",
         "Rejeição: Valor Liquido da Fatura difere do Valor Original menos o Valor do Desconto",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "903",
         "rejected",
         "Rejeição Versão informada no QR-Code (“100”) não é mais válida para a data de emissão",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "904",
         "rejected",
         "Rejeição: Informado indevidamente campo valor de pagamento",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "905",
         "rejected",
         "Rejeição: Campos do grupo Fatura não informados",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "906",
@@ -2737,26 +3520,31 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Não informados os campos para informações do ICMS Efetivo. [nItem: nnn] [ "
             "NT 2018.005]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "910",
         "rejected",
         "Rejeição: Chave de Acesso NF-e Substituta inválida (<nome do campo>) [NT 2018.004]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "911",
         "rejected",
         "Rejeição: Chave de Acesso NF-e Substituta incorreta (<nome do campo>) [NT 2018.004]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "912",
         "rejected",
         "Rejeição: NF-e Substituta inexistente [NT 2018.004]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "913",
         "rejected",
         "Rejeição: NF-e Substituta Denegada ou Cancelada [NT 2018.004]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "914",
@@ -2765,6 +3553,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Data de emissão da NF-e Substituta maior que 2 horas da data de emissão "
             "da NF-e a ser cancelada [NT 2018.004]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "915",
@@ -2773,6 +3562,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Valor total da NF-e Substituta difere do valor da NF-e a ser cancelada "
             "[NT 2018.004]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "916",
@@ -2781,6 +3571,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Valor total do ICMS da NF-e Substituta difere do valor da NF-e a ser "
             "cancelada [NT 2018.004]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "917",
@@ -2789,6 +3580,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Identificação do destinatário da NF-e Substituta difere da identificação "
             "do destinatário da NF-e a ser cancelada. [NT 2018.004]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "918",
@@ -2797,6 +3589,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Quantidade de itens da NF-e Substituta difere da quantidade de itens da "
             "NF-e a ser cancelada. [NT 2018.004]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "919",
@@ -2805,11 +3598,13 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Item da NF-e Substituta difere do mesmo item da NF-e a ser cancelada. [NT "
             "2018.004]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "920",
         "rejected",
         "Rejeição: Tipo de Emissão inválido no Cancelamento por Substituição [NT 2018.004]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "922",
@@ -2818,6 +3613,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Contranota de Produtor só pode referenciar NF-e ou NF de Produtor Modelo "
             "4 [NT 2019.001]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "923",
@@ -2826,11 +3622,13 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Referenciado documento de operação interna em operação interestadual ou "
             "com o exterior [NT 2019.001]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "924",
         "rejected",
         "Rejeição: Informado Cupom Fiscal referenciado. [NT 2019.001]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "925",
@@ -2839,16 +3637,19 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: NF-e com identificação de estrangeiro e inscrição estadual informada para "
             "destinatário [NT 2019.001]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "926",
         "rejected",
         "Rejeição: Operação com Exterior e país de destino igual a Brasil. [NT 2019.001]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "927",
         "rejected",
         "Rejeição: Número do item fora da ordem sequencial. [NT 2019.001]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "928",
@@ -2857,6 +3658,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Informado código de benefício fiscal para CST sem benefício fiscal "
             "[nItem: nnn] [NT 2019.001]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "929",
@@ -2865,6 +3667,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Informado CST de diferimento sem as informações de diferimento [nItem: "
             "nnn] [NT 2019.001]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "930",
@@ -2873,6 +3676,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: CST com benefício fiscal e não informado o código de benefício fiscal "
             "[nItem: nnn] [NT 2019.001]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "931",
@@ -2881,6 +3685,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: CST não corresponde ao tipo de código de benefício fiscal [nItem: nnn] "
             "[NT 2019.001]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "932",
@@ -2889,6 +3694,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Informada modalidade de determinação da BC da ST como MVA e não informado "
             "o campo pMVAST [nItem: nnn] [NT 2019.001]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "933",
@@ -2897,6 +3703,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Informada modalidade de determinação da BC da ST diferente de MVA e "
             "informado o campo pMVAST [nItem: nnn] [NT 2019.001]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "934",
@@ -2905,6 +3712,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Não informado valor do ICMS desonerado ou o Motivo de desoneração [nItem: "
             "nnn] [NT 2019.001]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "935",
@@ -2913,11 +3721,13 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Valor total da Base de Cálculo superior ao valor limite estabelecido "
             "[Valor Limite: R$ XXX.XXX,XX] (valor definido pela UF) [NT 2019.001]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "936",
         "rejected",
         "Rejeição: Razão Social do emitente diverge do informado no cadastro da SEFAZ",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "938",
@@ -2926,6 +3736,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Não informada BCST, pST e ICMSST retido na operação anterior [nItem: 999] "
             "[NT 2018.005]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "946",
@@ -2934,31 +3745,37 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Informado código de benefício fiscal incorreto ou inexistente na UF "
             "[nItem: nnn]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "970",
         "rejected",
         "Rejeição: Código de País inexistente [local de retirada/entrega] [NT 2018.005]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "971",
         "rejected",
         "Rejeição: IE inválida [local de retirada/entrega] [NT 2018.005]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "972",
         "rejected",
         "Rejeição: Obrigatória as informações do responsável técnico [NT 2018.005]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "973",
         "rejected",
         "Rejeição: CNPJ do responsável técnico inválido [NT 2018.005]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "974",
         "rejected",
         "Rejeição: CNPJ do responsável técnico diverge do cadastrado [NT 2018.005]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "975",
@@ -2967,21 +3784,25 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Obrigatória a informação do identificador do CSRT e do Hash do CSRT [NT "
             "2018.005]"
         ),
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "976",
         "rejected",
         "Rejeição: Identificador do CSRT não cadastrado na SEFAZ [NT 2018.005]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "977",
         "rejected",
         "Rejeição: Identificador do CSRT revogado [NT 2018.005]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "978",
         "rejected",
         "Rejeição: Hash do CSRT diverge do calculado [NT 2018.005]",
+        None,
     ),
     NfeRejectionNfeRejectionRow(
         "999",
@@ -2989,6 +3810,10 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
         (
             "Rejeição: Erro não catalogado (informar a mensagem de erro capturado no tratamento "
             "da exceção)"
+        ),
+        (
+            "Erro não catalogado na SEFAZ; consulte o campo xMotivo retornado e tente novamente "
+            "mais tarde."
         ),
     ),
 )

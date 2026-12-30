@@ -1,5 +1,5 @@
 # Copyright 2023-2026 Pietro Bondioli
-"""NF-e/NFC-e SEFAZ status and rejection codes (cStat): 3 digits, 612 codes (nfeRejection.R1 to R3)."""
+"""NF-e/NFC-e SEFAZ status/rejection codes (cStat): 3 digits, 612 codes (nfeRejection.R1 to R3)."""
 
 import re
 from dataclasses import dataclass
@@ -13,11 +13,12 @@ __all__ = ["NfeRejectionInfo", "get", "is_valid"]
 
 @dataclass(frozen=True, slots=True)
 class NfeRejectionInfo:
-    """The record of an NF-e cStat code (nfeRejection.R3): code, category and message."""
+    """The record of an NF-e cStat code (nfeRejection.R3): code, category, message and fix."""
 
     code: str
     category: str
     message: str
+    fix: str | None
 
 
 # C-NORM-3: the ASCII space is the only separator. Any other character is invalid (R1).
@@ -36,4 +37,4 @@ def get(value: str) -> NfeRejectionInfo | None:
     row = None if s is None else _BY_CODE.get(s)
     if row is None:
         return None
-    return NfeRejectionInfo(row.code, row.category, row.message)
+    return NfeRejectionInfo(row.code, row.category, row.message, row.fix)

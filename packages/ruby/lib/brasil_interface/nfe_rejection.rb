@@ -6,14 +6,14 @@ module BrasilInterface
   # nfeRejection: NF-e/NFC-e SEFAZ status and rejection codes (cStat), three digits, with the 612 codes of MOC 7.0
   # Anexo I (nfeRejection.R1 to R3).
   module NfeRejection
-    # The record of a cStat code (nfeRejection.R3): the code, the category (processing, rejected, or denied), and the
-    # official MOC 7.0 Anexo I message.
-    NfeRejectionInfo = Data.define(:code, :category, :message)
+    # The record of a cStat code (nfeRejection.R3): the code, the category (processing, rejected, or denied), the
+    # official MOC 7.0 Anexo I message, and optional actionable fix guidance.
+    NfeRejectionInfo = Data.define(:code, :category, :message, :fix)
 
     # C-NORM-3: the ASCII space is the only separator. Any other character is invalid (R1).
     SHAPE = Normalise::Shape.new(rule: "nfeRejection.R1", separators: " ", pattern: /\A[0-9]{3}\z/, upper: false)
-    BY_CODE = Tables::NFE_REJECTION_NFE_REJECTION.to_h do |code, category, message|
-      [code, NfeRejectionInfo.new(code: code, category: category, message: message)]
+    BY_CODE = Tables::NFE_REJECTION_NFE_REJECTION.to_h do |code, category, message, fix|
+      [code, NfeRejectionInfo.new(code: code, category: category, message: message, fix: fix)]
     end.freeze
 
     module_function

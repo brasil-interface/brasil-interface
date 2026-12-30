@@ -28,7 +28,8 @@
     "NfeRejectionInfo": {
       "code": "string",
       "category": "string",
-      "message": "string"
+      "message": "string",
+      "fix": "optional<string>"
     }
   },
   "data": {
@@ -71,8 +72,8 @@
     {
       "id": "nfeRejection.R3",
       "text": {
-        "pt-BR": "`get` devolve `code`, `category` (`processing`, `rejected` ou `denied`) e `message` (descrição oficial do MOC 7.0 Anexo I). Devolve `none` quando R1 ou R2 não valem (C-NULL-1)",
-        "en": "`get` returns `code`, `category` (`processing`, `rejected`, or `denied`), and `message` (official description from MOC 7.0 Anexo I). It returns `none` when R1 or R2 does not hold (C-NULL-1)"
+        "pt-BR": "`get` devolve `code`, `category` (`processing`, `rejected` ou `denied`), `message` (descrição oficial do MOC 7.0 Anexo I) e `fix` (orientação derivada da regra oficial do MOC 7.0 para os códigos mais comuns, ou `none` para os demais). Devolve `none` quando R1 ou R2 não valem (C-NULL-1)",
+        "en": "`get` returns `code`, `category` (`processing`, `rejected`, or `denied`), `message` (official description from MOC 7.0 Anexo I), and `fix` (actionable guidance derived from the official MOC 7.0 rule for common codes, or `none` for the rest). It returns `none` when R1 or R2 does not hold (C-NULL-1)"
       },
       "provenance": "convention",
       "sources": []
@@ -256,7 +257,8 @@
         "returns": {
           "code": "100",
           "category": "processing",
-          "message": "Autorizado o uso da NF-e"
+          "message": "Autorizado o uso da NF-e",
+          "fix": null
         }
       },
       "rules": ["nfeRejection.R1", "nfeRejection.R2", "nfeRejection.R3"],
@@ -270,7 +272,8 @@
         "returns": {
           "code": "204",
           "category": "rejected",
-          "message": "Rejeição: Duplicidade de NF-e [nRec:999999999999999]"
+          "message": "Rejeição: Duplicidade de NF-e [nRec:999999999999999]",
+          "fix": "Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente."
         }
       },
       "rules": ["nfeRejection.R1", "nfeRejection.R2", "nfeRejection.R3"],
@@ -284,7 +287,8 @@
         "returns": {
           "code": "301",
           "category": "denied",
-          "message": "Uso Denegado: Irregularidade fiscal do emitente"
+          "message": "Uso Denegado: Irregularidade fiscal do emitente",
+          "fix": "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas."
         }
       },
       "rules": ["nfeRejection.R1", "nfeRejection.R2", "nfeRejection.R3"],
@@ -298,7 +302,8 @@
         "returns": {
           "code": "204",
           "category": "rejected",
-          "message": "Rejeição: Duplicidade de NF-e [nRec:999999999999999]"
+          "message": "Rejeição: Duplicidade de NF-e [nRec:999999999999999]",
+          "fix": "Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente."
         }
       },
       "rules": ["nfeRejection.R1", "nfeRejection.R2", "nfeRejection.R3"],

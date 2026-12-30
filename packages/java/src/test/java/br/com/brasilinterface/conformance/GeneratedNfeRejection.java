@@ -48,6 +48,7 @@ final class GeneratedNfeRejection {
     json.put("code", i.code());
     json.put("category", i.category());
     json.put("message", i.message());
+    json.put("fix", Adapter.orNull(i.fix()));
     return json;
   }
 }

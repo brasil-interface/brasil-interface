@@ -11,5 +11,6 @@ final readonly class NfeRejectionInfo
         public string $code,
         public string $category,
         public string $message,
+        public ?string $fix,
     ) {}
 }

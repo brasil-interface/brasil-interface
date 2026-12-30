@@ -10,13 +10,14 @@ defmodule BrasilInterface.NfeRejection do
   alias BrasilInterface.Normalise
 
   defmodule Info do
-    @moduledoc "The record of a cStat code: its category and official message (nfeRejection.R3)."
-    defstruct [:code, :category, :message]
+    @moduledoc "The record of a cStat code: its category, official message, and optional fix guidance (nfeRejection.R3)."
+    defstruct [:code, :category, :message, :fix]
 
     @type t :: %__MODULE__{
             code: String.t(),
             category: String.t(),
-            message: String.t()
+            message: String.t(),
+            fix: String.t() | nil
           }
   end
 
@@ -36,12 +37,13 @@ defmodule BrasilInterface.NfeRejection do
     end
   end
 
-  defp info_of([code, category, message], s) do
+  defp info_of([code, category, message, fix], s) do
     if code == s,
       do: %Info{
         code: code,
         category: category,
-        message: message
+        message: message,
+        fix: fix
       }
   end
 end

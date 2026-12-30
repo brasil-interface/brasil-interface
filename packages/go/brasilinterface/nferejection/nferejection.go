@@ -17,11 +17,13 @@ var shape = &norm.Shape{
 	Separators: " ", Alphabet: check.Decimal, Lengths: []int{3},
 }
 
-// Info is the record of an NF-e cStat code (nfeRejection.R3): the code, category and official MOC 7.0 message.
+// Info is the record of an NF-e cStat code (nfeRejection.R3): the code, category, official MOC 7.0 message and
+// optional fix guidance.
 type Info struct {
-	Code     string `json:"code"`
-	Category string `json:"category"`
-	Message  string `json:"message"`
+	Code     string  `json:"code"`
+	Category string  `json:"category"`
+	Message  string  `json:"message"`
+	Fix      *string `json:"fix"`
 }
 
 // IsValid reports whether v is one of the 612 codes of the table (nfeRejection.R2). A malformed value is false.
@@ -42,6 +44,6 @@ func Get(v string) (Info, bool) {
 	}
 	r := nfeRejection[i]
 	return Info{
-		Code: r.code, Category: r.category, Message: r.message,
+		Code: r.code, Category: r.category, Message: r.message, Fix: norm.Optional(r.fix),
 	}, true
 }

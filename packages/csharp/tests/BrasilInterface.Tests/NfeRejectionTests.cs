@@ -32,11 +32,23 @@ public class NfeRejectionTests
     [Fact]
     public void GetReturnsTheRecordOfACode()
     {
-        Assert.Equal(new NfeRejectionInfo("100", "processing", "Autorizado o uso da NF-e"), NfeRejection.Get("100"));
         Assert.Equal(
-            new NfeRejectionInfo("204", "rejected", "Rejeição: Duplicidade de NF-e [nRec:999999999999999]"),
+            new NfeRejectionInfo("100", "processing", "Autorizado o uso da NF-e", null),
+            NfeRejection.Get("100"));
+        Assert.Equal(
+            new NfeRejectionInfo(
+                "204",
+                "rejected",
+                "Rejeição: Duplicidade de NF-e [nRec:999999999999999]",
+                "Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente."),
             NfeRejection.Get(" 204 "));
-        Assert.Equal("denied", NfeRejection.Get("301")?.Category);
+        Assert.Equal(
+            new NfeRejectionInfo(
+                "301",
+                "denied",
+                "Uso Denegado: Irregularidade fiscal do emitente",
+                "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas."),
+            NfeRejection.Get("301"));
     }
 
     [Fact]

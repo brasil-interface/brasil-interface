@@ -26,19 +26,24 @@ defmodule BrasilInterface.NfeRejectionTest do
     assert NfeRejection.get("100") == %NfeRejection.Info{
              code: "100",
              category: "processing",
-             message: "Autorizado o uso da NF-e"
+             message: "Autorizado o uso da NF-e",
+             fix: nil
            }
 
     assert NfeRejection.get(" 204 ") == %NfeRejection.Info{
              code: "204",
              category: "rejected",
-             message: "Rejeição: Duplicidade de NF-e [nRec:999999999999999]"
+             message: "Rejeição: Duplicidade de NF-e [nRec:999999999999999]",
+             fix:
+               "Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente."
            }
 
     assert NfeRejection.get("301") == %NfeRejection.Info{
              code: "301",
              category: "denied",
-             message: "Uso Denegado: Irregularidade fiscal do emitente"
+             message: "Uso Denegado: Irregularidade fiscal do emitente",
+             fix:
+               "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas."
            }
 
     assert NfeRejection.get("000") == nil

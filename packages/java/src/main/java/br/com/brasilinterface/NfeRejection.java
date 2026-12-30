@@ -16,9 +16,11 @@ public final class NfeRejection {
 
   /**
    * The record of a cStat code: the three-digit code, the category (processing, rejected, or
-   * denied) and the official MOC 7.0 Anexo I message (nfeRejection.R2, R3).
+   * denied), the official MOC 7.0 Anexo I message, and optional actionable fix guidance
+   * (nfeRejection.R2, R3).
    */
-  public record NfeRejectionInfo(String code, String category, String message) {}
+  public record NfeRejectionInfo(
+      String code, String category, String message, Optional<String> fix) {}
 
   /**
    * Whether the value is one of the 612 codes of the table, after the shape check
@@ -38,6 +40,8 @@ public final class NfeRejection {
   }
 
   private static List<NfeRejectionInfo> rows(List<String> blocks) {
-    return Rows.of(blocks).stream().map(c -> new NfeRejectionInfo(c[0], c[1], c[2])).toList();
+    return Rows.of(blocks).stream()
+        .map(c -> new NfeRejectionInfo(c[0], c[1], c[2], Rows.optional(c[3])))
+        .toList();
   }
 }

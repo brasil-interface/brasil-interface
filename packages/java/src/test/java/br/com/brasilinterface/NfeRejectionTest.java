@@ -32,14 +32,29 @@ class NfeRejectionTest {
   void returnsRecordOfCodeAndNoneForUnknownOne() {
     assertEquals(
         Optional.of(
-            new NfeRejection.NfeRejectionInfo("100", "processing", "Autorizado o uso da NF-e")),
+            new NfeRejection.NfeRejectionInfo(
+                "100", "processing", "Autorizado o uso da NF-e", Optional.empty())),
         NfeRejection.get("100"));
     assertEquals(
         Optional.of(
             new NfeRejection.NfeRejectionInfo(
-                "204", "rejected", "Rejeição: Duplicidade de NF-e [nRec:999999999999999]")),
+                "204",
+                "rejected",
+                "Rejeição: Duplicidade de NF-e [nRec:999999999999999]",
+                Optional.of(
+                    "Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada"
+                        + " anteriormente."))),
         NfeRejection.get(" 204 "));
-    assertEquals("denied", NfeRejection.get("301").orElseThrow().category());
+    assertEquals(
+        Optional.of(
+            new NfeRejection.NfeRejectionInfo(
+                "301",
+                "denied",
+                "Uso Denegado: Irregularidade fiscal do emitente",
+                Optional.of(
+                    "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir"
+                        + " novas notas."))),
+        NfeRejection.get("301"));
     assertEquals(Optional.empty(), NfeRejection.get("000"));
     assertEquals(Optional.empty(), NfeRejection.get(""));
     assertEquals(Optional.empty(), NfeRejection.get(null));

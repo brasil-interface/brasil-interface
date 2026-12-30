@@ -18,7 +18,7 @@ def test_is_valid_accepts_the_three_digits_with_spaces_at_any_place_and_at_the_e
     assert nfe_rejection.is_valid("2 04")
 
 
-@pytest.mark.parametrize("value", ["000", "20", "2040", "20A", "", "   ", "２０４"])
+@pytest.mark.parametrize("value", ["000", "20", "2040", "20A", "", "   ", "\uff12\uff10\uff14"])
 def test_is_valid_rejects_unknown_codes_and_wrong_shapes(value: str) -> None:
     """An unknown code, a wrong length and non-ASCII digits are rejected (R1, R2)."""
     assert not nfe_rejection.is_valid(value)
@@ -31,21 +31,30 @@ def test_is_valid_is_false_for_a_value_that_is_not_text_or_is_over_the_cap() -> 
 
 
 def test_get_returns_the_record_of_a_code() -> None:
-    """The record: the code, category and official MOC 7.0 message (R3)."""
+    """The record: the code, category, official MOC 7.0 message and optional fix (R3)."""
     assert nfe_rejection.get("100") == NfeRejectionInfo(
         code="100",
         category="processing",
         message="Autorizado o uso da NF-e",
+        fix=None,
     )
     assert nfe_rejection.get(" 204 ") == NfeRejectionInfo(
         code="204",
         category="rejected",
         message="Rejeição: Duplicidade de NF-e [nRec:999999999999999]",
+        fix=(
+            "Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada "
+            "anteriormente."
+        ),
     )
     denied = nfe_rejection.get("301")
     assert denied is not None
     assert denied.category == "denied"
     assert denied.message == "Uso Denegado: Irregularidade fiscal do emitente"
+    assert denied.fix == (
+        "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir "
+        "novas notas."
+    )
 
 
 @pytest.mark.parametrize("value", ["000", "20A", "", cast("str", None)])

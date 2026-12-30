@@ -9,6 +9,8 @@ export interface NfeRejectionInfo {
   readonly category: string;
   /** The official message from MOC 7.0 Anexo I §4.4. */
   readonly message: string;
+  /** Actionable fix guidance derived from the official MOC 7.0 rule for common codes, or null. */
+  readonly fix: string | null;
 }
 
 const SHAPE: Shape = {
@@ -30,5 +32,5 @@ export function get(value: string): NfeRejectionInfo | null {
     return null;
   }
   const row = rows.find(([code]) => code === s);
-  return row === undefined ? null : { code: row[0], category: row[1], message: row[2] };
+  return row === undefined ? null : { code: row[0], category: row[1], message: row[2], fix: row[3] };
 }

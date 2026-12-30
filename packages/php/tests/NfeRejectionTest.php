@@ -32,15 +32,25 @@ final class NfeRejectionTest extends TestCase
     public function testGetReturnsTheRecordAndNullForAnUnknownCode(): void
     {
         self::assertEquals(
-            new NfeRejectionInfo('100', 'processing', 'Autorizado o uso da NF-e'),
+            new NfeRejectionInfo('100', 'processing', 'Autorizado o uso da NF-e', null),
             NfeRejection::get('100'),
         );
         self::assertEquals(
-            new NfeRejectionInfo('204', 'rejected', 'Rejeição: Duplicidade de NF-e [nRec:999999999999999]'),
+            new NfeRejectionInfo(
+                '204',
+                'rejected',
+                'Rejeição: Duplicidade de NF-e [nRec:999999999999999]',
+                'Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente.',
+            ),
             NfeRejection::get(' 204 '),
         );
         self::assertEquals(
-            new NfeRejectionInfo('301', 'denied', 'Uso Denegado: Irregularidade fiscal do emitente'),
+            new NfeRejectionInfo(
+                '301',
+                'denied',
+                'Uso Denegado: Irregularidade fiscal do emitente',
+                'Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas.',
+            ),
             NfeRejection::get('301'),
         );
         self::assertNull(NfeRejection::get('000'));

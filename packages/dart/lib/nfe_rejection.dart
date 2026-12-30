@@ -14,6 +14,7 @@ final class NfeRejectionInfo {
     required this.code,
     required this.category,
     required this.message,
+    required this.fix,
   });
 
   /// The three-digit cStat code.
@@ -24,6 +25,10 @@ final class NfeRejectionInfo {
 
   /// The official description from MOC 7.0 Anexo I.
   final String message;
+
+  /// Actionable guidance derived from the official MOC 7.0 rule for common
+  /// codes, or null for the rest.
+  final String? fix;
 }
 
 // C-NORM-3: the ASCII space is the only separator. A dot, a hyphen or any other
@@ -46,7 +51,12 @@ NfeRejectionInfo? get(String value) {
   if (s == null) return null;
   for (final row in nfeRejectionNfeRejection) {
     if (row.$1 == s) {
-      return NfeRejectionInfo(code: row.$1, category: row.$2, message: row.$3);
+      return NfeRejectionInfo(
+        code: row.$1,
+        category: row.$2,
+        message: row.$3,
+        fix: row.$4,
+      );
     }
   }
   return null;

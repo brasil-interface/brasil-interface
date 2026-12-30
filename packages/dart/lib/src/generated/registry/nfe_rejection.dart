@@ -15,7 +15,12 @@ const Map<String, List<String>> nfeRejectionParams = {
 };
 
 Map<String, Object?> _jsonNfeRejectionInfo(nfe_rejection.NfeRejectionInfo r) =>
-    {'code': r.code, 'category': r.category, 'message': r.message};
+    {
+      'code': r.code,
+      'category': r.category,
+      'message': r.message,
+      'fix': r.fix,
+    };
 
 /// The entries of nfeRejection, by function id.
 final Map<String, Entry> nfeRejectionEntries = {

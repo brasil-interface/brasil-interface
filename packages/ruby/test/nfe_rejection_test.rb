@@ -23,13 +23,26 @@ class NfeRejectionTest < Minitest::Test
   end
 
   def test_get_returns_the_record_of_a_code
-    assert_equal({code: "100", category: "processing", message: "Autorizado o uso da NF-e"},
+    assert_equal({code: "100", category: "processing", message: "Autorizado o uso da NF-e", fix: nil},
       NFE_REJECTION.get("100").to_h)
     assert_equal(
-      {code: "204", category: "rejected", message: "Rejeição: Duplicidade de NF-e [nRec:999999999999999]"},
+      {
+        code: "204",
+        category: "rejected",
+        message: "Rejeição: Duplicidade de NF-e [nRec:999999999999999]",
+        fix: "Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente."
+      },
       NFE_REJECTION.get(" 204 ").to_h
     )
-    assert_equal "denied", NFE_REJECTION.get("301").category
+    assert_equal(
+      {
+        code: "301",
+        category: "denied",
+        message: "Uso Denegado: Irregularidade fiscal do emitente",
+        fix: "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas."
+      },
+      NFE_REJECTION.get("301").to_h
+    )
   end
 
   def test_get_returns_nil_for_an_unknown_code

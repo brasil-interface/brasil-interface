@@ -31,9 +31,9 @@ final class NfeRejection
         if ($s === null) {
             return null;
         }
-        foreach (NfeRejectionData::NFE_REJECTION as [$code, $category, $message]) {
+        foreach (NfeRejectionData::NFE_REJECTION as [$code, $category, $message, $fix]) {
             if ($code === $s) {
-                return new NfeRejectionInfo($code, $category, $message);
+                return new NfeRejectionInfo($code, $category, $message, $fix);
             }
         }
 

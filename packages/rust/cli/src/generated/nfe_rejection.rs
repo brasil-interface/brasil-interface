@@ -42,7 +42,7 @@ pub const MCP_MEMBERS: &[McpMember] = &[
         tool: "lookup",
         line: "- nfeRejection.get(value): NF-e cStat record: code, category (`processing`, `rejected`, or `denied`), and official MOC 7.0 message. `none` if unknown. Provenance: official, sources: MOC 7.0 Anexo I — Leiaute e Regras de Validação da NF-e e da NFC-e.",
         input: "{\"type\":\"object\",\"properties\":{\"domain\":{\"type\":\"string\",\"const\":\"nfeRejection\"},\"op\":{\"type\":\"string\",\"const\":\"get\"},\"args\":{\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"}],\"items\":false,\"minItems\":1,\"maxItems\":1},\"options\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}},\"required\":[\"domain\",\"op\",\"args\"],\"additionalProperties\":false}",
-        output: "{\"type\":[\"object\",\"null\"],\"properties\":{\"code\":{\"type\":\"string\"},\"category\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"}},\"required\":[\"code\",\"category\",\"message\"],\"additionalProperties\":false}",
+        output: "{\"type\":[\"object\",\"null\"],\"properties\":{\"code\":{\"type\":\"string\"},\"category\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"fix\":{\"type\":[\"string\",\"null\"]}},\"required\":[\"code\",\"category\",\"message\",\"fix\"],\"additionalProperties\":false}",
         object: false,
     },
     McpMember {
@@ -79,5 +79,6 @@ fn nfe_rejection_nfe_rejection_info(item: &nfe_rejection::NfeRejectionInfo) -> V
         "code": item.code,
         "category": item.category,
         "message": item.message,
+        "fix": item.fix,
     })
 }

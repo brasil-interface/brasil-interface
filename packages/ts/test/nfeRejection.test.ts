@@ -20,16 +20,19 @@ describe("nfeRejection", () => {
       code: "100",
       category: "processing",
       message: "Autorizado o uso da NF-e",
+      fix: null,
     });
     expect(nfeRejection.get("204")).toEqual({
       code: "204",
       category: "rejected",
       message: "Rejeição: Duplicidade de NF-e [nRec:999999999999999]",
+      fix: "Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente.",
     });
     expect(nfeRejection.get("301")).toEqual({
       code: "301",
       category: "denied",
       message: "Uso Denegado: Irregularidade fiscal do emitente",
+      fix: "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas.",
     });
     expect(nfeRejection.get("000")).toBeNull();
     expect(nfeRejection.get("")).toBeNull();

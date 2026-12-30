@@ -5,1708 +5,2350 @@ defmodule BrasilInterface.Data.NfeRejectionNfeRejection do
   # Tables from the contracts' `data` blocks (generated, never typed by hand).
 
   @doc false
-  @spec rows() :: [[String.t()]]
+  @spec rows() :: [[String.t() | nil]]
   def rows do
     [
-      ["100", "processing", "Autorizado o uso da NF-e"],
-      ["101", "processing", "Cancelamento de NF-e homologado"],
-      ["102", "processing", "Inutilização de número homologado"],
-      ["103", "processing", "Lote recebido com sucesso"],
-      ["104", "processing", "Lote processado"],
-      ["105", "processing", "Lote em processamento"],
-      ["106", "processing", "Lote não localizado"],
-      ["107", "processing", "Serviço em Operação"],
-      ["108", "processing", "Serviço Paralisado Momentaneamente (curto prazo)"],
-      ["109", "processing", "Serviço Paralisado sem Previsão"],
-      ["110", "processing", "Uso Denegado"],
-      ["111", "processing", "Consulta cadastro com uma ocorrência"],
-      ["112", "processing", "Consulta cadastro com mais de uma ocorrência"],
-      ["124", "processing", "EPEC Autorizado"],
-      ["128", "processing", "Lote de Evento Processado"],
-      ["135", "processing", "Evento registrado e vinculado a NF-e"],
-      ["136", "processing", "Evento registrado, mas não vinculado a NF-e"],
-      ["137", "processing", "Nenhum documento localizado para o Destinatário"],
-      ["138", "processing", "Documento localizado para o Destinatário"],
-      ["139", "processing", "Pedido de Download processado"],
-      ["140", "processing", "Download disponibilizado"],
-      ["142", "rejected", "Rejeição: Ambiente de Contingência EPEC bloqueado para o Emitente"],
-      ["150", "processing", "Autorizado o uso da NF-e, autorização fora de prazo"],
-      ["151", "processing", "Cancelamento de NF-e homologado fora de prazo"],
+      ["100", "processing", "Autorizado o uso da NF-e", nil],
+      ["101", "processing", "Cancelamento de NF-e homologado", nil],
+      ["102", "processing", "Inutilização de número homologado", nil],
+      ["103", "processing", "Lote recebido com sucesso", nil],
+      ["104", "processing", "Lote processado", nil],
+      ["105", "processing", "Lote em processamento", nil],
+      ["106", "processing", "Lote não localizado", nil],
+      ["107", "processing", "Serviço em Operação", nil],
+      ["108", "processing", "Serviço Paralisado Momentaneamente (curto prazo)", nil],
+      ["109", "processing", "Serviço Paralisado sem Previsão", nil],
+      ["110", "processing", "Uso Denegado", nil],
+      ["111", "processing", "Consulta cadastro com uma ocorrência", nil],
+      ["112", "processing", "Consulta cadastro com mais de uma ocorrência", nil],
+      ["124", "processing", "EPEC Autorizado", nil],
+      ["128", "processing", "Lote de Evento Processado", nil],
+      ["135", "processing", "Evento registrado e vinculado a NF-e", nil],
+      ["136", "processing", "Evento registrado, mas não vinculado a NF-e", nil],
+      ["137", "processing", "Nenhum documento localizado para o Destinatário", nil],
+      ["138", "processing", "Documento localizado para o Destinatário", nil],
+      ["139", "processing", "Pedido de Download processado", nil],
+      ["140", "processing", "Download disponibilizado", nil],
+      [
+        "142",
+        "rejected",
+        "Rejeição: Ambiente de Contingência EPEC bloqueado para o Emitente",
+        nil
+      ],
+      ["150", "processing", "Autorizado o uso da NF-e, autorização fora de prazo", nil],
+      ["151", "processing", "Cancelamento de NF-e homologado fora de prazo", nil],
       [
         "201",
         "rejected",
-        "Rejeição: Número máximo de numeração a inutilizar ultrapassou o limite"
+        "Rejeição: Número máximo de numeração a inutilizar ultrapassou o limite",
+        nil
       ],
-      ["203", "rejected", "Rejeição: Emissor não habilitado para emissão da NF-e"],
-      ["204", "rejected", "Rejeição: Duplicidade de NF-e [nRec:999999999999999]"],
+      [
+        "203",
+        "rejected",
+        "Rejeição: Emissor não habilitado para emissão da NF-e",
+        "Verifique na SEFAZ da UF se o CNPJ do emitente está credenciado para emissão de NF-e/NFC-e."
+      ],
+      [
+        "204",
+        "rejected",
+        "Rejeição: Duplicidade de NF-e [nRec:999999999999999]",
+        "Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente."
+      ],
       [
         "205",
         "rejected",
-        "Rejeição: NF-e está denegada na base de dados da SEFAZ [nRec:999999999999999]"
+        "Rejeição: NF-e está denegada na base de dados da SEFAZ [nRec:999999999999999]",
+        "A NF-e já está denegada na SEFAZ e não pode ser reenviada com o mesmo número e série."
       ],
-      ["206", "rejected", "Rejeição: NF-e já está inutilizada na Base de Dados da SEFAZ"],
-      ["207", "rejected", "Rejeição: CNPJ do emitente inválido"],
-      ["208", "rejected", "Rejeição: CNPJ do destinatário inválido"],
-      ["209", "rejected", "Rejeição: IE do emitente inválida"],
-      ["210", "rejected", "Rejeição: IE do destinatário inválida"],
-      ["211", "rejected", "Rejeição: IE do substituto inválida"],
-      ["212", "rejected", "Rejeição: Data de emissão NF-e posterior a data de recebimento"],
+      [
+        "206",
+        "rejected",
+        "Rejeição: NF-e já está inutilizada na Base de Dados da SEFAZ",
+        "A numeração informada já foi inutilizada na SEFAZ; utilize o próximo número disponível."
+      ],
+      [
+        "207",
+        "rejected",
+        "Rejeição: CNPJ do emitente inválido",
+        "Corrija o CNPJ do emitente (tag emit/CNPJ): dígito verificador ou formato inválido."
+      ],
+      [
+        "208",
+        "rejected",
+        "Rejeição: CNPJ do destinatário inválido",
+        "Corrija o CNPJ do destinatário (tag dest/CNPJ): dígito verificador ou formato inválido."
+      ],
+      [
+        "209",
+        "rejected",
+        "Rejeição: IE do emitente inválida",
+        "Corrija a Inscrição Estadual do emitente (tag emit/IE) conforme o cadastro da UF."
+      ],
+      [
+        "210",
+        "rejected",
+        "Rejeição: IE do destinatário inválida",
+        "Corrija a Inscrição Estadual do destinatário (tag dest/IE) conforme o cadastro da UF."
+      ],
+      ["211", "rejected", "Rejeição: IE do substituto inválida", nil],
+      [
+        "212",
+        "rejected",
+        "Rejeição: Data de emissão NF-e posterior a data de recebimento",
+        "Ajuste a data/hora de emissão (tag ide/dhEmi), pois está posterior ao relógio da SEFAZ."
+      ],
       [
         "213",
         "rejected",
-        "Rejeição: CNPJ-Base do Emitente difere do CNPJ-Base do Certificado Digital"
+        "Rejeição: CNPJ-Base do Emitente difere do CNPJ-Base do Certificado Digital",
+        "Use o certificado digital pertencente ao mesmo CNPJ-Base do emitente (tag emit/CNPJ)."
       ],
-      ["214", "rejected", "Rejeição: Tamanho da mensagem excedeu o limite estabelecido"],
-      ["215", "rejected", "Rejeição: Falha no schema XML"],
-      ["217", "rejected", "Rejeição: NF-e não consta na base de dados da SEFAZ"],
+      ["214", "rejected", "Rejeição: Tamanho da mensagem excedeu o limite estabelecido", nil],
+      [
+        "215",
+        "rejected",
+        "Rejeição: Falha no schema XML",
+        "Valide o XML contra os esquemas XSD oficiais da NF-e para corrigir tags obrigatórias ou formatos."
+      ],
+      [
+        "217",
+        "rejected",
+        "Rejeição: NF-e não consta na base de dados da SEFAZ",
+        "Verifique a chave de acesso e o ambiente (produção/homologação); a NF-e não consta na SEFAZ."
+      ],
       [
         "218",
         "rejected",
-        "Rejeição: NF-e já está cancelada na base de dados da SEFAZ [nRec:999999999999999]"
+        "Rejeição: NF-e já está cancelada na base de dados da SEFAZ [nRec:999999999999999]",
+        "A NF-e já está cancelada na SEFAZ; não é necessário reenviar o cancelamento."
       ],
-      ["219", "rejected", "Rejeição: Circulação da NF-e verificada"],
+      ["219", "rejected", "Rejeição: Circulação da NF-e verificada", nil],
       [
         "220",
         "rejected",
-        "Rejeição: Destinatário com identificação igual à identificação do emitente"
+        "Rejeição: Destinatário com identificação igual à identificação do emitente",
+        nil
       ],
-      ["221", "rejected", "Rejeição: Confirmado o recebimento da NF-e pelo destinatário"],
-      ["222", "rejected", "Rejeição: Protocolo de Autorização de Uso difere do cadastrado"],
+      ["221", "rejected", "Rejeição: Confirmado o recebimento da NF-e pelo destinatário", nil],
+      ["222", "rejected", "Rejeição: Protocolo de Autorização de Uso difere do cadastrado", nil],
       [
         "223",
         "rejected",
-        "Rejeição: CNPJ/CPF do transmissor do lote difere do CNPJ/CPF do transmissor da consulta"
+        "Rejeição: CNPJ/CPF do transmissor do lote difere do CNPJ/CPF do transmissor da consulta",
+        nil
       ],
-      ["224", "rejected", "Rejeição: A faixa inicial é maior que a faixa final"],
-      ["225", "rejected", "Rejeição: Falha no Schema XML do lote de NFe"],
-      ["226", "rejected", "Rejeição: Código da UF do Emitente diverge da UF autorizadora"],
-      ["227", "rejected", "Rejeição: CPF do Emitente difere do CPF do Certificado Digital"],
-      ["228", "rejected", "Rejeição: Data de Emissão muito atrasada"],
-      ["229", "rejected", "Rejeição: IE do emitente não informada"],
-      ["230", "rejected", "Rejeição: IE do emitente não cadastrada"],
-      ["231", "rejected", "Rejeição: IE do emitente não vinculada ao CNPJ"],
-      ["232", "rejected", "Rejeição: IE do destinatário não informada"],
-      ["233", "rejected", "Rejeição: IE do destinatário não cadastrada"],
-      ["234", "rejected", "Rejeição: IE do destinatário não vinculada ao CNPJ"],
-      ["235", "rejected", "Rejeição: Inscrição SUFRAMA inválida"],
-      ["236", "rejected", "Rejeição: Chave de Acesso com dígito verificador inválido"],
-      ["237", "rejected", "Rejeição: CPF do destinatário inválido"],
-      ["239", "rejected", "Rejeição: Versão do arquivo XML não suportada (NT 2108.004)"],
-      ["240", "rejected", "Rejeição: Irregularidade Fiscal do Emitente"],
-      ["241", "rejected", "Rejeição: Um número da faixa já foi utilizado"],
-      ["243", "rejected", "Rejeição: XML Mal Formado"],
+      ["224", "rejected", "Rejeição: A faixa inicial é maior que a faixa final", nil],
+      [
+        "225",
+        "rejected",
+        "Rejeição: Falha no Schema XML do lote de NFe",
+        "Valide o XML do lote (enviNFe) contra os esquemas XSD oficiais da NF-e."
+      ],
+      [
+        "226",
+        "rejected",
+        "Rejeição: Código da UF do Emitente diverge da UF autorizadora",
+        "Alinhe o código da UF do emitente (tag ide/cUF) com o Web Service da UF autorizadora."
+      ],
+      ["227", "rejected", "Rejeição: CPF do Emitente difere do CPF do Certificado Digital", nil],
+      [
+        "228",
+        "rejected",
+        "Rejeição: Data de Emissão muito atrasada",
+        "Corrija a data de emissão (tag ide/dhEmi), pois excede o prazo retroativo aceito pela UF."
+      ],
+      [
+        "229",
+        "rejected",
+        "Rejeição: IE do emitente não informada",
+        "Informe a Inscrição Estadual do emitente (tag emit/IE)."
+      ],
+      [
+        "230",
+        "rejected",
+        "Rejeição: IE do emitente não cadastrada",
+        "Verifique se a Inscrição Estadual do emitente está cadastrada na SEFAZ da UF."
+      ],
+      [
+        "231",
+        "rejected",
+        "Rejeição: IE do emitente não vinculada ao CNPJ",
+        "Informe uma Inscrição Estadual vinculada ao CNPJ do emitente no cadastro da SEFAZ."
+      ],
+      [
+        "232",
+        "rejected",
+        "Rejeição: IE do destinatário não informada",
+        "Informe a Inscrição Estadual do destinatário (tag dest/IE) ou ajuste indIEDest."
+      ],
+      ["233", "rejected", "Rejeição: IE do destinatário não cadastrada", nil],
+      ["234", "rejected", "Rejeição: IE do destinatário não vinculada ao CNPJ", nil],
+      [
+        "235",
+        "rejected",
+        "Rejeição: Inscrição SUFRAMA inválida",
+        "Corrija o código de inscrição SUFRAMA (tag dest/ISUF)."
+      ],
+      [
+        "236",
+        "rejected",
+        "Rejeição: Chave de Acesso com dígito verificador inválido",
+        "Recalcule o dígito verificador (posição 44, módulo 11) da chave de acesso da NF-e."
+      ],
+      ["237", "rejected", "Rejeição: CPF do destinatário inválido", nil],
+      ["239", "rejected", "Rejeição: Versão do arquivo XML não suportada (NT 2108.004)", nil],
+      ["240", "rejected", "Rejeição: Irregularidade Fiscal do Emitente", nil],
+      ["241", "rejected", "Rejeição: Um número da faixa já foi utilizado", nil],
+      ["243", "rejected", "Rejeição: XML Mal Formado", nil],
       [
         "244",
         "rejected",
-        "Rejeição: Processo de Emissão pelo Contribuinte incompatível com a Série da NF"
+        "Rejeição: Processo de Emissão pelo Contribuinte incompatível com a Série da NF",
+        nil
       ],
-      ["245", "rejected", "Rejeição: CNPJ Emitente não cadastrado"],
-      ["246", "rejected", "Rejeição: CNPJ Destinatário não cadastrado"],
-      ["247", "rejected", "Rejeição: Sigla da UF do Emitente diverge da UF autorizadora"],
-      ["248", "rejected", "Rejeição: UF do Recibo diverge da UF autorizadora"],
-      ["249", "rejected", "Rejeição: UF da Chave de Acesso diverge da UF autorizadora"],
-      ["250", "rejected", "Rejeição: UF diverge da UF autorizadora"],
-      ["251", "rejected", "Rejeição: UF/Município destinatário não pertence a SUFRAMA"],
-      ["252", "rejected", "Rejeição: Ambiente informado diverge do Ambiente de recebimento"],
-      ["253", "rejected", "Rejeição: Digito Verificador da chave de acesso composta inválida"],
-      ["254", "rejected", "Rejeição: NF-e complementar não possui NF referenciada"],
-      ["255", "rejected", "Rejeição: NF-e complementar possui mais de uma NF referenciada"],
+      ["245", "rejected", "Rejeição: CNPJ Emitente não cadastrado", nil],
+      ["246", "rejected", "Rejeição: CNPJ Destinatário não cadastrado", nil],
+      ["247", "rejected", "Rejeição: Sigla da UF do Emitente diverge da UF autorizadora", nil],
+      ["248", "rejected", "Rejeição: UF do Recibo diverge da UF autorizadora", nil],
+      ["249", "rejected", "Rejeição: UF da Chave de Acesso diverge da UF autorizadora", nil],
+      ["250", "rejected", "Rejeição: UF diverge da UF autorizadora", nil],
+      ["251", "rejected", "Rejeição: UF/Município destinatário não pertence a SUFRAMA", nil],
+      ["252", "rejected", "Rejeição: Ambiente informado diverge do Ambiente de recebimento", nil],
+      [
+        "253",
+        "rejected",
+        "Rejeição: Digito Verificador da chave de acesso composta inválida",
+        nil
+      ],
+      ["254", "rejected", "Rejeição: NF-e complementar não possui NF referenciada", nil],
+      ["255", "rejected", "Rejeição: NF-e complementar possui mais de uma NF referenciada", nil],
       [
         "256",
         "rejected",
-        "Rejeição: Uma NF-e da faixa já está inutilizada na Base de dados da SEFAZ"
+        "Rejeição: Uma NF-e da faixa já está inutilizada na Base de dados da SEFAZ",
+        nil
       ],
-      ["257", "rejected", "Rejeição: Solicitante não habilitado para emissão da NF-e"],
-      ["258", "rejected", "Rejeição: CNPJ da consulta inválido"],
-      ["259", "rejected", "Rejeição: CNPJ da consulta não cadastrado como contribuinte na UF"],
-      ["260", "rejected", "Rejeição: IE da consulta inválida"],
-      ["261", "rejected", "Rejeição: IE da consulta não cadastrada como contribuinte na UF"],
-      ["262", "rejected", "Rejeição: UF não fornece consulta por CPF"],
-      ["263", "rejected", "Rejeição: CPF da consulta inválido"],
-      ["264", "rejected", "Rejeição: CPF da consulta não cadastrado como contribuinte na UF"],
-      ["265", "rejected", "Rejeição: Sigla da UF da consulta difere da UF do Web Service"],
-      ["266", "rejected", "Rejeição: Série utilizada não permitida no Web Service"],
-      ["267", "rejected", "Rejeição: Chave de Acesso referenciada inexistente [nRef: xxx]"],
-      ["268", "rejected", "Rejeição: NF Complementar referencia uma outra NF-e Complementar"],
+      ["257", "rejected", "Rejeição: Solicitante não habilitado para emissão da NF-e", nil],
+      ["258", "rejected", "Rejeição: CNPJ da consulta inválido", nil],
+      [
+        "259",
+        "rejected",
+        "Rejeição: CNPJ da consulta não cadastrado como contribuinte na UF",
+        nil
+      ],
+      ["260", "rejected", "Rejeição: IE da consulta inválida", nil],
+      ["261", "rejected", "Rejeição: IE da consulta não cadastrada como contribuinte na UF", nil],
+      ["262", "rejected", "Rejeição: UF não fornece consulta por CPF", nil],
+      ["263", "rejected", "Rejeição: CPF da consulta inválido", nil],
+      [
+        "264",
+        "rejected",
+        "Rejeição: CPF da consulta não cadastrado como contribuinte na UF",
+        nil
+      ],
+      ["265", "rejected", "Rejeição: Sigla da UF da consulta difere da UF do Web Service", nil],
+      ["266", "rejected", "Rejeição: Série utilizada não permitida no Web Service", nil],
+      ["267", "rejected", "Rejeição: Chave de Acesso referenciada inexistente [nRef: xxx]", nil],
+      [
+        "268",
+        "rejected",
+        "Rejeição: NF Complementar referencia uma outra NF-e Complementar",
+        nil
+      ],
       [
         "269",
         "rejected",
-        "Rejeição: CNPJ/CPF Emitente da NF Complementar difere do CNPJ/CPF da NF Referenciada"
+        "Rejeição: CNPJ/CPF Emitente da NF Complementar difere do CNPJ/CPF da NF Referenciada",
+        nil
       ],
-      ["270", "rejected", "Rejeição: Código Município do Fato Gerador de ICMS inexistente"],
-      ["271", "rejected", "Rejeição: Código Município do Fato Gerador: difere da UF do emitente"],
-      ["272", "rejected", "Rejeição: Código Município do Emitente inexistente"],
-      ["273", "rejected", "Rejeição: Código Município do Emitente: difere da UF do emitente"],
-      ["274", "rejected", "Rejeição: Código Município do Destinatário inexistente"],
+      ["270", "rejected", "Rejeição: Código Município do Fato Gerador de ICMS inexistente", nil],
+      [
+        "271",
+        "rejected",
+        "Rejeição: Código Município do Fato Gerador: difere da UF do emitente",
+        nil
+      ],
+      ["272", "rejected", "Rejeição: Código Município do Emitente inexistente", nil],
+      [
+        "273",
+        "rejected",
+        "Rejeição: Código Município do Emitente: difere da UF do emitente",
+        nil
+      ],
+      ["274", "rejected", "Rejeição: Código Município do Destinatário inexistente", nil],
       [
         "275",
         "rejected",
-        "Rejeição: Código Município do Destinatário: difere da UF do Destinatário"
+        "Rejeição: Código Município do Destinatário: difere da UF do Destinatário",
+        nil
       ],
-      ["276", "rejected", "Rejeição: Código Município do Local de Retirada inexistente"],
+      ["276", "rejected", "Rejeição: Código Município do Local de Retirada inexistente", nil],
       [
         "277",
         "rejected",
-        "Rejeição: Código Município do Local de Retirada: difere da UF do Local de Retirada"
+        "Rejeição: Código Município do Local de Retirada: difere da UF do Local de Retirada",
+        nil
       ],
-      ["278", "rejected", "Rejeição: Código Município do Local de Entrega inexistente"],
+      ["278", "rejected", "Rejeição: Código Município do Local de Entrega inexistente", nil],
       [
         "279",
         "rejected",
-        "Rejeição: Código Município do Local de Entrega: difere da UF do Local de Entrega"
+        "Rejeição: Código Município do Local de Entrega: difere da UF do Local de Entrega",
+        nil
       ],
-      ["280", "rejected", "Rejeição: Certificado Transmissor inválido"],
-      ["281", "rejected", "Rejeição: Certificado Transmissor Data Validade"],
-      ["282", "rejected", "Rejeição: Certificado Transmissor sem CNPJ/CPF"],
-      ["283", "rejected", "Rejeição: Certificado Transmissor - erro Cadeia de Certificação"],
-      ["284", "rejected", "Rejeição: Certificado Transmissor revogado"],
-      ["285", "rejected", "Rejeição: Certificado Transmissor difere ICP-Brasil"],
-      ["286", "rejected", "Rejeição: Certificado Transmissor erro no acesso a LCR"],
+      ["280", "rejected", "Rejeição: Certificado Transmissor inválido", nil],
+      ["281", "rejected", "Rejeição: Certificado Transmissor Data Validade", nil],
+      ["282", "rejected", "Rejeição: Certificado Transmissor sem CNPJ/CPF", nil],
+      ["283", "rejected", "Rejeição: Certificado Transmissor - erro Cadeia de Certificação", nil],
+      ["284", "rejected", "Rejeição: Certificado Transmissor revogado", nil],
+      ["285", "rejected", "Rejeição: Certificado Transmissor difere ICP-Brasil", nil],
+      ["286", "rejected", "Rejeição: Certificado Transmissor erro no acesso a LCR", nil],
       [
         "287",
         "rejected",
-        "Rejeição: Código Município do Fato Gerador de ISSQN inexistente [nItem:nnn]"
+        "Rejeição: Código Município do Fato Gerador de ISSQN inexistente [nItem:nnn]",
+        nil
       ],
-      ["288", "rejected", "Rejeição: Código Município do Fato Gerador do Transporte inexistente"],
-      ["289", "rejected", "Rejeição: Código da UF informada diverge da UF solicitada"],
-      ["290", "rejected", "Rejeição: Certificado Assinatura inválido"],
-      ["291", "rejected", "Rejeição: Certificado Assinatura Data Validade"],
-      ["292", "rejected", "Rejeição: Certificado de Assinatura sem CNPJ/CPF"],
-      ["293", "rejected", "Rejeição: Certificado Assinatura - erro Cadeia de Certificação"],
-      ["294", "rejected", "Rejeição: Certificado Assinatura revogado"],
-      ["295", "rejected", "Rejeição: Certificado Assinatura difere ICP-Brasil"],
-      ["296", "rejected", "Rejeição: Certificado Assinatura erro no acesso a LCR"],
-      ["297", "rejected", "Rejeição: Assinatura difere do calculado"],
-      ["298", "rejected", "Rejeição: Assinatura difere do padrão do Sistema"],
-      ["301", "denied", "Uso Denegado: Irregularidade fiscal do emitente"],
-      ["302", "denied", "Uso Denegado: Irregularidade fiscal do destinatário"],
-      ["303", "denied", "Uso Denegado: Destinatário não habilitado a operar na UF"],
-      ["304", "rejected", "Rejeição: Pedido de Cancelamento para NF-e com evento da Suframa"],
-      ["305", "rejected", "Rejeição: Destinatário bloqueado na UF [NT 2019.001]"],
-      ["306", "rejected", "Rejeição: IE do destinatário não está ativa na UF [NT 2019.001]"],
+      [
+        "288",
+        "rejected",
+        "Rejeição: Código Município do Fato Gerador do Transporte inexistente",
+        nil
+      ],
+      ["289", "rejected", "Rejeição: Código da UF informada diverge da UF solicitada", nil],
+      ["290", "rejected", "Rejeição: Certificado Assinatura inválido", nil],
+      ["291", "rejected", "Rejeição: Certificado Assinatura Data Validade", nil],
+      ["292", "rejected", "Rejeição: Certificado de Assinatura sem CNPJ/CPF", nil],
+      ["293", "rejected", "Rejeição: Certificado Assinatura - erro Cadeia de Certificação", nil],
+      ["294", "rejected", "Rejeição: Certificado Assinatura revogado", nil],
+      ["295", "rejected", "Rejeição: Certificado Assinatura difere ICP-Brasil", nil],
+      ["296", "rejected", "Rejeição: Certificado Assinatura erro no acesso a LCR", nil],
+      ["297", "rejected", "Rejeição: Assinatura difere do calculado", nil],
+      ["298", "rejected", "Rejeição: Assinatura difere do padrão do Sistema", nil],
+      [
+        "301",
+        "denied",
+        "Uso Denegado: Irregularidade fiscal do emitente",
+        "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas."
+      ],
+      [
+        "302",
+        "denied",
+        "Uso Denegado: Irregularidade fiscal do destinatário",
+        "Verifique a situação cadastral do destinatário junto à SEFAZ da UF."
+      ],
+      [
+        "303",
+        "denied",
+        "Uso Denegado: Destinatário não habilitado a operar na UF",
+        "Verifique se o destinatário está habilitado a operar na UF informada."
+      ],
+      [
+        "304",
+        "rejected",
+        "Rejeição: Pedido de Cancelamento para NF-e com evento da Suframa",
+        nil
+      ],
+      ["305", "rejected", "Rejeição: Destinatário bloqueado na UF [NT 2019.001]", nil],
+      ["306", "rejected", "Rejeição: IE do destinatário não está ativa na UF [NT 2019.001]", nil],
       [
         "315",
         "rejected",
-        "Rejeição: Data de Emissão anterior ao início da autorização de Nota Fiscal na UF"
+        "Rejeição: Data de Emissão anterior ao início da autorização de Nota Fiscal na UF",
+        nil
       ],
       [
         "316",
         "rejected",
-        "Rejeição: Chave de Acesso referenciada com a mesma Chave de Acesso da Nota Fiscal atual [nOcor:nnn]"
+        "Rejeição: Chave de Acesso referenciada com a mesma Chave de Acesso da Nota Fiscal atual [nOcor:nnn]",
+        nil
       ],
       [
         "317",
         "rejected",
-        "Rejeição: NF modelo 1 referenciada com data de emissão inválida [nOcor:nnn]"
+        "Rejeição: NF modelo 1 referenciada com data de emissão inválida [nOcor:nnn]",
+        nil
       ],
-      ["318", "rejected", "Rejeição: Contranota de Produtor sem Nota Fiscal referenciada"],
+      ["318", "rejected", "Rejeição: Contranota de Produtor sem Nota Fiscal referenciada", nil],
       [
         "319",
         "rejected",
-        "Rejeição: Contranota de Produtor não pode referenciar somente Nota Fiscal de entrada"
+        "Rejeição: Contranota de Produtor não pode referenciar somente Nota Fiscal de entrada",
+        nil
       ],
       [
         "320",
         "rejected",
-        "Rejeição: Contranota de Produtor referencia somente NF de outro emitente"
+        "Rejeição: Contranota de Produtor referencia somente NF de outro emitente",
+        nil
       ],
       [
         "321",
         "rejected",
-        "Rejeição: NF-e de devolução de mercadoria não possui documento fiscal referenciado"
+        "Rejeição: NF-e de devolução de mercadoria não possui documento fiscal referenciado",
+        nil
       ],
       [
         "322",
         "rejected",
-        "Rejeição: NF de produtor referenciada com data de emissão inválida [nOcor:nnn]"
+        "Rejeição: NF de produtor referenciada com data de emissão inválida [nOcor:nnn]",
+        nil
       ],
-      ["323", "rejected", "Rejeição: CNPJ autorizado para download inválido"],
-      ["324", "rejected", "Rejeição: CNPJ do destinatário já autorizado para download"],
-      ["325", "rejected", "Rejeição: CPF autorizado para download inválido"],
-      ["326", "rejected", "Rejeição: CPF do destinatário já autorizado para download"],
+      ["323", "rejected", "Rejeição: CNPJ autorizado para download inválido", nil],
+      ["324", "rejected", "Rejeição: CNPJ do destinatário já autorizado para download", nil],
+      ["325", "rejected", "Rejeição: CPF autorizado para download inválido", nil],
+      ["326", "rejected", "Rejeição: CPF do destinatário já autorizado para download", nil],
       [
         "327",
         "rejected",
-        "Rejeição: CFOP inválido para Nota Fiscal com finalidade de devolução de mercadoria[nItem:nnn]"
+        "Rejeição: CFOP inválido para Nota Fiscal com finalidade de devolução de mercadoria[nItem:nnn]",
+        nil
       ],
       [
         "328",
         "rejected",
-        "Rejeição: CFOP de devolução de mercadoria para NF-e que não tem finalidade de devolução de mercadoria [nItem:nnn]"
+        "Rejeição: CFOP de devolução de mercadoria para NF-e que não tem finalidade de devolução de mercadoria [nItem:nnn]",
+        nil
       ],
-      ["329", "rejected", "Rejeição: Número da DI /DSI inválido"],
-      ["330", "rejected", "Rejeição: Informar o Valor da AFRMM na importação por via marítima"],
+      ["329", "rejected", "Rejeição: Número da DI /DSI inválido", nil],
+      [
+        "330",
+        "rejected",
+        "Rejeição: Informar o Valor da AFRMM na importação por via marítima",
+        nil
+      ],
       [
         "331",
         "rejected",
-        "Rejeição: Informar o CNPJ do adquirente ou do encomendante nesta forma de importação"
+        "Rejeição: Informar o CNPJ do adquirente ou do encomendante nesta forma de importação",
+        nil
       ],
       [
         "332",
         "rejected",
-        "Rejeição: CNPJ do adquirente ou do encomendante da importação inválido"
+        "Rejeição: CNPJ do adquirente ou do encomendante da importação inválido",
+        nil
       ],
       [
         "333",
         "rejected",
-        "Rejeição: Informar a UF do adquirente ou do encomendante nesta forma de importação"
+        "Rejeição: Informar a UF do adquirente ou do encomendante nesta forma de importação",
+        nil
       ],
-      ["334", "rejected", "Rejeição: Número do processo de drawback não informado na importação"],
-      ["335", "rejected", "Rejeição: Número do processo de drawback na importação inválido"],
+      [
+        "334",
+        "rejected",
+        "Rejeição: Número do processo de drawback não informado na importação",
+        nil
+      ],
+      ["335", "rejected", "Rejeição: Número do processo de drawback na importação inválido", nil],
       [
         "336",
         "rejected",
-        "Rejeição: Informado o grupo de exportação no item em operação que não é com exterior [nItem: nnn]"
+        "Rejeição: Informado o grupo de exportação no item em operação que não é com exterior [nItem: nnn]",
+        nil
       ],
-      ["337", "rejected", "Rejeição: NFC-e para emitente pessoa física"],
-      ["338", "rejected", "Rejeição: Número do processo de drawback não informado na exportação"],
-      ["339", "rejected", "Rejeição: Número do processo de drawback na exportação inválido"],
-      ["340", "rejected", "Rejeição: Não informado o grupo de exportação indireta no item"],
-      ["341", "rejected", "Rejeição: Número do registro de exportação inválido"],
+      ["337", "rejected", "Rejeição: NFC-e para emitente pessoa física", nil],
+      [
+        "338",
+        "rejected",
+        "Rejeição: Número do processo de drawback não informado na exportação",
+        nil
+      ],
+      ["339", "rejected", "Rejeição: Número do processo de drawback na exportação inválido", nil],
+      ["340", "rejected", "Rejeição: Não informado o grupo de exportação indireta no item", nil],
+      ["341", "rejected", "Rejeição: Número do registro de exportação inválido", nil],
       [
         "342",
         "rejected",
-        "Rejeição: Chave de Acesso informada na Exportação Indireta com DV inválido"
+        "Rejeição: Chave de Acesso informada na Exportação Indireta com DV inválido",
+        nil
       ],
       [
         "343",
         "rejected",
-        "Rejeição: Modelo da NF-e informada na Exportação Indireta diferente de 55"
+        "Rejeição: Modelo da NF-e informada na Exportação Indireta diferente de 55",
+        nil
       ],
       [
         "344",
         "rejected",
-        "Rejeição: Duplicidade de NF-e informada na Exportação Indireta (Chave de Acesso informada mais de uma vez)"
+        "Rejeição: Duplicidade de NF-e informada na Exportação Indireta (Chave de Acesso informada mais de uma vez)",
+        nil
       ],
       [
         "345",
         "rejected",
-        "Rejeição: Chave de Acesso informada na Exportação Indireta não consta como NF-e referenciada"
+        "Rejeição: Chave de Acesso informada na Exportação Indireta não consta como NF-e referenciada",
+        nil
       ],
       [
         "346",
         "rejected",
-        "Rejeição: Somatório das quantidades informadas na Exportação Indireta não corresponde a quantidade total do item"
+        "Rejeição: Somatório das quantidades informadas na Exportação Indireta não corresponde a quantidade total do item",
+        nil
       ],
       [
         "347",
         "rejected",
-        "Rejeição: Informada IE do substituto tributário em operação que não é interestadual"
+        "Rejeição: Informada IE do substituto tributário em operação que não é interestadual",
+        nil
       ],
-      ["348", "rejected", "Rejeição: NFC-e com grupo RECOPI"],
-      ["349", "rejected", "Rejeição: Número RECOPI não informado"],
-      ["350", "rejected", "Rejeição: Número RECOPI inválido"],
+      ["348", "rejected", "Rejeição: NFC-e com grupo RECOPI", nil],
+      ["349", "rejected", "Rejeição: Número RECOPI não informado", nil],
+      ["350", "rejected", "Rejeição: Número RECOPI inválido", nil],
       [
         "351",
         "rejected",
-        "Rejeição: Valor do ICMS da Operação no CST=51 difere do produto BC e Alíquota [ nItem: 999]"
+        "Rejeição: Valor do ICMS da Operação no CST=51 difere do produto BC e Alíquota [ nItem: 999]",
+        nil
       ],
       [
         "352",
         "rejected",
-        "Rejeição: Valor do ICMS Diferido no CST=51 difere do produto Valor ICMS Operação e percentual diferimento [nItem: 999]"
+        "Rejeição: Valor do ICMS Diferido no CST=51 difere do produto Valor ICMS Operação e percentual diferimento [nItem: 999]",
+        nil
       ],
       [
         "353",
         "rejected",
-        "Rejeição: Valor do ICMS no CST=51 não corresponde a diferença do ICMS operação e ICMS diferido [nItem: 999]"
+        "Rejeição: Valor do ICMS no CST=51 não corresponde a diferença do ICMS operação e ICMS diferido [nItem: 999]",
+        nil
       ],
       [
         "354",
         "rejected",
-        "Rejeição: Informado grupo de devolução de tributos para NF-e que não tem finalidade de devolução de mercadoria"
+        "Rejeição: Informado grupo de devolução de tributos para NF-e que não tem finalidade de devolução de mercadoria",
+        nil
       ],
-      ["355", "rejected", "Rejeição: Informar o local de saída do Pais no caso da exportação"],
+      [
+        "355",
+        "rejected",
+        "Rejeição: Informar o local de saída do Pais no caso da exportação",
+        nil
+      ],
       [
         "356",
         "rejected",
-        "Rejeição: Informar o local de saída do Pais somente no caso da exportação"
+        "Rejeição: Informar o local de saída do Pais somente no caso da exportação",
+        nil
       ],
       [
         "357",
         "rejected",
-        "Rejeição: Chave de Acesso do grupo de Exportação Indireta inexistente [nRef: xxx]"
+        "Rejeição: Chave de Acesso do grupo de Exportação Indireta inexistente [nRef: xxx]",
+        nil
       ],
       [
         "358",
         "rejected",
-        "Rejeição: Chave de Acesso do grupo de Exportação Indireta cancelada ou denegada [nRef: xxx ]"
+        "Rejeição: Chave de Acesso do grupo de Exportação Indireta cancelada ou denegada [nRef: xxx ]",
+        nil
       ],
       [
         "359",
         "rejected",
-        "Rejeição: NF-e de venda a Órgão Público sem informar a Nota de Empenho"
+        "Rejeição: NF-e de venda a Órgão Público sem informar a Nota de Empenho",
+        nil
       ],
-      ["360", "rejected", "Rejeição: NF-e com Nota de Empenho inválida para a UF."],
-      ["361", "rejected", "Rejeição: NF-e com Nota de Empenho inexistente na UF."],
-      ["362", "rejected", "Rejeição: Venda de combustível sem informação do Transportador"],
+      ["360", "rejected", "Rejeição: NF-e com Nota de Empenho inválida para a UF.", nil],
+      ["361", "rejected", "Rejeição: NF-e com Nota de Empenho inexistente na UF.", nil],
+      ["362", "rejected", "Rejeição: Venda de combustível sem informação do Transportador", nil],
       [
         "363",
         "rejected",
-        "Rejeição: IE do substituto tributário idêntica à IE do emitente ou do destinatário"
+        "Rejeição: IE do substituto tributário idêntica à IE do emitente ou do destinatário",
+        nil
       ],
       [
         "364",
         "rejected",
-        "Rejeição: Total do valor da dedução do ISS difere do somatório dos itens"
+        "Rejeição: Total do valor da dedução do ISS difere do somatório dos itens",
+        nil
       ],
-      ["365", "rejected", "Rejeição: Total de outras retenções difere do somatório dos itens"],
+      [
+        "365",
+        "rejected",
+        "Rejeição: Total de outras retenções difere do somatório dos itens",
+        nil
+      ],
       [
         "366",
         "rejected",
-        "Rejeição: Total do desconto incondicionado ISS difere do somatório dos itens"
+        "Rejeição: Total do desconto incondicionado ISS difere do somatório dos itens",
+        nil
       ],
       [
         "367",
         "rejected",
-        "Rejeição: Total do desconto condicionado ISS difere do somatório dos itens"
+        "Rejeição: Total do desconto condicionado ISS difere do somatório dos itens",
+        nil
       ],
-      ["368", "rejected", "Rejeição: Total de ISS retido difere do somatório dos itens"],
-      ["369", "rejected", "Rejeição: Não informado o grupo avulsa na emissão pelo Fisco"],
+      ["368", "rejected", "Rejeição: Total de ISS retido difere do somatório dos itens", nil],
+      ["369", "rejected", "Rejeição: Não informado o grupo avulsa na emissão pelo Fisco", nil],
       [
         "370",
         "rejected",
-        "Rejeição: Processo de emissão pelo Fisco com Tipo de Emissão inválido"
+        "Rejeição: Processo de emissão pelo Fisco com Tipo de Emissão inválido",
+        nil
       ],
       [
         "372",
         "rejected",
-        "Rejeição: Destinatário com identificação de estrangeiro com caracteres inválidos"
+        "Rejeição: Destinatário com identificação de estrangeiro com caracteres inválidos",
+        nil
       ],
       [
         "373",
         "rejected",
-        "Rejeição: Descrição do primeiro item diferente de NOTA FISCAL EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL [nItem:nnn]"
+        "Rejeição: Descrição do primeiro item diferente de NOTA FISCAL EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL [nItem:nnn]",
+        nil
       ],
-      ["374", "rejected", "Rejeição: CFOP incompatível com o grupo de tributação [nItem: nnn]"],
+      [
+        "374",
+        "rejected",
+        "Rejeição: CFOP incompatível com o grupo de tributação [nItem: nnn]",
+        nil
+      ],
       [
         "375",
         "rejected",
-        "Rejeição: NF-e com lançamento relativo a Cupom Fiscal referencia uma NFC-e [nItem: nnn]"
+        "Rejeição: NF-e com lançamento relativo a Cupom Fiscal referencia uma NFC-e [nItem: nnn]",
+        nil
       ],
-      ["376", "rejected", "Rejeição: Data do Desembaraço Aduaneiro inválida [nItem: nnn]"],
-      ["377", "rejected", "Rejeição: Código de País do destinatário inexistente"],
+      ["376", "rejected", "Rejeição: Data do Desembaraço Aduaneiro inválida [nItem: nnn]", nil],
+      ["377", "rejected", "Rejeição: Código de País do destinatário inexistente", nil],
       [
         "378",
         "rejected",
-        "Rejeição: Grupo de Combustível sem a informação de Encerrante [nItem: nnn]"
+        "Rejeição: Grupo de Combustível sem a informação de Encerrante [nItem: nnn]",
+        nil
       ],
       [
         "379",
         "rejected",
-        "Rejeição: Grupo de Encerrante na NF-e (modelo 55) para CFOP diferente de venda de combustível para consumidor final [nItem:nnn]"
+        "Rejeição: Grupo de Encerrante na NF-e (modelo 55) para CFOP diferente de venda de combustível para consumidor final [nItem:nnn]",
+        nil
       ],
       [
         "380",
         "rejected",
-        "Rejeição: Valor do Encerrante final não é superior ao Encerrante inicial [nItem: nnn]"
+        "Rejeição: Valor do Encerrante final não é superior ao Encerrante inicial [nItem: nnn]",
+        nil
       ],
       [
         "381",
         "rejected",
-        "Rejeição: Grupo de tributação ICMS90, informando dados do ICMS-ST [nItem:nnn]"
+        "Rejeição: Grupo de tributação ICMS90, informando dados do ICMS-ST [nItem:nnn]",
+        nil
       ],
-      ["382", "rejected", "Rejeição: CFOP não permitido para o CST informado [nItem:nnn]"],
-      ["383", "rejected", "Rejeição: Item com CSOSN indevido [nItem: nnn]"],
-      ["384", "rejected", "Rejeição: CSOSN não permitido para a UF [nItem: nnn]"],
+      ["382", "rejected", "Rejeição: CFOP não permitido para o CST informado [nItem:nnn]", nil],
+      ["383", "rejected", "Rejeição: Item com CSOSN indevido [nItem: nnn]", nil],
+      ["384", "rejected", "Rejeição: CSOSN não permitido para a UF [nItem: nnn]", nil],
       [
         "385",
         "rejected",
-        "Rejeição: Grupo de tributação ICMSSN900, informando dados do ICMS-ST [nItem: nnn]"
+        "Rejeição: Grupo de tributação ICMSSN900, informando dados do ICMS-ST [nItem: nnn]",
+        nil
       ],
-      ["386", "rejected", "Rejeição: CFOP não permitido para o CSOSN informado [nItem: nnn]"],
-      ["387", "rejected", "Rejeição: Código de Enquadramento Legal do IPI inválido [nItem: nnn]"],
+      [
+        "386",
+        "rejected",
+        "Rejeição: CFOP não permitido para o CSOSN informado [nItem: nnn]",
+        nil
+      ],
+      [
+        "387",
+        "rejected",
+        "Rejeição: Código de Enquadramento Legal do IPI inválido [nItem: nnn]",
+        nil
+      ],
       [
         "388",
         "rejected",
-        "Rejeição: Código de Situação Tributária do IPI incompatível com o Código de Enquadramento Legal do IPI [nItem: nnn]"
+        "Rejeição: Código de Situação Tributária do IPI incompatível com o Código de Enquadramento Legal do IPI [nItem: nnn]",
+        nil
       ],
-      ["389", "rejected", "Rejeição: Código Município ISSQN inexistente [nItem:nnn]"],
+      ["389", "rejected", "Rejeição: Código Município ISSQN inexistente [nItem:nnn]", nil],
       [
         "390",
         "rejected",
-        "Rejeição: Nota Fiscal com grupo de devolução de Tributos [nItem: nnn]"
+        "Rejeição: Nota Fiscal com grupo de devolução de Tributos [nItem: nnn]",
+        nil
       ],
       [
         "391",
         "rejected",
-        "Rejeição: Não informados os dados do cartão de crédito / débito nas Formas de Pagamento da Nota Fiscal"
+        "Rejeição: Não informados os dados do cartão de crédito / débito nas Formas de Pagamento da Nota Fiscal",
+        nil
       ],
       [
         "392",
         "rejected",
-        "Rejeição: Não informados os dados da operação de pagamento por cartão de crédito / débito"
+        "Rejeição: Não informados os dados da operação de pagamento por cartão de crédito / débito",
+        nil
       ],
-      ["393", "rejected", "Rejeição: NF-e com o grupo de Informações Suplementares"],
-      ["394", "rejected", "Rejeição: Nota Fiscal sem a informação do QR-Code"],
+      ["393", "rejected", "Rejeição: NF-e com o grupo de Informações Suplementares", nil],
+      ["394", "rejected", "Rejeição: Nota Fiscal sem a informação do QR-Code", nil],
       [
         "395",
         "rejected",
-        "Rejeição: Endereço do site da UF da Consulta via QR-Code diverge do previsto"
+        "Rejeição: Endereço do site da UF da Consulta via QR-Code diverge do previsto",
+        nil
       ],
       [
         "396",
         "rejected",
-        "Rejeição: Parâmetro do QR-Code inexistente: [Nome do parâmetro do QR Code: xxx)]"
+        "Rejeição: Parâmetro do QR-Code inexistente: [Nome do parâmetro do QR Code: xxx)]",
+        nil
       ],
       [
         "397",
         "rejected",
-        "Rejeição: Parâmetro do QR-Code divergente da Nota Fiscal: [Nome do parâmetro do QR Code:: xxx)]"
+        "Rejeição: Parâmetro do QR-Code divergente da Nota Fiscal: [Nome do parâmetro do QR Code:: xxx)]",
+        nil
       ],
       [
         "398",
         "rejected",
-        "Rejeição: Parâmetro Versão informada no QR-Code diverge do previsto (“2”)"
+        "Rejeição: Parâmetro Versão informada no QR-Code diverge do previsto (“2”)",
+        nil
       ],
       [
         "399",
         "rejected",
-        "Rejeição: Parâmetro de Identificação do destinatário no QR-Code para Nota Fiscal sem identificação do destinatário"
+        "Rejeição: Parâmetro de Identificação do destinatário no QR-Code para Nota Fiscal sem identificação do destinatário",
+        nil
       ],
       [
         "400",
         "rejected",
-        "Rejeição: Parâmetro do QR-Code não está no formato hexadecimal: [Nome do parâmetro do QR Code: xxx)]"
+        "Rejeição: Parâmetro do QR-Code não está no formato hexadecimal: [Nome do parâmetro do QR Code: xxx)]",
+        nil
       ],
-      ["401", "rejected", "Rejeição: CPF do emitente inválido"],
-      ["402", "rejected", "Rejeição: XML da área de dados com codificação diferente de UTF-8"],
+      ["401", "rejected", "Rejeição: CPF do emitente inválido", nil],
+      [
+        "402",
+        "rejected",
+        "Rejeição: XML da área de dados com codificação diferente de UTF-8",
+        nil
+      ],
       [
         "403",
         "rejected",
-        "Rejeição: O grupo de informações da NF-e avulsa é de uso exclusivo do Fisco"
+        "Rejeição: O grupo de informações da NF-e avulsa é de uso exclusivo do Fisco",
+        nil
       ],
-      ["404", "rejected", "Rejeição: Uso de prefixo de namespace não permitido"],
+      ["404", "rejected", "Rejeição: Uso de prefixo de namespace não permitido", nil],
       [
         "407",
         "rejected",
-        "Rejeição: CPF do Emitente somente no serviço de Nota Fiscal Avulsa no site do Fisco"
+        "Rejeição: CPF do Emitente somente no serviço de Nota Fiscal Avulsa no site do Fisco",
+        nil
       ],
-      ["408", "rejected", "Rejeição: Evento não disponível para Autor pessoa física"],
+      ["408", "rejected", "Rejeição: Evento não disponível para Autor pessoa física", nil],
       [
         "410",
         "rejected",
-        "Rejeição: UF informada no campo cUF não é atendida pelo WebService (NT 2018.004)"
+        "Rejeição: UF informada no campo cUF não é atendida pelo WebService (NT 2018.004)",
+        nil
       ],
-      ["417", "rejected", "Rejeição: Total do ICMS superior ao valor limite estabelecido"],
-      ["418", "rejected", "Rejeição: Total do ICMS ST superior ao valor limite estabelecido"],
-      ["434", "rejected", "Rejeição: NF-e sem indicativo do intermediador (NT 2020.006)"],
+      ["417", "rejected", "Rejeição: Total do ICMS superior ao valor limite estabelecido", nil],
+      [
+        "418",
+        "rejected",
+        "Rejeição: Total do ICMS ST superior ao valor limite estabelecido",
+        nil
+      ],
+      ["434", "rejected", "Rejeição: NF-e sem indicativo do intermediador (NT 2020.006)", nil],
       [
         "435",
         "rejected",
-        "Rejeição: NF-e não pode ter o indicativo do intermediador (NT 2020.006)"
+        "Rejeição: NF-e não pode ter o indicativo do intermediador (NT 2020.006)",
+        nil
       ],
-      ["436", "rejected", "Rejeição: Informado 99-Outros como meio de pagamento (NT 2020.006)"],
-      ["437", "rejected", "Rejeição: CNPJ da instituição de pagamento inválido (NT 2020.006)"],
+      [
+        "436",
+        "rejected",
+        "Rejeição: Informado 99-Outros como meio de pagamento (NT 2020.006)",
+        nil
+      ],
+      [
+        "437",
+        "rejected",
+        "Rejeição: CNPJ da instituição de pagamento inválido (NT 2020.006)",
+        nil
+      ],
       [
         "438",
         "rejected",
-        "Rejeição: Obrigatória as informações do intermediador da transação para operação por site de terceiros (NT 2020.006)"
+        "Rejeição: Obrigatória as informações do intermediador da transação para operação por site de terceiros (NT 2020.006)",
+        nil
       ],
       [
         "439",
         "rejected",
-        "Rejeição: Informações do intermediador da transação para operação por site de terceiros preenchido indevidamente (NT 2020.006)"
+        "Rejeição: Informações do intermediador da transação para operação por site de terceiros preenchido indevidamente (NT 2020.006)",
+        nil
       ],
-      ["440", "rejected", "Rejeição: CNPJ do intermediador da transação inválido (NT 2020.006)"],
-      ["450", "rejected", "Rejeição: Modelo da NF-e diferente de 55"],
+      [
+        "440",
+        "rejected",
+        "Rejeição: CNPJ do intermediador da transação inválido (NT 2020.006)",
+        nil
+      ],
+      ["450", "rejected", "Rejeição: Modelo da NF-e diferente de 55", nil],
       [
         "451",
         "rejected",
-        "Rejeição: Processo de Emissão pelo Fisco incompatível com a Série da NF"
+        "Rejeição: Processo de Emissão pelo Fisco incompatível com a Série da NF",
+        nil
       ],
-      ["453", "rejected", "Rejeição: Ano de inutilização não pode ser superior ao Ano atual"],
-      ["454", "rejected", "Rejeição: Ano de inutilização não pode ser inferior a 2006"],
-      ["455", "rejected", "Rejeição: Órgão Autor do evento diferente da UF da Chave de Acesso"],
+      [
+        "453",
+        "rejected",
+        "Rejeição: Ano de inutilização não pode ser superior ao Ano atual",
+        nil
+      ],
+      ["454", "rejected", "Rejeição: Ano de inutilização não pode ser inferior a 2006", nil],
+      [
+        "455",
+        "rejected",
+        "Rejeição: Órgão Autor do evento diferente da UF da Chave de Acesso",
+        nil
+      ],
       [
         "461",
         "rejected",
-        "Rejeição: Informado campos de percentual de GLP e/ou GLGNn e/ou GLGNi para produto diferente de GLP [nItem: 999]"
+        "Rejeição: Informado campos de percentual de GLP e/ou GLGNn e/ou GLGNi para produto diferente de GLP [nItem: 999]",
+        nil
       ],
       [
         "462",
         "rejected",
-        "Rejeição: Código Identificador do CSC no QR-Code não cadastrado na SEFAZ"
+        "Rejeição: Código Identificador do CSC no QR-Code não cadastrado na SEFAZ",
+        nil
       ],
       [
         "463",
         "rejected",
-        "Rejeição: Código Identificador do CSC no QR-Code foi revogado pela empresa"
+        "Rejeição: Código Identificador do CSC no QR-Code foi revogado pela empresa",
+        nil
       ],
-      ["464", "rejected", "Rejeição: Código de Hash no QR-Code difere do calculado"],
-      ["465", "rejected", "Rejeição: Número de Controle da FCI inexistente"],
-      ["466", "rejected", "Rejeição: Evento com Tipo de Autor incompatível"],
-      ["467", "rejected", "Rejeição: Dados da NF-e divergentes do EPEC [tag: xxxx]"],
-      ["468", "rejected", "Rejeição: NF-e com Tipo Emissão = 4, sem EPEC correspondente"],
-      ["471", "rejected", "Rejeição: Informado NCM=00 indevidamente"],
-      ["472", "rejected", "Rejeição: CPF consultado difere do CPF do Certificado Digital"],
-      ["476", "rejected", "Rejeição: Código da UF diverge da UF da primeira NF-e do Lote"],
+      ["464", "rejected", "Rejeição: Código de Hash no QR-Code difere do calculado", nil],
+      ["465", "rejected", "Rejeição: Número de Controle da FCI inexistente", nil],
+      ["466", "rejected", "Rejeição: Evento com Tipo de Autor incompatível", nil],
+      ["467", "rejected", "Rejeição: Dados da NF-e divergentes do EPEC [tag: xxxx]", nil],
+      ["468", "rejected", "Rejeição: NF-e com Tipo Emissão = 4, sem EPEC correspondente", nil],
+      ["471", "rejected", "Rejeição: Informado NCM=00 indevidamente", nil],
+      ["472", "rejected", "Rejeição: CPF consultado difere do CPF do Certificado Digital", nil],
+      ["476", "rejected", "Rejeição: Código da UF diverge da UF da primeira NF-e do Lote", nil],
       [
         "477",
         "rejected",
-        "Rejeição: Código do órgão diverge do órgão do primeiro evento do Lote"
+        "Rejeição: Código do órgão diverge do órgão do primeiro evento do Lote",
+        nil
       ],
       [
         "478",
         "rejected",
-        "Rejeição: Local da entrega não informado para faturamento direto de veículos novos"
+        "Rejeição: Local da entrega não informado para faturamento direto de veículos novos",
+        nil
       ],
       [
         "479",
         "rejected",
-        "Rejeição: Data de Emissão anterior a data de credenciamento ou anterior a Data de Abertura do estabelecimento"
+        "Rejeição: Data de Emissão anterior a data de credenciamento ou anterior a Data de Abertura do estabelecimento",
+        nil
       ],
-      ["480", "rejected", "Rejeição: Código Município do Emitente diverge do cadastrado na UF"],
+      [
+        "480",
+        "rejected",
+        "Rejeição: Código Município do Emitente diverge do cadastrado na UF",
+        nil
+      ],
       [
         "481",
         "rejected",
-        "Rejeição: Código Regime Tributário do emitente diverge do cadastro na SEFAZ"
+        "Rejeição: Código Regime Tributário do emitente diverge do cadastro na SEFAZ",
+        nil
       ],
       [
         "482",
         "rejected",
-        "Rejeição: Código do Município do Destinatário diverge do cadastrado na UF"
+        "Rejeição: Código do Município do Destinatário diverge do cadastrado na UF",
+        nil
       ],
-      ["483", "rejected", "Rejeição: Valor do desconto maior que valor do produto [nItem: nnn]"],
+      [
+        "483",
+        "rejected",
+        "Rejeição: Valor do desconto maior que valor do produto [nItem: nnn]",
+        nil
+      ],
       [
         "484",
         "rejected",
-        "Rejeição: Chave de Acesso com tipo de emissão diferente de 4 (posição 35 da Chave de Acesso)"
+        "Rejeição: Chave de Acesso com tipo de emissão diferente de 4 (posição 35 da Chave de Acesso)",
+        nil
       ],
       [
         "485",
         "rejected",
-        "Rejeição: Duplicidade de numeração do EPEC (Modelo, CNPJ ou CPF, Série e Número)"
+        "Rejeição: Duplicidade de numeração do EPEC (Modelo, CNPJ ou CPF, Série e Número)",
+        nil
       ],
       [
         "486",
         "rejected",
-        "Rejeição: Não informado o Grupo de Autorização para UF que exige a identificação do Escritório de Contabilidade na Nota Fiscal"
+        "Rejeição: Não informado o Grupo de Autorização para UF que exige a identificação do Escritório de Contabilidade na Nota Fiscal",
+        nil
       ],
-      ["487", "rejected", "Rejeição: Escritório de Contabilidade não cadastrado na SEFAZ"],
-      ["488", "rejected", "Rejeição: Vendas do Emitente incompatíveis com o Porte da Empresa"],
+      ["487", "rejected", "Rejeição: Escritório de Contabilidade não cadastrado na SEFAZ", nil],
+      [
+        "488",
+        "rejected",
+        "Rejeição: Vendas do Emitente incompatíveis com o Porte da Empresa",
+        nil
+      ],
       [
         "489",
         "rejected",
-        "Rejeição: CNPJ informado inválido (DV ou zeros) / Rejeição: CNPJ informado inválido (DV ou zeros) [nItem: 999]"
+        "Rejeição: CNPJ informado inválido (DV ou zeros) / Rejeição: CNPJ informado inválido (DV ou zeros) [nItem: 999]",
+        nil
       ],
-      ["490", "rejected", "Rejeição: CPF informado inválido (DV ou zeros)"],
+      ["490", "rejected", "Rejeição: CPF informado inválido (DV ou zeros)", nil],
       [
         "494",
         "rejected",
-        "Rejeição: Chave de Acesso inexistente [chNFe:99999999999999999999999999999999999999999999]"
+        "Rejeição: Chave de Acesso inexistente [chNFe:99999999999999999999999999999999999999999999]",
+        nil
       ],
-      ["495", "rejected", "Rejeição: CPF do Emitente com Série incompatível"],
-      ["501", "rejected", "Rejeição: Prazo de cancelamento superior ao previsto na Legislação"],
+      ["495", "rejected", "Rejeição: CPF do Emitente com Série incompatível", nil],
+      [
+        "501",
+        "rejected",
+        "Rejeição: Prazo de cancelamento superior ao previsto na Legislação",
+        nil
+      ],
       [
         "502",
         "rejected",
-        "Rejeição: Erro na Chave de Acesso - Campo Id não corresponde à concatenação dos campos correspondentes"
+        "Rejeição: Erro na Chave de Acesso - Campo Id não corresponde à concatenação dos campos correspondentes",
+        nil
       ],
-      ["503", "rejected", "Rejeição: CNPJ do emitente com Série incompatível"],
-      ["504", "rejected", "Rejeição: Data de Entrada/Saída posterior ao permitido"],
-      ["505", "rejected", "Rejeição: Data de Entrada/Saída anterior ao permitido"],
-      ["506", "rejected", "Rejeição: Data de Saída menor que a Data de Emissão"],
+      ["503", "rejected", "Rejeição: CNPJ do emitente com Série incompatível", nil],
+      ["504", "rejected", "Rejeição: Data de Entrada/Saída posterior ao permitido", nil],
+      ["505", "rejected", "Rejeição: Data de Entrada/Saída anterior ao permitido", nil],
+      ["506", "rejected", "Rejeição: Data de Saída menor que a Data de Emissão", nil],
       [
         "508",
         "rejected",
-        "Rejeição: CST incompatível na operação com Não Contribuinte [nItem: 999]"
+        "Rejeição: CST incompatível na operação com Não Contribuinte [nItem: 999]",
+        "Use um CST/CSOSN compatível com o CRT do emitente (Simples Nacional ou Regime Normal)."
       ],
       [
         "509",
         "rejected",
-        "Rejeição: Informado código de município diferente de “9999999” para operação com o exterior"
+        "Rejeição: Informado código de município diferente de “9999999” para operação com o exterior",
+        "Informe um código de município IBGE (cMun) pertencente à UF declarada."
       ],
       [
         "510",
         "rejected",
-        "Rejeição: Operação com Exterior e Código País destinatário é 1058 (Brasil) ou não informado"
+        "Rejeição: Operação com Exterior e Código País destinatário é 1058 (Brasil) ou não informado",
+        nil
       ],
       [
         "511",
         "rejected",
-        "Rejeição: Não é de Operação com Exterior e Código País destinatário difere de 1058 (Brasil)"
+        "Rejeição: Não é de Operação com Exterior e Código País destinatário difere de 1058 (Brasil)",
+        nil
       ],
-      ["512", "rejected", "Rejeição: CNPJ do Local de Retirada inválido"],
+      ["512", "rejected", "Rejeição: CNPJ do Local de Retirada inválido", nil],
       [
         "513",
         "rejected",
-        "Rejeição: Código Município do Local de Retirada deve ser 9999999 para UF retirada = “EX”."
+        "Rejeição: Código Município do Local de Retirada deve ser 9999999 para UF retirada = “EX”.",
+        nil
       ],
-      ["514", "rejected", "Rejeição: CNPJ do Local de Entrega inválido"],
+      ["514", "rejected", "Rejeição: CNPJ do Local de Entrega inválido", nil],
       [
         "515",
         "rejected",
-        "Rejeição: Código Município do Local de Entrega deve ser 9999999 para UF entrega = “EX”."
+        "Rejeição: Código Município do Local de Entrega deve ser 9999999 para UF entrega = “EX”.",
+        nil
       ],
       [
         "516",
         "rejected",
-        "Rejeição: Falha no schema XML – inexiste a tag raiz esperada para a mensagem"
+        "Rejeição: Falha no schema XML – inexiste a tag raiz esperada para a mensagem",
+        nil
       ],
       [
         "517",
         "rejected",
-        "Rejeição: Falha no schema XML – inexiste atributo versao na tag raiz da mensagem"
+        "Rejeição: Falha no schema XML – inexiste atributo versao na tag raiz da mensagem",
+        nil
       ],
-      ["518", "rejected", "Rejeição: CFOP de entrada para NF-e de saída"],
-      ["519", "rejected", "Rejeição: CFOP de saída para NF-e de entrada"],
+      ["518", "rejected", "Rejeição: CFOP de entrada para NF-e de saída", nil],
+      ["519", "rejected", "Rejeição: CFOP de saída para NF-e de entrada", nil],
       [
         "520",
         "rejected",
-        "Rejeição: CFOP de Operação com Exterior e UF destinatário difere de “EX”"
+        "Rejeição: CFOP de Operação com Exterior e UF destinatário difere de “EX”",
+        nil
       ],
       [
         "521",
         "rejected",
-        "Rejeição: Operação Interna e UF do emitente difere da UF do destinatário/remetente contribuinte do ICMS"
+        "Rejeição: Operação Interna e UF do emitente difere da UF do destinatário/remetente contribuinte do ICMS",
+        nil
       ],
-      ["522", "rejected", "Rejeição: Chave de Acesso referenciada com UF inválida[nOcor:nnn]"],
+      [
+        "522",
+        "rejected",
+        "Rejeição: Chave de Acesso referenciada com UF inválida[nOcor:nnn]",
+        nil
+      ],
       [
         "523",
         "rejected",
-        "Rejeição: CFOP não é de Operação Estadual e UF emitente igual à UF destinatário [nItem: 999]"
+        "Rejeição: CFOP não é de Operação Estadual e UF emitente igual à UF destinatário [nItem: 999]",
+        nil
       ],
       [
         "524",
         "rejected",
-        "Rejeição: Chave de Acesso referenciada com Ano-Mês inválido [nOcor: 999]"
+        "Rejeição: Chave de Acesso referenciada com Ano-Mês inválido [nOcor: 999]",
+        nil
       ],
       [
         "525",
         "rejected",
-        "Rejeição: CFOP de Importação e não informado dados da DI [nItem: 999]"
+        "Rejeição: CFOP de Importação e não informado dados da DI [nItem: 999]",
+        nil
       ],
-      ["526", "rejected", "Rejeição: Consulta a uma Chave de Acesso muito antiga"],
-      ["527", "rejected", "Rejeição: Operação de Exportação com informação de ICMS incompatível"],
-      ["528", "rejected", "Rejeição: Valor do ICMS difere do produto BC e Alíquota [nItem: 999]"],
+      ["526", "rejected", "Rejeição: Consulta a uma Chave de Acesso muito antiga", nil],
+      [
+        "527",
+        "rejected",
+        "Rejeição: Operação de Exportação com informação de ICMS incompatível",
+        nil
+      ],
+      [
+        "528",
+        "rejected",
+        "Rejeição: Valor do ICMS difere do produto BC e Alíquota [nItem: 999]",
+        nil
+      ],
       [
         "529",
         "rejected",
-        "Rejeição: CST incompatível na operação com Contribuinte Isento de Inscrição Estadual [nItem: 999]"
+        "Rejeição: CST incompatível na operação com Contribuinte Isento de Inscrição Estadual [nItem: 999]",
+        nil
       ],
       [
         "530",
         "rejected",
-        "Rejeição: Operação com tributação de ISSQN sem informar a Inscrição Municipal"
+        "Rejeição: Operação com tributação de ISSQN sem informar a Inscrição Municipal",
+        nil
       ],
-      ["531", "rejected", "Rejeição: Total da BC ICMS difere do somatório dos itens"],
-      ["532", "rejected", "Rejeição: Total do ICMS difere do somatório dos itens"],
-      ["533", "rejected", "Rejeição: Total da BC ICMS-ST difere do somatório dos itens"],
-      ["534", "rejected", "Rejeição: Total do ICMS-ST difere do somatório dos itens"],
-      ["535", "rejected", "Rejeição: Total do Frete difere do somatório dos itens"],
-      ["536", "rejected", "Rejeição: Total do Seguro difere do somatório dos itens"],
-      ["537", "rejected", "Rejeição: Total do Desconto difere do somatório dos itens"],
-      ["538", "rejected", "Rejeição: Total do IPI difere do somatório dos itens"],
+      [
+        "531",
+        "rejected",
+        "Rejeição: Total da BC ICMS difere do somatório dos itens",
+        "Recalcule o total da BC do ICMS (tag total/ICMSTot/vBC) somando o vBC dos itens."
+      ],
+      [
+        "532",
+        "rejected",
+        "Rejeição: Total do ICMS difere do somatório dos itens",
+        "Recalcule o total do ICMS (tag total/ICMSTot/vICMS) somando o vICMS dos itens."
+      ],
+      ["533", "rejected", "Rejeição: Total da BC ICMS-ST difere do somatório dos itens", nil],
+      ["534", "rejected", "Rejeição: Total do ICMS-ST difere do somatório dos itens", nil],
+      ["535", "rejected", "Rejeição: Total do Frete difere do somatório dos itens", nil],
+      ["536", "rejected", "Rejeição: Total do Seguro difere do somatório dos itens", nil],
+      ["537", "rejected", "Rejeição: Total do Desconto difere do somatório dos itens", nil],
+      ["538", "rejected", "Rejeição: Total do IPI difere do somatório dos itens", nil],
       [
         "539",
         "rejected",
-        "Rejeição: Duplicidade de NF-e com diferença na Chave de Acesso [chNFe: 99999999999999999999999999999999999999999999][nRec:999999999999999]"
+        "Rejeição: Duplicidade de NF-e com diferença na Chave de Acesso [chNFe: 99999999999999999999999999999999999999999999][nRec:999999999999999]",
+        "Já existe NF-e autorizada com o mesmo número/série e outra chave; consulte a chave autorizada ou use novo número."
       ],
-      ["540", "rejected", "Rejeição: CPF do Local de Retirada inválido"],
-      ["541", "rejected", "Rejeição: CPF do Local de Entrega inválido"],
-      ["542", "rejected", "Rejeição: CNPJ do Transportador inválido"],
-      ["543", "rejected", "Rejeição: CPF do Transportador inválido"],
-      ["544", "rejected", "Rejeição: IE do Transportador inválida"],
+      ["540", "rejected", "Rejeição: CPF do Local de Retirada inválido", nil],
+      ["541", "rejected", "Rejeição: CPF do Local de Entrega inválido", nil],
+      ["542", "rejected", "Rejeição: CNPJ do Transportador inválido", nil],
+      ["543", "rejected", "Rejeição: CPF do Transportador inválido", nil],
+      ["544", "rejected", "Rejeição: IE do Transportador inválida", nil],
       [
         "547",
         "rejected",
-        "Rejeição: Chave de Acesso referenciada com Dígito Verificador inválido[nOcor:nnn]"
+        "Rejeição: Chave de Acesso referenciada com Dígito Verificador inválido[nOcor:nnn]",
+        nil
       ],
       [
         "548",
         "rejected",
-        "Rejeição: NF modelo 1 referenciada com data de emissão inválida [nOcor:nnn]"
+        "Rejeição: NF modelo 1 referenciada com data de emissão inválida [nOcor:nnn]",
+        nil
       ],
-      ["549", "rejected", "Rejeição: CNPJ da NF referenciada de produtor inválido [nOcor: 999]"],
-      ["550", "rejected", "Rejeição: CPF da NF referenciada de produtor inválido."],
-      ["551", "rejected", "Rejeição: IE da NF referenciada de produtor inválido."],
+      [
+        "549",
+        "rejected",
+        "Rejeição: CNPJ da NF referenciada de produtor inválido [nOcor: 999]",
+        nil
+      ],
+      ["550", "rejected", "Rejeição: CPF da NF referenciada de produtor inválido.", nil],
+      ["551", "rejected", "Rejeição: IE da NF referenciada de produtor inválido.", nil],
       [
         "552",
         "rejected",
-        "Rejeição: Chave de Acesso referenciada com CNPJ/CPF inválido[nOcor:nnn]"
+        "Rejeição: Chave de Acesso referenciada com CNPJ/CPF inválido[nOcor:nnn]",
+        nil
       ],
-      ["553", "rejected", "Rejeição: Tipo autorizador do recibo diverge do Órgão Autorizador."],
-      ["554", "rejected", "Rejeição: IE do Emitente informada como ISENTO indevidamente"],
+      [
+        "553",
+        "rejected",
+        "Rejeição: Tipo autorizador do recibo diverge do Órgão Autorizador.",
+        nil
+      ],
+      ["554", "rejected", "Rejeição: IE do Emitente informada como ISENTO indevidamente", nil],
       [
         "556",
         "rejected",
-        "Rejeição: Justificativa de entrada em contingência não deve ser informada para tipo de emissão normal"
+        "Rejeição: Justificativa de entrada em contingência não deve ser informada para tipo de emissão normal",
+        nil
       ],
       [
         "557",
         "rejected",
-        "Rejeição: A Justificativa de entrada em contingência deve ser informada"
+        "Rejeição: A Justificativa de entrada em contingência deve ser informada",
+        nil
       ],
       [
         "558",
         "rejected",
-        "Rejeição: Data de entrada em contingência posterior a data de recebimento"
+        "Rejeição: Data de entrada em contingência posterior a data de recebimento",
+        nil
       ],
-      ["559", "rejected", "Rejeição: UF do Transportador não informada"],
+      ["559", "rejected", "Rejeição: UF do Transportador não informada", nil],
       [
         "560",
         "rejected",
-        "Rejeição: CNPJ base/CPF do emitente difere do CNPJ base/CPF da primeira NF-e do lote recebido"
+        "Rejeição: CNPJ base/CPF do emitente difere do CNPJ base/CPF da primeira NF-e do lote recebido",
+        nil
       ],
       [
         "561",
         "rejected",
-        "Rejeição: Mês de Emissão informado na Chave de Acesso difere do Mês de Emissão da NF-e"
+        "Rejeição: Mês de Emissão informado na Chave de Acesso difere do Mês de Emissão da NF-e",
+        nil
       ],
       [
         "562",
         "rejected",
-        "Rejeição: Código Numérico informado na Chave de Acesso difere do Código Numérico da NF-e [chNFe:99999999999999999999999999999999999999999999"
+        "Rejeição: Código Numérico informado na Chave de Acesso difere do Código Numérico da NF-e [chNFe:99999999999999999999999999999999999999999999",
+        nil
       ],
       [
         "563",
         "rejected",
-        "Rejeição: Já existe pedido de Inutilização com a mesma faixa de inutilização"
+        "Rejeição: Já existe pedido de Inutilização com a mesma faixa de inutilização",
+        nil
       ],
-      ["564", "rejected", "Rejeição: Total do Produto / Serviço difere do somatório dos itens"],
+      [
+        "564",
+        "rejected",
+        "Rejeição: Total do Produto / Serviço difere do somatório dos itens",
+        "Recalcule o total dos produtos e serviços (tag total/ICMSTot/vProd) somando o vProd dos itens."
+      ],
       [
         "565",
         "rejected",
-        "Rejeição: Falha no schema XML – inexiste a tag raiz esperada para o lote de NF-e"
+        "Rejeição: Falha no schema XML – inexiste a tag raiz esperada para o lote de NF-e",
+        nil
       ],
       [
         "568",
         "rejected",
-        "Rejeição: Falha no schema XML – inexiste atributo versao na tag raiz do lote de NF-e"
+        "Rejeição: Falha no schema XML – inexiste atributo versao na tag raiz do lote de NF-e",
+        nil
       ],
-      ["569", "rejected", "Rejeição: Data de entrada em contingência muito atrasada"],
+      ["569", "rejected", "Rejeição: Data de entrada em contingência muito atrasada", nil],
       [
         "570",
         "rejected",
-        "Rejeição: Tipo de Emissão 3, 6 ou 7 só é válido nas contingências SCAN/SVC"
+        "Rejeição: Tipo de Emissão 3, 6 ou 7 só é válido nas contingências SCAN/SVC",
+        nil
       ],
       [
         "571",
         "rejected",
-        "Rejeição: Processo de emissão pelo Fisco com Certificado de Transmissão incompatível"
+        "Rejeição: Processo de emissão pelo Fisco com Certificado de Transmissão incompatível",
+        nil
       ],
       [
         "572",
         "rejected",
-        "Rejeição: Erro Atributo ID do evento não corresponde a concatenação dos campos (“ID” + tpEvento + chNFe + nSeqEvento)"
+        "Rejeição: Erro Atributo ID do evento não corresponde a concatenação dos campos (“ID” + tpEvento + chNFe + nSeqEvento)",
+        nil
       ],
-      ["573", "rejected", "Rejeição: Duplicidade de Evento"],
-      ["574", "rejected", "Rejeição: O autor do evento diverge do emissor da NF-e"],
-      ["575", "rejected", "Rejeição: O autor do evento diverge do destinatário da NF-e"],
+      ["573", "rejected", "Rejeição: Duplicidade de Evento", nil],
+      ["574", "rejected", "Rejeição: O autor do evento diverge do emissor da NF-e", nil],
+      ["575", "rejected", "Rejeição: O autor do evento diverge do destinatário da NF-e", nil],
       [
         "576",
         "rejected",
-        "Rejeição: O autor do evento não é um órgão autorizado a gerar o evento"
+        "Rejeição: O autor do evento não é um órgão autorizado a gerar o evento",
+        nil
       ],
       [
         "577",
         "rejected",
-        "Rejeição: A data do evento não pode ser menor que a data de emissão da NF-e"
+        "Rejeição: A data do evento não pode ser menor que a data de emissão da NF-e",
+        nil
       ],
       [
         "578",
         "rejected",
-        "Rejeição: A data do evento não pode ser maior que a data do processamento"
+        "Rejeição: A data do evento não pode ser maior que a data do processamento",
+        nil
       ],
       [
         "579",
         "rejected",
-        "Rejeição: A data do evento não pode ser menor que a data de autorização para NF-e não emitida em contingência"
+        "Rejeição: A data do evento não pode ser menor que a data de autorização para NF-e não emitida em contingência",
+        nil
       ],
-      ["580", "rejected", "Rejeição: O evento exige uma NF-e autorizada"],
-      ["587", "rejected", "Rejeição: Usar somente o namespace padrão da NF-e"],
+      ["580", "rejected", "Rejeição: O evento exige uma NF-e autorizada", nil],
+      ["587", "rejected", "Rejeição: Usar somente o namespace padrão da NF-e", nil],
       [
         "588",
         "rejected",
-        "Rejeição: Não é permitida a presença de caracteres de edição no início/fim da mensagem ou entre as tags da mensagem"
+        "Rejeição: Não é permitida a presença de caracteres de edição no início/fim da mensagem ou entre as tags da mensagem",
+        nil
       ],
       [
         "589",
         "rejected",
-        "Rejeição: Número do NSU informado superior ao maior NSU do Ambiente Nacional"
+        "Rejeição: Número do NSU informado superior ao maior NSU do Ambiente Nacional",
+        nil
       ],
-      ["590", "rejected", "Rejeição: Informado CST para emissor do Simples Nacional (CRT=1)"],
+      [
+        "590",
+        "rejected",
+        "Rejeição: Informado CST para emissor do Simples Nacional (CRT=1)",
+        nil
+      ],
       [
         "591",
         "rejected",
-        "Rejeição: Informado CSOSN para emissor que não é do Simples Nacional (CRT diferente de 1)"
+        "Rejeição: Informado CSOSN para emissor que não é do Simples Nacional (CRT diferente de 1)",
+        nil
       ],
       [
         "592",
         "rejected",
-        "Rejeição: A NF-e deve ter pelo menos um item de produto sujeito ao ICMS."
+        "Rejeição: A NF-e deve ter pelo menos um item de produto sujeito ao ICMS.",
+        nil
       ],
       [
         "593",
         "rejected",
-        "Rejeição: CNPJ-Base consultado difere do CNPJ-Base do Certificado Digital"
+        "Rejeição: CNPJ-Base consultado difere do CNPJ-Base do Certificado Digital",
+        nil
       ],
       [
         "594",
         "rejected",
-        "Rejeição: O número de sequencia do evento informado é maior que o permitido"
+        "Rejeição: O número de sequencia do evento informado é maior que o permitido",
+        nil
       ],
-      ["595", "rejected", "Rejeição: Obrigatória a informação da justificativa do evento."],
-      ["596", "rejected", "Rejeição: Evento apresentado fora do prazo: [prazo vigente]"],
-      ["597", "rejected", "Rejeição: CFOP de Importação e não informado dados de IPI"],
+      ["595", "rejected", "Rejeição: Obrigatória a informação da justificativa do evento.", nil],
+      ["596", "rejected", "Rejeição: Evento apresentado fora do prazo: [prazo vigente]", nil],
+      ["597", "rejected", "Rejeição: CFOP de Importação e não informado dados de IPI", nil],
       [
         "598",
         "rejected",
-        "Rejeição: NF-e emitida em ambiente de homologação com Razão Social do destinatário diferente de NF-E EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL"
+        "Rejeição: NF-e emitida em ambiente de homologação com Razão Social do destinatário diferente de NF-E EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL",
+        nil
       ],
       [
         "599",
         "rejected",
-        "Rejeição: CFOP de Importação e não informado dados de II [nItem: 999]"
+        "Rejeição: CFOP de Importação e não informado dados de II [nItem: 999]",
+        nil
       ],
       [
         "600",
         "rejected",
-        "Rejeição: CSOSN incompatível na operação com Não Contribuinte [nItem: 999]"
+        "Rejeição: CSOSN incompatível na operação com Não Contribuinte [nItem: 999]",
+        nil
       ],
-      ["601", "rejected", "Rejeição: Total do II difere do somatório dos itens"],
+      ["601", "rejected", "Rejeição: Total do II difere do somatório dos itens", nil],
       [
         "602",
         "rejected",
-        "Rejeição: Total do PIS difere do somatório dos itens sujeitos ao ICMS"
+        "Rejeição: Total do PIS difere do somatório dos itens sujeitos ao ICMS",
+        nil
       ],
       [
         "603",
         "rejected",
-        "Rejeição: Total da COFINS difere do somatório dos itens sujeitos ao ICMS"
+        "Rejeição: Total da COFINS difere do somatório dos itens sujeitos ao ICMS",
+        nil
       ],
-      ["604", "rejected", "Rejeição: Total do vOutro difere do somatório dos itens"],
+      ["604", "rejected", "Rejeição: Total do vOutro difere do somatório dos itens", nil],
       [
         "605",
         "rejected",
-        "Rejeição: Total do vServ difere do somatório do vProd dos itens sujeitos ao ISSQN"
+        "Rejeição: Total do vServ difere do somatório do vProd dos itens sujeitos ao ISSQN",
+        nil
       ],
-      ["606", "rejected", "Rejeição: Total do vBC do ISS difere do somatório dos itens"],
-      ["607", "rejected", "Rejeição: Total do ISS difere do somatório dos itens"],
+      ["606", "rejected", "Rejeição: Total do vBC do ISS difere do somatório dos itens", nil],
+      ["607", "rejected", "Rejeição: Total do ISS difere do somatório dos itens", nil],
       [
         "608",
         "rejected",
-        "Rejeição: Total do PIS difere do somatório dos itens sujeitos ao ISSQN"
+        "Rejeição: Total do PIS difere do somatório dos itens sujeitos ao ISSQN",
+        nil
       ],
       [
         "609",
         "rejected",
-        "Rejeição: Total da COFINS difere do somatório dos itens sujeitos ao ISSQN"
+        "Rejeição: Total da COFINS difere do somatório dos itens sujeitos ao ISSQN",
+        nil
       ],
       [
         "610",
         "rejected",
-        "Rejeição: Total da NF difere do somatório dos Valores compõe o valor Total da NF."
+        "Rejeição: Total da NF difere do somatório dos Valores compõe o valor Total da NF.",
+        "Recalcule vNF (W16) conforme a fórmula W16-10: vProd - vDesc - vICMSDeson + vST + vFCPST + vFrete + vSeg + vOutro + vII + vIPI + vIPIDevol + vServ."
       ],
-      ["611", "rejected", "Rejeição: GTIN (cEAN) inválido [nItem:999]"],
-      ["612", "rejected", "Rejeição: GTIN da unidade tributável (cEANTrib) inválido [nItem:999]"],
-      ["613", "rejected", "Rejeição: Chave de Acesso difere da existente em BD"],
-      ["614", "rejected", "Rejeição: Chave de Acesso inválida (Código UF inválido)"],
+      ["611", "rejected", "Rejeição: GTIN (cEAN) inválido [nItem:999]", nil],
+      [
+        "612",
+        "rejected",
+        "Rejeição: GTIN da unidade tributável (cEANTrib) inválido [nItem:999]",
+        nil
+      ],
+      ["613", "rejected", "Rejeição: Chave de Acesso difere da existente em BD", nil],
+      ["614", "rejected", "Rejeição: Chave de Acesso inválida (Código UF inválido)", nil],
       [
         "615",
         "rejected",
-        "Rejeição: Chave de Acesso inválida (Ano < 06 ou Ano maior que Ano Corrente)"
+        "Rejeição: Chave de Acesso inválida (Ano < 06 ou Ano maior que Ano Corrente)",
+        nil
       ],
-      ["616", "rejected", "Rejeição: Chave de Acesso inválida (Mês < 1 ou Mês > 12)"],
+      ["616", "rejected", "Rejeição: Chave de Acesso inválida (Mês < 1 ou Mês > 12)", nil],
       [
         "617",
         "rejected",
-        "Rejeição: Chave de Acesso inválida (CNPJ/CPF zerado ou dígito inválido)"
+        "Rejeição: Chave de Acesso inválida (CNPJ/CPF zerado ou dígito inválido)",
+        nil
       ],
-      ["618", "rejected", "Rejeição: Chave de Acesso inválida (modelo diferente de 55 e 65)"],
-      ["619", "rejected", "Rejeição: Chave de Acesso inválida (número NF = 0)"],
-      ["621", "rejected", "Rejeição: CPF Emitente não cadastrado"],
-      ["622", "rejected", "Rejeição: IE emitente não vinculada ao CPF"],
-      ["623", "rejected", "Rejeição: CPF Destinatário não cadastrado"],
-      ["624", "rejected", "Rejeição: IE Destinatário não vinculada ao CPF"],
+      [
+        "618",
+        "rejected",
+        "Rejeição: Chave de Acesso inválida (modelo diferente de 55 e 65)",
+        nil
+      ],
+      ["619", "rejected", "Rejeição: Chave de Acesso inválida (número NF = 0)", nil],
+      ["621", "rejected", "Rejeição: CPF Emitente não cadastrado", nil],
+      ["622", "rejected", "Rejeição: IE emitente não vinculada ao CPF", nil],
+      ["623", "rejected", "Rejeição: CPF Destinatário não cadastrado", nil],
+      ["624", "rejected", "Rejeição: IE Destinatário não vinculada ao CPF", nil],
       [
         "625",
         "rejected",
-        "Rejeição: Inscrição SUFRAMA deve ser informada na venda com isenção para ZFM [nItem: 999]"
+        "Rejeição: Inscrição SUFRAMA deve ser informada na venda com isenção para ZFM [nItem: 999]",
+        nil
       ],
       [
         "626",
         "rejected",
-        "Rejeição: CFOP de operação isenta para ZFM diferente do previsto [nItem: 999]"
+        "Rejeição: CFOP de operação isenta para ZFM diferente do previsto [nItem: 999]",
+        nil
       ],
-      ["627", "rejected", "Rejeição: O valor do ICMS desonerado deve ser informado [nItem: 999]"],
+      [
+        "627",
+        "rejected",
+        "Rejeição: O valor do ICMS desonerado deve ser informado [nItem: 999]",
+        nil
+      ],
       [
         "628",
         "rejected",
-        "Rejeição: Total da NF superior ao valor limite estabelecido pela SEFAZ [Limite]"
+        "Rejeição: Total da NF superior ao valor limite estabelecido pela SEFAZ [Limite]",
+        nil
       ],
       [
         "629",
         "rejected",
-        "Rejeição: Valor do Produto difere do produto Valor Unitário de Comercialização e Quantidade Comercial [nItem: 999]"
+        "Rejeição: Valor do Produto difere do produto Valor Unitário de Comercialização e Quantidade Comercial [nItem: 999]",
+        "Corrija o valor do produto (vProd) para coincidir com qCom * vUnCom."
       ],
       [
         "630",
         "rejected",
-        "Rejeição: Valor do Produto difere do produto Valor Unitário de Tributação e Quantidade Tributável [nItem: 999]"
+        "Rejeição: Valor do Produto difere do produto Valor Unitário de Tributação e Quantidade Tributável [nItem: 999]",
+        nil
       ],
       [
         "631",
         "rejected",
-        "Rejeição: CNPJ-Base do Destinatário difere do CNPJ-Base do Certificado Digital"
+        "Rejeição: CNPJ-Base do Destinatário difere do CNPJ-Base do Certificado Digital",
+        nil
       ],
       [
         "632",
         "rejected",
-        "Rejeição: Solicitação fora de prazo, a NF-e não está mais disponível para download"
+        "Rejeição: Solicitação fora de prazo, a NF-e não está mais disponível para download",
+        nil
       ],
       [
         "633",
         "rejected",
-        "Rejeição: NF-e indisponível para download devido a ausência de Manifestação do Destinatário"
+        "Rejeição: NF-e indisponível para download devido a ausência de Manifestação do Destinatário",
+        nil
       ],
       [
         "634",
         "rejected",
-        "Rejeição: Destinatário da NF-e não tem o mesmo CNPJ raiz do solicitante do download"
+        "Rejeição: Destinatário da NF-e não tem o mesmo CNPJ raiz do solicitante do download",
+        nil
       ],
       [
         "635",
         "rejected",
-        "Rejeição: NF-e com mesmo número e série já transmitida e aguardando processamento"
+        "Rejeição: NF-e com mesmo número e série já transmitida e aguardando processamento",
+        nil
       ],
       [
         "636",
         "rejected",
-        "Rejeição: O tipo do evento de cancelamento não corresponde ao tipo do evento a ser cancelado"
+        "Rejeição: O tipo do evento de cancelamento não corresponde ao tipo do evento a ser cancelado",
+        nil
       ],
       [
         "638",
         "rejected",
-        "Rejeição: A quantidade de Pedidos de Prorrogação 1º prazo excede o valor limite de 20 Pedidos de Prorrogação autorizados e sem resposta do Fisco"
+        "Rejeição: A quantidade de Pedidos de Prorrogação 1º prazo excede o valor limite de 20 Pedidos de Prorrogação autorizados e sem resposta do Fisco",
+        nil
       ],
       [
         "639",
         "rejected",
-        "Rejeição: A quantidade de Pedidos de Prorrogação 2° prazo excede o valor limite de 20 Pedidos de Prorrogação autorizados e sem resposta do Fisco."
+        "Rejeição: A quantidade de Pedidos de Prorrogação 2° prazo excede o valor limite de 20 Pedidos de Prorrogação autorizados e sem resposta do Fisco.",
+        nil
       ],
       [
         "640",
         "rejected",
-        "Rejeição: CNPJ/CPF do interessado não possui permissão para consultar esta NF-e / Rejeição: ID do Pedido de Prorrogação inválido"
+        "Rejeição: CNPJ/CPF do interessado não possui permissão para consultar esta NF-e / Rejeição: ID do Pedido de Prorrogação inválido",
+        nil
       ],
       [
         "641",
         "rejected",
-        "Rejeição: A data do evento não pode ser menor que a data de autorização para o evento / Rejeição: NF-e indisponível para o emitente"
+        "Rejeição: A data do evento não pode ser menor que a data de autorização para o evento / Rejeição: NF-e indisponível para o emitente",
+        nil
       ],
       [
         "650",
         "rejected",
-        "Rejeição: Evento de \"Ciência da Emissão\" para NF-e Cancelada ou Denegada"
+        "Rejeição: Evento de \"Ciência da Emissão\" para NF-e Cancelada ou Denegada",
+        nil
       ],
       [
         "651",
         "rejected",
-        "Rejeição: Evento de \"Desconhecimento da Operação\" para NF-e Cancelada ou Denegada"
+        "Rejeição: Evento de \"Desconhecimento da Operação\" para NF-e Cancelada ou Denegada",
+        nil
       ],
-      ["652", "rejected", "Rejeição: NF-e para emitente pessoa física"],
-      ["653", "rejected", "Rejeição: NF-e Cancelada, arquivo indisponível para download"],
-      ["654", "rejected", "Rejeição: NF-e Denegada, arquivo indisponível para download"],
+      ["652", "rejected", "Rejeição: NF-e para emitente pessoa física", nil],
+      ["653", "rejected", "Rejeição: NF-e Cancelada, arquivo indisponível para download", nil],
+      ["654", "rejected", "Rejeição: NF-e Denegada, arquivo indisponível para download", nil],
       [
         "655",
         "rejected",
-        "Rejeição: Evento de Ciência da Emissão informado após a manifestação final do destinatário"
+        "Rejeição: Evento de Ciência da Emissão informado após a manifestação final do destinatário",
+        nil
       ],
       [
         "656",
         "rejected",
-        "Rejeição: Consumo indevido pelo aplicativo da empresa [det: DESC_ERRO]"
+        "Rejeição: Consumo indevido pelo aplicativo da empresa [det: DESC_ERRO]",
+        "Reduza a frequência de consultas ao Web Service da SEFAZ e aguarde o intervalo regulamentar (NT 2014.002)."
       ],
-      ["657", "rejected", "Rejeição: Código do Órgão diverge do órgão autorizador"],
+      ["657", "rejected", "Rejeição: Código do Órgão diverge do órgão autorizador", nil],
       [
         "658",
         "rejected",
-        "Rejeição: UF do destinatário da Chave de Acesso diverge da UF autorizadora"
+        "Rejeição: UF do destinatário da Chave de Acesso diverge da UF autorizadora",
+        nil
       ],
       [
         "659",
         "rejected",
-        "Rejeição: Ano-Mês da Data de Emissão diverge do Ano_Mês da Chave de Acesso"
+        "Rejeição: Ano-Mês da Data de Emissão diverge do Ano_Mês da Chave de Acesso",
+        nil
       ],
       [
         "660",
         "rejected",
-        "Rejeição: CFOP de Combustível e não informado grupo de combustível da NF-e [nItem: nnn]"
+        "Rejeição: CFOP de Combustível e não informado grupo de combustível da NF-e [nItem: nnn]",
+        nil
       ],
-      ["661", "rejected", "Rejeição: NF-e já existente para o número do EPEC informado"],
+      ["661", "rejected", "Rejeição: NF-e já existente para o número do EPEC informado", nil],
       [
         "662",
         "rejected",
-        "Rejeição: Numeração do EPEC está inutilizada na Base de Dados da SEFAZ"
+        "Rejeição: Numeração do EPEC está inutilizada na Base de Dados da SEFAZ",
+        nil
       ],
       [
         "663",
         "rejected",
-        "Rejeição: Alíquota do ICMS com valor superior a 4 por cento na operação de saída interestadual com produtos importados [nItem: 999]"
+        "Rejeição: Alíquota do ICMS com valor superior a 4 por cento na operação de saída interestadual com produtos importados [nItem: 999]",
+        nil
       ],
-      ["678", "rejected", "Rejeição: NF referenciada com UF diferente da NF-e complementar"],
+      ["678", "rejected", "Rejeição: NF referenciada com UF diferente da NF-e complementar", nil],
       [
         "679",
         "rejected",
-        "Rejeição: Chave de Acesso referenciada com Modelo inválido[nOcor:nnn]"
+        "Rejeição: Chave de Acesso referenciada com Modelo inválido[nOcor:nnn]",
+        nil
       ],
       [
         "680",
         "rejected",
-        "Rejeição: Chave de Acesso referenciada em duplicidade na NF-e [nOcor:nnn]"
+        "Rejeição: Chave de Acesso referenciada em duplicidade na NF-e [nOcor:nnn]",
+        nil
       ],
       [
         "681",
         "rejected",
-        "Rejeição: Duplicidade de NF Modelo 1 referenciada (CNPJ, Modelo, Série e Número) [nOcor: nnn]"
+        "Rejeição: Duplicidade de NF Modelo 1 referenciada (CNPJ, Modelo, Série e Número) [nOcor: nnn]",
+        nil
       ],
       [
         "682",
         "rejected",
-        "Rejeição: Duplicidade de NF de Produtor referenciada (IE, Modelo, Série e Número) [nOcor: 999]"
+        "Rejeição: Duplicidade de NF de Produtor referenciada (IE, Modelo, Série e Número) [nOcor: 999]",
+        nil
       ],
       [
         "683",
         "rejected",
-        "Rejeição: Chave de Acesso referenciada com Número inválido[nOcor:nnn]"
+        "Rejeição: Chave de Acesso referenciada com Número inválido[nOcor:nnn]",
+        nil
       ],
       [
         "684",
         "rejected",
-        "Rejeição: Duplicidade de Cupom Fiscal referenciado (Modelo, Número de Ordem e COO) [nOcor: 999]"
+        "Rejeição: Duplicidade de Cupom Fiscal referenciado (Modelo, Número de Ordem e COO) [nOcor: 999]",
+        nil
       ],
       [
         "685",
         "rejected",
-        "Rejeição: Total do Valor Aproximado dos Tributos difere do somatório dos itens"
+        "Rejeição: Total do Valor Aproximado dos Tributos difere do somatório dos itens",
+        nil
       ],
-      ["686", "rejected", "Rejeição: NF Complementar referencia uma NF-e cancelada"],
-      ["687", "rejected", "Rejeição: NF Complementar referencia uma NF-e denegada"],
-      ["688", "rejected", "Rejeição: NF referenciada de Produtor com IE inexistente [nRef: xxx]"],
+      ["686", "rejected", "Rejeição: NF Complementar referencia uma NF-e cancelada", nil],
+      ["687", "rejected", "Rejeição: NF Complementar referencia uma NF-e denegada", nil],
+      [
+        "688",
+        "rejected",
+        "Rejeição: NF referenciada de Produtor com IE inexistente [nRef: xxx]",
+        nil
+      ],
       [
         "689",
         "rejected",
-        "Rejeição: NF referenciada de Produtor com IE não vinculada ao CNPJ/CPF informado [nRef: xxx]"
+        "Rejeição: NF referenciada de Produtor com IE não vinculada ao CNPJ/CPF informado [nRef: xxx]",
+        nil
       ],
-      ["690", "rejected", "Rejeição: Pedido de Cancelamento para NF-e com CT-e ou MDF-e"],
+      ["690", "rejected", "Rejeição: Pedido de Cancelamento para NF-e com CT-e ou MDF-e", nil],
       [
         "691",
         "rejected",
-        "Rejeição: Chave de Acesso da NF-e diverge da Chave de Acesso do EPEC [Chave EPEC: xxxxxxxxx]"
+        "Rejeição: Chave de Acesso da NF-e diverge da Chave de Acesso do EPEC [Chave EPEC: xxxxxxxxx]",
+        nil
       ],
       [
         "692",
         "rejected",
-        "Rejeição: Existe EPEC registrado para esta Série e Número [Chave EPEC: xxxxxxxxxxx]"
+        "Rejeição: Existe EPEC registrado para esta Série e Número [Chave EPEC: xxxxxxxxxxx]",
+        nil
       ],
       [
         "693",
         "rejected",
-        "Rejeição: Alíquota de ICMS superior à definida para a operação interestadual [nItem: 999]"
+        "Rejeição: Alíquota de ICMS superior à definida para a operação interestadual [nItem: 999]",
+        nil
       ],
       [
         "694",
         "rejected",
-        "Rejeição: Não informado o grupo de ICMS para a UF de destino [nItem: 999]"
+        "Rejeição: Não informado o grupo de ICMS para a UF de destino [nItem: 999]",
+        nil
       ],
       [
         "695",
         "rejected",
-        "Rejeição: Informado indevidamente o grupo de ICMS para a UF de destino [nItem:999]"
+        "Rejeição: Informado indevidamente o grupo de ICMS para a UF de destino [nItem:999]",
+        nil
       ],
       [
         "696",
         "rejected",
-        "Rejeição: Operação com não contribuinte deve indicar operação com consumidor final"
+        "Rejeição: Operação com não contribuinte deve indicar operação com consumidor final",
+        nil
       ],
       [
         "697",
         "rejected",
-        "Rejeição: Alíquota interestadual do ICMS com origem diferente do previsto [nItem:999]"
+        "Rejeição: Alíquota interestadual do ICMS com origem diferente do previsto [nItem:999]",
+        nil
       ],
       [
         "698",
         "rejected",
-        "Rejeição: Alíquota interestadual do ICMS incompatível com as UF envolvidas na operação [nItem:999]"
+        "Rejeição: Alíquota interestadual do ICMS incompatível com as UF envolvidas na operação [nItem:999]",
+        nil
       ],
       [
         "699",
         "rejected",
-        "Rejeição: Percentual do ICMS Interestadual para a UF de destino difere do previsto para o ano da Data de Emissão [nItem: 999]"
+        "Rejeição: Percentual do ICMS Interestadual para a UF de destino difere do previsto para o ano da Data de Emissão [nItem: 999]",
+        nil
       ],
       [
         "701",
         "rejected",
-        "Rejeição: Não informado Nota Fiscal referenciada (CFOP de Exportação Indireta) [nItem: nnn] / Rejeição: Não informado Nota Fiscal referenciada (Lançamento relativo a Cupom Fiscal) [nItem: nnn]"
+        "Rejeição: Não informado Nota Fiscal referenciada (CFOP de Exportação Indireta) [nItem: nnn] / Rejeição: Não informado Nota Fiscal referenciada (Lançamento relativo a Cupom Fiscal) [nItem: nnn]",
+        nil
       ],
-      ["702", "rejected", "Rejeição: NFC-e não é aceita pela UF do Emitente"],
-      ["703", "rejected", "Rejeição: Data-Hora de Emissão posterior ao horário de recebimento"],
-      ["704", "rejected", "Rejeição: NFC-e com Data-Hora de emissão atrasada"],
-      ["705", "rejected", "Rejeição: NFC-e com data de entrada/saída"],
-      ["706", "rejected", "Rejeição: NFC-e para operação de entrada"],
-      ["707", "rejected", "Rejeição: NFC-e para operação interestadual ou com o exterior"],
-      ["708", "rejected", "Rejeição: NFC-e não pode referenciar documento fiscal"],
-      ["709", "rejected", "Rejeição: NFC-e com formato de DANFE inválido"],
-      ["710", "rejected", "Rejeição: NF-e com formato de DANFE inválido"],
-      ["711", "rejected", "Rejeição: NF-e com contingência off-line"],
-      ["712", "rejected", "Rejeição: NFC-e com contingência off-line para a UF"],
+      ["702", "rejected", "Rejeição: NFC-e não é aceita pela UF do Emitente", nil],
+      [
+        "703",
+        "rejected",
+        "Rejeição: Data-Hora de Emissão posterior ao horário de recebimento",
+        nil
+      ],
+      ["704", "rejected", "Rejeição: NFC-e com Data-Hora de emissão atrasada", nil],
+      ["705", "rejected", "Rejeição: NFC-e com data de entrada/saída", nil],
+      ["706", "rejected", "Rejeição: NFC-e para operação de entrada", nil],
+      ["707", "rejected", "Rejeição: NFC-e para operação interestadual ou com o exterior", nil],
+      ["708", "rejected", "Rejeição: NFC-e não pode referenciar documento fiscal", nil],
+      ["709", "rejected", "Rejeição: NFC-e com formato de DANFE inválido", nil],
+      ["710", "rejected", "Rejeição: NF-e com formato de DANFE inválido", nil],
+      ["711", "rejected", "Rejeição: NF-e com contingência off-line", nil],
+      ["712", "rejected", "Rejeição: NFC-e com contingência off-line para a UF", nil],
       [
         "713",
         "rejected",
-        "Rejeição: Tipo de Emissão diferente de 6 ou 7 para contingência da SVC acessada"
+        "Rejeição: Tipo de Emissão diferente de 6 ou 7 para contingência da SVC acessada",
+        nil
       ],
       [
         "714",
         "rejected",
-        "Rejeição: NFC-e com contingência inválida (tpEmis=2, 4 (a critério da UF) ou 5)"
+        "Rejeição: NFC-e com contingência inválida (tpEmis=2, 4 (a critério da UF) ou 5)",
+        nil
       ],
-      ["715", "rejected", "Rejeição: NFC-e com finalidade inválida"],
-      ["716", "rejected", "Rejeição: NFC-e em operação não destinada a consumidor final"],
-      ["717", "rejected", "Rejeição: NFC-e em operação não presencial"],
-      ["718", "rejected", "Rejeição: NFC-e não deve informar IE de Substituto Tributário"],
-      ["719", "rejected", "Rejeição: NF-e sem a identificação do destinatário"],
+      ["715", "rejected", "Rejeição: NFC-e com finalidade inválida", nil],
+      ["716", "rejected", "Rejeição: NFC-e em operação não destinada a consumidor final", nil],
+      ["717", "rejected", "Rejeição: NFC-e em operação não presencial", nil],
+      ["718", "rejected", "Rejeição: NFC-e não deve informar IE de Substituto Tributário", nil],
+      ["719", "rejected", "Rejeição: NF-e sem a identificação do destinatário", nil],
       [
         "720",
         "rejected",
-        "Rejeição: Na operação com Exterior deve ser informada tag idEstrangeiro"
+        "Rejeição: Na operação com Exterior deve ser informada tag idEstrangeiro",
+        nil
       ],
       [
         "721",
         "rejected",
-        "Rejeição: Informado idEstrangeiro e Operação não é com consumidor final. / Rejeição: Operação interestadual deve informar CNPJ ou CPF"
+        "Rejeição: Informado idEstrangeiro e Operação não é com consumidor final. / Rejeição: Operação interestadual deve informar CNPJ ou CPF",
+        nil
       ],
-      ["722", "rejected", "Rejeição: CFOP de Transporte Inexistente"],
-      ["724", "rejected", "Rejeição: NF-e sem o nome do destinatário"],
-      ["725", "rejected", "Rejeição: NFC-e com CFOP inválido[nItem:nnn]"],
-      ["726", "rejected", "Rejeição: NF-e sem a informação de endereço do destinatário"],
-      ["727", "rejected", "Rejeição: Operação com Exterior e UF diferente de EX"],
-      ["728", "rejected", "Rejeição: NF-e sem informação da IE do destinatário"],
-      ["729", "rejected", "Rejeição: NFC-e com informação da IE do destinatário"],
-      ["730", "rejected", "Rejeição: NFC-e com Inscrição Suframa"],
-      ["731", "rejected", "Rejeição: CFOP de operação com Exterior e idDest <> 3"],
-      ["732", "rejected", "Rejeição: CFOP de operação interestadual e idDest <> 2"],
-      ["733", "rejected", "Rejeição: CFOP de operação interna e idDest <> 1"],
-      ["734", "rejected", "Rejeição: NFC-e com Unidade de Comercialização inválida [nItem: 999]"],
-      ["735", "rejected", "Rejeição: NFC-e com Unidade de Tributação inválida [nItem: 999]"],
-      ["736", "rejected", "Rejeição: NFC-e com grupo de Veículos novos"],
+      ["722", "rejected", "Rejeição: CFOP de Transporte Inexistente", nil],
+      ["724", "rejected", "Rejeição: NF-e sem o nome do destinatário", nil],
+      ["725", "rejected", "Rejeição: NFC-e com CFOP inválido[nItem:nnn]", nil],
+      ["726", "rejected", "Rejeição: NF-e sem a informação de endereço do destinatário", nil],
+      ["727", "rejected", "Rejeição: Operação com Exterior e UF diferente de EX", nil],
+      ["728", "rejected", "Rejeição: NF-e sem informação da IE do destinatário", nil],
+      ["729", "rejected", "Rejeição: NFC-e com informação da IE do destinatário", nil],
+      ["730", "rejected", "Rejeição: NFC-e com Inscrição Suframa", nil],
+      ["731", "rejected", "Rejeição: CFOP de operação com Exterior e idDest <> 3", nil],
+      ["732", "rejected", "Rejeição: CFOP de operação interestadual e idDest <> 2", nil],
+      ["733", "rejected", "Rejeição: CFOP de operação interna e idDest <> 1", nil],
+      [
+        "734",
+        "rejected",
+        "Rejeição: NFC-e com Unidade de Comercialização inválida [nItem: 999]",
+        nil
+      ],
+      ["735", "rejected", "Rejeição: NFC-e com Unidade de Tributação inválida [nItem: 999]", nil],
+      ["736", "rejected", "Rejeição: NFC-e com grupo de Veículos novos", nil],
       [
         "737",
         "rejected",
-        "Rejeição: Pagamento com cartão de crédito em sistema de automação não integrado"
+        "Rejeição: Pagamento com cartão de crédito em sistema de automação não integrado",
+        nil
       ],
-      ["738", "rejected", "Rejeição: NFC-e com grupo de Armamentos"],
-      ["739", "rejected", "Rejeição: Código de País do ISSQN Inexistente"],
+      ["738", "rejected", "Rejeição: NFC-e com grupo de Armamentos", nil],
+      ["739", "rejected", "Rejeição: Código de País do ISSQN Inexistente", nil],
       [
         "740",
         "rejected",
-        "Rejeição: Item com Repasse de ICMS retido por Substituto Tributário [nItem: nnn]"
+        "Rejeição: Item com Repasse de ICMS retido por Substituto Tributário [nItem: nnn]",
+        nil
       ],
-      ["741", "rejected", "Rejeição: NFC-e com Partilha de ICMS entre UF"],
-      ["742", "rejected", "Rejeição: NFC-e com grupo do IPI"],
-      ["743", "rejected", "Rejeição: NFC-e com grupo do II"],
-      ["745", "rejected", "Rejeição: NF-e sem grupo do PIS"],
-      ["746", "rejected", "Rejeição: NFC-e com grupo do PIS-ST"],
-      ["748", "rejected", "Rejeição: NF-e sem grupo da COFINS"],
-      ["749", "rejected", "Rejeição: NFC-e com grupo da COFINS-ST"],
+      ["741", "rejected", "Rejeição: NFC-e com Partilha de ICMS entre UF", nil],
+      ["742", "rejected", "Rejeição: NFC-e com grupo do IPI", nil],
+      ["743", "rejected", "Rejeição: NFC-e com grupo do II", nil],
+      ["745", "rejected", "Rejeição: NF-e sem grupo do PIS", nil],
+      ["746", "rejected", "Rejeição: NFC-e com grupo do PIS-ST", nil],
+      ["748", "rejected", "Rejeição: NF-e sem grupo da COFINS", nil],
+      ["749", "rejected", "Rejeição: NFC-e com grupo da COFINS-ST", nil],
       [
         "750",
         "rejected",
-        "Rejeição: NFC-e com valor total superior ao permitido para destinatário não identificado (Código) [Limite]"
+        "Rejeição: NFC-e com valor total superior ao permitido para destinatário não identificado (Código) [Limite]",
+        nil
       ],
       [
         "751",
         "rejected",
-        "Rejeição: NFC-e com valor total superior ao permitido para destinatário não identificado (Nome) [Limite]"
+        "Rejeição: NFC-e com valor total superior ao permitido para destinatário não identificado (Nome) [Limite]",
+        nil
       ],
       [
         "752",
         "rejected",
-        "Rejeição: NFC-e com valor total superior ao permitido para destinatário não identificado (Endereço) [Limite]"
+        "Rejeição: NFC-e com valor total superior ao permitido para destinatário não identificado (Endereço) [Limite]",
+        nil
       ],
-      ["753", "rejected", "Rejeição: NFC-e com Frete"],
-      ["754", "rejected", "Rejeição: NFC-e com dados do Transportador"],
-      ["755", "rejected", "Rejeição: NFC-e com dados de Retenção do ICMS no Transporte"],
-      ["756", "rejected", "Rejeição: NFC-e com dados do veículo de Transporte"],
-      ["757", "rejected", "Rejeição: NFC-e com dados de Reboque do veículo de Transporte"],
-      ["758", "rejected", "Rejeição: NFC-e com dados do Vagão de Transporte"],
-      ["759", "rejected", "Rejeição: NFC-e com dados da Balsa de Transporte"],
-      ["760", "rejected", "Rejeição: NFC-e com dados de cobrança (Fatura, Duplicata)"],
-      ["761", "rejected", "Rejeição: Código de Produto ANP inexistente [nItem: 999]"],
-      ["762", "rejected", "Rejeição: NFC-e com dados de compras (Empenho, Pedido, Contrato)"],
-      ["763", "rejected", "Rejeição: NFC-e com dados de aquisição de Cana"],
-      ["765", "rejected", "Rejeição: Lote só poderá conter NF-e ou NFC-e"],
-      ["766", "rejected", "Rejeição: Item com CST indevido [nItem:nnn]"],
-      ["770", "rejected", "Rejeição: CFOP Inexistente [nItem:nnn]"],
-      ["771", "rejected", "Rejeição: Informado idEstrangeiro em operação interestadual"],
+      ["753", "rejected", "Rejeição: NFC-e com Frete", nil],
+      ["754", "rejected", "Rejeição: NFC-e com dados do Transportador", nil],
+      ["755", "rejected", "Rejeição: NFC-e com dados de Retenção do ICMS no Transporte", nil],
+      ["756", "rejected", "Rejeição: NFC-e com dados do veículo de Transporte", nil],
+      ["757", "rejected", "Rejeição: NFC-e com dados de Reboque do veículo de Transporte", nil],
+      ["758", "rejected", "Rejeição: NFC-e com dados do Vagão de Transporte", nil],
+      ["759", "rejected", "Rejeição: NFC-e com dados da Balsa de Transporte", nil],
+      ["760", "rejected", "Rejeição: NFC-e com dados de cobrança (Fatura, Duplicata)", nil],
+      ["761", "rejected", "Rejeição: Código de Produto ANP inexistente [nItem: 999]", nil],
+      [
+        "762",
+        "rejected",
+        "Rejeição: NFC-e com dados de compras (Empenho, Pedido, Contrato)",
+        nil
+      ],
+      ["763", "rejected", "Rejeição: NFC-e com dados de aquisição de Cana", nil],
+      ["765", "rejected", "Rejeição: Lote só poderá conter NF-e ou NFC-e", nil],
+      ["766", "rejected", "Rejeição: Item com CST indevido [nItem:nnn]", nil],
+      ["770", "rejected", "Rejeição: CFOP Inexistente [nItem:nnn]", nil],
+      ["771", "rejected", "Rejeição: Informado idEstrangeiro em operação interestadual", nil],
       [
         "772",
         "rejected",
-        "Rejeição: Operação Interestadual e UF de destino igual à UF de origem"
+        "Rejeição: Operação Interestadual e UF de destino igual à UF de origem",
+        nil
       ],
-      ["773", "rejected", "Rejeição: Operação Interna e UF de destino difere da UF de origem"],
+      [
+        "773",
+        "rejected",
+        "Rejeição: Operação Interna e UF de destino difere da UF de origem",
+        nil
+      ],
       [
         "774",
         "rejected",
-        "Rejeição: NFC-e com indicador de item não participante do total [nItem: 999]"
+        "Rejeição: NFC-e com indicador de item não participante do total [nItem: 999]",
+        nil
       ],
-      ["775", "rejected", "Rejeição: Modelo da NFC-e diferente de 65"],
+      ["775", "rejected", "Rejeição: Modelo da NFC-e diferente de 65", nil],
       [
         "777",
         "rejected",
-        "Rejeição: Obrigatória a informação do NCM completo (redação dada pela NT 2013/005 v 1.20) [nItem: 999]"
+        "Rejeição: Obrigatória a informação do NCM completo (redação dada pela NT 2013/005 v 1.20) [nItem: 999]",
+        nil
       ],
-      ["778", "rejected", "Rejeição: Informado NCM inexistente[nItem:nnn]"],
-      ["779", "rejected", "Rejeição: NFC-e com NCM incompatível [nItem: 999]"],
+      [
+        "778",
+        "rejected",
+        "Rejeição: Informado NCM inexistente[nItem:nnn]",
+        "Informe um código NCM de 8 dígitos vigente na tabela TIPI/Siscomex."
+      ],
+      ["779", "rejected", "Rejeição: NFC-e com NCM incompatível [nItem: 999]", nil],
       [
         "780",
         "rejected",
-        "Rejeição: Total da NFC-e superior ao valor limite estabelecido pela SEFAZ [Limite]"
+        "Rejeição: Total da NFC-e superior ao valor limite estabelecido pela SEFAZ [Limite]",
+        nil
       ],
-      ["781", "rejected", "Rejeição: Emissor não habilitado para emissão da NFC-e"],
-      ["783", "rejected", "Rejeição: NFC-e não é autorizada pela SVC"],
-      ["784", "rejected", "Rejeição: NFC-e não permite o evento de Carta de Correção"],
-      ["785", "rejected", "Rejeição: NFC-e com entrega a domicílio não permitida pela UF"],
-      ["786", "rejected", "Rejeição: NFC-e de entrega a domicílio sem dados do Transportador"],
+      ["781", "rejected", "Rejeição: Emissor não habilitado para emissão da NFC-e", nil],
+      ["783", "rejected", "Rejeição: NFC-e não é autorizada pela SVC", nil],
+      ["784", "rejected", "Rejeição: NFC-e não permite o evento de Carta de Correção", nil],
+      ["785", "rejected", "Rejeição: NFC-e com entrega a domicílio não permitida pela UF", nil],
+      [
+        "786",
+        "rejected",
+        "Rejeição: NFC-e de entrega a domicílio sem dados do Transportador",
+        nil
+      ],
       [
         "787",
         "rejected",
-        "Rejeição: NFC-e de entrega a domicílio sem a identificação do destinatário"
+        "Rejeição: NFC-e de entrega a domicílio sem a identificação do destinatário",
+        nil
       ],
       [
         "788",
         "rejected",
-        "Rejeição: NFC-e de entrega a domicílio sem o endereço do destinatário"
+        "Rejeição: NFC-e de entrega a domicílio sem o endereço do destinatário",
+        nil
       ],
-      ["789", "rejected", "Rejeição: NFC-e para destinatário contribuinte de ICMS"],
+      ["789", "rejected", "Rejeição: NFC-e para destinatário contribuinte de ICMS", nil],
       [
         "790",
         "rejected",
-        "Rejeição: Operação com Exterior para destinatário Contribuinte de ICMS"
+        "Rejeição: Operação com Exterior para destinatário Contribuinte de ICMS",
+        nil
       ],
       [
         "791",
         "rejected",
-        "Rejeição: NF-e com indicação de destinatário isento de IE, com a informação da IE do destinatário"
+        "Rejeição: NF-e com indicação de destinatário isento de IE, com a informação da IE do destinatário",
+        nil
       ],
       [
         "792",
         "rejected",
-        "Rejeição: Informada a IE do destinatário para operação com destinatário no Exterior"
+        "Rejeição: Informada a IE do destinatário para operação com destinatário no Exterior",
+        nil
       ],
       [
         "793",
         "rejected",
-        "Rejeição: Valor do ICMS relativo ao Fundo de Combate à Pobreza na UF de destino difere do calculado [nItem: 999]"
+        "Rejeição: Valor do ICMS relativo ao Fundo de Combate à Pobreza na UF de destino difere do calculado [nItem: 999]",
+        nil
       ],
-      ["794", "rejected", "Rejeição: NF-e com indicativo de NFC-e com entrega a domicílio"],
-      ["795", "rejected", "Rejeição: Total do ICMS desonerado difere do somatório dos itens"],
+      ["794", "rejected", "Rejeição: NF-e com indicativo de NFC-e com entrega a domicílio", nil],
+      [
+        "795",
+        "rejected",
+        "Rejeição: Total do ICMS desonerado difere do somatório dos itens",
+        nil
+      ],
       [
         "798",
         "rejected",
-        "Rejeição: Valor total do ICMS relativo Fundo de Combate à Pobreza (FCP) da UF de destino difere do somatório do valor dos itens"
+        "Rejeição: Valor total do ICMS relativo Fundo de Combate à Pobreza (FCP) da UF de destino difere do somatório do valor dos itens",
+        nil
       ],
       [
         "799",
         "rejected",
-        "Rejeição: Valor total do ICMS Interestadual da UF de destino difere do somatório dos itens"
+        "Rejeição: Valor total do ICMS Interestadual da UF de destino difere do somatório dos itens",
+        nil
       ],
       [
         "800",
         "rejected",
-        "Rejeição: Valor total do ICMS Interestadual da UF do remetente difere do somatório dos itens"
+        "Rejeição: Valor total do ICMS Interestadual da UF do remetente difere do somatório dos itens",
+        nil
       ],
       [
         "805",
         "rejected",
-        "Rejeição: A SEFAZ do destinatário não permite Contribuinte Isento de Inscrição Estadual"
+        "Rejeição: A SEFAZ do destinatário não permite Contribuinte Isento de Inscrição Estadual",
+        nil
       ],
-      ["806", "rejected", "Rejeição: Operação com ICMS-ST sem informação do CEST [nItem: 999]"],
-      ["807", "rejected", "Rejeição: NFC-e com grupo de ICMS para a UF do destinatário"],
+      [
+        "806",
+        "rejected",
+        "Rejeição: Operação com ICMS-ST sem informação do CEST [nItem: 999]",
+        nil
+      ],
+      ["807", "rejected", "Rejeição: NFC-e com grupo de ICMS para a UF do destinatário", nil],
       [
         "811",
         "rejected",
-        "Rejeição: Pedido de Prorrogação deferido impede o cancelamento da NF-e"
+        "Rejeição: Pedido de Prorrogação deferido impede o cancelamento da NF-e",
+        nil
       ],
       [
         "812",
         "rejected",
-        "Rejeição: Regime Tributário SN, com excesso de sublimite não é permitido para Emitentes desta UF"
+        "Rejeição: Regime Tributário SN, com excesso de sublimite não é permitido para Emitentes desta UF",
+        nil
       ],
       [
         "813",
         "rejected",
-        "Rejeição: QR-Code com sequência de escape para o e-comercial. Usar CDATA"
+        "Rejeição: QR-Code com sequência de escape para o e-comercial. Usar CDATA",
+        nil
       ],
-      ["814", "rejected", "Rejeição: Nota Fiscal com grupo de comércio exterior"],
+      ["814", "rejected", "Rejeição: Nota Fiscal com grupo de comércio exterior", nil],
       [
         "815",
         "rejected",
-        "Rejeição: Valor do ICMS Interestadual para UF de Destino difere do calculado [nItem: 999] (Valor Informado: XXX, Valor Calculado:XXX)"
+        "Rejeição: Valor do ICMS Interestadual para UF de Destino difere do calculado [nItem: 999] (Valor Informado: XXX, Valor Calculado:XXX)",
+        nil
       ],
       [
         "816",
         "rejected",
-        "Rejeição: Valor do ICMS Interestadual para UF do Remetente difere do calculado [nItem: 999] (Valor Informado: XXX, Valor Calculado:XXX)"
+        "Rejeição: Valor do ICMS Interestadual para UF do Remetente difere do calculado [nItem: 999] (Valor Informado: XXX, Valor Calculado:XXX)",
+        nil
       ],
       [
         "817",
         "rejected",
-        "Rejeição: Unidade Tributável incompatível com o NCM informado na operação com Comércio Exterior [nItem: 999]"
+        "Rejeição: Unidade Tributável incompatível com o NCM informado na operação com Comércio Exterior [nItem: 999]",
+        nil
       ],
-      ["827", "rejected", "Rejeição: Obrigatório informar o tipo de autorização"],
-      ["828", "rejected", "Rejeição: Não permitido informar o campo tipo de autorização"],
+      ["827", "rejected", "Rejeição: Obrigatório informar o tipo de autorização", nil],
+      ["828", "rejected", "Rejeição: Não permitido informar o campo tipo de autorização", nil],
       [
         "829",
         "rejected",
-        "Rejeição: Condição de uso não informado para o tipo de autorização de uso"
+        "Rejeição: Condição de uso não informado para o tipo de autorização de uso",
+        nil
       ],
-      ["830", "rejected", "Rejeição: Não permitido preencher o campo Condição de Uso"],
+      ["830", "rejected", "Rejeição: Não permitido preencher o campo Condição de Uso", nil],
       [
         "850",
         "rejected",
-        "Rejeição: Data de vencimento da parcela não informada ou menor que a Data de vencimento da parcela anterior [nOcor: 999]"
+        "Rejeição: Data de vencimento da parcela não informada ou menor que a Data de vencimento da parcela anterior [nOcor: 999]",
+        nil
       ],
       [
         "851",
         "rejected",
-        "Rejeição: Soma do valor das parcelas difere do Valor Líquido da Fatura"
+        "Rejeição: Soma do valor das parcelas difere do Valor Líquido da Fatura",
+        nil
       ],
-      ["852", "rejected", "Rejeição: Número da parcela inválido ou não informado [nOcor: 999]"],
+      [
+        "852",
+        "rejected",
+        "Rejeição: Número da parcela inválido ou não informado [nOcor: 999]",
+        nil
+      ],
       [
         "854",
         "rejected",
-        "Rejeição: Unidade Tributável (tag:uTrib) incompatível com produto informado [nItem: 999]"
+        "Rejeição: Unidade Tributável (tag:uTrib) incompatível com produto informado [nItem: 999]",
+        nil
       ],
       [
         "855",
         "rejected",
-        "Rejeição: Somatório percentuais de GLP derivado do petróleo, GLGNn e GLGNi diferente de 100 [nItem: 999]."
+        "Rejeição: Somatório percentuais de GLP derivado do petróleo, GLGNn e GLGNi diferente de 100 [nItem: 999].",
+        nil
       ],
       [
         "856",
         "rejected",
-        "Rejeição: Campo valor de partida não preenchido para produto GLP [nItem: 999]."
+        "Rejeição: Campo valor de partida não preenchido para produto GLP [nItem: 999].",
+        nil
       ],
-      ["857", "rejected", "Rejeição: Informado Duplicata Mercantil como Forma de Pagamento"],
-      ["858", "rejected", "Rejeição: Grupo de Tributação informado indevidamente [nItem: 999]"],
+      ["857", "rejected", "Rejeição: Informado Duplicata Mercantil como Forma de Pagamento", nil],
+      [
+        "858",
+        "rejected",
+        "Rejeição: Grupo de Tributação informado indevidamente [nItem: 999]",
+        nil
+      ],
       [
         "859",
         "rejected",
-        "Rejeição: Total do FCP retido anteriormente por Substituição Tributária difere do somatório dos itens"
+        "Rejeição: Total do FCP retido anteriormente por Substituição Tributária difere do somatório dos itens",
+        nil
       ],
       [
         "860",
         "rejected",
-        "Rejeição: Valor do FCP informado difere de base de cálculo*alíquota [nItem: 999]"
+        "Rejeição: Valor do FCP informado difere de base de cálculo*alíquota [nItem: 999]",
+        nil
       ],
-      ["861", "rejected", "Rejeição: Total do FCP difere do somatório dos itens"],
-      ["862", "rejected", "Rejeição: Total do FCP ST difere do somatório dos itens"],
-      ["863", "rejected", "Rejeição: Total do IPI devolvido difere do somatório dos itens"],
+      ["861", "rejected", "Rejeição: Total do FCP difere do somatório dos itens", nil],
+      ["862", "rejected", "Rejeição: Total do FCP ST difere do somatório dos itens", nil],
+      ["863", "rejected", "Rejeição: Total do IPI devolvido difere do somatório dos itens", nil],
       [
         "864",
         "rejected",
-        "Rejeição: NF-e com indicativo de Operação presencial, fora do estabelecimento e não informada NF referenciada"
+        "Rejeição: NF-e com indicativo de Operação presencial, fora do estabelecimento e não informada NF referenciada",
+        nil
       ],
-      ["865", "rejected", "Rejeição: Total dos pagamentos menor que o total da nota"],
+      ["865", "rejected", "Rejeição: Total dos pagamentos menor que o total da nota", nil],
       [
         "866",
         "rejected",
-        "Rejeição: Ausência de troco quando o valor dos pagamentos informados for maior que o total da nota"
+        "Rejeição: Ausência de troco quando o valor dos pagamentos informados for maior que o total da nota",
+        nil
       ],
       [
         "868",
         "rejected",
-        "Rejeição: Grupos Veiculo Transporte e Reboque não devem ser informados"
+        "Rejeição: Grupos Veiculo Transporte e Reboque não devem ser informados",
+        nil
       ],
-      ["869", "rejected", "Rejeição: Valor do troco incorreto"],
+      ["869", "rejected", "Rejeição: Valor do troco incorreto", nil],
       [
         "870",
         "rejected",
-        "Rejeição: Data de validade incompatível com data de fabricação [nItem: 999]"
+        "Rejeição: Data de validade incompatível com data de fabricação [nItem: 999]",
+        nil
       ],
       [
         "871",
         "rejected",
-        "Rejeição: O campo Meio de Pagamento deve ser preenchido com a opção Sem Pagamento"
+        "Rejeição: O campo Meio de Pagamento deve ser preenchido com a opção Sem Pagamento",
+        nil
       ],
       [
         "873",
         "rejected",
-        "Rejeição: Operação com medicamentos e não informado os campos de rastreabilidade [nItem: 999]"
+        "Rejeição: Operação com medicamentos e não informado os campos de rastreabilidade [nItem: 999]",
+        nil
       ],
-      ["874", "rejected", "Rejeição: Percentual de FCP inválido [nItem: 999]"],
-      ["875", "rejected", "Rejeição: Percentual de FCPST inválido [nItem: 999]"],
+      ["874", "rejected", "Rejeição: Percentual de FCP inválido [nItem: 999]", nil],
+      ["875", "rejected", "Rejeição: Percentual de FCPST inválido [nItem: 999]", nil],
       [
         "876",
         "rejected",
-        "Rejeição: Operação interestadual para Consumidor Final e valor do FCP informado em campo diferente de vFCPUFDest (id:NA13) [nItem: 999]"
+        "Rejeição: Operação interestadual para Consumidor Final e valor do FCP informado em campo diferente de vFCPUFDest (id:NA13) [nItem: 999]",
+        nil
       ],
       [
         "877",
         "rejected",
-        "Rejeição: Data de fabricação maior que a data de processamento [nItem: 999]"
+        "Rejeição: Data de fabricação maior que a data de processamento [nItem: 999]",
+        nil
       ],
       [
         "878",
         "rejected",
-        "Rejeição: Endereço do site da UF da Consulta por chave de acesso diverge do previsto"
+        "Rejeição: Endereço do site da UF da Consulta por chave de acesso diverge do previsto",
+        nil
       ],
       [
         "879",
         "rejected",
-        "Rejeição: Informado item “Produzido em Escala NÃO Relevante” e não informado CNPJ do Fabricante [nItem: 999]"
+        "Rejeição: Informado item “Produzido em Escala NÃO Relevante” e não informado CNPJ do Fabricante [nItem: 999]",
+        nil
       ],
-      ["880", "rejected", "Rejeição: Percentual de FCP igual a zero [nItem: 999]"],
-      ["881", "rejected", "Rejeição: Percentual de FCPST igual a zero [nItem: 999]"],
-      ["882", "rejected", "Rejeição: GTIN (cEAN) com prefixo inválido [nItem:999]"],
-      ["883", "rejected", "Rejeição: GTIN (cEAN) sem informação [nItem: 999]"],
+      ["880", "rejected", "Rejeição: Percentual de FCP igual a zero [nItem: 999]", nil],
+      ["881", "rejected", "Rejeição: Percentual de FCPST igual a zero [nItem: 999]", nil],
+      ["882", "rejected", "Rejeição: GTIN (cEAN) com prefixo inválido [nItem:999]", nil],
+      ["883", "rejected", "Rejeição: GTIN (cEAN) sem informação [nItem: 999]", nil],
       [
         "884",
         "rejected",
-        "Rejeição: GTIN da unidade tributável (cEANTrib) com prefixo inválido [nItem:999]"
+        "Rejeição: GTIN da unidade tributável (cEANTrib) com prefixo inválido [nItem:999]",
+        nil
       ],
       [
         "885",
         "rejected",
-        "Rejeição: GTIN informado, mas não informado o GTIN da unidade tributável [nItem:999]"
+        "Rejeição: GTIN informado, mas não informado o GTIN da unidade tributável [nItem:999]",
+        nil
       ],
       [
         "886",
         "rejected",
-        "Rejeição: GTIN da unidade tributável informado, mas não informado o GTIN [nItem:999]"
+        "Rejeição: GTIN da unidade tributável informado, mas não informado o GTIN [nItem:999]",
+        nil
       ],
       [
         "888",
         "rejected",
-        "Rejeição: GTIN da unidade tributável (cEANTrib) sem informação [nItem:999]"
+        "Rejeição: GTIN da unidade tributável (cEANTrib) sem informação [nItem:999]",
+        nil
       ],
       [
         "889",
         "rejected",
-        "Rejeição: Obrigatória a informação do GTIN para o produto [nItem: 999]"
+        "Rejeição: Obrigatória a informação do GTIN para o produto [nItem: 999]",
+        nil
       ],
       [
         "890",
         "rejected",
-        "Rejeição: GTIN inexistente no Cadastro Centralizado de GTIN (CCG) [nItem:999]"
+        "Rejeição: GTIN inexistente no Cadastro Centralizado de GTIN (CCG) [nItem:999]",
+        nil
       ],
       [
         "891",
         "rejected",
-        "Rejeição: GTIN incompatível com a NCM [nItem:999; NCM esperada: 99999999]"
+        "Rejeição: GTIN incompatível com a NCM [nItem:999; NCM esperada: 99999999]",
+        nil
       ],
       [
         "892",
         "rejected",
-        "Rejeição: GTIN incompatível com CEST [nItem:999; CEST esperado: 9999999]"
+        "Rejeição: GTIN incompatível com CEST [nItem:999; CEST esperado: 9999999]",
+        nil
       ],
       [
         "893",
         "rejected",
-        "Rejeição: GTIN da unidade tributável diverge do GTIN Contido cadastrado no CCG [nItem:999; GTIN Contido esperado: 99999999999999]"
+        "Rejeição: GTIN da unidade tributável diverge do GTIN Contido cadastrado no CCG [nItem:999; GTIN Contido esperado: 99999999999999]",
+        nil
       ],
       [
         "894",
         "rejected",
-        "Rejeição: GTIN da unidade tributável inexistente no Cadastro Centralizado de GTIN (CCG) [nItem:999]"
+        "Rejeição: GTIN da unidade tributável inexistente no Cadastro Centralizado de GTIN (CCG) [nItem:999]",
+        nil
       ],
       [
         "895",
         "rejected",
-        "Rejeição: GTIN da unidade tributável incompatível com a NCM [nItem:999; NCM esperada: 99999999]"
+        "Rejeição: GTIN da unidade tributável incompatível com a NCM [nItem:999; NCM esperada: 99999999]",
+        nil
       ],
       [
         "896",
         "rejected",
-        "Rejeição: GTIN da unidade tributável incompatível com CEST [nItem:999; CEST esperado: 9999999]"
+        "Rejeição: GTIN da unidade tributável incompatível com CEST [nItem:999; CEST esperado: 9999999]",
+        nil
       ],
-      ["899", "rejected", "Rejeição: Informado incorretamente o campo meio de pagamento"],
+      ["899", "rejected", "Rejeição: Informado incorretamente o campo meio de pagamento", nil],
       [
         "900",
         "rejected",
-        "Rejeição: Data de vencimento da parcela não informada ou menor que Data de Emissão [nOcor: 999]"
+        "Rejeição: Data de vencimento da parcela não informada ou menor que Data de Emissão [nOcor: 999]",
+        nil
       ],
       [
         "901",
         "rejected",
-        "Rejeição: Valor do Desconto da Fatura maior que Valor Original da Fatura"
+        "Rejeição: Valor do Desconto da Fatura maior que Valor Original da Fatura",
+        nil
       ],
       [
         "902",
         "rejected",
-        "Rejeição: Valor Liquido da Fatura difere do Valor Original menos o Valor do Desconto"
+        "Rejeição: Valor Liquido da Fatura difere do Valor Original menos o Valor do Desconto",
+        nil
       ],
       [
         "903",
         "rejected",
-        "Rejeição Versão informada no QR-Code (“100”) não é mais válida para a data de emissão"
+        "Rejeição Versão informada no QR-Code (“100”) não é mais válida para a data de emissão",
+        nil
       ],
-      ["904", "rejected", "Rejeição: Informado indevidamente campo valor de pagamento"],
-      ["905", "rejected", "Rejeição: Campos do grupo Fatura não informados"],
+      ["904", "rejected", "Rejeição: Informado indevidamente campo valor de pagamento", nil],
+      ["905", "rejected", "Rejeição: Campos do grupo Fatura não informados", nil],
       [
         "906",
         "rejected",
-        "Rejeição: Não informados os campos para informações do ICMS Efetivo. [nItem: nnn] [ NT 2018.005]"
+        "Rejeição: Não informados os campos para informações do ICMS Efetivo. [nItem: nnn] [ NT 2018.005]",
+        nil
       ],
       [
         "910",
         "rejected",
-        "Rejeição: Chave de Acesso NF-e Substituta inválida (<nome do campo>) [NT 2018.004]"
+        "Rejeição: Chave de Acesso NF-e Substituta inválida (<nome do campo>) [NT 2018.004]",
+        nil
       ],
       [
         "911",
         "rejected",
-        "Rejeição: Chave de Acesso NF-e Substituta incorreta (<nome do campo>) [NT 2018.004]"
+        "Rejeição: Chave de Acesso NF-e Substituta incorreta (<nome do campo>) [NT 2018.004]",
+        nil
       ],
-      ["912", "rejected", "Rejeição: NF-e Substituta inexistente [NT 2018.004]"],
-      ["913", "rejected", "Rejeição: NF-e Substituta Denegada ou Cancelada [NT 2018.004]"],
+      ["912", "rejected", "Rejeição: NF-e Substituta inexistente [NT 2018.004]", nil],
+      ["913", "rejected", "Rejeição: NF-e Substituta Denegada ou Cancelada [NT 2018.004]", nil],
       [
         "914",
         "rejected",
-        "Rejeição: Data de emissão da NF-e Substituta maior que 2 horas da data de emissão da NF-e a ser cancelada [NT 2018.004]"
+        "Rejeição: Data de emissão da NF-e Substituta maior que 2 horas da data de emissão da NF-e a ser cancelada [NT 2018.004]",
+        nil
       ],
       [
         "915",
         "rejected",
-        "Rejeição: Valor total da NF-e Substituta difere do valor da NF-e a ser cancelada [NT 2018.004]"
+        "Rejeição: Valor total da NF-e Substituta difere do valor da NF-e a ser cancelada [NT 2018.004]",
+        nil
       ],
       [
         "916",
         "rejected",
-        "Rejeição: Valor total do ICMS da NF-e Substituta difere do valor da NF-e a ser cancelada [NT 2018.004]"
+        "Rejeição: Valor total do ICMS da NF-e Substituta difere do valor da NF-e a ser cancelada [NT 2018.004]",
+        nil
       ],
       [
         "917",
         "rejected",
-        "Rejeição: Identificação do destinatário da NF-e Substituta difere da identificação do destinatário da NF-e a ser cancelada. [NT 2018.004]"
+        "Rejeição: Identificação do destinatário da NF-e Substituta difere da identificação do destinatário da NF-e a ser cancelada. [NT 2018.004]",
+        nil
       ],
       [
         "918",
         "rejected",
-        "Rejeição: Quantidade de itens da NF-e Substituta difere da quantidade de itens da NF-e a ser cancelada. [NT 2018.004]"
+        "Rejeição: Quantidade de itens da NF-e Substituta difere da quantidade de itens da NF-e a ser cancelada. [NT 2018.004]",
+        nil
       ],
       [
         "919",
         "rejected",
-        "Rejeição: Item da NF-e Substituta difere do mesmo item da NF-e a ser cancelada. [NT 2018.004]"
+        "Rejeição: Item da NF-e Substituta difere do mesmo item da NF-e a ser cancelada. [NT 2018.004]",
+        nil
       ],
       [
         "920",
         "rejected",
-        "Rejeição: Tipo de Emissão inválido no Cancelamento por Substituição [NT 2018.004]"
+        "Rejeição: Tipo de Emissão inválido no Cancelamento por Substituição [NT 2018.004]",
+        nil
       ],
       [
         "922",
         "rejected",
-        "Rejeição: Contranota de Produtor só pode referenciar NF-e ou NF de Produtor Modelo 4 [NT 2019.001]"
+        "Rejeição: Contranota de Produtor só pode referenciar NF-e ou NF de Produtor Modelo 4 [NT 2019.001]",
+        nil
       ],
       [
         "923",
         "rejected",
-        "Rejeição: Referenciado documento de operação interna em operação interestadual ou com o exterior [NT 2019.001]"
+        "Rejeição: Referenciado documento de operação interna em operação interestadual ou com o exterior [NT 2019.001]",
+        nil
       ],
-      ["924", "rejected", "Rejeição: Informado Cupom Fiscal referenciado. [NT 2019.001]"],
+      ["924", "rejected", "Rejeição: Informado Cupom Fiscal referenciado. [NT 2019.001]", nil],
       [
         "925",
         "rejected",
-        "Rejeição: NF-e com identificação de estrangeiro e inscrição estadual informada para destinatário [NT 2019.001]"
+        "Rejeição: NF-e com identificação de estrangeiro e inscrição estadual informada para destinatário [NT 2019.001]",
+        nil
       ],
       [
         "926",
         "rejected",
-        "Rejeição: Operação com Exterior e país de destino igual a Brasil. [NT 2019.001]"
+        "Rejeição: Operação com Exterior e país de destino igual a Brasil. [NT 2019.001]",
+        nil
       ],
-      ["927", "rejected", "Rejeição: Número do item fora da ordem sequencial. [NT 2019.001]"],
+      [
+        "927",
+        "rejected",
+        "Rejeição: Número do item fora da ordem sequencial. [NT 2019.001]",
+        nil
+      ],
       [
         "928",
         "rejected",
-        "Rejeição: Informado código de benefício fiscal para CST sem benefício fiscal [nItem: nnn] [NT 2019.001]"
+        "Rejeição: Informado código de benefício fiscal para CST sem benefício fiscal [nItem: nnn] [NT 2019.001]",
+        nil
       ],
       [
         "929",
         "rejected",
-        "Rejeição: Informado CST de diferimento sem as informações de diferimento [nItem: nnn] [NT 2019.001]"
+        "Rejeição: Informado CST de diferimento sem as informações de diferimento [nItem: nnn] [NT 2019.001]",
+        nil
       ],
       [
         "930",
         "rejected",
-        "Rejeição: CST com benefício fiscal e não informado o código de benefício fiscal [nItem: nnn] [NT 2019.001]"
+        "Rejeição: CST com benefício fiscal e não informado o código de benefício fiscal [nItem: nnn] [NT 2019.001]",
+        nil
       ],
       [
         "931",
         "rejected",
-        "Rejeição: CST não corresponde ao tipo de código de benefício fiscal [nItem: nnn] [NT 2019.001]"
+        "Rejeição: CST não corresponde ao tipo de código de benefício fiscal [nItem: nnn] [NT 2019.001]",
+        nil
       ],
       [
         "932",
         "rejected",
-        "Rejeição: Informada modalidade de determinação da BC da ST como MVA e não informado o campo pMVAST [nItem: nnn] [NT 2019.001]"
+        "Rejeição: Informada modalidade de determinação da BC da ST como MVA e não informado o campo pMVAST [nItem: nnn] [NT 2019.001]",
+        nil
       ],
       [
         "933",
         "rejected",
-        "Rejeição: Informada modalidade de determinação da BC da ST diferente de MVA e informado o campo pMVAST [nItem: nnn] [NT 2019.001]"
+        "Rejeição: Informada modalidade de determinação da BC da ST diferente de MVA e informado o campo pMVAST [nItem: nnn] [NT 2019.001]",
+        nil
       ],
       [
         "934",
         "rejected",
-        "Rejeição: Não informado valor do ICMS desonerado ou o Motivo de desoneração [nItem: nnn] [NT 2019.001]"
+        "Rejeição: Não informado valor do ICMS desonerado ou o Motivo de desoneração [nItem: nnn] [NT 2019.001]",
+        nil
       ],
       [
         "935",
         "rejected",
-        "Rejeição: Valor total da Base de Cálculo superior ao valor limite estabelecido [Valor Limite: R$ XXX.XXX,XX] (valor definido pela UF) [NT 2019.001]"
+        "Rejeição: Valor total da Base de Cálculo superior ao valor limite estabelecido [Valor Limite: R$ XXX.XXX,XX] (valor definido pela UF) [NT 2019.001]",
+        nil
       ],
       [
         "936",
         "rejected",
-        "Rejeição: Razão Social do emitente diverge do informado no cadastro da SEFAZ"
+        "Rejeição: Razão Social do emitente diverge do informado no cadastro da SEFAZ",
+        nil
       ],
       [
         "938",
         "rejected",
-        "Rejeição: Não informada BCST, pST e ICMSST retido na operação anterior [nItem: 999] [NT 2018.005]"
+        "Rejeição: Não informada BCST, pST e ICMSST retido na operação anterior [nItem: 999] [NT 2018.005]",
+        nil
       ],
       [
         "946",
         "rejected",
-        "Rejeição: Informado código de benefício fiscal incorreto ou inexistente na UF [nItem: nnn]"
+        "Rejeição: Informado código de benefício fiscal incorreto ou inexistente na UF [nItem: nnn]",
+        nil
       ],
       [
         "970",
         "rejected",
-        "Rejeição: Código de País inexistente [local de retirada/entrega] [NT 2018.005]"
+        "Rejeição: Código de País inexistente [local de retirada/entrega] [NT 2018.005]",
+        nil
       ],
-      ["971", "rejected", "Rejeição: IE inválida [local de retirada/entrega] [NT 2018.005]"],
+      ["971", "rejected", "Rejeição: IE inválida [local de retirada/entrega] [NT 2018.005]", nil],
       [
         "972",
         "rejected",
-        "Rejeição: Obrigatória as informações do responsável técnico [NT 2018.005]"
+        "Rejeição: Obrigatória as informações do responsável técnico [NT 2018.005]",
+        nil
       ],
-      ["973", "rejected", "Rejeição: CNPJ do responsável técnico inválido [NT 2018.005]"],
+      ["973", "rejected", "Rejeição: CNPJ do responsável técnico inválido [NT 2018.005]", nil],
       [
         "974",
         "rejected",
-        "Rejeição: CNPJ do responsável técnico diverge do cadastrado [NT 2018.005]"
+        "Rejeição: CNPJ do responsável técnico diverge do cadastrado [NT 2018.005]",
+        nil
       ],
       [
         "975",
         "rejected",
-        "Rejeição: Obrigatória a informação do identificador do CSRT e do Hash do CSRT [NT 2018.005]"
+        "Rejeição: Obrigatória a informação do identificador do CSRT e do Hash do CSRT [NT 2018.005]",
+        nil
       ],
       [
         "976",
         "rejected",
-        "Rejeição: Identificador do CSRT não cadastrado na SEFAZ [NT 2018.005]"
+        "Rejeição: Identificador do CSRT não cadastrado na SEFAZ [NT 2018.005]",
+        nil
       ],
-      ["977", "rejected", "Rejeição: Identificador do CSRT revogado [NT 2018.005]"],
-      ["978", "rejected", "Rejeição: Hash do CSRT diverge do calculado [NT 2018.005]"],
+      ["977", "rejected", "Rejeição: Identificador do CSRT revogado [NT 2018.005]", nil],
+      ["978", "rejected", "Rejeição: Hash do CSRT diverge do calculado [NT 2018.005]", nil],
       [
         "999",
         "rejected",
-        "Rejeição: Erro não catalogado (informar a mensagem de erro capturado no tratamento da exceção)"
+        "Rejeição: Erro não catalogado (informar a mensagem de erro capturado no tratamento da exceção)",
+        "Erro não catalogado na SEFAZ; consulte o campo xMotivo retornado e tente novamente mais tarde."
       ]
     ]
   end

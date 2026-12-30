@@ -26,6 +26,8 @@ pub struct NfeRejectionInfo {
     pub category: String,
     /// The official description from MOC 7.0 Anexo I.
     pub message: String,
+    /// Fix guidance derived from the official MOC 7.0 rule, or `None` when absent.
+    pub fix: Option<String>,
 }
 
 /// Trim, drop the spaces, then check that three ASCII digits remain (`nfeRejection.R1`).
@@ -49,10 +51,11 @@ pub fn get(value: &str) -> Option<NfeRejectionInfo> {
     NFE_REJECTION_NFE_REJECTION
         .iter()
         .find(|row| row.0 == code)
-        .map(|&(code, category, message)| NfeRejectionInfo {
+        .map(|&(code, category, message, fix)| NfeRejectionInfo {
             code: code.to_owned(),
             category: category.to_owned(),
             message: message.to_owned(),
+            fix: fix.map(str::to_owned),
         })
 }
 
@@ -77,17 +80,26 @@ mod tests {
         assert_eq!(info.code, "100");
         assert_eq!(info.category, "processing");
         assert_eq!(info.message, "Autorizado o uso da NF-e");
+        assert_eq!(info.fix, None);
         let rejected = get(" 204 ").unwrap();
         assert_eq!(rejected.category, "rejected");
         assert_eq!(
             rejected.message,
             "Rejeição: Duplicidade de NF-e [nRec:999999999999999]"
         );
+        assert_eq!(
+            rejected.fix.as_deref(),
+            Some("Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente.")
+        );
         let denied = get("301").unwrap();
         assert_eq!(denied.category, "denied");
         assert_eq!(
             denied.message,
             "Uso Denegado: Irregularidade fiscal do emitente"
+        );
+        assert_eq!(
+            denied.fix.as_deref(),
+            Some("Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas.")
         );
         assert!(get("000").is_none());
         assert!(get("20A").is_none());

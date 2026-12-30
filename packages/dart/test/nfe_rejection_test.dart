@@ -27,6 +27,7 @@ void main() {
     expect(processing?.code, '100');
     expect(processing?.category, 'processing');
     expect(processing?.message, 'Autorizado o uso da NF-e');
+    expect(processing?.fix, isNull);
 
     final rejected = nfe_rejection.get(' 204 ');
     expect(rejected?.code, '204');
@@ -35,11 +36,19 @@ void main() {
       rejected?.message,
       'Rejeição: Duplicidade de NF-e [nRec:999999999999999]',
     );
+    expect(
+      rejected?.fix,
+      'Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente.',
+    );
 
     final denied = nfe_rejection.get('301');
     expect(denied?.code, '301');
     expect(denied?.category, 'denied');
     expect(denied?.message, 'Uso Denegado: Irregularidade fiscal do emitente');
+    expect(
+      denied?.fix,
+      'Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas.',
+    );
 
     expect(nfe_rejection.get('000'), isNull);
     expect(nfe_rejection.get(''), isNull);

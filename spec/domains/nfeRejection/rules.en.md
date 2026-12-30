@@ -35,7 +35,7 @@ A record is `{code, category, message}`: the three-digit code, the category (`pr
 |---|---|---|---|---|---|
 | `nfeRejection.R1` | A cStat code has three ASCII digits | get, isValid | `nfe-moc-7-0-anexo-i`, §4.4.1-4.4.3 | official | read |
 | `nfeRejection.R2` | A value is valid when, after R1, it is one of the 612 unique codes in tables §4.4.1, §4.4.2 and §4.4.3 of MOC 7.0 Anexo I (DEC-450) | get, isValid | `nfe-moc-7-0-anexo-i`, §4.4.1-4.4.3 | official | read |
-| `nfeRejection.R3` | `get` returns `code`, `category` (`processing`, `rejected`, or `denied`), and `message` (official description from MOC 7.0 Anexo I). It returns `none` when R1 or R2 does not hold (C-NULL-1) | get | `nfe-moc-7-0-anexo-i`, §4.4.1-4.4.3 | convention | n/a |
+| `nfeRejection.R3` | `get` returns `code`, `category` (`processing`, `rejected`, or `denied`), `message` (official description from MOC 7.0 Anexo I), and `fix` (actionable guidance derived from the official MOC 7.0 rule for common codes, or `none` for the rest). It returns `none` when R1 or R2 does not hold (C-NULL-1) | get | `nfe-moc-7-0-anexo-i`, §4.4.1-4.4.3 | convention | n/a |
 
 ## Edge cases
 

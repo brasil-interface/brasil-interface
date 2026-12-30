@@ -13,7 +13,8 @@
     "returns": {
      "code": "100",
      "category": "processing",
-     "message": "Autorizado o uso da NF-e"
+     "message": "Autorizado o uso da NF-e",
+     "fix": null
     }
    },
    "rules": [
@@ -37,7 +38,8 @@
     "returns": {
      "code": "204",
      "category": "rejected",
-     "message": "Rejeição: Duplicidade de NF-e [nRec:999999999999999]"
+     "message": "Rejeição: Duplicidade de NF-e [nRec:999999999999999]",
+     "fix": "Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente."
     }
    },
    "rules": [
@@ -61,7 +63,8 @@
     "returns": {
      "code": "301",
      "category": "denied",
-     "message": "Uso Denegado: Irregularidade fiscal do emitente"
+     "message": "Uso Denegado: Irregularidade fiscal do emitente",
+     "fix": "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas."
     }
    },
    "rules": [
@@ -85,7 +88,8 @@
     "returns": {
      "code": "204",
      "category": "rejected",
-     "message": "Rejeição: Duplicidade de NF-e [nRec:999999999999999]"
+     "message": "Rejeição: Duplicidade de NF-e [nRec:999999999999999]",
+     "fix": "Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente."
     }
    },
    "rules": [

@@ -146,7 +146,7 @@ pub static DATA_TABLES: &[DataTable] = &[
         licence: "Public government technical manual (ENCAT / Portal Nacional da NF-e, MOC 7.0 Anexo I). No restrictive licence stated.",
         sources: &[("nfe-moc-7-0-anexo-i", "§4.4.1-4.4.3 (Tabelas de cStat, Rejeição e Denegação, pp. 143-153, DEC-450)")],
         notice: None,
-        columns: &["code", "category", "message"],
+        columns: &["code", "category", "message", "fix"],
         rows: nfe_rejection_rows,
     },
     DataTable {
@@ -323,7 +323,7 @@ fn ncm_rows() -> Vec<Vec<Cell>> {
 
 #[rustfmt::skip]
 fn nfe_rejection_rows() -> Vec<Vec<Cell>> {
-    brasil_interface::generated_nfe_rejection_nfe_rejection::NFE_REJECTION_NFE_REJECTION.iter().map(|r| vec![Cell::from(r.0), Cell::from(r.1), Cell::from(r.2)]).collect()
+    brasil_interface::generated_nfe_rejection_nfe_rejection::NFE_REJECTION_NFE_REJECTION.iter().map(|r| vec![Cell::from(r.0), Cell::from(r.1), Cell::from(r.2), Cell::from(r.3)]).collect()
 }
 
 #[rustfmt::skip]
