@@ -207,6 +207,16 @@ def load_unsupported() -> dict[str, dict[str, str]]:
     return out
 
 
+def _check_probes(probes: list[Case], reasons: Iterator[str | None], base_lang: str) -> list[str]:
+    """Return function ids that are listed as unsupported for base_lang but actually implemented."""
+    stale: list[str] = []
+    for case, reason in zip(probes, reasons, strict=True):
+        if reason is None or "unknown function" not in reason:
+            stale.append(case["fn"])
+            sys.stdout.write(f"FAIL {case['fn']}: listed in unsupportedLanguages for {base_lang} but is implemented\n")
+    return stale
+
+
 def main() -> None:
     """Run every case of one package and write its results file."""
     ap = argparse.ArgumentParser()
@@ -249,15 +259,11 @@ def main() -> None:
             todo.append(case)
     for case, reason in zip(todo, evaluate(todo, pkg, conf, replay, oracle=oracle), strict=True):
         record(status, counts, case, reason)
-    if unsupported_probes:
-        probe_cases = list(unsupported_probes.values())
-        for case, reason in zip(probe_cases, evaluate(probe_cases, pkg, conf, replay, oracle=oracle), strict=True):
-            if reason is None or "unknown function" not in reason:
-                counts["fail"] += 1
-                status[case["fn"]] = "fail"
-                sys.stdout.write(
-                    f"FAIL {case['fn']}: listed in unsupportedLanguages for {base_lang} but is implemented\n"
-                )
+    probe_cases = list(unsupported_probes.values())
+    probe_reasons = evaluate(probe_cases, pkg, conf, replay, oracle=oracle) if probe_cases else iter(())
+    for fn in _check_probes(probe_cases, probe_reasons, base_lang):
+        counts["fail"] += 1
+        status[fn] = "fail"
     replay.shutdown()
     lang = f"{pkg.parent.name}-{pkg.name}" if pkg.name in ("apis", "crypto") else pkg.name
     out = ROOT / "results" / f"{lang}.json"

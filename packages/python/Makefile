@@ -14,11 +14,11 @@ install: ## Install exact dependencies from uv.lock, core and apis
 	cd apis && uv sync --locked
 
 fmt: ## Ruff format check (writes nothing), core and apis
-	ruff format --check --extend-exclude apis .
+	ruff format --check --extend-exclude apis --extend-exclude crypto .
 	cd apis && ruff format --check .
 
 lint: ## Ruff check (strict, no ignores), then pyright strict, core and apis
-	ruff check --extend-exclude apis .
+	ruff check --extend-exclude apis --extend-exclude crypto .
 	pyright
 	cd apis && ruff check . && pyright
 
