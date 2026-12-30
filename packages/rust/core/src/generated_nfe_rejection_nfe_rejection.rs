@@ -1676,6 +1676,12 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         None,
     ),
     (
+        "474",
+        "rejected",
+        "Parâmetro assinatura deve ser informado no qrCode",
+        None,
+    ),
+    (
         "476",
         "rejected",
         "Rejeição: Código da UF diverge da UF da primeira NF-e do Lote",
@@ -2699,9 +2705,27 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         None,
     ),
     (
+        "669",
+        "rejected",
+        "Local de retirada informado indevidamente",
+        None,
+    ),
+    (
+        "670",
+        "rejected",
+        "Local de entrega informado indevidamente",
+        None,
+    ),
+    (
         "671",
         "rejected",
         "Provedor de Assinatura e Autorização não existe na base da SEFAZ",
+        None,
+    ),
+    (
+        "672",
+        "rejected",
+        "NF-e com DANFE Simplificado Tipo 2 com versão de qrCode não permitida",
         None,
     ),
     (
@@ -3264,6 +3288,12 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         "775",
         "rejected",
         "Rejeição: Modelo da NFC-e diferente de 65",
+        None,
+    ),
+    (
+        "776",
+        "rejected",
+        "Emissão por PAA deve ser assinada pelo CNPJ do Provedor de Assinatura",
         None,
     ),
     (
@@ -4146,6 +4176,7 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         "Obrigatório o preenchimento de Grupo de Tributação do ICMS monofásica sobre combustíveis. [nItem: 999]",
         None,
     ),
+    ("961", "rejected", "Enviado lote com mais de 1 NFC-e", None),
     (
         "962",
         "rejected",
@@ -4153,9 +4184,27 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         None,
     ),
     (
+        "963",
+        "rejected",
+        "Alíquota adrem do imposto com retenção difere do definido na legislação para o produto. [nItem:999]",
+        None,
+    ),
+    (
         "964",
         "rejected",
         "Valor do ICMS com retenção difere do calculado. [nItem:999]",
+        None,
+    ),
+    (
+        "965",
+        "rejected",
+        "Alíquota adrem do imposto retido anteriormente difere do definido na legislação para o produto. [nItem:999]",
+        None,
+    ),
+    (
+        "966",
+        "rejected",
+        "Obrigatório o preenchimento da origem da mercadoria [nItem: 999]",
         None,
     ),
     (

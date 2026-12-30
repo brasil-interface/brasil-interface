@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 
 pub const DOMAINS: &[DomainSpec] = &[DomainSpec {
     cli_domain: "nfe-rejection",
-    summary: "NF-e and NFC-e SEFAZ status and rejection codes (cStat): 3 or 4 digits, 1,113 codes from MOC 7.0 Anexo I and in-force NTs through 2026-12-24 (including NT 2025.002 v1.62).",
+    summary: "NF-e and NFC-e SEFAZ status and rejection codes (cStat): 3 or 4 digits, 1,122 codes from MOC 7.0 Anexo I and in-force NTs through 2026-12-24 (including NT 2025.002 v1.62).",
 }];
 
 pub const COMMANDS: &[CommandSpec] = &[

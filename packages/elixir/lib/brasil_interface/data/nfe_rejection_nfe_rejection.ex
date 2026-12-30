@@ -1002,6 +1002,7 @@ defmodule BrasilInterface.Data.NfeRejectionNfeRejection do
       ["471", "rejected", "Rejeição: Informado NCM=00 indevidamente", nil],
       ["472", "rejected", "Rejeição: CPF consultado difere do CPF do Certificado Digital", nil],
       ["473", "rejected", "Certificado Transmissor sem CNPJ ou CPF", nil],
+      ["474", "rejected", "Parâmetro assinatura deve ser informado no qrCode", nil],
       ["476", "rejected", "Rejeição: Código da UF diverge da UF da primeira NF-e do Lote", nil],
       [
         "477",
@@ -1717,10 +1718,18 @@ defmodule BrasilInterface.Data.NfeRejectionNfeRejection do
         nil
       ],
       ["667", "rejected", "Processo de Emissão pelo PAA incompatível com a Série da NF", nil],
+      ["669", "rejected", "Local de retirada informado indevidamente", nil],
+      ["670", "rejected", "Local de entrega informado indevidamente", nil],
       [
         "671",
         "rejected",
         "Provedor de Assinatura e Autorização não existe na base da SEFAZ",
+        nil
+      ],
+      [
+        "672",
+        "rejected",
+        "NF-e com DANFE Simplificado Tipo 2 com versão de qrCode não permitida",
         nil
       ],
       ["678", "rejected", "Rejeição: NF referenciada com UF diferente da NF-e complementar", nil],
@@ -2020,6 +2029,12 @@ defmodule BrasilInterface.Data.NfeRejectionNfeRejection do
         nil
       ],
       ["775", "rejected", "Rejeição: Modelo da NFC-e diferente de 65", nil],
+      [
+        "776",
+        "rejected",
+        "Emissão por PAA deve ser assinada pelo CNPJ do Provedor de Assinatura",
+        nil
+      ],
       [
         "777",
         "rejected",
@@ -2665,8 +2680,27 @@ defmodule BrasilInterface.Data.NfeRejectionNfeRejection do
         "Obrigatório o preenchimento de Grupo de Tributação do ICMS monofásica sobre combustíveis. [nItem: 999]",
         nil
       ],
+      ["961", "rejected", "Enviado lote com mais de 1 NFC-e", nil],
       ["962", "rejected", "Valor do ICMS próprio difere do calculado. [nItem:999]", nil],
+      [
+        "963",
+        "rejected",
+        "Alíquota adrem do imposto com retenção difere do definido na legislação para o produto. [nItem:999]",
+        nil
+      ],
       ["964", "rejected", "Valor do ICMS com retenção difere do calculado. [nItem:999]", nil],
+      [
+        "965",
+        "rejected",
+        "Alíquota adrem do imposto retido anteriormente difere do definido na legislação para o produto. [nItem:999]",
+        nil
+      ],
+      [
+        "966",
+        "rejected",
+        "Obrigatório o preenchimento da origem da mercadoria [nItem: 999]",
+        nil
+      ],
       ["967", "rejected", "Total do ICMS monofásico próprio difere do somatório dos itens.", nil],
       [
         "968",

@@ -1475,6 +1475,12 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
   ),
   ('473', 'rejected', 'Certificado Transmissor sem CNPJ ou CPF', null),
   (
+    '474',
+    'rejected',
+    'Parâmetro assinatura deve ser informado no qrCode',
+    null,
+  ),
+  (
     '476',
     'rejected',
     'Rejeição: Código da UF diverge da UF da primeira NF-e do Lote',
@@ -2480,10 +2486,18 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     'Processo de Emissão pelo PAA incompatível com a Série da NF',
     null,
   ),
+  ('669', 'rejected', 'Local de retirada informado indevidamente', null),
+  ('670', 'rejected', 'Local de entrega informado indevidamente', null),
   (
     '671',
     'rejected',
     'Provedor de Assinatura e Autorização não existe na base da SEFAZ',
+    null,
+  ),
+  (
+    '672',
+    'rejected',
+    'NF-e com DANFE Simplificado Tipo 2 com versão de qrCode não permitida',
     null,
   ),
   (
@@ -2938,6 +2952,12 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     null,
   ),
   ('775', 'rejected', 'Rejeição: Modelo da NFC-e diferente de 65', null),
+  (
+    '776',
+    'rejected',
+    'Emissão por PAA deve ser assinada pelo CNPJ do Provedor de Assinatura',
+    null,
+  ),
   (
     '777',
     'rejected',
@@ -3847,6 +3867,7 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
         'monofásica sobre combustíveis. [nItem: 999]',
     null,
   ),
+  ('961', 'rejected', 'Enviado lote com mais de 1 NFC-e', null),
   (
     '962',
     'rejected',
@@ -3854,9 +3875,29 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     null,
   ),
   (
+    '963',
+    'rejected',
+    'Alíquota adrem do imposto com retenção difere do definido na '
+        'legislação para o produto. [nItem:999]',
+    null,
+  ),
+  (
     '964',
     'rejected',
     'Valor do ICMS com retenção difere do calculado. [nItem:999]',
+    null,
+  ),
+  (
+    '965',
+    'rejected',
+    'Alíquota adrem do imposto retido anteriormente difere do definido na '
+        'legislação para o produto. [nItem:999]',
+    null,
+  ),
+  (
+    '966',
+    'rejected',
+    'Obrigatório o preenchimento da origem da mercadoria [nItem: 999]',
     null,
   ),
   (

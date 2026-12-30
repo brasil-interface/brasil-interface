@@ -9,8 +9,8 @@
     "en": "NF-e rejections (cStat)"
   },
   "summary": {
-    "pt-BR": "Códigos de status e rejeição (cStat) da NF-e e NFC-e: 3 ou 4 dígitos, 1.113 códigos do MOC 7.0 Anexo I e NTs vigentes até 2026-12-24 (incluindo NT 2025.002 v1.62).",
-    "en": "NF-e and NFC-e SEFAZ status and rejection codes (cStat): 3 or 4 digits, 1,113 codes from MOC 7.0 Anexo I and in-force NTs through 2026-12-24 (including NT 2025.002 v1.62)."
+    "pt-BR": "Códigos de status e rejeição (cStat) da NF-e e NFC-e: 3 ou 4 dígitos, 1.122 códigos do MOC 7.0 Anexo I e NTs vigentes até 2026-12-24 (incluindo NT 2025.002 v1.62).",
+    "en": "NF-e and NFC-e SEFAZ status and rejection codes (cStat): 3 or 4 digits, 1,122 codes from MOC 7.0 Anexo I and in-force NTs through 2026-12-24 (including NT 2025.002 v1.62)."
   },
   "normalisation": {
     "separators": [
@@ -63,8 +63,8 @@
     {
       "id": "nfeRejection.R2",
       "text": {
-        "pt-BR": "Um valor é válido quando, depois de R1, é um dos 1.113 códigos únicos das tabelas §4.4.1-4.4.3 do MOC 7.0 Anexo I e NTs vigentes até 2026-12-24 (incluindo NT 2025.002 v1.62; 9 colisões ambíguas de 3 dígitos omitidas; DEC-450)",
-        "en": "A value is valid when, after R1, it is one of the 1,113 unique codes in MOC 7.0 Anexo I §4.4.1-4.4.3 and in-force NTs through 2026-12-24 (including NT 2025.002 v1.62; 9 ambiguous 3-digit collisions omitted; DEC-450)"
+        "pt-BR": "Um valor é válido quando, depois de R1, é um dos 1.122 códigos únicos das tabelas §4.4.1-4.4.3 do MOC 7.0 Anexo I e NTs vigentes até 2026-12-24 (incluindo NT 2025.002 v1.62; DEC-450)",
+        "en": "A value is valid when, after R1, it is one of the 1,122 unique codes in MOC 7.0 Anexo I §4.4.1-4.4.3 and in-force NTs through 2026-12-24 (including NT 2025.002 v1.62; DEC-450)"
       },
       "provenance": "official",
       "sources": [

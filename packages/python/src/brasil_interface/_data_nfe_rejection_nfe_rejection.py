@@ -1642,6 +1642,12 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
     ),
     NfeRejectionNfeRejectionRow("473", "rejected", "Certificado Transmissor sem CNPJ ou CPF", None),
     NfeRejectionNfeRejectionRow(
+        "474",
+        "rejected",
+        "Parâmetro assinatura deve ser informado no qrCode",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow(
         "476",
         "rejected",
         "Rejeição: Código da UF diverge da UF da primeira NF-e do Lote",
@@ -2753,9 +2759,27 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
         None,
     ),
     NfeRejectionNfeRejectionRow(
+        "669",
+        "rejected",
+        "Local de retirada informado indevidamente",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow(
+        "670",
+        "rejected",
+        "Local de entrega informado indevidamente",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow(
         "671",
         "rejected",
         "Provedor de Assinatura e Autorização não existe na base da SEFAZ",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow(
+        "672",
+        "rejected",
+        "NF-e com DANFE Simplificado Tipo 2 com versão de qrCode não permitida",
         None,
     ),
     NfeRejectionNfeRejectionRow(
@@ -3326,6 +3350,12 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
         "775",
         "rejected",
         "Rejeição: Modelo da NFC-e diferente de 65",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow(
+        "776",
+        "rejected",
+        "Emissão por PAA deve ser assinada pelo CNPJ do Provedor de Assinatura",
         None,
     ),
     NfeRejectionNfeRejectionRow(
@@ -4327,6 +4357,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
         ),
         None,
     ),
+    NfeRejectionNfeRejectionRow("961", "rejected", "Enviado lote com mais de 1 NFC-e", None),
     NfeRejectionNfeRejectionRow(
         "962",
         "rejected",
@@ -4334,9 +4365,33 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
         None,
     ),
     NfeRejectionNfeRejectionRow(
+        "963",
+        "rejected",
+        (
+            "Alíquota adrem do imposto com retenção difere do definido na legislação para o "
+            "produto. [nItem:999]"
+        ),
+        None,
+    ),
+    NfeRejectionNfeRejectionRow(
         "964",
         "rejected",
         "Valor do ICMS com retenção difere do calculado. [nItem:999]",
+        None,
+    ),
+    NfeRejectionNfeRejectionRow(
+        "965",
+        "rejected",
+        (
+            "Alíquota adrem do imposto retido anteriormente difere do definido na legislação "
+            "para o produto. [nItem:999]"
+        ),
+        None,
+    ),
+    NfeRejectionNfeRejectionRow(
+        "966",
+        "rejected",
+        "Obrigatório o preenchimento da origem da mercadoria [nItem: 999]",
         None,
     ),
     NfeRejectionNfeRejectionRow(

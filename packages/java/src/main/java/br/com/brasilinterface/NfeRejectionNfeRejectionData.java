@@ -386,6 +386,7 @@ final class NfeRejectionNfeRejectionData {
           471|rejected|Rejeição: Informado NCM=00 indevidamente|
           472|rejected|Rejeição: CPF consultado difere do CPF do Certificado Digital|
           473|rejected|Certificado Transmissor sem CNPJ ou CPF|
+          474|rejected|Parâmetro assinatura deve ser informado no qrCode|
           476|rejected|Rejeição: Código da UF diverge da UF da primeira NF-e do Lote|
           477|rejected|Rejeição: Código do órgão diverge do órgão do primeiro evento do Lote|
           478|rejected|Rejeição: Local da entrega não informado para faturamento direto de veículos\
@@ -627,7 +628,10 @@ final class NfeRejectionNfeRejectionData {
           666|rejected|Informado código de benefício fiscal de redução de BC (cBenefRBC) incorreto,\
            inexistente ou incompatível na UF [nItem: nnn]|
           667|rejected|Processo de Emissão pelo PAA incompatível com a Série da NF|
+          669|rejected|Local de retirada informado indevidamente|
+          670|rejected|Local de entrega informado indevidamente|
           671|rejected|Provedor de Assinatura e Autorização não existe na base da SEFAZ|
+          672|rejected|NF-e com DANFE Simplificado Tipo 2 com versão de qrCode não permitida|
           678|rejected|Rejeição: NF referenciada com UF diferente da NF-e complementar|
           679|rejected|Rejeição: Chave de Acesso referenciada com Modelo inválido[nOcor:nnn]|
           680|rejected|Rejeição: Chave de Acesso referenciada em duplicidade na NF-e [nOcor:nnn]|
@@ -755,6 +759,7 @@ final class NfeRejectionNfeRejectionData {
           774|rejected|Rejeição: NFC-e com indicador de item não participante do total [nItem:\
            999]|
           775|rejected|Rejeição: Modelo da NFC-e diferente de 65|
+          776|rejected|Emissão por PAA deve ser assinada pelo CNPJ do Provedor de Assinatura|
           777|rejected|Rejeição: Obrigatória a informação do NCM completo (redação dada pela NT\
            2013/005 v 1.20) [nItem: 999]|
           778|rejected|Rejeição: Informado NCM inexistente[nItem:nnn]|Informe um código NCM de 8\
@@ -904,6 +909,8 @@ final class NfeRejectionNfeRejectionData {
           903|rejected|Rejeição Versão informada no QR-Code (“100”) não é mais válida para a data\
            de emissão|
           904|rejected|Rejeição: Informado indevidamente campo valor de pagamento|
+          """,
+          """
           905|rejected|Rejeição: Campos do grupo Fatura não informados|
           906|rejected|Rejeição: Não informados os campos para informações do ICMS Efetivo. [nItem:\
            nnn] [ NT 2018.005]|
@@ -911,8 +918,6 @@ final class NfeRejectionNfeRejectionData {
            [nItem:999]|
           908|rejected|Obrigatório o preenchimento do índice de mistura do Biocombustível.\
            [nItem:999]|
-          """,
-          """
           909|rejected|Obrigatório o preenchimento do grupo de UF de origem do combustível\
            [nItem:999]|
           910|rejected|Rejeição: Chave de Acesso NF-e Substituta inválida (<nome do campo>) [NT\
@@ -979,8 +984,14 @@ final class NfeRejectionNfeRejectionData {
            sobre combustíveis. [nItem:999]|
           960|rejected|Obrigatório o preenchimento de Grupo de Tributação do ICMS monofásica sobre\
            combustíveis. [nItem: 999]|
+          961|rejected|Enviado lote com mais de 1 NFC-e|
           962|rejected|Valor do ICMS próprio difere do calculado. [nItem:999]|
+          963|rejected|Alíquota adrem do imposto com retenção difere do definido na legislação para\
+           o produto. [nItem:999]|
           964|rejected|Valor do ICMS com retenção difere do calculado. [nItem:999]|
+          965|rejected|Alíquota adrem do imposto retido anteriormente difere do definido na\
+           legislação para o produto. [nItem:999]|
+          966|rejected|Obrigatório o preenchimento da origem da mercadoria [nItem: 999]|
           967|rejected|Total do ICMS monofásico próprio difere do somatório dos itens.|
           968|rejected|Total do ICMS monofásico sujeito a retenção difere do somatório dos itens.|
           969|rejected|Total do ICMS monofásico retido anteriormente difere do somatório dos\

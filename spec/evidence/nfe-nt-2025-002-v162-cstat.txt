@@ -523,3 +523,12 @@
 1403	Total Líquido das Outras Despesas diferente do somatório dos itens
 1404	Total Final das Outras Despesas não informado
 1405	Total Final das Outras Despesas diferente do somatório dos itens
+474	Parâmetro assinatura deve ser informado no qrCode
+669	Local de retirada informado indevidamente
+670	Local de entrega informado indevidamente
+672	NF-e com DANFE Simplificado Tipo 2 com versão de qrCode não permitida
+776	Emissão por PAA deve ser assinada pelo CNPJ do Provedor de Assinatura
+961	Enviado lote com mais de 1 NFC-e
+963	Alíquota adrem do imposto com retenção difere do definido na legislação para o produto. [nItem:999]
+965	Alíquota adrem do imposto retido anteriormente difere do definido na legislação para o produto. [nItem:999]
+966	Obrigatório o preenchimento da origem da mercadoria [nItem: 999]
