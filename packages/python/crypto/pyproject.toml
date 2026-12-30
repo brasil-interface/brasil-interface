@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "brasil-interface-crypto"
+version = "0.1.0"
+description = "ICP-Brasil certificate inspection and signing helpers."
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "cryptography==51.0.1",
+    "pyhanko-certvalidator==0.33.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/brasil_interface_crypto"]
