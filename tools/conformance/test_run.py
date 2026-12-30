@@ -431,3 +431,55 @@ def test_run_prints_help_when_run_as_a_script(
         runpy.run_path(run.__file__, run_name="__main__")
     assert exc.value.code == 0
     assert "usage" in capsys.readouterr().out
+
+
+def test_run_marks_unsupported_crypto_function_na_and_not_passed(
+    root: Path,
+    program: Callable[[str, str], list[str]],
+    package: Callable[..., Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A crypto function listed in unsupportedLanguages for a language is n/a, not passed."""
+    (root / "spec/catalog/functions").mkdir(parents=True, exist_ok=True)
+    (root / "spec/catalog/functions/icp.json").write_text(
+        json.dumps([{"id": "icp.inspect", "unsupportedLanguages": {"pkg": "DEC-601"}}])
+    )
+    case = {"id": "icp-1", "fn": "icp.inspect", "args": ["x"], "expect": {"returns": {}}}
+    (root / "spec/cases/icp.json").write_text(json.dumps({"domain": "icp", "package": "crypto", "cases": [case]}))
+    pkg = package("pkg", program("nofn.py", NOFN), [])
+    conf = json.loads((pkg / "conformance.json").read_text())
+    conf["package"] = "crypto"
+    (pkg / "conformance.json").write_text(json.dumps(conf))
+    monkeypatch.setattr(sys, "argv", ["run", str(pkg), "--domains", "icp"])
+    with pytest.raises(SystemExit) as exc:
+        run.main()
+    assert exc.value.code == 0
+    results = json.loads((root / "results" / "pkg.json").read_text())
+    assert results["functions"]["icp.inspect"] == "n/a"
+    assert results["cases"] == {"pass": 0, "fail": 0, "n/a": 1}
+
+
+def test_run_fails_when_unsupported_language_implements_the_function(
+    root: Path,
+    program: Callable[[str, str], list[str]],
+    package: Callable[..., Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A stale unsupportedLanguages entry fails conformance if the language actually implements it."""
+    (root / "spec/catalog/functions").mkdir(parents=True, exist_ok=True)
+    (root / "spec/catalog/functions/icp.json").write_text(
+        json.dumps([{"id": "icp.inspect", "unsupportedLanguages": {"pkg": "DEC-601"}}])
+    )
+    case = {"id": "icp-1", "fn": "icp.inspect", "args": ["x"], "expect": {"returns": {}}}
+    (root / "spec/cases/icp.json").write_text(json.dumps({"domain": "icp", "package": "crypto", "cases": [case]}))
+    impl = "import json, sys\nfor _ in sys.stdin:\n    print(json.dumps({'returns': {}}), flush=True)\n"
+    pkg = package("pkg", program("impl.py", impl), [])
+    conf = json.loads((pkg / "conformance.json").read_text())
+    conf["package"] = "crypto"
+    (pkg / "conformance.json").write_text(json.dumps(conf))
+    monkeypatch.setattr(sys, "argv", ["run", str(pkg), "--domains", "icp"])
+    with pytest.raises(SystemExit) as exc:
+        run.main()
+    assert exc.value.code == 1
+    results = json.loads((root / "results" / "pkg.json").read_text())
+    assert results["functions"]["icp.inspect"] == "fail"

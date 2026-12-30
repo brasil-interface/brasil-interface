@@ -5,7 +5,7 @@ Contracts come from spec/domains/<d>/contract.json. Only catalog functions with 
 """
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import NotRequired, TypedDict, cast
 
@@ -208,6 +208,8 @@ class Function:
     rules: list[str]
     provenance: str
     mcp_tool: str
+    package: str = "core"
+    unsupported_languages: dict[str, str] = field(default_factory=dict)
 
     @property
     def can_fail(self) -> bool:
@@ -235,9 +237,11 @@ class Domain:
 
     @property
     def package(self) -> str:
-        """Return the package that ships the domain: `apis` for network clients, else `core` (C-NET-4)."""
+        """Return the package that ships the domain: `core`, `apis` or `crypto`."""
         if self.split:
             return self.split
+        if self.functions:
+            return self.functions[0].package
         return "apis" if any(f["kind"] == "network" for f in self.contract["functions"].values()) else "core"
 
     @property
@@ -373,7 +377,7 @@ def load() -> list[Domain]:
             if cat["kind"] != f["kind"]:
                 msg = f"{d}.{op}: contract kind {f['kind']} != catalog kind {cat['kind']}"
                 raise SystemExit(msg)
-            package = "apis" if f["kind"] == "network" else "core"
+            package = cat.get("package") or ("apis" if f["kind"] == "network" else "core")
             by_package.setdefault(package, []).append(
                 Function(
                     id=f"{d}.{op}",
@@ -388,6 +392,8 @@ def load() -> list[Domain]:
                     rules=f["rules"],
                     provenance=cat["provenance"],
                     mcp_tool=MCP_TOOL[f["kind"]],
+                    package=package,
+                    unsupported_languages=dict(cat.get("unsupportedLanguages", {})),
                 )
             )
         if len(by_package) <= 1:

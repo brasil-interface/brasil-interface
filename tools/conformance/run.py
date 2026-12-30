@@ -197,6 +197,16 @@ def record(status: dict[str, str], counts: dict[str, int], case: Case, reason: s
     sys.stdout.write(f"FAIL {case['id']} {args} {case.get('options', {})}: {reason}\n")
 
 
+def load_unsupported() -> dict[str, dict[str, str]]:
+    """Return {fn_id: {lang: dec_id}} from spec/catalog/functions/*.json."""
+    out: dict[str, dict[str, str]] = {}
+    for p in sorted((ROOT / "spec/catalog/functions").glob("*.json")):
+        for entry in json.loads(p.read_text()):
+            if entry.get("unsupportedLanguages"):
+                out[entry["id"]] = dict(entry["unsupportedLanguages"])
+    return out
+
+
 def main() -> None:
     """Run every case of one package and write its results file."""
     ap = argparse.ArgumentParser()
@@ -209,6 +219,8 @@ def main() -> None:
     na_tags = set(conf.get("na_tags", []))
     if not na_tags <= NA_TAGS:
         sys.exit(f"{a.package}: na_tags that are not reserved: {sorted(na_tags - NA_TAGS)}")
+    base_lang = pkg.parent.name if pkg.name in ("apis", "crypto") else pkg.name
+    unsupported_by_fn = load_unsupported()
     files = [f for d in CASE_DIRS for f in sorted((ROOT / d).glob("*.json"))]
     replay = server.start()
     want = {d for d in a.domains.split(",") if d}
@@ -216,12 +228,18 @@ def main() -> None:
     counts = {"pass": 0, "fail": 0, "n/a": 0}
     empty = set(want)
     todo: list[Case] = []
+    unsupported_probes: dict[str, Case] = {}
     for f in files:
         doc = cast("CaseFile", json.loads(f.read_text()))
         if doc["package"] != conf.get("package", "core") or (want and doc["domain"] not in want):
             continue
         for case in doc["cases"]:
             empty.discard(doc["domain"])
+            if base_lang in unsupported_by_fn.get(case["fn"], {}):
+                status.setdefault(case["fn"], "n/a")
+                counts["n/a"] += 1
+                unsupported_probes.setdefault(case["fn"], case)
+                continue
             if na_tags & set(case.get("tags", [])):
                 status.setdefault(case["fn"], "n/a")
                 counts["n/a"] += 1
@@ -229,8 +247,17 @@ def main() -> None:
             todo.append(case)
     for case, reason in zip(todo, evaluate(todo, pkg, conf, replay, oracle=oracle), strict=True):
         record(status, counts, case, reason)
+    if unsupported_probes:
+        probe_cases = list(unsupported_probes.values())
+        for case, reason in zip(probe_cases, evaluate(probe_cases, pkg, conf, replay, oracle=oracle), strict=True):
+            if reason is None or "unknown function" not in reason:
+                counts["fail"] += 1
+                status[case["fn"]] = "fail"
+                sys.stdout.write(
+                    f"FAIL {case['fn']}: listed in unsupportedLanguages for {base_lang} but is implemented\n"
+                )
     replay.shutdown()
-    lang = f"{pkg.parent.name}-apis" if pkg.name == "apis" else pkg.name
+    lang = f"{pkg.parent.name}-{pkg.name}" if pkg.name in ("apis", "crypto") else pkg.name
     out = ROOT / "results" / f"{lang}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(
@@ -238,7 +265,7 @@ def main() -> None:
     )
     passed = sum(1 for s in status.values() if s == "pass")
     sys.stdout.write(f"{lang}: {passed}/{len(status)} functions pass; cases {counts}\n")
-    if empty or counts["pass"] + counts["fail"] == 0:
+    if empty or (counts["pass"] + counts["fail"] == 0 and not unsupported_probes):
         sys.exit(f"{lang}: no case ran for {', '.join(sorted(empty)) or 'this package'}")
     sys.exit(0 if counts["fail"] == 0 else 1)
 
