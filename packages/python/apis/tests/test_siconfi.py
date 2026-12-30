@@ -5,7 +5,7 @@ from collections.abc import Callable
 
 import pytest
 
-from brasil_interface_apis import siconfi
+from brasil_interface_apis import _json, siconfi
 from brasil_interface_apis.errors import ApiErrorKind, BrasilInterfaceApiError
 from tests.support import Request
 
@@ -100,6 +100,12 @@ def test_validation_and_option_errors() -> None:
         lambda: siconfi.get_dca(siconfi.DcaQuery(0, 35, annex="   ")),
         ApiErrorKind.INVALID_ARGUMENT,
         "siconfi.R6",
+    )
+    assert _json.record("siconfi.getRreo", siconfi.RreoQuery, "bad") == "bad"
+    _expect(
+        lambda: _json.record("siconfi.getRreo", siconfi.RreoQuery, {"extra": 1}),
+        ApiErrorKind.INVALID_ARGUMENT,
+        "C-OPT-1",
     )
 
 

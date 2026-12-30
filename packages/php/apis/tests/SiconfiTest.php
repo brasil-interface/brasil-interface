@@ -7,6 +7,7 @@ namespace BrasilInterface\Apis\Tests;
 use BrasilInterface\Apis\ApiErrorKind;
 use BrasilInterface\Apis\BrasilInterfaceApiException;
 use BrasilInterface\Apis\DcaQuery;
+use BrasilInterface\Apis\Generated\SiconfiRegistry;
 use BrasilInterface\Apis\Internal\Http;
 use BrasilInterface\Apis\Internal\Reply;
 use BrasilInterface\Apis\Periodicity;
@@ -87,6 +88,22 @@ final class SiconfiTest extends TestCase
         };
         self::assertCount(1, Siconfi::getDca(new DcaQuery(2023, 35, annex: 'DCA-Anexo I-AB!')));
         self::assertStringContainsString('no_anexo=DCA-Anexo%20I-AB%21', $seen);
+    }
+
+    public function testRegistryRejectsInvalidQueryObjectsAndFields(): void
+    {
+        $calls = SiconfiRegistry::calls();
+        $this->expectRule(ApiErrorKind::InvalidArgument, 'siconfi.R4', static fn() => $calls['siconfi.getRreo'](['bad'], []));
+        $this->expectRule(ApiErrorKind::InvalidArgument, 'siconfi.R5', static fn() => $calls['siconfi.getRgf'](['bad'], []));
+        $this->expectRule(ApiErrorKind::InvalidArgument, 'siconfi.R6', static fn() => $calls['siconfi.getDca'](['bad'], []));
+        $this->expectRule(ApiErrorKind::InvalidArgument, 'C-OPT-1', static fn() => $calls['siconfi.getRreo']([(object) ['year' => 2024, 'extra' => 1]], []));
+        $this->expectRule(ApiErrorKind::InvalidArgument, 'C-OPT-1', static fn() => $calls['siconfi.getRgf']([(object) ['year' => 2024, 'extra' => 1]], []));
+        $this->expectRule(ApiErrorKind::InvalidArgument, 'C-OPT-1', static fn() => $calls['siconfi.getDca']([(object) ['year' => 2023, 'extra' => 1]], []));
+        $this->expectRule(ApiErrorKind::InvalidArgument, 'siconfi.R4', static fn() => $calls['siconfi.getRreo']([(object) ['year' => 'bad', 'period' => 1, 'entityCode' => 35]], []));
+        $this->expectRule(ApiErrorKind::InvalidArgument, 'siconfi.R4', static fn() => $calls['siconfi.getRreo']([(object) ['year' => 2024, 'period' => 1, 'entityCode' => 35, 'statementType' => 'bad']], []));
+        $this->expectRule(ApiErrorKind::InvalidArgument, 'siconfi.R4', static fn() => $calls['siconfi.getRreo']([(object) ['year' => 2024, 'period' => 1, 'entityCode' => 35, 'statementType' => 1]], []));
+        $this->expectRule(ApiErrorKind::InvalidArgument, 'siconfi.R4', static fn() => $calls['siconfi.getRreo']([(object) ['year' => 2024, 'period' => 1, 'entityCode' => 35, 'annex' => 1]], []));
+        $this->expectRule(ApiErrorKind::InvalidArgument, 'siconfi.R5', static fn() => $calls['siconfi.getRgf']([(object) ['year' => 2024, 'period' => 1, 'entityCode' => 35, 'power' => 1]], []));
     }
 
     private function answer(string $body): void
