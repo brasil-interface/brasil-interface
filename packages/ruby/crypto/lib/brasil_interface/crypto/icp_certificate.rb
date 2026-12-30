@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
-require 'date'
-require 'openssl'
-require_relative 'icp_attributes'
-require_relative 'roots'
+require "date"
+require "openssl"
+require_relative "icp_attributes"
+require_relative "roots"
 
 module BrasilInterface
   module Crypto
     # Offline inspection and RFC 5280 chain validation for ICP-Brasil X.509 certificates.
     module IcpCertificate
       WEAK_ALGOS = %w[md2WithRSAEncryption md5WithRSAEncryption sha1WithRSAEncryption ecdsa-with-SHA1
-                      dsaWithSHA1].freeze
+        dsaWithSHA1].freeze
       VALID_PURPOSES = %i[any signing client_auth].freeze
       UNKNOWN_ROOT_CODES = [
         OpenSSL::X509::V_ERR_DEPTH_ZERO_SELF_SIGNED_CERT,
@@ -38,8 +38,8 @@ module BrasilInterface
         return if VALID_PURPOSES.include?(purpose)
 
         raise Error.new(
-          kind: :invalid_argument, function: 'icpCertificate.inspect',
-          message: 'unsupported purpose', rule: 'icpCertificate.R5', field: 'purpose'
+          kind: :invalid_argument, function: "icpCertificate.inspect",
+          message: "unsupported purpose", rule: "icpCertificate.R5", field: "purpose"
         )
       end
 
@@ -48,9 +48,9 @@ module BrasilInterface
         Info.new(
           kind: kind, cpf: cpf, cnpj: cnpj, subject: cert.subject.to_s(OpenSSL::X509::Name::RFC2253),
           issuer: cert.issuer.to_s(OpenSSL::X509::Name::RFC2253), serial_number: cert.serial.to_s(16),
-          valid_from: cert.not_before.utc.strftime('%Y-%m-%d'), valid_until: cert.not_after.utc.strftime('%Y-%m-%d'),
-          purposes: IcpAttributes.extract_purposes(cert), chain_valid: chain_valid, revocation: 'not_checked',
-          status: chain_valid ? 'chain_ok_revocation_unchecked' : 'invalid', failure_reason: failure_reason
+          valid_from: cert.not_before.utc.strftime("%Y-%m-%d"), valid_until: cert.not_after.utc.strftime("%Y-%m-%d"),
+          purposes: IcpAttributes.extract_purposes(cert), chain_valid: chain_valid, revocation: "not_checked",
+          status: chain_valid ? "chain_ok_revocation_unchecked" : "invalid", failure_reason: failure_reason
         )
       end
 
@@ -62,19 +62,19 @@ module BrasilInterface
         Time.utc(d.year, d.month, d.day)
       rescue Date::Error, TypeError
         raise Error.new(
-          kind: :invalid_argument, function: 'icpCertificate.inspect',
-          message: 'now must be YYYY-MM-DD', rule: 'C-SIG-10', field: 'now'
+          kind: :invalid_argument, function: "icpCertificate.inspect",
+          message: "now must be YYYY-MM-DD", rule: "C-SIG-10", field: "now"
         )
       end
 
       def parse_cert(cert_pem)
-        raise TypeError unless cert_pem.is_a?(String) && cert_pem.include?('BEGIN CERTIFICATE')
+        raise TypeError unless cert_pem.is_a?(String) && cert_pem.include?("BEGIN CERTIFICATE")
 
         OpenSSL::X509::Certificate.new(cert_pem)
       rescue OpenSSL::X509::CertificateError, TypeError
         raise Error.new(
-          kind: :invalid_input, function: 'icpCertificate.inspect',
-          message: 'invalid PEM certificate', rule: 'icpCertificate.R1'
+          kind: :invalid_input, function: "icpCertificate.inspect",
+          message: "invalid PEM certificate", rule: "icpCertificate.R1"
         )
       end
 
@@ -84,14 +84,14 @@ module BrasilInterface
 
         run_store_verify(cert, intermediates_pem, roots_pem, check_time)
       rescue OpenSSL::X509::CertificateError, OpenSSL::X509::StoreError
-        [false, 'invalid_chain']
+        [false, "invalid_chain"]
       end
 
       def precheck_leaf(cert, check_time, purpose)
-        return 'weak_algorithm' if weak_cert?(cert, check_sig: true)
-        return 'wrong_purpose' unless IcpAttributes.matches_purpose?(cert, purpose)
-        return 'not_yet_valid' if check_time < cert.not_before.utc
-        return 'expired' if check_time > cert.not_after.utc
+        return "weak_algorithm" if weak_cert?(cert, check_sig: true)
+        return "wrong_purpose" unless IcpAttributes.matches_purpose?(cert, purpose)
+        return "not_yet_valid" if check_time < cert.not_before.utc
+        return "expired" if check_time > cert.not_after.utc
 
         nil
       end
@@ -109,7 +109,7 @@ module BrasilInterface
 
       def check_built_chain(built)
         built.each_with_index do |c, idx|
-          return [false, 'weak_algorithm'] if weak_cert?(c, check_sig: idx < built.length - 1)
+          return [false, "weak_algorithm"] if weak_cert?(c, check_sig: idx < built.length - 1)
         end
         [true, nil]
       end
@@ -121,11 +121,11 @@ module BrasilInterface
       end
 
       def map_store_error(code)
-        return 'expired' if code == OpenSSL::X509::V_ERR_CERT_HAS_EXPIRED
-        return 'not_yet_valid' if code == OpenSSL::X509::V_ERR_CERT_NOT_YET_VALID
-        return 'unknown_root' if UNKNOWN_ROOT_CODES.include?(code)
+        return "expired" if code == OpenSSL::X509::V_ERR_CERT_HAS_EXPIRED
+        return "not_yet_valid" if code == OpenSSL::X509::V_ERR_CERT_NOT_YET_VALID
+        return "unknown_root" if UNKNOWN_ROOT_CODES.include?(code)
 
-        'invalid_chain'
+        "invalid_chain"
       end
     end
   end

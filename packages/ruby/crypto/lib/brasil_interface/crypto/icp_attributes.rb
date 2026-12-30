@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'openssl'
+require "openssl"
 
 module BrasilInterface
   module Crypto
@@ -19,10 +19,10 @@ module BrasilInterface
 
     # Helpers for extracting ICP-Brasil SAN OIDs and key-usage purposes.
     module IcpAttributes
-      OID_SAN = '2.5.29.17'
-      OID_ICP_CPF = '2.16.76.1.3.1'
-      OID_ICP_CNPJ = '2.16.76.1.3.3'
-      OID_ICP_CPF_RESP = '2.16.76.1.3.4'
+      OID_SAN = "2.5.29.17"
+      OID_ICP_CPF = "2.16.76.1.3.1"
+      OID_ICP_CNPJ = "2.16.76.1.3.3"
+      OID_ICP_CPF_RESP = "2.16.76.1.3.4"
 
       module_function
 
@@ -38,19 +38,19 @@ module BrasilInterface
         return true if purpose == :any
 
         purposes = extract_purposes(cert)
-        return purposes.include?('digitalSignature') || purposes.include?('contentCommitment') if purpose == :signing
-        return purposes.include?('digitalSignature') && purposes.include?('clientAuth') if purpose == :client_auth
+        return purposes.include?("digitalSignature") || purposes.include?("contentCommitment") if purpose == :signing
+        return purposes.include?("digitalSignature") && purposes.include?("clientAuth") if purpose == :client_auth
 
         false
       end
 
       def extract_purposes(cert)
-        ku = ext_value(cert, 'keyUsage') || ''
-        eku = ext_value(cert, 'extendedKeyUsage') || ''
+        ku = ext_value(cert, "keyUsage") || ""
+        eku = ext_value(cert, "extendedKeyUsage") || ""
         out = []
-        out << 'digitalSignature' if ku.include?('Digital Signature')
-        out << 'contentCommitment' if ku.include?('Non Repudiation') || ku.include?('Content Commitment')
-        out << 'clientAuth' if eku.include?('TLS Web Client Authentication')
+        out << "digitalSignature" if ku.include?("Digital Signature")
+        out << "contentCommitment" if ku.include?("Non Repudiation") || ku.include?("Content Commitment")
+        out << "clientAuth" if eku.include?("TLS Web Client Authentication")
         out
       end
 
@@ -60,12 +60,12 @@ module BrasilInterface
 
       def extract_holder(cert)
         cpf, cnpj = scan_san_entries(cert)
-        return ['eCNPJ', cpf, cnpj] if cnpj
-        return ['eCPF', cpf, nil] if cpf
+        return ["eCNPJ", cpf, cnpj] if cnpj
+        return ["eCPF", cpf, nil] if cpf
 
-        ['other', nil, nil]
+        ["other", nil, nil]
       rescue OpenSSL::ASN1::ASN1Error
-        ['other', nil, nil]
+        ["other", nil, nil]
       end
 
       def scan_san_entries(cert)

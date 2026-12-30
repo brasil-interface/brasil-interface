@@ -1,17 +1,17 @@
 # frozen_string_literal: true
 
-require 'minitest/autorun'
-require 'openssl'
-require_relative '../lib/brasil_interface/crypto/icp_certificate'
+require "minitest/autorun"
+require "openssl"
+require_relative "../lib/brasil_interface/crypto/icp_certificate"
 
 # Unit tests for ICP-Brasil certificate inspection.
 class IcpCertificateTest < Minitest::Test
   def make_ca
     key = OpenSSL::PKey::RSA.new(2048)
-    ca = build_cert(1, '/CN=TEST-ONLY ICP-Brasil Root', key.public_key, Time.utc(2020, 1, 1), Time.utc(2035, 1, 1))
+    ca = build_cert(1, "/CN=TEST-ONLY ICP-Brasil Root", key.public_key, Time.utc(2020, 1, 1), Time.utc(2035, 1, 1))
     ca.issuer = ca.subject
     add_ca_exts(ca)
-    ca.sign(key, OpenSSL::Digest.new('SHA256'))
+    ca.sign(key, OpenSSL::Digest.new("SHA256"))
     [key, ca]
   end
 
@@ -28,34 +28,34 @@ class IcpCertificateTest < Minitest::Test
 
   def add_ca_exts(issuer)
     ef = OpenSSL::X509::ExtensionFactory.new(issuer, issuer)
-    issuer.add_extension(ef.create_extension('basicConstraints', 'CA:TRUE', true))
-    issuer.add_extension(ef.create_extension('keyUsage', 'keyCertSign,cRLSign', true))
+    issuer.add_extension(ef.create_extension("basicConstraints", "CA:TRUE", true))
+    issuer.add_extension(ef.create_extension("keyUsage", "keyCertSign,cRLSign", true))
   end
 
   def make_leaf(ca_key, issuer, dates:, key_usage:, san: nil)
     leaf_key = OpenSSL::PKey::RSA.new(2048)
-    leaf = build_cert(2, '/CN=TEST-ONLY Holder', leaf_key.public_key, dates[0], dates[1])
+    leaf = build_cert(2, "/CN=TEST-ONLY Holder", leaf_key.public_key, dates[0], dates[1])
     leaf.issuer = issuer.subject
     ef = OpenSSL::X509::ExtensionFactory.new(leaf, issuer)
-    leaf.add_extension(ef.create_extension('keyUsage', key_usage, true))
+    leaf.add_extension(ef.create_extension("keyUsage", key_usage, true))
     add_san(leaf, san[0], san[1]) if san
-    leaf.sign(ca_key, OpenSSL::Digest.new('SHA256'))
+    leaf.sign(ca_key, OpenSSL::Digest.new("SHA256"))
     leaf
   end
 
   def add_san(leaf, oid, val)
     val_node = OpenSSL::ASN1::ASN1Data.new([OpenSSL::ASN1::OctetString.new(val)], 0, :CONTEXT_SPECIFIC)
     other = OpenSSL::ASN1::ASN1Data.new([OpenSSL::ASN1::ObjectId.new(oid), val_node], 0, :CONTEXT_SPECIFIC)
-    leaf.add_extension(OpenSSL::X509::Extension.new('2.5.29.17', OpenSSL::ASN1::Sequence.new([other]).to_der, false))
+    leaf.add_extension(OpenSSL::X509::Extension.new("2.5.29.17", OpenSSL::ASN1::Sequence.new([other]).to_der, false))
   end
 
   def test_valid_ecpf
     ca_key, issuer = make_ca
-    san = ['2.16.76.1.3.1', '010119901234567890900000000000']
+    san = ["2.16.76.1.3.1", "010119901234567890900000000000"]
     leaf = make_leaf(ca_key, issuer, dates: [Time.utc(2025, 1, 1), Time.utc(2028, 1, 1)],
-                                     key_usage: 'digitalSignature', san: san)
+      key_usage: "digitalSignature", san: san)
     info = BrasilInterface::Crypto::IcpCertificate.inspect_certificate(
-      leaf.to_pem, roots_pem: [issuer.to_pem], now: '2026-06-01', purpose: :signing
+      leaf.to_pem, roots_pem: [issuer.to_pem], now: "2026-06-01", purpose: :signing
     )
 
     assert_equal %w[eCPF 12345678909], [info.kind, info.cpf]
@@ -66,9 +66,9 @@ class IcpCertificateTest < Minitest::Test
   def test_expired_alnum_ecnpj
     ca_key, issuer = make_ca
     leaf = make_leaf(ca_key, issuer, dates: [Time.utc(2025, 1, 1), Time.utc(2026, 1, 1)],
-                                     key_usage: 'digitalSignature', san: %w[2.16.76.1.3.3 12AB34CD000195])
+      key_usage: "digitalSignature", san: %w[2.16.76.1.3.3 12AB34CD000195])
     exp = BrasilInterface::Crypto::IcpCertificate.inspect_certificate(
-      leaf.to_pem, roots_pem: [issuer.to_pem], now: '2026-06-01'
+      leaf.to_pem, roots_pem: [issuer.to_pem], now: "2026-06-01"
     )
 
     assert_equal %w[eCNPJ 12AB34CD000195], [exp.kind, exp.cnpj]
@@ -77,13 +77,13 @@ class IcpCertificateTest < Minitest::Test
 
   def test_unknown_root_and_wrong_purpose
     ca_key, issuer = make_ca
-    leaf = make_leaf(ca_key, issuer, dates: [Time.utc(2025, 1, 1), Time.utc(2028, 1, 1)], key_usage: 'digitalSignature')
-    unk = BrasilInterface::Crypto::IcpCertificate.inspect_certificate(leaf.to_pem, now: '2026-06-01')
+    leaf = make_leaf(ca_key, issuer, dates: [Time.utc(2025, 1, 1), Time.utc(2028, 1, 1)], key_usage: "digitalSignature")
+    unk = BrasilInterface::Crypto::IcpCertificate.inspect_certificate(leaf.to_pem, now: "2026-06-01")
     wrong = BrasilInterface::Crypto::IcpCertificate.inspect_certificate(
-      leaf.to_pem, roots_pem: [issuer.to_pem], now: '2026-06-01', purpose: :client_auth
+      leaf.to_pem, roots_pem: [issuer.to_pem], now: "2026-06-01", purpose: :client_auth
     )
 
     assert_equal %w[unknown_root wrong_purpose], [unk.failure_reason, wrong.failure_reason]
-    assert_raises(BrasilInterface::Crypto::Error) { BrasilInterface::Crypto::IcpCertificate.inspect_certificate('bad') }
+    assert_raises(BrasilInterface::Crypto::Error) { BrasilInterface::Crypto::IcpCertificate.inspect_certificate("bad") }
   end
 end
