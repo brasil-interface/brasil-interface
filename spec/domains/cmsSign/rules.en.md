@@ -6,7 +6,7 @@
 
 | Function | Kind | Signature | Options | Errors | Summary |
 |---|---|---|---|---|---|
-| `cmsSign.sign` | `sign` | `(input: CmsSignInput) -> CmsSignature` | `hashAlgorithm?` | `invalid_input`, `invalid_argument` | Signs document bytes with an A1 PKCS#12 (`.pfx`/`.p12`) certificate, returning a detached DER CMS `SignedData` signature |
+| `cmsSign.sign` | `sign` | `(request: CmsSignInput) -> CmsSignature` | `hashAlgorithm?` | `invalid_input`, `invalid_argument` | Signs document bytes with an A1 PKCS#12 (`.pfx`/`.p12`) certificate, returning a detached DER CMS `SignedData` signature |
 
 ## Rules
 
