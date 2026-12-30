@@ -259,10 +259,18 @@ def domain_lines(halves: list[Domain]) -> list[str]:
 
     The arms are split from the fns so clippy's too_many_lines stays quiet.
     """
+    arms = [f'        "{f.op}" => {arm_call(d, f)},' for d in halves for f in d.functions]
+    if not arms:
+        return [
+            "pub(super) fn call(_op: &str, request: &Request) -> Result<Value, Failure> {",
+            "    Err(request.unknown())",
+            "}",
+            "",
+        ]
     out = [
         "pub(super) fn call(op: &str, request: &Request) -> Result<Value, Failure> {",
         "    match op {",
-        *(f'        "{f.op}" => {arm_call(d, f)},' for d in halves for f in d.functions),
+        *arms,
         "        _ => Err(request.unknown()),",
         "    }",
         "}",
