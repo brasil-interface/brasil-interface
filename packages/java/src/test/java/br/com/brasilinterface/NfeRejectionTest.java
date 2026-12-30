@@ -9,12 +9,15 @@ import org.junit.jupiter.api.Test;
 
 class NfeRejectionTest {
   @Test
-  void acceptsThreeDigitsWithSpacesAtAnyPlaceAndAtTheEnds() {
+  void acceptsThreeOrFourDigitsWithSpacesAtAnyPlaceAndAtTheEnds() {
     assertTrue(NfeRejection.isValid("100"));
     assertTrue(NfeRejection.isValid("204"));
     assertTrue(NfeRejection.isValid("301"));
+    assertTrue(NfeRejection.isValid("1000"));
+    assertTrue(NfeRejection.isValid("1368"));
     assertTrue(NfeRejection.isValid(" 204 "));
     assertTrue(NfeRejection.isValid("2 04"));
+    assertTrue(NfeRejection.isValid("1 000"));
   }
 
   @Test
@@ -22,6 +25,7 @@ class NfeRejectionTest {
     assertFalse(NfeRejection.isValid("000"));
     assertFalse(NfeRejection.isValid("20"));
     assertFalse(NfeRejection.isValid("2040"));
+    assertFalse(NfeRejection.isValid("20400"));
     assertFalse(NfeRejection.isValid("20A"));
     assertFalse(NfeRejection.isValid(""));
     assertFalse(NfeRejection.isValid("２０４"));
@@ -55,6 +59,22 @@ class NfeRejectionTest {
                     "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de"
                         + " emitir novas notas."))),
         NfeRejection.get("301"));
+    assertEquals(
+        Optional.of(
+            new NfeRejection.NfeRejectionInfo(
+                "1000",
+                "rejected",
+                "Município do fato gerador do IBS informado indevidamente",
+                Optional.empty())),
+        NfeRejection.get("1000"));
+    assertEquals(
+        Optional.of(
+            new NfeRejection.NfeRejectionInfo(
+                "1368",
+                "rejected",
+                "Código de Crédito Presumido (cCredPres) da Operação não permitido [nItem: 999]",
+                Optional.empty())),
+        NfeRejection.get("1368"));
     assertEquals(Optional.empty(), NfeRejection.get("000"));
     assertEquals(Optional.empty(), NfeRejection.get(""));
     assertEquals(Optional.empty(), NfeRejection.get(null));

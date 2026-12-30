@@ -1,5 +1,6 @@
-/// NF-e/NFC-e SEFAZ status and rejection codes (cStat): 3 digits, checked
-/// against the 612 codes of MOC 7.0 Anexo I §4.4 (nfeRejection.R1 to R3).
+/// NF-e/NFC-e SEFAZ status and rejection codes (cStat): 3 or 4 digits, checked
+/// against the 1,113 codes of MOC 7.0 Anexo I §4.4 and in-force NTs through
+/// 2026-12-24 (including NT 2025.002 v1.62) (nfeRejection.R1 to R3).
 ///
 /// Import with a prefix: `import 'package:brasil_interface/nfe_rejection.dart' as nfe_rejection;`
 library;
@@ -17,13 +18,13 @@ final class NfeRejectionInfo {
     required this.fix,
   });
 
-  /// The three-digit cStat code.
+  /// The three- or four-digit cStat code.
   final String code;
 
   /// The status category: `processing`, `rejected`, or `denied`.
   final String category;
 
-  /// The official description from MOC 7.0 Anexo I.
+  /// The official description from MOC 7.0 Anexo I or an in-force NT.
   final String message;
 
   /// Actionable guidance derived from the official MOC 7.0 rule for common
@@ -37,15 +38,17 @@ final Shape _shape = Shape(
   rule: 'nfeRejection.R1',
   separators: ' ',
   upper: false,
-  pattern: RegExp(r'^[0-9]{3}$'),
+  pattern: RegExp(r'^[0-9]{3,4}$'),
 );
 
-/// Whether [value] is one of the 612 codes of the table, after R1 (R2). Never
-/// throws for a bad value.
+/// Whether [value] is one of the 1,113 codes of the bundled table, after R1
+/// (R2). Returns false for a bad value or a newer SEFAZ code not yet in the
+/// bundled table. Never throws.
 bool isValid(String value) => get(value) != null;
 
-/// The record of a code, or null when [value] is not one of the 612 codes
-/// (C-NULL-1). Never throws for a bad value.
+/// The record of a code, or null when [value] is not one of the 1,113 codes
+/// (C-NULL-1), including a newer SEFAZ code not yet in the bundled table. Never
+/// throws for a bad value.
 NfeRejectionInfo? get(String value) {
   final s = canonical(value, _shape);
   if (s == null) return null;

@@ -9,12 +9,12 @@ import (
 
 func TestIsValid(t *testing.T) {
 	t.Parallel()
-	for _, v := range []string{"100", "204", "301", " 204 ", "2 04"} {
+	for _, v := range []string{"100", "204", "301", "1000", "1368", " 204 ", "2 04"} {
 		if !nferejection.IsValid(v) {
 			t.Errorf("IsValid(%q) = false, want true", v)
 		}
 	}
-	for _, v := range []string{"000", "20", "2040", "20A", "", "   ", "２０４", strings.Repeat("2", 257)} {
+	for _, v := range []string{"000", "20", "2040", "20400", "20A", "", "   ", "２０４", strings.Repeat("2", 257)} {
 		if nferejection.IsValid(v) {
 			t.Errorf("IsValid(%q) = true, want false", v)
 		}
@@ -30,6 +30,7 @@ func deref(p *string) string {
 
 func TestGetFound(t *testing.T) {
 	t.Parallel()
+	const catRejected = "rejected"
 	fix204 := "Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente."
 	fix301 := "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas."
 	cases := []struct {
@@ -39,11 +40,18 @@ func TestGetFound(t *testing.T) {
 	}{
 		{"100", nferejection.Info{Code: "100", Category: "processing", Message: "Autorizado o uso da NF-e"}, ""},
 		{" 204 ", nferejection.Info{
-			Code: "204", Category: "rejected", Message: "Rejeição: Duplicidade de NF-e [nRec:999999999999999]",
+			Code: "204", Category: catRejected, Message: "Rejeição: Duplicidade de NF-e [nRec:999999999999999]",
 		}, fix204},
 		{"301", nferejection.Info{
 			Code: "301", Category: "denied", Message: "Uso Denegado: Irregularidade fiscal do emitente",
 		}, fix301},
+		{"1000", nferejection.Info{
+			Code: "1000", Category: catRejected, Message: "Município do fato gerador do IBS informado indevidamente",
+		}, ""},
+		{"1368", nferejection.Info{
+			Code: "1368", Category: catRejected,
+			Message: "Código de Crédito Presumido (cCredPres) da Operação não permitido [nItem: 999]",
+		}, ""},
 	}
 	for _, tc := range cases {
 		got, ok := nferejection.Get(tc.input)

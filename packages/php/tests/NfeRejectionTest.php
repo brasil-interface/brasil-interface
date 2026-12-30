@@ -10,13 +10,16 @@ use PHPUnit\Framework\TestCase;
 
 final class NfeRejectionTest extends TestCase
 {
-    public function testIsValidAcceptsTheThreeDigitsWithSpacesAtAnyPlaceAndAtTheEnds(): void
+    public function testIsValidAcceptsThreeOrFourDigitsWithSpacesAtAnyPlaceAndAtTheEnds(): void
     {
         self::assertTrue(NfeRejection::isValid('100'));
         self::assertTrue(NfeRejection::isValid('204'));
         self::assertTrue(NfeRejection::isValid('301'));
+        self::assertTrue(NfeRejection::isValid('1000'));
+        self::assertTrue(NfeRejection::isValid('1368'));
         self::assertTrue(NfeRejection::isValid(' 204 '));
         self::assertTrue(NfeRejection::isValid('2 04'));
+        self::assertTrue(NfeRejection::isValid(' 10 00 '));
     }
 
     public function testIsValidRejectsACodeNotInTheTableAWrongLengthAndNonAsciiDigits(): void
@@ -24,6 +27,7 @@ final class NfeRejectionTest extends TestCase
         self::assertFalse(NfeRejection::isValid('000'));
         self::assertFalse(NfeRejection::isValid('20'));
         self::assertFalse(NfeRejection::isValid('2040'));
+        self::assertFalse(NfeRejection::isValid('20400'));
         self::assertFalse(NfeRejection::isValid('20A'));
         self::assertFalse(NfeRejection::isValid(''));
         self::assertFalse(NfeRejection::isValid('２０４'));
@@ -52,6 +56,24 @@ final class NfeRejectionTest extends TestCase
                 'Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas.',
             ),
             NfeRejection::get('301'),
+        );
+        self::assertEquals(
+            new NfeRejectionInfo(
+                '1000',
+                'rejected',
+                'Município do fato gerador do IBS informado indevidamente',
+                null,
+            ),
+            NfeRejection::get('1000'),
+        );
+        self::assertEquals(
+            new NfeRejectionInfo(
+                '1368',
+                'rejected',
+                'Código de Crédito Presumido (cCredPres) da Operação não permitido [nItem: 999]',
+                null,
+            ),
+            NfeRejection::get('1368'),
         );
         self::assertNull(NfeRejection::get('000'));
         self::assertNull(NfeRejection::get(''));

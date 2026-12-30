@@ -9,14 +9,18 @@ public class NfeRejectionTests
     [InlineData("100")]
     [InlineData("204")]
     [InlineData("301")]
+    [InlineData("1000")]
+    [InlineData("1368")]
     [InlineData(" 204 ")]
     [InlineData("2 04")]
+    [InlineData("1 000")]
     public void IsValidAcceptsTheCodesOfTheTable(string value) => Assert.True(NfeRejection.IsValid(value));
 
     [Theory]
     [InlineData("000")]
     [InlineData("20")]
     [InlineData("2040")]
+    [InlineData("20400")]
     [InlineData("20A")]
     [InlineData("")]
     [InlineData("２０４")]
@@ -49,6 +53,20 @@ public class NfeRejectionTests
                 "Uso Denegado: Irregularidade fiscal do emitente",
                 "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas."),
             NfeRejection.Get("301"));
+        Assert.Equal(
+            new NfeRejectionInfo(
+                "1000",
+                "rejected",
+                "Município do fato gerador do IBS informado indevidamente",
+                null),
+            NfeRejection.Get("1000"));
+        Assert.Equal(
+            new NfeRejectionInfo(
+                "1368",
+                "rejected",
+                "Código de Crédito Presumido (cCredPres) da Operação não permitido [nItem: 999]",
+                null),
+            NfeRejection.Get("1368"));
     }
 
     [Fact]

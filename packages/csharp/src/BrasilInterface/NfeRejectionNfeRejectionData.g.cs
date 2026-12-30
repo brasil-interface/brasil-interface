@@ -21,8 +21,12 @@ internal static class NfeRejectionNfeRejectionData
         110|processing|Uso Denegado|
         111|processing|Consulta cadastro com uma ocorrência|
         112|processing|Consulta cadastro com mais de uma ocorrência|
+        121|rejected|SEFAZ do emitente não permite Ambiente de Contingência EPEC|
         124|processing|EPEC Autorizado|
+        126|rejected|Enviado lote com mais de 1 NFC-e|
+        127|rejected|Enviado lote com mais de 1 NF-e|
         128|processing|Lote de Evento Processado|
+        129|rejected|A autorização deve ser solicitada de forma síncrona.|
         135|processing|Evento registrado e vinculado a NF-e|
         136|processing|Evento registrado, mas não vinculado a NF-e|
         137|processing|Nenhum documento localizado para o Destinatário|
@@ -32,6 +36,36 @@ internal static class NfeRejectionNfeRejectionData
         142|rejected|Rejeição: Ambiente de Contingência EPEC bloqueado para o Emitente|
         150|processing|Autorizado o uso da NF-e, autorização fora de prazo|
         151|processing|Cancelamento de NF-e homologado fora de prazo|
+        156|rejected|NFC-e não pode ser emitida por contribuinte exclusivo do IBS/CBS.|
+        157|rejected|Obrigatório informar CNPJ do emitente para contribuinte exclusivo do IBS/CBS.|
+        158|rejected|Proibido informar IEST para contribuinte exclusivo do IBS/CBS|
+        159|rejected|Operação não permitida para contribuinte exclusivo do IBS/CBS. [nItem:999]|
+        161|rejected|Proibido informar ICMS para contribuinte exclusivo do IBS/CBS [nItem:999]|
+        162|rejected|Grupo IBS/CBS obrigatório para contribuinte exclusivo do IBS/CBS [nItem:999]|
+        163|rejected|Emitente possui inscrição estadual ativa no cadastro da UF|
+        164|rejected|Emitente com situação irregular na UF|
+        165|rejected|IE do Local de Retirada com situação irregular na UF|
+        166|rejected|UF de autorização não permitida para contribuinte exclusivo do IBS/CBS|
+        167|rejected|IE do local de retirada não está ativa na UF|
+        168|rejected|IE do local de retirada não informada|
+        169|rejected|CNPJ do Local de Retirada com situação irregular na UF|
+        170|rejected|CNPJ do Autor de Evento com situação irregular na Receita Federal|
+        171|rejected|IE do local de entrega não cadastrada|
+        173|rejected|IE do Local de Entrega com situação irregular na UF|
+        175|rejected|IE do local de Entrega não está ativa na UF|
+        176|rejected|IE do local de Entrega não informada|
+        177|rejected|CNPJ do Local de Entrega com situação irregular na UF|
+        178|rejected|CNPJ [XX.XXX.XXX/XXXX-DV] do emitente não cadastrado na Receita Federal|
+        179|rejected|CNPJ [XX.XXX.XXX/XXXX-DV] do emitente com situação irregular na Receita Federal|
+        180|rejected|Código Regime Tributário do emitente diverge do cadastro na Receita Federal|
+        181|rejected|CNPJ [XX.XXX.XXX/XXXX-DV] do destinatário não cadastrado na Receita Federal|
+        182|rejected|CNPJ [XX.XXX.XXX/XXXX-DV] do Destinatário com situação irregular na Receita Federal|
+        183|rejected|CNPJ [XX.XXX.XXX/XXXX-DV] do Local de Retirada não cadastrado na Receita Federal|
+        184|rejected|CNPJ [XX.XXX.XXX/XXXX-DV] do Local de Retirada com situação irregular na Receita Federal|
+        185|rejected|CNPJ [XX.XXX.XXX/XXXX-DV] do Local de Entrega não cadastrado na Receita Federal|
+        186|rejected|CNPJ [XX.XXX.XXX/XXXX-DV] do Local de Entrega com situação irregular na Receita Federal|
+        187|rejected|CNPJ [XX.XXX.XXX/XXXX-DV] do Autor de Evento não cadastrado na Receita Federal|
+        188|rejected|Evento de NF-e de contribuinte exclusivo do IBS/CBS deve ser autorizado na SVRS|
         201|rejected|Rejeição: Número máximo de numeração a inutilizar ultrapassou o limite|
         203|rejected|Rejeição: Emissor não habilitado para emissão da NF-e|Verifique na SEFAZ da UF se o emitente está credenciado para emissão de NF-e.
         204|rejected|Rejeição: Duplicidade de NF-e [nRec:999999999999999]|Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente.
@@ -67,6 +101,7 @@ internal static class NfeRejectionNfeRejectionData
         235|rejected|Rejeição: Inscrição SUFRAMA inválida|Corrija o código de inscrição SUFRAMA (tag dest/ISUF).
         236|rejected|Rejeição: Chave de Acesso com dígito verificador inválido|Recalcule o dígito verificador (posição 44, módulo 11) da chave de acesso da NF-e.
         237|rejected|Rejeição: CPF do destinatário inválido|
+        238|rejected|Cabeçalho - Versão do arquivo XML superior a Versão vigente|
         239|rejected|Rejeição: Versão do arquivo XML não suportada (NT 2108.004)|
         240|rejected|Rejeição: Irregularidade Fiscal do Emitente|
         241|rejected|Rejeição: Um número da faixa já foi utilizado|
@@ -126,12 +161,19 @@ internal static class NfeRejectionNfeRejectionData
         296|rejected|Rejeição: Certificado Assinatura erro no acesso a LCR|
         297|rejected|Rejeição: Assinatura difere do calculado|
         298|rejected|Rejeição: Assinatura difere do padrão do Sistema|
+        300|rejected|Tipo da IE do Destinatário difere de Não Contribuinte no cadastro da UF|
         301|denied|Uso Denegado: Irregularidade fiscal do emitente|Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas.
         302|denied|Uso Denegado: Irregularidade fiscal do destinatário|Verifique a situação cadastral do destinatário junto à SEFAZ da UF.
         303|denied|Uso Denegado: Destinatário não habilitado a operar na UF|Verifique se o destinatário está habilitado a operar na UF informada.
         304|rejected|Rejeição: Pedido de Cancelamento para NF-e com evento da Suframa|
         305|rejected|Rejeição: Destinatário bloqueado na UF [NT 2019.001]|
         306|rejected|Rejeição: IE do destinatário não está ativa na UF [NT 2019.001]|
+        307|rejected|Emitente bloqueado pela UF de destino, em com consumidor final|
+        308|rejected|CPF inválido para Responsável Técnico do receituário de agrotóxico.|
+        309|rejected|Nenhum item da NF-e é defensivo agrícola e informada receita de agrotóxico.|
+        310|rejected|Informação indevida de Guia de Trânsito Animal|
+        311|rejected|Não Informada Guia de Trânsito Vegetal [nItem: 999]|
+        312|rejected|Informação Indevida de Guia de Trânsito Vegetal|
         315|rejected|Rejeição: Data de Emissão anterior ao início da autorização de Nota Fiscal na UF|
         316|rejected|Rejeição: Chave de Acesso referenciada com a mesma Chave de Acesso da Nota Fiscal atual [nOcor:nnn]|
         317|rejected|Rejeição: NF modelo 1 referenciada com data de emissão inválida [nOcor:nnn]|
@@ -233,11 +275,17 @@ internal static class NfeRejectionNfeRejectionData
         438|rejected|Rejeição: Obrigatória as informações do intermediador da transação para operação por site de terceiros (NT 2020.006)|
         439|rejected|Rejeição: Informações do intermediador da transação para operação por site de terceiros preenchido indevidamente (NT 2020.006)|
         440|rejected|Rejeição: CNPJ do intermediador da transação inválido (NT 2020.006)|
+        443|rejected|Código da bandeira de cartão de crédito e/ou débito inexistente|
+        444|rejected|NFC-e com qrCode na versão 2 para Pessoa Física|
+        445|rejected|Parâmetro assinatura não deve ser informado no qrCode|
         450|rejected|Rejeição: Modelo da NF-e diferente de 55|
         451|rejected|Rejeição: Processo de Emissão pelo Fisco incompatível com a Série da NF|
+        452|rejected|Solicitada resposta assíncrona para Lote com somente 1 (uma) NF-e|
         453|rejected|Rejeição: Ano de inutilização não pode ser superior ao Ano atual|
         454|rejected|Rejeição: Ano de inutilização não pode ser inferior a 2006|
         455|rejected|Rejeição: Órgão Autor do evento diferente da UF da Chave de Acesso|
+        459|rejected|Cancelamento de Evento inexistente|
+        460|rejected|Protocolo do Evento difere do cadastrado|
         461|rejected|Rejeição: Informado campos de percentual de GLP e/ou GLGNn e/ou GLGNi para produto diferente de GLP [nItem: 999]|
         462|rejected|Rejeição: Código Identificador do CSC no QR-Code não cadastrado na SEFAZ|
         463|rejected|Rejeição: Código Identificador do CSC no QR-Code foi revogado pela empresa|
@@ -248,6 +296,7 @@ internal static class NfeRejectionNfeRejectionData
         468|rejected|Rejeição: NF-e com Tipo Emissão = 4, sem EPEC correspondente|
         471|rejected|Rejeição: Informado NCM=00 indevidamente|
         472|rejected|Rejeição: CPF consultado difere do CPF do Certificado Digital|
+        473|rejected|Certificado Transmissor sem CNPJ ou CPF|
         476|rejected|Rejeição: Código da UF diverge da UF da primeira NF-e do Lote|
         477|rejected|Rejeição: Código do órgão diverge do órgão do primeiro evento do Lote|
         478|rejected|Rejeição: Local da entrega não informado para faturamento direto de veículos novos|
@@ -263,8 +312,10 @@ internal static class NfeRejectionNfeRejectionData
         488|rejected|Rejeição: Vendas do Emitente incompatíveis com o Porte da Empresa|
         489|rejected|Rejeição: CNPJ informado inválido (DV ou zeros) / Rejeição: CNPJ informado inválido (DV ou zeros) [nItem: 999]|
         490|rejected|Rejeição: CPF informado inválido (DV ou zeros)|
+        491|rejected|Tipo de Evento inválido para o ambiente de autorização|
         494|rejected|Rejeição: Chave de Acesso inexistente [chNFe:99999999999999999999999999999999999999999999]|
         495|rejected|Rejeição: CPF do Emitente com Série incompatível|
+        496|rejected|A chave de acesso da NF-e informada no evento está com código de tpEmis inválido.|
         501|rejected|Rejeição: Prazo de cancelamento superior ao previsto na Legislação|
         502|rejected|Rejeição: Erro na Chave de Acesso - Campo Id não corresponde à concatenação dos campos correspondentes|
         503|rejected|Rejeição: CNPJ do emitente com Série incompatível|
@@ -308,6 +359,8 @@ internal static class NfeRejectionNfeRejectionData
         542|rejected|Rejeição: CNPJ do Transportador inválido|
         543|rejected|Rejeição: CPF do Transportador inválido|
         544|rejected|Rejeição: IE do Transportador inválida|
+        545|rejected|NF-e de devolução com valor total superior a NF-e devolvida|
+        546|rejected|NF-e de devolução com valor do ICMS superior a NF-e devolvida|
         547|rejected|Rejeição: Chave de Acesso referenciada com Dígito Verificador inválido[nOcor:nnn]|
         548|rejected|Rejeição: NF modelo 1 referenciada com data de emissão inválida [nOcor:nnn]|
         549|rejected|Rejeição: CNPJ da NF referenciada de produtor inválido [nOcor: 999]|
@@ -326,6 +379,8 @@ internal static class NfeRejectionNfeRejectionData
         563|rejected|Rejeição: Já existe pedido de Inutilização com a mesma faixa de inutilização|
         564|rejected|Rejeição: Total do Produto / Serviço difere do somatório dos itens|Recalcule o total dos produtos e serviços (tag total/ICMSTot/vProd) somando o vProd dos itens.
         565|rejected|Rejeição: Falha no schema XML – inexiste a tag raiz esperada para o lote de NF-e|
+        566|rejected|NF-e de devolução com valor do FCP superior a NF-e devolvida|
+        567|rejected|NF-e de devolução com valor do ICMS da UF Destino superior a NF-e devolvida|
         568|rejected|Rejeição: Falha no schema XML – inexiste atributo versao na tag raiz do lote de NF-e|
         569|rejected|Rejeição: Data de entrada em contingência muito atrasada|
         570|rejected|Rejeição: Tipo de Emissão 3, 6 ou 7 só é válido nas contingências SCAN/SVC|
@@ -339,6 +394,8 @@ internal static class NfeRejectionNfeRejectionData
         578|rejected|Rejeição: A data do evento não pode ser maior que a data do processamento|
         579|rejected|Rejeição: A data do evento não pode ser menor que a data de autorização para NF-e não emitida em contingência|
         580|rejected|Rejeição: O evento exige uma NF-e autorizada|
+        581|rejected|NF-e de devolução com valor do FCP da UF Destino superior a NF-e devolvida|
+        583|rejected|Valor da assinatura do qrCode difere do valor calculado|
         587|rejected|Rejeição: Usar somente o namespace padrão da NF-e|
         588|rejected|Rejeição: Não é permitida a presença de caracteres de edição no início/fim da mensagem ou entre as tags da mensagem|
         589|rejected|Rejeição: Número do NSU informado superior ao maior NSU do Ambiente Nacional|
@@ -406,6 +463,11 @@ internal static class NfeRejectionNfeRejectionData
         661|rejected|Rejeição: NF-e já existente para o número do EPEC informado|
         662|rejected|Rejeição: Numeração do EPEC está inutilizada na Base de Dados da SEFAZ|
         663|rejected|Rejeição: Alíquota do ICMS com valor superior a 4 por cento na operação de saída interestadual com produtos importados [nItem: 999]|
+        664|rejected|Informado código de crédito presumido (cCredPresumido) incorreto, inexistente ou incompatível na UF [nItem: nnn]|
+        665|rejected|Não informado código de benefício fiscal de redução de BC (cBenefRBC) quando percentual de redução de BC for maior que zero|
+        666|rejected|Informado código de benefício fiscal de redução de BC (cBenefRBC) incorreto, inexistente ou incompatível na UF [nItem: nnn]|
+        667|rejected|Processo de Emissão pelo PAA incompatível com a Série da NF|
+        671|rejected|Provedor de Assinatura e Autorização não existe na base da SEFAZ|
         678|rejected|Rejeição: NF referenciada com UF diferente da NF-e complementar|
         679|rejected|Rejeição: Chave de Acesso referenciada com Modelo inválido[nOcor:nnn]|
         680|rejected|Rejeição: Chave de Acesso referenciada em duplicidade na NF-e [nOcor:nnn]|
@@ -428,6 +490,7 @@ internal static class NfeRejectionNfeRejectionData
         697|rejected|Rejeição: Alíquota interestadual do ICMS com origem diferente do previsto [nItem:999]|
         698|rejected|Rejeição: Alíquota interestadual do ICMS incompatível com as UF envolvidas na operação [nItem:999]|
         699|rejected|Rejeição: Percentual do ICMS Interestadual para a UF de destino difere do previsto para o ano da Data de Emissão [nItem: 999]|
+        700|rejected|Total da quantidade tributada do ICMS monofásico próprio difere do somatório dos itens.|
         701|rejected|Rejeição: Não informado Nota Fiscal referenciada (CFOP de Exportação Indireta) [nItem: nnn] / Rejeição: Não informado Nota Fiscal referenciada (Lançamento relativo a Cupom Fiscal) [nItem: nnn]|
         702|rejected|Rejeição: NFC-e não é aceita pela UF do Emitente|
         703|rejected|Rejeição: Data-Hora de Emissão posterior ao horário de recebimento|
@@ -450,6 +513,7 @@ internal static class NfeRejectionNfeRejectionData
         720|rejected|Rejeição: Na operação com Exterior deve ser informada tag idEstrangeiro|
         721|rejected|Rejeição: Informado idEstrangeiro e Operação não é com consumidor final. / Rejeição: Operação interestadual deve informar CNPJ ou CPF|
         722|rejected|Rejeição: CFOP de Transporte Inexistente|
+        723|rejected|Total da quantidade tributada do ICMS monofásico sujeito a retenção difere do somatório dos itens.|
         724|rejected|Rejeição: NF-e sem o nome do destinatário|
         725|rejected|Rejeição: NFC-e com CFOP inválido[nItem:nnn]|
         726|rejected|Rejeição: NF-e sem a informação de endereço do destinatário|
@@ -470,8 +534,10 @@ internal static class NfeRejectionNfeRejectionData
         741|rejected|Rejeição: NFC-e com Partilha de ICMS entre UF|
         742|rejected|Rejeição: NFC-e com grupo do IPI|
         743|rejected|Rejeição: NFC-e com grupo do II|
+        744|rejected|Total da quantidade tributada do ICMS monofásico retido anteriormente difere do somatório dos itens.|
         745|rejected|Rejeição: NF-e sem grupo do PIS|
         746|rejected|Rejeição: NFC-e com grupo do PIS-ST|
+        747|rejected|Não permitido o preenchimento do grupo de UF de origem do combustível [nItem:999]|
         748|rejected|Rejeição: NF-e sem grupo da COFINS|
         749|rejected|Rejeição: NFC-e com grupo da COFINS-ST|
         750|rejected|Rejeição: NFC-e com valor total superior ao permitido para destinatário não identificado (Código) [Limite]|
@@ -490,6 +556,9 @@ internal static class NfeRejectionNfeRejectionData
         763|rejected|Rejeição: NFC-e com dados de aquisição de Cana|
         765|rejected|Rejeição: Lote só poderá conter NF-e ou NFC-e|
         766|rejected|Rejeição: Item com CST indevido [nItem:nnn]|
+        767|rejected|Obrigatório o preenchimento da Quantidade tributada [nItem:999]|
+        768|rejected|Obrigatório o preenchimento da Quantidade tributada sujeita a retenção [nItem:999]|
+        769|rejected|Obrigatório o preenchimento da Quantidade tributada retida anteriormente [nItem:999]|
         770|rejected|Rejeição: CFOP Inexistente [nItem:nnn]|
         771|rejected|Rejeição: Informado idEstrangeiro em operação interestadual|
         772|rejected|Rejeição: Operação Interestadual e UF de destino igual à UF de origem|
@@ -501,6 +570,7 @@ internal static class NfeRejectionNfeRejectionData
         779|rejected|Rejeição: NFC-e com NCM incompatível [nItem: 999]|
         780|rejected|Rejeição: Total da NFC-e superior ao valor limite estabelecido pela SEFAZ [Limite]|
         781|rejected|Rejeição: Emissor não habilitado para emissão da NFC-e|
+        782|rejected|CSOSN inválido para emitente MEI (CRT=4) [nItem:nnn]|
         783|rejected|Rejeição: NFC-e não é autorizada pela SVC|
         784|rejected|Rejeição: NFC-e não permite o evento de Carta de Correção|
         785|rejected|Rejeição: NFC-e com entrega a domicílio não permitida pela UF|
@@ -514,6 +584,8 @@ internal static class NfeRejectionNfeRejectionData
         793|rejected|Rejeição: Valor do ICMS relativo ao Fundo de Combate à Pobreza na UF de destino difere do calculado [nItem: 999]|
         794|rejected|Rejeição: NF-e com indicativo de NFC-e com entrega a domicílio|
         795|rejected|Rejeição: Total do ICMS desonerado difere do somatório dos itens|
+        796|rejected|CNPJ recebedor do pagamento inválido [nOcor:999]|
+        797|rejected|Data de vencimento da parcela superior a 10 anos da data atual [nOcor: 999]|
         798|rejected|Rejeição: Valor total do ICMS relativo Fundo de Combate à Pobreza (FCP) da UF de destino difere do somatório do valor dos itens|
         799|rejected|Rejeição: Valor total do ICMS Interestadual da UF de destino difere do somatório dos itens|
         800|rejected|Rejeição: Valor total do ICMS Interestadual da UF do remetente difere do somatório dos itens|
@@ -527,13 +599,32 @@ internal static class NfeRejectionNfeRejectionData
         815|rejected|Rejeição: Valor do ICMS Interestadual para UF de Destino difere do calculado [nItem: 999] (Valor Informado: XXX, Valor Calculado:XXX)|
         816|rejected|Rejeição: Valor do ICMS Interestadual para UF do Remetente difere do calculado [nItem: 999] (Valor Informado: XXX, Valor Calculado:XXX)|
         817|rejected|Rejeição: Unidade Tributável incompatível com o NCM informado na operação com Comércio Exterior [nItem: 999]|
+        818|rejected|CNPJ incorreto na assinatura da NFF|
+        819|rejected|Informação de Solicitação de NFF não pode estar preenchido|
+        820|rejected|Informado produto fiscal de NFF|
+        821|rejected|Data-Hora de Entrega superior a data de emissão do evento|
+        822|rejected|Data-Hora do Hash de Entrega superior a data de emissão do evento|
+        823|rejected|Data-Hora de Entrega inferior a data de emissão da NF-e|
+        824|rejected|Data-Hora do Hash de Entrega inferior a data de emissão da NF-e|
+        825|rejected|Não permitido mais de um Evento deste tipo para a NF-e|
+        826|rejected|Pedido de Cancelamento para NF-e com Evento de Entrega (*1)|
         827|rejected|Rejeição: Obrigatório informar o tipo de autorização|
         828|rejected|Rejeição: Não permitido informar o campo tipo de autorização|
         829|rejected|Rejeição: Condição de uso não informado para o tipo de autorização de uso|
         830|rejected|Rejeição: Não permitido preencher o campo Condição de Uso|
+        832|rejected|CNPJ incorreto na transmissão da NFF|
+        833|rejected|Informada embalagem do produto|
+        834|rejected|Informação de Solicitação de NFF não preenchida|
+        835|rejected|Em algum item da NF-e foi informado produto agrotóxico e não informado número da receita do defensivo agrícola. [nItem: 999]|
+        836|rejected|Não informada Guia de Trânsito Animal [nItem: 999]|
+        837|rejected|Guia de trânsito inválida|
+        838|rejected|Guia de trânsito já utilizada|
+        839|rejected|Madeira sem documento de origem [nItem: 999]|
+        840|rejected|NCM de medicamento e não informado o grupo de medicamento (med) [nItem:nnn]|
         850|rejected|Rejeição: Data de vencimento da parcela não informada ou menor que a Data de vencimento da parcela anterior [nOcor: 999]|
         851|rejected|Rejeição: Soma do valor das parcelas difere do Valor Líquido da Fatura|
         852|rejected|Rejeição: Número da parcela inválido ou não informado [nOcor: 999]|
+        853|rejected|Dados de cobrança não devem ser informados para pagamento à vista|
         854|rejected|Rejeição: Unidade Tributável (tag:uTrib) incompatível com produto informado [nItem: 999]|
         855|rejected|Rejeição: Somatório percentuais de GLP derivado do petróleo, GLGNn e GLGNi diferente de 100 [nItem: 999].|
         856|rejected|Rejeição: Campo valor de partida não preenchido para produto GLP [nItem: 999].|
@@ -547,10 +638,12 @@ internal static class NfeRejectionNfeRejectionData
         864|rejected|Rejeição: NF-e com indicativo de Operação presencial, fora do estabelecimento e não informada NF referenciada|
         865|rejected|Rejeição: Total dos pagamentos menor que o total da nota|
         866|rejected|Rejeição: Ausência de troco quando o valor dos pagamentos informados for maior que o total da nota|
+        867|rejected|Grupo de informações do Provedor de Assinatura e Autorização não informado|
         868|rejected|Rejeição: Grupos Veiculo Transporte e Reboque não devem ser informados|
         869|rejected|Rejeição: Valor do troco incorreto|
         870|rejected|Rejeição: Data de validade incompatível com data de fabricação [nItem: 999]|
         871|rejected|Rejeição: O campo Meio de Pagamento deve ser preenchido com a opção Sem Pagamento|
+        872|rejected|Série da NF difere da estipulada para este Emitente no PAA|
         873|rejected|Rejeição: Operação com medicamentos e não informado os campos de rastreabilidade [nItem: 999]|
         874|rejected|Rejeição: Percentual de FCP inválido [nItem: 999]|
         875|rejected|Rejeição: Percentual de FCPST inválido [nItem: 999]|
@@ -565,6 +658,7 @@ internal static class NfeRejectionNfeRejectionData
         884|rejected|Rejeição: GTIN da unidade tributável (cEANTrib) com prefixo inválido [nItem:999]|
         885|rejected|Rejeição: GTIN informado, mas não informado o GTIN da unidade tributável [nItem:999]|
         886|rejected|Rejeição: GTIN da unidade tributável informado, mas não informado o GTIN [nItem:999]|
+        887|rejected|Item de Serviço e informado GTIN diferente de SEM GTIN [nItem: 999]|
         888|rejected|Rejeição: GTIN da unidade tributável (cEANTrib) sem informação [nItem:999]|
         889|rejected|Rejeição: Obrigatória a informação do GTIN para o produto [nItem: 999]|
         890|rejected|Rejeição: GTIN inexistente no Cadastro Centralizado de GTIN (CCG) [nItem:999]|
@@ -574,6 +668,7 @@ internal static class NfeRejectionNfeRejectionData
         894|rejected|Rejeição: GTIN da unidade tributável inexistente no Cadastro Centralizado de GTIN (CCG) [nItem:999]|
         895|rejected|Rejeição: GTIN da unidade tributável incompatível com a NCM [nItem:999; NCM esperada: 99999999]|
         896|rejected|Rejeição: GTIN da unidade tributável incompatível com CEST [nItem:999; CEST esperado: 9999999]|
+        897|rejected|Código numérico em formato inválido|
         899|rejected|Rejeição: Informado incorretamente o campo meio de pagamento|
         900|rejected|Rejeição: Data de vencimento da parcela não informada ou menor que Data de Emissão [nOcor: 999]|
         901|rejected|Rejeição: Valor do Desconto da Fatura maior que Valor Original da Fatura|
@@ -582,6 +677,9 @@ internal static class NfeRejectionNfeRejectionData
         904|rejected|Rejeição: Informado indevidamente campo valor de pagamento|
         905|rejected|Rejeição: Campos do grupo Fatura não informados|
         906|rejected|Rejeição: Não informados os campos para informações do ICMS Efetivo. [nItem: nnn] [ NT 2018.005]|
+        907|rejected|Grupo de combustível não pode ter o índice de mistura do Biocombustível. [nItem:999]|
+        908|rejected|Obrigatório o preenchimento do índice de mistura do Biocombustível. [nItem:999]|
+        909|rejected|Obrigatório o preenchimento do grupo de UF de origem do combustível [nItem:999]|
         910|rejected|Rejeição: Chave de Acesso NF-e Substituta inválida (<nome do campo>) [NT 2018.004]|
         911|rejected|Rejeição: Chave de Acesso NF-e Substituta incorreta (<nome do campo>) [NT 2018.004]|
         912|rejected|Rejeição: NF-e Substituta inexistente [NT 2018.004]|
@@ -609,7 +707,19 @@ internal static class NfeRejectionNfeRejectionData
         935|rejected|Rejeição: Valor total da Base de Cálculo superior ao valor limite estabelecido [Valor Limite: R$ XXX.XXX,XX] (valor definido pela UF) [NT 2019.001]|
         936|rejected|Rejeição: Razão Social do emitente diverge do informado no cadastro da SEFAZ|
         938|rejected|Rejeição: Não informada BCST, pST e ICMSST retido na operação anterior [nItem: 999] [NT 2018.005]|
+        942|rejected|IE do local de retirada não cadastrada|
         946|rejected|Rejeição: Informado código de benefício fiscal incorreto ou inexistente na UF [nItem: nnn]|
+        951|rejected|Chave de Acesso referenciada com código numérico zerado não permitida para finalidade diferente de normal. [nOcor:nnn]|
+        953|rejected|Informado ECF referenciado para CFOP 5.929 em UF que não permite essa referência|
+        957|rejected|Tipo de emissão incompatível com o Processo de Emissão|
+        958|rejected|Somatório dos percentuais originários para a UF do combustível diverge de 100. [nItem:999]|
+        959|rejected|NF-e não pode ter preenchimento de Grupo de Tributação do ICMS monofásica sobre combustíveis. [nItem:999]|
+        960|rejected|Obrigatório o preenchimento de Grupo de Tributação do ICMS monofásica sobre combustíveis. [nItem: 999]|
+        962|rejected|Valor do ICMS próprio difere do calculado. [nItem:999]|
+        964|rejected|Valor do ICMS com retenção difere do calculado. [nItem:999]|
+        967|rejected|Total do ICMS monofásico próprio difere do somatório dos itens.|
+        968|rejected|Total do ICMS monofásico sujeito a retenção difere do somatório dos itens.|
+        969|rejected|Total do ICMS monofásico retido anteriormente difere do somatório dos itens.|
         970|rejected|Rejeição: Código de País inexistente [local de retirada/entrega] [NT 2018.005]|
         971|rejected|Rejeição: IE inválida [local de retirada/entrega] [NT 2018.005]|
         972|rejected|Rejeição: Obrigatória as informações do responsável técnico [NT 2018.005]|
@@ -619,6 +729,397 @@ internal static class NfeRejectionNfeRejectionData
         976|rejected|Rejeição: Identificador do CSRT não cadastrado na SEFAZ [NT 2018.005]|
         977|rejected|Rejeição: Identificador do CSRT revogado [NT 2018.005]|
         978|rejected|Rejeição: Hash do CSRT diverge do calculado [NT 2018.005]|
+        998|rejected|Serviço Desativado.|
         999|rejected|Rejeição: Erro não catalogado (informar a mensagem de erro capturado no tratamento da exceção)|Erro não catalogado na SEFAZ; consulte o campo xMotivo retornado e tente novamente mais tarde.
+        1000|rejected|Município do fato gerador do IBS informado indevidamente|
+        1001|rejected|NF-e com finalidade de débito ou crédito somente para IBS/CBS|
+        1002|rejected|NF-e sem informação de ICMS / ISSQN|
+        1003|rejected|NF-e de crédito faz referência a documento fiscal diferente de NF-e modelo 55|
+        1004|rejected|Valor total da NF-e com IBS / CBS / IS (vNFTot) não informado|
+        1005|rejected|Operação presencial fora do estabelecimento sem informação do município do fato gerador do IBS|
+        1006|rejected|NFCe com grupo de compra governamental|
+        1007|rejected|CST do IBS/CBS informado não permite informação de redução de alíquota municipal [nItem: 999]|
+        1009|rejected|Não informado tipo de nota de débito|
+        1010|rejected|NF-e com referenciamento de documento a nível de nota e a nível de item [nItem: 999]|
+        1011|rejected|Não é permitido uso do Imposto Seletivo para esta classificação da operação [nItem: 999]|
+        1012|rejected|É exigido o uso do Imposto Seletivo para esta classificação da operação [nItem: 999]|
+        1013|rejected|É exigido o uso do Imposto Seletivo para esta classificação da operação para este NCM [nItem: 999]|
+        1014|rejected|CST do Imposto Seletivo informado inexistente [nItem: 999]|
+        1015|rejected|Classificação Tributária do Imposto Seletivo informada inexistente [nItem: 999]|
+        1016|rejected|CST do Imposto Seletivo obriga informação de alíquota de Imposto Seletivo [nItem: 999]|
+        1017|rejected|Obrigatório informação de alíquota específica de Imposto Seletivo [nItem: 999]|
+        1018|rejected|Unidade tributável (uTrib) e Quantidade tributável (qTrib) do imposto seletivo não informados [nItem: 999]|
+        1019|rejected|Valor do Imposto Seletivo difere do calculado [nItem: 999]|
+        1020|rejected|CST do IBS/CBS informado inexistente [nItem: 999]|
+        1021|rejected|Grupo gIBSCBS informado indevidamente [nItem: 999]|
+        1022|rejected|Grupo gIBSCBS não informado [nItem: 999]|
+        1023|rejected|Classificação Tributária do IBS/CBS informada inexistente [nItem: 999]|
+        1024|rejected|Classificação Tributária do IBS e da CBS incompatível com o CST informado [nItem: 999]|
+        1025|rejected|cClassTrib do IBS/CBS não permitido neste modelo de DFe [nItem: 999]|
+        1026|rejected|Alíquota do IBS da UF inválida [nItem: 999]|
+        1027|rejected|NF referenciada informada indevidamente|
+        1028|rejected|CST do IBS/CBS informado não permite informação de redução de alíquota da CBS [nItem: 999]|
+        1029|rejected|CST do IBS/CBS informado não permite informação de diferimento Estadual [nItem: 999]|
+        1030|rejected|CST do IBS/CBS informado obriga informação de diferimento Estadual [nItem: 999]|
+        1031|rejected|Valor do Diferimento da UF difere do calculado [nItem: 999]|
+        1032|rejected|CST do IBS/CBS informado não permite informação de redução de alíquota Estadual [nItem: 999]|
+        1033|rejected|Não informado o grupo de redução de alíquota Estadual [nItem: 999]|
+        1034|rejected|Percentual de redução de alíquota da UF não é válido para este cClassTrib [nItem: 999]|
+        1035|rejected|Valor da Alíquota Efetiva do IBS da UF calculado incorretamente [nItem: 999]|
+        1036|rejected|Alíquota do IBS do Município inválida [nItem: 999]|
+        1037|rejected|Alíquota da CBS inválida [nItem: 999]|
+        1038|rejected|DFeReferenciado não informado [nItem: 999]|
+        1039|rejected|nItem do DFeReferenciado informado indevidamente [nItem: 999]|
+        1040|rejected|Valor do Tributo Regular da UF difere do calculado [nItem: 999]|
+        1041|rejected|Valor do IBS da UF difere do calculado [nItem: 999]|
+        1042|rejected|NF-e com referenciamento a nível de item informado indevidamente [nItem: 999]|
+        1043|rejected|Índice de mistura do Biocombustível inferior ao obrigatório para esta Classificação Tributária do IBS e CBS [nItem: 999]|
+        1044|rejected|CST do IBS/CBS informado obriga informação de diferimento Municipal [nItem: 999]|
+        1045|rejected|Valor do Diferimento do Município difere do calculado [nItem: 999]|
+        1046|rejected|Percentual de redução de alíquota do Município não é válido para este cClassTrib [nItem: 999]|
+        1047|rejected|Valor da Alíquota Efetiva do IBS do Município calculado incorretamente [nItem: 999]|
+        1048|rejected|nItem do DFeReferenciado não informado [nItem: 999]|
+        1049|rejected|Não é permitido o uso de Crédito Presumido na NFC-e modelo 65 [nItem: 999]|
+        1050|rejected|Crédito Presumido para a CBS informado indevidamente [nItem: 999]|
+        1051|rejected|Valor do Tributo Regular do Município difere do calculado [nItem: 999]|
+        1052|rejected|Valor do IBS Municipal difere do calculado [nItem: 999]|
+        1053|rejected|Crédito Presumido para o IBS informado indevidamente [nItem: 999]|
+        1054|rejected|Crédito Presumido para o IBS não informado [nItem: 999]|
+        1055|rejected|Código de Crédito Presumido (cCredPres) da Operação inexistente [nItem: 999]|
+        1056|rejected|Valor do Crédito Presumido em condição suspensiva do IBS informado indevidamente [nItem: 999]|
+        1058|rejected|Crédito Presumido para a CBS não informado [nItem: 999]|
+        1059|rejected|Índice de mistura do Biocombustível superior ao obrigatório para esta Classificação Tributária do IBS e CBS [nItem: 999]|
+        1060|rejected|Valor do Crédito Presumido da CBS informado indevidamente [nItem: 999]|
+        1061|rejected|CST do IBS/CBS informado obriga informação de diferimento da CBS [nItem: 999]|
+        1062|rejected|Valor do Diferimento da CBS difere do calculado [nItem: 999]|
+        1063|rejected|Percentual de redução de alíquota da CBS não é válido para este cClassTrib [nItem: 999]|
+        1064|rejected|Valor da Alíquota Efetiva da CBS calculado incorretamente [nItem: 999]|
+        1065|rejected|Classificação Tributária do IBS e da CBS informada obriga informação da tributação regular [nItem: 999]|
+        1066|rejected|CST do IBS e da CBS informado no grupo de tributação regular inexistente [nItem: 999]|
+        1067|rejected|Classificação Tributária do IBS e da CBS informada no grupo de tributação regular inexistente [nItem: 999]|
+        1068|rejected|Valor do Tributo Regular da CBS difere do calculado [nItem: 999]|
+        1069|rejected|Valor da CBS difere do calculado [nItem: 999]|
+        1070|rejected|Valor do IBS monofásico difere do calculado [nItem: 999]|
+        1071|rejected|Valor da CBS monofásico difere do calculado [nItem: 999]|
+        1072|rejected|DFe/Item referenciado em duplicidade [nItem: 999]|
+        1073|rejected|Total de IS informado indevidamente|
+        1074|rejected|Não informado o grupo de redução de alíquota Municipal [nItem: 999]|
+        1075|rejected|Total do Imposto Seletivo difere da soma dos itens|
+        1077|rejected|Total de Diferimento do IBS UF difere da soma dos itens|
+        1078|rejected|Total Devolvido do IBS UF difere da soma dos itens|
+        1079|rejected|Não informado o grupo de redução de alíquota da CBS [nItem: 999]|
+        1080|rejected|Total de IBS UF difere da soma dos itens|
+        1081|rejected|Total de Diferimento do IBS Municipal difere da soma dos itens|
+        1082|rejected|Total Devolvido do IBS Municipal difere da soma dos itens|
+        1083|rejected|CST do IBS/CBS informado não permite informação de diferimento Municipal [nItem: 999]|
+        1084|rejected|Total de IBS Municipal difere da soma dos itens|
+        1085|rejected|Total do IBS difere da soma do vIBS dos itens|
+        1086|rejected|Total de Crédito Presumido do IBS UF difere da soma dos itens|
+        1087|rejected|Total de Crédito Presumido da CBS difere da soma dos itens|
+        1088|rejected|Total de Diferimento da CBS difere da soma dos itens|
+        1089|rejected|Total Devolvido da CBS difere da soma dos itens|
+        1090|rejected|CST do IBS/CBS informado não permite informação de diferimento da CBS [nItem: 999]|
+        1091|rejected|Total de CBS difere da soma dos itens|
+        1092|rejected|Total do IBS monofásico difere da soma dos itens|
+        1093|rejected|Total da CBS monofásica difere da soma dos itens|
+        1094|rejected|Total da NFe difere da soma do total dos itens da Nota|
+        1095|rejected|Chave de acesso referenciada deve existir e não estar cancelada [nRef: xxx]|
+        1099|rejected|Não é permitido o uso do código indicador do local da operação de fornecimento na NFC-e modelo 65|
+        1102|rejected|Código indicador do local de operação de fornecimento não permitido neste modelo de DFe|
+        1103|rejected|Valor da Base de cálculo do Imposto Seletivo difere do somatório dos valores que a compõem [nItem: 999]|
+        1105|rejected|Valor total do Item (vItem) difere do somatório dos valores que o compõem [nItem: 999]|
+        1106|rejected|Não informado grupo de combustível para cClassTrib de Combustível [nItem: 999]|
+        1107|rejected|Valor do Crédito Presumido do IBS não pode ser superior a vProd [nItem: 999]|
+        1108|rejected|Não informada a Tributação Monofásica Retida Anteriormente do IBS Ad Rem [nItem: 999]|
+        1109|rejected|Informada indevidamente a Tributação Monofásica Retida Anteriormente do IBS Ad Rem [nItem: 999]|
+        1110|rejected|Local de Retirada não informado|
+        1111|rejected|Grupo de Devolução do IBS da UF informado indevidamente [nItem: 999]|
+        1112|rejected|Grupo de Devolução do IBS do Município informado indevidamente [nItem: 999]|
+        1113|rejected|Autor do Evento de Cancelamento diverge do Autor do Evento a ser cancelado|
+        1114|rejected|Classificação Tributária do IBS e da CBS informada não permite informação da tributação regular [nItem: 999]|
+        1115|rejected|Grupo IBSCBS não informado [nItem: 999]|
+        1116|rejected|Grupo gIBSCBSMono não informado [nItem: 999]|
+        1117|rejected|Total de IS não informado|
+        1118|rejected|Total de IBS e CBS informado indevidamente|
+        1119|rejected|Total de IBS e CBS não informado|
+        1120|rejected|Total do IBS monofásico sujeito a retenção difere da soma dos itens|
+        1121|rejected|Total da CBS monofásica sujeita a retenção difere da soma dos itens|
+        1122|rejected|Total do IBS monofásico retido anteriormente difere da soma dos itens|
+        1123|rejected|Total da CBS monofásica retida anteriormente difere da soma dos itens|
+        1124|rejected|Valor do Crédito Presumido da CBS não pode ser superior a vProd [nItem: 999]|
+        1125|rejected|Não informada a Tributação Monofásica Padrão de Combustível do IBS Ad Rem [nItem: 999]|
+        1126|rejected|Informada indevidamente a Tributação Monofásica Padrão de Combustível do IBS Ad Rem [nItem: 999]|
+        1127|rejected|Não informada a Tributação Monofásica de Combustível com Retenção do IBS Ad Rem [nItem: 999]|
+        1128|rejected|Informada indevidamente a Tributação Monofásica de Combustível com Retenção do IBS Ad Rem [nItem: 999]|
+        1129|rejected|Valor do IBS ou da CBS deve ser maior que zero na transferência de crédito. [nItem: 999]|
+        1130|rejected|Mais de um documento fiscal referenciado [nItem: 999]|
+        1131|rejected|Grupo de transferência de crédito incompatível com o CST [nItem: 999]|
+        1132|rejected|Grupo de transferência de crédito não informado [nItem: 999]|
+        1133|rejected|Finalidade de Emissão da Nota Fiscal incompatível com o Grupo de Transferência de Crédito [nItem: 999]|
+        1134|rejected|CST do IBS/CBS informado não permite informação do grupo para apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM [nItem: 999]|
+        1135|rejected|CST do IBS/CBS informado exige a informação do grupo para apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM [nItem: 999]|
+        1136|rejected|Não é possível repetir o Tipo de Classificação para o cálculo do crédito presumido na ZFM neste DFe [nItem: 999]|
+        1137|rejected|Valor total do Item (vItem) não informado [nItem: 999]|
+        1138|rejected|Não é permitido o uso de Crédito Presumido ZFM na NFC-e modelo 65 [nItem: 999]|
+        1139|rejected|Tipo de nota de débito informado indevidamente|
+        1141|rejected|Grupo de informações da composição do valor do IBS e da CBS em compras governamentais não informado [nItem: 999]|
+        1142|rejected|Soma dos valores de IBS e CBS em compras governamentais divergente [nItem: 999]|
+        1143|rejected|NF-e referenciada de pagamento antecipado deve ser do tipo débito, pagamento antecipado [nOcor:nnn]|
+        1144|rejected|Grupo de informações da composição do valor do IBS e da CBS em compras governamentais informado indevidamente [nItem: 999]|
+        1145|rejected|Tipo de nota de crédito só pode ser usado a partir de janeiro/2029.|
+        1146|rejected|Nota Fiscal de Antecipação de Pagamento referenciada indevidamente [nItem: 999]|
+        1147|rejected|NF-e referenciada de pagamento antecipado inexistente ou cancelada [nOcor:nnn]|
+        1148|rejected|Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório da CBS Monofásica Ad Rem [nItem: 999]|
+        1149|rejected|Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório da CBS Monofásica Ad Rem [nItem: 999]|
+        1150|rejected|Valor do IBS do Item (vIBS) difere do calculado [nItem: 999]|
+        1151|rejected|Grupo gIBSCBSMono informado indevidamente [nItem: 999]|
+        1153|rejected|NFC-e com data de previsão de entrega|
+        1154|rejected|Data de previsão de entrega posterior ao permitido|
+        1155|rejected|Data de previsão de entrega anterior ao permitido|
+        1156|rejected|Data de previsão de entrega não permitida para a finalidade de emissão informada|
+        1157|rejected|Data de previsão de entrega não permitida para a modalidade de frete informada|
+        1158|rejected|Tipo de Nota de Crédito não permite o grupo para apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM [nItem: 999]|
+        1159|rejected|Tipo de Nota de Crédito exige o grupo para apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM [nItem: 999]|
+        1160|rejected|Ano e mês referência do período de apuração superior ao ano e mês atual [nItem: 999]|
+        1161|rejected|Tipo de Operação incompatível com NF-e de Crédito|
+        1162|rejected|Tipo de Operação incompatível com NF-e de Débito|
+        1163|rejected|Tipo de nota de crédito informado indevidamente|
+        1164|rejected|Não informado tipo de nota de crédito|
+        1165|rejected|Não é permitido informar a classificação para subapuração do IBS na ZFM na NFC-e modelo 65 [nItem: 999]|
+        1166|rejected|Classificação para subapuração do IBS na ZFM informado indevidamente. [nItem: 999]|
+        1167|rejected|Classificação para subapuração do IBS na ZFM não informada [nItem: 999]|
+        1168|rejected|Tipo de Nota de Débito ou Crédito incompatível com o Grupo de Transferência de Crédito [nItem: 999]|
+        1169|rejected|Grupo de Ajuste de Competência informado indevidamente [nItem: 999]|
+        1170|rejected|Grupo de Ajuste de Competência não informado [nItem: 999]|
+        1171|rejected|Valor do IBS ou da CBS deve ser maior que zero no ajuste de competência [nItem: 999]|
+        1172|rejected|Grupo de Estorno de Crédito informado indevidamente [nItem: 999]|
+        1173|rejected|Grupo de Estorno de Crédito não informado [nItem: 999]|
+        1174|rejected|Valor do IBS ou da CBS deve ser maior que zero no estorno de crédito [nItem: 999]|
+        1175|rejected|Grupo de Crédito Presumido na Operação informado indevidamente [nItem: 999]|
+        1176|rejected|Total do IBS estornado difere da soma dos itens|
+        1177|rejected|Total da CBS estornada difere da soma dos itens|
+        1178|rejected|Órgão do Autor do Evento de Cancelamento diverge do órgão do Autor do Evento a ser cancelado|
+        1179|rejected|CFOP inválido para Nota Fiscal de devolução ou de retorno de mercadoria emitida por MEI [nItem: 999]|
+        1180|rejected|CNPJ do PAA inválido|
+        1181|rejected|Provedor de Assinatura e Autorização não existe na base da SEFAZ|
+        1182|rejected|Emitente não associado ao PAA|
+        1183|rejected|Emissão por PAA deve ser assinada pelo CNPJ do Provedor de Assinatura|
+        1184|rejected|Emissão por PAA com Assinatura RSA inválida|
+        1185|rejected|Município do Emitente não pertence à área incentivada - CBS|
+        1186|rejected|Inscrição do emitente na Suframa com dígito verificador inválido|
+        1187|rejected|Grupo de Devolução da CBS informado indevidamente [nItem: 999]|
+        1188|rejected|Percentual de devolução da CBS não informado [nItem: 999]|
+        1189|rejected|Valor da CBS devolvida difere do calculado [nItem: 999]|
+        1190|rejected|Inscrição do emitente na Suframa não informado|
+        1191|rejected|Grupo de operações em áreas incentivadas (ALC/ZFM) - CBS (alíquota zero) não permitido [nItem: 999]|
+        1192|rejected|Número do processo na Suframa não informado [nItem: 999]|
+        1193|rejected|Emitente das NFe Referenciadas deve ser o mesmo em todos os itens [nItem: 999]|
+        1194|rejected|Destinatário da NF-e deve ser igual ao Emitente da NF referenciada [nItem: 999]|
+        1195|rejected|Referenciado indevidamente DFe anterior em operação com ente governamental na operação de fornecimento com pagamento posterior|
+        1196|rejected|Não referenciado DFe anterior em operação com ente governamental na operação de recebimento do pagamento com fornecimento já realizado|
+        1197|rejected|Referenciado mais de um DFe anterior em operação com ente governamental na operação de recebimento do pagamento com fornecimento já realizado|
+        1198|rejected|Não referenciado DFe anterior em operação com ente governamental na operação de fornecimento com pagamento já realizado|
+        1199|rejected|Referenciado indevidamente DFe anterior em operação com ente governamental na operação de recebimento do pagamento com fornecimento posterior|
+        1200|rejected|cClassTrib incompatível com o tipo de Nota de Débito [nItem: 999]|
+        1201|rejected|cClassTrib incompatível com o tipo de Nota de Crédito [nItem: 999]|
+        1202|rejected|cClassTrib incompatível com a finalidade da nota ou com o tipo de Nota de Débito ou Crédito [nItem: 999]|
+        1203|rejected|DFe referenciado em operação com ente governamental com tamanho inválido [nOcor:nnn]|
+        1204|rejected|DFe referenciado em operação com ente governamental com Dígito Verificador inválido [nOcor:nnn]|
+        1205|rejected|DFe referenciado em operação com ente governamental com UF inválida [nOcor:nnn]|
+        1206|rejected|DFe referenciado em operação com ente governamental com Ano inválido [nOcor:nnn]|
+        1207|rejected|DFe referenciado em operação com ente governamental com Mês inválido [nOcor:nnn]|
+        1208|rejected|DFe referenciado em operação com ente governamental com CNPJ/CPF inválido [nOcor:nnn]|
+        1209|rejected|DFe referenciado em operação com ente governamental com Modelo inválido [nOcor:nnn]|
+        1210|rejected|DFe referenciado em operação com ente governamental com Número inválido [nOcor:nnn]|
+        1211|rejected|DFe referenciado em operação com ente governamental em duplicidade [nOcor:nnn]|
+        1212|rejected|DFe referenciado em operação com ente governamental com a mesma Chave de Acesso da Nota Fiscal atual [nOcor:nnn]|
+        1213|rejected|DFe referenciado em operação com ente governamental com tipo de emissão inválido [nOcor:nnn]|
+        1214|rejected|DFe referenciado em operação com ente governamental deve existir e não estar cancelada [nOcor:nnn]|
+        1215|rejected|DFe referenciado em operação com ente governamental deve possuir o mesmo CNPJ base ou CPF do emitente do documento [nOcor:nnn]|
+        1216|rejected|DFe referenciado em operação com ente governamental deve ser de fornecimento com pagamento posterior [nOcor:nnn]|
+        1217|rejected|DFe referenciado em operação com ente governamental deve ser de recebimento do pagamento com fornecimento posterior [nOcor:nnn]|
+        1218|rejected|Valor da CBS para operação fora de áreas ou regimes incentivado difere do calculado [nItem: 999]|
+        1219|rejected|Tributação Monofásica Ad Rem do IBS informada indevidamente [nItem: 999]|
+        1220|rejected|Não informada Tributação Monofásica Ad Rem do IBS [nItem: 999]|
+        1221|rejected|Valor do IBS Monofásico Padrão Ad Rem difere do calculado [nItem: 999]|
+        1222|rejected|Valor do IBS Monofásico Ad Rem com Retenção difere do calculado [nItem: 999]|
+        1223|rejected|Valor do IBS Monofásico Ad Rem retido anteriormente difere do calculado [nItem: 999]|
+        1224|rejected|Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório do IBS Monofásico Ad Rem [nItem: 999]|
+        1225|rejected|Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório do IBS Monofásico Ad Rem [nItem: 999]|
+        1226|rejected|Quantidade de Biocombustível (EAC) a recolher ou a ressarcir do IBS Monofásico Ad Rem difere do calculado [nItem: 999]|
+        1227|rejected|Valor do IBS Monofásico Ad Rem correspondente a diferença em relação ao pBioObrigatorio difere do calculado [nItem: 999]|
+        1228|rejected|Tributação Monofásica Ad Valorem do IBS informada indevidamente [nItem: 999]|
+        1229|rejected|Não informada Tributação Monofásica Ad Valorem do IBS [nItem: 999]|
+        1230|rejected|Não informada a Tributação Monofásica Padrão de Combustível do IBS Ad Valorem [nItem: 999]|
+        1231|rejected|Informada indevidamente a Tributação Monofásica Padrão de Combustível do IBS Ad Valorem [nItem: 999]|
+        1232|rejected|Valor do IBS Monofásico Padrão Ad Valorem Estadual difere do calculado [nItem: 999]|
+        1233|rejected|Valor do IBS Monofásico Padrão Ad Valorem Municipal difere do calculado [nItem: 999]|
+        1234|rejected|Valor do IBS Monofásico Padrão Ad Valorem difere do calculado [nItem: 999]|
+        1235|rejected|Não informada a Tributação Monofásica de Combustível com Retenção do IBS Ad Valorem [nItem: 999]|
+        1236|rejected|Informada indevidamente a Tributação Monofásica de Combustível com Retenção do IBS Ad Valorem [nItem: 999]|
+        1237|rejected|Valor do IBS Monofásico Ad Valorem com Retenção difere do calculado [nItem: 999]|
+        1238|rejected|Não informada a Tributação Monofásica Retida Anteriormente do IBS Ad Valorem [nItem: 999]|
+        1239|rejected|Informada indevidamente a Tributação Monofásica Retida Anteriormente do IBS Ad Valorem [nItem: 999]|
+        1240|rejected|Valor do IBS Monofásico Ad Valorem retido anteriormente difere do calculado [nItem: 999]|
+        1241|rejected|Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório do IBS Monofásico Ad Valorem [nItem: 999]|
+        1242|rejected|Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório do IBS Monofásico Ad Valorem [nItem: 999]|
+        1243|rejected|Quantidade de Biocombustível (EAC) a recolher ou a ressarcir do IBS Monofásico Ad Valorem difere do calculado [nItem: 999]|
+        1244|rejected|Valor do IBS Monofásico Ad Valorem correspondente a diferença em relação ao pBioObrigatorio difere do calculado [nItem: 999]|
+        1245|rejected|Tributação Monofásica Ad Rem da CBS informada indevidamente [nItem: 999]|
+        1246|rejected|Não informada Tributação Monofásica Ad Rem da CBS [nItem: 999]|
+        1247|rejected|Não informada a Tributação Monofásica Padrão de Combustível da CBS Ad Rem [nItem: 999]|
+        1248|rejected|Informada indevidamente a Tributação Monofásica Padrão de Combustível da CBS Ad Rem [nItem: 999]|
+        1249|rejected|Valor da CBS Monofásica Padrão Ad Rem difere do calculado [nItem: 999]|
+        1250|rejected|Não informada a Tributação Monofásica de Combustível com Retenção da CBS Ad Rem [nItem: 999]|
+        1251|rejected|Informada indevidamente a Tributação Monofásica de Combustível com Retenção da CBS Ad Rem [nItem: 999]|
+        1252|rejected|Valor da CBS Monofásica Ad Rem com Retenção difere do calculado [nItem: 999]|
+        1253|rejected|Não informada a Tributação Monofásica Retida Anteriormente da CBS Ad Rem [nItem: 999]|
+        1254|rejected|Informada indevidamente a Tributação Monofásica Retida Anteriormente da CBS Ad Rem [nItem: 999]|
+        1255|rejected|Valor da CBS Monofásica Ad Rem retido anteriormente difere do calculado [nItem: 999]|
+        1256|rejected|Quantidade de Biocombustível (EAC) a recolher ou a ressarcir da CBS Monofásica Ad Rem difere do calculado [nItem: 999]|
+        1257|rejected|Valor da CBS Monofásica Ad Rem correspondente a diferença em relação ao pBioObrigatorio difere do calculado [nItem: 999]|
+        1258|rejected|Tributação Monofásica Ad Valorem da CBS informada indevidamente [nItem: 999]|
+        1259|rejected|Não informada Tributação Monofásica Ad Valorem da CBS [nItem: 999]|
+        1260|rejected|Não informada a Tributação Monofásica Padrão de Combustível da CBS Ad Valorem [nItem: 999]|
+        1261|rejected|Informada indevidamente a Tributação Monofásica Padrão de Combustível da CBS Ad Valorem [nItem: 999]|
+        1262|rejected|Valor da CBS Monofásica Padrão Ad Valorem difere do calculado [nItem: 999]|
+        1263|rejected|Não informada a Tributação Monofásica de Combustível com Retenção da CBS Ad Valorem [nItem: 999]|
+        1264|rejected|Informada indevidamente a Tributação Monofásica de Combustível com Retenção da CBS Ad Valorem [nItem: 999]|
+        1265|rejected|Valor da CBS Monofásica Ad Valorem com Retenção difere do calculado [nItem: 999]|
+        1266|rejected|Não informada a Tributação Monofásica Retida Anteriormente da CBS Ad Valorem [nItem: 999]|
+        1267|rejected|Informada indevidamente a Tributação Monofásica Retida Anteriormente da CBS Ad Valorem [nItem: 999]|
+        1268|rejected|Valor da CBS Monofásica Ad Valorem retido anteriormente difere do calculado [nItem: 999]|
+        1269|rejected|Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório da CBS Monofásica Ad Valorem [nItem: 999]|
+        1270|rejected|Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório da CBS Monofásica Ad Valorem [nItem: 999]|
+        1271|rejected|Quantidade de Biocombustível (EAC) a recolher ou a ressarcir da CBS Monofásica Ad Valorem difere do calculado [nItem: 999]|
+        1272|rejected|Valor da CBS Monofásica Ad Valorem correspondente a diferença em relação ao pBioObrigatorio difere do calculado [nItem: 999]|
+        1273|rejected|Meio de pagamento inválido [nPag: 999]|
+        1274|rejected|CNPJ do recebedor do pagamento inválido [nPag: 999]|
+        1275|rejected|Grupo de totais do IBS e da CBS para o Simples Nacional não informado|
+        1276|rejected|Grupo de totais do IBS e da CBS para o Simples Nacional informado indevidamente|
+        1277|rejected|Total do IBS para o Simples Nacional difere da soma dos itens|
+        1278|rejected|Valor Líquido do Produto não informado [nItem: 999]|
+        1279|rejected|Valor Líquido do Produto difere do calculado [nItem: 999]|
+        1280|rejected|Grupo do ICMS Previsto no Pagamento Antecipado informado indevidamente [nItem: 999]|
+        1281|rejected|Grupo do ICMS Previsto no Pagamento Antecipado não informado [nItem: 999]|
+        1282|rejected|Total Líquido não informado|
+        1283|rejected|Total Líquido difere do somatório dos itens|
+        1289|rejected|Tipo de nota de débito bloqueado|
+        1290|rejected|Grupo de notas de antecipação de pagamento do cabeçalho informado indevidamente.|
+        1291|rejected|CPF adicional do Emitente informado indevidamente|
+        1292|rejected|CPF adicional do Emitente inválido|
+        1293|rejected|CNPJ adicional do Emitente informado indevidamente|
+        1294|rejected|CNPJ adicional do Emitente inválido|
+        1295|rejected|Não é permitido o uso do Grupo de informações de Contranota de Produtor Rural na NFC-e modelo 65|
+        1296|rejected|Grupo de informações de Contranota de Produtor Rural informado indevidamente|
+        1297|rejected|Indicador do tipo de operação da contranota de produtor rural exige Nota Fiscal referenciada de saída|
+        1298|rejected|CNPJ Base ou CPF do Emitente da NF-e Referenciada difere do CNPJ Base ou CPF do Destinatário da NF-e atual|
+        1299|rejected|CPF adicional do Destinatário informado indevidamente|
+        1300|rejected|CPF adicional do Destinatário inválido|
+        1301|rejected|CNPJ adicional do Destinatário informado indevidamente|
+        1302|rejected|CNPJ adicional do Destinatário inválido|
+        1303|rejected|Número do DPI não permitido na NFC-e modelo 65 [nItem: 999]|
+        1304|rejected|Número do DPI inválido [nItem: 999]|
+        1305|rejected|Grupo do Imposto de Importação não informado [nItem: 999]|
+        1306|rejected|Indicador de Bem Móvel Usado não permitido na NFC-e modelo 65 [nItem: 999]|
+        1307|rejected|Grupo IBSCBS informado indevidamente [nItem: 999]|
+        1308|rejected|Grupo de Redução da Base de Cálculo informado indevidamente [nItem: 999]|
+        1309|rejected|Grupo de Redução da Base de Cálculo não informado [nItem: 999]|
+        1310|rejected|Nenhum valor informado no Grupo de Redução da Base de Cálculo do IBS e CBS [nItem: 999]|
+        1311|rejected|Valor da Redução da Base de Cálculo do IBS maior que a base de cálculo do IBS [nItem: 999]|
+        1312|rejected|Valor da Redução da Base de Cálculo da CBS maior que a base de cálculo da CBS [nItem: 999]|
+        1313|rejected|Alíquota do IBS da UF inválida na compra governamental [nItem: 999]|
+        1314|rejected|Alíquota do IBS do Município inválida na compra governamental [nItem: 999]|
+        1315|rejected|Indicador de enquadramento no Artigo 408 da LC 214/25 informado indevidamente [nItem: 999]|
+        1316|rejected|Indicador de enquadramento no Artigo 408 da LC 214/25 não permitido para a finalidade de emissão informada [nItem: 999]|
+        1317|rejected|Nota de Perda em Estoque sem informação de estorno de crédito e sem informação de ICMS [nItem: 999]|
+        1318|rejected|Data da perda não informada [nItem: 999]|
+        1319|rejected|Data da perda informada indevidamente [nItem: 999]|
+        1320|rejected|Data da perda menor que a data permitida [nItem: 999]|
+        1321|rejected|Data da perda maior que a data atual [nItem: 999]|
+        1322|rejected|cClassTrib incompatível com o cCredPres informado [nItem: 999]|
+        1323|rejected|cCredPres informado exige indBemMovelUsado igual a 1 [nItem: 999]|
+        1324|rejected|Declaração de Pagamento ao Fornecedor informada indevidamente|
+        1325|rejected|Declaração de Pagamento ao Fornecedor não informada|
+        1326|rejected|Informado mais de uma ocorrência do grupo DFeReferenciado [nItem: 999]|
+        1327|rejected|DFeReferenciado não informado para IBS/CBS na Nota de Perda em Estoque [nItem: 999]|
+        1328|rejected|DFe referenciado no item com a mesma Chave de Acesso do DFe atual [nItem: 999]|
+        1329|rejected|Chave de Acesso do DFe referenciado no item inválida [nItem: 999]|
+        1330|rejected|Emitente da NF-e deve ser igual ao Emitente da NF referenciada [nItem: 999]|
+        1331|rejected|Indicador do tributo a ser estornado do DF-e referenciado informado indevidamente [nItem: 999]|
+        1332|rejected|Indicador do tributo a ser estornado do DF-e referenciado não informado [nItem: 999]|
+        1333|rejected|Indicador do tributo a ser estornado do DF-e referenciado exige grupo IBSCBS [nItem: 999]|
+        1334|rejected|Indicador do tributo a ser estornado do DF-e referenciado incompatível com o cClassTrib [nItem: 999]|
+        1335|rejected|Indicador do tributo a ser estornado do DF-e referenciado exige grupo ICMS [nItem: 999]|
+        1336|rejected|Indicador do tributo a ser estornado do DF-e referenciado incompatível com o grupo IBSCBS [nItem: 999]|
+        1337|rejected|Indicador do tributo a ser estornado do DF-e referenciado incompatível com o grupo ICMS [nItem: 999]|
+        1338|rejected|Informada Nota Fiscal de Antecipação de Pagamento no item e no cabeçalho [nItem: 999]|
+        1339|rejected|Informado mais de uma vez uma mesma chave de acesso de Antecipação de Pagamento [nItem: 999]|
+        1340|rejected|Nota Fiscal de Antecipação de Pagamento com Chave de Acesso inválida [nItem: 999]|
+        1341|rejected|Chave de Acesso da Nota Fiscal de Antecipação de Pagamento com modelo diferente de 55 [nItem: 999]|
+        1342|rejected|Referenciada Nota Fiscal de antecipação de pagamento com a mesma Chave de Acesso da Nota Fiscal atual [nItem: 999]|
+        1343|rejected|DF-e Referenciado inexistente ou cancelado [nItem: 999]|
+        1344|rejected|NF-e de devolução referencia outra NF-e de devolução ou nota de débito ou nota de crédito ou nota cancelada [nItem: 999]|
+        1345|rejected|Grupo de informações de Contranota de Produtor Rural não informado|
+        1346|rejected|Informado grupo de informações de Contranota de Produtor Rural para Destinatário não Produtor Rural|
+        1347|rejected|Autor do evento incompatível com a operação|
+        1348|rejected|Chave de Acesso referenciada inválida [nOcor:nnn]|
+        1349|rejected|Nota referenciada não é de antecipação de pagamento [nOcor:nnn]|
+        1350|rejected|Chave de Acesso do idEvento difere da Chave de Acesso da NF-e|
+        1351|rejected|Tipo de Evento do idEvento não permitido|
+        1352|rejected|Evento informado não existe ou está cancelado|
+        1353|rejected|Evento incompatível com o tipo da NF-e|
+        1354|rejected|Evento não disponível|
+        1355|rejected|Ambiente de Autorização difere de Ambiente Nacional|
+        1356|rejected|Ambiente de Autorização difere de SVRS|
+        1357|rejected|Valor do IBS maior que zero em ano anterior a 2029|
+        1358|rejected|Valor do crédito presumido do IBS difere do calculado [nItem: 999]|
+        1359|rejected|Valor do crédito presumido da CBS difere do calculado [nItem: 999]|
+        1360|rejected|NF-e emitida há mais de 5 anos|
+        1361|rejected|Nota referenciada na nota de devolução/recusa não é anterior a março de 2027|
+        1362|rejected|Código IBGE da UF repetido|
+        1363|rejected|Código IBGE do Município repetido|
+        1364|rejected|Código da União repetido|
+        1365|rejected|A soma dos percentuais de participação deve ser 100|
+        1366|rejected|Código do Órgão do Autor do Evento não autorizado|
+        1367|rejected|CNPJ não autorizado|
+        1368|rejected|Código de Crédito Presumido (cCredPres) da Operação não permitido [nItem: 999]|
+        1369|rejected|Valores Finais do Produto não informados [nItem: 999]|
+        1370|rejected|Valor Final do Produto difere do valor unitário final multiplicado pela quantidade [nItem: 999]|
+        1371|rejected|Valor Final do Produto menor que o Valor do Produto [nItem: 999]|
+        1372|rejected|Valor final do frete não informado [nItem: 999]|
+        1373|rejected|Valor final do seguro não informado [nItem: 999]|
+        1374|rejected|Valor final do desconto não informado [nItem: 999]|
+        1375|rejected|Valor final das outras despesas acessórias não informado [nItem: 999]|
+        1376|rejected|Valor do Frete não informado [nItem: 999]|
+        1377|rejected|Valor líquido do frete maior que valor do frete [nItem: 999]|
+        1378|rejected|Valor do frete maior que valor do frete final [nItem: 999]|
+        1379|rejected|Valor do seguro não informado [nItem: 999]|
+        1380|rejected|Valor líquido do seguro maior que o valor do seguro [nItem: 999]|
+        1381|rejected|Valor do seguro maior que valor do seguro final [nItem: 999]|
+        1382|rejected|Valor do desconto não informado [nItem: 999]|
+        1383|rejected|Valor líquido do desconto maior que valor do desconto [nItem: 999]|
+        1384|rejected|Valor do desconto maior que valor do desconto final [nItem: 999]|
+        1385|rejected|Valor das outras despesas não informadas [nItem: 999]|
+        1386|rejected|Valor líquido das outras despesas maior que valor das outras despesas [nItem: 999]|
+        1387|rejected|Valor das outras despesas maiores que o valor finais das outras despesas [nItem: 999]|
+        1388|rejected|Total Final dos Produtos não informado|
+        1389|rejected|Total Final dos Produtos difere do somatório dos itens|
+        1390|rejected|Total Líquido dos Descontos não informado|
+        1391|rejected|Total Líquido dos Descontos diferente do somatório dos itens|
+        1392|rejected|Total Final dos Descontos não informado|
+        1393|rejected|Total Final dos Descontos diferente do somatório dos itens|
+        1394|rejected|Total Líquido dos Fretes não informado|
+        1395|rejected|Total Líquido dos Fretes diferente do somatório dos itens|
+        1396|rejected|Total Final dos Fretes não informado|
+        1397|rejected|Total Final dos Fretes diferente do somatório dos itens|
+        1398|rejected|Total Líquido dos Seguros não informado|
+        1399|rejected|Total Líquido dos Seguros diferente do somatório dos itens|
+        1400|rejected|Total Final dos Seguros não informado|
+        1401|rejected|Total Final dos Seguros diferente do somatório dos itens|
+        1402|rejected|Total Líquido das Outras Despesas não informado|
+        1403|rejected|Total Líquido das Outras Despesas diferente do somatório dos itens|
+        1404|rejected|Total Final das Outras Despesas não informado|
+        1405|rejected|Total Final das Outras Despesas diferente do somatório dos itens|
         """;
 }

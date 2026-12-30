@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 
 pub const DOMAINS: &[DomainSpec] = &[DomainSpec {
     cli_domain: "nfe-rejection",
-    summary: "NF-e and NFC-e SEFAZ status and rejection codes (cStat): 3 digits, 612 codes from MOC 7.0 Anexo I.",
+    summary: "NF-e and NFC-e SEFAZ status and rejection codes (cStat): 3 or 4 digits, 1,113 codes from MOC 7.0 Anexo I and in-force NTs through 2026-12-24 (including NT 2025.002 v1.62).",
 }];
 
 pub const COMMANDS: &[CommandSpec] = &[
@@ -18,8 +18,8 @@ pub const COMMANDS: &[CommandSpec] = &[
         cli_domain: "nfe-rejection",
         cli_op: "get",
         params: &[("value", Kind::Text)],
-        summary: "NF-e cStat record (MOC 7.0 Anexo I): code, category (`processing`, `rejected`, or `denied`), official message, and optional `fix` hint. `none` if unknown.",
-        help: "NF-e cStat record (MOC 7.0 Anexo I): code, category (`processing`, `rejected`, or `denied`), official message, and optional `fix` hint. `none` if unknown.\n\nProvenance: official, sources: MOC 7.0 Anexo I — Leiaute e Regras de Validação da NF-e e da NFC-e.",
+        summary: "NF-e cStat record (MOC 7.0 Anexo I + in-force NTs through 2026-12-24): code, category, official message, and optional `fix` hint. `none` if invalid or a newer code not yet bundled.",
+        help: "NF-e cStat record (MOC 7.0 Anexo I + in-force NTs through 2026-12-24): code, category, official message, and optional `fix` hint. `none` if invalid or a newer code not yet bundled.\n\nProvenance: official, sources: MOC 7.0 Anexo I — Leiaute e Regras de Validação da NF-e e da NFC-e.",
         mcp_tool: "lookup",
         options: &[],
     },
@@ -30,8 +30,8 @@ pub const COMMANDS: &[CommandSpec] = &[
         cli_domain: "nfe-rejection",
         cli_op: "is-valid",
         params: &[("value", Kind::Text)],
-        summary: "Tells whether the value is a valid MOC 7.0 Anexo I cStat code.",
-        help: "Tells whether the value is a valid MOC 7.0 Anexo I cStat code.\n\nProvenance: official, sources: MOC 7.0 Anexo I — Leiaute e Regras de Validação da NF-e e da NFC-e.",
+        summary: "Tells whether the value is a known 3- or 4-digit cStat code (MOC 7.0 Anexo I + in-force NTs through 2026-12-24). `false` can also mean a newer SEFAZ code not yet bundled.",
+        help: "Tells whether the value is a known 3- or 4-digit cStat code (MOC 7.0 Anexo I + in-force NTs through 2026-12-24). `false` can also mean a newer SEFAZ code not yet bundled.\n\nProvenance: official, sources: MOC 7.0 Anexo I — Leiaute e Regras de Validação da NF-e e da NFC-e.",
         mcp_tool: "validate",
         options: &[],
     },
@@ -40,14 +40,14 @@ pub const COMMANDS: &[CommandSpec] = &[
 pub const MCP_MEMBERS: &[McpMember] = &[
     McpMember {
         tool: "lookup",
-        line: "- nfeRejection.get(value): NF-e cStat record (MOC 7.0 Anexo I): code, category (`processing`, `rejected`, or `denied`), official message, and optional `fix` hint. `none` if unknown. Provenance: official, sources: MOC 7.0 Anexo I — Leiaute e Regras de Validação da NF-e e da NFC-e.",
+        line: "- nfeRejection.get(value): NF-e cStat record (MOC 7.0 Anexo I + in-force NTs through 2026-12-24): code, category, official message, and optional `fix` hint. `none` if invalid or a newer code not yet bundled. Provenance: official, sources: MOC 7.0 Anexo I — Leiaute e Regras de Validação da NF-e e da NFC-e.",
         input: "{\"type\":\"object\",\"properties\":{\"domain\":{\"type\":\"string\",\"const\":\"nfeRejection\"},\"op\":{\"type\":\"string\",\"const\":\"get\"},\"args\":{\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"}],\"items\":false,\"minItems\":1,\"maxItems\":1},\"options\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}},\"required\":[\"domain\",\"op\",\"args\"],\"additionalProperties\":false}",
         output: "{\"type\":[\"object\",\"null\"],\"properties\":{\"code\":{\"type\":\"string\"},\"category\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"fix\":{\"type\":[\"string\",\"null\"]}},\"required\":[\"code\",\"category\",\"message\",\"fix\"],\"additionalProperties\":false}",
         object: false,
     },
     McpMember {
         tool: "validate",
-        line: "- nfeRejection.isValid(value): Tells whether the value is a valid MOC 7.0 Anexo I cStat code. Provenance: official, sources: MOC 7.0 Anexo I — Leiaute e Regras de Validação da NF-e e da NFC-e.",
+        line: "- nfeRejection.isValid(value): Tells whether the value is a known 3- or 4-digit cStat code (MOC 7.0 Anexo I + in-force NTs through 2026-12-24). `false` can also mean a newer SEFAZ code not yet bundled. Provenance: official, sources: MOC 7.0 Anexo I — Leiaute e Regras de Validação da NF-e e da NFC-e.",
         input: "{\"type\":\"object\",\"properties\":{\"domain\":{\"type\":\"string\",\"const\":\"nfeRejection\"},\"op\":{\"type\":\"string\",\"const\":\"isValid\"},\"args\":{\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"}],\"items\":false,\"minItems\":1,\"maxItems\":1},\"options\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}},\"required\":[\"domain\",\"op\",\"args\"],\"additionalProperties\":false}",
         output: "{\"type\":\"boolean\"}",
         object: false,

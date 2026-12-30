@@ -775,6 +775,15 @@
    "note": "Official NF-e/NFC-e MOC 7.0 Anexo I. §4.4.1-4.4.3 (pp. 143-153) lists processing, rejection, and denial cStat codes (DEC-450)."
   },
   {
+   "id": "nfe-nt-2025-002-v162",
+   "title": "NF-e NT 2025.002 v1.62 e NTs vigentes pós-MOC 7.0",
+   "issuer": "ENCAT/Receita",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=jSbrC2dPO8M=",
+   "note": "Official NF-e NT 2025.002 v1.62 (2026-12-24) and 22 other in-force post-MOC-7.0 NTs through 2026-12-24; 501 new 3- and 4-digit cStat codes archived in spec/evidence/nfe-nt-2025-002-v162-cstat.txt (DEC-450)."
+  },
+  {
    "id": "nfe-nt-2025-002",
    "title": "NF-e NT 2025.002 v1.61",
    "issuer": "ENCAT/Receita",

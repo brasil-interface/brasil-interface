@@ -1,9 +1,10 @@
 # Copyright 2023-2026 Pietro Bondioli
 defmodule BrasilInterface.NfeRejection do
   @moduledoc """
-  NF-e/NFC-e SEFAZ status and rejection codes (cStat): 3 digits (nfeRejection.R1 to nfeRejection.R3).
+  NF-e/NFC-e SEFAZ status and rejection codes (cStat): 3 or 4 digits (nfeRejection.R1 to nfeRejection.R3).
 
-  `valid?/1` and `get/1` answer for the 612 codes of MOC 7.0 Anexo I §4.4. The space is the only separator.
+  `valid?/1` and `get/1` answer for the 1,113 codes of MOC 7.0 Anexo I §4.4 and in-force NTs through 2026-12-24
+  (including NT 2025.002 v1.62). The space is the only separator.
   """
 
   alias BrasilInterface.Data.NfeRejectionNfeRejection
@@ -22,13 +23,13 @@ defmodule BrasilInterface.NfeRejection do
   end
 
   @separators " "
-  @shape ~r/\A[0-9]{3}\z/
+  @shape ~r/\A[0-9]{3,4}\z/
 
-  @doc "Whether `value` is one of the 612 codes of the table (nfeRejection.R2). A bad value gives `false`."
+  @doc "Whether `value` is one of the 1,113 codes of the bundled table (nfeRejection.R2). A bad value or a newer SEFAZ code not yet in the bundled table gives `false`."
   @spec valid?(String.t()) :: boolean()
   def valid?(value), do: get(value) != nil
 
-  @doc "The record of a code, or nil when the value is not one of the 612 codes. Never raises for its key."
+  @doc "The record of a code, or nil when the value is not one of the 1,113 codes in the bundled table, including a newer SEFAZ code not yet added. Never raises for its key."
   @spec get(String.t()) :: Info.t() | nil
   def get(value) do
     case Normalise.canonical("nfeRejection.get", value, @separators, @shape, "nfeRejection.R1") do

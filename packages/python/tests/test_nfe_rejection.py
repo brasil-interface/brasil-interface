@@ -14,11 +14,16 @@ def test_is_valid_accepts_the_three_digits_with_spaces_at_any_place_and_at_the_e
     assert nfe_rejection.is_valid("100")
     assert nfe_rejection.is_valid("204")
     assert nfe_rejection.is_valid("301")
+    assert nfe_rejection.is_valid("1000")
+    assert nfe_rejection.is_valid("1368")
     assert nfe_rejection.is_valid(" 204 ")
     assert nfe_rejection.is_valid("2 04")
 
 
-@pytest.mark.parametrize("value", ["000", "20", "2040", "20A", "", "   ", "\uff12\uff10\uff14"])
+@pytest.mark.parametrize(
+    "value",
+    ["000", "20", "2040", "20400", "20A", "", "   ", "\uff12\uff10\uff14"],
+)
 def test_is_valid_rejects_unknown_codes_and_wrong_shapes(value: str) -> None:
     """An unknown code, a wrong length and non-ASCII digits are rejected (R1, R2)."""
     assert not nfe_rejection.is_valid(value)
@@ -55,9 +60,21 @@ def test_get_returns_the_record_of_a_code() -> None:
         "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir "
         "novas notas."
     )
+    assert nfe_rejection.get("1000") == NfeRejectionInfo(
+        code="1000",
+        category="rejected",
+        message="Município do fato gerador do IBS informado indevidamente",
+        fix=None,
+    )
+    assert nfe_rejection.get("1368") == NfeRejectionInfo(
+        code="1368",
+        category="rejected",
+        message="Código de Crédito Presumido (cCredPres) da Operação não permitido [nItem: 999]",
+        fix=None,
+    )
 
 
 @pytest.mark.parametrize("value", ["000", "20A", "", cast("str", None)])
 def test_get_gives_none_for_an_unknown_code_or_a_malformed_key(value: str) -> None:
-    """Get never raises for its key: none for anything outside the 612 codes (C-NULL-1)."""
+    """Get never raises for its key: none for anything outside the bundled table (C-NULL-1)."""
     assert nfe_rejection.get(value) is None

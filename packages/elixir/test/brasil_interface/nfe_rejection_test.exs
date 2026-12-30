@@ -4,18 +4,22 @@ defmodule BrasilInterface.NfeRejectionTest do
   alias BrasilInterface.NfeRejection
   alias BrasilInterface.Registry
 
-  test "valid? accepts the three digits, with spaces at any place and at the ends" do
+  test "valid? accepts three or four digits, with spaces at any place and at the ends" do
     assert NfeRejection.valid?("100")
     assert NfeRejection.valid?("204")
     assert NfeRejection.valid?("301")
+    assert NfeRejection.valid?("1000")
+    assert NfeRejection.valid?("1368")
     assert NfeRejection.valid?(" 204 ")
     assert NfeRejection.valid?("2 04")
+    assert NfeRejection.valid?(" 10 00 ")
   end
 
   test "valid? rejects a code not in the table, a wrong length, non-ASCII digits and an empty value" do
     refute NfeRejection.valid?("000")
     refute NfeRejection.valid?("20")
     refute NfeRejection.valid?("2040")
+    refute NfeRejection.valid?("20400")
     refute NfeRejection.valid?("20A")
     refute NfeRejection.valid?("")
     refute NfeRejection.valid?("２０４")
@@ -44,6 +48,21 @@ defmodule BrasilInterface.NfeRejectionTest do
              message: "Uso Denegado: Irregularidade fiscal do emitente",
              fix:
                "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas."
+           }
+
+    assert NfeRejection.get("1000") == %NfeRejection.Info{
+             code: "1000",
+             category: "rejected",
+             message: "Município do fato gerador do IBS informado indevidamente",
+             fix: nil
+           }
+
+    assert NfeRejection.get("1368") == %NfeRejection.Info{
+             code: "1368",
+             category: "rejected",
+             message:
+               "Código de Crédito Presumido (cCredPres) da Operação não permitido [nItem: 999]",
+             fix: nil
            }
 
     assert NfeRejection.get("000") == nil

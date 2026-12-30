@@ -2,13 +2,19 @@ import 'package:brasil_interface/nfe_rejection.dart' as nfe_rejection;
 import 'package:test/test.dart';
 
 void main() {
-  test('accepts three digits with spaces at any place and at the ends', () {
-    expect(nfe_rejection.isValid('100'), isTrue);
-    expect(nfe_rejection.isValid('204'), isTrue);
-    expect(nfe_rejection.isValid('301'), isTrue);
-    expect(nfe_rejection.isValid(' 204 '), isTrue);
-    expect(nfe_rejection.isValid('2 04'), isTrue);
-  });
+  test(
+    'accepts three or four digits with spaces at any place and at the ends',
+    () {
+      expect(nfe_rejection.isValid('100'), isTrue);
+      expect(nfe_rejection.isValid('204'), isTrue);
+      expect(nfe_rejection.isValid('301'), isTrue);
+      expect(nfe_rejection.isValid('1000'), isTrue);
+      expect(nfe_rejection.isValid('1368'), isTrue);
+      expect(nfe_rejection.isValid(' 204 '), isTrue);
+      expect(nfe_rejection.isValid('2 04'), isTrue);
+      expect(nfe_rejection.isValid(' 10 00 '), isTrue);
+    },
+  );
 
   test(
     'rejects a code not in the table, a wrong length and non-ASCII digits',
@@ -16,6 +22,7 @@ void main() {
       expect(nfe_rejection.isValid('000'), isFalse);
       expect(nfe_rejection.isValid('20'), isFalse);
       expect(nfe_rejection.isValid('2040'), isFalse);
+      expect(nfe_rejection.isValid('20400'), isFalse);
       expect(nfe_rejection.isValid('20A'), isFalse);
       expect(nfe_rejection.isValid(''), isFalse);
       expect(nfe_rejection.isValid('２０４'), isFalse);
@@ -51,6 +58,25 @@ void main() {
       'Regularize a situação cadastral do emitente junto à SEFAZ da UF antes '
       'de emitir novas notas.',
     );
+
+    final nt1000 = nfe_rejection.get('1000');
+    expect(nt1000?.code, '1000');
+    expect(nt1000?.category, 'rejected');
+    expect(
+      nt1000?.message,
+      'Município do fato gerador do IBS informado indevidamente',
+    );
+    expect(nt1000?.fix, isNull);
+
+    final nt1368 = nfe_rejection.get('1368');
+    expect(nt1368?.code, '1368');
+    expect(nt1368?.category, 'rejected');
+    expect(
+      nt1368?.message,
+      'Código de Crédito Presumido (cCredPres) da Operação não permitido '
+      '[nItem: 999]',
+    );
+    expect(nt1368?.fix, isNull);
 
     expect(nfe_rejection.get('000'), isNull);
     expect(nfe_rejection.get(''), isNull);

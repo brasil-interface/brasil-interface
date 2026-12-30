@@ -5,34 +5,34 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
-/** NF-e/NFC-e SEFAZ status and rejection codes (cStat): 3 digits (nfeRejection.R1-R3). */
+/** NF-e/NFC-e SEFAZ status and rejection codes (cStat): 3 or 4 digits (nfeRejection.R1-R3). */
 public final class NfeRejection {
   // C-NORM-3: the space is the only separator. Any other character is never a digit (R1).
   private static final Normalise.Shape SHAPE =
-      new Normalise.Shape(" ", false, Pattern.compile("[0-9]{3}"), "nfeRejection.R1");
+      new Normalise.Shape(" ", false, Pattern.compile("[0-9]{3,4}"), "nfeRejection.R1");
   private static final List<NfeRejectionInfo> ROWS = rows(NfeRejectionNfeRejectionData.ROWS);
 
   private NfeRejection() {}
 
   /**
-   * The record of a cStat code: the three-digit code, the category (processing, rejected, or
-   * denied), the official MOC 7.0 Anexo I message, and optional actionable fix guidance
-   * (nfeRejection.R2, R3).
+   * The record of a cStat code: the three- or four-digit code, the category (processing, rejected,
+   * or denied), the official message, and optional actionable fix guidance (nfeRejection.R2, R3).
    */
   public record NfeRejectionInfo(
       String code, String category, String message, Optional<String> fix) {}
 
   /**
-   * Whether the value is one of the 612 codes of the table, after the shape check
-   * (nfeRejection.R2). Never throws for a bad value.
+   * Whether the value is one of the 1,113 codes of the bundled table, after the shape check
+   * (nfeRejection.R2). False can also mean a newer SEFAZ code not yet in the bundled table. Never
+   * throws for a bad value.
    */
   public static boolean isValid(@Nullable String value) {
     return get(value).isPresent();
   }
 
   /**
-   * The record of a code, or empty when the value is not one of the 612 codes (C-NULL-1). Never
-   * throws.
+   * The record of a code, or empty when the value is not in the bundled table (C-NULL-1). Empty can
+   * also mean a newer SEFAZ code not yet in the bundled table. Never throws.
    */
   public static Optional<NfeRejectionInfo> get(@Nullable String value) {
     return Normalise.canonical(value, SHAPE)

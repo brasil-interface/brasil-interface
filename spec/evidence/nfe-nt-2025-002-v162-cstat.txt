@@ -1,0 +1,525 @@
+# Extracted cStat codes from NT 2025.002 v1.62 (2026-12-24) and in-force post-MOC 7.0 NTs
+# NT 2014.001 v1.41: 1 codes (121..121)
+# NT 2014.002 v1.40: 2 codes (238..473)
+# NT 2019.001 v1.70: 4 codes (664..897)
+# NT 2020.001 v1.60: 1 codes (496..496)
+# NT 2021.002 v1.12: 6 codes (818..834)
+# NT 2021.003 v1.50: 1 codes (887..887)
+# NT 2022.002 v1.30a: 1 codes (951..951)
+# NT 2023.001 v1.60: 15 codes (700..969)
+# NT 2023.002 v1.02: 4 codes (126..998)
+# NT 2023.004 v1.20: 1 codes (796..796)
+# NT 2023.005 v1.02: 5 codes (821..826)
+# NT 2024.001 v1.20: 1 codes (307..307)
+# NT 2024.003 v1.10: 10 codes (308..839)
+# NT 2025.001 v1.03: 6 codes (300..853)
+# NT 2025.002 v1.62: 311 codes (545..1368)
+# NT 2026.001 v1.02b: 10 codes (127..1184)
+# NT 2026.002 v1.11: 7 codes (445..953)
+# NT 2026.005 v1.01: 3 codes (1275..1277)
+# NT 2026.006 v1.02: 2 codes (1273..1274)
+# NT 2026.007 v1.12: 31 codes (156..942)
+# NT 2026.008 v1.02: 6 codes (1278..1283)
+# NT 2026.011 v1.01: 36 codes (459..1367)
+# NT 2026.012 v1.00: 37 codes (1369..1405)
+121	SEFAZ do emitente não permite Ambiente de Contingência EPEC
+126	Enviado lote com mais de 1 NFC-e
+127	Enviado lote com mais de 1 NF-e
+129	A autorização deve ser solicitada de forma síncrona.
+156	NFC-e não pode ser emitida por contribuinte exclusivo do IBS/CBS.
+157	Obrigatório informar CNPJ do emitente para contribuinte exclusivo do IBS/CBS.
+158	Proibido informar IEST para contribuinte exclusivo do IBS/CBS
+159	Operação não permitida para contribuinte exclusivo do IBS/CBS. [nItem:999]
+161	Proibido informar ICMS para contribuinte exclusivo do IBS/CBS [nItem:999]
+162	Grupo IBS/CBS obrigatório para contribuinte exclusivo do IBS/CBS [nItem:999]
+163	Emitente possui inscrição estadual ativa no cadastro da UF
+164	Emitente com situação irregular na UF
+165	IE do Local de Retirada com situação irregular na UF
+166	UF de autorização não permitida para contribuinte exclusivo do IBS/CBS
+167	IE do local de retirada não está ativa na UF
+168	IE do local de retirada não informada
+169	CNPJ do Local de Retirada com situação irregular na UF
+170	CNPJ do Autor de Evento com situação irregular na Receita Federal
+171	IE do local de entrega não cadastrada
+173	IE do Local de Entrega com situação irregular na UF
+175	IE do local de Entrega não está ativa na UF
+176	IE do local de Entrega não informada
+177	CNPJ do Local de Entrega com situação irregular na UF
+178	CNPJ [XX.XXX.XXX/XXXX-DV] do emitente não cadastrado na Receita Federal
+179	CNPJ [XX.XXX.XXX/XXXX-DV] do emitente com situação irregular na Receita Federal
+180	Código Regime Tributário do emitente diverge do cadastro na Receita Federal
+181	CNPJ [XX.XXX.XXX/XXXX-DV] do destinatário não cadastrado na Receita Federal
+182	CNPJ [XX.XXX.XXX/XXXX-DV] do Destinatário com situação irregular na Receita Federal
+183	CNPJ [XX.XXX.XXX/XXXX-DV] do Local de Retirada não cadastrado na Receita Federal
+184	CNPJ [XX.XXX.XXX/XXXX-DV] do Local de Retirada com situação irregular na Receita Federal
+185	CNPJ [XX.XXX.XXX/XXXX-DV] do Local de Entrega não cadastrado na Receita Federal
+186	CNPJ [XX.XXX.XXX/XXXX-DV] do Local de Entrega com situação irregular na Receita Federal
+187	CNPJ [XX.XXX.XXX/XXXX-DV] do Autor de Evento não cadastrado na Receita Federal
+188	Evento de NF-e de contribuinte exclusivo do IBS/CBS deve ser autorizado na SVRS
+238	Cabeçalho - Versão do arquivo XML superior a Versão vigente
+300	Tipo da IE do Destinatário difere de Não Contribuinte no cadastro da UF
+307	Emitente bloqueado pela UF de destino, em com consumidor final
+308	CPF inválido para Responsável Técnico do receituário de agrotóxico.
+309	Nenhum item da NF-e é defensivo agrícola e informada receita de agrotóxico.
+310	Informação indevida de Guia de Trânsito Animal
+311	Não Informada Guia de Trânsito Vegetal [nItem: 999]
+312	Informação Indevida de Guia de Trânsito Vegetal
+443	Código da bandeira de cartão de crédito e/ou débito inexistente
+444	NFC-e com qrCode na versão 2 para Pessoa Física
+445	Parâmetro assinatura não deve ser informado no qrCode
+452	Solicitada resposta assíncrona para Lote com somente 1 (uma) NF-e
+459	Cancelamento de Evento inexistente
+460	Protocolo do Evento difere do cadastrado
+473	Certificado Transmissor sem CNPJ ou CPF
+491	Tipo de Evento inválido para o ambiente de autorização
+496	A chave de acesso da NF-e informada no evento está com código de tpEmis inválido.
+545	NF-e de devolução com valor total superior a NF-e devolvida
+546	NF-e de devolução com valor do ICMS superior a NF-e devolvida
+566	NF-e de devolução com valor do FCP superior a NF-e devolvida
+567	NF-e de devolução com valor do ICMS da UF Destino superior a NF-e devolvida
+581	NF-e de devolução com valor do FCP da UF Destino superior a NF-e devolvida
+583	Valor da assinatura do qrCode difere do valor calculado
+664	Informado código de crédito presumido (cCredPresumido) incorreto, inexistente ou incompatível na UF [nItem: nnn]
+665	Não informado código de benefício fiscal de redução de BC (cBenefRBC) quando percentual de redução de BC for maior que zero
+666	Informado código de benefício fiscal de redução de BC (cBenefRBC) incorreto, inexistente ou incompatível na UF [nItem: nnn]
+667	Processo de Emissão pelo PAA incompatível com a Série da NF
+671	Provedor de Assinatura e Autorização não existe na base da SEFAZ
+700	Total da quantidade tributada do ICMS monofásico próprio difere do somatório dos itens.
+723	Total da quantidade tributada do ICMS monofásico sujeito a retenção difere do somatório dos itens.
+744	Total da quantidade tributada do ICMS monofásico retido anteriormente difere do somatório dos itens.
+747	Não permitido o preenchimento do grupo de UF de origem do combustível [nItem:999]
+767	Obrigatório o preenchimento da Quantidade tributada [nItem:999]
+768	Obrigatório o preenchimento da Quantidade tributada sujeita a retenção [nItem:999]
+769	Obrigatório o preenchimento da Quantidade tributada retida anteriormente [nItem:999]
+782	CSOSN inválido para emitente MEI (CRT=4) [nItem:nnn]
+796	CNPJ recebedor do pagamento inválido [nOcor:999]
+797	Data de vencimento da parcela superior a 10 anos da data atual [nOcor: 999]
+818	CNPJ incorreto na assinatura da NFF
+819	Informação de Solicitação de NFF não pode estar preenchido
+820	Informado produto fiscal de NFF
+821	Data-Hora de Entrega superior a data de emissão do evento
+822	Data-Hora do Hash de Entrega superior a data de emissão do evento
+823	Data-Hora de Entrega inferior a data de emissão da NF-e
+824	Data-Hora do Hash de Entrega inferior a data de emissão da NF-e
+825	Não permitido mais de um Evento deste tipo para a NF-e
+826	Pedido de Cancelamento para NF-e com Evento de Entrega (*1)
+832	CNPJ incorreto na transmissão da NFF
+833	Informada embalagem do produto
+834	Informação de Solicitação de NFF não preenchida
+835	Em algum item da NF-e foi informado produto agrotóxico e não informado número da receita do defensivo agrícola. [nItem: 999]
+836	Não informada Guia de Trânsito Animal [nItem: 999]
+837	Guia de trânsito inválida
+838	Guia de trânsito já utilizada
+839	Madeira sem documento de origem [nItem: 999]
+840	NCM de medicamento e não informado o grupo de medicamento (med) [nItem:nnn]
+853	Dados de cobrança não devem ser informados para pagamento à vista
+867	Grupo de informações do Provedor de Assinatura e Autorização não informado
+872	Série da NF difere da estipulada para este Emitente no PAA
+887	Item de Serviço e informado GTIN diferente de SEM GTIN [nItem: 999]
+897	Código numérico em formato inválido
+907	Grupo de combustível não pode ter o índice de mistura do Biocombustível. [nItem:999]
+908	Obrigatório o preenchimento do índice de mistura do Biocombustível. [nItem:999]
+909	Obrigatório o preenchimento do grupo de UF de origem do combustível [nItem:999]
+942	IE do local de retirada não cadastrada
+951	Chave de Acesso referenciada com código numérico zerado não permitida para finalidade diferente de normal. [nOcor:nnn]
+953	Informado ECF referenciado para CFOP 5.929 em UF que não permite essa referência
+957	Tipo de emissão incompatível com o Processo de Emissão
+958	Somatório dos percentuais originários para a UF do combustível diverge de 100. [nItem:999]
+959	NF-e não pode ter preenchimento de Grupo de Tributação do ICMS monofásica sobre combustíveis. [nItem:999]
+960	Obrigatório o preenchimento de Grupo de Tributação do ICMS monofásica sobre combustíveis. [nItem: 999]
+962	Valor do ICMS próprio difere do calculado. [nItem:999]
+964	Valor do ICMS com retenção difere do calculado. [nItem:999]
+967	Total do ICMS monofásico próprio difere do somatório dos itens.
+968	Total do ICMS monofásico sujeito a retenção difere do somatório dos itens.
+969	Total do ICMS monofásico retido anteriormente difere do somatório dos itens.
+998	Serviço Desativado.
+1000	Município do fato gerador do IBS informado indevidamente
+1001	NF-e com finalidade de débito ou crédito somente para IBS/CBS
+1002	NF-e sem informação de ICMS / ISSQN
+1003	NF-e de crédito faz referência a documento fiscal diferente de NF-e modelo 55
+1004	Valor total da NF-e com IBS / CBS / IS (vNFTot) não informado
+1005	Operação presencial fora do estabelecimento sem informação do município do fato gerador do IBS
+1006	NFCe com grupo de compra governamental
+1007	CST do IBS/CBS informado não permite informação de redução de alíquota municipal [nItem: 999]
+1009	Não informado tipo de nota de débito
+1010	NF-e com referenciamento de documento a nível de nota e a nível de item [nItem: 999]
+1011	Não é permitido uso do Imposto Seletivo para esta classificação da operação [nItem: 999]
+1012	É exigido o uso do Imposto Seletivo para esta classificação da operação [nItem: 999]
+1013	É exigido o uso do Imposto Seletivo para esta classificação da operação para este NCM [nItem: 999]
+1014	CST do Imposto Seletivo informado inexistente [nItem: 999]
+1015	Classificação Tributária do Imposto Seletivo informada inexistente [nItem: 999]
+1016	CST do Imposto Seletivo obriga informação de alíquota de Imposto Seletivo [nItem: 999]
+1017	Obrigatório informação de alíquota específica de Imposto Seletivo [nItem: 999]
+1018	Unidade tributável (uTrib) e Quantidade tributável (qTrib) do imposto seletivo não informados [nItem: 999]
+1019	Valor do Imposto Seletivo difere do calculado [nItem: 999]
+1020	CST do IBS/CBS informado inexistente [nItem: 999]
+1021	Grupo gIBSCBS informado indevidamente [nItem: 999]
+1022	Grupo gIBSCBS não informado [nItem: 999]
+1023	Classificação Tributária do IBS/CBS informada inexistente [nItem: 999]
+1024	Classificação Tributária do IBS e da CBS incompatível com o CST informado [nItem: 999]
+1025	cClassTrib do IBS/CBS não permitido neste modelo de DFe [nItem: 999]
+1026	Alíquota do IBS da UF inválida [nItem: 999]
+1027	NF referenciada informada indevidamente
+1028	CST do IBS/CBS informado não permite informação de redução de alíquota da CBS [nItem: 999]
+1029	CST do IBS/CBS informado não permite informação de diferimento Estadual [nItem: 999]
+1030	CST do IBS/CBS informado obriga informação de diferimento Estadual [nItem: 999]
+1031	Valor do Diferimento da UF difere do calculado [nItem: 999]
+1032	CST do IBS/CBS informado não permite informação de redução de alíquota Estadual [nItem: 999]
+1033	Não informado o grupo de redução de alíquota Estadual [nItem: 999]
+1034	Percentual de redução de alíquota da UF não é válido para este cClassTrib [nItem: 999]
+1035	Valor da Alíquota Efetiva do IBS da UF calculado incorretamente [nItem: 999]
+1036	Alíquota do IBS do Município inválida [nItem: 999]
+1037	Alíquota da CBS inválida [nItem: 999]
+1038	DFeReferenciado não informado [nItem: 999]
+1039	nItem do DFeReferenciado informado indevidamente [nItem: 999]
+1040	Valor do Tributo Regular da UF difere do calculado [nItem: 999]
+1041	Valor do IBS da UF difere do calculado [nItem: 999]
+1042	NF-e com referenciamento a nível de item informado indevidamente [nItem: 999]
+1043	Índice de mistura do Biocombustível inferior ao obrigatório para esta Classificação Tributária do IBS e CBS [nItem: 999]
+1044	CST do IBS/CBS informado obriga informação de diferimento Municipal [nItem: 999]
+1045	Valor do Diferimento do Município difere do calculado [nItem: 999]
+1046	Percentual de redução de alíquota do Município não é válido para este cClassTrib [nItem: 999]
+1047	Valor da Alíquota Efetiva do IBS do Município calculado incorretamente [nItem: 999]
+1048	nItem do DFeReferenciado não informado [nItem: 999]
+1049	Não é permitido o uso de Crédito Presumido na NFC-e modelo 65 [nItem: 999]
+1050	Crédito Presumido para a CBS informado indevidamente [nItem: 999]
+1051	Valor do Tributo Regular do Município difere do calculado [nItem: 999]
+1052	Valor do IBS Municipal difere do calculado [nItem: 999]
+1053	Crédito Presumido para o IBS informado indevidamente [nItem: 999]
+1054	Crédito Presumido para o IBS não informado [nItem: 999]
+1055	Código de Crédito Presumido (cCredPres) da Operação inexistente [nItem: 999]
+1056	Valor do Crédito Presumido em condição suspensiva do IBS informado indevidamente [nItem: 999]
+1058	Crédito Presumido para a CBS não informado [nItem: 999]
+1059	Índice de mistura do Biocombustível superior ao obrigatório para esta Classificação Tributária do IBS e CBS [nItem: 999]
+1060	Valor do Crédito Presumido da CBS informado indevidamente [nItem: 999]
+1061	CST do IBS/CBS informado obriga informação de diferimento da CBS [nItem: 999]
+1062	Valor do Diferimento da CBS difere do calculado [nItem: 999]
+1063	Percentual de redução de alíquota da CBS não é válido para este cClassTrib [nItem: 999]
+1064	Valor da Alíquota Efetiva da CBS calculado incorretamente [nItem: 999]
+1065	Classificação Tributária do IBS e da CBS informada obriga informação da tributação regular [nItem: 999]
+1066	CST do IBS e da CBS informado no grupo de tributação regular inexistente [nItem: 999]
+1067	Classificação Tributária do IBS e da CBS informada no grupo de tributação regular inexistente [nItem: 999]
+1068	Valor do Tributo Regular da CBS difere do calculado [nItem: 999]
+1069	Valor da CBS difere do calculado [nItem: 999]
+1070	Valor do IBS monofásico difere do calculado [nItem: 999]
+1071	Valor da CBS monofásico difere do calculado [nItem: 999]
+1072	DFe/Item referenciado em duplicidade [nItem: 999]
+1073	Total de IS informado indevidamente
+1074	Não informado o grupo de redução de alíquota Municipal [nItem: 999]
+1075	Total do Imposto Seletivo difere da soma dos itens
+1077	Total de Diferimento do IBS UF difere da soma dos itens
+1078	Total Devolvido do IBS UF difere da soma dos itens
+1079	Não informado o grupo de redução de alíquota da CBS [nItem: 999]
+1080	Total de IBS UF difere da soma dos itens
+1081	Total de Diferimento do IBS Municipal difere da soma dos itens
+1082	Total Devolvido do IBS Municipal difere da soma dos itens
+1083	CST do IBS/CBS informado não permite informação de diferimento Municipal [nItem: 999]
+1084	Total de IBS Municipal difere da soma dos itens
+1085	Total do IBS difere da soma do vIBS dos itens
+1086	Total de Crédito Presumido do IBS UF difere da soma dos itens
+1087	Total de Crédito Presumido da CBS difere da soma dos itens
+1088	Total de Diferimento da CBS difere da soma dos itens
+1089	Total Devolvido da CBS difere da soma dos itens
+1090	CST do IBS/CBS informado não permite informação de diferimento da CBS [nItem: 999]
+1091	Total de CBS difere da soma dos itens
+1092	Total do IBS monofásico difere da soma dos itens
+1093	Total da CBS monofásica difere da soma dos itens
+1094	Total da NFe difere da soma do total dos itens da Nota
+1095	Chave de acesso referenciada deve existir e não estar cancelada [nRef: xxx]
+1099	Não é permitido o uso do código indicador do local da operação de fornecimento na NFC-e modelo 65
+1102	Código indicador do local de operação de fornecimento não permitido neste modelo de DFe
+1103	Valor da Base de cálculo do Imposto Seletivo difere do somatório dos valores que a compõem [nItem: 999]
+1105	Valor total do Item (vItem) difere do somatório dos valores que o compõem [nItem: 999]
+1106	Não informado grupo de combustível para cClassTrib de Combustível [nItem: 999]
+1107	Valor do Crédito Presumido do IBS não pode ser superior a vProd [nItem: 999]
+1108	Não informada a Tributação Monofásica Retida Anteriormente do IBS Ad Rem [nItem: 999]
+1109	Informada indevidamente a Tributação Monofásica Retida Anteriormente do IBS Ad Rem [nItem: 999]
+1110	Local de Retirada não informado
+1111	Grupo de Devolução do IBS da UF informado indevidamente [nItem: 999]
+1112	Grupo de Devolução do IBS do Município informado indevidamente [nItem: 999]
+1113	Autor do Evento de Cancelamento diverge do Autor do Evento a ser cancelado
+1114	Classificação Tributária do IBS e da CBS informada não permite informação da tributação regular [nItem: 999]
+1115	Grupo IBSCBS não informado [nItem: 999]
+1116	Grupo gIBSCBSMono não informado [nItem: 999]
+1117	Total de IS não informado
+1118	Total de IBS e CBS informado indevidamente
+1119	Total de IBS e CBS não informado
+1120	Total do IBS monofásico sujeito a retenção difere da soma dos itens
+1121	Total da CBS monofásica sujeita a retenção difere da soma dos itens
+1122	Total do IBS monofásico retido anteriormente difere da soma dos itens
+1123	Total da CBS monofásica retida anteriormente difere da soma dos itens
+1124	Valor do Crédito Presumido da CBS não pode ser superior a vProd [nItem: 999]
+1125	Não informada a Tributação Monofásica Padrão de Combustível do IBS Ad Rem [nItem: 999]
+1126	Informada indevidamente a Tributação Monofásica Padrão de Combustível do IBS Ad Rem [nItem: 999]
+1127	Não informada a Tributação Monofásica de Combustível com Retenção do IBS Ad Rem [nItem: 999]
+1128	Informada indevidamente a Tributação Monofásica de Combustível com Retenção do IBS Ad Rem [nItem: 999]
+1129	Valor do IBS ou da CBS deve ser maior que zero na transferência de crédito. [nItem: 999]
+1130	Mais de um documento fiscal referenciado [nItem: 999]
+1131	Grupo de transferência de crédito incompatível com o CST [nItem: 999]
+1132	Grupo de transferência de crédito não informado [nItem: 999]
+1133	Finalidade de Emissão da Nota Fiscal incompatível com o Grupo de Transferência de Crédito [nItem: 999]
+1134	CST do IBS/CBS informado não permite informação do grupo para apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM [nItem: 999]
+1135	CST do IBS/CBS informado exige a informação do grupo para apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM [nItem: 999]
+1136	Não é possível repetir o Tipo de Classificação para o cálculo do crédito presumido na ZFM neste DFe [nItem: 999]
+1137	Valor total do Item (vItem) não informado [nItem: 999]
+1138	Não é permitido o uso de Crédito Presumido ZFM na NFC-e modelo 65 [nItem: 999]
+1139	Tipo de nota de débito informado indevidamente
+1141	Grupo de informações da composição do valor do IBS e da CBS em compras governamentais não informado [nItem: 999]
+1142	Soma dos valores de IBS e CBS em compras governamentais divergente [nItem: 999]
+1143	NF-e referenciada de pagamento antecipado deve ser do tipo débito, pagamento antecipado [nOcor:nnn]
+1144	Grupo de informações da composição do valor do IBS e da CBS em compras governamentais informado indevidamente [nItem: 999]
+1145	Tipo de nota de crédito só pode ser usado a partir de janeiro/2029.
+1146	Nota Fiscal de Antecipação de Pagamento referenciada indevidamente [nItem: 999]
+1147	NF-e referenciada de pagamento antecipado inexistente ou cancelada [nOcor:nnn]
+1148	Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório da CBS Monofásica Ad Rem [nItem: 999]
+1149	Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório da CBS Monofásica Ad Rem [nItem: 999]
+1150	Valor do IBS do Item (vIBS) difere do calculado [nItem: 999]
+1151	Grupo gIBSCBSMono informado indevidamente [nItem: 999]
+1153	NFC-e com data de previsão de entrega
+1154	Data de previsão de entrega posterior ao permitido
+1155	Data de previsão de entrega anterior ao permitido
+1156	Data de previsão de entrega não permitida para a finalidade de emissão informada
+1157	Data de previsão de entrega não permitida para a modalidade de frete informada
+1158	Tipo de Nota de Crédito não permite o grupo para apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM [nItem: 999]
+1159	Tipo de Nota de Crédito exige o grupo para apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM [nItem: 999]
+1160	Ano e mês referência do período de apuração superior ao ano e mês atual [nItem: 999]
+1161	Tipo de Operação incompatível com NF-e de Crédito
+1162	Tipo de Operação incompatível com NF-e de Débito
+1163	Tipo de nota de crédito informado indevidamente
+1164	Não informado tipo de nota de crédito
+1165	Não é permitido informar a classificação para subapuração do IBS na ZFM na NFC-e modelo 65 [nItem: 999]
+1166	Classificação para subapuração do IBS na ZFM informado indevidamente. [nItem: 999]
+1167	Classificação para subapuração do IBS na ZFM não informada [nItem: 999]
+1168	Tipo de Nota de Débito ou Crédito incompatível com o Grupo de Transferência de Crédito [nItem: 999]
+1169	Grupo de Ajuste de Competência informado indevidamente [nItem: 999]
+1170	Grupo de Ajuste de Competência não informado [nItem: 999]
+1171	Valor do IBS ou da CBS deve ser maior que zero no ajuste de competência [nItem: 999]
+1172	Grupo de Estorno de Crédito informado indevidamente [nItem: 999]
+1173	Grupo de Estorno de Crédito não informado [nItem: 999]
+1174	Valor do IBS ou da CBS deve ser maior que zero no estorno de crédito [nItem: 999]
+1175	Grupo de Crédito Presumido na Operação informado indevidamente [nItem: 999]
+1176	Total do IBS estornado difere da soma dos itens
+1177	Total da CBS estornada difere da soma dos itens
+1178	Órgão do Autor do Evento de Cancelamento diverge do órgão do Autor do Evento a ser cancelado
+1179	CFOP inválido para Nota Fiscal de devolução ou de retorno de mercadoria emitida por MEI [nItem: 999]
+1180	CNPJ do PAA inválido
+1181	Provedor de Assinatura e Autorização não existe na base da SEFAZ
+1182	Emitente não associado ao PAA
+1183	Emissão por PAA deve ser assinada pelo CNPJ do Provedor de Assinatura
+1184	Emissão por PAA com Assinatura RSA inválida
+1185	Município do Emitente não pertence à área incentivada - CBS
+1186	Inscrição do emitente na Suframa com dígito verificador inválido
+1187	Grupo de Devolução da CBS informado indevidamente [nItem: 999]
+1188	Percentual de devolução da CBS não informado [nItem: 999]
+1189	Valor da CBS devolvida difere do calculado [nItem: 999]
+1190	Inscrição do emitente na Suframa não informado
+1191	Grupo de operações em áreas incentivadas (ALC/ZFM) - CBS (alíquota zero) não permitido [nItem: 999]
+1192	Número do processo na Suframa não informado [nItem: 999]
+1193	Emitente das NFe Referenciadas deve ser o mesmo em todos os itens [nItem: 999]
+1194	Destinatário da NF-e deve ser igual ao Emitente da NF referenciada [nItem: 999]
+1195	Referenciado indevidamente DFe anterior em operação com ente governamental na operação de fornecimento com pagamento posterior
+1196	Não referenciado DFe anterior em operação com ente governamental na operação de recebimento do pagamento com fornecimento já realizado
+1197	Referenciado mais de um DFe anterior em operação com ente governamental na operação de recebimento do pagamento com fornecimento já realizado
+1198	Não referenciado DFe anterior em operação com ente governamental na operação de fornecimento com pagamento já realizado
+1199	Referenciado indevidamente DFe anterior em operação com ente governamental na operação de recebimento do pagamento com fornecimento posterior
+1200	cClassTrib incompatível com o tipo de Nota de Débito [nItem: 999]
+1201	cClassTrib incompatível com o tipo de Nota de Crédito [nItem: 999]
+1202	cClassTrib incompatível com a finalidade da nota ou com o tipo de Nota de Débito ou Crédito [nItem: 999]
+1203	DFe referenciado em operação com ente governamental com tamanho inválido [nOcor:nnn]
+1204	DFe referenciado em operação com ente governamental com Dígito Verificador inválido [nOcor:nnn]
+1205	DFe referenciado em operação com ente governamental com UF inválida [nOcor:nnn]
+1206	DFe referenciado em operação com ente governamental com Ano inválido [nOcor:nnn]
+1207	DFe referenciado em operação com ente governamental com Mês inválido [nOcor:nnn]
+1208	DFe referenciado em operação com ente governamental com CNPJ/CPF inválido [nOcor:nnn]
+1209	DFe referenciado em operação com ente governamental com Modelo inválido [nOcor:nnn]
+1210	DFe referenciado em operação com ente governamental com Número inválido [nOcor:nnn]
+1211	DFe referenciado em operação com ente governamental em duplicidade [nOcor:nnn]
+1212	DFe referenciado em operação com ente governamental com a mesma Chave de Acesso da Nota Fiscal atual [nOcor:nnn]
+1213	DFe referenciado em operação com ente governamental com tipo de emissão inválido [nOcor:nnn]
+1214	DFe referenciado em operação com ente governamental deve existir e não estar cancelada [nOcor:nnn]
+1215	DFe referenciado em operação com ente governamental deve possuir o mesmo CNPJ base ou CPF do emitente do documento [nOcor:nnn]
+1216	DFe referenciado em operação com ente governamental deve ser de fornecimento com pagamento posterior [nOcor:nnn]
+1217	DFe referenciado em operação com ente governamental deve ser de recebimento do pagamento com fornecimento posterior [nOcor:nnn]
+1218	Valor da CBS para operação fora de áreas ou regimes incentivado difere do calculado [nItem: 999]
+1219	Tributação Monofásica Ad Rem do IBS informada indevidamente [nItem: 999]
+1220	Não informada Tributação Monofásica Ad Rem do IBS [nItem: 999]
+1221	Valor do IBS Monofásico Padrão Ad Rem difere do calculado [nItem: 999]
+1222	Valor do IBS Monofásico Ad Rem com Retenção difere do calculado [nItem: 999]
+1223	Valor do IBS Monofásico Ad Rem retido anteriormente difere do calculado [nItem: 999]
+1224	Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório do IBS Monofásico Ad Rem [nItem: 999]
+1225	Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório do IBS Monofásico Ad Rem [nItem: 999]
+1226	Quantidade de Biocombustível (EAC) a recolher ou a ressarcir do IBS Monofásico Ad Rem difere do calculado [nItem: 999]
+1227	Valor do IBS Monofásico Ad Rem correspondente a diferença em relação ao pBioObrigatorio difere do calculado [nItem: 999]
+1228	Tributação Monofásica Ad Valorem do IBS informada indevidamente [nItem: 999]
+1229	Não informada Tributação Monofásica Ad Valorem do IBS [nItem: 999]
+1230	Não informada a Tributação Monofásica Padrão de Combustível do IBS Ad Valorem [nItem: 999]
+1231	Informada indevidamente a Tributação Monofásica Padrão de Combustível do IBS Ad Valorem [nItem: 999]
+1232	Valor do IBS Monofásico Padrão Ad Valorem Estadual difere do calculado [nItem: 999]
+1233	Valor do IBS Monofásico Padrão Ad Valorem Municipal difere do calculado [nItem: 999]
+1234	Valor do IBS Monofásico Padrão Ad Valorem difere do calculado [nItem: 999]
+1235	Não informada a Tributação Monofásica de Combustível com Retenção do IBS Ad Valorem [nItem: 999]
+1236	Informada indevidamente a Tributação Monofásica de Combustível com Retenção do IBS Ad Valorem [nItem: 999]
+1237	Valor do IBS Monofásico Ad Valorem com Retenção difere do calculado [nItem: 999]
+1238	Não informada a Tributação Monofásica Retida Anteriormente do IBS Ad Valorem [nItem: 999]
+1239	Informada indevidamente a Tributação Monofásica Retida Anteriormente do IBS Ad Valorem [nItem: 999]
+1240	Valor do IBS Monofásico Ad Valorem retido anteriormente difere do calculado [nItem: 999]
+1241	Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório do IBS Monofásico Ad Valorem [nItem: 999]
+1242	Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório do IBS Monofásico Ad Valorem [nItem: 999]
+1243	Quantidade de Biocombustível (EAC) a recolher ou a ressarcir do IBS Monofásico Ad Valorem difere do calculado [nItem: 999]
+1244	Valor do IBS Monofásico Ad Valorem correspondente a diferença em relação ao pBioObrigatorio difere do calculado [nItem: 999]
+1245	Tributação Monofásica Ad Rem da CBS informada indevidamente [nItem: 999]
+1246	Não informada Tributação Monofásica Ad Rem da CBS [nItem: 999]
+1247	Não informada a Tributação Monofásica Padrão de Combustível da CBS Ad Rem [nItem: 999]
+1248	Informada indevidamente a Tributação Monofásica Padrão de Combustível da CBS Ad Rem [nItem: 999]
+1249	Valor da CBS Monofásica Padrão Ad Rem difere do calculado [nItem: 999]
+1250	Não informada a Tributação Monofásica de Combustível com Retenção da CBS Ad Rem [nItem: 999]
+1251	Informada indevidamente a Tributação Monofásica de Combustível com Retenção da CBS Ad Rem [nItem: 999]
+1252	Valor da CBS Monofásica Ad Rem com Retenção difere do calculado [nItem: 999]
+1253	Não informada a Tributação Monofásica Retida Anteriormente da CBS Ad Rem [nItem: 999]
+1254	Informada indevidamente a Tributação Monofásica Retida Anteriormente da CBS Ad Rem [nItem: 999]
+1255	Valor da CBS Monofásica Ad Rem retido anteriormente difere do calculado [nItem: 999]
+1256	Quantidade de Biocombustível (EAC) a recolher ou a ressarcir da CBS Monofásica Ad Rem difere do calculado [nItem: 999]
+1257	Valor da CBS Monofásica Ad Rem correspondente a diferença em relação ao pBioObrigatorio difere do calculado [nItem: 999]
+1258	Tributação Monofásica Ad Valorem da CBS informada indevidamente [nItem: 999]
+1259	Não informada Tributação Monofásica Ad Valorem da CBS [nItem: 999]
+1260	Não informada a Tributação Monofásica Padrão de Combustível da CBS Ad Valorem [nItem: 999]
+1261	Informada indevidamente a Tributação Monofásica Padrão de Combustível da CBS Ad Valorem [nItem: 999]
+1262	Valor da CBS Monofásica Padrão Ad Valorem difere do calculado [nItem: 999]
+1263	Não informada a Tributação Monofásica de Combustível com Retenção da CBS Ad Valorem [nItem: 999]
+1264	Informada indevidamente a Tributação Monofásica de Combustível com Retenção da CBS Ad Valorem [nItem: 999]
+1265	Valor da CBS Monofásica Ad Valorem com Retenção difere do calculado [nItem: 999]
+1266	Não informada a Tributação Monofásica Retida Anteriormente da CBS Ad Valorem [nItem: 999]
+1267	Informada indevidamente a Tributação Monofásica Retida Anteriormente da CBS Ad Valorem [nItem: 999]
+1268	Valor da CBS Monofásica Ad Valorem retido anteriormente difere do calculado [nItem: 999]
+1269	Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório da CBS Monofásica Ad Valorem [nItem: 999]
+1270	Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório da CBS Monofásica Ad Valorem [nItem: 999]
+1271	Quantidade de Biocombustível (EAC) a recolher ou a ressarcir da CBS Monofásica Ad Valorem difere do calculado [nItem: 999]
+1272	Valor da CBS Monofásica Ad Valorem correspondente a diferença em relação ao pBioObrigatorio difere do calculado [nItem: 999]
+1273	Meio de pagamento inválido [nPag: 999]
+1274	CNPJ do recebedor do pagamento inválido [nPag: 999]
+1275	Grupo de totais do IBS e da CBS para o Simples Nacional não informado
+1276	Grupo de totais do IBS e da CBS para o Simples Nacional informado indevidamente
+1277	Total do IBS para o Simples Nacional difere da soma dos itens
+1278	Valor Líquido do Produto não informado [nItem: 999]
+1279	Valor Líquido do Produto difere do calculado [nItem: 999]
+1280	Grupo do ICMS Previsto no Pagamento Antecipado informado indevidamente [nItem: 999]
+1281	Grupo do ICMS Previsto no Pagamento Antecipado não informado [nItem: 999]
+1282	Total Líquido não informado
+1283	Total Líquido difere do somatório dos itens
+1289	Tipo de nota de débito bloqueado
+1290	Grupo de notas de antecipação de pagamento do cabeçalho informado indevidamente.
+1291	CPF adicional do Emitente informado indevidamente
+1292	CPF adicional do Emitente inválido
+1293	CNPJ adicional do Emitente informado indevidamente
+1294	CNPJ adicional do Emitente inválido
+1295	Não é permitido o uso do Grupo de informações de Contranota de Produtor Rural na NFC-e modelo 65
+1296	Grupo de informações de Contranota de Produtor Rural informado indevidamente
+1297	Indicador do tipo de operação da contranota de produtor rural exige Nota Fiscal referenciada de saída
+1298	CNPJ Base ou CPF do Emitente da NF-e Referenciada difere do CNPJ Base ou CPF do Destinatário da NF-e atual
+1299	CPF adicional do Destinatário informado indevidamente
+1300	CPF adicional do Destinatário inválido
+1301	CNPJ adicional do Destinatário informado indevidamente
+1302	CNPJ adicional do Destinatário inválido
+1303	Número do DPI não permitido na NFC-e modelo 65 [nItem: 999]
+1304	Número do DPI inválido [nItem: 999]
+1305	Grupo do Imposto de Importação não informado [nItem: 999]
+1306	Indicador de Bem Móvel Usado não permitido na NFC-e modelo 65 [nItem: 999]
+1307	Grupo IBSCBS informado indevidamente [nItem: 999]
+1308	Grupo de Redução da Base de Cálculo informado indevidamente [nItem: 999]
+1309	Grupo de Redução da Base de Cálculo não informado [nItem: 999]
+1310	Nenhum valor informado no Grupo de Redução da Base de Cálculo do IBS e CBS [nItem: 999]
+1311	Valor da Redução da Base de Cálculo do IBS maior que a base de cálculo do IBS [nItem: 999]
+1312	Valor da Redução da Base de Cálculo da CBS maior que a base de cálculo da CBS [nItem: 999]
+1313	Alíquota do IBS da UF inválida na compra governamental [nItem: 999]
+1314	Alíquota do IBS do Município inválida na compra governamental [nItem: 999]
+1315	Indicador de enquadramento no Artigo 408 da LC 214/25 informado indevidamente [nItem: 999]
+1316	Indicador de enquadramento no Artigo 408 da LC 214/25 não permitido para a finalidade de emissão informada [nItem: 999]
+1317	Nota de Perda em Estoque sem informação de estorno de crédito e sem informação de ICMS [nItem: 999]
+1318	Data da perda não informada [nItem: 999]
+1319	Data da perda informada indevidamente [nItem: 999]
+1320	Data da perda menor que a data permitida [nItem: 999]
+1321	Data da perda maior que a data atual [nItem: 999]
+1322	cClassTrib incompatível com o cCredPres informado [nItem: 999]
+1323	cCredPres informado exige indBemMovelUsado igual a 1 [nItem: 999]
+1324	Declaração de Pagamento ao Fornecedor informada indevidamente
+1325	Declaração de Pagamento ao Fornecedor não informada
+1326	Informado mais de uma ocorrência do grupo DFeReferenciado [nItem: 999]
+1327	DFeReferenciado não informado para IBS/CBS na Nota de Perda em Estoque [nItem: 999]
+1328	DFe referenciado no item com a mesma Chave de Acesso do DFe atual [nItem: 999]
+1329	Chave de Acesso do DFe referenciado no item inválida [nItem: 999]
+1330	Emitente da NF-e deve ser igual ao Emitente da NF referenciada [nItem: 999]
+1331	Indicador do tributo a ser estornado do DF-e referenciado informado indevidamente [nItem: 999]
+1332	Indicador do tributo a ser estornado do DF-e referenciado não informado [nItem: 999]
+1333	Indicador do tributo a ser estornado do DF-e referenciado exige grupo IBSCBS [nItem: 999]
+1334	Indicador do tributo a ser estornado do DF-e referenciado incompatível com o cClassTrib [nItem: 999]
+1335	Indicador do tributo a ser estornado do DF-e referenciado exige grupo ICMS [nItem: 999]
+1336	Indicador do tributo a ser estornado do DF-e referenciado incompatível com o grupo IBSCBS [nItem: 999]
+1337	Indicador do tributo a ser estornado do DF-e referenciado incompatível com o grupo ICMS [nItem: 999]
+1338	Informada Nota Fiscal de Antecipação de Pagamento no item e no cabeçalho [nItem: 999]
+1339	Informado mais de uma vez uma mesma chave de acesso de Antecipação de Pagamento [nItem: 999]
+1340	Nota Fiscal de Antecipação de Pagamento com Chave de Acesso inválida [nItem: 999]
+1341	Chave de Acesso da Nota Fiscal de Antecipação de Pagamento com modelo diferente de 55 [nItem: 999]
+1342	Referenciada Nota Fiscal de antecipação de pagamento com a mesma Chave de Acesso da Nota Fiscal atual [nItem: 999]
+1343	DF-e Referenciado inexistente ou cancelado [nItem: 999]
+1344	NF-e de devolução referencia outra NF-e de devolução ou nota de débito ou nota de crédito ou nota cancelada [nItem: 999]
+1345	Grupo de informações de Contranota de Produtor Rural não informado
+1346	Informado grupo de informações de Contranota de Produtor Rural para Destinatário não Produtor Rural
+1347	Autor do evento incompatível com a operação
+1348	Chave de Acesso referenciada inválida [nOcor:nnn]
+1349	Nota referenciada não é de antecipação de pagamento [nOcor:nnn]
+1350	Chave de Acesso do idEvento difere da Chave de Acesso da NF-e
+1351	Tipo de Evento do idEvento não permitido
+1352	Evento informado não existe ou está cancelado
+1353	Evento incompatível com o tipo da NF-e
+1354	Evento não disponível
+1355	Ambiente de Autorização difere de Ambiente Nacional
+1356	Ambiente de Autorização difere de SVRS
+1357	Valor do IBS maior que zero em ano anterior a 2029
+1358	Valor do crédito presumido do IBS difere do calculado [nItem: 999]
+1359	Valor do crédito presumido da CBS difere do calculado [nItem: 999]
+1360	NF-e emitida há mais de 5 anos
+1361	Nota referenciada na nota de devolução/recusa não é anterior a março de 2027
+1362	Código IBGE da UF repetido
+1363	Código IBGE do Município repetido
+1364	Código da União repetido
+1365	A soma dos percentuais de participação deve ser 100
+1366	Código do Órgão do Autor do Evento não autorizado
+1367	CNPJ não autorizado
+1368	Código de Crédito Presumido (cCredPres) da Operação não permitido [nItem: 999]
+1369	Valores Finais do Produto não informados [nItem: 999]
+1370	Valor Final do Produto difere do valor unitário final multiplicado pela quantidade [nItem: 999]
+1371	Valor Final do Produto menor que o Valor do Produto [nItem: 999]
+1372	Valor final do frete não informado [nItem: 999]
+1373	Valor final do seguro não informado [nItem: 999]
+1374	Valor final do desconto não informado [nItem: 999]
+1375	Valor final das outras despesas acessórias não informado [nItem: 999]
+1376	Valor do Frete não informado [nItem: 999]
+1377	Valor líquido do frete maior que valor do frete [nItem: 999]
+1378	Valor do frete maior que valor do frete final [nItem: 999]
+1379	Valor do seguro não informado [nItem: 999]
+1380	Valor líquido do seguro maior que o valor do seguro [nItem: 999]
+1381	Valor do seguro maior que valor do seguro final [nItem: 999]
+1382	Valor do desconto não informado [nItem: 999]
+1383	Valor líquido do desconto maior que valor do desconto [nItem: 999]
+1384	Valor do desconto maior que valor do desconto final [nItem: 999]
+1385	Valor das outras despesas não informadas [nItem: 999]
+1386	Valor líquido das outras despesas maior que valor das outras despesas [nItem: 999]
+1387	Valor das outras despesas maiores que o valor finais das outras despesas [nItem: 999]
+1388	Total Final dos Produtos não informado
+1389	Total Final dos Produtos difere do somatório dos itens
+1390	Total Líquido dos Descontos não informado
+1391	Total Líquido dos Descontos diferente do somatório dos itens
+1392	Total Final dos Descontos não informado
+1393	Total Final dos Descontos diferente do somatório dos itens
+1394	Total Líquido dos Fretes não informado
+1395	Total Líquido dos Fretes diferente do somatório dos itens
+1396	Total Final dos Fretes não informado
+1397	Total Final dos Fretes diferente do somatório dos itens
+1398	Total Líquido dos Seguros não informado
+1399	Total Líquido dos Seguros diferente do somatório dos itens
+1400	Total Final dos Seguros não informado
+1401	Total Final dos Seguros diferente do somatório dos itens
+1402	Total Líquido das Outras Despesas não informado
+1403	Total Líquido das Outras Despesas diferente do somatório dos itens
+1404	Total Final das Outras Despesas não informado
+1405	Total Final das Outras Despesas diferente do somatório dos itens

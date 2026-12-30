@@ -8,9 +8,13 @@ describe("nfeRejection", () => {
     expect(nfeRejection.isValid("301")).toBe(true);
     expect(nfeRejection.isValid(" 204 ")).toBe(true);
     expect(nfeRejection.isValid("2 04")).toBe(true);
+    expect(nfeRejection.isValid("1000")).toBe(true);
+    expect(nfeRejection.isValid("1368")).toBe(true);
+    expect(nfeRejection.isValid("1 000")).toBe(true);
     expect(nfeRejection.isValid("000")).toBe(false);
     expect(nfeRejection.isValid("20")).toBe(false);
     expect(nfeRejection.isValid("2040")).toBe(false);
+    expect(nfeRejection.isValid("20400")).toBe(false);
     expect(nfeRejection.isValid("20A")).toBe(false);
     expect(nfeRejection.isValid("")).toBe(false);
   });
@@ -34,6 +38,8 @@ describe("nfeRejection", () => {
       message: "Uso Denegado: Irregularidade fiscal do emitente",
       fix: "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas.",
     });
+    expect(nfeRejection.get("1000")?.category).toBe("rejected");
+    expect(nfeRejection.get("1368")?.category).toBe("rejected");
     expect(nfeRejection.get("000")).toBeNull();
     expect(nfeRejection.get("")).toBeNull();
   });

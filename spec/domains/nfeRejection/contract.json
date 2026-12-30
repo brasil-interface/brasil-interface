@@ -9,8 +9,8 @@
     "en": "NF-e rejections (cStat)"
   },
   "summary": {
-    "pt-BR": "Códigos de status e rejeição (cStat) da NF-e e NFC-e: 3 dígitos, 612 códigos do MOC 7.0 Anexo I.",
-    "en": "NF-e and NFC-e SEFAZ status and rejection codes (cStat): 3 digits, 612 codes from MOC 7.0 Anexo I."
+    "pt-BR": "Códigos de status e rejeição (cStat) da NF-e e NFC-e: 3 ou 4 dígitos, 1.113 códigos do MOC 7.0 Anexo I e NTs vigentes até 2026-12-24 (incluindo NT 2025.002 v1.62).",
+    "en": "NF-e and NFC-e SEFAZ status and rejection codes (cStat): 3 or 4 digits, 1,113 codes from MOC 7.0 Anexo I and in-force NTs through 2026-12-24 (including NT 2025.002 v1.62)."
   },
   "normalisation": {
     "separators": [
@@ -19,7 +19,8 @@
     "alphabet": "digits",
     "case": "none",
     "length": [
-      3
+      3,
+      4
     ],
     "padding": null,
     "mask": null
@@ -42,8 +43,8 @@
     {
       "id": "nfeRejection.R1",
       "text": {
-        "pt-BR": "Um código cStat tem três dígitos ASCII",
-        "en": "A cStat code has three ASCII digits"
+        "pt-BR": "Um código cStat tem três ou quatro dígitos ASCII",
+        "en": "A cStat code has three or four ASCII digits"
       },
       "provenance": "official",
       "sources": [
@@ -51,14 +52,19 @@
           "id": "nfe-moc-7-0-anexo-i",
           "locator": "§4.4.1-4.4.3 (tabelas cStat)",
           "status": "read"
+        },
+        {
+          "id": "nfe-nt-2025-002-v162",
+          "locator": "Regras de validação IBS/CBS/IS e NTs vigentes (códigos 1000..1405)",
+          "status": "read"
         }
       ]
     },
     {
       "id": "nfeRejection.R2",
       "text": {
-        "pt-BR": "Um valor é válido quando, depois de R1, é um dos 612 códigos únicos das tabelas §4.4.1, §4.4.2 e §4.4.3 do MOC 7.0 Anexo I (DEC-450)",
-        "en": "A value is valid when, after R1, it is one of the 612 unique codes in tables §4.4.1, §4.4.2 and §4.4.3 of MOC 7.0 Anexo I (DEC-450)"
+        "pt-BR": "Um valor é válido quando, depois de R1, é um dos 1.113 códigos únicos das tabelas §4.4.1-4.4.3 do MOC 7.0 Anexo I e NTs vigentes até 2026-12-24 (incluindo NT 2025.002 v1.62; 9 colisões ambíguas de 3 dígitos omitidas; DEC-450)",
+        "en": "A value is valid when, after R1, it is one of the 1,113 unique codes in MOC 7.0 Anexo I §4.4.1-4.4.3 and in-force NTs through 2026-12-24 (including NT 2025.002 v1.62; 9 ambiguous 3-digit collisions omitted; DEC-450)"
       },
       "provenance": "official",
       "sources": [
@@ -66,14 +72,19 @@
           "id": "nfe-moc-7-0-anexo-i",
           "locator": "§4.4.1-4.4.3 (pp. 143-153)",
           "status": "read"
+        },
+        {
+          "id": "nfe-nt-2025-002-v162",
+          "locator": "NT 2025.002 v1.62 e NTs vigentes (2014.001..2026.012)",
+          "status": "read"
         }
       ]
     },
     {
       "id": "nfeRejection.R3",
       "text": {
-        "pt-BR": "`get` devolve `code`, `category` (`processing`, `rejected` ou `denied`), `message` (descrição oficial do MOC 7.0 Anexo I) e `fix` (orientação derivada da regra oficial do MOC 7.0 para os códigos mais comuns, ou `none` para os demais). Devolve `none` quando R1 ou R2 não valem (C-NULL-1)",
-        "en": "`get` returns `code`, `category` (`processing`, `rejected`, or `denied`), `message` (official description from MOC 7.0 Anexo I), and `fix` (actionable guidance derived from the official MOC 7.0 rule for common codes, or `none` for the rest). It returns `none` when R1 or R2 does not hold (C-NULL-1)"
+        "pt-BR": "`get` devolve `code`, `category` (`processing`, `rejected` ou `denied`), `message` (descrição oficial do MOC 7.0 Anexo I ou NT vigente) e `fix` (orientação derivada da regra oficial do MOC 7.0 para os códigos mais comuns, ou `none` para os demais). Devolve `none` quando R1 ou R2 não valem (C-NULL-1)",
+        "en": "`get` returns `code`, `category` (`processing`, `rejected`, or `denied`), `message` (official description from MOC 7.0 Anexo I or an in-force NT), and `fix` (actionable guidance derived from the official MOC 7.0 rule for common codes, or `none` for the rest). It returns `none` when R1 or R2 does not hold (C-NULL-1)"
       },
       "provenance": "convention",
       "sources": []
@@ -83,8 +94,8 @@
     "get": {
       "kind": "lookup",
       "summary": {
-        "pt-BR": "Registro do código cStat da NF-e (MOC 7.0 Anexo I): código, categoria (`processing`, `rejected` ou `denied`), mensagem oficial e dica de correção (`fix`). `none` se não existir.",
-        "en": "NF-e cStat record (MOC 7.0 Anexo I): code, category (`processing`, `rejected`, or `denied`), official message, and optional `fix` hint. `none` if unknown."
+        "pt-BR": "Registro do código cStat da NF-e (MOC 7.0 Anexo I + NTs vigentes até 2026-12-24): código, categoria, mensagem oficial e dica `fix`. `none` se inválido ou código mais novo não incluído.",
+        "en": "NF-e cStat record (MOC 7.0 Anexo I + in-force NTs through 2026-12-24): code, category, official message, and optional `fix` hint. `none` if invalid or a newer code not yet bundled."
       },
       "params": [
         {
@@ -116,8 +127,8 @@
     "isValid": {
       "kind": "predicate",
       "summary": {
-        "pt-BR": "Diz se o valor é um código cStat válido do MOC 7.0 Anexo I.",
-        "en": "Tells whether the value is a valid MOC 7.0 Anexo I cStat code."
+        "pt-BR": "Diz se o valor é um código cStat conhecido (3 ou 4 dígitos, MOC 7.0 Anexo I + NTs vigentes até 2026-12-24). `false` também pode indicar um código SEFAZ mais recente ainda não incluído.",
+        "en": "Tells whether the value is a known 3- or 4-digit cStat code (MOC 7.0 Anexo I + in-force NTs through 2026-12-24). `false` can also mean a newer SEFAZ code not yet bundled."
       },
       "params": [
         {

@@ -3064,6 +3064,23 @@
      "original": "nfe-moc-7-0-anexo-i-cstat.txt"
     }
    ]
+  },
+  {
+   "id": "nfe-nt-2025-002-v162",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=jSbrC2dPO8M=",
+     "sha256": "23f0c219f35ce62861f8f7237c0592f730fa2f251ddca37ce5519550b3f80f4b",
+     "format": "txt",
+     "files": [
+      "nfe-nt-2025-002-v162-cstat.txt"
+     ],
+     "note": "TLS not verified: ICP-Brasil chain not in the host trust store. Extracted from NT 2025.002 v1.62 (2026-12-24) and 22 other in-force post-MOC-7.0 NTs with pdftotext -bbox.",
+     "original": "nfe-nt-2025-002-v162-cstat.txt"
+    }
+   ]
   }
  ]
 }

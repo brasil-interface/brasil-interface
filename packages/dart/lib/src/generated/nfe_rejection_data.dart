@@ -21,8 +21,22 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
   ('110', 'processing', 'Uso Denegado', null),
   ('111', 'processing', 'Consulta cadastro com uma ocorrência', null),
   ('112', 'processing', 'Consulta cadastro com mais de uma ocorrência', null),
+  (
+    '121',
+    'rejected',
+    'SEFAZ do emitente não permite Ambiente de Contingência EPEC',
+    null,
+  ),
   ('124', 'processing', 'EPEC Autorizado', null),
+  ('126', 'rejected', 'Enviado lote com mais de 1 NFC-e', null),
+  ('127', 'rejected', 'Enviado lote com mais de 1 NF-e', null),
   ('128', 'processing', 'Lote de Evento Processado', null),
+  (
+    '129',
+    'rejected',
+    'A autorização deve ser solicitada de forma síncrona.',
+    null,
+  ),
   ('135', 'processing', 'Evento registrado e vinculado a NF-e', null),
   ('136', 'processing', 'Evento registrado, mas não vinculado a NF-e', null),
   (
@@ -47,6 +61,169 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     null,
   ),
   ('151', 'processing', 'Cancelamento de NF-e homologado fora de prazo', null),
+  (
+    '156',
+    'rejected',
+    'NFC-e não pode ser emitida por contribuinte exclusivo do IBS/CBS.',
+    null,
+  ),
+  (
+    '157',
+    'rejected',
+    'Obrigatório informar CNPJ do emitente para contribuinte exclusivo do '
+        'IBS/CBS.',
+    null,
+  ),
+  (
+    '158',
+    'rejected',
+    'Proibido informar IEST para contribuinte exclusivo do IBS/CBS',
+    null,
+  ),
+  (
+    '159',
+    'rejected',
+    'Operação não permitida para contribuinte exclusivo do IBS/CBS. '
+        '[nItem:999]',
+    null,
+  ),
+  (
+    '161',
+    'rejected',
+    'Proibido informar ICMS para contribuinte exclusivo do IBS/CBS [nItem:999]',
+    null,
+  ),
+  (
+    '162',
+    'rejected',
+    'Grupo IBS/CBS obrigatório para contribuinte exclusivo do IBS/CBS '
+        '[nItem:999]',
+    null,
+  ),
+  (
+    '163',
+    'rejected',
+    'Emitente possui inscrição estadual ativa no cadastro da UF',
+    null,
+  ),
+  ('164', 'rejected', 'Emitente com situação irregular na UF', null),
+  (
+    '165',
+    'rejected',
+    'IE do Local de Retirada com situação irregular na UF',
+    null,
+  ),
+  (
+    '166',
+    'rejected',
+    'UF de autorização não permitida para contribuinte exclusivo do IBS/CBS',
+    null,
+  ),
+  ('167', 'rejected', 'IE do local de retirada não está ativa na UF', null),
+  ('168', 'rejected', 'IE do local de retirada não informada', null),
+  (
+    '169',
+    'rejected',
+    'CNPJ do Local de Retirada com situação irregular na UF',
+    null,
+  ),
+  (
+    '170',
+    'rejected',
+    'CNPJ do Autor de Evento com situação irregular na Receita Federal',
+    null,
+  ),
+  ('171', 'rejected', 'IE do local de entrega não cadastrada', null),
+  (
+    '173',
+    'rejected',
+    'IE do Local de Entrega com situação irregular na UF',
+    null,
+  ),
+  ('175', 'rejected', 'IE do local de Entrega não está ativa na UF', null),
+  ('176', 'rejected', 'IE do local de Entrega não informada', null),
+  (
+    '177',
+    'rejected',
+    'CNPJ do Local de Entrega com situação irregular na UF',
+    null,
+  ),
+  (
+    '178',
+    'rejected',
+    'CNPJ [XX.XXX.XXX/XXXX-DV] do emitente não cadastrado na Receita Federal',
+    null,
+  ),
+  (
+    '179',
+    'rejected',
+    'CNPJ [XX.XXX.XXX/XXXX-DV] do emitente com situação irregular na '
+        'Receita Federal',
+    null,
+  ),
+  (
+    '180',
+    'rejected',
+    'Código Regime Tributário do emitente diverge do cadastro na Receita '
+        'Federal',
+    null,
+  ),
+  (
+    '181',
+    'rejected',
+    'CNPJ [XX.XXX.XXX/XXXX-DV] do destinatário não cadastrado na Receita '
+        'Federal',
+    null,
+  ),
+  (
+    '182',
+    'rejected',
+    'CNPJ [XX.XXX.XXX/XXXX-DV] do Destinatário com situação irregular na '
+        'Receita Federal',
+    null,
+  ),
+  (
+    '183',
+    'rejected',
+    'CNPJ [XX.XXX.XXX/XXXX-DV] do Local de Retirada não cadastrado na '
+        'Receita Federal',
+    null,
+  ),
+  (
+    '184',
+    'rejected',
+    'CNPJ [XX.XXX.XXX/XXXX-DV] do Local de Retirada com situação '
+        'irregular na Receita Federal',
+    null,
+  ),
+  (
+    '185',
+    'rejected',
+    'CNPJ [XX.XXX.XXX/XXXX-DV] do Local de Entrega não cadastrado na '
+        'Receita Federal',
+    null,
+  ),
+  (
+    '186',
+    'rejected',
+    'CNPJ [XX.XXX.XXX/XXXX-DV] do Local de Entrega com situação irregular '
+        'na Receita Federal',
+    null,
+  ),
+  (
+    '187',
+    'rejected',
+    'CNPJ [XX.XXX.XXX/XXXX-DV] do Autor de Evento não cadastrado na '
+        'Receita Federal',
+    null,
+  ),
+  (
+    '188',
+    'rejected',
+    'Evento de NF-e de contribuinte exclusivo do IBS/CBS deve ser '
+        'autorizado na SVRS',
+    null,
+  ),
   (
     '201',
     'rejected',
@@ -261,6 +438,12 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
         'acesso da NF-e.',
   ),
   ('237', 'rejected', 'Rejeição: CPF do destinatário inválido', null),
+  (
+    '238',
+    'rejected',
+    'Cabeçalho - Versão do arquivo XML superior a Versão vigente',
+    null,
+  ),
   (
     '239',
     'rejected',
@@ -521,6 +704,12 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
   ('297', 'rejected', 'Rejeição: Assinatura difere do calculado', null),
   ('298', 'rejected', 'Rejeição: Assinatura difere do padrão do Sistema', null),
   (
+    '300',
+    'rejected',
+    'Tipo da IE do Destinatário difere de Não Contribuinte no cadastro da UF',
+    null,
+  ),
+  (
     '301',
     'denied',
     'Uso Denegado: Irregularidade fiscal do emitente',
@@ -557,6 +746,33 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     'Rejeição: IE do destinatário não está ativa na UF [NT 2019.001]',
     null,
   ),
+  (
+    '307',
+    'rejected',
+    'Emitente bloqueado pela UF de destino, em com consumidor final',
+    null,
+  ),
+  (
+    '308',
+    'rejected',
+    'CPF inválido para Responsável Técnico do receituário de agrotóxico.',
+    null,
+  ),
+  (
+    '309',
+    'rejected',
+    'Nenhum item da NF-e é defensivo agrícola e informada receita de '
+        'agrotóxico.',
+    null,
+  ),
+  ('310', 'rejected', 'Informação indevida de Guia de Trânsito Animal', null),
+  (
+    '311',
+    'rejected',
+    'Não Informada Guia de Trânsito Vegetal [nItem: 999]',
+    null,
+  ),
+  ('312', 'rejected', 'Informação Indevida de Guia de Trânsito Vegetal', null),
   (
     '315',
     'rejected',
@@ -1164,11 +1380,30 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     'Rejeição: CNPJ do intermediador da transação inválido (NT 2020.006)',
     null,
   ),
+  (
+    '443',
+    'rejected',
+    'Código da bandeira de cartão de crédito e/ou débito inexistente',
+    null,
+  ),
+  ('444', 'rejected', 'NFC-e com qrCode na versão 2 para Pessoa Física', null),
+  (
+    '445',
+    'rejected',
+    'Parâmetro assinatura não deve ser informado no qrCode',
+    null,
+  ),
   ('450', 'rejected', 'Rejeição: Modelo da NF-e diferente de 55', null),
   (
     '451',
     'rejected',
     'Rejeição: Processo de Emissão pelo Fisco incompatível com a Série da NF',
+    null,
+  ),
+  (
+    '452',
+    'rejected',
+    'Solicitada resposta assíncrona para Lote com somente 1 (uma) NF-e',
     null,
   ),
   (
@@ -1189,6 +1424,8 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     'Rejeição: Órgão Autor do evento diferente da UF da Chave de Acesso',
     null,
   ),
+  ('459', 'rejected', 'Cancelamento de Evento inexistente', null),
+  ('460', 'rejected', 'Protocolo do Evento difere do cadastrado', null),
   (
     '461',
     'rejected',
@@ -1236,6 +1473,7 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     'Rejeição: CPF consultado difere do CPF do Certificado Digital',
     null,
   ),
+  ('473', 'rejected', 'Certificado Transmissor sem CNPJ ou CPF', null),
   (
     '476',
     'rejected',
@@ -1329,6 +1567,12 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
   ),
   ('490', 'rejected', 'Rejeição: CPF informado inválido (DV ou zeros)', null),
   (
+    '491',
+    'rejected',
+    'Tipo de Evento inválido para o ambiente de autorização',
+    null,
+  ),
+  (
     '494',
     'rejected',
     'Rejeição: Chave de Acesso inexistente '
@@ -1336,6 +1580,13 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     null,
   ),
   ('495', 'rejected', 'Rejeição: CPF do Emitente com Série incompatível', null),
+  (
+    '496',
+    'rejected',
+    'A chave de acesso da NF-e informada no evento está com código de '
+        'tpEmis inválido.',
+    null,
+  ),
   (
     '501',
     'rejected',
@@ -1569,6 +1820,18 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
   ('543', 'rejected', 'Rejeição: CPF do Transportador inválido', null),
   ('544', 'rejected', 'Rejeição: IE do Transportador inválida', null),
   (
+    '545',
+    'rejected',
+    'NF-e de devolução com valor total superior a NF-e devolvida',
+    null,
+  ),
+  (
+    '546',
+    'rejected',
+    'NF-e de devolução com valor do ICMS superior a NF-e devolvida',
+    null,
+  ),
+  (
     '547',
     'rejected',
     'Rejeição: Chave de Acesso referenciada com Dígito Verificador '
@@ -1682,6 +1945,19 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     null,
   ),
   (
+    '566',
+    'rejected',
+    'NF-e de devolução com valor do FCP superior a NF-e devolvida',
+    null,
+  ),
+  (
+    '567',
+    'rejected',
+    'NF-e de devolução com valor do ICMS da UF Destino superior a NF-e '
+        'devolvida',
+    null,
+  ),
+  (
     '568',
     'rejected',
     'Rejeição: Falha no schema XML – inexiste atributo versao na tag raiz '
@@ -1755,6 +2031,19 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     null,
   ),
   ('580', 'rejected', 'Rejeição: O evento exige uma NF-e autorizada', null),
+  (
+    '581',
+    'rejected',
+    'NF-e de devolução com valor do FCP da UF Destino superior a NF-e '
+        'devolvida',
+    null,
+  ),
+  (
+    '583',
+    'rejected',
+    'Valor da assinatura do qrCode difere do valor calculado',
+    null,
+  ),
   (
     '587',
     'rejected',
@@ -2165,6 +2454,39 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     null,
   ),
   (
+    '664',
+    'rejected',
+    'Informado código de crédito presumido (cCredPresumido) incorreto, '
+        'inexistente ou incompatível na UF [nItem: nnn]',
+    null,
+  ),
+  (
+    '665',
+    'rejected',
+    'Não informado código de benefício fiscal de redução de BC '
+        '(cBenefRBC) quando percentual de redução de BC for maior que zero',
+    null,
+  ),
+  (
+    '666',
+    'rejected',
+    'Informado código de benefício fiscal de redução de BC (cBenefRBC) '
+        'incorreto, inexistente ou incompatível na UF [nItem: nnn]',
+    null,
+  ),
+  (
+    '667',
+    'rejected',
+    'Processo de Emissão pelo PAA incompatível com a Série da NF',
+    null,
+  ),
+  (
+    '671',
+    'rejected',
+    'Provedor de Assinatura e Autorização não existe na base da SEFAZ',
+    null,
+  ),
+  (
     '678',
     'rejected',
     'Rejeição: NF referenciada com UF diferente da NF-e complementar',
@@ -2310,6 +2632,13 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     null,
   ),
   (
+    '700',
+    'rejected',
+    'Total da quantidade tributada do ICMS monofásico próprio difere do '
+        'somatório dos itens.',
+    null,
+  ),
+  (
     '701',
     'rejected',
     'Rejeição: Não informado Nota Fiscal referenciada (CFOP de Exportação '
@@ -2401,6 +2730,13 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     null,
   ),
   ('722', 'rejected', 'Rejeição: CFOP de Transporte Inexistente', null),
+  (
+    '723',
+    'rejected',
+    'Total da quantidade tributada do ICMS monofásico sujeito a retenção '
+        'difere do somatório dos itens.',
+    null,
+  ),
   ('724', 'rejected', 'Rejeição: NF-e sem o nome do destinatário', null),
   ('725', 'rejected', 'Rejeição: NFC-e com CFOP inválido[nItem:nnn]', null),
   (
@@ -2473,8 +2809,22 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
   ('741', 'rejected', 'Rejeição: NFC-e com Partilha de ICMS entre UF', null),
   ('742', 'rejected', 'Rejeição: NFC-e com grupo do IPI', null),
   ('743', 'rejected', 'Rejeição: NFC-e com grupo do II', null),
+  (
+    '744',
+    'rejected',
+    'Total da quantidade tributada do ICMS monofásico retido '
+        'anteriormente difere do somatório dos itens.',
+    null,
+  ),
   ('745', 'rejected', 'Rejeição: NF-e sem grupo do PIS', null),
   ('746', 'rejected', 'Rejeição: NFC-e com grupo do PIS-ST', null),
+  (
+    '747',
+    'rejected',
+    'Não permitido o preenchimento do grupo de UF de origem do '
+        'combustível [nItem:999]',
+    null,
+  ),
   ('748', 'rejected', 'Rejeição: NF-e sem grupo da COFINS', null),
   ('749', 'rejected', 'Rejeição: NFC-e com grupo da COFINS-ST', null),
   (
@@ -2541,6 +2891,26 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
   ('763', 'rejected', 'Rejeição: NFC-e com dados de aquisição de Cana', null),
   ('765', 'rejected', 'Rejeição: Lote só poderá conter NF-e ou NFC-e', null),
   ('766', 'rejected', 'Rejeição: Item com CST indevido [nItem:nnn]', null),
+  (
+    '767',
+    'rejected',
+    'Obrigatório o preenchimento da Quantidade tributada [nItem:999]',
+    null,
+  ),
+  (
+    '768',
+    'rejected',
+    'Obrigatório o preenchimento da Quantidade tributada sujeita a '
+        'retenção [nItem:999]',
+    null,
+  ),
+  (
+    '769',
+    'rejected',
+    'Obrigatório o preenchimento da Quantidade tributada retida '
+        'anteriormente [nItem:999]',
+    null,
+  ),
   ('770', 'rejected', 'Rejeição: CFOP Inexistente [nItem:nnn]', null),
   (
     '771',
@@ -2598,6 +2968,12 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     '781',
     'rejected',
     'Rejeição: Emissor não habilitado para emissão da NFC-e',
+    null,
+  ),
+  (
+    '782',
+    'rejected',
+    'CSOSN inválido para emitente MEI (CRT=4) [nItem:nnn]',
     null,
   ),
   ('783', 'rejected', 'Rejeição: NFC-e não é autorizada pela SVC', null),
@@ -2675,6 +3051,14 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     '795',
     'rejected',
     'Rejeição: Total do ICMS desonerado difere do somatório dos itens',
+    null,
+  ),
+  ('796', 'rejected', 'CNPJ recebedor do pagamento inválido [nOcor:999]', null),
+  (
+    '797',
+    'rejected',
+    'Data de vencimento da parcela superior a 10 anos da data atual '
+        '[nOcor: 999]',
     null,
   ),
   (
@@ -2763,6 +3147,50 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
         'operação com Comércio Exterior [nItem: 999]',
     null,
   ),
+  ('818', 'rejected', 'CNPJ incorreto na assinatura da NFF', null),
+  (
+    '819',
+    'rejected',
+    'Informação de Solicitação de NFF não pode estar preenchido',
+    null,
+  ),
+  ('820', 'rejected', 'Informado produto fiscal de NFF', null),
+  (
+    '821',
+    'rejected',
+    'Data-Hora de Entrega superior a data de emissão do evento',
+    null,
+  ),
+  (
+    '822',
+    'rejected',
+    'Data-Hora do Hash de Entrega superior a data de emissão do evento',
+    null,
+  ),
+  (
+    '823',
+    'rejected',
+    'Data-Hora de Entrega inferior a data de emissão da NF-e',
+    null,
+  ),
+  (
+    '824',
+    'rejected',
+    'Data-Hora do Hash de Entrega inferior a data de emissão da NF-e',
+    null,
+  ),
+  (
+    '825',
+    'rejected',
+    'Não permitido mais de um Evento deste tipo para a NF-e',
+    null,
+  ),
+  (
+    '826',
+    'rejected',
+    'Pedido de Cancelamento para NF-e com Evento de Entrega (*1)',
+    null,
+  ),
   (
     '827',
     'rejected',
@@ -2787,6 +3215,32 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     'Rejeição: Não permitido preencher o campo Condição de Uso',
     null,
   ),
+  ('832', 'rejected', 'CNPJ incorreto na transmissão da NFF', null),
+  ('833', 'rejected', 'Informada embalagem do produto', null),
+  ('834', 'rejected', 'Informação de Solicitação de NFF não preenchida', null),
+  (
+    '835',
+    'rejected',
+    'Em algum item da NF-e foi informado produto agrotóxico e não '
+        'informado número da receita do defensivo agrícola. [nItem: 999]',
+    null,
+  ),
+  (
+    '836',
+    'rejected',
+    'Não informada Guia de Trânsito Animal [nItem: 999]',
+    null,
+  ),
+  ('837', 'rejected', 'Guia de trânsito inválida', null),
+  ('838', 'rejected', 'Guia de trânsito já utilizada', null),
+  ('839', 'rejected', 'Madeira sem documento de origem [nItem: 999]', null),
+  (
+    '840',
+    'rejected',
+    'NCM de medicamento e não informado o grupo de medicamento (med) '
+        '[nItem:nnn]',
+    null,
+  ),
   (
     '850',
     'rejected',
@@ -2804,6 +3258,12 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     '852',
     'rejected',
     'Rejeição: Número da parcela inválido ou não informado [nOcor: 999]',
+    null,
+  ),
+  (
+    '853',
+    'rejected',
+    'Dados de cobrança não devem ser informados para pagamento à vista',
     null,
   ),
   (
@@ -2892,6 +3352,13 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     null,
   ),
   (
+    '867',
+    'rejected',
+    'Grupo de informações do Provedor de Assinatura e Autorização não '
+        'informado',
+    null,
+  ),
+  (
     '868',
     'rejected',
     'Rejeição: Grupos Veiculo Transporte e Reboque não devem ser informados',
@@ -2910,6 +3377,12 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     'rejected',
     'Rejeição: O campo Meio de Pagamento deve ser preenchido com a opção '
         'Sem Pagamento',
+    null,
+  ),
+  (
+    '872',
+    'rejected',
+    'Série da NF difere da estipulada para este Emitente no PAA',
     null,
   ),
   (
@@ -3005,6 +3478,12 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     null,
   ),
   (
+    '887',
+    'rejected',
+    'Item de Serviço e informado GTIN diferente de SEM GTIN [nItem: 999]',
+    null,
+  ),
+  (
     '888',
     'rejected',
     'Rejeição: GTIN da unidade tributável (cEANTrib) sem informação '
@@ -3064,6 +3543,7 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
         '[nItem:999; CEST esperado: 9999999]',
     null,
   ),
+  ('897', 'rejected', 'Código numérico em formato inválido', null),
   (
     '899',
     'rejected',
@@ -3109,6 +3589,27 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     'rejected',
     'Rejeição: Não informados os campos para informações do ICMS Efetivo. '
         '[nItem: nnn] [ NT 2018.005]',
+    null,
+  ),
+  (
+    '907',
+    'rejected',
+    'Grupo de combustível não pode ter o índice de mistura do '
+        'Biocombustível. [nItem:999]',
+    null,
+  ),
+  (
+    '908',
+    'rejected',
+    'Obrigatório o preenchimento do índice de mistura do Biocombustível. '
+        '[nItem:999]',
+    null,
+  ),
+  (
+    '909',
+    'rejected',
+    'Obrigatório o preenchimento do grupo de UF de origem do combustível '
+        '[nItem:999]',
     null,
   ),
   (
@@ -3297,11 +3798,85 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
         'anterior [nItem: 999] [NT 2018.005]',
     null,
   ),
+  ('942', 'rejected', 'IE do local de retirada não cadastrada', null),
   (
     '946',
     'rejected',
     'Rejeição: Informado código de benefício fiscal incorreto ou '
         'inexistente na UF [nItem: nnn]',
+    null,
+  ),
+  (
+    '951',
+    'rejected',
+    'Chave de Acesso referenciada com código numérico zerado não '
+        'permitida para finalidade diferente de normal. [nOcor:nnn]',
+    null,
+  ),
+  (
+    '953',
+    'rejected',
+    'Informado ECF referenciado para CFOP 5.929 em UF que não permite '
+        'essa referência',
+    null,
+  ),
+  (
+    '957',
+    'rejected',
+    'Tipo de emissão incompatível com o Processo de Emissão',
+    null,
+  ),
+  (
+    '958',
+    'rejected',
+    'Somatório dos percentuais originários para a UF do combustível '
+        'diverge de 100. [nItem:999]',
+    null,
+  ),
+  (
+    '959',
+    'rejected',
+    'NF-e não pode ter preenchimento de Grupo de Tributação do ICMS '
+        'monofásica sobre combustíveis. [nItem:999]',
+    null,
+  ),
+  (
+    '960',
+    'rejected',
+    'Obrigatório o preenchimento de Grupo de Tributação do ICMS '
+        'monofásica sobre combustíveis. [nItem: 999]',
+    null,
+  ),
+  (
+    '962',
+    'rejected',
+    'Valor do ICMS próprio difere do calculado. [nItem:999]',
+    null,
+  ),
+  (
+    '964',
+    'rejected',
+    'Valor do ICMS com retenção difere do calculado. [nItem:999]',
+    null,
+  ),
+  (
+    '967',
+    'rejected',
+    'Total do ICMS monofásico próprio difere do somatório dos itens.',
+    null,
+  ),
+  (
+    '968',
+    'rejected',
+    'Total do ICMS monofásico sujeito a retenção difere do somatório dos '
+        'itens.',
+    null,
+  ),
+  (
+    '969',
+    'rejected',
+    'Total do ICMS monofásico retido anteriormente difere do somatório '
+        'dos itens.',
     null,
   ),
   (
@@ -3360,6 +3935,7 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
     'Rejeição: Hash do CSRT diverge do calculado [NT 2018.005]',
     null,
   ),
+  ('998', 'rejected', 'Serviço Desativado.', null),
   (
     '999',
     'rejected',
@@ -3367,5 +3943,2218 @@ const List<(String, String, String, String?)> nfeRejectionNfeRejection = [
         'no tratamento da exceção)',
     'Erro não catalogado na SEFAZ; consulte o campo xMotivo retornado e '
         'tente novamente mais tarde.',
+  ),
+  (
+    '1000',
+    'rejected',
+    'Município do fato gerador do IBS informado indevidamente',
+    null,
+  ),
+  (
+    '1001',
+    'rejected',
+    'NF-e com finalidade de débito ou crédito somente para IBS/CBS',
+    null,
+  ),
+  ('1002', 'rejected', 'NF-e sem informação de ICMS / ISSQN', null),
+  (
+    '1003',
+    'rejected',
+    'NF-e de crédito faz referência a documento fiscal diferente de NF-e '
+        'modelo 55',
+    null,
+  ),
+  (
+    '1004',
+    'rejected',
+    'Valor total da NF-e com IBS / CBS / IS (vNFTot) não informado',
+    null,
+  ),
+  (
+    '1005',
+    'rejected',
+    'Operação presencial fora do estabelecimento sem informação do '
+        'município do fato gerador do IBS',
+    null,
+  ),
+  ('1006', 'rejected', 'NFCe com grupo de compra governamental', null),
+  (
+    '1007',
+    'rejected',
+    'CST do IBS/CBS informado não permite informação de redução de '
+        'alíquota municipal [nItem: 999]',
+    null,
+  ),
+  ('1009', 'rejected', 'Não informado tipo de nota de débito', null),
+  (
+    '1010',
+    'rejected',
+    'NF-e com referenciamento de documento a nível de nota e a nível de '
+        'item [nItem: 999]',
+    null,
+  ),
+  (
+    '1011',
+    'rejected',
+    'Não é permitido uso do Imposto Seletivo para esta classificação da '
+        'operação [nItem: 999]',
+    null,
+  ),
+  (
+    '1012',
+    'rejected',
+    'É exigido o uso do Imposto Seletivo para esta classificação da '
+        'operação [nItem: 999]',
+    null,
+  ),
+  (
+    '1013',
+    'rejected',
+    'É exigido o uso do Imposto Seletivo para esta classificação da '
+        'operação para este NCM [nItem: 999]',
+    null,
+  ),
+  (
+    '1014',
+    'rejected',
+    'CST do Imposto Seletivo informado inexistente [nItem: 999]',
+    null,
+  ),
+  (
+    '1015',
+    'rejected',
+    'Classificação Tributária do Imposto Seletivo informada inexistente '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1016',
+    'rejected',
+    'CST do Imposto Seletivo obriga informação de alíquota de Imposto '
+        'Seletivo [nItem: 999]',
+    null,
+  ),
+  (
+    '1017',
+    'rejected',
+    'Obrigatório informação de alíquota específica de Imposto Seletivo '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1018',
+    'rejected',
+    'Unidade tributável (uTrib) e Quantidade tributável (qTrib) do '
+        'imposto seletivo não informados [nItem: 999]',
+    null,
+  ),
+  (
+    '1019',
+    'rejected',
+    'Valor do Imposto Seletivo difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1020',
+    'rejected',
+    'CST do IBS/CBS informado inexistente [nItem: 999]',
+    null,
+  ),
+  (
+    '1021',
+    'rejected',
+    'Grupo gIBSCBS informado indevidamente [nItem: 999]',
+    null,
+  ),
+  ('1022', 'rejected', 'Grupo gIBSCBS não informado [nItem: 999]', null),
+  (
+    '1023',
+    'rejected',
+    'Classificação Tributária do IBS/CBS informada inexistente [nItem: 999]',
+    null,
+  ),
+  (
+    '1024',
+    'rejected',
+    'Classificação Tributária do IBS e da CBS incompatível com o CST '
+        'informado [nItem: 999]',
+    null,
+  ),
+  (
+    '1025',
+    'rejected',
+    'cClassTrib do IBS/CBS não permitido neste modelo de DFe [nItem: 999]',
+    null,
+  ),
+  ('1026', 'rejected', 'Alíquota do IBS da UF inválida [nItem: 999]', null),
+  ('1027', 'rejected', 'NF referenciada informada indevidamente', null),
+  (
+    '1028',
+    'rejected',
+    'CST do IBS/CBS informado não permite informação de redução de '
+        'alíquota da CBS [nItem: 999]',
+    null,
+  ),
+  (
+    '1029',
+    'rejected',
+    'CST do IBS/CBS informado não permite informação de diferimento '
+        'Estadual [nItem: 999]',
+    null,
+  ),
+  (
+    '1030',
+    'rejected',
+    'CST do IBS/CBS informado obriga informação de diferimento Estadual '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1031',
+    'rejected',
+    'Valor do Diferimento da UF difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1032',
+    'rejected',
+    'CST do IBS/CBS informado não permite informação de redução de '
+        'alíquota Estadual [nItem: 999]',
+    null,
+  ),
+  (
+    '1033',
+    'rejected',
+    'Não informado o grupo de redução de alíquota Estadual [nItem: 999]',
+    null,
+  ),
+  (
+    '1034',
+    'rejected',
+    'Percentual de redução de alíquota da UF não é válido para este '
+        'cClassTrib [nItem: 999]',
+    null,
+  ),
+  (
+    '1035',
+    'rejected',
+    'Valor da Alíquota Efetiva do IBS da UF calculado incorretamente '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1036',
+    'rejected',
+    'Alíquota do IBS do Município inválida [nItem: 999]',
+    null,
+  ),
+  ('1037', 'rejected', 'Alíquota da CBS inválida [nItem: 999]', null),
+  ('1038', 'rejected', 'DFeReferenciado não informado [nItem: 999]', null),
+  (
+    '1039',
+    'rejected',
+    'nItem do DFeReferenciado informado indevidamente [nItem: 999]',
+    null,
+  ),
+  (
+    '1040',
+    'rejected',
+    'Valor do Tributo Regular da UF difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1041',
+    'rejected',
+    'Valor do IBS da UF difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1042',
+    'rejected',
+    'NF-e com referenciamento a nível de item informado indevidamente '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1043',
+    'rejected',
+    'Índice de mistura do Biocombustível inferior ao obrigatório para '
+        'esta Classificação Tributária do IBS e CBS [nItem: 999]',
+    null,
+  ),
+  (
+    '1044',
+    'rejected',
+    'CST do IBS/CBS informado obriga informação de diferimento Municipal '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1045',
+    'rejected',
+    'Valor do Diferimento do Município difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1046',
+    'rejected',
+    'Percentual de redução de alíquota do Município não é válido para '
+        'este cClassTrib [nItem: 999]',
+    null,
+  ),
+  (
+    '1047',
+    'rejected',
+    'Valor da Alíquota Efetiva do IBS do Município calculado '
+        'incorretamente [nItem: 999]',
+    null,
+  ),
+  (
+    '1048',
+    'rejected',
+    'nItem do DFeReferenciado não informado [nItem: 999]',
+    null,
+  ),
+  (
+    '1049',
+    'rejected',
+    'Não é permitido o uso de Crédito Presumido na NFC-e modelo 65 '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1050',
+    'rejected',
+    'Crédito Presumido para a CBS informado indevidamente [nItem: 999]',
+    null,
+  ),
+  (
+    '1051',
+    'rejected',
+    'Valor do Tributo Regular do Município difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1052',
+    'rejected',
+    'Valor do IBS Municipal difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1053',
+    'rejected',
+    'Crédito Presumido para o IBS informado indevidamente [nItem: 999]',
+    null,
+  ),
+  (
+    '1054',
+    'rejected',
+    'Crédito Presumido para o IBS não informado [nItem: 999]',
+    null,
+  ),
+  (
+    '1055',
+    'rejected',
+    'Código de Crédito Presumido (cCredPres) da Operação inexistente '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1056',
+    'rejected',
+    'Valor do Crédito Presumido em condição suspensiva do IBS informado '
+        'indevidamente [nItem: 999]',
+    null,
+  ),
+  (
+    '1058',
+    'rejected',
+    'Crédito Presumido para a CBS não informado [nItem: 999]',
+    null,
+  ),
+  (
+    '1059',
+    'rejected',
+    'Índice de mistura do Biocombustível superior ao obrigatório para '
+        'esta Classificação Tributária do IBS e CBS [nItem: 999]',
+    null,
+  ),
+  (
+    '1060',
+    'rejected',
+    'Valor do Crédito Presumido da CBS informado indevidamente [nItem: 999]',
+    null,
+  ),
+  (
+    '1061',
+    'rejected',
+    'CST do IBS/CBS informado obriga informação de diferimento da CBS '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1062',
+    'rejected',
+    'Valor do Diferimento da CBS difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1063',
+    'rejected',
+    'Percentual de redução de alíquota da CBS não é válido para este '
+        'cClassTrib [nItem: 999]',
+    null,
+  ),
+  (
+    '1064',
+    'rejected',
+    'Valor da Alíquota Efetiva da CBS calculado incorretamente [nItem: 999]',
+    null,
+  ),
+  (
+    '1065',
+    'rejected',
+    'Classificação Tributária do IBS e da CBS informada obriga informação '
+        'da tributação regular [nItem: 999]',
+    null,
+  ),
+  (
+    '1066',
+    'rejected',
+    'CST do IBS e da CBS informado no grupo de tributação regular '
+        'inexistente [nItem: 999]',
+    null,
+  ),
+  (
+    '1067',
+    'rejected',
+    'Classificação Tributária do IBS e da CBS informada no grupo de '
+        'tributação regular inexistente [nItem: 999]',
+    null,
+  ),
+  (
+    '1068',
+    'rejected',
+    'Valor do Tributo Regular da CBS difere do calculado [nItem: 999]',
+    null,
+  ),
+  ('1069', 'rejected', 'Valor da CBS difere do calculado [nItem: 999]', null),
+  (
+    '1070',
+    'rejected',
+    'Valor do IBS monofásico difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1071',
+    'rejected',
+    'Valor da CBS monofásico difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1072',
+    'rejected',
+    'DFe/Item referenciado em duplicidade [nItem: 999]',
+    null,
+  ),
+  ('1073', 'rejected', 'Total de IS informado indevidamente', null),
+  (
+    '1074',
+    'rejected',
+    'Não informado o grupo de redução de alíquota Municipal [nItem: 999]',
+    null,
+  ),
+  (
+    '1075',
+    'rejected',
+    'Total do Imposto Seletivo difere da soma dos itens',
+    null,
+  ),
+  (
+    '1077',
+    'rejected',
+    'Total de Diferimento do IBS UF difere da soma dos itens',
+    null,
+  ),
+  (
+    '1078',
+    'rejected',
+    'Total Devolvido do IBS UF difere da soma dos itens',
+    null,
+  ),
+  (
+    '1079',
+    'rejected',
+    'Não informado o grupo de redução de alíquota da CBS [nItem: 999]',
+    null,
+  ),
+  ('1080', 'rejected', 'Total de IBS UF difere da soma dos itens', null),
+  (
+    '1081',
+    'rejected',
+    'Total de Diferimento do IBS Municipal difere da soma dos itens',
+    null,
+  ),
+  (
+    '1082',
+    'rejected',
+    'Total Devolvido do IBS Municipal difere da soma dos itens',
+    null,
+  ),
+  (
+    '1083',
+    'rejected',
+    'CST do IBS/CBS informado não permite informação de diferimento '
+        'Municipal [nItem: 999]',
+    null,
+  ),
+  ('1084', 'rejected', 'Total de IBS Municipal difere da soma dos itens', null),
+  ('1085', 'rejected', 'Total do IBS difere da soma do vIBS dos itens', null),
+  (
+    '1086',
+    'rejected',
+    'Total de Crédito Presumido do IBS UF difere da soma dos itens',
+    null,
+  ),
+  (
+    '1087',
+    'rejected',
+    'Total de Crédito Presumido da CBS difere da soma dos itens',
+    null,
+  ),
+  (
+    '1088',
+    'rejected',
+    'Total de Diferimento da CBS difere da soma dos itens',
+    null,
+  ),
+  ('1089', 'rejected', 'Total Devolvido da CBS difere da soma dos itens', null),
+  (
+    '1090',
+    'rejected',
+    'CST do IBS/CBS informado não permite informação de diferimento da '
+        'CBS [nItem: 999]',
+    null,
+  ),
+  ('1091', 'rejected', 'Total de CBS difere da soma dos itens', null),
+  (
+    '1092',
+    'rejected',
+    'Total do IBS monofásico difere da soma dos itens',
+    null,
+  ),
+  (
+    '1093',
+    'rejected',
+    'Total da CBS monofásica difere da soma dos itens',
+    null,
+  ),
+  (
+    '1094',
+    'rejected',
+    'Total da NFe difere da soma do total dos itens da Nota',
+    null,
+  ),
+  (
+    '1095',
+    'rejected',
+    'Chave de acesso referenciada deve existir e não estar cancelada '
+        '[nRef: xxx]',
+    null,
+  ),
+  (
+    '1099',
+    'rejected',
+    'Não é permitido o uso do código indicador do local da operação de '
+        'fornecimento na NFC-e modelo 65',
+    null,
+  ),
+  (
+    '1102',
+    'rejected',
+    'Código indicador do local de operação de fornecimento não permitido '
+        'neste modelo de DFe',
+    null,
+  ),
+  (
+    '1103',
+    'rejected',
+    'Valor da Base de cálculo do Imposto Seletivo difere do somatório dos '
+        'valores que a compõem [nItem: 999]',
+    null,
+  ),
+  (
+    '1105',
+    'rejected',
+    'Valor total do Item (vItem) difere do somatório dos valores que o '
+        'compõem [nItem: 999]',
+    null,
+  ),
+  (
+    '1106',
+    'rejected',
+    'Não informado grupo de combustível para cClassTrib de Combustível '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1107',
+    'rejected',
+    'Valor do Crédito Presumido do IBS não pode ser superior a vProd '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1108',
+    'rejected',
+    'Não informada a Tributação Monofásica Retida Anteriormente do IBS Ad '
+        'Rem [nItem: 999]',
+    null,
+  ),
+  (
+    '1109',
+    'rejected',
+    'Informada indevidamente a Tributação Monofásica Retida Anteriormente '
+        'do IBS Ad Rem [nItem: 999]',
+    null,
+  ),
+  ('1110', 'rejected', 'Local de Retirada não informado', null),
+  (
+    '1111',
+    'rejected',
+    'Grupo de Devolução do IBS da UF informado indevidamente [nItem: 999]',
+    null,
+  ),
+  (
+    '1112',
+    'rejected',
+    'Grupo de Devolução do IBS do Município informado indevidamente '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1113',
+    'rejected',
+    'Autor do Evento de Cancelamento diverge do Autor do Evento a ser '
+        'cancelado',
+    null,
+  ),
+  (
+    '1114',
+    'rejected',
+    'Classificação Tributária do IBS e da CBS informada não permite '
+        'informação da tributação regular [nItem: 999]',
+    null,
+  ),
+  ('1115', 'rejected', 'Grupo IBSCBS não informado [nItem: 999]', null),
+  ('1116', 'rejected', 'Grupo gIBSCBSMono não informado [nItem: 999]', null),
+  ('1117', 'rejected', 'Total de IS não informado', null),
+  ('1118', 'rejected', 'Total de IBS e CBS informado indevidamente', null),
+  ('1119', 'rejected', 'Total de IBS e CBS não informado', null),
+  (
+    '1120',
+    'rejected',
+    'Total do IBS monofásico sujeito a retenção difere da soma dos itens',
+    null,
+  ),
+  (
+    '1121',
+    'rejected',
+    'Total da CBS monofásica sujeita a retenção difere da soma dos itens',
+    null,
+  ),
+  (
+    '1122',
+    'rejected',
+    'Total do IBS monofásico retido anteriormente difere da soma dos itens',
+    null,
+  ),
+  (
+    '1123',
+    'rejected',
+    'Total da CBS monofásica retida anteriormente difere da soma dos itens',
+    null,
+  ),
+  (
+    '1124',
+    'rejected',
+    'Valor do Crédito Presumido da CBS não pode ser superior a vProd '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1125',
+    'rejected',
+    'Não informada a Tributação Monofásica Padrão de Combustível do IBS '
+        'Ad Rem [nItem: 999]',
+    null,
+  ),
+  (
+    '1126',
+    'rejected',
+    'Informada indevidamente a Tributação Monofásica Padrão de '
+        'Combustível do IBS Ad Rem [nItem: 999]',
+    null,
+  ),
+  (
+    '1127',
+    'rejected',
+    'Não informada a Tributação Monofásica de Combustível com Retenção do '
+        'IBS Ad Rem [nItem: 999]',
+    null,
+  ),
+  (
+    '1128',
+    'rejected',
+    'Informada indevidamente a Tributação Monofásica de Combustível com '
+        'Retenção do IBS Ad Rem [nItem: 999]',
+    null,
+  ),
+  (
+    '1129',
+    'rejected',
+    'Valor do IBS ou da CBS deve ser maior que zero na transferência de '
+        'crédito. [nItem: 999]',
+    null,
+  ),
+  (
+    '1130',
+    'rejected',
+    'Mais de um documento fiscal referenciado [nItem: 999]',
+    null,
+  ),
+  (
+    '1131',
+    'rejected',
+    'Grupo de transferência de crédito incompatível com o CST [nItem: 999]',
+    null,
+  ),
+  (
+    '1132',
+    'rejected',
+    'Grupo de transferência de crédito não informado [nItem: 999]',
+    null,
+  ),
+  (
+    '1133',
+    'rejected',
+    'Finalidade de Emissão da Nota Fiscal incompatível com o Grupo de '
+        'Transferência de Crédito [nItem: 999]',
+    null,
+  ),
+  (
+    '1134',
+    'rejected',
+    'CST do IBS/CBS informado não permite informação do grupo para '
+        'apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1135',
+    'rejected',
+    'CST do IBS/CBS informado exige a informação do grupo para '
+        'apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1136',
+    'rejected',
+    'Não é possível repetir o Tipo de Classificação para o cálculo do '
+        'crédito presumido na ZFM neste DFe [nItem: 999]',
+    null,
+  ),
+  (
+    '1137',
+    'rejected',
+    'Valor total do Item (vItem) não informado [nItem: 999]',
+    null,
+  ),
+  (
+    '1138',
+    'rejected',
+    'Não é permitido o uso de Crédito Presumido ZFM na NFC-e modelo 65 '
+        '[nItem: 999]',
+    null,
+  ),
+  ('1139', 'rejected', 'Tipo de nota de débito informado indevidamente', null),
+  (
+    '1141',
+    'rejected',
+    'Grupo de informações da composição do valor do IBS e da CBS em '
+        'compras governamentais não informado [nItem: 999]',
+    null,
+  ),
+  (
+    '1142',
+    'rejected',
+    'Soma dos valores de IBS e CBS em compras governamentais divergente '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1143',
+    'rejected',
+    'NF-e referenciada de pagamento antecipado deve ser do tipo débito, '
+        'pagamento antecipado [nOcor:nnn]',
+    null,
+  ),
+  (
+    '1144',
+    'rejected',
+    'Grupo de informações da composição do valor do IBS e da CBS em '
+        'compras governamentais informado indevidamente [nItem: 999]',
+    null,
+  ),
+  (
+    '1145',
+    'rejected',
+    'Tipo de nota de crédito só pode ser usado a partir de janeiro/2029.',
+    null,
+  ),
+  (
+    '1146',
+    'rejected',
+    'Nota Fiscal de Antecipação de Pagamento referenciada indevidamente '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1147',
+    'rejected',
+    'NF-e referenciada de pagamento antecipado inexistente ou cancelada '
+        '[nOcor:nnn]',
+    null,
+  ),
+  (
+    '1148',
+    'rejected',
+    'Não informado o grupo de informações sobre mistura de EAC com '
+        'gasolina A em percentual inferior ou superior ao obrigatório da CBS '
+        'Monofásica Ad Rem [nItem: 999]',
+    null,
+  ),
+  (
+    '1149',
+    'rejected',
+    'Informado indevidamente o grupo de informações sobre mistura de EAC '
+        'com gasolina A em percentual inferior ou superior ao obrigatório da '
+        'CBS Monofásica Ad Rem [nItem: 999]',
+    null,
+  ),
+  (
+    '1150',
+    'rejected',
+    'Valor do IBS do Item (vIBS) difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1151',
+    'rejected',
+    'Grupo gIBSCBSMono informado indevidamente [nItem: 999]',
+    null,
+  ),
+  ('1153', 'rejected', 'NFC-e com data de previsão de entrega', null),
+  (
+    '1154',
+    'rejected',
+    'Data de previsão de entrega posterior ao permitido',
+    null,
+  ),
+  (
+    '1155',
+    'rejected',
+    'Data de previsão de entrega anterior ao permitido',
+    null,
+  ),
+  (
+    '1156',
+    'rejected',
+    'Data de previsão de entrega não permitida para a finalidade de '
+        'emissão informada',
+    null,
+  ),
+  (
+    '1157',
+    'rejected',
+    'Data de previsão de entrega não permitida para a modalidade de frete '
+        'informada',
+    null,
+  ),
+  (
+    '1158',
+    'rejected',
+    'Tipo de Nota de Crédito não permite o grupo para apropriação de '
+        'crédito presumido de IBS sobre o saldo devedor na ZFM [nItem: 999]',
+    null,
+  ),
+  (
+    '1159',
+    'rejected',
+    'Tipo de Nota de Crédito exige o grupo para apropriação de crédito '
+        'presumido de IBS sobre o saldo devedor na ZFM [nItem: 999]',
+    null,
+  ),
+  (
+    '1160',
+    'rejected',
+    'Ano e mês referência do período de apuração superior ao ano e mês '
+        'atual [nItem: 999]',
+    null,
+  ),
+  (
+    '1161',
+    'rejected',
+    'Tipo de Operação incompatível com NF-e de Crédito',
+    null,
+  ),
+  (
+    '1162',
+    'rejected',
+    'Tipo de Operação incompatível com NF-e de Débito',
+    null,
+  ),
+  ('1163', 'rejected', 'Tipo de nota de crédito informado indevidamente', null),
+  ('1164', 'rejected', 'Não informado tipo de nota de crédito', null),
+  (
+    '1165',
+    'rejected',
+    'Não é permitido informar a classificação para subapuração do IBS na '
+        'ZFM na NFC-e modelo 65 [nItem: 999]',
+    null,
+  ),
+  (
+    '1166',
+    'rejected',
+    'Classificação para subapuração do IBS na ZFM informado '
+        'indevidamente. [nItem: 999]',
+    null,
+  ),
+  (
+    '1167',
+    'rejected',
+    'Classificação para subapuração do IBS na ZFM não informada [nItem: 999]',
+    null,
+  ),
+  (
+    '1168',
+    'rejected',
+    'Tipo de Nota de Débito ou Crédito incompatível com o Grupo de '
+        'Transferência de Crédito [nItem: 999]',
+    null,
+  ),
+  (
+    '1169',
+    'rejected',
+    'Grupo de Ajuste de Competência informado indevidamente [nItem: 999]',
+    null,
+  ),
+  (
+    '1170',
+    'rejected',
+    'Grupo de Ajuste de Competência não informado [nItem: 999]',
+    null,
+  ),
+  (
+    '1171',
+    'rejected',
+    'Valor do IBS ou da CBS deve ser maior que zero no ajuste de '
+        'competência [nItem: 999]',
+    null,
+  ),
+  (
+    '1172',
+    'rejected',
+    'Grupo de Estorno de Crédito informado indevidamente [nItem: 999]',
+    null,
+  ),
+  (
+    '1173',
+    'rejected',
+    'Grupo de Estorno de Crédito não informado [nItem: 999]',
+    null,
+  ),
+  (
+    '1174',
+    'rejected',
+    'Valor do IBS ou da CBS deve ser maior que zero no estorno de crédito '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1175',
+    'rejected',
+    'Grupo de Crédito Presumido na Operação informado indevidamente '
+        '[nItem: 999]',
+    null,
+  ),
+  ('1176', 'rejected', 'Total do IBS estornado difere da soma dos itens', null),
+  ('1177', 'rejected', 'Total da CBS estornada difere da soma dos itens', null),
+  (
+    '1178',
+    'rejected',
+    'Órgão do Autor do Evento de Cancelamento diverge do órgão do Autor '
+        'do Evento a ser cancelado',
+    null,
+  ),
+  (
+    '1179',
+    'rejected',
+    'CFOP inválido para Nota Fiscal de devolução ou de retorno de '
+        'mercadoria emitida por MEI [nItem: 999]',
+    null,
+  ),
+  ('1180', 'rejected', 'CNPJ do PAA inválido', null),
+  (
+    '1181',
+    'rejected',
+    'Provedor de Assinatura e Autorização não existe na base da SEFAZ',
+    null,
+  ),
+  ('1182', 'rejected', 'Emitente não associado ao PAA', null),
+  (
+    '1183',
+    'rejected',
+    'Emissão por PAA deve ser assinada pelo CNPJ do Provedor de Assinatura',
+    null,
+  ),
+  ('1184', 'rejected', 'Emissão por PAA com Assinatura RSA inválida', null),
+  (
+    '1185',
+    'rejected',
+    'Município do Emitente não pertence à área incentivada - CBS',
+    null,
+  ),
+  (
+    '1186',
+    'rejected',
+    'Inscrição do emitente na Suframa com dígito verificador inválido',
+    null,
+  ),
+  (
+    '1187',
+    'rejected',
+    'Grupo de Devolução da CBS informado indevidamente [nItem: 999]',
+    null,
+  ),
+  (
+    '1188',
+    'rejected',
+    'Percentual de devolução da CBS não informado [nItem: 999]',
+    null,
+  ),
+  (
+    '1189',
+    'rejected',
+    'Valor da CBS devolvida difere do calculado [nItem: 999]',
+    null,
+  ),
+  ('1190', 'rejected', 'Inscrição do emitente na Suframa não informado', null),
+  (
+    '1191',
+    'rejected',
+    'Grupo de operações em áreas incentivadas (ALC/ZFM) - CBS (alíquota '
+        'zero) não permitido [nItem: 999]',
+    null,
+  ),
+  (
+    '1192',
+    'rejected',
+    'Número do processo na Suframa não informado [nItem: 999]',
+    null,
+  ),
+  (
+    '1193',
+    'rejected',
+    'Emitente das NFe Referenciadas deve ser o mesmo em todos os itens '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1194',
+    'rejected',
+    'Destinatário da NF-e deve ser igual ao Emitente da NF referenciada '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1195',
+    'rejected',
+    'Referenciado indevidamente DFe anterior em operação com ente '
+        'governamental na operação de fornecimento com pagamento posterior',
+    null,
+  ),
+  (
+    '1196',
+    'rejected',
+    'Não referenciado DFe anterior em operação com ente governamental na '
+        'operação de recebimento do pagamento com fornecimento já realizado',
+    null,
+  ),
+  (
+    '1197',
+    'rejected',
+    'Referenciado mais de um DFe anterior em operação com ente '
+        'governamental na operação de recebimento do pagamento com '
+        'fornecimento já realizado',
+    null,
+  ),
+  (
+    '1198',
+    'rejected',
+    'Não referenciado DFe anterior em operação com ente governamental na '
+        'operação de fornecimento com pagamento já realizado',
+    null,
+  ),
+  (
+    '1199',
+    'rejected',
+    'Referenciado indevidamente DFe anterior em operação com ente '
+        'governamental na operação de recebimento do pagamento com '
+        'fornecimento posterior',
+    null,
+  ),
+  (
+    '1200',
+    'rejected',
+    'cClassTrib incompatível com o tipo de Nota de Débito [nItem: 999]',
+    null,
+  ),
+  (
+    '1201',
+    'rejected',
+    'cClassTrib incompatível com o tipo de Nota de Crédito [nItem: 999]',
+    null,
+  ),
+  (
+    '1202',
+    'rejected',
+    'cClassTrib incompatível com a finalidade da nota ou com o tipo de '
+        'Nota de Débito ou Crédito [nItem: 999]',
+    null,
+  ),
+  (
+    '1203',
+    'rejected',
+    'DFe referenciado em operação com ente governamental com tamanho '
+        'inválido [nOcor:nnn]',
+    null,
+  ),
+  (
+    '1204',
+    'rejected',
+    'DFe referenciado em operação com ente governamental com Dígito '
+        'Verificador inválido [nOcor:nnn]',
+    null,
+  ),
+  (
+    '1205',
+    'rejected',
+    'DFe referenciado em operação com ente governamental com UF inválida '
+        '[nOcor:nnn]',
+    null,
+  ),
+  (
+    '1206',
+    'rejected',
+    'DFe referenciado em operação com ente governamental com Ano inválido '
+        '[nOcor:nnn]',
+    null,
+  ),
+  (
+    '1207',
+    'rejected',
+    'DFe referenciado em operação com ente governamental com Mês inválido '
+        '[nOcor:nnn]',
+    null,
+  ),
+  (
+    '1208',
+    'rejected',
+    'DFe referenciado em operação com ente governamental com CNPJ/CPF '
+        'inválido [nOcor:nnn]',
+    null,
+  ),
+  (
+    '1209',
+    'rejected',
+    'DFe referenciado em operação com ente governamental com Modelo '
+        'inválido [nOcor:nnn]',
+    null,
+  ),
+  (
+    '1210',
+    'rejected',
+    'DFe referenciado em operação com ente governamental com Número '
+        'inválido [nOcor:nnn]',
+    null,
+  ),
+  (
+    '1211',
+    'rejected',
+    'DFe referenciado em operação com ente governamental em duplicidade '
+        '[nOcor:nnn]',
+    null,
+  ),
+  (
+    '1212',
+    'rejected',
+    'DFe referenciado em operação com ente governamental com a mesma '
+        'Chave de Acesso da Nota Fiscal atual [nOcor:nnn]',
+    null,
+  ),
+  (
+    '1213',
+    'rejected',
+    'DFe referenciado em operação com ente governamental com tipo de '
+        'emissão inválido [nOcor:nnn]',
+    null,
+  ),
+  (
+    '1214',
+    'rejected',
+    'DFe referenciado em operação com ente governamental deve existir e '
+        'não estar cancelada [nOcor:nnn]',
+    null,
+  ),
+  (
+    '1215',
+    'rejected',
+    'DFe referenciado em operação com ente governamental deve possuir o '
+        'mesmo CNPJ base ou CPF do emitente do documento [nOcor:nnn]',
+    null,
+  ),
+  (
+    '1216',
+    'rejected',
+    'DFe referenciado em operação com ente governamental deve ser de '
+        'fornecimento com pagamento posterior [nOcor:nnn]',
+    null,
+  ),
+  (
+    '1217',
+    'rejected',
+    'DFe referenciado em operação com ente governamental deve ser de '
+        'recebimento do pagamento com fornecimento posterior [nOcor:nnn]',
+    null,
+  ),
+  (
+    '1218',
+    'rejected',
+    'Valor da CBS para operação fora de áreas ou regimes incentivado '
+        'difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1219',
+    'rejected',
+    'Tributação Monofásica Ad Rem do IBS informada indevidamente [nItem: 999]',
+    null,
+  ),
+  (
+    '1220',
+    'rejected',
+    'Não informada Tributação Monofásica Ad Rem do IBS [nItem: 999]',
+    null,
+  ),
+  (
+    '1221',
+    'rejected',
+    'Valor do IBS Monofásico Padrão Ad Rem difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1222',
+    'rejected',
+    'Valor do IBS Monofásico Ad Rem com Retenção difere do calculado '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1223',
+    'rejected',
+    'Valor do IBS Monofásico Ad Rem retido anteriormente difere do '
+        'calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1224',
+    'rejected',
+    'Não informado o grupo de informações sobre mistura de EAC com '
+        'gasolina A em percentual inferior ou superior ao obrigatório do IBS '
+        'Monofásico Ad Rem [nItem: 999]',
+    null,
+  ),
+  (
+    '1225',
+    'rejected',
+    'Informado indevidamente o grupo de informações sobre mistura de EAC '
+        'com gasolina A em percentual inferior ou superior ao obrigatório do '
+        'IBS Monofásico Ad Rem [nItem: 999]',
+    null,
+  ),
+  (
+    '1226',
+    'rejected',
+    'Quantidade de Biocombustível (EAC) a recolher ou a ressarcir do IBS '
+        'Monofásico Ad Rem difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1227',
+    'rejected',
+    'Valor do IBS Monofásico Ad Rem correspondente a diferença em relação '
+        'ao pBioObrigatorio difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1228',
+    'rejected',
+    'Tributação Monofásica Ad Valorem do IBS informada indevidamente '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1229',
+    'rejected',
+    'Não informada Tributação Monofásica Ad Valorem do IBS [nItem: 999]',
+    null,
+  ),
+  (
+    '1230',
+    'rejected',
+    'Não informada a Tributação Monofásica Padrão de Combustível do IBS '
+        'Ad Valorem [nItem: 999]',
+    null,
+  ),
+  (
+    '1231',
+    'rejected',
+    'Informada indevidamente a Tributação Monofásica Padrão de '
+        'Combustível do IBS Ad Valorem [nItem: 999]',
+    null,
+  ),
+  (
+    '1232',
+    'rejected',
+    'Valor do IBS Monofásico Padrão Ad Valorem Estadual difere do '
+        'calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1233',
+    'rejected',
+    'Valor do IBS Monofásico Padrão Ad Valorem Municipal difere do '
+        'calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1234',
+    'rejected',
+    'Valor do IBS Monofásico Padrão Ad Valorem difere do calculado '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1235',
+    'rejected',
+    'Não informada a Tributação Monofásica de Combustível com Retenção do '
+        'IBS Ad Valorem [nItem: 999]',
+    null,
+  ),
+  (
+    '1236',
+    'rejected',
+    'Informada indevidamente a Tributação Monofásica de Combustível com '
+        'Retenção do IBS Ad Valorem [nItem: 999]',
+    null,
+  ),
+  (
+    '1237',
+    'rejected',
+    'Valor do IBS Monofásico Ad Valorem com Retenção difere do calculado '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1238',
+    'rejected',
+    'Não informada a Tributação Monofásica Retida Anteriormente do IBS Ad '
+        'Valorem [nItem: 999]',
+    null,
+  ),
+  (
+    '1239',
+    'rejected',
+    'Informada indevidamente a Tributação Monofásica Retida Anteriormente '
+        'do IBS Ad Valorem [nItem: 999]',
+    null,
+  ),
+  (
+    '1240',
+    'rejected',
+    'Valor do IBS Monofásico Ad Valorem retido anteriormente difere do '
+        'calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1241',
+    'rejected',
+    'Não informado o grupo de informações sobre mistura de EAC com '
+        'gasolina A em percentual inferior ou superior ao obrigatório do IBS '
+        'Monofásico Ad Valorem [nItem: 999]',
+    null,
+  ),
+  (
+    '1242',
+    'rejected',
+    'Informado indevidamente o grupo de informações sobre mistura de EAC '
+        'com gasolina A em percentual inferior ou superior ao obrigatório do '
+        'IBS Monofásico Ad Valorem [nItem: 999]',
+    null,
+  ),
+  (
+    '1243',
+    'rejected',
+    'Quantidade de Biocombustível (EAC) a recolher ou a ressarcir do IBS '
+        'Monofásico Ad Valorem difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1244',
+    'rejected',
+    'Valor do IBS Monofásico Ad Valorem correspondente a diferença em '
+        'relação ao pBioObrigatorio difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1245',
+    'rejected',
+    'Tributação Monofásica Ad Rem da CBS informada indevidamente [nItem: 999]',
+    null,
+  ),
+  (
+    '1246',
+    'rejected',
+    'Não informada Tributação Monofásica Ad Rem da CBS [nItem: 999]',
+    null,
+  ),
+  (
+    '1247',
+    'rejected',
+    'Não informada a Tributação Monofásica Padrão de Combustível da CBS '
+        'Ad Rem [nItem: 999]',
+    null,
+  ),
+  (
+    '1248',
+    'rejected',
+    'Informada indevidamente a Tributação Monofásica Padrão de '
+        'Combustível da CBS Ad Rem [nItem: 999]',
+    null,
+  ),
+  (
+    '1249',
+    'rejected',
+    'Valor da CBS Monofásica Padrão Ad Rem difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1250',
+    'rejected',
+    'Não informada a Tributação Monofásica de Combustível com Retenção da '
+        'CBS Ad Rem [nItem: 999]',
+    null,
+  ),
+  (
+    '1251',
+    'rejected',
+    'Informada indevidamente a Tributação Monofásica de Combustível com '
+        'Retenção da CBS Ad Rem [nItem: 999]',
+    null,
+  ),
+  (
+    '1252',
+    'rejected',
+    'Valor da CBS Monofásica Ad Rem com Retenção difere do calculado '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1253',
+    'rejected',
+    'Não informada a Tributação Monofásica Retida Anteriormente da CBS Ad '
+        'Rem [nItem: 999]',
+    null,
+  ),
+  (
+    '1254',
+    'rejected',
+    'Informada indevidamente a Tributação Monofásica Retida Anteriormente '
+        'da CBS Ad Rem [nItem: 999]',
+    null,
+  ),
+  (
+    '1255',
+    'rejected',
+    'Valor da CBS Monofásica Ad Rem retido anteriormente difere do '
+        'calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1256',
+    'rejected',
+    'Quantidade de Biocombustível (EAC) a recolher ou a ressarcir da CBS '
+        'Monofásica Ad Rem difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1257',
+    'rejected',
+    'Valor da CBS Monofásica Ad Rem correspondente a diferença em relação '
+        'ao pBioObrigatorio difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1258',
+    'rejected',
+    'Tributação Monofásica Ad Valorem da CBS informada indevidamente '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1259',
+    'rejected',
+    'Não informada Tributação Monofásica Ad Valorem da CBS [nItem: 999]',
+    null,
+  ),
+  (
+    '1260',
+    'rejected',
+    'Não informada a Tributação Monofásica Padrão de Combustível da CBS '
+        'Ad Valorem [nItem: 999]',
+    null,
+  ),
+  (
+    '1261',
+    'rejected',
+    'Informada indevidamente a Tributação Monofásica Padrão de '
+        'Combustível da CBS Ad Valorem [nItem: 999]',
+    null,
+  ),
+  (
+    '1262',
+    'rejected',
+    'Valor da CBS Monofásica Padrão Ad Valorem difere do calculado '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1263',
+    'rejected',
+    'Não informada a Tributação Monofásica de Combustível com Retenção da '
+        'CBS Ad Valorem [nItem: 999]',
+    null,
+  ),
+  (
+    '1264',
+    'rejected',
+    'Informada indevidamente a Tributação Monofásica de Combustível com '
+        'Retenção da CBS Ad Valorem [nItem: 999]',
+    null,
+  ),
+  (
+    '1265',
+    'rejected',
+    'Valor da CBS Monofásica Ad Valorem com Retenção difere do calculado '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1266',
+    'rejected',
+    'Não informada a Tributação Monofásica Retida Anteriormente da CBS Ad '
+        'Valorem [nItem: 999]',
+    null,
+  ),
+  (
+    '1267',
+    'rejected',
+    'Informada indevidamente a Tributação Monofásica Retida Anteriormente '
+        'da CBS Ad Valorem [nItem: 999]',
+    null,
+  ),
+  (
+    '1268',
+    'rejected',
+    'Valor da CBS Monofásica Ad Valorem retido anteriormente difere do '
+        'calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1269',
+    'rejected',
+    'Não informado o grupo de informações sobre mistura de EAC com '
+        'gasolina A em percentual inferior ou superior ao obrigatório da CBS '
+        'Monofásica Ad Valorem [nItem: 999]',
+    null,
+  ),
+  (
+    '1270',
+    'rejected',
+    'Informado indevidamente o grupo de informações sobre mistura de EAC '
+        'com gasolina A em percentual inferior ou superior ao obrigatório da '
+        'CBS Monofásica Ad Valorem [nItem: 999]',
+    null,
+  ),
+  (
+    '1271',
+    'rejected',
+    'Quantidade de Biocombustível (EAC) a recolher ou a ressarcir da CBS '
+        'Monofásica Ad Valorem difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1272',
+    'rejected',
+    'Valor da CBS Monofásica Ad Valorem correspondente a diferença em '
+        'relação ao pBioObrigatorio difere do calculado [nItem: 999]',
+    null,
+  ),
+  ('1273', 'rejected', 'Meio de pagamento inválido [nPag: 999]', null),
+  (
+    '1274',
+    'rejected',
+    'CNPJ do recebedor do pagamento inválido [nPag: 999]',
+    null,
+  ),
+  (
+    '1275',
+    'rejected',
+    'Grupo de totais do IBS e da CBS para o Simples Nacional não informado',
+    null,
+  ),
+  (
+    '1276',
+    'rejected',
+    'Grupo de totais do IBS e da CBS para o Simples Nacional informado '
+        'indevidamente',
+    null,
+  ),
+  (
+    '1277',
+    'rejected',
+    'Total do IBS para o Simples Nacional difere da soma dos itens',
+    null,
+  ),
+  (
+    '1278',
+    'rejected',
+    'Valor Líquido do Produto não informado [nItem: 999]',
+    null,
+  ),
+  (
+    '1279',
+    'rejected',
+    'Valor Líquido do Produto difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1280',
+    'rejected',
+    'Grupo do ICMS Previsto no Pagamento Antecipado informado '
+        'indevidamente [nItem: 999]',
+    null,
+  ),
+  (
+    '1281',
+    'rejected',
+    'Grupo do ICMS Previsto no Pagamento Antecipado não informado [nItem: 999]',
+    null,
+  ),
+  ('1282', 'rejected', 'Total Líquido não informado', null),
+  ('1283', 'rejected', 'Total Líquido difere do somatório dos itens', null),
+  ('1289', 'rejected', 'Tipo de nota de débito bloqueado', null),
+  (
+    '1290',
+    'rejected',
+    'Grupo de notas de antecipação de pagamento do cabeçalho informado '
+        'indevidamente.',
+    null,
+  ),
+  (
+    '1291',
+    'rejected',
+    'CPF adicional do Emitente informado indevidamente',
+    null,
+  ),
+  ('1292', 'rejected', 'CPF adicional do Emitente inválido', null),
+  (
+    '1293',
+    'rejected',
+    'CNPJ adicional do Emitente informado indevidamente',
+    null,
+  ),
+  ('1294', 'rejected', 'CNPJ adicional do Emitente inválido', null),
+  (
+    '1295',
+    'rejected',
+    'Não é permitido o uso do Grupo de informações de Contranota de '
+        'Produtor Rural na NFC-e modelo 65',
+    null,
+  ),
+  (
+    '1296',
+    'rejected',
+    'Grupo de informações de Contranota de Produtor Rural informado '
+        'indevidamente',
+    null,
+  ),
+  (
+    '1297',
+    'rejected',
+    'Indicador do tipo de operação da contranota de produtor rural exige '
+        'Nota Fiscal referenciada de saída',
+    null,
+  ),
+  (
+    '1298',
+    'rejected',
+    'CNPJ Base ou CPF do Emitente da NF-e Referenciada difere do CNPJ '
+        'Base ou CPF do Destinatário da NF-e atual',
+    null,
+  ),
+  (
+    '1299',
+    'rejected',
+    'CPF adicional do Destinatário informado indevidamente',
+    null,
+  ),
+  ('1300', 'rejected', 'CPF adicional do Destinatário inválido', null),
+  (
+    '1301',
+    'rejected',
+    'CNPJ adicional do Destinatário informado indevidamente',
+    null,
+  ),
+  ('1302', 'rejected', 'CNPJ adicional do Destinatário inválido', null),
+  (
+    '1303',
+    'rejected',
+    'Número do DPI não permitido na NFC-e modelo 65 [nItem: 999]',
+    null,
+  ),
+  ('1304', 'rejected', 'Número do DPI inválido [nItem: 999]', null),
+  (
+    '1305',
+    'rejected',
+    'Grupo do Imposto de Importação não informado [nItem: 999]',
+    null,
+  ),
+  (
+    '1306',
+    'rejected',
+    'Indicador de Bem Móvel Usado não permitido na NFC-e modelo 65 '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1307',
+    'rejected',
+    'Grupo IBSCBS informado indevidamente [nItem: 999]',
+    null,
+  ),
+  (
+    '1308',
+    'rejected',
+    'Grupo de Redução da Base de Cálculo informado indevidamente [nItem: 999]',
+    null,
+  ),
+  (
+    '1309',
+    'rejected',
+    'Grupo de Redução da Base de Cálculo não informado [nItem: 999]',
+    null,
+  ),
+  (
+    '1310',
+    'rejected',
+    'Nenhum valor informado no Grupo de Redução da Base de Cálculo do IBS '
+        'e CBS [nItem: 999]',
+    null,
+  ),
+  (
+    '1311',
+    'rejected',
+    'Valor da Redução da Base de Cálculo do IBS maior que a base de '
+        'cálculo do IBS [nItem: 999]',
+    null,
+  ),
+  (
+    '1312',
+    'rejected',
+    'Valor da Redução da Base de Cálculo da CBS maior que a base de '
+        'cálculo da CBS [nItem: 999]',
+    null,
+  ),
+  (
+    '1313',
+    'rejected',
+    'Alíquota do IBS da UF inválida na compra governamental [nItem: 999]',
+    null,
+  ),
+  (
+    '1314',
+    'rejected',
+    'Alíquota do IBS do Município inválida na compra governamental '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1315',
+    'rejected',
+    'Indicador de enquadramento no Artigo 408 da LC 214/25 informado '
+        'indevidamente [nItem: 999]',
+    null,
+  ),
+  (
+    '1316',
+    'rejected',
+    'Indicador de enquadramento no Artigo 408 da LC 214/25 não permitido '
+        'para a finalidade de emissão informada [nItem: 999]',
+    null,
+  ),
+  (
+    '1317',
+    'rejected',
+    'Nota de Perda em Estoque sem informação de estorno de crédito e sem '
+        'informação de ICMS [nItem: 999]',
+    null,
+  ),
+  ('1318', 'rejected', 'Data da perda não informada [nItem: 999]', null),
+  (
+    '1319',
+    'rejected',
+    'Data da perda informada indevidamente [nItem: 999]',
+    null,
+  ),
+  (
+    '1320',
+    'rejected',
+    'Data da perda menor que a data permitida [nItem: 999]',
+    null,
+  ),
+  (
+    '1321',
+    'rejected',
+    'Data da perda maior que a data atual [nItem: 999]',
+    null,
+  ),
+  (
+    '1322',
+    'rejected',
+    'cClassTrib incompatível com o cCredPres informado [nItem: 999]',
+    null,
+  ),
+  (
+    '1323',
+    'rejected',
+    'cCredPres informado exige indBemMovelUsado igual a 1 [nItem: 999]',
+    null,
+  ),
+  (
+    '1324',
+    'rejected',
+    'Declaração de Pagamento ao Fornecedor informada indevidamente',
+    null,
+  ),
+  (
+    '1325',
+    'rejected',
+    'Declaração de Pagamento ao Fornecedor não informada',
+    null,
+  ),
+  (
+    '1326',
+    'rejected',
+    'Informado mais de uma ocorrência do grupo DFeReferenciado [nItem: 999]',
+    null,
+  ),
+  (
+    '1327',
+    'rejected',
+    'DFeReferenciado não informado para IBS/CBS na Nota de Perda em '
+        'Estoque [nItem: 999]',
+    null,
+  ),
+  (
+    '1328',
+    'rejected',
+    'DFe referenciado no item com a mesma Chave de Acesso do DFe atual '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1329',
+    'rejected',
+    'Chave de Acesso do DFe referenciado no item inválida [nItem: 999]',
+    null,
+  ),
+  (
+    '1330',
+    'rejected',
+    'Emitente da NF-e deve ser igual ao Emitente da NF referenciada '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1331',
+    'rejected',
+    'Indicador do tributo a ser estornado do DF-e referenciado informado '
+        'indevidamente [nItem: 999]',
+    null,
+  ),
+  (
+    '1332',
+    'rejected',
+    'Indicador do tributo a ser estornado do DF-e referenciado não '
+        'informado [nItem: 999]',
+    null,
+  ),
+  (
+    '1333',
+    'rejected',
+    'Indicador do tributo a ser estornado do DF-e referenciado exige '
+        'grupo IBSCBS [nItem: 999]',
+    null,
+  ),
+  (
+    '1334',
+    'rejected',
+    'Indicador do tributo a ser estornado do DF-e referenciado '
+        'incompatível com o cClassTrib [nItem: 999]',
+    null,
+  ),
+  (
+    '1335',
+    'rejected',
+    'Indicador do tributo a ser estornado do DF-e referenciado exige '
+        'grupo ICMS [nItem: 999]',
+    null,
+  ),
+  (
+    '1336',
+    'rejected',
+    'Indicador do tributo a ser estornado do DF-e referenciado '
+        'incompatível com o grupo IBSCBS [nItem: 999]',
+    null,
+  ),
+  (
+    '1337',
+    'rejected',
+    'Indicador do tributo a ser estornado do DF-e referenciado '
+        'incompatível com o grupo ICMS [nItem: 999]',
+    null,
+  ),
+  (
+    '1338',
+    'rejected',
+    'Informada Nota Fiscal de Antecipação de Pagamento no item e no '
+        'cabeçalho [nItem: 999]',
+    null,
+  ),
+  (
+    '1339',
+    'rejected',
+    'Informado mais de uma vez uma mesma chave de acesso de Antecipação '
+        'de Pagamento [nItem: 999]',
+    null,
+  ),
+  (
+    '1340',
+    'rejected',
+    'Nota Fiscal de Antecipação de Pagamento com Chave de Acesso inválida '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1341',
+    'rejected',
+    'Chave de Acesso da Nota Fiscal de Antecipação de Pagamento com '
+        'modelo diferente de 55 [nItem: 999]',
+    null,
+  ),
+  (
+    '1342',
+    'rejected',
+    'Referenciada Nota Fiscal de antecipação de pagamento com a mesma '
+        'Chave de Acesso da Nota Fiscal atual [nItem: 999]',
+    null,
+  ),
+  (
+    '1343',
+    'rejected',
+    'DF-e Referenciado inexistente ou cancelado [nItem: 999]',
+    null,
+  ),
+  (
+    '1344',
+    'rejected',
+    'NF-e de devolução referencia outra NF-e de devolução ou nota de '
+        'débito ou nota de crédito ou nota cancelada [nItem: 999]',
+    null,
+  ),
+  (
+    '1345',
+    'rejected',
+    'Grupo de informações de Contranota de Produtor Rural não informado',
+    null,
+  ),
+  (
+    '1346',
+    'rejected',
+    'Informado grupo de informações de Contranota de Produtor Rural para '
+        'Destinatário não Produtor Rural',
+    null,
+  ),
+  ('1347', 'rejected', 'Autor do evento incompatível com a operação', null),
+  (
+    '1348',
+    'rejected',
+    'Chave de Acesso referenciada inválida [nOcor:nnn]',
+    null,
+  ),
+  (
+    '1349',
+    'rejected',
+    'Nota referenciada não é de antecipação de pagamento [nOcor:nnn]',
+    null,
+  ),
+  (
+    '1350',
+    'rejected',
+    'Chave de Acesso do idEvento difere da Chave de Acesso da NF-e',
+    null,
+  ),
+  ('1351', 'rejected', 'Tipo de Evento do idEvento não permitido', null),
+  ('1352', 'rejected', 'Evento informado não existe ou está cancelado', null),
+  ('1353', 'rejected', 'Evento incompatível com o tipo da NF-e', null),
+  ('1354', 'rejected', 'Evento não disponível', null),
+  (
+    '1355',
+    'rejected',
+    'Ambiente de Autorização difere de Ambiente Nacional',
+    null,
+  ),
+  ('1356', 'rejected', 'Ambiente de Autorização difere de SVRS', null),
+  (
+    '1357',
+    'rejected',
+    'Valor do IBS maior que zero em ano anterior a 2029',
+    null,
+  ),
+  (
+    '1358',
+    'rejected',
+    'Valor do crédito presumido do IBS difere do calculado [nItem: 999]',
+    null,
+  ),
+  (
+    '1359',
+    'rejected',
+    'Valor do crédito presumido da CBS difere do calculado [nItem: 999]',
+    null,
+  ),
+  ('1360', 'rejected', 'NF-e emitida há mais de 5 anos', null),
+  (
+    '1361',
+    'rejected',
+    'Nota referenciada na nota de devolução/recusa não é anterior a março '
+        'de 2027',
+    null,
+  ),
+  ('1362', 'rejected', 'Código IBGE da UF repetido', null),
+  ('1363', 'rejected', 'Código IBGE do Município repetido', null),
+  ('1364', 'rejected', 'Código da União repetido', null),
+  (
+    '1365',
+    'rejected',
+    'A soma dos percentuais de participação deve ser 100',
+    null,
+  ),
+  (
+    '1366',
+    'rejected',
+    'Código do Órgão do Autor do Evento não autorizado',
+    null,
+  ),
+  ('1367', 'rejected', 'CNPJ não autorizado', null),
+  (
+    '1368',
+    'rejected',
+    'Código de Crédito Presumido (cCredPres) da Operação não permitido '
+        '[nItem: 999]',
+    null,
+  ),
+  (
+    '1369',
+    'rejected',
+    'Valores Finais do Produto não informados [nItem: 999]',
+    null,
+  ),
+  (
+    '1370',
+    'rejected',
+    'Valor Final do Produto difere do valor unitário final multiplicado '
+        'pela quantidade [nItem: 999]',
+    null,
+  ),
+  (
+    '1371',
+    'rejected',
+    'Valor Final do Produto menor que o Valor do Produto [nItem: 999]',
+    null,
+  ),
+  ('1372', 'rejected', 'Valor final do frete não informado [nItem: 999]', null),
+  (
+    '1373',
+    'rejected',
+    'Valor final do seguro não informado [nItem: 999]',
+    null,
+  ),
+  (
+    '1374',
+    'rejected',
+    'Valor final do desconto não informado [nItem: 999]',
+    null,
+  ),
+  (
+    '1375',
+    'rejected',
+    'Valor final das outras despesas acessórias não informado [nItem: 999]',
+    null,
+  ),
+  ('1376', 'rejected', 'Valor do Frete não informado [nItem: 999]', null),
+  (
+    '1377',
+    'rejected',
+    'Valor líquido do frete maior que valor do frete [nItem: 999]',
+    null,
+  ),
+  (
+    '1378',
+    'rejected',
+    'Valor do frete maior que valor do frete final [nItem: 999]',
+    null,
+  ),
+  ('1379', 'rejected', 'Valor do seguro não informado [nItem: 999]', null),
+  (
+    '1380',
+    'rejected',
+    'Valor líquido do seguro maior que o valor do seguro [nItem: 999]',
+    null,
+  ),
+  (
+    '1381',
+    'rejected',
+    'Valor do seguro maior que valor do seguro final [nItem: 999]',
+    null,
+  ),
+  ('1382', 'rejected', 'Valor do desconto não informado [nItem: 999]', null),
+  (
+    '1383',
+    'rejected',
+    'Valor líquido do desconto maior que valor do desconto [nItem: 999]',
+    null,
+  ),
+  (
+    '1384',
+    'rejected',
+    'Valor do desconto maior que valor do desconto final [nItem: 999]',
+    null,
+  ),
+  (
+    '1385',
+    'rejected',
+    'Valor das outras despesas não informadas [nItem: 999]',
+    null,
+  ),
+  (
+    '1386',
+    'rejected',
+    'Valor líquido das outras despesas maior que valor das outras '
+        'despesas [nItem: 999]',
+    null,
+  ),
+  (
+    '1387',
+    'rejected',
+    'Valor das outras despesas maiores que o valor finais das outras '
+        'despesas [nItem: 999]',
+    null,
+  ),
+  ('1388', 'rejected', 'Total Final dos Produtos não informado', null),
+  (
+    '1389',
+    'rejected',
+    'Total Final dos Produtos difere do somatório dos itens',
+    null,
+  ),
+  ('1390', 'rejected', 'Total Líquido dos Descontos não informado', null),
+  (
+    '1391',
+    'rejected',
+    'Total Líquido dos Descontos diferente do somatório dos itens',
+    null,
+  ),
+  ('1392', 'rejected', 'Total Final dos Descontos não informado', null),
+  (
+    '1393',
+    'rejected',
+    'Total Final dos Descontos diferente do somatório dos itens',
+    null,
+  ),
+  ('1394', 'rejected', 'Total Líquido dos Fretes não informado', null),
+  (
+    '1395',
+    'rejected',
+    'Total Líquido dos Fretes diferente do somatório dos itens',
+    null,
+  ),
+  ('1396', 'rejected', 'Total Final dos Fretes não informado', null),
+  (
+    '1397',
+    'rejected',
+    'Total Final dos Fretes diferente do somatório dos itens',
+    null,
+  ),
+  ('1398', 'rejected', 'Total Líquido dos Seguros não informado', null),
+  (
+    '1399',
+    'rejected',
+    'Total Líquido dos Seguros diferente do somatório dos itens',
+    null,
+  ),
+  ('1400', 'rejected', 'Total Final dos Seguros não informado', null),
+  (
+    '1401',
+    'rejected',
+    'Total Final dos Seguros diferente do somatório dos itens',
+    null,
+  ),
+  ('1402', 'rejected', 'Total Líquido das Outras Despesas não informado', null),
+  (
+    '1403',
+    'rejected',
+    'Total Líquido das Outras Despesas diferente do somatório dos itens',
+    null,
+  ),
+  ('1404', 'rejected', 'Total Final das Outras Despesas não informado', null),
+  (
+    '1405',
+    'rejected',
+    'Total Final das Outras Despesas diferente do somatório dos itens',
+    null,
   ),
 ];
