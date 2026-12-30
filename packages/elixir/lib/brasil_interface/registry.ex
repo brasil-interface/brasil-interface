@@ -52,6 +52,7 @@ defmodule BrasilInterface.Registry do
     "nfeCheck" => "NfeCheck",
     "nfeKey" => "NfeKey",
     "nfeRejection" => "NfeRejection",
+    "nfseDps" => "NfseDps",
     "nfseKey" => "NfseKey",
     "number" => "Number",
     "passport" => "Passport",

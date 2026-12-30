@@ -1,0 +1,17 @@
+module BrasilInterface
+  module NfseDps
+    class NfseDpsIdInfo < Data
+      attr_reader municipality_code: String
+      attr_reader insc_type: String
+      attr_reader insc: String
+      attr_reader series: String
+      attr_reader number: String
+
+      def self.new: (municipality_code: String, insc_type: String, insc: String, series: String, number: String) -> instance
+    end
+
+    def self?.valid_id?: (value) -> bool
+    def self?.parse_id: (value) -> NfseDpsIdInfo
+    def self?.build_id: (municipality_code, insc_type, insc, series, number) -> String
+  end
+end

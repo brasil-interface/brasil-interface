@@ -43,6 +43,7 @@ import 'package:brasil_interface/src/generated/registry/ncm.dart';
 import 'package:brasil_interface/src/generated/registry/nfe_check.dart';
 import 'package:brasil_interface/src/generated/registry/nfe_key.dart';
 import 'package:brasil_interface/src/generated/registry/nfe_rejection.dart';
+import 'package:brasil_interface/src/generated/registry/nfse_dps.dart';
 import 'package:brasil_interface/src/generated/registry/nfse_key.dart';
 import 'package:brasil_interface/src/generated/registry/number.dart';
 import 'package:brasil_interface/src/generated/registry/passport.dart';
@@ -133,6 +134,7 @@ const Map<String, List<String>> declared = {
   ...nfeCheckDeclared,
   ...nfeKeyDeclared,
   ...nfeRejectionDeclared,
+  ...nfseDpsDeclared,
   ...nfseKeyDeclared,
   ...numberDeclared,
   ...passportDeclared,
@@ -200,6 +202,7 @@ const Map<String, List<String>> params = {
   ...nfeCheckParams,
   ...nfeKeyParams,
   ...nfeRejectionParams,
+  ...nfseDpsParams,
   ...nfseKeyParams,
   ...numberParams,
   ...passportParams,
@@ -323,6 +326,7 @@ final Map<String, Entry> registry = {
   ...nfeCheckEntries,
   ...nfeKeyEntries,
   ...nfeRejectionEntries,
+  ...nfseDpsEntries,
   ...nfseKeyEntries,
   ...numberEntries,
   ...passportEntries,

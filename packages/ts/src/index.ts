@@ -41,6 +41,7 @@ export * as ncm from "./domains/ncm.js";
 export * as nfeCheck from "./domains/nfeCheck.js";
 export * as nfeKey from "./domains/nfeKey.js";
 export * as nfeRejection from "./domains/nfeRejection.js";
+export * as nfseDps from "./domains/nfseDps.js";
 export * as nfseKey from "./domains/nfseKey.js";
 export * as number from "./domains/number.js";
 export * as passport from "./domains/passport.js";
