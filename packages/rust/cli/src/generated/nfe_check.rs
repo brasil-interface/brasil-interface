@@ -92,8 +92,12 @@ fn call_nfe_check_expected_total(request: &Request) -> Result<Value, Failure> {
     let icms_deson_cents = request.int(2);
     let additions_cents = request.int(3);
     let products_total_cents = request.int(0);
-    let result =
-        nfe_check::expected_total(products_total_cents, discount_cents, icms_deson_cents, additions_cents)?;
+    let result = nfe_check::expected_total(
+        products_total_cents,
+        discount_cents,
+        icms_deson_cents,
+        additions_cents,
+    )?;
     Ok(Value::from(result))
 }
 
