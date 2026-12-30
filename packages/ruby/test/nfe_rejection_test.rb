@@ -6,11 +6,7 @@ class NfeRejectionTest < Minitest::Test
   NFE_REJECTION = BrasilInterface::NfeRejection
 
   def test_accepts_three_digits_with_spaces_at_any_place_and_at_the_ends
-    assert NFE_REJECTION.valid?("100")
-    assert NFE_REJECTION.valid?("204")
-    assert NFE_REJECTION.valid?("301")
-    assert NFE_REJECTION.valid?(" 204 ")
-    assert NFE_REJECTION.valid?("2 04")
+    ["100", "204", "301", " 204 ", "2 04"].each { |v| assert NFE_REJECTION.valid?(v) }
   end
 
   def test_rejects_an_unknown_code_a_wrong_length_a_letter_and_fullwidth_digits

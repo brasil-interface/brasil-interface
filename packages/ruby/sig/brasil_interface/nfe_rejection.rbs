@@ -1,5 +1,12 @@
 module BrasilInterface
+  module Tables
+    NFE_REJECTION_NFE_REJECTION: Array[[String, String, String, String?]]
+  end
+
   module NfeRejection
+    SHAPE: Normalise::Shape
+    BY_CODE: Hash[String, NfeRejectionInfo]
+
     class NfeRejectionInfo < Data
       attr_reader code: String
       attr_reader category: String
