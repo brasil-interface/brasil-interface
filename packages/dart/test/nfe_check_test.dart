@@ -242,6 +242,8 @@ void main() {
       ),
       ['item_total_mismatch'],
     );
+    expect(_input().toString(), contains('NfeCheckInput'));
+    expect(_item().toString(), contains('NfeCheckItemInput'));
     expect(
       respond('{"fn":"nfeCheck.check","args":[{"extra":1}]}'),
       contains('error'),
