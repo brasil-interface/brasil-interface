@@ -4,15 +4,11 @@ defmodule BrasilInterface.NfeCheck do
   Pre-send NF-e field checker over already-read fields (nfeCheck.R1 to nfeCheck.R4).
   """
 
-  alias BrasilInterface.Cfop
   alias BrasilInterface.Cnpj
   alias BrasilInterface.Cpf
-  alias BrasilInterface.Csosn
-  alias BrasilInterface.Cst
   alias BrasilInterface.Error
-  alias BrasilInterface.Ncm
+  alias BrasilInterface.NfeCheck.Item
   alias BrasilInterface.NfeKey
-  alias BrasilInterface.Normalise
 
   defmodule Input do
     @moduledoc "The fields of an already-read NF-e (`nfeCheck.check`)."
@@ -78,9 +74,6 @@ defmodule BrasilInterface.NfeCheck do
           }
   end
 
-  @item_scale 1_000_000_000_000
-  @decimal_pattern ~r/\A([0-9]+)(?:\.([0-9]+))?\z/
-
   @doc """
   Computes the expected NF-e total (`vNF`, MOC 7.0 Anexo I W16-10) in cents (nfeCheck.R1, nfeCheck.R2).
 
@@ -145,17 +138,7 @@ defmodule BrasilInterface.NfeCheck do
 
   @doc "Checks NCM, CFOP, CST/CSOSN, and item total (`qCom * vUnCom` vs `vProd` with R$ 0.01 tolerance per MOC 7.0 I11-10) of one NF-e item (nfeCheck.R4)."
   @spec check_item(ItemInput.t()) :: [String.t()]
-  def check_item(%ItemInput{} = fields) do
-    []
-    |> add_if(not Ncm.valid?(fields.ncm_code), "invalid_ncm")
-    |> add_if(not Cfop.valid?(fields.cfop_code), "invalid_cfop")
-    |> add_if(
-      not Cst.valid?(fields.tax_situation) and not Csosn.valid?(fields.tax_situation),
-      "invalid_tax_situation"
-    )
-    |> check_item_amounts(fields.quantity, fields.unit_price, fields.item_total_cents)
-    |> Enum.reverse()
-  end
+  def check_item(%ItemInput{} = fields), do: Item.check(fields)
 
   defp non_negative_int?(value), do: is_integer(value) and value >= 0
 
@@ -174,52 +157,6 @@ defmodule BrasilInterface.NfeCheck do
       add_if(issues, invoice_total != expected, "total_mismatch")
     else
       ["negative_amount" | issues]
-    end
-  end
-
-  defp parse_decimal_scaled(value, max_int, max_frac) when is_binary(value) do
-    if String.valid?(value) do
-      case Regex.run(@decimal_pattern, Normalise.trim(value)) do
-        [_match, int_part] -> scale_parts(int_part, "", max_int, max_frac)
-        [_match, int_part, frac_part] -> scale_parts(int_part, frac_part, max_int, max_frac)
-        _other -> nil
-      end
-    else
-      nil
-    end
-  end
-
-  defp parse_decimal_scaled(_value, _max_int, _max_frac), do: nil
-
-  defp scale_parts(int_part, frac_part, max_int, max_frac) do
-    if byte_size(int_part) > max_int or byte_size(frac_part) > max_frac do
-      nil
-    else
-      String.to_integer(int_part <> String.pad_trailing(frac_part, max_frac, "0"))
-    end
-  end
-
-  defp round_half_even_div(numerator, denom) do
-    q = div(numerator, denom)
-    r = rem(numerator, denom)
-    twice = r * 2
-
-    if twice > denom or (twice == denom and rem(q, 2) != 0) do
-      q + 1
-    else
-      q
-    end
-  end
-
-  defp check_item_amounts(issues, quantity, unit_price, item_total) do
-    q_scaled = parse_decimal_scaled(quantity, 11, 4)
-    u_scaled = parse_decimal_scaled(unit_price, 11, 10)
-
-    if is_nil(q_scaled) or is_nil(u_scaled) or not non_negative_int?(item_total) do
-      ["invalid_amount" | issues]
-    else
-      expected_cents = round_half_even_div(q_scaled * u_scaled, @item_scale)
-      add_if(issues, abs(expected_cents - item_total) > 1, "item_total_mismatch")
     end
   end
 end
