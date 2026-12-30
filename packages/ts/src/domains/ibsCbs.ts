@@ -13,7 +13,9 @@ export interface IbsCbsResult {
 }
 
 function isValidRate(value: number): boolean {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= MAX_RATE;
+  return (
+    typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= MAX_RATE
+  );
 }
 
 function isValidBase(value: number): boolean {

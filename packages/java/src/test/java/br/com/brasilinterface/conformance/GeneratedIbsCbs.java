@@ -21,7 +21,9 @@ final class GeneratedIbsCbs {
   /** The arguments of each function, in order. */
   static final Map<String, List<String>> PARAMS =
       Map.ofEntries(
-          Map.entry("ibsCbs.calculate", List.of("baseCents", "cbsRate", "ibsUfRate", "ibsMunRate", "reductionRate")),
+          Map.entry(
+              "ibsCbs.calculate",
+              List.of("baseCents", "cbsRate", "ibsUfRate", "ibsMunRate", "reductionRate")),
           Map.entry("ibsCbs.effectiveRate", List.of("nominalRate", "reductionRate")));
 
   static @Nullable Object dispatch(String fn, List<?> args, Map<?, ?> o) {

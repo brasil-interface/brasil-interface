@@ -28,7 +28,8 @@ public final class IbsCbs {
           "ibsCbs.R1",
           "ibsCbs.effectiveRate: rates must be integers between 0 and 1000000");
     }
-    return mulDivHalfEven(BigInteger.valueOf(nominalRate), BigInteger.valueOf(MAX_RATE - reductionRate));
+    return mulDivHalfEven(
+        BigInteger.valueOf(nominalRate), BigInteger.valueOf(MAX_RATE - reductionRate));
   }
 
   /**

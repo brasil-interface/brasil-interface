@@ -81,7 +81,13 @@ fn call_ibs_cbs_calculate(request: &Request) -> Result<Value, Failure> {
     let ibs_mun_rate = request.int(3);
     let reduction_rate = request.int(4);
     let base_cents = request.int(0);
-    let result = ibs_cbs::calculate(base_cents, cbs_rate, ibs_uf_rate, ibs_mun_rate, reduction_rate)?;
+    let result = ibs_cbs::calculate(
+        base_cents,
+        cbs_rate,
+        ibs_uf_rate,
+        ibs_mun_rate,
+        reduction_rate,
+    )?;
     Ok(ibs_cbs_ibs_cbs_result(&result))
 }
 

@@ -37,8 +37,8 @@ class IbsCbsTest {
   void calculateHandlesLargeBaseWithoutOverflow() {
     long base = 1_000_000_000_000_000L;
     assertEquals(
-        new IbsCbs.IbsCbsResult(9_000_000_000_000L, 1_000_000_000_000L, 0L, 1_000_000_000_000L,
-            10_000_000_000_000L),
+        new IbsCbs.IbsCbsResult(
+            9_000_000_000_000L, 1_000_000_000_000L, 0L, 1_000_000_000_000L, 10_000_000_000_000L),
         IbsCbs.calculate(base, 9000L, 1000L, 0L, 0L));
   }
 

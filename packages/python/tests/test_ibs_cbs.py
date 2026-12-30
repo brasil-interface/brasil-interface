@@ -35,8 +35,8 @@ def test_effective_rate_rounds_half_even(nominal: int, reduction: int, expected:
         (0, -1),
         (1_000_001, 0),
         (0, 1_000_001),
-        (cast("int", True), 0),
-        (0, cast("int", False)),
+        (cast("int", bool(1)), 0),
+        (0, cast("int", bool(0))),
         (cast("int", 1.5), 0),
     ],
 )
@@ -80,7 +80,7 @@ def test_calculate_computes_taxes_and_totals() -> None:
     ("base", "cbs", "uf", "mun", "reduction"),
     [
         (-1, 9_000, 1_000, 0, 0),
-        (cast("int", True), 0, 0, 0, 0),
+        (cast("int", bool(1)), 0, 0, 0, 0),
         (cast("int", 10.0), 0, 0, 0, 0),
         (100, -1, 0, 0, 0),
         (100, 1_000_001, 0, 0, 0),
@@ -93,7 +93,7 @@ def test_calculate_computes_taxes_and_totals() -> None:
     ],
 )
 def test_calculate_rejects_out_of_range(
-    base: int, cbs: int, uf: int, mun: int, reduction: int
+    base: int, cbs: int, uf: int, mun: int, reduction: int,
 ) -> None:
     """Negative base or out-of-range rates raise invalid_input (R1)."""
     with pytest.raises(BrasilInterfaceError) as exc_info:
