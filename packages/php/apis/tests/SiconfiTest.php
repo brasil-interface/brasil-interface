@@ -26,6 +26,7 @@ final class SiconfiTest extends TestCase
         Http::$transport = static function (): never {
             self::fail('a request was made');
         };
+        $this->expectRule(ApiErrorKind::InvalidInput, 'siconfi.R4', static fn() => Siconfi::getRreo('2024', 1, 35));
         $this->expectRule(ApiErrorKind::InvalidArgument, 'siconfi.R4', static fn() => Siconfi::getRreo(0, 1, 35));
         $this->expectRule(ApiErrorKind::InvalidArgument, 'siconfi.R7', static fn() => Siconfi::getRreo(2024, 1, 35, annex: str_repeat('a', 257)));
         $this->expectRule(ApiErrorKind::InvalidArgument, 'siconfi.R7', static fn() => Siconfi::getRreo(2024, 1, 35, annex: "a\xED\xA0\x80"));
@@ -57,6 +58,18 @@ final class SiconfiTest extends TestCase
 
         $this->answer('{"items":[{"cod_ibge":"x","ente":"U","capital":"0","regiao":"BR","uf":null,"esfera":"U","exercicio":2024,"populacao":1,"cnpj":"00000000000100"}],"hasMore":false}');
         $this->expectRule(ApiErrorKind::Upstream, 'C-ERR-2', static fn() => Siconfi::listEntities());
+
+        $this->answer('{"items":[{"cod_ibge":-1,"ente":"U","capital":"0","regiao":"BR","uf":null,"esfera":"U","exercicio":2024,"populacao":1,"cnpj":"00000000000100"}],"hasMore":false}');
+        $this->expectRule(ApiErrorKind::Upstream, 'C-ERR-2', static fn() => Siconfi::listEntities());
+
+        $this->answer('{"items":[{"cod_ibge":1,"ente":"U","capital":"0","regiao":"BR","esfera":"U","exercicio":2024,"populacao":1,"cnpj":"00000000000100"}],"hasMore":false}');
+        $this->expectRule(ApiErrorKind::Upstream, 'C-ERR-2', static fn() => Siconfi::listEntities());
+
+        $this->answer('{"items":["x"],"hasMore":false}');
+        $this->expectRule(ApiErrorKind::Upstream, 'C-ERR-2', static fn() => Siconfi::listEntities());
+        $this->expectRule(ApiErrorKind::Upstream, 'C-ERR-2', static fn() => Siconfi::getRreo(2024, 1, 35));
+        $this->expectRule(ApiErrorKind::Upstream, 'C-ERR-2', static fn() => Siconfi::getRgf(2024, 1, 35, 'E'));
+        $this->expectRule(ApiErrorKind::Upstream, 'C-ERR-2', static fn() => Siconfi::getDca(2024, 35));
 
         $this->answer('{"items":[{"exercicio":2024,"demonstrativo":"RREO Simplificado","periodo":1,"periodicidade":"B","instituicao":"SP","cod_ibge":35,"uf":"SP","populacao":1,"anexo":"RREO-Anexo 01","esfera":"E","rotulo":"L","coluna":"C","cod_conta":"A","conta":"D","valor":10}],"hasMore":false}');
         self::assertCount(1, Siconfi::getRreo(2024, 1, 35, statementType: StatementType::Simplified, annex: 'RREO-Anexo 01'));
