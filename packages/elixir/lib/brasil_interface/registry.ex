@@ -36,6 +36,7 @@ defmodule BrasilInterface.Registry do
     "date" => "BrDate",
     "documentScan" => "DocumentScan",
     "email" => "Email",
+    "govbr" => "Govbr",
     "gtin" => "Gtin",
     "iban" => "Iban",
     "ie" => "Ie",
