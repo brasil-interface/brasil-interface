@@ -113,9 +113,11 @@ func TestEveryFunctionRefusesABadOption(t *testing.T) {
 		"cep.getAddressInfo":               {"01001000"},
 		getInfoByAddress:                   {"SP", "São Paulo", "Paulista"},
 		"siconfi.listEntities":             nil,
-		"siconfi.getRreo":                  {map[string]any{"year": 2024, "period": 1, "entityCode": 3550308}},
-		"siconfi.getRgf":                   {map[string]any{"year": 2024, "period": 1, "entityCode": 3550308, "power": "E"}},
-		"siconfi.getDca":                   {map[string]any{"year": 2023, "entityCode": 3550308}},
+		fnGetRreo:                          {map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 3550308}},
+		fnGetRgf: {
+			map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 3550308, keyPower: "E"},
+		},
+		"siconfi.getDca": {map[string]any{keyYear: 2023, keyEntity: 3550308}},
 	}
 	coverEveryFunction(t, cases)
 	for fn, args := range cases {
@@ -356,9 +358,11 @@ func TestEveryEntryChecksItsArguments(t *testing.T) {
 		"cep.getAddressInfo":               {"01001000"},
 		getInfoByAddress:                   {"SP", "São Paulo", "Paulista"},
 		"siconfi.listEntities":             nil,
-		"siconfi.getRreo":                  {map[string]any{"year": 2024, "period": 1, "entityCode": 3550308}},
-		"siconfi.getRgf":                   {map[string]any{"year": 2024, "period": 1, "entityCode": 3550308, "power": "E"}},
-		"siconfi.getDca":                   {map[string]any{"year": 2023, "entityCode": 3550308}},
+		fnGetRreo:                          {map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 3550308}},
+		fnGetRgf: {
+			map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 3550308, keyPower: "E"},
+		},
+		"siconfi.getDca": {map[string]any{keyYear: 2023, keyEntity: 3550308}},
 	}
 	coverEveryFunction(t, entries)
 	for fn, args := range entries {
@@ -414,17 +418,66 @@ func TestPanicIsACrash(t *testing.T) {
 	}
 }
 
+const (
+	keyYear   = "year"
+	keyEntity = "entityCode"
+	keyPeriod = "period"
+	keyPower  = "power"
+	keyAnnex  = "annex"
+	keyStmt   = "statementType"
+	ruleR4    = "siconfi.R4"
+	fnGetRreo = "siconfi.getRreo"
+	fnGetRgf  = "siconfi.getRgf"
+)
+
 func TestSiconfiBadAndNullOptions(t *testing.T) {
 	t.Parallel()
-	got := answer(t, request(t, "siconfi.getRreo", []any{map[string]any{"year": 2024, "period": 1, "entityCode": 35, "annex": 1}}, ""))
-	want := apiError("siconfi.getRreo", "annex", "siconfi.R7", "field is not a string")
-	if fmt.Sprint(got) != fmt.Sprint(want) {
-		t.Errorf("bad annex field = %v; want %v", got, want)
+	cases := []struct {
+		fn   string
+		body map[string]any
+		want map[string]any
+	}{
+		{
+			fnGetRreo,
+			map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 35, keyAnnex: 1},
+			apiError(fnGetRreo, keyAnnex, "siconfi.R7", "field is not a string"),
+		},
+		{
+			fnGetRreo,
+			map[string]any{keyYear: 0, keyPeriod: 1, keyEntity: 35, keyAnnex: nil, keyStmt: "standard"},
+			apiError(fnGetRreo, keyYear, ruleR4, "year must be between 1 and 9999"),
+		},
+		{
+			fnGetRreo,
+			map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 35, "extra": 1},
+			apiError(fnGetRreo, "extra", "C-OPT-1", "unknown field"),
+		},
+		{
+			fnGetRreo,
+			map[string]any{keyPeriod: 1, keyEntity: 35},
+			apiError(fnGetRreo, keyYear, ruleR4, "missing field"),
+		},
+		{
+			fnGetRreo,
+			map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 35, keyStmt: "bad"},
+			apiError(fnGetRreo, keyStmt, ruleR4, "invalid statementType"),
+		},
+		{
+			fnGetRgf,
+			map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 35},
+			apiError(fnGetRgf, keyPower, "siconfi.R5", "missing field"),
+		},
+		{
+			fnGetRgf,
+			map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 35, keyPower: 1},
+			apiError(fnGetRgf, keyPower, "siconfi.R5", "field is not a string"),
+		},
 	}
-	got = answer(t, request(t, "siconfi.getRreo", []any{map[string]any{"year": 0, "period": 1, "entityCode": 35, "annex": nil, "statementType": "standard"}}, ""))
-	want = apiError("siconfi.getRreo", "year", "siconfi.R4", "year must be between 1 and 9999")
-	if fmt.Sprint(got) != fmt.Sprint(want) {
-		t.Errorf("null annex field = %v; want %v", got, want)
+	for _, tc := range cases {
+		got := answer(t, request(t, tc.fn, []any{tc.body}, ""))
+		if fmt.Sprint(got) != fmt.Sprint(tc.want) {
+			t.Errorf("%s %v = %v; want %v", tc.fn, tc.body, got, tc.want)
+		}
 	}
 }
 

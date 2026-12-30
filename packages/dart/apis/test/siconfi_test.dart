@@ -165,5 +165,51 @@ void main() {
         ),
       ),
     );
+    await expectLater(
+      reg.siconfiEntries['siconfi.getRreo']!([
+        'bad',
+      ], const Options('siconfi.getRreo', {})),
+      throwsA(
+        isA<BrasilInterfaceApiException>().having(
+          (e) => e.rule,
+          'rule',
+          'siconfi.R4',
+        ),
+      ),
+    );
+    await expectLater(
+      reg.siconfiEntries['siconfi.getDca']!([
+        {'year': 'bad', 'entityCode': 35},
+      ], const Options('siconfi.getDca', {})),
+      throwsA(
+        isA<BrasilInterfaceApiException>().having(
+          (e) => e.rule,
+          'rule',
+          'siconfi.R6',
+        ),
+      ),
+    );
+    for (final (fn, body) in [
+      (
+        'siconfi.getRreo',
+        {'year': 2024, 'period': 1, 'entityCode': 35, 'extra': 1},
+      ),
+      (
+        'siconfi.getRgf',
+        {'year': 2024, 'period': 1, 'entityCode': 35, 'power': 'E', 'extra': 1},
+      ),
+      ('siconfi.getDca', {'year': 2024, 'entityCode': 35, 'extra': 1}),
+    ]) {
+      await expectLater(
+        reg.siconfiEntries[fn]!([body], Options(fn, const {})),
+        throwsA(
+          isA<BrasilInterfaceApiException>().having(
+            (e) => e.rule,
+            'rule',
+            'C-OPT-1',
+          ),
+        ),
+      );
+    }
   });
 }

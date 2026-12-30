@@ -7,178 +7,139 @@ import (
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/siconfi"
 )
 
-const notStringMsg = "option is not a string"
+const (
+	notStringMsg    = "option is not a string"
+	fieldQuery      = "query"
+	fieldYear       = "year"
+	fieldPeriod     = "period"
+	fieldEntityCode = "entityCode"
+	fieldAnnex      = "annex"
+)
 
-func queryMap(a []any, i int, rule string) (map[string]any, error) {
+type queryReader struct {
+	m    map[string]any
+	rule string
+	err  error
+}
+
+func openQuery(a []any, i int, rule string, allowed []string) queryReader {
 	if i >= len(a) {
-		return nil, fmt.Errorf("missing argument %d", i)
+		return queryReader{rule: rule, err: fmt.Errorf("missing argument %d", i)}
 	}
 	m, ok := a[i].(map[string]any)
 	if !ok {
-		return nil, invalidArgError{field: "query", rule: rule, message: "query must be an object"}
-	}
-	return m, nil
-}
-
-func checkQueryKeys(m map[string]any, allowed []string) error {
-	for k := range m {
-		if !slices.Contains(allowed, k) {
-			return invalidArgError{field: k, rule: "C-OPT-1", message: "unknown field"}
+		return queryReader{
+			rule: rule,
+			err:  invalidArgError{field: fieldQuery, rule: rule, message: "query must be an object"},
 		}
 	}
-	return nil
+	for k := range m {
+		if !slices.Contains(allowed, k) {
+			return queryReader{rule: rule, err: invalidArgError{field: k, rule: ruleOptKeys, message: "unknown field"}}
+		}
+	}
+	return queryReader{m: m, rule: rule}
 }
 
-func reqIntField(m map[string]any, key, rule string) (int64, error) {
-	v, ok := m[key]
+func (q *queryReader) reqInt(key string) int64 {
+	if q.err != nil {
+		return 0
+	}
+	v, ok := q.m[key]
 	if !ok || v == nil {
-		return 0, invalidArgError{field: key, rule: rule, message: "missing field"}
+		q.err = invalidArgError{field: key, rule: q.rule, message: "missing field"}
+		return 0
 	}
-	n, err := argInt([]any{v}, 0)
-	if err != nil {
-		return 0, err
-	}
-	return n, nil
+	n, _ := argInt([]any{v}, 0)
+	return n
 }
 
-func reqStrField(m map[string]any, key, rule string) (string, error) {
-	v, ok := m[key]
+func (q *queryReader) reqStr(key string) string {
+	if q.err != nil {
+		return ""
+	}
+	v, ok := q.m[key]
 	if !ok || v == nil {
-		return "", invalidArgError{field: key, rule: rule, message: "missing field"}
+		q.err = invalidArgError{field: key, rule: q.rule, message: "missing field"}
+		return ""
 	}
 	s, ok := v.(string)
 	if !ok {
-		return "", invalidArgError{field: key, rule: rule, message: "field is not a string"}
+		q.err = invalidArgError{field: key, rule: q.rule, message: "field is not a string"}
+		return ""
 	}
-	return s, nil
+	return s
 }
 
-func optStrField(m map[string]any, key, rule string) (*string, error) {
-	v, ok := m[key]
+func (q *queryReader) optStr(key, rule string) *string {
+	if q.err != nil {
+		return nil
+	}
+	v, ok := q.m[key]
 	if !ok || v == nil {
-		return nil, nil
+		return nil
 	}
 	s, ok := v.(string)
 	if !ok {
-		return nil, invalidArgError{field: key, rule: rule, message: "field is not a string"}
+		q.err = invalidArgError{field: key, rule: rule, message: "field is not a string"}
+		return nil
 	}
-	return &s, nil
+	return &s
 }
 
-func optEnumField[T ~string](m map[string]any, key, rule string, allowed []T) (*T, error) {
-	s, err := optStrField(m, key, rule)
-	if err != nil || s == nil {
-		return nil, err
+func optEnum[T ~string](q *queryReader, key string, allowed []T) *T {
+	s := q.optStr(key, q.rule)
+	if q.err != nil || s == nil {
+		return nil
 	}
 	v := T(*s)
 	if !slices.Contains(allowed, v) {
-		return nil, invalidArgError{field: key, rule: rule, message: "invalid " + key}
+		q.err = invalidArgError{field: key, rule: q.rule, message: "invalid " + key}
+		return nil
 	}
-	return &v, nil
+	return &v
 }
 
+var (
+	validStatements    = []siconfi.StatementType{siconfi.StatementStandard, siconfi.StatementSimplified}
+	validPeriodicities = []siconfi.Periodicity{siconfi.PeriodicityQuadrimestral, siconfi.PeriodicitySemestral}
+)
+
 func argRreoQuery(a []any, i int) (siconfi.RreoQuery, error) {
-	var zero siconfi.RreoQuery
-	m, err := queryMap(a, i, "siconfi.R4")
-	if err != nil {
-		return zero, err
+	keys := []string{fieldYear, fieldPeriod, fieldEntityCode, "statementType", fieldAnnex}
+	q := openQuery(a, i, "siconfi.R4", keys)
+	out := siconfi.RreoQuery{
+		Year:          q.reqInt(fieldYear),
+		Period:        q.reqInt(fieldPeriod),
+		EntityCode:    q.reqInt(fieldEntityCode),
+		StatementType: optEnum(&q, "statementType", validStatements),
+		Annex:         q.optStr(fieldAnnex, "siconfi.R7"),
 	}
-	if err := checkQueryKeys(m, []string{"year", "period", "entityCode", "statementType", "annex"}); err != nil {
-		return zero, err
-	}
-	y, err := reqIntField(m, "year", "siconfi.R4")
-	if err != nil {
-		return zero, err
-	}
-	p, err := reqIntField(m, "period", "siconfi.R4")
-	if err != nil {
-		return zero, err
-	}
-	e, err := reqIntField(m, "entityCode", "siconfi.R4")
-	if err != nil {
-		return zero, err
-	}
-	stmt, err := optEnumField(m, "statementType", "siconfi.R4", []siconfi.StatementType{
-		siconfi.StatementStandard, siconfi.StatementSimplified,
-	})
-	if err != nil {
-		return zero, err
-	}
-	annex, err := optStrField(m, "annex", "siconfi.R7")
-	if err != nil {
-		return zero, err
-	}
-	return siconfi.RreoQuery{Year: y, Period: p, EntityCode: e, StatementType: stmt, Annex: annex}, nil
+	return out, q.err
 }
 
 func argRgfQuery(a []any, i int) (siconfi.RgfQuery, error) {
-	var zero siconfi.RgfQuery
-	m, err := queryMap(a, i, "siconfi.R5")
-	if err != nil {
-		return zero, err
+	keys := []string{fieldYear, fieldPeriod, fieldEntityCode, "power", "periodicity", "statementType", fieldAnnex}
+	q := openQuery(a, i, "siconfi.R5", keys)
+	out := siconfi.RgfQuery{
+		Year:          q.reqInt(fieldYear),
+		Period:        q.reqInt(fieldPeriod),
+		EntityCode:    q.reqInt(fieldEntityCode),
+		Power:         q.reqStr("power"),
+		Periodicity:   optEnum(&q, "periodicity", validPeriodicities),
+		StatementType: optEnum(&q, "statementType", validStatements),
+		Annex:         q.optStr(fieldAnnex, "siconfi.R7"),
 	}
-	if err := checkQueryKeys(m, []string{
-		"year", "period", "entityCode", "power", "periodicity", "statementType", "annex",
-	}); err != nil {
-		return zero, err
-	}
-	y, err := reqIntField(m, "year", "siconfi.R5")
-	if err != nil {
-		return zero, err
-	}
-	p, err := reqIntField(m, "period", "siconfi.R5")
-	if err != nil {
-		return zero, err
-	}
-	e, err := reqIntField(m, "entityCode", "siconfi.R5")
-	if err != nil {
-		return zero, err
-	}
-	pw, err := reqStrField(m, "power", "siconfi.R5")
-	if err != nil {
-		return zero, err
-	}
-	per, err := optEnumField(m, "periodicity", "siconfi.R5", []siconfi.Periodicity{
-		siconfi.PeriodicityQuadrimestral, siconfi.PeriodicitySemestral,
-	})
-	if err != nil {
-		return zero, err
-	}
-	stmt, err := optEnumField(m, "statementType", "siconfi.R5", []siconfi.StatementType{
-		siconfi.StatementStandard, siconfi.StatementSimplified,
-	})
-	if err != nil {
-		return zero, err
-	}
-	annex, err := optStrField(m, "annex", "siconfi.R7")
-	if err != nil {
-		return zero, err
-	}
-	return siconfi.RgfQuery{
-		Year: y, Period: p, EntityCode: e, Power: pw, Periodicity: per, StatementType: stmt, Annex: annex,
-	}, nil
+	return out, q.err
 }
 
 func argDcaQuery(a []any, i int) (siconfi.DcaQuery, error) {
-	var zero siconfi.DcaQuery
-	m, err := queryMap(a, i, "siconfi.R6")
-	if err != nil {
-		return zero, err
+	keys := []string{fieldYear, fieldEntityCode, fieldAnnex}
+	q := openQuery(a, i, "siconfi.R6", keys)
+	out := siconfi.DcaQuery{
+		Year:       q.reqInt(fieldYear),
+		EntityCode: q.reqInt(fieldEntityCode),
+		Annex:      q.optStr(fieldAnnex, "siconfi.R7"),
 	}
-	if err := checkQueryKeys(m, []string{"year", "entityCode", "annex"}); err != nil {
-		return zero, err
-	}
-	y, err := reqIntField(m, "year", "siconfi.R6")
-	if err != nil {
-		return zero, err
-	}
-	e, err := reqIntField(m, "entityCode", "siconfi.R6")
-	if err != nil {
-		return zero, err
-	}
-	annex, err := optStrField(m, "annex", "siconfi.R7")
-	if err != nil {
-		return zero, err
-	}
-	return siconfi.DcaQuery{Year: y, EntityCode: e, Annex: annex}, nil
+	return out, q.err
 }
