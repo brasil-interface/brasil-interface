@@ -1,0 +1,188 @@
+use openssl::cms::{CMSOptions, CmsContentInfo};
+use openssl::pkcs12::Pkcs12;
+use openssl::stack::Stack;
+use openssl::x509::X509;
+
+use crate::Error;
+
+pub const MAX_PFX_BYTES: usize = 262_144;
+pub const MAX_PASSWORD_BYTES: usize = 1_024;
+
+#[derive(Debug, Clone)]
+pub struct CmsSignInput<'a> {
+    pub content: &'a [u8],
+    pub pfx: &'a [u8],
+    pub password: &'a str,
+    pub hash_algorithm: &'a str,
+}
+
+#[derive(Debug, Clone)]
+pub struct CmsSignature {
+    pub signature: Vec<u8>,
+    pub format: &'static str,
+    pub hash_algorithm: String,
+    pub signer_subject: String,
+    pub signer_serial_number: String,
+}
+
+pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignature, Error> {
+    if input.content.is_empty() {
+        return Err(Error {
+            kind: "invalid_input",
+            function: "cmsSign.sign",
+            field: Some("content"),
+            rule: "cmsSign.R1",
+            message: "content must not be empty".to_string(),
+        });
+    }
+    if input.pfx.is_empty() {
+        return Err(Error {
+            kind: "invalid_input",
+            function: "cmsSign.sign",
+            field: Some("pfx"),
+            rule: "cmsSign.R1",
+            message: "pfx must not be empty".to_string(),
+        });
+    }
+    if input.pfx.len() > MAX_PFX_BYTES {
+        return Err(Error {
+            kind: "invalid_input",
+            function: "cmsSign.sign",
+            field: Some("pfx"),
+            rule: "cmsSign.R1",
+            message: "pfx exceeds maximum size".to_string(),
+        });
+    }
+    if input.password.len() > MAX_PASSWORD_BYTES {
+        return Err(Error {
+            kind: "invalid_argument",
+            function: "cmsSign.sign",
+            field: Some("password"),
+            rule: "cmsSign.R1",
+            message: "password exceeds maximum size".to_string(),
+        });
+    }
+    if !matches!(input.hash_algorithm, "SHA-256" | "SHA-384" | "SHA-512") {
+        return Err(Error {
+            kind: "invalid_argument",
+            function: "cmsSign.sign",
+            field: Some("hash_algorithm"),
+            rule: "cmsSign.R4",
+            message: "unsupported hash algorithm".to_string(),
+        });
+    }
+
+    let pkcs12 = Pkcs12::from_der(input.pfx).map_err(|_| Error {
+        kind: "invalid_input",
+        function: "cmsSign.sign",
+        field: Some("pfx"),
+        rule: "cmsSign.R2",
+        message: "failed to open PKCS#12 container".to_string(),
+    })?;
+
+    let parsed = pkcs12.parse2(input.password).map_err(|_| Error {
+        kind: "invalid_input",
+        function: "cmsSign.sign",
+        field: Some("pfx"),
+        rule: "cmsSign.R2",
+        message: "failed to open PKCS#12 container".to_string(),
+    })?;
+
+    let pkey = parsed.pkey.ok_or_else(|| Error {
+        kind: "invalid_input",
+        function: "cmsSign.sign",
+        field: Some("pfx"),
+        rule: "cmsSign.R2",
+        message: "PKCS#12 missing private key".to_string(),
+    })?;
+    let cert = parsed.cert.ok_or_else(|| Error {
+        kind: "invalid_input",
+        function: "cmsSign.sign",
+        field: Some("pfx"),
+        rule: "cmsSign.R2",
+        message: "PKCS#12 missing certificate".to_string(),
+    })?;
+
+    if let Ok(rsa) = pkey.rsa() {
+        if rsa.size() * 8 < 2048 {
+            return Err(Error {
+                kind: "invalid_input",
+                function: "cmsSign.sign",
+                field: Some("pfx"),
+                rule: "cmsSign.R3",
+                message: "signing key is weaker than RSA-2048".to_string(),
+            });
+        }
+    }
+
+    let mut certs = Stack::<X509>::new().map_err(|_| Error {
+        kind: "invalid_input",
+        function: "cmsSign.sign",
+        field: Some("pfx"),
+        rule: "cmsSign.R5",
+        message: "failed to allocate certificate stack".to_string(),
+    })?;
+    if let Some(ca) = parsed.ca {
+        for c in ca {
+            let _ = certs.push(c);
+        }
+    }
+
+    let flags = CMSOptions::DETACHED | CMSOptions::BINARY;
+    let cms = CmsContentInfo::sign(
+        Some(&cert),
+        Some(&pkey),
+        Some(&certs),
+        Some(input.content),
+        flags,
+    )
+    .map_err(|_| Error {
+        kind: "invalid_input",
+        function: "cmsSign.sign",
+        field: Some("pfx"),
+        rule: "cmsSign.R5",
+        message: "failed to sign CMS payload".to_string(),
+    })?;
+
+    let der = cms.to_der().map_err(|_| Error {
+        kind: "invalid_input",
+        function: "cmsSign.sign",
+        field: Some("pfx"),
+        rule: "cmsSign.R5",
+        message: "failed to encode CMS DER".to_string(),
+    })?;
+
+    let subject = cert
+        .subject_name()
+        .entries()
+        .filter_map(|e| {
+            let k = e.object().nid().short_name().ok()?;
+            let v = e.data().to_string().ok()?;
+            Some(format!("{k}={v}"))
+        })
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .collect::<Vec<_>>()
+        .join(",");
+
+    let serial = cert
+        .serial_number()
+        .to_bn()
+        .ok()
+        .and_then(|bn| bn.to_hex_str().ok())
+        .map(|s| s.to_lowercase().trim_start_matches('0').to_string())
+        .unwrap_or_default();
+
+    Ok(CmsSignature {
+        signature: der,
+        format: "cms_detached_der",
+        hash_algorithm: input.hash_algorithm.to_string(),
+        signer_subject: subject,
+        signer_serial_number: if serial.is_empty() {
+            "0".to_string()
+        } else {
+            serial
+        },
+    })
+}

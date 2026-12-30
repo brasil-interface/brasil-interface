@@ -2,6 +2,7 @@
 //! Uses `openssl` (`X509StoreContext`) for RFC 5280 path validation and `x509-cert` (RustCrypto)
 //! for parsed DER extension/attribute reading (never printed text). Kept out of `brasili` CLI (DEC-601).
 
+pub mod cms_sign;
 pub mod roots;
 
 use openssl::nid::Nid;
