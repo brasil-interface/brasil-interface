@@ -36,7 +36,7 @@ Um registro é `{code, category, message, fix}`: o código de três ou quatro d�
 |---|---|---|---|---|---|
 | `nfeRejection.R1` | Um código cStat tem três ou quatro dígitos ASCII | get, isValid | `nfe-moc-7-0-anexo-i`, §4.4.1-4.4.3; `nfe-nt-2025-002-v162` | official | read |
 | `nfeRejection.R2` | Um valor é válido quando, depois de R1, é um dos 1.113 códigos únicos das tabelas §4.4.1-4.4.3 do MOC 7.0 Anexo I e NTs vigentes até 2026-12-24 (incluindo NT 2025.002 v1.62; 9 colisões ambíguas de 3 dígitos omitidas; DEC-450) | get, isValid | `nfe-moc-7-0-anexo-i`, §4.4.1-4.4.3; `nfe-nt-2025-002-v162` | official | read |
-| `nfeRejection.R3` | `get` devolve `code`, `category` (`processing`, `rejected` ou `denied`), `message` (descrição oficial do MOC 7.0 Anexo I) e `fix` (orientação derivada da regra oficial do MOC 7.0 para os códigos mais comuns, ou `none` para os demais). Devolve `none` quando R1 ou R2 não valem (C-NULL-1) | get | `nfe-moc-7-0-anexo-i`, §4.4.1-4.4.3 | convention | n/a |
+| `nfeRejection.R3` | `get` devolve `code`, `category` (`processing`, `rejected` ou `denied`), `message` (descrição oficial do MOC 7.0 Anexo I ou NT vigente) e `fix` (orientação derivada da regra oficial do MOC 7.0 para os códigos mais comuns, ou `none` para os demais). Devolve `none` quando R1 ou R2 não valem (C-NULL-1) | get | `nfe-moc-7-0-anexo-i`, §4.4.1-4.4.3 | convention | n/a |
 
 ## Casos de borda
 

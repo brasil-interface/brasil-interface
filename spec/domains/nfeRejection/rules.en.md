@@ -36,7 +36,7 @@ A record is `{code, category, message, fix}`: the 3- or 4-digit code, the catego
 |---|---|---|---|---|---|
 | `nfeRejection.R1` | A cStat code has three or four ASCII digits | get, isValid | `nfe-moc-7-0-anexo-i`, §4.4.1-4.4.3; `nfe-nt-2025-002-v162` | official | read |
 | `nfeRejection.R2` | A value is valid when, after R1, it is one of the 1,113 unique codes in MOC 7.0 Anexo I §4.4.1-4.4.3 and in-force NTs through 2026-12-24 (including NT 2025.002 v1.62; 9 ambiguous 3-digit collisions omitted; DEC-450) | get, isValid | `nfe-moc-7-0-anexo-i`, §4.4.1-4.4.3; `nfe-nt-2025-002-v162` | official | read |
-| `nfeRejection.R3` | `get` returns `code`, `category` (`processing`, `rejected`, or `denied`), `message` (official description from MOC 7.0 Anexo I), and `fix` (actionable guidance derived from the official MOC 7.0 rule for common codes, or `none` for the rest). It returns `none` when R1 or R2 does not hold (C-NULL-1) | get | `nfe-moc-7-0-anexo-i`, §4.4.1-4.4.3 | convention | n/a |
+| `nfeRejection.R3` | `get` returns `code`, `category` (`processing`, `rejected`, or `denied`), `message` (official description from MOC 7.0 Anexo I or an in-force NT), and `fix` (actionable guidance derived from the official MOC 7.0 rule for common codes, or `none` for the rest). It returns `none` when R1 or R2 does not hold (C-NULL-1) | get | `nfe-moc-7-0-anexo-i`, §4.4.1-4.4.3 | convention | n/a |
 
 ## Edge cases
 
