@@ -92,40 +92,47 @@ defmodule BrasilInterface.TestPerson do
   # The name, sex, birth date and e-mail (R4, R5, R10).
   defp who(seed, state) do
     names = Data.test_person_names()
+    female = names["female"]
     family = names["family"]
+    family_len = length(family)
 
-    {[sex_draw, first_draw, i, last_draw, mother_draw, year, month, day], state} =
-      draws(state, [2, 30, 30, 29, 30, 55, 12, 28])
-
+    {sex_draw, state1} = draw(2, state)
     sex = if sex_draw == 0, do: "F", else: "M"
-    given = if sex == "F", do: names["female"], else: names["male"]
+    given = if sex == "F", do: female, else: names["male"]
+
+    {[first_draw, i, last_draw, mother_draw, year, month, day], state2} =
+      draws(state1, [length(given), family_len, family_len - 1, length(female), 55, 12, 28])
+
     first = Enum.at(given, first_draw)
     surname = Enum.at(family, i)
-    last = Enum.at(family, rem(i + 1 + last_draw, length(family)))
+    last = Enum.at(family, rem(i + 1 + last_draw, family_len))
 
     fields = %{
       name: "#{first} #{surname} #{last}",
       sex: sex,
       birth_date: "#{1950 + year}-#{pad(month + 1, 2)}-#{pad(day + 1, 2)}",
-      mother_name: "#{Enum.at(names["female"], mother_draw)} #{surname}",
+      mother_name: "#{Enum.at(female, mother_draw)} #{surname}",
       email: String.downcase("#{first}.#{last}.#{seed}@example.com")
     }
 
-    {fields, state}
+    {fields, state2}
+  end
+
+  defp pick_place(state) do
+    places = Data.test_person_places()
+    {place_draw, next} = draw(length(places), state)
+    {Enum.at(places, place_draw), next}
   end
 
   # The place, CPF, phone, CEP and house number (R6 to R9): the place comes first, then the rest.
   defp where(state) do
-    {place_draw, state} = draw(27, state)
-
-    [uf, city, municipality_code, ddd, cep_start, cep_end, region] =
-      Enum.at(Data.test_person_places(), place_draw)
+    {[uf, city, municipality_code, ddd, cep_start, cep_end, region], next} = pick_place(state)
 
     first_cep = String.to_integer(cep_start)
     cep_size = String.to_integer(cep_end) - first_cep + 1
 
     {[region_draw, serial, phone_draw, cep_draw, number], _state} =
-      draws(state, [9, 10_000_000, 100_000_000, cep_size, 9999])
+      draws(next, [9, 10_000_000, 100_000_000, cep_size, 9999])
 
     %{
       cpf: cpf_of(region, region_draw, serial),
