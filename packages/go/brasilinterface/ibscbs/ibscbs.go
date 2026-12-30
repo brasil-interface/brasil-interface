@@ -3,8 +3,7 @@
 package ibscbs
 
 import (
-	"math"
-	"math/bits"
+	"math/big"
 
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/internal/norm"
@@ -39,21 +38,15 @@ func isValidRate(v int64) bool {
 }
 
 // mulDivHalfEven computes roundHalfEven(a * b, 1_000_000) for a >= 0 and 0 <= b <= 1_000_000.
-// Because b <= scale, hi < scale and the rounded quotient is always in 0..a.
 func mulDivHalfEven(a, b int64) int64 {
-	if a <= 0 || b <= 0 {
-		return 0
+	prod := new(big.Int).Mul(big.NewInt(a), big.NewInt(b))
+	q, r := new(big.Int).QuoRem(prod, big.NewInt(scale), new(big.Int))
+	twice := r.Int64() * 2
+	qv := q.Int64()
+	if twice > scale || (twice == scale && qv%2 != 0) {
+		qv++
 	}
-	hi, lo := bits.Mul64(uint64(a), uint64(b))
-	q, r := bits.Div64(hi, lo, scale)
-	twice := r * 2
-	if twice > scale || (twice == scale && q%2 != 0) {
-		q++
-	}
-	if q > math.MaxInt64 {
-		return a
-	}
-	return int64(q)
+	return qv
 }
 
 // EffectiveRate computes the effective rate after reduction in 1/10000 of a percent with HALF_EVEN rounding

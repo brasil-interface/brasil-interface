@@ -1,7 +1,6 @@
 package eval
 
 import (
-	"encoding/json"
 	"errors"
 	"maps"
 	"math"
@@ -61,19 +60,9 @@ func readIbsCbsInts(rec map[string]any) ([]int64, error) {
 }
 
 func asInt64(raw any) (int64, bool) {
-	switch v := raw.(type) {
-	case json.Number:
-		n, err := v.Int64()
-		return n, err == nil
-	case float64:
-		if math.IsNaN(v) || math.IsInf(v, 0) || v != math.Trunc(v) {
-			return 0, false
-		}
-		if v >= math.MaxInt64 || v < math.MinInt64 {
-			return 0, false
-		}
-		return int64(v), true
-	default:
+	v, ok := raw.(float64)
+	if !ok || math.Trunc(v) != v || v >= math.MaxInt64 || v < math.MinInt64 {
 		return 0, false
 	}
+	return int64(v), true
 }
