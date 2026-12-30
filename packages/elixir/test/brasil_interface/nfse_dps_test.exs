@@ -65,12 +65,29 @@ defmodule BrasilInterface.NfseDpsTest do
   end
 
   test "build_id trims, folds ASCII case, and zero-pads fields" do
-    assert NfseDps.build_id("3550308", "2", "47300005000101", "1", "1") == {:ok, @cnpj_id}
+    assert NfseDps.build_id(%NfseDps.IdInput{
+             municipality_code: "3550308",
+             insc_type: "2",
+             insc: "47300005000101",
+             series: "1",
+             number: "1"
+           }) == {:ok, @cnpj_id}
 
-    assert NfseDps.build_id("\u00A03550308 ", " 2 ", " 12abc34501de35 ", " 1 ", " 1 ") ==
-             {:ok, @alnum_id}
+    assert NfseDps.build_id(%NfseDps.IdInput{
+             municipality_code: "\u00A03550308 ",
+             insc_type: " 2 ",
+             insc: " 12abc34501de35 ",
+             series: " 1 ",
+             number: " 1 "
+           }) == {:ok, @alnum_id}
 
-    assert NfseDps.build_id!("3550308", "1", "12345678909", "1", "1") == @cpf_id
+    assert NfseDps.build_id!(%NfseDps.IdInput{
+             municipality_code: "3550308",
+             insc_type: "1",
+             insc: "12345678909",
+             series: "1",
+             number: "1"
+           }) == @cpf_id
   end
 
   test "build_id returns invalid_input with rule nfseDps.R3 and build_id! raises" do
@@ -90,12 +107,31 @@ defmodule BrasilInterface.NfseDpsTest do
     ]
 
     for {mun, tp, insc, ser, num} <- cases do
+      input = %NfseDps.IdInput{
+        municipality_code: mun,
+        insc_type: tp,
+        insc: insc,
+        series: ser,
+        number: num
+      }
+
       assert {:error,
               %Error{kind: :invalid_input, function: "nfseDps.buildId", rule: "nfseDps.R3"}} =
-               NfseDps.build_id(mun, tp, insc, ser, num)
+               NfseDps.build_id(input)
     end
 
-    assert_raise Error, fn -> NfseDps.build_id!("355030", "2", "47300005000101", "1", "1") end
+    assert {:error, %Error{kind: :invalid_argument, function: "nfseDps.buildId", rule: "C-OPT-1"}} =
+             NfseDps.build_id("bad")
+
+    assert_raise Error, fn ->
+      NfseDps.build_id!(%NfseDps.IdInput{
+        municipality_code: "355030",
+        insc_type: "2",
+        insc: "47300005000101",
+        series: "1",
+        number: "1"
+      })
+    end
   end
 
   test "registry: nfseDps entries call their domain" do
@@ -106,8 +142,20 @@ defmodule BrasilInterface.NfseDpsTest do
     assert {:ok, {parse_id, 1, []}} = Registry.fetch("nfseDps.parseId")
     assert parse_id.([@cnpj_id], []) == NfseDps.parse_id(@cnpj_id)
 
-    assert {:ok, {build_id, 5, []}} = Registry.fetch("nfseDps.buildId")
-    assert build_id.(["3550308", "2", "47300005000101", "1", "1"], []) == {:ok, @cnpj_id}
+    assert {:ok, {build_id, 1, []}} = Registry.fetch("nfseDps.buildId")
+
+    assert build_id.(
+             [
+               %{
+                 "municipalityCode" => "3550308",
+                 "inscType" => "2",
+                 "insc" => "47300005000101",
+                 "series" => "1",
+                 "number" => "1"
+               }
+             ],
+             []
+           ) == {:ok, @cnpj_id}
 
     assert Registry.fetch("nfseDps.nope") == :error
   end

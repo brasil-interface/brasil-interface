@@ -9,19 +9,22 @@ class NfseDpsTest < Minitest::Test
   CPF_ID = "DPS355030810001234567890900001000000000000001"
 
   def test_valid_id_accepts_cnpj_alnum_cnpj_cpf_spaces_and_lowercase
-    assert DPS.valid_id?(CNPJ_ID)
-    assert DPS.valid_id?(CNPJ_ALNUM_ID)
-    assert DPS.valid_id?(CPF_ID)
-    assert DPS.valid_id?("  dps 3550308 212abc34501de35 00001 000000000000001  ")
+    valid = [CNPJ_ID, CNPJ_ALNUM_ID, CPF_ID, "  dps 3550308 212abc34501de35 00001 000000000000001  "]
+
+    valid.each { |value| assert DPS.valid_id?(value) }
   end
 
   def test_valid_id_rejects_invalid_values
-    refute DPS.valid_id?("DPS355030811111234567890900001000000000000001")
-    refute DPS.valid_id?("NFS355030824730000500010100001000000000000001")
-    refute DPS.valid_id?("DPS355030834730000500010100001000000000000001")
-    refute DPS.valid_id?("")
-    refute DPS.valid_id?(nil)
-    refute DPS.valid_id?("1" * 257)
+    invalid = [
+      "DPS355030811111234567890900001000000000000001",
+      "NFS355030824730000500010100001000000000000001",
+      "DPS355030834730000500010100001000000000000001",
+      "",
+      nil,
+      "1" * 257
+    ]
+
+    invalid.each { |value| refute DPS.valid_id?(value) }
   end
 
   def test_parse_id_reads_cnpj_and_strips_cpf_prefix
@@ -46,20 +49,32 @@ class NfseDpsTest < Minitest::Test
   end
 
   def test_build_id_pads_and_normalises_fields
-    assert_equal CNPJ_ID, DPS.build_id("3550308", "2", "47300005000101", "1", "1")
-    assert_equal CNPJ_ALNUM_ID, DPS.build_id("\u00A03550308 ", " 2 ", " 12abc34501de35 ", " 1 ", " 1 ")
-    assert_equal CPF_ID, DPS.build_id("3550308", "1", "12345678909", "1", "1")
+    assert_equal CNPJ_ID, DPS.build_id(input("3550308", "2", "47300005000101", "1", "1"))
+    assert_equal CNPJ_ALNUM_ID, DPS.build_id(input("\u00A03550308 ", " 2 ", " 12abc34501de35 ", " 1 ", " 1 "))
+    assert_equal CPF_ID, DPS.build_id(input("3550308", "1", "12345678909", "1", "1"))
   end
 
   def test_build_id_raises_r3_for_invalid_fields
-    assert_error(:invalid_input, "nfseDps.buildId", "nfseDps.R3") { DPS.build_id("355030", "2", "47300005000101", "1", "1") }
-    assert_error(:invalid_input, "nfseDps.buildId", "nfseDps.R3") { DPS.build_id("3550308", "3", "47300005000101", "1", "1") }
-    assert_error(:invalid_input, "nfseDps.buildId", "nfseDps.R3") { DPS.build_id("3550308", "1", "1234567890A", "1", "1") }
-    assert_error(:invalid_input, "nfseDps.buildId", "nfseDps.R3") { DPS.build_id("3550308", "1", "1234567890", "1", "1") }
-    assert_error(:invalid_input, "nfseDps.buildId", "nfseDps.R3") { DPS.build_id("3550308", "2", "4730000500010", "1", "1") }
-    assert_error(:invalid_input, "nfseDps.buildId", "nfseDps.R3") { DPS.build_id("3550308", "2", "47300005000101", "", "1") }
-    assert_error(:invalid_input, "nfseDps.buildId", "nfseDps.R3") { DPS.build_id("3550308", "2", "47300005000101", "123456", "1") }
-    assert_error(:invalid_input, "nfseDps.buildId", "nfseDps.R3") { DPS.build_id("3550308", "2", "47300005000101", "1", "1234567890123456") }
-    assert_error(:invalid_input, "nfseDps.buildId", "nfseDps.R3") { DPS.build_id(nil, "2", "47300005000101", "1", "1") }
+    invalid = [
+      input("355030", "2", "47300005000101", "1", "1"),
+      input("3550308", "3", "47300005000101", "1", "1"),
+      input("3550308", "1", "1234567890A", "1", "1"),
+      input("3550308", "1", "1234567890", "1", "1"),
+      input("3550308", "2", "4730000500010", "1", "1"),
+      input("3550308", "2", "47300005000101", "", "1"),
+      input("3550308", "2", "47300005000101", "123456", "1"),
+      input("3550308", "2", "47300005000101", "1", "1234567890123456"),
+      input(nil, "2", "47300005000101", "1", "1"),
+      input("3550308", "2", nil, "1", "1"),
+      nil
+    ]
+
+    invalid.each { |fields| assert_error(:invalid_input, "nfseDps.buildId", "nfseDps.R3") { DPS.build_id(fields) } }
+  end
+
+  private
+
+  def input(municipality_code, insc_type, insc, series, number)
+    DPS::NfseDpsIdInput.new(municipality_code:, insc_type:, insc:, series:, number:)
   end
 end

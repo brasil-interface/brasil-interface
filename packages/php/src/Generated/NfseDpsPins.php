@@ -17,7 +17,7 @@ final class NfseDpsPins
         $nfseDpsIsValidId = NfseDps::isValidId(...);
         /** @var \Closure(string): (\BrasilInterface\NfseDpsIdInfo) $nfseDpsParseId */
         $nfseDpsParseId = NfseDps::parseId(...);
-        /** @var \Closure(string, string, string, string, string): (string) $nfseDpsBuildId */
+        /** @var \Closure(\BrasilInterface\NfseDpsIdInput): (string) $nfseDpsBuildId */
         $nfseDpsBuildId = NfseDps::buildId(...);
         return [
             $nfseDpsIsValidId,

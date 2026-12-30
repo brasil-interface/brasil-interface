@@ -6,6 +6,7 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Final
 
 from brasil_interface import nfse_dps
+from brasil_interface._json import record
 
 ENTRIES: Final[
     Mapping[str, tuple[Callable[[Sequence[Any], Mapping[str, Any]], object], int, tuple[str, ...]]]
@@ -21,8 +22,8 @@ ENTRIES: Final[
         (),
     ),
     "nfseDps.buildId": (
-        lambda a, _o: nfse_dps.build_id(a[0], a[1], a[2], a[3], a[4]),
-        5,
+        lambda a, _o: nfse_dps.build_id(record("nfseDps.buildId", nfse_dps.NfseDpsIdInput, a[0])),
+        1,
         (),
     ),
 }

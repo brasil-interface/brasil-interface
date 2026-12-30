@@ -5,4 +5,4 @@ use brasil_interface::{Error, nfse_dps};
 
 const _: fn(&str) -> bool = nfse_dps::is_valid_id;
 const _: fn(&str) -> Result<nfse_dps::NfseDpsIdInfo, Error> = nfse_dps::parse_id;
-const _: fn(&str, &str, &str, &str, &str) -> Result<String, Error> = nfse_dps::build_id;
+const _: fn(&nfse_dps::NfseDpsIdInput) -> Result<String, Error> = nfse_dps::build_id;

@@ -21,7 +21,7 @@ Building, validating, and parsing the 45-character National Standard NFS-e DPS (
 |---|---|---|---|---|
 | `nfseDps.isValidId` | predicate | `(value: string) -> bool` | none | none (returns `false`) |
 | `nfseDps.parseId` | inspect | `(value: string) -> record<NfseDpsIdInfo>` | none | `invalid_input` |
-| `nfseDps.buildId` | build | `(municipalityCode: string, inscType: string, insc: string, series: string, number: string) -> string` | none | `invalid_input` |
+| `nfseDps.buildId` | build | `(fields: record<NfseDpsIdInput>) -> string` | none | `invalid_input`, `invalid_argument` |
 
 ## Rules
 

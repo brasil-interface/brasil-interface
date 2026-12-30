@@ -91,21 +91,19 @@ func TestParseId(t *testing.T) {
 func TestBuildId(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		mun, tp, insc, ser, num, want string
+		in   nfsedps.IdInput
+		want string
 	}{
-		{"3550308", "2", "47300005000101", "1", "1", cnpjID},
-		{" 3550308 ", " 2 ", " 12abc34501de35 ", " 1 ", " 1 ", cnpjAlnumID},
-		{"3550308", "1", "12345678909", "1", "1", cpfID},
+		{nfsedps.IdInput{"3550308", "2", "47300005000101", "1", "1"}, cnpjID},
+		{nfsedps.IdInput{" 3550308 ", " 2 ", " 12abc34501de35 ", " 1 ", " 1 "}, cnpjAlnumID},
+		{nfsedps.IdInput{"3550308", "1", "12345678909", "1", "1"}, cpfID},
 	} {
-		got, err := nfsedps.BuildId(tc.mun, tc.tp, tc.insc, tc.ser, tc.num)
+		got, err := nfsedps.BuildId(&tc.in)
 		if err != nil || got != tc.want {
-			t.Errorf(
-				"BuildId(%q, %q, %q, %q, %q) = %q, %v; want %q",
-				tc.mun, tc.tp, tc.insc, tc.ser, tc.num, got, err, tc.want,
-			)
+			t.Errorf("BuildId(%+v) = %q, %v; want %q", tc.in, got, err, tc.want)
 		}
 	}
-	for _, tc := range [][5]string{
+	for _, tc := range []nfsedps.IdInput{
 		{"355030", "2", "47300005000101", "1", "1"},
 		{"\ufeff3550308", "2", "47300005000101", "1", "1"},
 		{"3550308", "3", "47300005000101", "1", "1"},
@@ -118,7 +116,9 @@ func TestBuildId(t *testing.T) {
 		{"3550308", "2", "47300005000101", "1", ""},
 		{"3550308", "2", "47300005000101", "1", "1234567890123456"},
 	} {
-		_, err := nfsedps.BuildId(tc[0], tc[1], tc[2], tc[3], tc[4])
+		_, err := nfsedps.BuildId(&tc)
 		wantError(t, err, brasilinterface.KindInvalidInput, "nfseDps.buildId", "nfseDps.R3")
 	}
+	_, err := nfsedps.BuildId(nil)
+	wantError(t, err, brasilinterface.KindInvalidInput, "nfseDps.buildId", "nfseDps.R3")
 }

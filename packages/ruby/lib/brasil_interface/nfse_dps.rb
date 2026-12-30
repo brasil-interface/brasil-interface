@@ -3,6 +3,9 @@
 module BrasilInterface
   # National NFS-e DPS 45-character identifier (TSIdDPS, v1.01 and v1.02; nfseDps.R1 to nfseDps.R3).
   module NfseDps
+    # The fields `build_id` takes (nfseDps.R3).
+    NfseDpsIdInput = Data.define(:municipality_code, :insc_type, :insc, :series, :number)
+
     # The fields of a valid NFS-e DPS identifier (nfseDps.R2).
     NfseDpsIdInfo = Data.define(:municipality_code, :insc_type, :insc, :series, :number)
 
@@ -38,12 +41,14 @@ module BrasilInterface
     end
 
     # Build a 45-char NFS-e Nacional DPS identifier from its fields (nfseDps.R3).
-    def build_id(municipality_code, insc_type, insc, series, number)
-      mun = Normalise.trim(municipality_code)
-      tp = Normalise.trim(insc_type)
-      doc = Normalise.trim(insc)&.tr("a-z", "A-Z")
-      ser = Normalise.trim(series)
-      num = Normalise.trim(number)
+    def build_id(fields)
+      raise invalid_build("all DPS identifier fields must be strings") unless fields.is_a?(NfseDpsIdInput)
+
+      mun = Normalise.trim(fields.municipality_code)
+      tp = Normalise.trim(fields.insc_type)
+      doc = Normalise.trim(fields.insc)&.tr("a-z", "A-Z")
+      ser = Normalise.trim(fields.series)
+      num = Normalise.trim(fields.number)
 
       if mun.nil? || tp.nil? || doc.nil? || ser.nil? || num.nil?
         raise invalid_build("all DPS identifier fields must be strings")

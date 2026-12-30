@@ -24,7 +24,7 @@ internal static class NfseDpsRegistry
     internal static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> Params =
         new Dictionary<string, IReadOnlyList<string>>
         {
-            ["nfseDps.buildId"] = ["municipalityCode", "inscType", "insc", "series", "number"],
+            ["nfseDps.buildId"] = ["fields"],
             ["nfseDps.isValidId"] = ["value"],
             ["nfseDps.parseId"] = ["value"],
         };
@@ -34,6 +34,6 @@ internal static class NfseDpsRegistry
         {
             ["nfseDps.isValidId"] = r => NfseDps.IsValidId(Args.Str(r, 0)),
             ["nfseDps.parseId"] = r => NfseDps.ParseId(Args.Str(r, 0)),
-            ["nfseDps.buildId"] = r => NfseDps.BuildId(Args.Str(r, 0), Args.Str(r, 1), Args.Str(r, 2), Args.Str(r, 3), Args.Str(r, 4)),
+            ["nfseDps.buildId"] = r => NfseDps.BuildId(Args.Record<NfseDpsIdInput>(r, 0)),
         };
 }

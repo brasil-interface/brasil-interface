@@ -2,15 +2,37 @@
 //! `nfseDps.R1`-`nfseDps.R3`).
 //!
 //! ```
-//! use brasil_interface::nfse_dps;
+//! use brasil_interface::nfse_dps::{self, NfseDpsIdInput};
 //! let id = "DPS355030824730000500010100001000000000000001";
 //! assert!(nfse_dps::is_valid_id(id));
-//! assert_eq!(nfse_dps::build_id("3550308", "2", "47300005000101", "1", "1").unwrap(), id);
+//! let input = NfseDpsIdInput {
+//!     municipality_code: "3550308".to_owned(),
+//!     insc_type: "2".to_owned(),
+//!     insc: "47300005000101".to_owned(),
+//!     series: "1".to_owned(),
+//!     number: "1".to_owned(),
+//! };
+//! assert_eq!(nfse_dps::build_id(&input).unwrap(), id);
 //! ```
 
 use crate::Error;
 use crate::error::invalid_input;
 use crate::norm::{self, Shape, all_digits};
+
+/// Input fields for [`build_id`] (`nfseDps.R3`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NfseDpsIdInput {
+    /// 7-digit IBGE municipality code (`cMun`).
+    pub municipality_code: String,
+    /// `1` for CPF or `2` for CNPJ (`tpInsc`).
+    pub insc_type: String,
+    /// 11-digit CPF (without `000` prefix) or 14-char `[0-9A-Z]` CNPJ.
+    pub insc: String,
+    /// 1-5 digit DPS series (left-padded with zeros to 5).
+    pub series: String,
+    /// 1-15 digit DPS number (left-padded with zeros to 15).
+    pub number: String,
+}
 
 /// Parsed fields of a valid NFS-e Nacional DPS identifier (`nfseDps.R2`).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -88,18 +110,12 @@ pub fn parse_id(value: &str) -> Result<NfseDpsIdInfo, Error> {
 /// # Errors
 ///
 /// [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) when any field breaks `nfseDps.R3`.
-pub fn build_id(
-    municipality_code: &str,
-    insc_type: &str,
-    insc: &str,
-    series: &str,
-    number: &str,
-) -> Result<String, Error> {
-    let mun = norm::trim(municipality_code);
-    let tp = norm::trim(insc_type);
-    let doc = norm::trim(insc).to_ascii_uppercase();
-    let ser = norm::trim(series);
-    let num = norm::trim(number);
+pub fn build_id(fields: &NfseDpsIdInput) -> Result<String, Error> {
+    let mun = norm::trim(&fields.municipality_code);
+    let tp = norm::trim(&fields.insc_type);
+    let doc = norm::trim(&fields.insc).to_ascii_uppercase();
+    let ser = norm::trim(&fields.series);
+    let num = norm::trim(&fields.number);
 
     if mun.len() != 7 || !all_digits(mun) {
         return Err(invalid_input("nfseDps.buildId", "nfseDps.R3"));
@@ -192,18 +208,41 @@ mod tests {
         assert_eq!(err.rule, "nfseDps.R1");
     }
 
+    fn id_input(
+        municipality_code: &str,
+        insc_type: &str,
+        insc: &str,
+        series: &str,
+        number: &str,
+    ) -> NfseDpsIdInput {
+        NfseDpsIdInput {
+            municipality_code: municipality_code.to_owned(),
+            insc_type: insc_type.to_owned(),
+            insc: insc.to_owned(),
+            series: series.to_owned(),
+            number: number.to_owned(),
+        }
+    }
+
     #[test]
     fn builds_and_rejects_bad_fields() {
         assert_eq!(
-            build_id("3550308", "2", "47300005000101", "1", "1").unwrap(),
+            build_id(&id_input("3550308", "2", "47300005000101", "1", "1")).unwrap(),
             CNPJ_ID
         );
         assert_eq!(
-            build_id(" 3550308 ", " 2 ", " 12abc34501de35 ", " 1 ", " 1 ").unwrap(),
+            build_id(&id_input(
+                " 3550308 ",
+                " 2 ",
+                " 12abc34501de35 ",
+                " 1 ",
+                " 1 "
+            ))
+            .unwrap(),
             CNPJ_ALNUM_ID
         );
         assert_eq!(
-            build_id("3550308", "1", "12345678909", "1", "1").unwrap(),
+            build_id(&id_input("3550308", "1", "12345678909", "1", "1")).unwrap(),
             CPF_ID
         );
         for args in [
@@ -218,12 +257,19 @@ mod tests {
             ("3550308", "2", "47300005000101", "1", ""),
             ("3550308", "2", "47300005000101", "1", "1234567890123456"),
         ] {
-            let err = build_id(args.0, args.1, args.2, args.3, args.4).unwrap_err();
+            let err = build_id(&id_input(args.0, args.1, args.2, args.3, args.4)).unwrap_err();
             assert_eq!(err.kind.as_str(), "invalid_input");
             assert_eq!(err.rule, "nfseDps.R3");
         }
         // U+FEFF is not C-NORM-2 whitespace, so it must not be trimmed.
-        let err = build_id("\u{feff}3550308", "2", "47300005000101", "1", "1").unwrap_err();
+        let err = build_id(&id_input(
+            "\u{feff}3550308",
+            "2",
+            "47300005000101",
+            "1",
+            "1",
+        ))
+        .unwrap_err();
         assert_eq!(err.kind.as_str(), "invalid_input");
         assert_eq!(err.rule, "nfseDps.R3");
     }

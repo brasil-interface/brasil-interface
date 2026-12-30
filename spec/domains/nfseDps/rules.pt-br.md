@@ -21,7 +21,7 @@ Montagem, validação e leitura do identificador `Id` de 45 caracteres da DPS (D
 |---|---|---|---|---|
 | `nfseDps.isValidId` | predicate | `(value: string) -> bool` | nenhuma | nenhum (retorna `false`) |
 | `nfseDps.parseId` | inspect | `(value: string) -> record<NfseDpsIdInfo>` | nenhuma | `invalid_input` |
-| `nfseDps.buildId` | build | `(municipalityCode: string, inscType: string, insc: string, series: string, number: string) -> string` | nenhuma | `invalid_input` |
+| `nfseDps.buildId` | build | `(fields: record<NfseDpsIdInput>) -> string` | nenhuma | `invalid_input`, `invalid_argument` |
 
 ## Regras
 

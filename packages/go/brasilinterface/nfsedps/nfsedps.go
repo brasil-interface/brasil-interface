@@ -18,6 +18,15 @@ var shape = &norm.Shape{
 	Lengths:    []int{45},
 }
 
+// IdInput holds the fields for BuildId (nfseDps.R3).
+type IdInput struct {
+	MunicipalityCode string `json:"municipalityCode"`
+	InscType         string `json:"inscType"`
+	Insc             string `json:"insc"`
+	Series           string `json:"series"`
+	Number           string `json:"number"`
+}
+
 // IdInfo is the result of ParseId: the fields of a valid NFS-e DPS identifier (nfseDps.R2).
 type IdInfo struct {
 	MunicipalityCode string `json:"municipalityCode"`
@@ -77,12 +86,15 @@ func validDigitsLen(s string, minLen, maxLen int) bool {
 }
 
 // BuildId builds a 45-character NFS-e DPS identifier from its fields (nfseDps.R1, nfseDps.R3).
-func BuildId(municipalityCode, inscType, insc, series, number string) (string, error) {
-	mun := norm.Trim(municipalityCode)
-	tp := norm.Trim(inscType)
-	doc := norm.Upper(insc)
-	ser := norm.Trim(series)
-	num := norm.Trim(number)
+func BuildId(in *IdInput) (string, error) {
+	if in == nil {
+		return "", invalidBuild("missing fields")
+	}
+	mun := norm.Trim(in.MunicipalityCode)
+	tp := norm.Trim(in.InscType)
+	doc := norm.Upper(in.Insc)
+	ser := norm.Trim(in.Series)
+	num := norm.Trim(in.Number)
 
 	if !validDigitsLen(mun, 7, 7) {
 		return "", invalidBuild("invalid municipalityCode")

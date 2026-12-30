@@ -4,6 +4,7 @@ defmodule BrasilInterface.Registry.NfseDps do
   @moduledoc false
 
   alias BrasilInterface.NfseDps
+  alias BrasilInterface.Wire
 
   @spec fetch(String.t()) :: BrasilInterface.Registry.entry()
   def fetch("nfseDps.isValidId") do
@@ -17,11 +18,12 @@ defmodule BrasilInterface.Registry.NfseDps do
   end
 
   def fetch("nfseDps.buildId") do
-    call = fn [municipality_code, insc_type, insc, series, number], _o ->
-      NfseDps.build_id(municipality_code, insc_type, insc, series, number)
+    call = fn [fields], _o ->
+      fields = Wire.record("nfseDps.buildId", NfseDps.IdInput, fields)
+      NfseDps.build_id(fields)
     end
 
-    {:ok, {call, 5, []}}
+    {:ok, {call, 1, []}}
   end
 
   def fetch(_id), do: :error

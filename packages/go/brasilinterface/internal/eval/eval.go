@@ -31,6 +31,7 @@ const (
 	ruleUnknownOption = "C-OPT-1"
 	ruleOptionValue   = "C-OPT-2"
 	ruleUF            = "C-NORM-9"
+	fieldFields       = "fields"
 )
 
 // messageKey is the key of the error text in a response.

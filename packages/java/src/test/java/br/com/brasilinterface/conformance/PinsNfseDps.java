@@ -11,6 +11,5 @@ final class PinsNfseDps {
 
   static final Function<String, Boolean> NFSE_DPS_IS_VALID_ID = NfseDps::isValidId;
   static final Function<String, NfseDps.NfseDpsIdInfo> NFSE_DPS_PARSE_ID = NfseDps::parseId;
-  static final Function5<String, String, String, String, String, String> NFSE_DPS_BUILD_ID =
-      NfseDps::buildId;
+  static final Function<NfseDps.NfseDpsIdInput, String> NFSE_DPS_BUILD_ID = NfseDps::buildId;
 }

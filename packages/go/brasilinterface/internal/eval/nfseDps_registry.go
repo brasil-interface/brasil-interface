@@ -26,27 +26,11 @@ func init() {
 			return nfsedps.ParseId(v0)
 		},
 		"nfseDps.buildId": func(a []any, _ map[string]any) (any, error) {
-			v0, err := argString(a, 0)
+			v0, err := argNfseDpsIdInput(a, 0)
 			if err != nil {
 				return nil, err
 			}
-			v1, err := argString(a, 1)
-			if err != nil {
-				return nil, err
-			}
-			v2, err := argString(a, 2)
-			if err != nil {
-				return nil, err
-			}
-			v3, err := argString(a, 3)
-			if err != nil {
-				return nil, err
-			}
-			v4, err := argString(a, 4)
-			if err != nil {
-				return nil, err
-			}
-			return nfsedps.BuildId(v0, v1, v2, v3, v4)
+			return nfsedps.BuildId(v0)
 		},
 	})
 	maps.Copy(optionKeys, map[string][]string{
@@ -55,7 +39,7 @@ func init() {
 		"nfseDps.parseId":   {},
 	})
 	maps.Copy(paramNames, map[string][]string{
-		"nfseDps.buildId":   {"municipalityCode", "inscType", "insc", "series", "number"},
+		"nfseDps.buildId":   {"fields"},
 		"nfseDps.isValidId": {"value"},
 		"nfseDps.parseId":   {"value"},
 	})

@@ -11,6 +11,7 @@ from brasil_interface.errors import BrasilInterfaceError, ErrorKind
 
 __all__ = [
     "NfseDpsIdInfo",
+    "NfseDpsIdInput",
     "build_id",
     "is_valid_id",
     "parse_id",
@@ -22,6 +23,17 @@ _CPF_RE: Final = re.compile(r"[0-9]{11}", re.ASCII)
 _CNPJ_RE: Final = re.compile(r"[0-9A-Z]{14}", re.ASCII)
 _SERIES_RE: Final = re.compile(r"[0-9]{1,5}", re.ASCII)
 _NUMBER_RE: Final = re.compile(r"[0-9]{1,15}", re.ASCII)
+
+
+@dataclass(frozen=True, slots=True)
+class NfseDpsIdInput:
+    """Input fields for `build_id` (nfseDps.R3)."""
+
+    municipality_code: str
+    insc_type: str
+    insc: str
+    series: str
+    number: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,19 +89,15 @@ def _trim_field(value: object) -> str:
     return trim(value)
 
 
-def build_id(
-    municipality_code: str,
-    insc_type: str,
-    insc: str,
-    series: str,
-    number: str,
-) -> str:
+def build_id(fields: NfseDpsIdInput) -> str:
     """Build a 45-char NFS-e Nacional DPS identifier from its fields (nfseDps.R1, nfseDps.R3)."""
-    mun = _trim_field(municipality_code)
-    tp = _trim_field(insc_type)
-    doc = _trim_field(insc).translate(_ASCII_UPPER)
-    ser = _trim_field(series)
-    num = _trim_field(number)
+    if not isinstance(fields, NfseDpsIdInput):
+        _fail_build("fields must be an NfseDpsIdInput")
+    mun = _trim_field(fields.municipality_code)
+    tp = _trim_field(fields.insc_type)
+    doc = _trim_field(fields.insc).translate(_ASCII_UPPER)
+    ser = _trim_field(fields.series)
+    num = _trim_field(fields.number)
 
     if _MUN_RE.fullmatch(mun) is None:
         _fail_build("invalid municipalityCode")

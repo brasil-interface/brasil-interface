@@ -79,20 +79,41 @@ void main() {
 
   test('buildId trims, uppercases ASCII, and zero-pads fields', () {
     expect(
-      nfse_dps.buildId('3550308', '2', '47300005000101', '1', '1'),
+      nfse_dps.buildId(
+        const nfse_dps.NfseDpsIdInput(
+          municipalityCode: '3550308',
+          inscType: '2',
+          insc: '47300005000101',
+          series: '1',
+          number: '1',
+        ),
+      ),
       _cnpjId,
     );
     expect(
       nfse_dps.buildId(
-        '\u00A03550308 ',
-        ' 2 ',
-        ' 12abc34501de35 ',
-        ' 1 ',
-        ' 1 ',
+        const nfse_dps.NfseDpsIdInput(
+          municipalityCode: '\u00A03550308 ',
+          inscType: ' 2 ',
+          insc: ' 12abc34501de35 ',
+          series: ' 1 ',
+          number: ' 1 ',
+        ),
       ),
       _alnumId,
     );
-    expect(nfse_dps.buildId('3550308', '1', '12345678909', '1', '1'), _cpfId);
+    expect(
+      nfse_dps.buildId(
+        const nfse_dps.NfseDpsIdInput(
+          municipalityCode: '3550308',
+          inscType: '1',
+          insc: '12345678909',
+          series: '1',
+          number: '1',
+        ),
+      ),
+      _cpfId,
+    );
   });
 
   test('buildId throws invalid_input with rule nfseDps.R3 on bad fields', () {
@@ -110,7 +131,15 @@ void main() {
     ];
     for (final (mun, tp, insc, ser, num) in cases) {
       expect(
-        () => nfse_dps.buildId(mun, tp, insc, ser, num),
+        () => nfse_dps.buildId(
+          nfse_dps.NfseDpsIdInput(
+            municipalityCode: mun,
+            inscType: tp,
+            insc: insc,
+            series: ser,
+            number: num,
+          ),
+        ),
         _error(
           nfse_dps.ErrorKind.invalidInput,
           'nfseDps.buildId',

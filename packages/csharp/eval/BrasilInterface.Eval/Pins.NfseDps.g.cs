@@ -10,7 +10,7 @@ namespace BrasilInterface.Eval;
 // library fails to compile here.
 internal delegate bool PinNfseDpsIsValidId(string? value);
 internal delegate NfseDpsIdInfo PinNfseDpsParseId(string? value);
-internal delegate string PinNfseDpsBuildId(string? municipalityCode, string? inscType, string? insc, string? series, string? number);
+internal delegate string PinNfseDpsBuildId(NfseDpsIdInput? fields);
 
 internal static partial class Pins
 {

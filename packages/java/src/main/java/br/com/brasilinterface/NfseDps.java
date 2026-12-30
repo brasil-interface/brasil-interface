@@ -19,6 +19,14 @@ public final class NfseDps {
 
   private NfseDps() {}
 
+  /** Fields required to build an NFS-e Nacional DPS identifier (nfseDps.R3). */
+  public record NfseDpsIdInput(
+      @Nullable String municipalityCode,
+      @Nullable String inscType,
+      @Nullable String insc,
+      @Nullable String series,
+      @Nullable String number) {}
+
   /** Parsed fields of an NFS-e Nacional DPS identifier (TSIdDPS, nfseDps.R2). */
   public record NfseDpsIdInfo(
       String municipalityCode, String inscType, String insc, String series, String number) {}
@@ -41,24 +49,20 @@ public final class NfseDps {
   }
 
   /** Builds a 45-char NFS-e Nacional DPS identifier from its fields (nfseDps.R3). */
-  public static String buildId(
-      @Nullable String municipalityCode,
-      @Nullable String inscType,
-      @Nullable String insc,
-      @Nullable String series,
-      @Nullable String number) {
-    if (municipalityCode == null
-        || inscType == null
-        || insc == null
-        || series == null
-        || number == null) {
+  public static String buildId(@Nullable NfseDpsIdInput fields) {
+    if (fields == null
+        || fields.municipalityCode() == null
+        || fields.inscType() == null
+        || fields.insc() == null
+        || fields.series() == null
+        || fields.number() == null) {
       throw invalidBuild("all DPS identifier fields must be strings");
     }
-    String mun = Normalise.trim(municipalityCode);
-    String tp = Normalise.trim(inscType);
-    String doc = foldUpper(Normalise.trim(insc));
-    String ser = Normalise.trim(series);
-    String num = Normalise.trim(number);
+    String mun = Normalise.trim(fields.municipalityCode());
+    String tp = Normalise.trim(fields.inscType());
+    String doc = foldUpper(Normalise.trim(fields.insc()));
+    String ser = Normalise.trim(fields.series());
+    String num = Normalise.trim(fields.number());
 
     if (!SEVEN_DIGITS.matcher(mun).matches()) {
       throw invalidBuild("invalid municipalityCode");

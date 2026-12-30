@@ -7,6 +7,7 @@ namespace BrasilInterface\Tests;
 use BrasilInterface\BrasilInterfaceException;
 use BrasilInterface\ErrorKind;
 use BrasilInterface\NfseDps;
+use BrasilInterface\NfseDpsIdInput;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -79,9 +80,18 @@ final class NfseDpsTest extends TestCase
 
     public function testBuildIdBuildsAndPadsFields(): void
     {
-        self::assertSame(self::CNPJ_ID, NfseDps::buildId('3550308', '2', '47300005000101', '1', '1'));
-        self::assertSame(self::ALNUM_ID, NfseDps::buildId("\u{00A0}3550308 ", ' 2 ', ' 12abc34501de35 ', ' 1 ', ' 1 '));
-        self::assertSame(self::CPF_ID, NfseDps::buildId('3550308', '1', '12345678909', '1', '1'));
+        self::assertSame(
+            self::CNPJ_ID,
+            NfseDps::buildId(new NfseDpsIdInput('3550308', '2', '47300005000101', '1', '1')),
+        );
+        self::assertSame(
+            self::ALNUM_ID,
+            NfseDps::buildId(new NfseDpsIdInput("\u{00A0}3550308 ", ' 2 ', ' 12abc34501de35 ', ' 1 ', ' 1 ')),
+        );
+        self::assertSame(
+            self::CPF_ID,
+            NfseDps::buildId(new NfseDpsIdInput('3550308', '1', '12345678909', '1', '1')),
+        );
     }
 
     /** @return iterable<string, array{string, string, string, string, string}> */
@@ -111,7 +121,7 @@ final class NfseDpsTest extends TestCase
         $this->expectInvalidInput(
             'nfseDps.buildId',
             'nfseDps.R3',
-            fn() => NfseDps::buildId($municipalityCode, $inscType, $insc, $series, $number),
+            fn() => NfseDps::buildId(new NfseDpsIdInput($municipalityCode, $inscType, $insc, $series, $number)),
         );
     }
 

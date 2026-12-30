@@ -54,23 +54,39 @@ class NfseDpsTest {
 
   @Test
   void buildIdTrimsUpperCasesAndZeroPadsFields() {
-    assertEquals(CNPJ_ID, NfseDps.buildId("3550308", "2", "47300005000101", "1", "1"));
+    assertEquals(CNPJ_ID, NfseDps.buildId(input("3550308", "2", "47300005000101", "1", "1")));
     assertEquals(
-        CNPJ_ALNUM_ID, NfseDps.buildId("\u00A03550308 ", " 2 ", " 12abc34501de35 ", " 1 ", " 1 "));
-    assertEquals(CPF_ID, NfseDps.buildId("3550308", "1", "12345678909", "1", "1"));
+        CNPJ_ALNUM_ID,
+        NfseDps.buildId(input("\u00A03550308 ", " 2 ", " 12abc34501de35 ", " 1 ", " 1 ")));
+    assertEquals(CPF_ID, NfseDps.buildId(input("3550308", "1", "12345678909", "1", "1")));
   }
 
   @Test
   void buildIdRaisesInvalidInputWithRuleR3() {
-    assertBuildRule("355030", "2", "47300005000101", "1", "1");
-    assertBuildRule("3550308", "3", "47300005000101", "1", "1");
-    assertBuildRule("3550308", "1", "1234567890A", "1", "1");
-    assertBuildRule("3550308", "1", "1234567890", "1", "1");
-    assertBuildRule("3550308", "2", "4730000500010", "1", "1");
-    assertBuildRule("3550308", "2", "47300005000101", "", "1");
-    assertBuildRule("3550308", "2", "47300005000101", "123456", "1");
-    assertBuildRule("3550308", "2", "47300005000101", "1", "1234567890123456");
-    assertBuildRule(null, "2", "47300005000101", "1", "1");
+    assertBuildRule(input("355030", "2", "47300005000101", "1", "1"));
+    assertBuildRule(input("3550308", "3", "47300005000101", "1", "1"));
+    assertBuildRule(input("3550308", "1", "1234567890A", "1", "1"));
+    assertBuildRule(input("3550308", "1", "1234567890", "1", "1"));
+    assertBuildRule(input("3550308", "2", "4730000500010", "1", "1"));
+    assertBuildRule(input("3550308", "2", "4730000500010{", "1", "1"));
+    assertBuildRule(input("3550308", "2", "47300005000101", "", "1"));
+    assertBuildRule(input("3550308", "2", "47300005000101", "123456", "1"));
+    assertBuildRule(input("3550308", "2", "47300005000101", "1", "1234567890123456"));
+    assertBuildRule(input(null, "2", "47300005000101", "1", "1"));
+    assertBuildRule(input("3550308", null, "47300005000101", "1", "1"));
+    assertBuildRule(input("3550308", "2", null, "1", "1"));
+    assertBuildRule(input("3550308", "2", "47300005000101", null, "1"));
+    assertBuildRule(input("3550308", "2", "47300005000101", "1", null));
+    assertBuildRule(null);
+  }
+
+  private static NfseDps.NfseDpsIdInput input(
+      @Nullable String municipalityCode,
+      @Nullable String inscType,
+      @Nullable String insc,
+      @Nullable String series,
+      @Nullable String number) {
+    return new NfseDps.NfseDpsIdInput(municipalityCode, inscType, insc, series, number);
   }
 
   private static void assertParseRule(@Nullable String value) {
@@ -81,16 +97,9 @@ class NfseDpsTest {
     assertEquals("nfseDps.R1", e.getRule());
   }
 
-  private static void assertBuildRule(
-      @Nullable String municipalityCode,
-      @Nullable String inscType,
-      @Nullable String insc,
-      @Nullable String series,
-      @Nullable String number) {
+  private static void assertBuildRule(NfseDps.@Nullable NfseDpsIdInput fields) {
     BrasilInterfaceException e =
-        assertThrows(
-            BrasilInterfaceException.class,
-            () -> NfseDps.buildId(municipalityCode, inscType, insc, series, number));
+        assertThrows(BrasilInterfaceException.class, () -> NfseDps.buildId(fields));
     assertEquals(ErrorKind.INVALID_INPUT, e.getKind());
     assertEquals("nfseDps.buildId", e.getFunction());
     assertEquals("nfseDps.R3", e.getRule());

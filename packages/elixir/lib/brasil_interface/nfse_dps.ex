@@ -8,6 +8,20 @@ defmodule BrasilInterface.NfseDps do
   alias BrasilInterface.Error
   alias BrasilInterface.Normalise
 
+  defmodule IdInput do
+    @moduledoc "Input fields for `build_id/1` (`TSIdDPS`, nfseDps.R3)."
+    @enforce_keys [:municipality_code, :insc_type, :insc, :series, :number]
+    defstruct [:municipality_code, :insc_type, :insc, :series, :number]
+
+    @type t :: %__MODULE__{
+            municipality_code: String.t() | nil,
+            insc_type: String.t() | nil,
+            insc: String.t() | nil,
+            series: String.t() | nil,
+            number: String.t() | nil
+          }
+  end
+
   defmodule Info do
     @moduledoc "Parsed fields of a National NFS-e DPS identifier (`TSIdDPS`, nfseDps.R2)."
     defstruct [:municipality_code, :insc_type, :insc, :series, :number]
@@ -71,13 +85,13 @@ defmodule BrasilInterface.NfseDps do
   end
 
   @doc "Builds a 45-char National NFS-e DPS identifier from its fields (nfseDps.R3)."
-  @spec build_id(term(), term(), term(), term(), term()) ::
-          {:ok, String.t()} | {:error, Error.t()}
-  def build_id(municipality_code, insc_type, insc, series, number) do
-    with {:ok, mun} <- check_pattern(municipality_code, @mun_pattern, "invalid municipalityCode"),
-         {:ok, tp, padded_insc} <- validate_insc(insc_type, insc),
-         {:ok, ser} <- check_pattern(series, @series_pattern, "invalid series or number"),
-         {:ok, num} <- check_pattern(number, @number_pattern, "invalid series or number") do
+  @spec build_id(term()) :: {:ok, String.t()} | {:error, Error.t()}
+  def build_id(%IdInput{} = fields) do
+    with {:ok, mun} <-
+           check_pattern(fields.municipality_code, @mun_pattern, "invalid municipalityCode"),
+         {:ok, tp, padded_insc} <- validate_insc(fields.insc_type, fields.insc),
+         {:ok, ser} <- check_pattern(fields.series, @series_pattern, "invalid series or number"),
+         {:ok, num} <- check_pattern(fields.number, @number_pattern, "invalid series or number") do
       {:ok,
        "DPS" <>
          mun <>
@@ -88,11 +102,21 @@ defmodule BrasilInterface.NfseDps do
     end
   end
 
-  @doc "Like `build_id/5`, raising on error."
-  @spec build_id!(term(), term(), term(), term(), term()) :: String.t()
-  def build_id!(municipality_code, insc_type, insc, series, number) do
-    municipality_code
-    |> build_id(insc_type, insc, series, number)
+  def build_id(_other) do
+    {:error,
+     Error.bad_argument(
+       "nfseDps.buildId",
+       "fields",
+       "C-OPT-1",
+       "nfseDps.buildId: fields must be an object"
+     )}
+  end
+
+  @doc "Like `build_id/1`, raising on error."
+  @spec build_id!(IdInput.t()) :: String.t()
+  def build_id!(fields) do
+    fields
+    |> build_id()
     |> Error.unwrap!()
   end
 

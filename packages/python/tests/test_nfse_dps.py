@@ -6,7 +6,7 @@ from typing import cast
 import pytest
 
 from brasil_interface import BrasilInterfaceError, ErrorKind, nfse_dps
-from brasil_interface.nfse_dps import NfseDpsIdInfo
+from brasil_interface.nfse_dps import NfseDpsIdInfo, NfseDpsIdInput
 
 CNPJ_ID = "DPS355030824730000500010100001000000000000001"
 CNPJ_ALNUM_ID = "DPS3550308212ABC34501DE3500001000000000000001"
@@ -79,9 +79,12 @@ def test_parse_id_raises_invalid_input_for_bad_value() -> None:
 
 def test_build_id_builds_cnpj_and_cpf_ids() -> None:
     """build_id trims fields, upper-cases ASCII insc, and zero-pads CPF/series/number (R3)."""
-    assert nfse_dps.build_id("3550308", "2", "47300005000101", "1", "1") == CNPJ_ID
-    assert nfse_dps.build_id(" 3550308 ", " 2 ", " 12abc34501de35 ", " 1 ", " 1 ") == CNPJ_ALNUM_ID
-    assert nfse_dps.build_id("3550308", "1", "12345678909", "1", "1") == CPF_ID
+    assert nfse_dps.build_id(NfseDpsIdInput("3550308", "2", "47300005000101", "1", "1")) == CNPJ_ID
+    assert (
+        nfse_dps.build_id(NfseDpsIdInput(" 3550308 ", " 2 ", " 12abc34501de35 ", " 1 ", " 1 "))
+        == CNPJ_ALNUM_ID
+    )
+    assert nfse_dps.build_id(NfseDpsIdInput("3550308", "1", "12345678909", "1", "1")) == CPF_ID
 
 
 @pytest.mark.parametrize(
@@ -105,7 +108,16 @@ def test_build_id_builds_cnpj_and_cpf_ids() -> None:
 def test_build_id_rejects_bad_fields(args: tuple[str, str, str, str, str]) -> None:
     """Out-of-shape or non-string fields raise invalid_input naming nfseDps.R3."""
     with pytest.raises(BrasilInterfaceError) as caught:
-        nfse_dps.build_id(*args)
+        nfse_dps.build_id(NfseDpsIdInput(*args))
+    assert caught.value.kind == ErrorKind.INVALID_INPUT
+    assert caught.value.function == "nfseDps.buildId"
+    assert caught.value.rule == "nfseDps.R3"
+
+
+def test_build_id_rejects_non_input_record() -> None:
+    """Passing a non-NfseDpsIdInput raises invalid_input naming nfseDps.R3."""
+    with pytest.raises(BrasilInterfaceError) as caught:
+        nfse_dps.build_id(cast("NfseDpsIdInput", "bad"))
     assert caught.value.kind == ErrorKind.INVALID_INPUT
     assert caught.value.function == "nfseDps.buildId"
     assert caught.value.rule == "nfseDps.R3"

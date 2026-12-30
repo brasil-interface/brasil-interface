@@ -23,7 +23,7 @@ final class GeneratedNfseDps {
   /** The arguments of each function, in order. */
   static final Map<String, List<String>> PARAMS =
       Map.ofEntries(
-          Map.entry("nfseDps.buildId", List.of("municipalityCode", "inscType", "insc", "series", "number")),
+          Map.entry("nfseDps.buildId", List.of("fields")),
           Map.entry("nfseDps.isValidId", List.of("value")),
           Map.entry("nfseDps.parseId", List.of("value")));
 
@@ -48,12 +48,18 @@ final class GeneratedNfseDps {
   }
 
   private static @Nullable Object nfseDpsBuildId(List<?> args) {
-    var municipalityCode = Adapter.text(args, 0);
-    var inscType = Adapter.text(args, 1);
-    var insc = Adapter.text(args, 2);
-    var series = Adapter.text(args, 3);
-    var number = Adapter.text(args, 4);
-    return NfseDps.buildId(municipalityCode, inscType, insc, series, number);
+    var fields = nfseDpsIdInput("nfseDps.buildId", args, 0);
+    return NfseDps.buildId(fields);
+  }
+
+  private static NfseDps.NfseDpsIdInput nfseDpsIdInput(String fn, List<?> args, int index) {
+    var json = Adapter.object(fn, args, index, NfseDps.NfseDpsIdInput.class);
+    return new NfseDps.NfseDpsIdInput(
+        Adapter.field(json, fn, "municipalityCode"),
+        Adapter.field(json, fn, "inscType"),
+        Adapter.field(json, fn, "insc"),
+        Adapter.field(json, fn, "series"),
+        Adapter.field(json, fn, "number"));
   }
 
   private static Object nfseDpsIdInfoJson(NfseDps.NfseDpsIdInfo i) {

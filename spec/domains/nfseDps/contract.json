@@ -21,6 +21,13 @@
     "mask": null
   },
   "types": {
+    "NfseDpsIdInput": {
+      "municipalityCode": "string",
+      "inscType": "string",
+      "insc": "string",
+      "series": "string",
+      "number": "string"
+    },
     "NfseDpsIdInfo": {
       "municipalityCode": "string",
       "inscType": "string",
@@ -110,16 +117,10 @@
         "pt-BR": "Monta o identificador DPS de 45 caracteres a partir dos seus campos.",
         "en": "Builds the 45-character DPS identifier from its fields."
       },
-      "params": [
-        { "name": "municipalityCode", "type": "string" },
-        { "name": "inscType", "type": "string" },
-        { "name": "insc", "type": "string" },
-        { "name": "series", "type": "string" },
-        { "name": "number", "type": "string" }
-      ],
+      "params": [{ "name": "fields", "type": "record<NfseDpsIdInput>" }],
       "returns": { "type": "string" },
       "rules": ["nfseDps.R1", "nfseDps.R3"],
-      "errors": ["invalid_input"]
+      "errors": ["invalid_input", "invalid_argument"]
     }
   },
   "cases": [
@@ -214,7 +215,15 @@
     {
       "id": "nfseDps.buildId.0001",
       "fn": "nfseDps.buildId",
-      "args": ["3550308", "2", "47300005000101", "1", "1"],
+      "args": [
+        {
+          "municipalityCode": "3550308",
+          "inscType": "2",
+          "insc": "47300005000101",
+          "series": "1",
+          "number": "1"
+        }
+      ],
       "expect": { "returns": "DPS355030824730000500010100001000000000000001" },
       "rules": ["nfseDps.R1", "nfseDps.R3"],
       "source": { "kind": "derived", "rule": "nfseDps.R3" }
@@ -222,7 +231,15 @@
     {
       "id": "nfseDps.buildId.0002",
       "fn": "nfseDps.buildId",
-      "args": ["3550308", "1", "12345678909", "1", "1"],
+      "args": [
+        {
+          "municipalityCode": "3550308",
+          "inscType": "1",
+          "insc": "12345678909",
+          "series": "1",
+          "number": "1"
+        }
+      ],
       "expect": { "returns": "DPS355030810001234567890900001000000000000001" },
       "rules": ["nfseDps.R1", "nfseDps.R3"],
       "source": { "kind": "derived", "rule": "nfseDps.R3" }
@@ -230,7 +247,15 @@
     {
       "id": "nfseDps.buildId.0003",
       "fn": "nfseDps.buildId",
-      "args": ["355030", "2", "47300005000101", "1", "1"],
+      "args": [
+        {
+          "municipalityCode": "355030",
+          "inscType": "2",
+          "insc": "47300005000101",
+          "series": "1",
+          "number": "1"
+        }
+      ],
       "expect": { "error": { "kind": "invalid_input", "rule": "nfseDps.R3" } },
       "rules": ["nfseDps.R3"],
       "source": { "kind": "derived", "rule": "nfseDps.R3" }

@@ -5,11 +5,5 @@ typedef PinNfseDpsIsValidId = bool Function(String value);
 const PinNfseDpsIsValidId pinNfseDpsIsValidId = nfse_dps.isValidId;
 typedef PinNfseDpsParseId = nfse_dps.NfseDpsIdInfo Function(String value);
 const PinNfseDpsParseId pinNfseDpsParseId = nfse_dps.parseId;
-typedef PinNfseDpsBuildId = String Function(
-  String municipalityCode,
-  String inscType,
-  String insc,
-  String series,
-  String number,
-);
+typedef PinNfseDpsBuildId = String Function(nfse_dps.NfseDpsIdInput fields);
 const PinNfseDpsBuildId pinNfseDpsBuildId = nfse_dps.buildId;

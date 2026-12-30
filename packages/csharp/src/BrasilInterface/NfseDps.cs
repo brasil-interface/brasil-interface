@@ -2,6 +2,25 @@ using System.Buffers;
 
 namespace BrasilInterface;
 
+/// <summary>Fields of an NFS-e Nacional DPS identifier for <see cref="NfseDps.BuildId(NfseDpsIdInput?)"/> (nfseDps.R3).</summary>
+public sealed record NfseDpsIdInput
+{
+    /// <summary>Seven-digit IBGE municipality code.</summary>
+    public required string MunicipalityCode { get; init; }
+
+    /// <summary>Inscription type: <c>"1"</c> for CPF or <c>"2"</c> for CNPJ.</summary>
+    public required string InscType { get; init; }
+
+    /// <summary>Eleven-digit CPF or fourteen-character alphanumeric CNPJ.</summary>
+    public required string Insc { get; init; }
+
+    /// <summary>DPS series (1 to 5 digits, left-padded with zeros).</summary>
+    public required string Series { get; init; }
+
+    /// <summary>DPS number (1 to 15 digits, left-padded with zeros).</summary>
+    public required string Number { get; init; }
+}
+
 /// <summary>Parsed fields of an NFS-e Nacional DPS identifier (TSIdDPS, nfseDps.R2).</summary>
 public sealed record NfseDpsIdInfo(
     string MunicipalityCode,
@@ -33,23 +52,23 @@ public static class NfseDps
     }
 
     /// <summary>Builds a 45-char NFS-e Nacional DPS identifier from its fields (nfseDps.R3).</summary>
-    public static string BuildId(
-        string? municipalityCode,
-        string? inscType,
-        string? insc,
-        string? series,
-        string? number)
+    public static string BuildId(NfseDpsIdInput? fields)
     {
-        if (municipalityCode is null || inscType is null || insc is null || series is null || number is null)
+        if (fields is null
+            || fields.MunicipalityCode is null
+            || fields.InscType is null
+            || fields.Insc is null
+            || fields.Series is null
+            || fields.Number is null)
         {
             throw InvalidBuild("all DPS identifier fields must be strings");
         }
 
-        string mun = Normalise.Trim(municipalityCode);
-        string tp = Normalise.Trim(inscType);
-        string doc = FoldAscii(Normalise.Trim(insc));
-        string ser = Normalise.Trim(series);
-        string num = Normalise.Trim(number);
+        string mun = Normalise.Trim(fields.MunicipalityCode);
+        string tp = Normalise.Trim(fields.InscType);
+        string doc = FoldAscii(Normalise.Trim(fields.Insc));
+        string ser = Normalise.Trim(fields.Series);
+        string num = Normalise.Trim(fields.Number);
 
         if (mun.Length != 7 || !AllDigits(mun))
         {

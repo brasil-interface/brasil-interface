@@ -16,7 +16,7 @@ final class NfseDpsRegistry
         return [
             'nfseDps.isValidId' => static fn(array $args, array $options): mixed => NfseDps::isValidId(value: \BrasilInterface\Generated\Readers::argText('value', $args[0])),
             'nfseDps.parseId' => static fn(array $args, array $options): mixed => NfseDps::parseId(value: \BrasilInterface\Generated\Readers::argText('value', $args[0])),
-            'nfseDps.buildId' => static fn(array $args, array $options): mixed => NfseDps::buildId(inscType: \BrasilInterface\Generated\Readers::argText('inscType', $args[1]), insc: \BrasilInterface\Generated\Readers::argText('insc', $args[2]), series: \BrasilInterface\Generated\Readers::argText('series', $args[3]), number: \BrasilInterface\Generated\Readers::argText('number', $args[4]), municipalityCode: \BrasilInterface\Generated\Readers::argText('municipalityCode', $args[0])),
+            'nfseDps.buildId' => static fn(array $args, array $options): mixed => NfseDps::buildId(fields: self::nfseDpsIdInput('nfseDps.buildId', 'fields', $args[0])),
         ];
     }
 
@@ -34,9 +34,30 @@ final class NfseDpsRegistry
     public static function params(): array
     {
         return [
-            'nfseDps.buildId' => ['municipalityCode', 'inscType', 'insc', 'series', 'number'],
+            'nfseDps.buildId' => ['fields'],
             'nfseDps.isValidId' => ['value'],
             'nfseDps.parseId' => ['value'],
         ];
+    }
+
+    private static function nfseDpsIdInput(string $fn, string $arg, mixed $json): \BrasilInterface\NfseDpsIdInput
+    {
+        if (!$json instanceof \stdClass) {
+            throw \BrasilInterface\BrasilInterfaceException::badArgument($fn, $arg, "C-OPT-1", "{$arg} must be an object");
+        }
+        $given = get_object_vars($json);
+        $unknown = array_diff_key($given, array_flip(['insc', 'inscType', 'municipalityCode', 'number', 'series']));
+        if ($unknown !== []) {
+            $key = (string) array_key_first($unknown);
+            throw \BrasilInterface\BrasilInterfaceException::badArgument($fn, $key, "C-OPT-1", "unknown field {$key}");
+        }
+
+        return new \BrasilInterface\NfseDpsIdInput(
+            municipalityCode: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'municipalityCode', 'C-OPT-2'),
+            inscType: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'inscType', 'C-OPT-2'),
+            insc: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'insc', 'C-OPT-2'),
+            series: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'series', 'C-OPT-2'),
+            number: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'number', 'C-OPT-2'),
+        );
     }
 }

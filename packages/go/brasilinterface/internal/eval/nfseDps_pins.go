@@ -9,7 +9,7 @@ import (
 
 // Signature pins: each fails to build when a public function drifts from the spec.
 var (
-	_ func(string) bool                                            = nfsedps.IsValidId
-	_ func(string) (nfsedps.IdInfo, error)                         = nfsedps.ParseId
-	_ func(string, string, string, string, string) (string, error) = nfsedps.BuildId
+	_ func(string) bool                      = nfsedps.IsValidId
+	_ func(string) (nfsedps.IdInfo, error)   = nfsedps.ParseId
+	_ func(*nfsedps.IdInput) (string, error) = nfsedps.BuildId
 )

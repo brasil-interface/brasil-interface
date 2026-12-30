@@ -18,11 +18,23 @@ describe("nfseDps", () => {
       series: "00001",
       number: "000000000000001",
     });
-    expect(nfseDps.buildId("3550308", "2", "47300005000101", "1", "1")).toBe(
-      "DPS355030824730000500010100001000000000000001",
-    );
-    expect(nfseDps.buildId("3550308", "1", "12345678909", "1", "1")).toBe(
-      "DPS355030810001234567890900001000000000000001",
-    );
+    expect(
+      nfseDps.buildId({
+        municipalityCode: "3550308",
+        inscType: "2",
+        insc: "47300005000101",
+        series: "1",
+        number: "1",
+      }),
+    ).toBe("DPS355030824730000500010100001000000000000001");
+    expect(
+      nfseDps.buildId({
+        municipalityCode: "3550308",
+        inscType: "1",
+        insc: "12345678909",
+        series: "1",
+        number: "1",
+      }),
+    ).toBe("DPS355030810001234567890900001000000000000001");
   });
 });

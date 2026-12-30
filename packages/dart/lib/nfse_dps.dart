@@ -10,6 +10,38 @@ import 'package:brasil_interface/src/normalise.dart';
 export 'package:brasil_interface/src/errors.dart'
     show BrasilInterfaceException, ErrorKind;
 
+/// Input fields for [buildId] (`TSIdDPS`, nfseDps.R3).
+final class NfseDpsIdInput {
+  /// Creates the input fields of one DPS identifier.
+  const new({
+    required this.municipalityCode,
+    required this.inscType,
+    required this.insc,
+    required this.series,
+    required this.number,
+  });
+
+  /// The 7-digit IBGE municipality code (`cMun`).
+  final String municipalityCode;
+
+  /// `1` for CPF or `2` for CNPJ (`tpInsc`).
+  final String inscType;
+
+  /// The 11-digit CPF or 14-char CNPJ.
+  final String insc;
+
+  /// The 1-to-5-digit DPS series (`serie`).
+  final String series;
+
+  /// The 1-to-15-digit DPS number (`nDPS`).
+  final String number;
+
+  @override
+  String toString() =>
+      'NfseDpsIdInput(municipalityCode: $municipalityCode, '
+      'inscType: $inscType, insc: $insc, series: $series, number: $number)';
+}
+
 /// Parsed fields of a National NFS-e DPS identifier (`TSIdDPS`, nfseDps.R2).
 final class NfseDpsIdInfo {
   /// Creates the parsed info of one DPS identifier.
@@ -86,18 +118,12 @@ NfseDpsIdInfo parseId(String value) {
 
 /// Builds a 45-char National NFS-e DPS identifier from its fields (nfseDps.R3).
 /// Throws `invalid_input` (nfseDps.R3) when any field is invalid.
-String buildId(
-  String municipalityCode,
-  String inscType,
-  String insc,
-  String series,
-  String number,
-) {
-  final mun = trim(municipalityCode);
-  final tp = trim(inscType);
-  final doc = _asciiUpper(trim(insc));
-  final ser = trim(series);
-  final num = trim(number);
+String buildId(NfseDpsIdInput fields) {
+  final mun = trim(fields.municipalityCode);
+  final tp = trim(fields.inscType);
+  final doc = _asciiUpper(trim(fields.insc));
+  final ser = trim(fields.series);
+  final num = trim(fields.number);
 
   if (!_munPattern.hasMatch(mun)) {
     throw _buildError('invalid municipalityCode');

@@ -45,18 +45,13 @@ final class NfseDps
      *
      * @throws BrasilInterfaceException invalid_input when any field is invalid (nfseDps.R3)
      */
-    public static function buildId(
-        string $municipalityCode,
-        string $inscType,
-        string $insc,
-        string $series,
-        string $number,
-    ): string {
-        $mun = Normalise::trimmed($municipalityCode);
-        $tp = Normalise::trimmed($inscType);
-        $doc = \strtoupper(Normalise::trimmed($insc)); // ASCII only since PHP 8.2
-        $ser = Normalise::trimmed($series);
-        $num = Normalise::trimmed($number);
+    public static function buildId(NfseDpsIdInput $fields): string
+    {
+        $mun = Normalise::trimmed($fields->municipalityCode);
+        $tp = Normalise::trimmed($fields->inscType);
+        $doc = \strtoupper(Normalise::trimmed($fields->insc)); // ASCII only since PHP 8.2
+        $ser = Normalise::trimmed($fields->series);
+        $num = Normalise::trimmed($fields->number);
 
         if (\preg_match('/\A[0-9]{7}\z/', $mun) !== 1) {
             throw self::buildError('invalid municipalityCode');

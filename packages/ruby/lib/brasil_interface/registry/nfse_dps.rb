@@ -6,6 +6,6 @@ module BrasilInterface
   REGISTRY.merge!({
     "nfseDps.isValidId" => [->(args, _opts) { NfseDps.public_send(:valid_id?, *args) }, 1, %w[]],
     "nfseDps.parseId" => [->(args, _opts) { NfseDps.public_send(:parse_id, *args) }, 1, %w[]],
-    "nfseDps.buildId" => [->(args, _opts) { NfseDps.public_send(:build_id, *args) }, 5, %w[]]
+    "nfseDps.buildId" => [->(args, _opts) { NfseDps.public_send(:build_id, Wire.record("nfseDps.buildId", NfseDps::NfseDpsIdInput, args[0])) }, 1, %w[]]
   })
 end

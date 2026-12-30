@@ -5,11 +5,5 @@ type PinNfseDpsIsValidId = (value: string) => boolean;
 export const pinNfseDpsIsValidId: PinNfseDpsIsValidId = nfseDps.isValidId;
 type PinNfseDpsParseId = (value: string) => nfseDps.NfseDpsIdInfo;
 export const pinNfseDpsParseId: PinNfseDpsParseId = nfseDps.parseId;
-type PinNfseDpsBuildId = (
-  municipalityCode: string,
-  inscType: string,
-  insc: string,
-  series: string,
-  number: string,
-) => string;
+type PinNfseDpsBuildId = (fields: nfseDps.NfseDpsIdInput) => string;
 export const pinNfseDpsBuildId: PinNfseDpsBuildId = nfseDps.buildId;

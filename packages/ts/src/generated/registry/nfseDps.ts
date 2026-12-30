@@ -14,15 +14,8 @@ export const entries: Readonly<Record<string, Entry>> = {
     call: (a) => nfseDps.parseId(a[0] as string),
   },
   "nfseDps.buildId": {
-    params: 5,
+    params: 1,
     options: [],
-    call: (a) =>
-      nfseDps.buildId(
-        a[0] as string,
-        a[1] as string,
-        a[2] as string,
-        a[3] as string,
-        a[4] as string,
-      ),
+    call: (a) => nfseDps.buildId(a[0] as nfseDps.NfseDpsIdInput),
   },
 };

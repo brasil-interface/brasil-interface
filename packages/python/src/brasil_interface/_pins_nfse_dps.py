@@ -32,15 +32,7 @@ pin_nfse_dps_parse_id: PinNfseDpsParseId = nfse_dps.parse_id
 class PinNfseDpsBuildId(Protocol):
     """Signature of nfseDps.buildId. pyright checks the library against it."""
 
-    def __call__(
-        self,
-        municipality_code: str,
-        insc_type: str,
-        insc: str,
-        series: str,
-        number: str,
-        /,
-    ) -> str:
+    def __call__(self, fields: nfse_dps.NfseDpsIdInput, /) -> str:
         """Call the function."""
         ...
 
