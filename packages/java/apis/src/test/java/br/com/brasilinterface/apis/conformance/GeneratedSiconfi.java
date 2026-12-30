@@ -69,33 +69,33 @@ final class GeneratedSiconfi {
   }
 
   private static Siconfi.RreoQuery rreoQuery(String fn, List<?> args, int index) {
-    var json = Adapter.object(fn, args, index, Siconfi.RreoQuery.class);
+    var json = Adapter.object(fn, args, index, Siconfi.RreoQuery.class, "siconfi.R4");
     return new Siconfi.RreoQuery(
         Adapter.intField(json, fn, "year"),
         Adapter.intField(json, fn, "period"),
         Adapter.intField(json, fn, "entityCode"),
         Adapter.optionalEnum(json, fn, "statementType", StatementType.class),
-        Adapter.string(json, fn, "annex"));
+        Adapter.string(json, fn, "annex", "siconfi.R4"));
   }
 
   private static Siconfi.RgfQuery rgfQuery(String fn, List<?> args, int index) {
-    var json = Adapter.object(fn, args, index, Siconfi.RgfQuery.class);
+    var json = Adapter.object(fn, args, index, Siconfi.RgfQuery.class, "siconfi.R5");
     return new Siconfi.RgfQuery(
         Adapter.intField(json, fn, "year"),
         Adapter.intField(json, fn, "period"),
         Adapter.intField(json, fn, "entityCode"),
-        Adapter.field(json, fn, "power"),
+        Adapter.field(json, fn, "power", "siconfi.R5"),
         Adapter.optionalEnum(json, fn, "periodicity", Periodicity.class),
         Adapter.optionalEnum(json, fn, "statementType", StatementType.class),
-        Adapter.string(json, fn, "annex"));
+        Adapter.string(json, fn, "annex", "siconfi.R5"));
   }
 
   private static Siconfi.DcaQuery dcaQuery(String fn, List<?> args, int index) {
-    var json = Adapter.object(fn, args, index, Siconfi.DcaQuery.class);
+    var json = Adapter.object(fn, args, index, Siconfi.DcaQuery.class, "siconfi.R6");
     return new Siconfi.DcaQuery(
         Adapter.intField(json, fn, "year"),
         Adapter.intField(json, fn, "entityCode"),
-        Adapter.string(json, fn, "annex"));
+        Adapter.string(json, fn, "annex", "siconfi.R6"));
   }
 
   private static Object siconfiEntityJson(Siconfi.SiconfiEntity i) {

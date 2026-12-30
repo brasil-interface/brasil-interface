@@ -43,17 +43,17 @@ internal static class SiconfiRegistry
             ["siconfi.getRreo"] = async r =>
             {
                 var options = new ClientOptions { BaseUrl = Args.Url(r, "baseUrl"), Timeout = Args.Seconds(r, "timeout", 10), UserAgent = Args.Text(r, "userAgent") };
-                return await Siconfi.GetRreoAsync(Args.Record<RreoQuery>(r, 0), options).ConfigureAwait(false);
+                return await Siconfi.GetRreoAsync(Args.Record<RreoQuery>(r, 0, "siconfi.R4"), options).ConfigureAwait(false);
             },
             ["siconfi.getRgf"] = async r =>
             {
                 var options = new ClientOptions { BaseUrl = Args.Url(r, "baseUrl"), Timeout = Args.Seconds(r, "timeout", 10), UserAgent = Args.Text(r, "userAgent") };
-                return await Siconfi.GetRgfAsync(Args.Record<RgfQuery>(r, 0), options).ConfigureAwait(false);
+                return await Siconfi.GetRgfAsync(Args.Record<RgfQuery>(r, 0, "siconfi.R5"), options).ConfigureAwait(false);
             },
             ["siconfi.getDca"] = async r =>
             {
                 var options = new ClientOptions { BaseUrl = Args.Url(r, "baseUrl"), Timeout = Args.Seconds(r, "timeout", 10), UserAgent = Args.Text(r, "userAgent") };
-                return await Siconfi.GetDcaAsync(Args.Record<DcaQuery>(r, 0), options).ConfigureAwait(false);
+                return await Siconfi.GetDcaAsync(Args.Record<DcaQuery>(r, 0, "siconfi.R6"), options).ConfigureAwait(false);
             },
         };
 }

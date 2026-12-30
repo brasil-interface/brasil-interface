@@ -296,7 +296,8 @@
       "params": [
         {
           "name": "query",
-          "type": "record<RreoQuery>"
+          "type": "record<RreoQuery>",
+          "rule": "siconfi.R4"
         }
       ],
       "options": [
@@ -381,7 +382,8 @@
       "params": [
         {
           "name": "query",
-          "type": "record<RgfQuery>"
+          "type": "record<RgfQuery>",
+          "rule": "siconfi.R5"
         }
       ],
       "options": [
@@ -468,7 +470,8 @@
       "params": [
         {
           "name": "query",
-          "type": "record<DcaQuery>"
+          "type": "record<DcaQuery>",
+          "rule": "siconfi.R6"
         }
       ],
       "options": [

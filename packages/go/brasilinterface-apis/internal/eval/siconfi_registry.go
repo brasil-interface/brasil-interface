@@ -10,6 +10,66 @@ import (
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/siconfi"
 )
 
+// rreoQueryArg reads the record argument of siconfi.getRreo.
+var rreoQueryArg = recordArg[siconfi.RreoQuery]{
+	fields:   []string{"year", "period", "entityCode", "statementType", "annex"},
+	optional: []string{"statementType", "annex"},
+	rule:     "siconfi.R4",
+	read: func(t []*string) siconfi.RreoQuery {
+		return siconfi.RreoQuery{
+			Year:          orEmpty(t[0]),
+			Period:        orEmpty(t[1]),
+			EntityCode:    orEmpty(t[2]),
+			StatementType: t[3],
+			Annex:         t[4],
+		}
+	},
+	check: func(in siconfi.RreoQuery) error {
+		_, err := siconfi.GetRreo(in)
+		return err
+	},
+}
+
+// rgfQueryArg reads the record argument of siconfi.getRgf.
+var rgfQueryArg = recordArg[siconfi.RgfQuery]{
+	fields:   []string{"year", "period", "entityCode", "power", "periodicity", "statementType", "annex"},
+	optional: []string{"periodicity", "statementType", "annex"},
+	rule:     "siconfi.R5",
+	read: func(t []*string) siconfi.RgfQuery {
+		return siconfi.RgfQuery{
+			Year:          orEmpty(t[0]),
+			Period:        orEmpty(t[1]),
+			EntityCode:    orEmpty(t[2]),
+			Power:         orEmpty(t[3]),
+			Periodicity:   t[4],
+			StatementType: t[5],
+			Annex:         t[6],
+		}
+	},
+	check: func(in siconfi.RgfQuery) error {
+		_, err := siconfi.GetRgf(&in)
+		return err
+	},
+}
+
+// dcaQueryArg reads the record argument of siconfi.getDca.
+var dcaQueryArg = recordArg[siconfi.DcaQuery]{
+	fields:   []string{"year", "entityCode", "annex"},
+	optional: []string{"annex"},
+	rule:     "siconfi.R6",
+	read: func(t []*string) siconfi.DcaQuery {
+		return siconfi.DcaQuery{
+			Year:       orEmpty(t[0]),
+			EntityCode: orEmpty(t[1]),
+			Annex:      t[2],
+		}
+	},
+	check: func(in siconfi.DcaQuery) error {
+		_, err := siconfi.GetDca(in)
+		return err
+	},
+}
+
 func init() {
 	maps.Copy(registry, map[string]entry{
 		"siconfi.listEntities": func(_ []any, o map[string]any) (any, error) {
@@ -24,7 +84,7 @@ func init() {
 			if err != nil {
 				return nil, err
 			}
-			v0, err := argRreoQuery(a, 0)
+			v0, err := rreoQueryArg.arg(a, 0)
 			if err != nil {
 				return nil, err
 			}
@@ -35,18 +95,18 @@ func init() {
 			if err != nil {
 				return nil, err
 			}
-			v0, err := argRgfQuery(a, 0)
+			v0, err := rgfQueryArg.arg(a, 0)
 			if err != nil {
 				return nil, err
 			}
-			return siconfi.GetRgf(context.Background(), v0, opts...)
+			return siconfi.GetRgf(context.Background(), &v0, opts...)
 		},
 		"siconfi.getDca": func(a []any, o map[string]any) (any, error) {
 			opts, err := clientOpts(o)
 			if err != nil {
 				return nil, err
 			}
-			v0, err := argDcaQuery(a, 0)
+			v0, err := dcaQueryArg.arg(a, 0)
 			if err != nil {
 				return nil, err
 			}

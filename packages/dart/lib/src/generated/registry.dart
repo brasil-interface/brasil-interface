@@ -255,9 +255,6 @@ int readInt(Object? value) => switch (value) {
   _ => -1,
 };
 
-/// A record argument of [fn]. One that is not an object breaks [rule].
-Map<String, Object?> readRecord(Object? value, String fn, String rule) =>
-    value is Map<String, Object?>
 /// A record argument of [fn]. One that is not an object is `rule`.
 Map<String, Object?> readRecord(
   Object? value,
@@ -267,9 +264,6 @@ Map<String, Object?> readRecord(
     ? value
     : throw badArgument(fn, 'fields', rule, 'not an object');
 
-/// Field [key] of a record argument of [fn]. One that is not a [T] breaks
-/// [rule]: missing or null when it is required, or not text.
-T readField<T>(Map<String, Object?> r, String key, String fn, String rule) {
 /// Field [key] of a record argument of [fn]. Wrong type or missing
 /// required is `rule`.
 T readField<T>(

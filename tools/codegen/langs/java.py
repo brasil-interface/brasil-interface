@@ -244,12 +244,7 @@ def map_field(typ: str, name: str, entries: list[tuple[str, str]]) -> list[str]:
 
     The whole field on one line, then the call after the `=`, then the entries on one line, then one each.
     """
-    items = [
-        f"Map.entry({json.dumps(fn)}, {value})"
-        if len(f"{IND * 5}Map.entry({json.dumps(fn)}, {value}),") <= WIDTH
-        else f"Map.entry(\n{IND * 7}{json.dumps(fn)},\n{IND * 7}{value})"
-        for fn, value in sorted(entries)
-    ]
+    items = [f"Map.entry({json.dumps(fn)}, {value})" for fn, value in sorted(entries)]
     joined = ", ".join(items)
     head = f"{IND}static final Map<String, {typ}> {name} ="
     if len(f"{head} Map.ofEntries({joined});") <= WIDTH:
