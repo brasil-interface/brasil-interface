@@ -27,6 +27,7 @@ READERS = {
     "siconfi.DcaQuery": "argDcaQuery",
     "*nfecheck.Input": "argNfeCheckInput",
     "*nfecheck.ItemInput": "argNfeCheckItemInput",
+    "ibscbs.Input": "argIbsCbsInput",
 }
 # The rule of a uf argument that is not text: C-NORM-9, except where a domain names its own (state.R5).
 UF_RULES = {"state": "state.R5"}

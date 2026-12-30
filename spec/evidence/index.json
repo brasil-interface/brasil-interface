@@ -3115,6 +3115,23 @@
      "original": "nfe-moc-7-0-anexo-i-i11.txt"
     }
    ]
+  },
+  {
+   "id": "rfb-calculadora-rtc",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://raw.githubusercontent.com/ReceitaFederal/calculadora-rtc-regime-regular/main/src/main/java/br/gov/serpro/rtc/shared/util/ArredondamentoUtils.java",
+     "sha256": "bdb9540b3085acf64656c734763a3a9e363a42f9b51e33a69c6407d26dad0495",
+     "format": "txt",
+     "files": [
+      "rfb-calculadora-rtc-arredondamento.java"
+     ],
+     "note": "MIT-licensed official Receita Federal RTC calculator rounding policy.",
+     "original": "rfb-calculadora-rtc-arredondamento.java"
+    }
+   ]
   }
  ]
 }

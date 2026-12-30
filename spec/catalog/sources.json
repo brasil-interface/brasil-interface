@@ -802,6 +802,15 @@
    "note": "Official NF-e/NFC-e MOC 7.0 Anexo I W16-10 (Msg 610) vNF total formula (DEC-451)."
   },
   {
+   "id": "rfb-calculadora-rtc",
+   "title": "Receita Federal — calculadora-rtc-regime-regular (ArredondamentoUtils.java)",
+   "issuer": "Receita Federal / SERPRO",
+   "tier": 1,
+   "status": "read",
+   "url": "https://github.com/ReceitaFederal/calculadora-rtc-regime-regular",
+   "note": "Official MIT-licensed RTC tax reform calculator. ArredondamentoUtils.java fixes HALF_EVEN rounding, 2 decimal places for monetary values, and up to 4 decimal places for rates (DEC-452)."
+  },
+  {
    "id": "nfe-nt-2025-002",
    "title": "NF-e NT 2025.002 v1.61",
    "issuer": "ENCAT/Receita",

@@ -27,6 +27,7 @@ export * as documentScan from "./domains/documentScan.js";
 export * as email from "./domains/email.js";
 export * as gtin from "./domains/gtin.js";
 export * as iban from "./domains/iban.js";
+export * as ibsCbs from "./domains/ibsCbs.js";
 export * as ie from "./domains/ie.js";
 export * as isbn from "./domains/isbn.js";
 export * as legalDeadline from "./domains/legalDeadline.js";
