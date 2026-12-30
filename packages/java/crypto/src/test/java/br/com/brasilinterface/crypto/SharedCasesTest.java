@@ -1,0 +1,63 @@
+package br.com.brasilinterface.crypto;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+final class SharedCasesTest {
+  @Test
+  void allSharedCasesPass() throws Exception {
+    Path path = Path.of("../../../spec/cases/icpCertificate.json");
+    JsonObject doc = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+    for (JsonElement el : doc.getAsJsonArray("cases")) {
+      JsonObject tc = el.getAsJsonObject();
+      String id = tc.get("id").getAsString();
+      String pem = tc.getAsJsonArray("args").get(0).getAsString();
+      JsonObject optsObj = tc.has("options") ? tc.getAsJsonObject("options") : new JsonObject();
+      List<String> intermediates = toList(optsObj.getAsJsonArray("intermediatesPem"));
+      List<String> roots = toList(optsObj.getAsJsonArray("rootsPem"));
+      String now = optsObj.has("now") && !optsObj.get("now").isJsonNull() ? optsObj.get("now").getAsString() : null;
+      String pStr = optsObj.has("purpose") && !optsObj.get("purpose").isJsonNull() ? optsObj.get("purpose").getAsString() : "any";
+      IcpCertificate.Purpose purpose = switch (pStr) {
+        case "signing" -> IcpCertificate.Purpose.SIGNING;
+        case "clientAuth" -> IcpCertificate.Purpose.CLIENT_AUTH;
+        default -> IcpCertificate.Purpose.ANY;
+      };
+      IcpCertificate.Options opts = new IcpCertificate.Options(intermediates, roots, now, purpose);
+      JsonObject exp = tc.getAsJsonObject("expect");
+      if (exp.has("error")) {
+        assertThrows(BrasilInterfaceCryptoException.class, () -> IcpCertificate.inspect(pem, opts), id);
+        continue;
+      }
+      IcpCertificate.Info info = IcpCertificate.inspect(pem, opts);
+      JsonObject want = exp.getAsJsonObject("returns");
+      assertEquals(want.get("kind").getAsString(), info.kind(), id);
+      assertEquals(asNullableString(want.get("cpf")), info.cpf(), id);
+      assertEquals(asNullableString(want.get("cnpj")), info.cnpj(), id);
+      assertEquals(want.get("chainValid").getAsBoolean(), info.chainValid(), id);
+      assertEquals(want.get("revocation").getAsString(), info.revocation(), id);
+      assertEquals(want.get("status").getAsString(), info.status(), id);
+      assertEquals(asNullableString(want.get("failureReason")), info.failureReason(), id);
+    }
+  }
+
+  private static List<String> toList(JsonArray arr) {
+    List<String> out = new ArrayList<>();
+    if (arr != null) {
+      for (JsonElement e : arr) out.add(e.getAsString());
+    }
+    return out;
+  }
+
+  private static String asNullableString(JsonElement el) {
+    return el == null || el.isJsonNull() ? null : el.getAsString();
+  }
+}

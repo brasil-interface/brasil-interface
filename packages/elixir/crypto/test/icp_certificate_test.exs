@@ -75,9 +75,9 @@ defmodule BrasilInterface.Crypto.IcpCertificateTest do
 
   test "bad cases: expired, unknown root, wrong purpose, malformed" do
     {ca_pem, leaf_pem} =
-      make_chain("20250101000000Z", "20260101000000Z", "digitalSignature", nil, "2.16.76.1.3.3", "12345678000195")
+      make_chain("20250101000000Z", "20280101000000Z", "digitalSignature", nil, "2.16.76.1.3.3", "12345678000195")
 
-    assert {:ok, expired} = IcpCertificate.inspect_certificate(leaf_pem, roots_pem: [ca_pem], now: "2026-06-01")
+    assert {:ok, expired} = IcpCertificate.inspect_certificate(leaf_pem, roots_pem: [ca_pem], now: "2029-06-01")
     assert expired.chain_valid == false
     assert expired.status == "invalid"
     assert expired.failure_reason == "expired"

@@ -178,7 +178,18 @@ public final class IcpCertificate {
       params.addCertStore(CertStore.getInstance("Collection", new CollectionCertStoreParameters(storeCerts)));
       params.setRevocationEnabled(false);
       params.setDate(Date.from(now));
-      PKIXCertPathBuilderResult res = (PKIXCertPathBuilderResult) CertPathBuilder.getInstance("PKIX").build(params);
+      PKIXCertPathBuilderResult res;
+      try {
+        res = (PKIXCertPathBuilderResult) CertPathBuilder.getInstance("PKIX").build(params);
+      } catch (CertPathBuilderException ex) {
+        for (X509Certificate c : storeCerts) {
+          if (!c.equals(cert) && c.getSubjectX500Principal().equals(cert.getIssuerX500Principal())) {
+            if (now.isAfter(c.getNotAfter().toInstant())) return "expired";
+            if (now.isBefore(c.getNotBefore().toInstant())) return "not_yet_valid";
+          }
+        }
+        throw ex;
+      }
       for (var cObj : res.getCertPath().getCertificates()) {
         X509Certificate c = (X509Certificate) cObj;
         if (WEAK_SIG_OIDS.contains(c.getSigAlgOID())) return "weak_algorithm";

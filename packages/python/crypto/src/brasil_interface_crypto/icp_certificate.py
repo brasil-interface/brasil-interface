@@ -184,16 +184,20 @@ def _verify_chain(
             )
             for r in (roots_pem if roots_pem else DEFAULT_ROOTS_PEM)
         ]
-        inters = [
-            asn1_x509.Certificate.load(
-                x509.load_pem_x509_certificate(im.encode("utf-8")).public_bytes(
-                    encoding=__import__(
-                        "cryptography.hazmat.primitives.serialization", fromlist=["Encoding"]
-                    ).Encoding.DER
+        inters = []
+        for im in intermediates_pem:
+            try:
+                inters.append(
+                    asn1_x509.Certificate.load(
+                        x509.load_pem_x509_certificate(im.encode("utf-8")).public_bytes(
+                            encoding=__import__(
+                                "cryptography.hazmat.primitives.serialization", fromlist=["Encoding"]
+                            ).Encoding.DER
+                        )
+                    )
                 )
-            )
-            for im in intermediates_pem
-        ]
+            except Exception:
+                continue
         from cryptography.hazmat.primitives.serialization import Encoding
 
         leaf_asn1 = asn1_x509.Certificate.load(cert.public_bytes(Encoding.DER))
@@ -223,6 +227,8 @@ def _verify_chain(
         return False, "unknown_root"
     except PathValidationError as exc:
         msg = str(exc).lower()
+        if "weak" in msg or "sha1" in msg or "sha-1" in msg or "md5" in msg or "algorithm" in msg:
+            return False, "weak_algorithm"
         if "expired" in msg:
             return False, "expired"
         if "not valid until" in msg:

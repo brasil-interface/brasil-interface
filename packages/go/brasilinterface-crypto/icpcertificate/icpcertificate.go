@@ -205,6 +205,10 @@ func verifyChain(cert *x509.Certificate, intermediatesPem, rootsPem []string, no
 
 	chains, err := cert.Verify(vopts)
 	if err != nil {
+		var insecure x509.InsecureAlgorithmError
+		if errors.As(err, &insecure) || strings.Contains(err.Error(), "SHA1") || strings.Contains(err.Error(), "insecure") {
+			return false, "weak_algorithm"
+		}
 		var unknown x509.UnknownAuthorityError
 		if errors.As(err, &unknown) {
 			return false, "unknown_root"

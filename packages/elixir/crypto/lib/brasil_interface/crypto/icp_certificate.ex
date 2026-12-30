@@ -119,11 +119,10 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
   end
 
   defp verify_chain(leaf_der, otp_cert, intermediates_pem, roots_pem, now, purpose) do
-    sig_oid = elem(elem(otp_cert, 2), 1)
     {not_before, not_after} = validity_dates(otp_cert)
 
     cond do
-      sig_oid in @weak_sig_oids ->
+      weak_sig?(otp_cert) or weak_rsa?(otp_cert) ->
         {false, "weak_algorithm"}
 
       not matches_purpose?(otp_cert, purpose) ->
@@ -136,34 +135,86 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
         {false, "expired"}
 
       true ->
-        roots =
-          (roots_pem || Roots.default_pem())
-          |> Enum.map(fn pem ->
-            [{:Certificate, der, :not_encrypted} | _] = :public_key.pem_decode(pem)
-            der
-          end)
-
-        inters =
-          Enum.map(intermediates_pem, fn pem ->
-            [{:Certificate, der, :not_encrypted} | _] = :public_key.pem_decode(pem)
-            der
-          end)
-
-        chain = inters ++ [leaf_der]
-
-        ok =
-          Enum.any?(roots, fn root_der ->
-            case :public_key.pkix_path_validation(root_der, chain, []) do
-              {:ok, _} -> true
-              {:error, {:bad_cert, :cert_expired}} -> false
-              _ -> false
-            end
-          end)
-
-        if ok, do: {true, nil}, else: {false, "unknown_root"}
+        roots = parse_optional_ders(roots_pem || Roots.default_pem())
+        inters = parse_optional_ders(intermediates_pem)
+        chain_ders = build_chain(leaf_der, otp_cert, inters, [])
+        validate_against_roots(roots, chain_ders, now)
     end
   rescue
     _ -> {false, "invalid_chain"}
+  end
+
+  defp parse_optional_ders(pems) do
+    Enum.flat_map(pems, fn pem ->
+      try do
+        case :public_key.pem_decode(pem) do
+          [{:Certificate, der, :not_encrypted} | _] -> [{der, :public_key.pkix_decode_cert(der, :otp)}]
+          _ -> []
+        end
+      rescue
+        _ -> []
+      end
+    end)
+  end
+
+  defp build_chain(cur_der, cur_otp, inters, acc) do
+    issuer = elem(elem(cur_otp, 1), 4)
+    subject = elem(elem(cur_otp, 1), 6)
+
+    if issuer == subject do
+      [{cur_der, cur_otp} | acc]
+    else
+      case Enum.find(inters, fn {_d, o} -> elem(elem(o, 1), 6) == issuer end) do
+        nil -> [{cur_der, cur_otp} | acc]
+        {next_der, next_otp} -> build_chain(next_der, next_otp, List.delete(inters, {next_der, next_otp}), [{cur_der, cur_otp} | acc])
+      end
+    end
+  end
+
+  defp validate_against_roots(roots, chain_pairs, now) do
+    non_roots = chain_pairs
+    chain_ders = Enum.map(non_roots, &elem(&1, 0))
+
+    cond do
+      Enum.any?(non_roots, fn {_d, o} -> weak_sig?(o) or weak_rsa?(o) end) ->
+        {false, "weak_algorithm"}
+
+      Enum.any?(non_roots, fn {_d, o} -> Date.compare(now, elem(validity_dates(o), 1)) == :gt end) ->
+        {false, "expired"}
+
+      Enum.any?(non_roots, fn {_d, o} -> Date.compare(now, elem(validity_dates(o), 0)) == :lt end) ->
+        {false, "not_yet_valid"}
+
+      true ->
+        results =
+          Enum.map(roots, fn {root_der, root_otp} ->
+            case :public_key.pkix_path_validation(root_der, chain_ders, []) do
+              {:ok, _} -> if weak_rsa?(root_otp), do: {:error, :weak}, else: :ok
+              {:error, {:bad_cert, :cert_expired}} -> {:error, :expired}
+              _ -> {:error, :unknown}
+            end
+          end)
+
+        cond do
+          :ok in results -> {true, nil}
+          {:error, :weak} in results -> {false, "weak_algorithm"}
+          {:error, :expired} in results -> {false, "expired"}
+          true -> {false, "unknown_root"}
+        end
+    end
+  end
+
+  defp weak_sig?(otp_cert) do
+    elem(elem(otp_cert, 2), 1) in @weak_sig_oids
+  end
+
+  defp weak_rsa?(otp_cert) do
+    spki = elem(elem(otp_cert, 1), 7)
+
+    case elem(spki, 2) do
+      {:RSAPublicKey, modulus, _exp} -> bit_size(:binary.encode_unsigned(modulus)) < 2048
+      _ -> false
+    end
   end
 
   defp matches_purpose?(_cert, :any), do: true

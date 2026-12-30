@@ -18,10 +18,14 @@ type TestResult = Result<(), Box<dyn Error>>;
 fn contracts() -> Result<Vec<Value>, Box<dyn Error>> {
     let mut out = Vec::new();
     for dir in fs::read_dir(spec().join("domains"))? {
-        let path = dir?.path().join("contract.json");
-        if path.is_file() {
-            out.push(serde_json::from_str(&fs::read_to_string(path)?)?);
+        let dir = dir?;
+        // DEC-601: icpCertificate lives in the separate crypto package and stays out of the CLI.
+        if dir.file_name() == "icpCertificate" {
+            continue;
         }
+        out.push(serde_json::from_str(&fs::read_to_string(
+            dir.path().join("contract.json"),
+        )?)?);
     }
     Ok(out)
 }

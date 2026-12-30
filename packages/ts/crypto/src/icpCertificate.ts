@@ -177,7 +177,14 @@ async function verifyChain(
     const roots = (rootsPem && rootsPem.length > 0 ? rootsPem : DEFAULT_ROOTS_PEM).map((p) =>
       pkijs.Certificate.fromBER(toArrayBuffer(new X509Certificate(p).raw)),
     );
-    const inters = intermediatesPem.map((p) => pkijs.Certificate.fromBER(toArrayBuffer(new X509Certificate(p).raw)));
+    const inters: pkijs.Certificate[] = [];
+    for (const p of intermediatesPem) {
+      try {
+        inters.push(pkijs.Certificate.fromBER(toArrayBuffer(new X509Certificate(p).raw)));
+      } catch {
+        // Ignore unreadable extra intermediates
+      }
+    }
     const engine = new pkijs.CertificateChainValidationEngine({
       trustedCerts: roots,
       certs: [...inters, pkiCert],
