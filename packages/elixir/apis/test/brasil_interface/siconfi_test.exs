@@ -86,7 +86,7 @@ defmodule BrasilInterface.SiconfiTest do
     rgf_body =
       ~s({"items":[{"exercicio":2024,"periodo":1,"periodicidade":"S","instituicao":"C","cod_ibge":4305371,"uf":"RS","co_poder":"E","populacao":1,"anexo":"RGF-Anexo 01","esfera":"M","rotulo":"L","coluna":"C","cod_conta":"A","conta":"D","valor":-1.5}],"hasMore":false})
 
-    assert {:ok, [_]} =
+    assert {:ok, [_row]} =
              Siconfi.get_rgf(2024, 1, 4_305_371, "e",
                periodicity: :semestral,
                statement_type: :simplified,
@@ -97,7 +97,7 @@ defmodule BrasilInterface.SiconfiTest do
     rreo_body =
       ~s({"items":[{"exercicio":2024,"demonstrativo":"RREO Simplificado","periodo":1,"periodicidade":"B","instituicao":"SP","cod_ibge":35,"uf":"SP","populacao":1,"anexo":"RREO-Anexo 01","esfera":"E","rotulo":"L","coluna":"C","cod_conta":"A","conta":"D","valor":10}],"hasMore":false})
 
-    assert {:ok, [_]} =
+    assert {:ok, [_row]} =
              Siconfi.get_rreo(2024, 1, 35,
                statement_type: :simplified,
                annex: "RREO-Anexo 01",
@@ -107,7 +107,7 @@ defmodule BrasilInterface.SiconfiTest do
     dca_body =
       ~s({"items":[{"exercicio":2023,"instituicao":"SP","cod_ibge":35,"uf":"SP","anexo":"DCA-Anexo I-AB","rotulo":"L","coluna":"C","cod_conta":"A","conta":"D","valor":0,"populacao":1}],"hasMore":false})
 
-    assert {:ok, [_]} =
+    assert {:ok, [_row]} =
              Siconfi.get_dca(2023, 35, annex: "DCA-Anexo I-AB", base_url: start_server(dca_body))
 
     loop = start_server(~s({"items":[{}],"hasMore":true}))
@@ -136,17 +136,17 @@ defmodule BrasilInterface.SiconfiTest do
   defp serve_loop(listen, body, parent) do
     case :gen_tcp.accept(listen) do
       {:ok, sock} ->
-        _ = :gen_tcp.recv(sock, 0, 1000)
+        _req = :gen_tcp.recv(sock, 0, 1000)
 
         resp =
           "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: #{byte_size(body)}\r\nConnection: close\r\n\r\n#{body}"
 
-        _ = :gen_tcp.send(sock, resp)
+        _sent = :gen_tcp.send(sock, resp)
         :gen_tcp.close(sock)
         send(parent, :served)
         serve_loop(listen, body, parent)
 
-      {:error, _} ->
+      {:error, _reason} ->
         :ok
     end
   end

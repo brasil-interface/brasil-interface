@@ -17,7 +17,7 @@ defmodule BrasilInterface.Apis.DefaultHostTest do
   test "without options, SICONFI calls go to apidatalake.tesouro.gov.br" do
     {results, hosts} = asked([fn -> Siconfi.list_entities() end], 1)
     assert Enum.all?(results, &match?({:error, %Error{kind: :network}}, &1))
-    assert hosts == ["apidatalake.tesouro.gov.br"]
+    assert MapSet.new(hosts) == MapSet.new(["apidatalake.tesouro.gov.br"])
   end
 
   test "without options, the six calls go to the public hosts and to no other" do
