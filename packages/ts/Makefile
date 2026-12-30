@@ -10,7 +10,7 @@ help: ## List targets
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
 
 install: ## Install exact dependencies from package-lock.json
-	npm ci
+	npm ci && (cd crypto && npm ci)
 
 fmt: ## Biome format check (writes nothing)
 	$(BIN)/biome format .
