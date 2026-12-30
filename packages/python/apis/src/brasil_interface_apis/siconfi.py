@@ -195,7 +195,10 @@ def _fetch_all(fn: str, client: Client, path: str) -> list[object]:
         reply = get(client, page_path)
         if reply.status == NOT_FOUND_STATUS:
             raise BrasilInterfaceApiError(
-                ApiErrorKind.NOT_FOUND, fn, f"{fn}: HTTP 404", rule="siconfi.R9",
+                ApiErrorKind.NOT_FOUND,
+                fn,
+                f"{fn}: HTTP 404",
+                rule="siconfi.R9",
             )
         raw = object_of(fn, json_of(reply.text))
         if "items" not in raw or "hasMore" not in raw:

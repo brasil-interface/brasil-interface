@@ -53,10 +53,13 @@ select = ["ALL"]
 [tool.ruff.lint.per-file-ignores]
 # Tests check values with plain asserts (S101), the pytest way.
 "tests/**" = ["S101"]
+# siconfi.get_rreo (8) and siconfi.get_rgf (10) exceed max-args=6 for official query params plus report and client options (DEC-523, C-NET-5).
+"src/brasil_interface_apis/siconfi.py" = ["PLR0913"]
+"src/brasil_interface_apis/_pins_siconfi.py" = ["PLR0913"]
 
 [tool.ruff.lint.pylint]
-# siconfi.get_rgf: 4 arguments of its own plus 3 report options and 3 client options, passed by name (C-NET-5).
-max-args = 10
+# get_series: 3 arguments of its own plus the 3 client options, passed by name (C-NET-5).
+max-args = 6
 
 [tool.pyright]
 typeCheckingMode = "strict"

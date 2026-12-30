@@ -85,6 +85,21 @@
           }
         }
       }
+    },
+    {
+      "includes": ["apis/src/domains/siconfi.ts", "apis/src/generated/pins/siconfi.ts"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "useMaxParams": {
+              "level": "warn",
+              "options": {
+                "max": 5
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
