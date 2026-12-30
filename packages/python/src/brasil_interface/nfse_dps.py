@@ -89,10 +89,15 @@ def _trim_field(value: object) -> str:
     return trim(value)
 
 
+def _require_input(raw: object) -> NfseDpsIdInput:
+    if not isinstance(raw, NfseDpsIdInput):
+        _fail_build("fields must be an NfseDpsIdInput")
+    return raw
+
+
 def build_id(fields: NfseDpsIdInput) -> str:
     """Build a 45-char NFS-e Nacional DPS identifier from its fields (nfseDps.R1, nfseDps.R3)."""
-    if not isinstance(fields, NfseDpsIdInput):
-        _fail_build("fields must be an NfseDpsIdInput")
+    fields = _require_input(fields)
     mun = _trim_field(fields.municipality_code)
     tp = _trim_field(fields.insc_type)
     doc = _trim_field(fields.insc).translate(_ASCII_UPPER)
