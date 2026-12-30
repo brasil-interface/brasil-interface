@@ -142,13 +142,13 @@ public class SiconfiTests
         Assert.Null(intEnum["crash"]);
         Assert.Equal("invalid_argument", intEnum["error"]?["kind"]?.GetValue<string>());
         Assert.Equal("statementType", intEnum["error"]?["field"]?.GetValue<string>());
-        Assert.Equal("C-OPT-2", intEnum["error"]?["rule"]?.GetValue<string>());
+        Assert.Equal("siconfi.R4", intEnum["error"]?["rule"]?.GetValue<string>());
 
         JsonObject badYear = await Program.RespondAsync(
             """{"fn":"siconfi.getDca","args":[{"year":"nope","entityCode":35}],"options":{}}""");
         Assert.Null(badYear["crash"]);
         Assert.Equal("invalid_argument", badYear["error"]?["kind"]?.GetValue<string>());
         Assert.Equal("year", badYear["error"]?["field"]?.GetValue<string>());
-        Assert.Equal("C-OPT-2", badYear["error"]?["rule"]?.GetValue<string>());
+        Assert.Equal("siconfi.R6", badYear["error"]?["rule"]?.GetValue<string>());
     }
 }
