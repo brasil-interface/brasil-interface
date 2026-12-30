@@ -1,4 +1,5 @@
 import 'package:brasil_interface/ibs_cbs.dart' as ibs_cbs;
+import 'package:brasil_interface/src/respond.dart';
 import 'package:test/test.dart';
 
 Matcher _isInvalidInput(String fn) => isA<ibs_cbs.BrasilInterfaceException>()
@@ -98,5 +99,10 @@ void main() {
         throwsA(_isInvalidInput('ibsCbs.calculate')),
       );
     }
+  });
+
+  test('calculate registry rejects unknown fields', () {
+    final reply = respond('{"fn":"ibsCbs.calculate","args":[{"extra":1}]}');
+    expect(reply, contains('error'));
   });
 }
