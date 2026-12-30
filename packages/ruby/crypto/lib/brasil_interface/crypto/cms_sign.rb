@@ -20,7 +20,7 @@ module BrasilInterface
         flags = OpenSSL::PKCS7::DETACHED | OpenSSL::PKCS7::BINARY
         begin
           p7 = OpenSSL::PKCS7.sign(p12.certificate, p12.key, content, p12.ca_certs || [], flags)
-        rescue StandardError
+        rescue
           raise Error.new(kind: :invalid_input, function: "cmsSign.sign", field: "pfx", rule: "cmsSign.R5", message: "failed to sign CMS payload")
         end
         Signature.new(
@@ -60,7 +60,7 @@ module BrasilInterface
           raise Error.new(kind: :invalid_input, function: "cmsSign.sign", field: "pfx", rule: "cmsSign.R2", message: "PKCS#12 missing key or certificate")
         end
         p12
-      rescue StandardError
+      rescue
         raise Error.new(kind: :invalid_input, function: "cmsSign.sign", field: "pfx", rule: "cmsSign.R2", message: "failed to open PKCS#12 container")
       end
       private_class_method :parse_pkcs12!

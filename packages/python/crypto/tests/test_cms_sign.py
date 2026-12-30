@@ -23,7 +23,7 @@ from brasil_interface_crypto import (
 def _make_test_pfx(key_size: int = 2048, password: str = "test-only-pass") -> tuple[bytes, bytes]:
     key = rsa.generate_private_key(public_exponent=65537, key_size=key_size)
     subject = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "TEST-ONLY A1 Signer")])
-    now = datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc)
+    now = datetime.datetime(2026, 1, 1, tzinfo=datetime.UTC)
     cert = (
         x509.CertificateBuilder()
         .subject_name(subject)
@@ -133,7 +133,14 @@ def test_sign_cms_rejects_bad_inputs_without_leaking_password() -> None:
     assert secret_pw not in str(exc_info.value)
 
     with pytest.raises(BrasilInterfaceCryptoError) as exc_hash:
-        sign_cms(CmsSignInput(content=b"abc", pfx=pfx, password="test-only-pass", hash_algorithm="SHA-1"))  # type: ignore[arg-type]
+        sign_cms(
+            CmsSignInput(
+                content=b"abc",
+                pfx=pfx,
+                password="test-only-pass",
+                hash_algorithm="SHA-1",  # type: ignore[arg-type]
+            )
+        )
     assert exc_hash.value.kind == CryptoErrorKind.INVALID_ARGUMENT
     assert exc_hash.value.rule == "cmsSign.R4"
 

@@ -129,8 +129,8 @@ def sign_cms(data: CmsSignInput) -> CmsSignature:
             message="signing key must be RSA >= 2048 bits",
         )
 
-    builder = pkcs7.PKCS7SignatureBuilder().set_data(data.content).add_signer(
-        cert, private_key, hash_alg
+    builder = (
+        pkcs7.PKCS7SignatureBuilder().set_data(data.content).add_signer(cert, private_key, hash_alg)
     )
     if additional_certs:
         for extra in additional_certs:
