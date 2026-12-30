@@ -55,7 +55,7 @@ final class IcpCertificateTest {
     String[] chain = makeChain("20250101000000Z", "20280101000000Z", "digitalSignature", "clientAuth",
         "2.16.76.1.3.1", "010119901234567890900000000000");
     IcpCertificate.Info info = IcpCertificate.inspect(
-        chain[1], new IcpCertificate.Options(List.of(), List.of(chain[0]), "2026-06-01", IcpCertificate.Purpose.SIGNING));
+        chain[1], new IcpCertificate.Options(List.of(), List.of(chain[0]), "2027-06-01", IcpCertificate.Purpose.SIGNING));
     assertEquals("eCPF", info.kind());
     assertEquals("12345678909", info.cpf());
     assertTrue(info.chainValid());

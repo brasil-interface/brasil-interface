@@ -198,8 +198,16 @@ public final class IcpCertificate {
         }
       }
       X509Certificate root = res.getTrustAnchor().getTrustedCert();
-      if (root != null && root.getPublicKey() instanceof RSAPublicKey rsa && rsa.getModulus().bitLength() < 2048) {
-        return "weak_algorithm";
+      if (root != null) {
+        if (root.getPublicKey() instanceof RSAPublicKey rsa && rsa.getModulus().bitLength() < 2048) {
+          return "weak_algorithm";
+        }
+        if (now.isAfter(root.getNotAfter().toInstant())) {
+          return "expired";
+        }
+        if (now.isBefore(root.getNotBefore().toInstant())) {
+          return "not_yet_valid";
+        }
       }
       return null;
     } catch (CertPathBuilderException ex) {

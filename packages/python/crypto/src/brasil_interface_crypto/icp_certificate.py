@@ -223,6 +223,10 @@ def _verify_chain(
             c_pub = c_crypto.public_key()
             if isinstance(c_pub, rsa.RSAPublicKey) and c_pub.key_size < 2048:
                 return False, "weak_algorithm"
+            if check_time > c_crypto.not_valid_after_utc:
+                return False, "expired"
+            if check_time < c_crypto.not_valid_before_utc:
+                return False, "not_yet_valid"
     except PathBuildingError:
         return False, "unknown_root"
     except PathValidationError as exc:
