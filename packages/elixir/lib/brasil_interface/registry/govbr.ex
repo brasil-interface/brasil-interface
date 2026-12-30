@@ -3,7 +3,6 @@
 defmodule BrasilInterface.Registry.Govbr do
   @moduledoc false
 
-
   @spec fetch(String.t()) :: BrasilInterface.Registry.entry()
   def fetch(_id), do: :error
 end

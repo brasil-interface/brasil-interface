@@ -13,6 +13,4 @@ pub const COMMANDS: &[CommandSpec] = &[];
 
 pub const MCP_MEMBERS: &[McpMember] = &[];
 
-pub(super) fn call(_op: &str, request: &Request) -> Result<Value, Failure> {
-    Err(request.unknown())
-}
+pub(super) fn call(_op: &str, request: &Request) -> Result<Value, Failure> { Err(request.unknown()) }

@@ -25,7 +25,7 @@ export class GovbrError extends Error {
   readonly kind: GovbrErrorKind;
   readonly functionName: string;
   readonly rule: string;
-  readonly field?: string;
+  readonly field?: string | undefined;
 
   constructor(init: GovbrErrorInit) {
     super(init.message);
@@ -228,7 +228,7 @@ async function fetchIdToken(issuer: string, request: GovbrExchangeRequest): Prom
     });
   }
   const json = (await resp.json()) as Record<string, unknown>;
-  const idToken = json.id_token;
+  const idToken = json["id_token"];
   if (typeof idToken !== "string" || idToken.split(".").length !== 3) {
     fail({
       kind: "invalid_input",
@@ -247,7 +247,7 @@ async function verifySignature(
   sigB64: string,
 ): Promise<void> {
   const fn = "govbr.exchangeCode";
-  if (header.alg !== "RS256") {
+  if (header["alg"] !== "RS256") {
     fail({
       kind: "invalid_input",
       functionName: fn,
@@ -274,10 +274,12 @@ async function verifySignature(
       rule: "govbr.R4",
     });
   }
-  const jwkDoc = (await jwkResp.json()) as { keys?: JsonWebKey[] };
-  const kid = typeof header.kid === "string" ? header.kid : undefined;
+  const jwkDoc = (await jwkResp.json()) as {
+    keys?: Array<Record<string, unknown> & { kty?: string; kid?: string }>;
+  };
+  const kid = typeof header["kid"] === "string" ? header["kid"] : undefined;
   const keys = (Array.isArray(jwkDoc.keys) ? jwkDoc.keys : []).filter(
-    (k) => k.kty === "RSA" && (!kid || (k as { kid?: string }).kid === kid),
+    (k) => k.kty === "RSA" && (!kid || k.kid === kid),
   );
   const sigBytes = base64UrlToBytes(sigB64);
   const dataBytes = new TextEncoder().encode(signingInput);
@@ -330,14 +332,16 @@ function extractSession(
       rule: "govbr.R4",
     });
   }
+  const name = payload["name"];
+  const email = payload["email"];
+  const emailVerified = payload["email_verified"];
+  const amr = payload["amr"];
   return {
     sub,
-    name: typeof payload.name === "string" ? payload.name : undefined,
-    email: typeof payload.email === "string" ? payload.email : undefined,
-    emailVerified: typeof payload.email_verified === "boolean" ? payload.email_verified : undefined,
-    amr: Array.isArray(payload.amr)
-      ? payload.amr.filter((x): x is string => typeof x === "string")
-      : undefined,
+    ...(typeof name === "string" ? { name } : {}),
+    ...(typeof email === "string" ? { email } : {}),
+    ...(typeof emailVerified === "boolean" ? { emailVerified } : {}),
+    ...(Array.isArray(amr) ? { amr: amr.filter((x): x is string => typeof x === "string") } : {}),
     issuer,
     expiresAt: exp,
   };
@@ -358,7 +362,10 @@ export async function exchangeCode(request: GovbrExchangeRequest): Promise<Govbr
   requireNonEmpty(request.expectedNonce, "expectedNonce", fn, "govbr.R4");
 
   const idToken = await fetchIdToken(issuer, request);
-  const [headerB64, payloadB64, sigB64] = idToken.split(".");
+  const parts = idToken.split(".");
+  const headerB64 = parts[0] ?? "";
+  const payloadB64 = parts[1] ?? "";
+  const sigB64 = parts[2] ?? "";
   let header: Record<string, unknown>;
   let payload: Record<string, unknown>;
   try {
