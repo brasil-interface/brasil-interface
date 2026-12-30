@@ -112,7 +112,7 @@ final class Readers
     }
 
     /** @param array<mixed> $given */
-    public static function intField(string $fn, array $given, string $name, string $rule): int
+    public static function requiredIntField(string $fn, array $given, string $name, string $rule): int
     {
         $value = $given[$name] ?? null;
 

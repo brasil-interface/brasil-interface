@@ -25,8 +25,7 @@ final class GeneratedNfeCheck {
           Map.entry("nfeCheck.check", List.of("fields")),
           Map.entry("nfeCheck.checkItem", List.of("fields")),
           Map.entry(
-              "nfeCheck.expectedTotal",
-              List.of("productsTotalCents", "discountCents", "icmsDesonCents", "additionsCents")));
+              "nfeCheck.expectedTotal", List.of("productsTotalCents", "discountCents", "icmsDesonCents", "additionsCents")));
 
   static @Nullable Object dispatch(String fn, List<?> args, Map<?, ?> o) {
     return switch (fn) {
@@ -42,8 +41,7 @@ final class GeneratedNfeCheck {
     var discountCents = Adapter.number(args, 1);
     var icmsDesonCents = Adapter.number(args, 2);
     var additionsCents = Adapter.number(args, 3);
-    return NfeCheck.expectedTotal(
-        productsTotalCents, discountCents, icmsDesonCents, additionsCents);
+    return NfeCheck.expectedTotal(productsTotalCents, discountCents, icmsDesonCents, additionsCents);
   }
 
   private static @Nullable Object nfeCheckCheck(List<?> args) {
@@ -57,26 +55,26 @@ final class GeneratedNfeCheck {
   }
 
   private static NfeCheck.NfeCheckInput nfeCheckInput(String fn, List<?> args, int index) {
-    var json = Adapter.object(fn, args, index, NfeCheck.NfeCheckInput.class);
+    var json = Adapter.object(fn, args, index, NfeCheck.NfeCheckInput.class, "nfeCheck.R3");
     return new NfeCheck.NfeCheckInput(
-        Adapter.field(json, fn, "accessKey"),
-        Adapter.field(json, fn, "issuerCnpj"),
-        Adapter.field(json, fn, "recipientDocument"),
-        Adapter.whole(json, fn, "productsTotalCents"),
-        Adapter.whole(json, fn, "discountCents"),
-        Adapter.whole(json, fn, "icmsDesonCents"),
-        Adapter.whole(json, fn, "additionsCents"),
-        Adapter.whole(json, fn, "invoiceTotalCents"));
+        Adapter.field(json, fn, "accessKey", "nfeCheck.R3"),
+        Adapter.field(json, fn, "issuerCnpj", "nfeCheck.R3"),
+        Adapter.field(json, fn, "recipientDocument", "nfeCheck.R3"),
+        Adapter.intField(json, fn, "productsTotalCents"),
+        Adapter.intField(json, fn, "discountCents"),
+        Adapter.intField(json, fn, "icmsDesonCents"),
+        Adapter.intField(json, fn, "additionsCents"),
+        Adapter.intField(json, fn, "invoiceTotalCents"));
   }
 
   private static NfeCheck.NfeCheckItemInput nfeCheckItemInput(String fn, List<?> args, int index) {
-    var json = Adapter.object(fn, args, index, NfeCheck.NfeCheckItemInput.class);
+    var json = Adapter.object(fn, args, index, NfeCheck.NfeCheckItemInput.class, "nfeCheck.R4");
     return new NfeCheck.NfeCheckItemInput(
-        Adapter.field(json, fn, "ncmCode"),
-        Adapter.field(json, fn, "cfopCode"),
-        Adapter.field(json, fn, "taxSituation"),
-        Adapter.field(json, fn, "quantity"),
-        Adapter.field(json, fn, "unitPrice"),
-        Adapter.whole(json, fn, "itemTotalCents"));
+        Adapter.field(json, fn, "ncmCode", "nfeCheck.R4"),
+        Adapter.field(json, fn, "cfopCode", "nfeCheck.R4"),
+        Adapter.field(json, fn, "taxSituation", "nfeCheck.R4"),
+        Adapter.field(json, fn, "quantity", "nfeCheck.R4"),
+        Adapter.field(json, fn, "unitPrice", "nfeCheck.R4"),
+        Adapter.intField(json, fn, "itemTotalCents"));
   }
 }

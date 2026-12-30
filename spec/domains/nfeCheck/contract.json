@@ -123,7 +123,7 @@
         "en": "Checks access key, documents, and W16-10 total of an NF-e. Does not apply the 3 W16-10 exceptions (new vehicles, CFOP 3xxx imports, NT 2013/005) or W60 (`vNFTot`)."
       },
       "params": [
-        { "name": "fields", "type": "record<NfeCheckInput>" }
+        { "name": "fields", "type": "record<NfeCheckInput>", "rule": "nfeCheck.R3" }
       ],
       "returns": {
         "type": "list<string>"
@@ -142,7 +142,7 @@
         "en": "Checks codes (NCM, CFOP, CST/CSOSN) and total (`qCom * vUnCom` with R$ 0.01 tolerance, I11-10) of one NF-e item."
       },
       "params": [
-        { "name": "fields", "type": "record<NfeCheckItemInput>" }
+        { "name": "fields", "type": "record<NfeCheckItemInput>", "rule": "nfeCheck.R4" }
       ],
       "returns": {
         "type": "list<string>"

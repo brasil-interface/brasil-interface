@@ -23,7 +23,7 @@ const Map<String, List<String>> nfeCheckParams = {
 };
 
 nfe_check.NfeCheckInput _nfeCheckInput(Object? value, String fn) {
-  final r = readRecord(value, fn);
+  final r = readRecord(value, fn, 'nfeCheck.R3');
   const keys = [
     'accessKey',
     'additionsCents',
@@ -40,19 +40,19 @@ nfe_check.NfeCheckInput _nfeCheckInput(Object? value, String fn) {
     }
   }
   return nfe_check.NfeCheckInput(
-    accessKey: readField(r, 'accessKey', fn),
-    issuerCnpj: readField(r, 'issuerCnpj', fn),
-    recipientDocument: readField(r, 'recipientDocument', fn),
-    productsTotalCents: readField(r, 'productsTotalCents', fn),
-    discountCents: readField(r, 'discountCents', fn),
-    icmsDesonCents: readField(r, 'icmsDesonCents', fn),
-    additionsCents: readField(r, 'additionsCents', fn),
-    invoiceTotalCents: readField(r, 'invoiceTotalCents', fn),
+    accessKey: readField(r, 'accessKey', fn, 'nfeCheck.R3'),
+    issuerCnpj: readField(r, 'issuerCnpj', fn, 'nfeCheck.R3'),
+    recipientDocument: readField(r, 'recipientDocument', fn, 'nfeCheck.R3'),
+    productsTotalCents: readField(r, 'productsTotalCents', fn, 'nfeCheck.R3'),
+    discountCents: readField(r, 'discountCents', fn, 'nfeCheck.R3'),
+    icmsDesonCents: readField(r, 'icmsDesonCents', fn, 'nfeCheck.R3'),
+    additionsCents: readField(r, 'additionsCents', fn, 'nfeCheck.R3'),
+    invoiceTotalCents: readField(r, 'invoiceTotalCents', fn, 'nfeCheck.R3'),
   );
 }
 
 nfe_check.NfeCheckItemInput _nfeCheckItemInput(Object? value, String fn) {
-  final r = readRecord(value, fn);
+  final r = readRecord(value, fn, 'nfeCheck.R4');
   const keys = [
     'cfopCode',
     'itemTotalCents',
@@ -67,12 +67,12 @@ nfe_check.NfeCheckItemInput _nfeCheckItemInput(Object? value, String fn) {
     }
   }
   return nfe_check.NfeCheckItemInput(
-    ncmCode: readField(r, 'ncmCode', fn),
-    cfopCode: readField(r, 'cfopCode', fn),
-    taxSituation: readField(r, 'taxSituation', fn),
-    quantity: readField(r, 'quantity', fn),
-    unitPrice: readField(r, 'unitPrice', fn),
-    itemTotalCents: readField(r, 'itemTotalCents', fn),
+    ncmCode: readField(r, 'ncmCode', fn, 'nfeCheck.R4'),
+    cfopCode: readField(r, 'cfopCode', fn, 'nfeCheck.R4'),
+    taxSituation: readField(r, 'taxSituation', fn, 'nfeCheck.R4'),
+    quantity: readField(r, 'quantity', fn, 'nfeCheck.R4'),
+    unitPrice: readField(r, 'unitPrice', fn, 'nfeCheck.R4'),
+    itemTotalCents: readField(r, 'itemTotalCents', fn, 'nfeCheck.R4'),
   );
 }
 

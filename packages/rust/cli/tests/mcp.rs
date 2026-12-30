@@ -495,7 +495,6 @@ fn a_server_that_loses_its_client_at_start_exits_1() -> TestResult {
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()?;
-    let status = child.wait()?;
-    assert_eq!(status.code(), Some(1));
+    assert_eq!(child.wait()?.code(), Some(1));
     Ok(())
 }

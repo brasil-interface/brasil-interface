@@ -25,8 +25,8 @@ READERS = {
     "siconfi.RreoQuery": "argRreoQuery",
     "siconfi.RgfQuery": "argRgfQuery",
     "siconfi.DcaQuery": "argDcaQuery",
-    "nfecheck.Input": "argNfeCheckInput",
-    "nfecheck.ItemInput": "argNfeCheckItemInput",
+    "*nfecheck.Input": "argNfeCheckInput",
+    "*nfecheck.ItemInput": "argNfeCheckItemInput",
 }
 # The rule of a uf argument that is not text: C-NORM-9, except where a domain names its own (state.R5).
 UF_RULES = {"state": "state.R5"}
@@ -119,24 +119,6 @@ def result_types(d: model.Domain, f: model.Function) -> list[str]:
     return [f"*{go}", "error"] if f.can_fail else [go, "bool"]
 
 
-HUGE_PARAM_BYTES = 80
-STRING_BYTES = 16
-WORD_BYTES = 8
-
-
-def param_type(d: model.Domain, t: str) -> str:
-    """Return the Go parameter type, using a pointer for structs >= 80 bytes (gocritic hugeParam)."""
-    go = go_type(d, t)
-    name = model.record_name(t)
-    if name is not None:
-        size = sum(
-            STRING_BYTES if ft in {"string", "decimal", "date", "uf"} else WORD_BYTES for ft in d.types[name].values()
-        )
-        if size >= HUGE_PARAM_BYTES:
-            return f"*{go}"
-    return go
-
-
 def pin(d: model.Domain, f: model.Function) -> tuple[str, str]:
     """Return the pinned signature of a function and the native function it must equal."""
     params = ["context.Context"] if d.package == "apis" else []
@@ -204,21 +186,26 @@ def adapter(d: model.Domain, f: model.Function) -> list[str]:
         record = model.record_name(p["type"])
         if record is not None and go in READERS:
             read = f"{READERS[go]}(a, {i})"
+            ptr = False
         elif record is not None:
             read = f"{record_var(record)}.arg(a, {i})"
+            ptr = by_pointer(d, p["type"])
         elif (rule := model.list_rule(p)) is not None:
             read = f'argStrings(a, {i}, "{p["name"]}", "{rule}")'
+            ptr = False
         elif uf:
             read = f'argUF(a, {i}, "{UF_RULES.get(d.id, "C-NORM-9")}")'
+            ptr = False
         else:
             read = f"{READERS[go]}(a, {i})"
+            ptr = False
         out += [
             f"v{i}, err := {read}",
             "if err != nil {",
             "return nil, err",
             "}",
         ]
-        args.append(f"{'&' if by_pointer(d, p['type']) else ''}v{i}")
+        args.append(f"{'&' if ptr else ''}v{i}")
     if f.options:
         args.append("opts...")
     call = f"{pkg(d)}.{names.pascal(f.op)}({', '.join(args)})"
@@ -413,7 +400,7 @@ def registry_file(package: str, d: model.Domain) -> str:
     records = [
         line
         for f, record in takes
-        if record is not None and go_type(d, f"record<{record}>") not in READERS
+        if record is not None and param_type(d, f"record<{record}>") not in READERS
         for line in record_arg(d, f, record)
     ]
     std = ["maps", *(["context"] if package == "apis" else [])]

@@ -43,7 +43,7 @@ final class NfeCheckRegistry
     private static function nfeCheckInput(string $fn, string $arg, mixed $json): \BrasilInterface\NfeCheckInput
     {
         if (!$json instanceof \stdClass) {
-            throw \BrasilInterface\BrasilInterfaceException::badArgument($fn, $arg, "C-OPT-1", "{$arg} must be an object");
+            throw \BrasilInterface\BrasilInterfaceException::badArgument($fn, $arg, "nfeCheck.R3", "{$arg} must be an object");
         }
         $given = get_object_vars($json);
         $unknown = array_diff_key($given, array_flip(['accessKey', 'additionsCents', 'discountCents', 'icmsDesonCents', 'invoiceTotalCents', 'issuerCnpj', 'productsTotalCents', 'recipientDocument']));
@@ -53,21 +53,21 @@ final class NfeCheckRegistry
         }
 
         return new \BrasilInterface\NfeCheckInput(
-            accessKey: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'accessKey', 'C-OPT-2'),
-            issuerCnpj: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'issuerCnpj', 'C-OPT-2'),
-            recipientDocument: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'recipientDocument', 'C-OPT-2'),
-            productsTotalCents: \BrasilInterface\Generated\Readers::intField($fn, $given, 'productsTotalCents', 'C-OPT-2'),
-            discountCents: \BrasilInterface\Generated\Readers::intField($fn, $given, 'discountCents', 'C-OPT-2'),
-            icmsDesonCents: \BrasilInterface\Generated\Readers::intField($fn, $given, 'icmsDesonCents', 'C-OPT-2'),
-            additionsCents: \BrasilInterface\Generated\Readers::intField($fn, $given, 'additionsCents', 'C-OPT-2'),
-            invoiceTotalCents: \BrasilInterface\Generated\Readers::intField($fn, $given, 'invoiceTotalCents', 'C-OPT-2'),
+            accessKey: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'accessKey', 'nfeCheck.R3'),
+            issuerCnpj: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'issuerCnpj', 'nfeCheck.R3'),
+            recipientDocument: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'recipientDocument', 'nfeCheck.R3'),
+            productsTotalCents: \BrasilInterface\Generated\Readers::requiredIntField($fn, $given, 'productsTotalCents', 'nfeCheck.R3'),
+            discountCents: \BrasilInterface\Generated\Readers::requiredIntField($fn, $given, 'discountCents', 'nfeCheck.R3'),
+            icmsDesonCents: \BrasilInterface\Generated\Readers::requiredIntField($fn, $given, 'icmsDesonCents', 'nfeCheck.R3'),
+            additionsCents: \BrasilInterface\Generated\Readers::requiredIntField($fn, $given, 'additionsCents', 'nfeCheck.R3'),
+            invoiceTotalCents: \BrasilInterface\Generated\Readers::requiredIntField($fn, $given, 'invoiceTotalCents', 'nfeCheck.R3'),
         );
     }
 
     private static function nfeCheckItemInput(string $fn, string $arg, mixed $json): \BrasilInterface\NfeCheckItemInput
     {
         if (!$json instanceof \stdClass) {
-            throw \BrasilInterface\BrasilInterfaceException::badArgument($fn, $arg, "C-OPT-1", "{$arg} must be an object");
+            throw \BrasilInterface\BrasilInterfaceException::badArgument($fn, $arg, "nfeCheck.R4", "{$arg} must be an object");
         }
         $given = get_object_vars($json);
         $unknown = array_diff_key($given, array_flip(['cfopCode', 'itemTotalCents', 'ncmCode', 'quantity', 'taxSituation', 'unitPrice']));
@@ -77,12 +77,12 @@ final class NfeCheckRegistry
         }
 
         return new \BrasilInterface\NfeCheckItemInput(
-            ncmCode: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'ncmCode', 'C-OPT-2'),
-            cfopCode: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'cfopCode', 'C-OPT-2'),
-            taxSituation: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'taxSituation', 'C-OPT-2'),
-            quantity: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'quantity', 'C-OPT-2'),
-            unitPrice: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'unitPrice', 'C-OPT-2'),
-            itemTotalCents: \BrasilInterface\Generated\Readers::intField($fn, $given, 'itemTotalCents', 'C-OPT-2'),
+            ncmCode: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'ncmCode', 'nfeCheck.R4'),
+            cfopCode: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'cfopCode', 'nfeCheck.R4'),
+            taxSituation: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'taxSituation', 'nfeCheck.R4'),
+            quantity: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'quantity', 'nfeCheck.R4'),
+            unitPrice: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'unitPrice', 'nfeCheck.R4'),
+            itemTotalCents: \BrasilInterface\Generated\Readers::requiredIntField($fn, $given, 'itemTotalCents', 'nfeCheck.R4'),
         );
     }
 }

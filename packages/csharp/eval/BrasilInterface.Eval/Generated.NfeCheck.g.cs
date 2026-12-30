@@ -33,7 +33,7 @@ internal static class NfeCheckRegistry
         new Dictionary<string, Func<JsonElement, object?>>
         {
             ["nfeCheck.expectedTotal"] = r => NfeCheck.ExpectedTotal(Args.Whole(r, 0), Args.Whole(r, 1), Args.Whole(r, 2), Args.Whole(r, 3)),
-            ["nfeCheck.check"] = r => NfeCheck.Check(Args.Record<NfeCheckInput>(r, 0)),
-            ["nfeCheck.checkItem"] = r => NfeCheck.CheckItem(Args.Record<NfeCheckItemInput>(r, 0)),
+            ["nfeCheck.check"] = r => NfeCheck.Check(Args.Record<NfeCheckInput>(r, 0, "nfeCheck.R3")),
+            ["nfeCheck.checkItem"] = r => NfeCheck.CheckItem(Args.Record<NfeCheckItemInput>(r, 0, "nfeCheck.R4")),
         };
 }

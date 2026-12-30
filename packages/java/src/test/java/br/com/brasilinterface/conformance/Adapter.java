@@ -55,7 +55,7 @@ final class Adapter {
    * A whole-number field of a JSON object. Uses the same conversion as {@link #number(List, int)},
    * returning -1 when absent, null or not a whole number so the library's own rule answers.
    */
-  static long whole(Map<?, ?> json, String fn, String key) {
+  static long intField(Map<?, ?> json, String fn, String key) {
     return asLong(json.get(key));
   }
 
