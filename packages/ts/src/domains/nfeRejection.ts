@@ -32,5 +32,7 @@ export function get(value: string): NfeRejectionInfo | null {
     return null;
   }
   const row = rows.find(([code]) => code === s);
-  return row === undefined ? null : { code: row[0], category: row[1], message: row[2], fix: row[3] };
+  return row === undefined
+    ? null
+    : { code: row[0], category: row[1], message: row[2], fix: row[3] };
 }
