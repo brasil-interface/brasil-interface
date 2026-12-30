@@ -61,28 +61,44 @@ public class NfeCheckTests
     }
 
     [Theory]
-    [InlineData("000")]
-    [InlineData("101")]
-    public void CheckItemReturnsEmptyForValidCstAndCsosn(string taxSituation) =>
-        Assert.Empty(NfeCheck.CheckItem("01012100", "5102", taxSituation, 2, 1000, 2000));
+    [InlineData("000", "2.5", "10.00", 2500)]
+    [InlineData("101", "3", "0.3333", 100)]
+    [InlineData("000", " 2 ", " 10.00 ", 2000)]
+    [InlineData("000", "2", "10.00", 2001)]
+    [InlineData("000", "2", "10.00", 1999)]
+    public void CheckItemReturnsEmptyForValidCstAndCsosn(string taxSituation, string quantity, string unitPrice, long total) =>
+        Assert.Empty(NfeCheck.CheckItem("01012100", "5102", taxSituation, quantity, unitPrice, total));
 
     [Fact]
-    public void CheckItemReportsIssuesInFixedOrder() =>
+    public void CheckItemReportsIssuesInFixedOrder()
+    {
         Assert.Equal(
             ["invalid_ncm", "invalid_cfop", "invalid_tax_situation", "item_total_mismatch"],
-            NfeCheck.CheckItem("00000000", "9999", "99", 2, 1000, 2500));
+            NfeCheck.CheckItem("00000000", "9999", "99", "2", "10.00", 2500));
+        Assert.Equal(
+            ["item_total_mismatch"],
+            NfeCheck.CheckItem("01012100", "5102", "000", "2", "10.00", 2002));
+    }
 
     [Theory]
-    [InlineData(-1, 1000, -1000)]
-    [InlineData(2, -1, 2000)]
-    [InlineData(2, 1000, -1)]
-    public void CheckItemReportsNegativeAmountWithoutTotalMismatch(long quantity, long unitPrice, long total) =>
+    [InlineData("-1", "10.00", 0)]
+    [InlineData("2", "-1.00", 0)]
+    [InlineData("2", "10.00", -1)]
+    [InlineData("1.12345", "10.00", 0)]
+    [InlineData("1", "1.12345678901", 0)]
+    [InlineData("100000000000", "1", 0)]
+    [InlineData("1,5", "10.00", 0)]
+    [InlineData(null, "10.00", 0)]
+    public void CheckItemReportsNegativeAmountWithoutTotalMismatch(string? quantity, string? unitPrice, long total) =>
         Assert.Equal(["negative_amount"], NfeCheck.CheckItem("01012100", "5102", "000", quantity, unitPrice, total));
 
     [Fact]
-    public void CheckItemDoesNotOverflowOnLargeProducts()
+    public void CheckItemRoundsHalfEvenAndDoesNotOverflow()
     {
-        const long half = 1L << 32;
-        Assert.Equal(["item_total_mismatch"], NfeCheck.CheckItem("01012100", "5102", "000", half, half, 0));
+        Assert.Empty(NfeCheck.CheckItem("01012100", "5102", "000", "1", "0.025", 2));
+        Assert.Equal(["item_total_mismatch"], NfeCheck.CheckItem("01012100", "5102", "000", "1", "0.025", 4));
+        Assert.Empty(NfeCheck.CheckItem("01012100", "5102", "000", "1", "0.035", 4));
+        Assert.Equal(["item_total_mismatch"], NfeCheck.CheckItem("01012100", "5102", "000", "1", "0.035", 2));
+        Assert.Equal(["item_total_mismatch"], NfeCheck.CheckItem("01012100", "5102", "000", "99999999999", "99999999999", 0));
     }
 }

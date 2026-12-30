@@ -51,21 +51,39 @@ class NfeCheckTest < Minitest::Test
   end
 
   def test_check_item_returns_empty_for_valid_cst_and_csosn
-    assert_equal [], CHECK.check_item("01012100", "5102", "000", 2, 1_000, 2_000)
-    assert_equal [], CHECK.check_item("01012100", "5102", "101", 2, 1_000, 2_000)
+    assert_equal [], CHECK.check_item("01012100", "5102", "000", "2.5", "10.00", 2_500)
+    assert_equal [], CHECK.check_item("01012100", "5102", "101", "3", "0.3333", 100)
+    assert_equal [], CHECK.check_item("01012100", "5102", "000", " 2 ", " 10.00 ", 2_000)
+    assert_equal [], CHECK.check_item("01012100", "5102", "000", "2", "10.00", 2_001)
+    assert_equal [], CHECK.check_item("01012100", "5102", "000", "2", "10.00", 1_999)
   end
 
   def test_check_item_reports_issues_in_fixed_order
     assert_equal(
       %w[invalid_ncm invalid_cfop invalid_tax_situation item_total_mismatch],
-      CHECK.check_item("00000000", "9999", "99", 2, 1_000, 2_500)
+      CHECK.check_item("00000000", "9999", "99", "2", "10.00", 2_500)
     )
+    assert_equal ["item_total_mismatch"], CHECK.check_item("01012100", "5102", "000", "2", "10.00", 2_002)
+  end
+
+  def test_check_item_rounds_half_even_without_overflow
+    assert_equal [], CHECK.check_item("01012100", "5102", "000", "1", "0.025", 2)
+    assert_equal ["item_total_mismatch"], CHECK.check_item("01012100", "5102", "000", "1", "0.025", 4)
+    assert_equal [], CHECK.check_item("01012100", "5102", "000", "1", "0.035", 4)
+    assert_equal ["item_total_mismatch"], CHECK.check_item("01012100", "5102", "000", "1", "0.035", 2)
+    assert_equal ["item_total_mismatch"], CHECK.check_item("01012100", "5102", "000", "99999999999", "99999999999", 0)
   end
 
   def test_check_item_reports_negative_amount_without_total_mismatch
-    assert_equal ["negative_amount"], CHECK.check_item("01012100", "5102", "000", -1, 1_000, -1_000)
-    assert_equal ["negative_amount"], CHECK.check_item("01012100", "5102", "000", 2, -1, 2_000)
-    assert_equal ["negative_amount"], CHECK.check_item("01012100", "5102", "000", 2, 1_000, -1)
-    assert_equal ["negative_amount"], CHECK.check_item("01012100", "5102", "000", 1.5, 1_000, 1_500)
+    assert_equal ["negative_amount"], CHECK.check_item("01012100", "5102", "000", "-1", "10.00", 0)
+    assert_equal ["negative_amount"], CHECK.check_item("01012100", "5102", "000", "2", "-1.00", 0)
+    assert_equal ["negative_amount"], CHECK.check_item("01012100", "5102", "000", "2", "10.00", -1)
+    assert_equal ["negative_amount"], CHECK.check_item("01012100", "5102", "000", "1.12345", "10.00", 0)
+    assert_equal ["negative_amount"], CHECK.check_item("01012100", "5102", "000", "1", "1.12345678901", 0)
+    assert_equal ["negative_amount"], CHECK.check_item("01012100", "5102", "000", "100000000000", "1", 0)
+    assert_equal ["negative_amount"], CHECK.check_item("01012100", "5102", "000", "1,5", "10.00", 0)
+    assert_equal ["negative_amount"], CHECK.check_item("01012100", "5102", "000", nil, "10.00", 0)
+    assert_equal ["negative_amount"], CHECK.check_item("01012100", "5102", "000", 2, "10.00", 2_000)
+    assert_equal ["negative_amount"], CHECK.check_item("01012100", "5102", "000", "2", "10.00", 20.0)
   end
 end

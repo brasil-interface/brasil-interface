@@ -78,11 +78,11 @@ func init() {
 			if err != nil {
 				return nil, err
 			}
-			v3, err := argInt(a, 3)
+			v3, err := argString(a, 3)
 			if err != nil {
 				return nil, err
 			}
-			v4, err := argInt(a, 4)
+			v4, err := argString(a, 4)
 			if err != nil {
 				return nil, err
 			}
@@ -100,7 +100,7 @@ func init() {
 	})
 	maps.Copy(paramNames, map[string][]string{
 		"nfeCheck.check":         {"accessKey", "issuerCnpj", "recipientDocument", "productsTotalCents", "discountCents", "icmsDesonCents", "additionsCents", "invoiceTotalCents"},
-		"nfeCheck.checkItem":     {"ncmCode", "cfopCode", "taxSituation", "quantity", "unitPriceCents", "itemTotalCents"},
+		"nfeCheck.checkItem":     {"ncmCode", "cfopCode", "taxSituation", "quantity", "unitPrice", "itemTotalCents"},
 		"nfeCheck.expectedTotal": {"productsTotalCents", "discountCents", "icmsDesonCents", "additionsCents"},
 	})
 }

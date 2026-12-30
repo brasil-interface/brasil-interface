@@ -25,8 +25,8 @@ export default {
       i.ncmCode,
       i.cfopCode,
       i.taxSituation,
-      Number(i.quantity),
-      Number(i.unitPriceCents),
+      i.quantity,
+      i.unitPrice,
       Number(i.itemTotalCents),
     ),
 } satisfies AreaRunners;

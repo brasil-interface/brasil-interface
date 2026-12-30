@@ -23,7 +23,7 @@ final class GeneratedNfeCheck {
   static final Map<String, List<String>> PARAMS =
       Map.ofEntries(
           Map.entry("nfeCheck.check", List.of("accessKey", "issuerCnpj", "recipientDocument", "productsTotalCents", "discountCents", "icmsDesonCents", "additionsCents", "invoiceTotalCents")),
-          Map.entry("nfeCheck.checkItem", List.of("ncmCode", "cfopCode", "taxSituation", "quantity", "unitPriceCents", "itemTotalCents")),
+          Map.entry("nfeCheck.checkItem", List.of("ncmCode", "cfopCode", "taxSituation", "quantity", "unitPrice", "itemTotalCents")),
           Map.entry("nfeCheck.expectedTotal", List.of("productsTotalCents", "discountCents", "icmsDesonCents", "additionsCents")));
 
   static @Nullable Object dispatch(String fn, List<?> args, Map<?, ?> o) {
@@ -59,9 +59,9 @@ final class GeneratedNfeCheck {
     var ncmCode = Adapter.text(args, 0);
     var cfopCode = Adapter.text(args, 1);
     var taxSituation = Adapter.text(args, 2);
-    var quantity = Adapter.number(args, 3);
-    var unitPriceCents = Adapter.number(args, 4);
+    var quantity = Adapter.text(args, 3);
+    var unitPrice = Adapter.text(args, 4);
     var itemTotalCents = Adapter.number(args, 5);
-    return NfeCheck.checkItem(ncmCode, cfopCode, taxSituation, quantity, unitPriceCents, itemTotalCents);
+    return NfeCheck.checkItem(ncmCode, cfopCode, taxSituation, quantity, unitPrice, itemTotalCents);
   }
 }

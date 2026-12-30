@@ -82,39 +82,76 @@ final class NfeCheckTest extends TestCase
 
     public function testCheckItemReturnsEmptyListForValidFields(): void
     {
-        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '000', 2, 1000, 2000));
-        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '102', 0, 1000, 0));
+        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '000', '2.5', '10.00', 2500));
+        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '101', '3', '0.3333', 100));
+        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '102', '0', '10.00', 0));
+        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '000', '2', '10.00', 2001));
+        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '000', '2', '10.00', 1999));
+        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '000', " \u{00A0}2.5\t", '10.00', 2500));
+        // HALF_EVEN tie checks: 0.5 -> 0 (even), 1.5 -> 2 (even), 2.5 -> 2 (even), 0.50000001 -> 1.
+        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '000', '1', '0.005', 0));
+        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '000', '1', '0.015', 2));
+        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '000', '1', '0.025', 2));
+        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '000', '1', '0.0050000001', 1));
     }
 
     public function testCheckItemReportsIssuesInFixedOrder(): void
     {
         self::assertSame(
             ['invalid_ncm', 'invalid_cfop', 'invalid_tax_situation', 'item_total_mismatch'],
-            NfeCheck::checkItem('00000000', '9999', '99', 2, 1000, 2500),
-        );
-        self::assertSame(
-            ['negative_amount'],
-            NfeCheck::checkItem('01012100', '5102', '000', -1, 1000, -1000),
-        );
-        self::assertSame(
-            ['negative_amount'],
-            NfeCheck::checkItem('01012100', '5102', '000', 2, -1000, -2000),
-        );
-        self::assertSame(
-            ['negative_amount'],
-            NfeCheck::checkItem('01012100', '5102', '000', 2, 1000, -1),
-        );
-        self::assertSame(
-            ['negative_amount'],
-            NfeCheck::checkItem('01012100', '5102', '000', 1.5, 1000, 1500),
+            NfeCheck::checkItem('00000000', '9999', '99', '2', '10.00', 2500),
         );
         self::assertSame(
             ['item_total_mismatch'],
-            NfeCheck::checkItem('01012100', '5102', '000', \PHP_INT_MAX, \PHP_INT_MAX, \PHP_INT_MAX),
+            NfeCheck::checkItem('01012100', '5102', '000', '2', '10.00', 2002),
         );
         self::assertSame(
             ['item_total_mismatch'],
-            NfeCheck::checkItem('01012100', '5102', '000', 0, 1000, 1),
+            NfeCheck::checkItem('01012100', '5102', '000', '2', '10.00', 1998),
+        );
+        self::assertSame(
+            ['item_total_mismatch'],
+            NfeCheck::checkItem('01012100', '5102', '000', '99999999999.9999', '99999999999.9999999999', \PHP_INT_MAX),
+        );
+        self::assertSame(
+            ['item_total_mismatch'],
+            NfeCheck::checkItem('01012100', '5102', '000', '0', '10.00', 2),
+        );
+        self::assertSame(
+            ['negative_amount'],
+            NfeCheck::checkItem('01012100', '5102', '000', '-1', '10.00', 1000),
+        );
+        self::assertSame(
+            ['negative_amount'],
+            NfeCheck::checkItem('01012100', '5102', '000', '2', '-10.00', 2000),
+        );
+        self::assertSame(
+            ['negative_amount'],
+            NfeCheck::checkItem('01012100', '5102', '000', '2', '10.00', -1),
+        );
+        self::assertSame(
+            ['negative_amount'],
+            NfeCheck::checkItem('01012100', '5102', '000', '123456789012', '1', 0),
+        );
+        self::assertSame(
+            ['negative_amount'],
+            NfeCheck::checkItem('01012100', '5102', '000', '1.12345', '1', 0),
+        );
+        self::assertSame(
+            ['negative_amount'],
+            NfeCheck::checkItem('01012100', '5102', '000', '1', '1.12345678901', 0),
+        );
+        self::assertSame(
+            ['negative_amount'],
+            NfeCheck::checkItem('01012100', '5102', '000', '1,5', '10.00', 1500),
+        );
+        self::assertSame(
+            ['negative_amount'],
+            NfeCheck::checkItem('01012100', '5102', '000', "\xFF", '10.00', 0),
+        );
+        self::assertSame(
+            ['negative_amount'],
+            NfeCheck::checkItem('01012100', '5102', '000', '1', '10.00', 1.5),
         );
     }
 }

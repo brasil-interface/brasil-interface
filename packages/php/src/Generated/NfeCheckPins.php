@@ -17,7 +17,7 @@ final class NfeCheckPins
         $nfeCheckExpectedTotal = NfeCheck::expectedTotal(...);
         /** @var \Closure(string, string, string, mixed, mixed, mixed, mixed, mixed): (list<string>) $nfeCheckCheck */
         $nfeCheckCheck = NfeCheck::check(...);
-        /** @var \Closure(string, string, string, mixed, mixed, mixed): (list<string>) $nfeCheckCheckItem */
+        /** @var \Closure(string, string, string, string, string, mixed): (list<string>) $nfeCheckCheckItem */
         $nfeCheckCheckItem = NfeCheck::checkItem(...);
         return [
             $nfeCheckExpectedTotal,

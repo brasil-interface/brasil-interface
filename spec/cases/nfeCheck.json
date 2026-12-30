@@ -119,9 +119,9 @@
     "01012100",
     "5102",
     "000",
-    2,
-    1000,
-    2000
+    "2.5",
+    "10.00",
+    2500
    ],
    "expect": {
     "returns": []
@@ -139,11 +139,105 @@
    "id": "nfeCheck.checkItem.0002",
    "fn": "nfeCheck.checkItem",
    "args": [
+    "01012100",
+    "5102",
+    "101",
+    "3",
+    "0.3333",
+    100
+   ],
+   "expect": {
+    "returns": []
+   },
+   "rules": [
+    "nfeCheck.R1",
+    "nfeCheck.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "nfeCheck.R4"
+   }
+  },
+  {
+   "id": "nfeCheck.checkItem.0003",
+   "fn": "nfeCheck.checkItem",
+   "args": [
+    "01012100",
+    "5102",
+    "000",
+    "2",
+    "10.00",
+    2001
+   ],
+   "expect": {
+    "returns": []
+   },
+   "rules": [
+    "nfeCheck.R4"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "nfe-moc-7-0-anexo-i-i11",
+    "locator": "I11-10 nota (*4) +0.01"
+   }
+  },
+  {
+   "id": "nfeCheck.checkItem.0004",
+   "fn": "nfeCheck.checkItem",
+   "args": [
+    "01012100",
+    "5102",
+    "000",
+    "2",
+    "10.00",
+    1999
+   ],
+   "expect": {
+    "returns": []
+   },
+   "rules": [
+    "nfeCheck.R4"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "nfe-moc-7-0-anexo-i-i11",
+    "locator": "I11-10 nota (*4) -0.01"
+   }
+  },
+  {
+   "id": "nfeCheck.checkItem.0005",
+   "fn": "nfeCheck.checkItem",
+   "args": [
+    "01012100",
+    "5102",
+    "000",
+    "2",
+    "10.00",
+    2002
+   ],
+   "expect": {
+    "returns": [
+     "item_total_mismatch"
+    ]
+   },
+   "rules": [
+    "nfeCheck.R4"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "nfe-moc-7-0-anexo-i-i11",
+    "locator": "I11-10 nota (*4) +0.02"
+   }
+  },
+  {
+   "id": "nfeCheck.checkItem.0006",
+   "fn": "nfeCheck.checkItem",
+   "args": [
     "00000000",
     "9999",
     "99",
-    2,
-    1000,
+    "2",
+    "10.00",
     2500
    ],
    "expect": {

@@ -88,15 +88,44 @@ export function check(
   return issues;
 }
 
+const ITEM_SCALE = 1_000_000_000_000n; // 10^12 (10^4 * 10^10 / 10^2)
+
+function parseDecimalScaled(value: string, maxInt: number, maxFrac: number): bigint | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const s = trim(value);
+  const match = /^([0-9]+)(?:\.([0-9]+))?$/u.exec(s);
+  if (match === null) {
+    return null;
+  }
+  const intPart = match[1]!;
+  const fracPart = match[2] ?? "";
+  if (intPart.length > maxInt || fracPart.length > maxFrac) {
+    return null;
+  }
+  return BigInt(intPart + fracPart.padEnd(maxFrac, "0"));
+}
+
+function roundHalfEvenDiv(numerator: bigint, denom: bigint): bigint {
+  let q = numerator / denom;
+  const r = numerator % denom;
+  const twice = r * 2n;
+  if (twice > denom || (twice === denom && q % 2n !== 0n)) {
+    q += 1n;
+  }
+  return q;
+}
+
 /**
- * Checks NCM, CFOP, CST/CSOSN, and item total (`quantity * unitPriceCents == itemTotalCents`) of one NF-e item (`nfeCheck.R4`).
+ * Checks NCM, CFOP, CST/CSOSN, and item total (`qCom * vUnCom` vs `vProd` with R$ 0.01 tolerance per MOC 7.0 I11-10) of one NF-e item (`nfeCheck.R4`).
  */
 export function checkItem(
   ncmCode: string,
   cfopCode: string,
   taxSituation: string,
-  quantity: number,
-  unitPriceCents: number,
+  quantity: string,
+  unitPrice: string,
   itemTotalCents: number,
 ): string[] {
   const issues: string[] = [];
@@ -109,14 +138,16 @@ export function checkItem(
   if (!cst.isValid(taxSituation) && !csosn.isValid(taxSituation)) {
     issues.push("invalid_tax_situation");
   }
-  if (
-    !isNonNegativeInt(quantity) ||
-    !isNonNegativeInt(unitPriceCents) ||
-    !isNonNegativeInt(itemTotalCents)
-  ) {
+  const qScaled = parseDecimalScaled(quantity, 11, 4);
+  const uScaled = parseDecimalScaled(unitPrice, 11, 10);
+  if (qScaled === null || uScaled === null || !isNonNegativeInt(itemTotalCents)) {
     issues.push("negative_amount");
-  } else if (BigInt(quantity) * BigInt(unitPriceCents) !== BigInt(itemTotalCents)) {
-    issues.push("item_total_mismatch");
+  } else {
+    const expectedCents = roundHalfEvenDiv(qScaled * uScaled, ITEM_SCALE);
+    const diff = expectedCents - BigInt(itemTotalCents);
+    if (diff > 1n || diff < -1n) {
+      issues.push("item_total_mismatch");
+    }
   }
   return issues;
 }

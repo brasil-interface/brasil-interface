@@ -63,22 +63,48 @@ def test_check_reports_issues_in_fixed_order() -> None:
 
 
 def test_check_item_accepts_valid_codes_and_total() -> None:
-    """Valid NCM, CFOP, CST or CSOSN, and matching item total yield []."""
-    assert nfe_check.check_item("01012100", "5102", "000", 2, 1000, 2000) == []
-    assert nfe_check.check_item("01012100", "5102", "102", 2, 1000, 2000) == []
+    """Valid NCM, CFOP, CST or CSOSN, decimal rounding, and ±R$ 0.01 tolerance yield []."""
+    assert nfe_check.check_item("01012100", "5102", "000", "2.5", "10.00", 2500) == []
+    assert nfe_check.check_item("01012100", "5102", "102", "3", "0.3333", 100) == []
+    assert nfe_check.check_item("01012100", "5102", "000", " 2 ", "10.00", 2001) == []
+    assert nfe_check.check_item("01012100", "5102", "000", "2", "10.00", 1999) == []
+    assert nfe_check.check_item("01012100", "5102", "000", "1", "0.005", 0) == []
+    assert nfe_check.check_item("01012100", "5102", "000", "1", "0.015", 2) == []
+    assert nfe_check.check_item("01012100", "5102", "000", "1", "0.025", 2) == []
 
 
 def test_check_item_reports_issues_in_fixed_order() -> None:
     """Returns issue codes in the order fixed by nfeCheck.R4."""
-    assert nfe_check.check_item("00000000", "9999", "99", 2, 1000, 2500) == [
+    assert nfe_check.check_item("01012100", "5102", "000", "1", "0.005", 2) == [
+        "item_total_mismatch"
+    ]
+    assert nfe_check.check_item("01012100", "5102", "000", "1", "0.0250000001", 1) == [
+        "item_total_mismatch"
+    ]
+    assert nfe_check.check_item("01012100", "5102", "000", "2", "10.00", 2002) == [
+        "item_total_mismatch"
+    ]
+    assert nfe_check.check_item("00000000", "9999", "99", "2", "10.00", 2500) == [
         "invalid_ncm",
         "invalid_cfop",
         "invalid_tax_situation",
         "item_total_mismatch",
     ]
-    assert nfe_check.check_item("01012100", "5102", "000", -1, 1000, -1000) == [
-        "negative_amount"
-    ]
-    assert nfe_check.check_item("01012100", "5102", "000", 2**63 - 1, 2, 0) == [
-        "item_total_mismatch"
-    ]
+    for qty, price, total in [
+        ("-1", "10.00", 1000),
+        ("1", "-10.00", 1000),
+        ("1", "10.00", -1),
+        ("1.", "10.00", 1000),
+        (".5", "10.00", 500),
+        ("1,5", "10.00", 1500),
+        ("1.23456", "1.00", 123),
+        ("1", "1.01234567890", 101),
+        ("100000000000", "1.00", 100),
+        ("\ufeff1", "10.00", 1000),
+    ]:
+        assert nfe_check.check_item("01012100", "5102", "000", qty, price, total) == [
+            "negative_amount"
+        ]
+    assert nfe_check.check_item(
+        "01012100", "5102", "000", "99999999999.9999", "99999999999.9999999999", 0
+    ) == ["item_total_mismatch"]

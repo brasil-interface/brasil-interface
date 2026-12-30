@@ -1,10 +1,15 @@
+using System.Globalization;
 using System.Numerics;
+using System.Text.RegularExpressions;
 
 namespace BrasilInterface;
 
 /// <summary>Pre-send NF-e field checker over already-read fields (nfeCheck.R1 to R4, DEC-451).</summary>
 public static class NfeCheck
 {
+    private static readonly BigInteger ItemScale = new(1_000_000_000_000L);
+    private static readonly BigInteger Two = new(2);
+    private static readonly Regex DecimalForm = new(@"\A([0-9]+)(?:\.([0-9]+))?\z", RegexOptions.CultureInvariant);
     /// <summary>
     /// Computes the expected NF-e total (<c>vNF</c>, MOC 7.0 Anexo I W16-10) in cents (nfeCheck.R1, nfeCheck.R2).
     /// Raises invalid_input if any amount is negative.
@@ -94,15 +99,15 @@ public static class NfeCheck
     }
 
     /// <summary>
-    /// Checks NCM, CFOP, CST/CSOSN, and item total (<c>quantity * unitPriceCents == itemTotalCents</c>)
+    /// Checks NCM, CFOP, CST/CSOSN, and item total (<c>qCom * vUnCom</c> vs <c>vProd</c> with R$ 0.01 tolerance per MOC 7.0 I11-10)
     /// of one NF-e item, returning issue codes in fixed order (nfeCheck.R4).
     /// </summary>
     public static IReadOnlyList<string> CheckItem(
         string? ncmCode,
         string? cfopCode,
         string? taxSituation,
-        long quantity,
-        long unitPriceCents,
+        string? quantity,
+        string? unitPrice,
         long itemTotalCents)
     {
         List<string> issues = [];
@@ -121,15 +126,58 @@ public static class NfeCheck
             issues.Add("invalid_tax_situation");
         }
 
-        if (quantity < 0 || unitPriceCents < 0 || itemTotalCents < 0)
+        BigInteger? qScaled = ParseDecimalScaled(quantity, 11, 4);
+        BigInteger? uScaled = ParseDecimalScaled(unitPrice, 11, 10);
+        if (qScaled is null || uScaled is null || itemTotalCents < 0)
         {
             issues.Add("negative_amount");
         }
-        else if (new BigInteger(quantity) * new BigInteger(unitPriceCents) != new BigInteger(itemTotalCents))
+        else
         {
-            issues.Add("item_total_mismatch");
+            BigInteger expectedCents = RoundHalfEvenDiv(qScaled.Value * uScaled.Value, ItemScale);
+            BigInteger diff = BigInteger.Abs(expectedCents - new BigInteger(itemTotalCents));
+            if (diff > BigInteger.One)
+            {
+                issues.Add("item_total_mismatch");
+            }
         }
 
         return issues;
+    }
+
+    private static BigInteger? ParseDecimalScaled(string? value, int maxInt, int maxFrac)
+    {
+        if (value is null)
+        {
+            return null;
+        }
+
+        string s = Normalise.Trim(value);
+        Match match = DecimalForm.Match(s);
+        if (!match.Success)
+        {
+            return null;
+        }
+
+        string intPart = match.Groups[1].Value;
+        string fracPart = match.Groups[2].Success ? match.Groups[2].Value : string.Empty;
+        if (intPart.Length > maxInt || fracPart.Length > maxFrac)
+        {
+            return null;
+        }
+
+        return BigInteger.Parse(intPart + fracPart.PadRight(maxFrac, '0'), CultureInfo.InvariantCulture);
+    }
+
+    private static BigInteger RoundHalfEvenDiv(BigInteger numerator, BigInteger denom)
+    {
+        BigInteger q = BigInteger.DivRem(numerator, denom, out BigInteger r);
+        BigInteger twice = r * Two;
+        if (twice > denom || (twice == denom && !q.IsEven))
+        {
+            return q + BigInteger.One;
+        }
+
+        return q;
     }
 }

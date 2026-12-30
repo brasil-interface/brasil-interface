@@ -25,7 +25,7 @@ internal static class NfeCheckRegistry
         new Dictionary<string, IReadOnlyList<string>>
         {
             ["nfeCheck.check"] = ["accessKey", "issuerCnpj", "recipientDocument", "productsTotalCents", "discountCents", "icmsDesonCents", "additionsCents", "invoiceTotalCents"],
-            ["nfeCheck.checkItem"] = ["ncmCode", "cfopCode", "taxSituation", "quantity", "unitPriceCents", "itemTotalCents"],
+            ["nfeCheck.checkItem"] = ["ncmCode", "cfopCode", "taxSituation", "quantity", "unitPrice", "itemTotalCents"],
             ["nfeCheck.expectedTotal"] = ["productsTotalCents", "discountCents", "icmsDesonCents", "additionsCents"],
         };
 
@@ -34,6 +34,6 @@ internal static class NfeCheckRegistry
         {
             ["nfeCheck.expectedTotal"] = r => NfeCheck.ExpectedTotal(Args.Whole(r, 0), Args.Whole(r, 1), Args.Whole(r, 2), Args.Whole(r, 3)),
             ["nfeCheck.check"] = r => NfeCheck.Check(Args.Str(r, 0), Args.Str(r, 1), Args.Str(r, 2), Args.Whole(r, 3), Args.Whole(r, 4), Args.Whole(r, 5), Args.Whole(r, 6), Args.Whole(r, 7)),
-            ["nfeCheck.checkItem"] = r => NfeCheck.CheckItem(Args.Str(r, 0), Args.Str(r, 1), Args.Str(r, 2), Args.Whole(r, 3), Args.Whole(r, 4), Args.Whole(r, 5)),
+            ["nfeCheck.checkItem"] = r => NfeCheck.CheckItem(Args.Str(r, 0), Args.Str(r, 1), Args.Str(r, 2), Args.Str(r, 3), Args.Str(r, 4), Args.Whole(r, 5)),
         };
 }

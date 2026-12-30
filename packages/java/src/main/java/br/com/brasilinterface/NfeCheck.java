@@ -3,10 +3,16 @@ package br.com.brasilinterface;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /** Pre-send NF-e field checker over already-read fields (nfeCheck.R1 to R4, DEC-451). */
 public final class NfeCheck {
+  private static final BigInteger ITEM_SCALE = BigInteger.valueOf(1_000_000_000_000L);
+  private static final BigInteger TWO = BigInteger.valueOf(2);
+  private static final Pattern DECIMAL_FORM = Pattern.compile("\\A([0-9]+)(?:\\.([0-9]+))?\\z");
+
   private NfeCheck() {}
 
   /**
@@ -78,15 +84,16 @@ public final class NfeCheck {
   }
 
   /**
-   * Checks NCM, CFOP, CST/CSOSN, and item total ({@code quantity * unitPriceCents ==
-   * itemTotalCents}) of one NF-e item, returning issue codes in fixed order (nfeCheck.R4).
+   * Checks NCM, CFOP, CST/CSOSN, and item total ({@code qCom * vUnCom} vs {@code vProd} with R$
+   * 0.01 tolerance per MOC 7.0 I11-10) of one NF-e item, returning issue codes in fixed order
+   * (nfeCheck.R4).
    */
   public static List<String> checkItem(
       @Nullable String ncmCode,
       @Nullable String cfopCode,
       @Nullable String taxSituation,
-      long quantity,
-      long unitPriceCents,
+      @Nullable String quantity,
+      @Nullable String unitPrice,
       long itemTotalCents) {
     List<String> issues = new ArrayList<>();
     if (!Ncm.isValid(ncmCode)) {
@@ -98,13 +105,46 @@ public final class NfeCheck {
     if (!Cst.isValid(taxSituation) && !Csosn.isValid(taxSituation)) {
       issues.add("invalid_tax_situation");
     }
-    if (quantity < 0 || unitPriceCents < 0 || itemTotalCents < 0) {
+    BigInteger qScaled = parseDecimalScaled(quantity, 11, 4);
+    BigInteger uScaled = parseDecimalScaled(unitPrice, 11, 10);
+    if (qScaled == null || uScaled == null || itemTotalCents < 0) {
       issues.add("negative_amount");
-    } else if (!BigInteger.valueOf(quantity)
-        .multiply(BigInteger.valueOf(unitPriceCents))
-        .equals(BigInteger.valueOf(itemTotalCents))) {
-      issues.add("item_total_mismatch");
+    } else {
+      BigInteger expectedCents = roundHalfEvenDiv(qScaled.multiply(uScaled), ITEM_SCALE);
+      BigInteger diff = expectedCents.subtract(BigInteger.valueOf(itemTotalCents)).abs();
+      if (diff.compareTo(BigInteger.ONE) > 0) {
+        issues.add("item_total_mismatch");
+      }
     }
     return List.copyOf(issues);
+  }
+
+  private static @Nullable BigInteger parseDecimalScaled(
+      @Nullable String value, int maxInt, int maxFrac) {
+    if (value == null) {
+      return null;
+    }
+    String s = Normalise.trim(value);
+    Matcher match = DECIMAL_FORM.matcher(s);
+    if (!match.matches()) {
+      return null;
+    }
+    String intPart = match.group(1);
+    String fracPart = match.group(2) == null ? "" : match.group(2);
+    if (intPart.length() > maxInt || fracPart.length() > maxFrac) {
+      return null;
+    }
+    return new BigInteger(intPart + fracPart + "0".repeat(maxFrac - fracPart.length()));
+  }
+
+  private static BigInteger roundHalfEvenDiv(BigInteger numerator, BigInteger denom) {
+    BigInteger[] qr = numerator.divideAndRemainder(denom);
+    BigInteger q = qr[0];
+    BigInteger twice = qr[1].multiply(TWO);
+    int cmp = twice.compareTo(denom);
+    if (cmp > 0 || (cmp == 0 && q.testBit(0))) {
+      return q.add(BigInteger.ONE);
+    }
+    return q;
   }
 }

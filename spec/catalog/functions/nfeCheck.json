@@ -33,9 +33,9 @@
     "provenance": "official",
     "sourceStatus": "read",
     "sources": [
-      "nfe-moc-7-0-anexo-i-w16"
+      "nfe-moc-7-0-anexo-i-i11"
     ],
-    "note": "Pre-send NF-e item checker (NCM, CFOP, CST/CSOSN, and quantity * unitPriceCents == itemTotalCents; DEC-451)."
+    "note": "Pre-send NF-e item checker (NCM, CFOP, CST/CSOSN, exact decimal qCom/vUnCom with R$ 0.01 tolerance per I11-10 footnote (*4); DEC-451)."
   },
   {
     "id": "nfeCheck.expectedTotal",

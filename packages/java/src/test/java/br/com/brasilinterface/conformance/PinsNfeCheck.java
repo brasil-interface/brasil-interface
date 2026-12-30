@@ -13,6 +13,6 @@ final class PinsNfeCheck {
       NfeCheck::expectedTotal;
   static final Function8<String, String, String, Long, Long, Long, Long, Long, List<String>>
       NFE_CHECK_CHECK = NfeCheck::check;
-  static final Function6<String, String, String, Long, Long, Long, List<String>>
+  static final Function6<String, String, String, String, String, Long, List<String>>
       NFE_CHECK_CHECK_ITEM = NfeCheck::checkItem;
 }

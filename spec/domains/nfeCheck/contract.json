@@ -59,14 +59,14 @@
     {
       "id": "nfeCheck.R4",
       "text": {
-        "pt-BR": "`checkItem` valida `ncmCode` via `ncm.isValid` (`\"invalid_ncm\"`), `cfopCode` via `cfop.isValid` (`\"invalid_cfop\"`), `taxSituation` via `cst.isValid` ou `csosn.isValid` (`\"invalid_tax_situation\"`), valores negativos em `quantity`, `unitPriceCents` ou `itemTotalCents` (`\"negative_amount\"`), e `quantity * unitPriceCents == itemTotalCents` (`\"item_total_mismatch\"`, MOC 7.0 Msg 629), nesta ordem fixa (DEC-451)",
-        "en": "`checkItem` validates `ncmCode` via `ncm.isValid` (`\"invalid_ncm\"`), `cfopCode` via `cfop.isValid` (`\"invalid_cfop\"`), `taxSituation` via `cst.isValid` or `csosn.isValid` (`\"invalid_tax_situation\"`), negative values in `quantity`, `unitPriceCents`, or `itemTotalCents` (`\"negative_amount\"`), and `quantity * unitPriceCents == itemTotalCents` (`\"item_total_mismatch\"`, MOC 7.0 Msg 629), in this fixed order (DEC-451)"
+        "pt-BR": "`checkItem` valida `ncmCode` via `ncm.isValid` (`\"invalid_ncm\"`), `cfopCode` via `cfop.isValid` (`\"invalid_cfop\"`), `taxSituation` via `cst.isValid` ou `csosn.isValid` (`\"invalid_tax_situation\"`), `quantity` (decimal não negativo `11v0-4`), `unitPrice` (decimal não negativo `11v0-10`) e `itemTotalCents >= 0` (`\"negative_amount\"`), e `abs(roundHalfEven(quantity * unitPrice, 2) - itemTotalCents) <= 1` centavo (tolerância de R$ 0,01 da regra `I11-10` / nota `(*4)`, Msg 629; `\"item_total_mismatch\"`), nesta ordem fixa (DEC-451)",
+        "en": "`checkItem` validates `ncmCode` via `ncm.isValid` (`\"invalid_ncm\"`), `cfopCode` via `cfop.isValid` (`\"invalid_cfop\"`), `taxSituation` via `cst.isValid` or `csosn.isValid` (`\"invalid_tax_situation\"`), non-negative decimal `quantity` (`11v0-4`), non-negative decimal `unitPrice` (`11v0-10`), and `itemTotalCents >= 0` (`\"negative_amount\"`), and `abs(roundHalfEven(quantity * unitPrice, 2) - itemTotalCents) <= 1` cent (R$ 0.01 tolerance of rule `I11-10` / footnote `(*4)`, Msg 629; `\"item_total_mismatch\"`), in this fixed order (DEC-451)"
       },
       "provenance": "official",
       "sources": [
         {
-          "id": "nfe-moc-7-0-anexo-i-w16",
-          "locator": "W16-10 (Msg 610); Msg 629",
+          "id": "nfe-moc-7-0-anexo-i-i11",
+          "locator": "I11-10 (Msg 629, nota (*4))",
           "status": "read"
         }
       ]
@@ -125,15 +125,15 @@
     "checkItem": {
       "kind": "inspect",
       "summary": {
-        "pt-BR": "Confere códigos (NCM, CFOP, CST/CSOSN) e total (`quantity * unitPriceCents`) de um item de NF-e.",
-        "en": "Checks codes (NCM, CFOP, CST/CSOSN) and total (`quantity * unitPriceCents`) of one NF-e item."
+        "pt-BR": "Confere códigos (NCM, CFOP, CST/CSOSN) e total (`qCom * vUnCom` com tolerância de R$ 0,01, I11-10) de um item de NF-e.",
+        "en": "Checks codes (NCM, CFOP, CST/CSOSN) and total (`qCom * vUnCom` with R$ 0.01 tolerance, I11-10) of one NF-e item."
       },
       "params": [
         { "name": "ncmCode", "type": "string" },
         { "name": "cfopCode", "type": "string" },
         { "name": "taxSituation", "type": "string" },
-        { "name": "quantity", "type": "int" },
-        { "name": "unitPriceCents", "type": "int" },
+        { "name": "quantity", "type": "decimal" },
+        { "name": "unitPrice", "type": "decimal" },
         { "name": "itemTotalCents", "type": "int" }
       ],
       "returns": {
@@ -241,7 +241,7 @@
     {
       "id": "nfeCheck.checkItem.0001",
       "fn": "nfeCheck.checkItem",
-      "args": ["01012100", "5102", "000", 2, 1000, 2000],
+      "args": ["01012100", "5102", "000", "2.5", "10.00", 2500],
       "expect": { "returns": [] },
       "rules": ["nfeCheck.R1", "nfeCheck.R4"],
       "source": { "kind": "derived", "rule": "nfeCheck.R4" }
@@ -249,7 +249,39 @@
     {
       "id": "nfeCheck.checkItem.0002",
       "fn": "nfeCheck.checkItem",
-      "args": ["00000000", "9999", "99", 2, 1000, 2500],
+      "args": ["01012100", "5102", "101", "3", "0.3333", 100],
+      "expect": { "returns": [] },
+      "rules": ["nfeCheck.R1", "nfeCheck.R4"],
+      "source": { "kind": "derived", "rule": "nfeCheck.R4" }
+    },
+    {
+      "id": "nfeCheck.checkItem.0003",
+      "fn": "nfeCheck.checkItem",
+      "args": ["01012100", "5102", "000", "2", "10.00", 2001],
+      "expect": { "returns": [] },
+      "rules": ["nfeCheck.R4"],
+      "source": { "kind": "official", "id": "nfe-moc-7-0-anexo-i-i11", "locator": "I11-10 nota (*4) +0.01" }
+    },
+    {
+      "id": "nfeCheck.checkItem.0004",
+      "fn": "nfeCheck.checkItem",
+      "args": ["01012100", "5102", "000", "2", "10.00", 1999],
+      "expect": { "returns": [] },
+      "rules": ["nfeCheck.R4"],
+      "source": { "kind": "official", "id": "nfe-moc-7-0-anexo-i-i11", "locator": "I11-10 nota (*4) -0.01" }
+    },
+    {
+      "id": "nfeCheck.checkItem.0005",
+      "fn": "nfeCheck.checkItem",
+      "args": ["01012100", "5102", "000", "2", "10.00", 2002],
+      "expect": { "returns": ["item_total_mismatch"] },
+      "rules": ["nfeCheck.R4"],
+      "source": { "kind": "official", "id": "nfe-moc-7-0-anexo-i-i11", "locator": "I11-10 nota (*4) +0.02" }
+    },
+    {
+      "id": "nfeCheck.checkItem.0006",
+      "fn": "nfeCheck.checkItem",
+      "args": ["00000000", "9999", "99", "2", "10.00", 2500],
       "expect": {
         "returns": [
           "invalid_ncm",

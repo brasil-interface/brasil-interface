@@ -26,7 +26,7 @@ const Map<String, List<String>> nfeCheckParams = {
     'cfopCode',
     'taxSituation',
     'quantity',
-    'unitPriceCents',
+    'unitPrice',
     'itemTotalCents',
   ],
   'nfeCheck.expectedTotal': [
@@ -61,8 +61,8 @@ final Map<String, Entry> nfeCheckEntries = {
     final arg0 = readText(a, 0);
     final arg1 = readText(a, 1);
     final arg2 = readText(a, 2);
-    final arg3 = readInt(a[3]);
-    final arg4 = readInt(a[4]);
+    final arg3 = readText(a, 3);
+    final arg4 = readText(a, 4);
     final arg5 = readInt(a[5]);
     return nfe_check.checkItem(arg0, arg1, arg2, arg3, arg4, arg5);
   },

@@ -24,8 +24,8 @@ typedef PinNfeCheckCheckItem = List<String> Function(
   String ncmCode,
   String cfopCode,
   String taxSituation,
-  int quantity,
-  int unitPriceCents,
+  String quantity,
+  String unitPrice,
   int itemTotalCents,
 );
 const PinNfeCheckCheckItem pinNfeCheckCheckItem = nfe_check.checkItem;

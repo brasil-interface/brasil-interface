@@ -12,6 +12,10 @@ defmodule BrasilInterface.NfeCheck do
   alias BrasilInterface.Error
   alias BrasilInterface.Ncm
   alias BrasilInterface.NfeKey
+  alias BrasilInterface.Normalise
+
+  @item_scale 1_000_000_000_000
+  @decimal_pattern ~r/\A([0-9]+)(?:\.([0-9]+))?\z/
 
   @doc "Computes the expected NF-e total (`vNF`, MOC 7.0 Anexo I W16-10) in cents (nfeCheck.R1, nfeCheck.R2)."
   @spec expected_total(term(), term(), term(), term()) :: {:ok, integer()} | {:error, Error.t()}
@@ -76,9 +80,11 @@ defmodule BrasilInterface.NfeCheck do
     |> Enum.reverse()
   end
 
-  @doc "Checks NCM, CFOP, CST/CSOSN, and item total (`quantity * unit_price_cents == item_total_cents`) of one NF-e item (nfeCheck.R4)."
-  @spec check_item(String.t(), String.t(), String.t(), term(), term(), term()) :: [String.t()]
-  def check_item(ncm_code, cfop_code, tax_situation, quantity, unit_price_cents, item_total_cents) do
+  @doc "Checks NCM, CFOP, CST/CSOSN, and item total (`qCom * vUnCom` vs `vProd` with R$ 0.01 tolerance per MOC 7.0 I11-10) of one NF-e item (nfeCheck.R4)."
+  @spec check_item(String.t(), String.t(), String.t(), String.t(), String.t(), term()) :: [
+          String.t()
+        ]
+  def check_item(ncm_code, cfop_code, tax_situation, quantity, unit_price, item_total_cents) do
     []
     |> add_if(not Ncm.valid?(ncm_code), "invalid_ncm")
     |> add_if(not Cfop.valid?(cfop_code), "invalid_cfop")
@@ -86,7 +92,7 @@ defmodule BrasilInterface.NfeCheck do
       not Cst.valid?(tax_situation) and not Csosn.valid?(tax_situation),
       "invalid_tax_situation"
     )
-    |> check_item_amounts(quantity, unit_price_cents, item_total_cents)
+    |> check_item_amounts(quantity, unit_price, item_total_cents)
     |> Enum.reverse()
   end
 
@@ -110,11 +116,49 @@ defmodule BrasilInterface.NfeCheck do
     end
   end
 
-  defp check_item_amounts(issues, quantity, unit_price, item_total) do
-    if Enum.all?([quantity, unit_price, item_total], &non_negative_int?/1) do
-      add_if(issues, quantity * unit_price != item_total, "item_total_mismatch")
+  defp parse_decimal_scaled(value, max_int, max_frac) when is_binary(value) do
+    if String.valid?(value) do
+      case Regex.run(@decimal_pattern, Normalise.trim(value)) do
+        [_match, int_part] -> scale_parts(int_part, "", max_int, max_frac)
+        [_match, int_part, frac_part] -> scale_parts(int_part, frac_part, max_int, max_frac)
+        _other -> nil
+      end
     else
+      nil
+    end
+  end
+
+  defp parse_decimal_scaled(_value, _max_int, _max_frac), do: nil
+
+  defp scale_parts(int_part, frac_part, max_int, max_frac) do
+    if byte_size(int_part) > max_int or byte_size(frac_part) > max_frac do
+      nil
+    else
+      String.to_integer(int_part <> String.pad_trailing(frac_part, max_frac, "0"))
+    end
+  end
+
+  defp round_half_even_div(numerator, denom) do
+    q = div(numerator, denom)
+    r = rem(numerator, denom)
+    twice = r * 2
+
+    if twice > denom or (twice == denom and rem(q, 2) != 0) do
+      q + 1
+    else
+      q
+    end
+  end
+
+  defp check_item_amounts(issues, quantity, unit_price, item_total) do
+    q_scaled = parse_decimal_scaled(quantity, 11, 4)
+    u_scaled = parse_decimal_scaled(unit_price, 11, 10)
+
+    if is_nil(q_scaled) or is_nil(u_scaled) or not non_negative_int?(item_total) do
       ["negative_amount" | issues]
+    else
+      expected_cents = round_half_even_div(q_scaled * u_scaled, @item_scale)
+      add_if(issues, abs(expected_cents - item_total) > 1, "item_total_mismatch")
     end
   end
 end

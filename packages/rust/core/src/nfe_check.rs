@@ -92,14 +92,53 @@ pub fn check(
     issues
 }
 
-/// Checks NCM, CFOP, CST/CSOSN, and item total (`quantity * unit_price_cents == item_total_cents`) of one NF-e item (`nfeCheck.R4`).
+const ITEM_SCALE: i128 = 1_000_000_000_000; // 10^12 (10^4 * 10^10 / 10^2)
+
+fn parse_decimal_scaled(value: &str, max_int: usize, max_frac: usize) -> Option<i128> {
+    let s = crate::norm::trim(value);
+    let (int_part, frac_part) = match s.split_once('.') {
+        Some((i, f)) => {
+            if f.is_empty() {
+                return None;
+            }
+            (i, f)
+        }
+        None => (s, ""),
+    };
+    if int_part.is_empty() || int_part.len() > max_int || frac_part.len() > max_frac {
+        return None;
+    }
+    if !crate::norm::all_digits(int_part) || !crate::norm::all_digits(frac_part) {
+        return None;
+    }
+    let mut scaled: i128 = 0;
+    for b in int_part.bytes().chain(frac_part.bytes()) {
+        scaled = scaled * 10 + i128::from(b - b'0');
+    }
+    for _ in frac_part.len()..max_frac {
+        scaled *= 10;
+    }
+    Some(scaled)
+}
+
+const fn round_half_even_div(numerator: i128, denom: i128) -> i128 {
+    let mut q = numerator / denom;
+    let r = numerator % denom;
+    let twice = r * 2;
+    if twice > denom || (twice == denom && q % 2 != 0) {
+        q += 1;
+    }
+    q
+}
+
+/// Checks NCM, CFOP, CST/CSOSN, and item total (`qCom * vUnCom` vs `vProd` with R$ 0.01 tolerance per MOC 7.0 I11-10) of one NF-e item (`nfeCheck.R4`).
 #[must_use]
 pub fn check_item(
     ncm_code: &str,
     cfop_code: &str,
     tax_situation: &str,
-    quantity: i64,
-    unit_price_cents: i64,
+    quantity: &str,
+    unit_price: &str,
     item_total_cents: i64,
 ) -> Vec<String> {
     let mut issues = Vec::new();
@@ -112,10 +151,18 @@ pub fn check_item(
     if !cst::is_valid(tax_situation) && !csosn::is_valid(tax_situation) {
         issues.push("invalid_tax_situation".to_owned());
     }
-    if quantity < 0 || unit_price_cents < 0 || item_total_cents < 0 {
+    let q_scaled = parse_decimal_scaled(quantity, 11, 4);
+    let u_scaled = parse_decimal_scaled(unit_price, 11, 10);
+    if let (Some(q), Some(u)) = (q_scaled, u_scaled)
+        && item_total_cents >= 0
+    {
+        let expected_cents = round_half_even_div(q * u, ITEM_SCALE);
+        let diff = expected_cents - i128::from(item_total_cents);
+        if !(-1..=1).contains(&diff) {
+            issues.push("item_total_mismatch".to_owned());
+        }
+    } else {
         issues.push("negative_amount".to_owned());
-    } else if i128::from(quantity) * i128::from(unit_price_cents) != i128::from(item_total_cents) {
-        issues.push("item_total_mismatch".to_owned());
     }
     issues
 }
@@ -173,10 +220,27 @@ mod tests {
 
     #[test]
     fn check_item_reports_issues_in_fixed_order() {
-        assert!(check_item("01012100", "5102", "000", 2, 1000, 2000).is_empty());
-        assert!(check_item("01012100", "5102", "102", 2, 1000, 2000).is_empty());
+        assert!(check_item("01012100", "5102", "000", "2.5", "10.00", 2500).is_empty());
+        assert!(check_item("01012100", "5102", "102", "3", "0.3333", 100).is_empty());
+        assert!(check_item("01012100", "5102", "000", " 2 ", "10.00", 2001).is_empty());
+        assert!(check_item("01012100", "5102", "000", "2", "10.00", 1999).is_empty());
+        assert!(check_item("01012100", "5102", "000", "1", "0.005", 0).is_empty());
+        assert!(check_item("01012100", "5102", "000", "1", "0.015", 2).is_empty());
+        assert!(check_item("01012100", "5102", "000", "1", "0.025", 2).is_empty());
         assert_eq!(
-            check_item("00000000", "9999", "99", 2, 1000, 2500),
+            check_item("01012100", "5102", "000", "1", "0.005", 2),
+            vec!["item_total_mismatch"]
+        );
+        assert_eq!(
+            check_item("01012100", "5102", "000", "1", "0.0250000001", 1),
+            vec!["item_total_mismatch"]
+        );
+        assert_eq!(
+            check_item("01012100", "5102", "000", "2", "10.00", 2002),
+            vec!["item_total_mismatch"]
+        );
+        assert_eq!(
+            check_item("00000000", "9999", "99", "2", "10.00", 2500),
             vec![
                 "invalid_ncm",
                 "invalid_cfop",
@@ -184,12 +248,26 @@ mod tests {
                 "item_total_mismatch",
             ]
         );
+        for (qty, price, total) in [
+            ("-1", "10.00", 1000),
+            ("1", "-10.00", 1000),
+            ("1", "10.00", -1),
+            ("1.", "10.00", 1000),
+            (".5", "10.00", 500),
+            ("1,5", "10.00", 1500),
+            ("1.23456", "1.00", 123),
+            ("1", "1.01234567890", 101),
+            ("100000000000", "1.00", 100),
+            ("\u{feff}1", "10.00", 1000),
+        ] {
+            assert_eq!(
+                check_item("01012100", "5102", "000", qty, price, total),
+                vec!["negative_amount"],
+                "expected negative_amount for ({qty:?}, {price:?}, {total})"
+            );
+        }
         assert_eq!(
-            check_item("01012100", "5102", "000", -1, 1000, -1000),
-            vec!["negative_amount"]
-        );
-        assert_eq!(
-            check_item("01012100", "5102", "000", i64::MAX, 2, 0),
+            check_item("01012100", "5102", "000", "99999999999.9999", "99999999999.9999999999", 0),
             vec!["item_total_mismatch"]
         );
     }

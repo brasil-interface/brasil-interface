@@ -73,33 +73,79 @@ defmodule BrasilInterface.NfeCheckTest do
   end
 
   test "check_item returns an empty list for valid fields" do
-    assert NfeCheck.check_item("01012100", "5102", "000", 2, 1_000, 2_000) == []
-    assert NfeCheck.check_item("01012100", "5102", "102", 0, 1_000, 0) == []
+    assert NfeCheck.check_item("01012100", "5102", "000", "2.5", "10.00", 2_500) == []
+    assert NfeCheck.check_item("01012100", "5102", "101", "3", "0.3333", 100) == []
+    assert NfeCheck.check_item("01012100", "5102", "102", "0", "10.00", 0) == []
+    assert NfeCheck.check_item("01012100", "5102", "000", "2", "10.00", 2_001) == []
+    assert NfeCheck.check_item("01012100", "5102", "000", "2", "10.00", 1_999) == []
+    assert NfeCheck.check_item("01012100", "5102", "000", " \u00A02.5\t", "10.00", 2_500) == []
+    # HALF_EVEN tie checks: 0.5 -> 0, 1.5 -> 2, 2.5 -> 2, 0.50000001 -> 1.
+    assert NfeCheck.check_item("01012100", "5102", "000", "1", "0.005", 0) == []
+    assert NfeCheck.check_item("01012100", "5102", "000", "1", "0.015", 2) == []
+    assert NfeCheck.check_item("01012100", "5102", "000", "1", "0.025", 2) == []
+    assert NfeCheck.check_item("01012100", "5102", "000", "1", "0.0050000001", 1) == []
   end
 
   test "check_item returns issues in fixed order" do
-    assert NfeCheck.check_item("00000000", "9999", "99", 2, 1_000, 2_500) == [
+    assert NfeCheck.check_item("00000000", "9999", "99", "2", "10.00", 2_500) == [
              "invalid_ncm",
              "invalid_cfop",
              "invalid_tax_situation",
              "item_total_mismatch"
            ]
 
-    assert NfeCheck.check_item("01012100", "5102", "000", -1, 1_000, -1_000) == [
+    assert NfeCheck.check_item("01012100", "5102", "000", "2", "10.00", 2_002) == [
+             "item_total_mismatch"
+           ]
+
+    assert NfeCheck.check_item("01012100", "5102", "000", "2", "10.00", 1_998) == [
+             "item_total_mismatch"
+           ]
+
+    assert NfeCheck.check_item("01012100", "5102", "000", "-1", "10.00", 1_000) == [
              "negative_amount"
            ]
 
-    assert NfeCheck.check_item("01012100", "5102", "000", 2, -1_000, -2_000) == [
+    assert NfeCheck.check_item("01012100", "5102", "000", "2", "-10.00", 2_000) == [
              "negative_amount"
            ]
 
-    assert NfeCheck.check_item("01012100", "5102", "000", 2, 1_000, -1) == [
+    assert NfeCheck.check_item("01012100", "5102", "000", "2", "10.00", -1) == [
              "negative_amount"
            ]
 
-    assert NfeCheck.check_item("01012100", "5102", "000", 1.5, 1_000, 1_500) == [
+    assert NfeCheck.check_item("01012100", "5102", "000", "123456789012", "1", 0) == [
              "negative_amount"
            ]
+
+    assert NfeCheck.check_item("01012100", "5102", "000", "1.12345", "1", 0) == [
+             "negative_amount"
+           ]
+
+    assert NfeCheck.check_item("01012100", "5102", "000", "1", "1.12345678901", 0) == [
+             "negative_amount"
+           ]
+
+    assert NfeCheck.check_item("01012100", "5102", "000", "1,5", "10.00", 1_500) == [
+             "negative_amount"
+           ]
+
+    assert NfeCheck.check_item("01012100", "5102", "000", <<0xFF>>, "10.00", 0) == [
+             "negative_amount"
+           ]
+
+    assert NfeCheck.check_item("01012100", "5102", "000", "1", "10.00", 1.5) == [
+             "negative_amount"
+           ]
+
+    assert NfeCheck.check_item(
+             "01012100",
+             "5102",
+             "000",
+             "99999999999.9999",
+             "99999999999.9999999999",
+             1_000_000
+           ) == ["item_total_mismatch"]
   end
 
   test "registry: nfeCheck.expectedTotal, nfeCheck.check, and nfeCheck.checkItem call their domain" do
@@ -111,14 +157,16 @@ defmodule BrasilInterface.NfeCheckTest do
     assert {:ok, {check, 8, []}} = Registry.fetch("nfeCheck.check")
 
     args = [@valid_key, @valid_cnpj, "", 10_000, 500, 0, 500, 10_000]
-    assert check.(args, []) == NfeCheck.check(@valid_key, @valid_cnpj, "", 10_000, 500, 0, 500, 10_000)
+
+    assert check.(args, []) ==
+             NfeCheck.check(@valid_key, @valid_cnpj, "", 10_000, 500, 0, 500, 10_000)
 
     assert {:ok, {check_item, 6, []}} = Registry.fetch("nfeCheck.checkItem")
 
-    item_args = ["01012100", "5102", "000", 2, 1_000, 2_000]
+    item_args = ["01012100", "5102", "000", "2", "10.00", 2_000]
 
     assert check_item.(item_args, []) ==
-             NfeCheck.check_item("01012100", "5102", "000", 2, 1_000, 2_000)
+             NfeCheck.check_item("01012100", "5102", "000", "2", "10.00", 2_000)
 
     assert Registry.fetch("nfeCheck.nope") == :error
   end

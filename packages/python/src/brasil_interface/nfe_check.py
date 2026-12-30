@@ -1,6 +1,9 @@
 # Copyright 2023-2026 Pietro Bondioli
 """Pre-send NF-e field checker over already-read fields (nfeCheck.R1 to nfeCheck.R4)."""
 
+import re
+from typing import Final
+
 from brasil_interface import cfop, cnpj, cpf, csosn, cst, ncm, nfe_key
 from brasil_interface._normalise import trim
 from brasil_interface.errors import BrasilInterfaceError, ErrorKind
@@ -10,6 +13,9 @@ __all__ = [
     "check_item",
     "expected_total",
 ]
+
+_ITEM_SCALE: Final = 1_000_000_000_000  # 10^12 (10^4 * 10^10 / 10^2)
+_DECIMAL_RE: Final = re.compile(r"([0-9]+)(?:\.([0-9]+))?")
 
 
 def _is_non_negative_int(value: int) -> bool:
@@ -81,15 +87,39 @@ def check(
     return issues
 
 
+def _parse_decimal_scaled(value: str, max_int: int, max_frac: int) -> int | None:
+    """Parse non-negative ASCII decimal `value` scaled by `10**max_frac`, or None if invalid."""
+    if not isinstance(value, str):
+        return None
+    s = trim(value)
+    match = _DECIMAL_RE.fullmatch(s)
+    if match is None:
+        return None
+    int_part = match.group(1)
+    frac_part = match.group(2) or ""
+    if len(int_part) > max_int or len(frac_part) > max_frac:
+        return None
+    return int(int_part + frac_part.ljust(max_frac, "0"))
+
+
+def _round_half_even_div(numerator: int, denom: int) -> int:
+    """Divide non-negative integers `numerator / denom` with round-half-to-even."""
+    q, r = divmod(numerator, denom)
+    twice = r * 2
+    if twice > denom or (twice == denom and q % 2 != 0):
+        q += 1
+    return q
+
+
 def check_item(
     ncm_code: str,
     cfop_code: str,
     tax_situation: str,
-    quantity: int,
-    unit_price_cents: int,
+    quantity: str,
+    unit_price: str,
     item_total_cents: int,
 ) -> list[str]:
-    """Check NCM, CFOP, CST/CSOSN, and item total (`quantity * unit_price_cents`) (nfeCheck.R4)."""
+    """Check NCM, CFOP, CST/CSOSN, and item total (`qCom * vUnCom`, I11-10) (nfeCheck.R4)."""
     issues: list[str] = []
     if not ncm.is_valid(ncm_code):
         issues.append("invalid_ncm")
@@ -97,13 +127,13 @@ def check_item(
         issues.append("invalid_cfop")
     if not cst.is_valid(tax_situation) and not csosn.is_valid(tax_situation):
         issues.append("invalid_tax_situation")
-    amounts_ok = (
-        _is_non_negative_int(quantity)
-        and _is_non_negative_int(unit_price_cents)
-        and _is_non_negative_int(item_total_cents)
-    )
-    if not amounts_ok:
+    q_scaled = _parse_decimal_scaled(quantity, 11, 4)
+    u_scaled = _parse_decimal_scaled(unit_price, 11, 10)
+    if q_scaled is None or u_scaled is None or not _is_non_negative_int(item_total_cents):
         issues.append("negative_amount")
-    elif quantity * unit_price_cents != item_total_cents:
-        issues.append("item_total_mismatch")
+    else:
+        expected_cents = _round_half_even_div(q_scaled * u_scaled, _ITEM_SCALE)
+        diff = expected_cents - item_total_cents
+        if diff > 1 or diff < -1:
+            issues.append("item_total_mismatch")
     return issues

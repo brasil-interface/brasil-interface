@@ -3,7 +3,7 @@
 package nfecheck
 
 import (
-	"math/bits"
+	"math/big"
 	"strings"
 
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface"
@@ -68,9 +68,42 @@ func Check(
 	return issues
 }
 
-// CheckItem validates NCM, CFOP, CST/CSOSN, and item total (quantity * unitPriceCents == itemTotalCents)
-// of one NF-e item, returning issue codes in the fixed order of nfeCheck.R4.
-func CheckItem(ncmCode, cfopCode, taxSituation string, quantity, unitPriceCents, itemTotalCents int64) []string {
+var (
+	itemScale = big.NewInt(1_000_000_000_000) // 10^12 (10^4 * 10^10 / 10^2)
+	bigOne    = big.NewInt(1)
+	bigNegOne = big.NewInt(-1)
+)
+
+func parseDecimalScaled(value string, maxInt, maxFrac int) (*big.Int, bool) {
+	s := norm.Trim(value)
+	intPart, fracPart, hasDot := strings.Cut(s, ".")
+	if hasDot && fracPart == "" {
+		return nil, false
+	}
+	if intPart == "" || len(intPart) > maxInt || len(fracPart) > maxFrac {
+		return nil, false
+	}
+	if !norm.Digits(intPart) || !norm.Digits(fracPart) {
+		return nil, false
+	}
+	digits := intPart + fracPart + strings.Repeat("0", maxFrac-len(fracPart))
+	n, ok := new(big.Int).SetString(digits, 10)
+	return n, ok
+}
+
+func roundHalfEvenDiv(numerator, denom *big.Int) *big.Int {
+	q, r := new(big.Int).QuoRem(numerator, denom, new(big.Int))
+	twice := new(big.Int).Lsh(r, 1)
+	cmp := twice.Cmp(denom)
+	if cmp > 0 || (cmp == 0 && q.Bit(0) == 1) {
+		q.Add(q, bigOne)
+	}
+	return q
+}
+
+// CheckItem validates NCM, CFOP, CST/CSOSN, and item total (qCom * vUnCom vs vProd with R$ 0.01 tolerance per
+// MOC 7.0 I11-10) of one NF-e item, returning issue codes in the fixed order of nfeCheck.R4.
+func CheckItem(ncmCode, cfopCode, taxSituation, quantity, unitPrice string, itemTotalCents int64) []string {
 	issues := []string{}
 	if !ncm.IsValid(ncmCode) {
 		issues = append(issues, "invalid_ncm")
@@ -81,11 +114,15 @@ func CheckItem(ncmCode, cfopCode, taxSituation string, quantity, unitPriceCents,
 	if !cst.IsValid(taxSituation) && !csosn.IsValid(taxSituation) {
 		issues = append(issues, "invalid_tax_situation")
 	}
-	if quantity < 0 || unitPriceCents < 0 || itemTotalCents < 0 {
+	qScaled, qOK := parseDecimalScaled(quantity, 11, 4)
+	uScaled, uOK := parseDecimalScaled(unitPrice, 11, 10)
+	if !qOK || !uOK || itemTotalCents < 0 {
 		issues = append(issues, "negative_amount")
 	} else {
-		hi, lo := bits.Mul64(uint64(quantity), uint64(unitPriceCents))
-		if hi != 0 || lo != uint64(itemTotalCents) {
+		product := new(big.Int).Mul(qScaled, uScaled)
+		expectedCents := roundHalfEvenDiv(product, itemScale)
+		diff := expectedCents.Sub(expectedCents, big.NewInt(itemTotalCents))
+		if diff.Cmp(bigOne) > 0 || diff.Cmp(bigNegOne) < 0 {
 			issues = append(issues, "item_total_mismatch")
 		}
 	}

@@ -55,8 +55,8 @@ class PinNfeCheckCheckItem(Protocol):
         ncm_code: str,
         cfop_code: str,
         tax_situation: str,
-        quantity: int,
-        unit_price_cents: int,
+        quantity: str,
+        unit_price: str,
         item_total_cents: int,
         /,
     ) -> list[str]:

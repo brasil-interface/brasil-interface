@@ -23,8 +23,8 @@ defmodule BrasilInterface.Registry.NfeCheck do
   end
 
   def fetch("nfeCheck.checkItem") do
-    call = fn [ncm_code, cfop_code, tax_situation, quantity, unit_price_cents, item_total_cents], _o ->
-      NfeCheck.check_item(ncm_code, cfop_code, tax_situation, quantity, unit_price_cents, item_total_cents)
+    call = fn [ncm_code, cfop_code, tax_situation, quantity, unit_price, item_total_cents], _o ->
+      NfeCheck.check_item(ncm_code, cfop_code, tax_situation, quantity, unit_price, item_total_cents)
     end
 
     {:ok, {call, 6, []}}

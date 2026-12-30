@@ -12,6 +12,7 @@ import 'package:brasil_interface/cst.dart' as cst;
 import 'package:brasil_interface/ncm.dart' as ncm;
 import 'package:brasil_interface/nfe_key.dart' as nfe_key;
 import 'package:brasil_interface/src/errors.dart';
+import 'package:brasil_interface/src/normalise.dart';
 
 export 'package:brasil_interface/src/errors.dart'
     show BrasilInterfaceException, ErrorKind;
@@ -91,14 +92,37 @@ List<String> check(
   return issues;
 }
 
-/// Checks NCM, CFOP, CST/CSOSN, and item total (`quantity * unitPriceCents ==
-/// itemTotalCents`) of one NF-e item (`nfeCheck.R4`).
+final BigInt _itemScale = BigInt.parse('1000000000000'); // 10^12
+final RegExp _decimalPattern = RegExp(r'^([0-9]+)(?:\.([0-9]+))?$');
+
+BigInt? _parseDecimalScaled(String value, int maxInt, int maxFrac) {
+  final s = trim(value);
+  final match = _decimalPattern.firstMatch(s);
+  if (match == null) return null;
+  final intPart = match.group(1)!;
+  final fracPart = match.group(2) ?? '';
+  if (intPart.length > maxInt || fracPart.length > maxFrac) return null;
+  return BigInt.parse(intPart + fracPart.padRight(maxFrac, '0'));
+}
+
+BigInt _roundHalfEvenDiv(BigInt numerator, BigInt denom) {
+  var q = numerator ~/ denom;
+  final r = numerator % denom;
+  final twice = r * BigInt.two;
+  if (twice > denom || (twice == denom && q.isOdd)) {
+    q += BigInt.one;
+  }
+  return q;
+}
+
+/// Checks NCM, CFOP, CST/CSOSN, and item total (`qCom * vUnCom` vs `vProd` with
+/// R$ 0.01 tolerance per MOC 7.0 I11-10) of one NF-e item (`nfeCheck.R4`).
 List<String> checkItem(
   String ncmCode,
   String cfopCode,
   String taxSituation,
-  int quantity,
-  int unitPriceCents,
+  String quantity,
+  String unitPrice,
   int itemTotalCents,
 ) {
   final issues = <String>[];
@@ -111,11 +135,16 @@ List<String> checkItem(
   if (!cst.isValid(taxSituation) && !csosn.isValid(taxSituation)) {
     issues.add('invalid_tax_situation');
   }
-  if (quantity < 0 || unitPriceCents < 0 || itemTotalCents < 0) {
+  final qScaled = _parseDecimalScaled(quantity, 11, 4);
+  final uScaled = _parseDecimalScaled(unitPrice, 11, 10);
+  if (qScaled == null || uScaled == null || itemTotalCents < 0) {
     issues.add('negative_amount');
-  } else if (BigInt.from(quantity) * BigInt.from(unitPriceCents) !=
-      BigInt.from(itemTotalCents)) {
-    issues.add('item_total_mismatch');
+  } else {
+    final expectedCents = _roundHalfEvenDiv(qScaled * uScaled, _itemScale);
+    final diff = expectedCents - BigInt.from(itemTotalCents);
+    if (diff > BigInt.one || diff < -BigInt.one) {
+      issues.add('item_total_mismatch');
+    }
   }
   return issues;
 }

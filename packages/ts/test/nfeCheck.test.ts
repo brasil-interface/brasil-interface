@@ -34,9 +34,15 @@ describe("nfeCheck", () => {
     ).toEqual(["issuer_key_mismatch"]);
   });
 
-  it("checks item NCM, CFOP, CST/CSOSN, and item total", () => {
-    expect(nfeCheck.checkItem("01012100", "5102", "000", 2, 1000, 2000)).toEqual([]);
-    expect(nfeCheck.checkItem("00000000", "9999", "99", 2, 1000, 2500)).toEqual([
+  it("checks item NCM, CFOP, CST/CSOSN, and decimal item total with R$ 0.01 tolerance", () => {
+    expect(nfeCheck.checkItem("01012100", "5102", "000", "2.5", "10.00", 2500)).toEqual([]);
+    expect(nfeCheck.checkItem("01012100", "5102", "101", "3", "0.3333", 100)).toEqual([]);
+    expect(nfeCheck.checkItem("01012100", "5102", "000", "2", "10.00", 2001)).toEqual([]);
+    expect(nfeCheck.checkItem("01012100", "5102", "000", "2", "10.00", 1999)).toEqual([]);
+    expect(nfeCheck.checkItem("01012100", "5102", "000", "2", "10.00", 2002)).toEqual([
+      "item_total_mismatch",
+    ]);
+    expect(nfeCheck.checkItem("00000000", "9999", "99", "2", "10.00", 2500)).toEqual([
       "invalid_ncm",
       "invalid_cfop",
       "invalid_tax_situation",

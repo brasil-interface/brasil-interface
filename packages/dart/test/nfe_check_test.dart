@@ -89,31 +89,104 @@ void main() {
 
   test('checkItem returns an empty list for valid fields', () {
     expect(
-      nfe_check.checkItem('01012100', '5102', '000', 2, 1000, 2000),
+      nfe_check.checkItem('01012100', '5102', '000', '2.5', '10.00', 2500),
       isEmpty,
     );
-    expect(nfe_check.checkItem('01012100', '5102', '102', 0, 1000, 0), isEmpty);
+    expect(
+      nfe_check.checkItem('01012100', '5102', '101', '3', '0.3333', 100),
+      isEmpty,
+    );
+    expect(
+      nfe_check.checkItem('01012100', '5102', '102', '0', '10.00', 0),
+      isEmpty,
+    );
+    expect(
+      nfe_check.checkItem('01012100', '5102', '000', '2', '10.00', 2001),
+      isEmpty,
+    );
+    expect(
+      nfe_check.checkItem('01012100', '5102', '000', '2', '10.00', 1999),
+      isEmpty,
+    );
+    expect(
+      nfe_check.checkItem(
+        '01012100',
+        '5102',
+        '000',
+        ' \u00A02.5\t',
+        '10.00',
+        2500,
+      ),
+      isEmpty,
+    );
+    // HALF_EVEN tie checks: 0.5 -> 0, 1.5 -> 2, 2.5 -> 2, 0.50000001 -> 1.
+    expect(
+      nfe_check.checkItem('01012100', '5102', '000', '1', '0.005', 0),
+      isEmpty,
+    );
+    expect(
+      nfe_check.checkItem('01012100', '5102', '000', '1', '0.015', 2),
+      isEmpty,
+    );
+    expect(
+      nfe_check.checkItem('01012100', '5102', '000', '1', '0.025', 2),
+      isEmpty,
+    );
+    expect(
+      nfe_check.checkItem('01012100', '5102', '000', '1', '0.0050000001', 1),
+      isEmpty,
+    );
   });
 
   test('checkItem returns issues in fixed order (R4)', () {
-    expect(nfe_check.checkItem('00000000', '9999', '99', 2, 1000, 2500), [
+    expect(nfe_check.checkItem('00000000', '9999', '99', '2', '10.00', 2500), [
       'invalid_ncm',
       'invalid_cfop',
       'invalid_tax_situation',
       'item_total_mismatch',
     ]);
-    expect(nfe_check.checkItem('01012100', '5102', '000', -1, 1000, -1000), [
-      'negative_amount',
-    ]);
-    expect(nfe_check.checkItem('01012100', '5102', '000', 2, -1000, -2000), [
-      'negative_amount',
-    ]);
-    expect(nfe_check.checkItem('01012100', '5102', '000', 2, 1000, -1), [
-      'negative_amount',
-    ]);
-    const big = 1 << 40;
-    expect(nfe_check.checkItem('01012100', '5102', '000', big, big, big), [
+    expect(nfe_check.checkItem('01012100', '5102', '000', '2', '10.00', 2002), [
       'item_total_mismatch',
     ]);
+    expect(nfe_check.checkItem('01012100', '5102', '000', '2', '10.00', 1998), [
+      'item_total_mismatch',
+    ]);
+    expect(
+      nfe_check.checkItem('01012100', '5102', '000', '-1', '10.00', 1000),
+      ['negative_amount'],
+    );
+    expect(
+      nfe_check.checkItem('01012100', '5102', '000', '2', '-10.00', 2000),
+      ['negative_amount'],
+    );
+    expect(nfe_check.checkItem('01012100', '5102', '000', '2', '10.00', -1), [
+      'negative_amount',
+    ]);
+    expect(
+      nfe_check.checkItem('01012100', '5102', '000', '123456789012', '1', 0),
+      ['negative_amount'],
+    );
+    expect(nfe_check.checkItem('01012100', '5102', '000', '1.12345', '1', 0), [
+      'negative_amount',
+    ]);
+    expect(
+      nfe_check.checkItem('01012100', '5102', '000', '1', '1.12345678901', 0),
+      ['negative_amount'],
+    );
+    expect(
+      nfe_check.checkItem('01012100', '5102', '000', '1,5', '10.00', 1500),
+      ['negative_amount'],
+    );
+    expect(
+      nfe_check.checkItem(
+        '01012100',
+        '5102',
+        '000',
+        '99999999999.9999',
+        '99999999999.9999999999',
+        1 << 40,
+      ),
+      ['item_total_mismatch'],
+    );
   });
 }

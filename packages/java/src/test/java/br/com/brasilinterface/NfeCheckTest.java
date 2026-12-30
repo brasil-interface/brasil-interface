@@ -93,32 +93,63 @@ class NfeCheckTest {
 
   @Test
   void checkItemReturnsEmptyForValidCstAndCsosn() {
-    assertEquals(List.of(), NfeCheck.checkItem("01012100", "5102", "000", 2, 1000, 2000));
-    assertEquals(List.of(), NfeCheck.checkItem("01012100", "5102", "101", 2, 1000, 2000));
+    assertEquals(List.of(), NfeCheck.checkItem("01012100", "5102", "000", "2.5", "10.00", 2500));
+    assertEquals(List.of(), NfeCheck.checkItem("01012100", "5102", "101", "3", "0.3333", 100));
+    assertEquals(List.of(), NfeCheck.checkItem("01012100", "5102", "000", " 2 ", " 10.00 ", 2000));
+    assertEquals(List.of(), NfeCheck.checkItem("01012100", "5102", "000", "2", "10.00", 2001));
+    assertEquals(List.of(), NfeCheck.checkItem("01012100", "5102", "000", "2", "10.00", 1999));
   }
 
   @Test
   void checkItemReportsIssuesInFixedOrder() {
     assertEquals(
         List.of("invalid_ncm", "invalid_cfop", "invalid_tax_situation", "item_total_mismatch"),
-        NfeCheck.checkItem("00000000", "9999", "99", 2, 1000, 2500));
+        NfeCheck.checkItem("00000000", "9999", "99", "2", "10.00", 2500));
+    assertEquals(
+        List.of("item_total_mismatch"),
+        NfeCheck.checkItem("01012100", "5102", "000", "2", "10.00", 2002));
   }
 
   @Test
   void checkItemReportsNegativeAmountWithoutTotalMismatch() {
     assertEquals(
-        List.of("negative_amount"), NfeCheck.checkItem("01012100", "5102", "000", -1, 1000, -1000));
+        List.of("negative_amount"),
+        NfeCheck.checkItem("01012100", "5102", "000", "-1", "10.00", 0));
     assertEquals(
-        List.of("negative_amount"), NfeCheck.checkItem("01012100", "5102", "000", 2, -1, 2000));
+        List.of("negative_amount"),
+        NfeCheck.checkItem("01012100", "5102", "000", "2", "-1.00", 0));
     assertEquals(
-        List.of("negative_amount"), NfeCheck.checkItem("01012100", "5102", "000", 2, 1000, -1));
+        List.of("negative_amount"),
+        NfeCheck.checkItem("01012100", "5102", "000", "2", "10.00", -1));
+    assertEquals(
+        List.of("negative_amount"),
+        NfeCheck.checkItem("01012100", "5102", "000", "1.12345", "10.00", 0));
+    assertEquals(
+        List.of("negative_amount"),
+        NfeCheck.checkItem("01012100", "5102", "000", "1", "1.12345678901", 0));
+    assertEquals(
+        List.of("negative_amount"),
+        NfeCheck.checkItem("01012100", "5102", "000", "100000000000", "1", 0));
+    assertEquals(
+        List.of("negative_amount"),
+        NfeCheck.checkItem("01012100", "5102", "000", "1,5", "10.00", 0));
+    assertEquals(
+        List.of("negative_amount"),
+        NfeCheck.checkItem("01012100", "5102", "000", null, "10.00", 0));
   }
 
   @Test
-  void checkItemDoesNotOverflowOnLargeProducts() {
-    long half = 1L << 32;
+  void checkItemRoundsHalfEvenAndDoesNotOverflow() {
+    assertEquals(List.of(), NfeCheck.checkItem("01012100", "5102", "000", "1", "0.025", 2));
     assertEquals(
         List.of("item_total_mismatch"),
-        NfeCheck.checkItem("01012100", "5102", "000", half, half, 0));
+        NfeCheck.checkItem("01012100", "5102", "000", "1", "0.025", 4));
+    assertEquals(List.of(), NfeCheck.checkItem("01012100", "5102", "000", "1", "0.035", 4));
+    assertEquals(
+        List.of("item_total_mismatch"),
+        NfeCheck.checkItem("01012100", "5102", "000", "1", "0.035", 2));
+    assertEquals(
+        List.of("item_total_mismatch"),
+        NfeCheck.checkItem("01012100", "5102", "000", "99999999999", "99999999999", 0));
   }
 }
