@@ -52,6 +52,7 @@ final class Pins
             ...MunicipalityPins::check(),
             ...NbsPins::check(),
             ...NcmPins::check(),
+            ...NfeCheckPins::check(),
             ...NfeKeyPins::check(),
             ...NfeRejectionPins::check(),
             ...NfseKeyPins::check(),

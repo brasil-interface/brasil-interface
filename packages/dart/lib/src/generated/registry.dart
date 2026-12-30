@@ -39,6 +39,7 @@ import 'package:brasil_interface/src/generated/registry/mdfe_key.dart';
 import 'package:brasil_interface/src/generated/registry/municipality.dart';
 import 'package:brasil_interface/src/generated/registry/nbs.dart';
 import 'package:brasil_interface/src/generated/registry/ncm.dart';
+import 'package:brasil_interface/src/generated/registry/nfe_check.dart';
 import 'package:brasil_interface/src/generated/registry/nfe_key.dart';
 import 'package:brasil_interface/src/generated/registry/nfe_rejection.dart';
 import 'package:brasil_interface/src/generated/registry/nfse_key.dart';
@@ -127,6 +128,7 @@ const Map<String, List<String>> declared = {
   ...municipalityDeclared,
   ...nbsDeclared,
   ...ncmDeclared,
+  ...nfeCheckDeclared,
   ...nfeKeyDeclared,
   ...nfeRejectionDeclared,
   ...nfseKeyDeclared,
@@ -192,6 +194,7 @@ const Map<String, List<String>> params = {
   ...municipalityParams,
   ...nbsParams,
   ...ncmParams,
+  ...nfeCheckParams,
   ...nfeKeyParams,
   ...nfeRejectionParams,
   ...nfseKeyParams,
@@ -313,6 +316,7 @@ final Map<String, Entry> registry = {
   ...municipalityEntries,
   ...nbsEntries,
   ...ncmEntries,
+  ...nfeCheckEntries,
   ...nfeKeyEntries,
   ...nfeRejectionEntries,
   ...nfseKeyEntries,

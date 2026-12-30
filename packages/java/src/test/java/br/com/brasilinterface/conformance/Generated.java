@@ -53,6 +53,7 @@ final class Generated {
       case "municipality" -> GeneratedMunicipality.dispatch(fn, args, o);
       case "nbs" -> GeneratedNbs.dispatch(fn, args, o);
       case "ncm" -> GeneratedNcm.dispatch(fn, args, o);
+      case "nfeCheck" -> GeneratedNfeCheck.dispatch(fn, args, o);
       case "nfeKey" -> GeneratedNfeKey.dispatch(fn, args, o);
       case "nfeRejection" -> GeneratedNfeRejection.dispatch(fn, args, o);
       case "nfseKey" -> GeneratedNfseKey.dispatch(fn, args, o);
@@ -121,6 +122,7 @@ final class Generated {
       case "municipality" -> GeneratedMunicipality.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "nbs" -> GeneratedNbs.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "ncm" -> GeneratedNcm.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "nfeCheck" -> GeneratedNfeCheck.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "nfeKey" -> GeneratedNfeKey.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "nfeRejection" -> GeneratedNfeRejection.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "nfseKey" -> GeneratedNfseKey.OPTION_KEYS.getOrDefault(fn, Set.of());
@@ -189,6 +191,7 @@ final class Generated {
       case "municipality" -> Optional.ofNullable(GeneratedMunicipality.PARAMS.get(fn));
       case "nbs" -> Optional.ofNullable(GeneratedNbs.PARAMS.get(fn));
       case "ncm" -> Optional.ofNullable(GeneratedNcm.PARAMS.get(fn));
+      case "nfeCheck" -> Optional.ofNullable(GeneratedNfeCheck.PARAMS.get(fn));
       case "nfeKey" -> Optional.ofNullable(GeneratedNfeKey.PARAMS.get(fn));
       case "nfeRejection" -> Optional.ofNullable(GeneratedNfeRejection.PARAMS.get(fn));
       case "nfseKey" -> Optional.ofNullable(GeneratedNfseKey.PARAMS.get(fn));

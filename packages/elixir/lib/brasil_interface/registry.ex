@@ -48,6 +48,7 @@ defmodule BrasilInterface.Registry do
     "municipality" => "Municipality",
     "nbs" => "Nbs",
     "ncm" => "Ncm",
+    "nfeCheck" => "NfeCheck",
     "nfeKey" => "NfeKey",
     "nfeRejection" => "NfeRejection",
     "nfseKey" => "NfseKey",

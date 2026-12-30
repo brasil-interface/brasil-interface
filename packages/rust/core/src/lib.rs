@@ -53,6 +53,7 @@ pub mod mdfe_key;
 pub mod municipality;
 pub mod nbs;
 pub mod ncm;
+pub mod nfe_check;
 pub mod nfe_key;
 pub mod nfe_rejection;
 pub mod nfse_key;
