@@ -61,6 +61,7 @@ final class Pins
             ...PixChargePins::check(),
             ...PixCodePins::check(),
             ...PixKeyPins::check(),
+            ...PixPaymentPins::check(),
             ...RenavamPins::check(),
             ...RentPins::check(),
             ...RgPins::check(),

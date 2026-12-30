@@ -12,6 +12,7 @@ defmodule BrasilInterface.PixCharge do
   alias BrasilInterface.Normalise
   alias BrasilInterface.PixCharge.Body
   alias BrasilInterface.PixCharge.PaymentDate
+  alias BrasilInterface.PixFields
 
   defmodule ImmediateChargeInput do
     @moduledoc "The fields of an immediate charge (pixCharge.buildImmediate), all text (pixCharge.R3)."
@@ -133,12 +134,5 @@ defmodule BrasilInterface.PixCharge do
     |> Error.unwrap!()
   end
 
-  defp not_a_record(function) do
-    Error.bad_argument(
-      function,
-      "fields",
-      "pixCharge.R3",
-      "#{function}: fields must be an object"
-    )
-  end
+  defp not_a_record(function), do: PixFields.not_a_record(function, "pixCharge.R3")
 end

@@ -22,38 +22,18 @@ module BrasilInterface
     end
 
     TXID = /\A[0-9A-Za-z]{26,35}\z/ # R1
-    MONEY = /\A(0|[1-9][0-9]{0,9})(?:\.([0-9]{1,2}))?\z/ # R5
     SECONDS = /\A[0-9]{1,10}\z/ # R8
     MAX_SECONDS = 2_147_483_647 # R8
     STANDARD_EXPIRATION = 86_400 # R8: one day
     DAYS = /\A[0-9]{1,4}\z/ # R11
     STANDARD_VALIDITY = 30 # R11
-    CONTROL = /[\u0000-\u001F\u007F-\u009F]/ # R2
     HUNDRED = 10_000 # 100 percent, in hundredths
 
-    # Reads the fields of a charge in the order of its type, and raises at the first wrong one (pixCharge.R3).
-    class Reader
+    # Reads the fields of a charge in the order of its type, and raises at the first wrong one (pixCharge.R3). Its
+    # control characters break R2.
+    class Reader < PixFields::Reader
       def initialize(fn, klass, fields)
-        raise Error.bad_argument(fn, "fields", "pixCharge.R3", "fields must be a record") unless fields.is_a?(klass)
-
-        @fn = fn
-        @given = fields.to_h.transform_keys { |name| Wire.camel(name) }
-      end
-
-      def bad!(name, rule)
-        raise Error.bad_argument(@fn, name, "pixCharge.#{rule}", "bad #{name}")
-      end
-
-      # The text of a field, or nil when it is absent. A value that is not text breaks R3.
-      def optional(name)
-        value = @given[name]
-        return nil if value.nil?
-
-        Normalise.text(value) || bad!(name, "R3")
-      end
-
-      def required(name)
-        optional(name) || bad!(name, "R3")
+        super(fn, "R3", klass, fields, control: "R2")
       end
 
       # The receiver, a Pix key that pixKey accepts, trimmed and quoted (R4).
@@ -61,12 +41,7 @@ module BrasilInterface
         text = required("receiver")
         bad!("receiver", "R4") unless PixKey.valid?(text)
 
-        quote(Normalise.trim(text).to_s)
-      end
-
-      # The amount in hundredths, above zero (R5).
-      def positive(name, rule, text)
-        cents(text) || bad!(name, rule)
+        PixFields.quote(Normalise.trim(text).to_s)
       end
 
       # A whole number of seconds or days, or `standard` when absent.
@@ -78,22 +53,6 @@ module BrasilInterface
         text.to_i
       end
 
-      # Text as a quoted JSON string, of 1 to `max` characters with no control character (R2, R7, R9).
-      def text_field(name, rule, max, text)
-        bad!(name, rule) unless text.length.between?(1, max)
-        bad!(name, "R2") if CONTROL.match?(text)
-
-        quote(text)
-      end
-
-      # The `cpf` or `cnpj` member of the payer, without the mask (R6). The document is checked before the name is read.
-      def payer_document(id)
-        return %("cpf":"#{Cpf.parse(id)}") if Cpf.valid?(id)
-        return %("cnpj":"#{Cnpj.parse(id)}") if Cnpj.valid?(id)
-
-        bad!("payerTaxId", "R6")
-      end
-
       # The `devedor` object, after a comma (R7).
       def payer(document, name)
         %(,"devedor":{#{document},"nome":#{text_field("payerName", "R7", 200, name)}})
@@ -102,12 +61,12 @@ module BrasilInterface
       # The `devedor` object of an immediate charge, which may have no payer. Both or neither (R7).
       def optional_payer
         id = optional("payerTaxId")
-        document = payer_document(id) unless id.nil?
+        doc = document(id, "R6") unless id.nil?
         name = optional("payerName")
-        return "" if document.nil? && name.nil?
-        bad!("payerName", "R7") if document.nil? || name.nil?
+        return "" if doc.nil? && name.nil?
+        bad!("payerName", "R7") if doc.nil? || name.nil?
 
-        payer(document, name)
+        payer(doc, name)
       end
 
       # The type and the value of a fine, interest, rebate or discount, or nil when both are absent. `types` lists
@@ -127,22 +86,6 @@ module BrasilInterface
         text = optional("message")
         message = text.nil? ? "" : %(,"solicitacaoPagador":#{text_field("message", "R9", 140, text)})
         %(,"chave":#{receiver}#{message}})
-      end
-
-      private
-
-      # Text as a JSON string: only `"` and `\` take a backslash before them (pixCharge.R3).
-      def quote(text)
-        '"' + text.gsub(/["\\]/) { |c| "\\#{c}" } + '"'
-      end
-
-      # An amount above zero in hundredths (pixCharge.R5), or nil.
-      def cents(text)
-        match = MONEY.match(text)
-        return nil if match.nil?
-
-        value = (match[1] + match[2].to_s.ljust(2, "0")).to_i
-        value unless value.zero?
       end
     end
 
@@ -164,7 +107,7 @@ module BrasilInterface
       seconds = read.whole("expiration", "R8", SECONDS, STANDARD_EXPIRATION)
       read.bad!("expiration", "R8") unless seconds.between?(1, MAX_SECONDS)
 
-      %({"calendario":{"expiracao":#{seconds}}#{payer},"valor":{"original":#{money(amount)}}#{read.closing(receiver)})
+      %({"calendario":{"expiracao":#{seconds}}#{payer},"valor":{"original":#{PixFields.money(amount)}}#{read.closing(receiver)})
     end
 
     # Return the JSON body of a charge with a due date, for `PUT /cobv/{txid}` of the Pix API (pixCharge.R3). It sends
@@ -176,7 +119,7 @@ module BrasilInterface
       due_date = read.required("dueDate")
       due = IsoDate.parse_day(due_date)
       read.bad!("dueDate", "R10") if due.nil?
-      payer = read.payer(read.payer_document(read.required("payerTaxId")), read.required("payerName"))
+      payer = read.payer(read.document(read.required("payerTaxId"), "R6"), read.required("payerName"))
       days = read.whole("validityDays", "R11", DAYS, STANDARD_VALIDITY)
       fine = read.pair("fine", "R12", "12")
       interest = read.pair("interest", "R13", "12345678")
@@ -192,12 +135,12 @@ module BrasilInterface
       bad_date = fixed ? (last.nil? || last > due) : !discount_date.nil?
       read.bad!("discountDate", "R15") if bad_date
 
-      values = [%("original":#{money(amount)})]
+      values = [%("original":#{PixFields.money(amount)})]
       {"multa" => fine, "juros" => interest, "abatimento" => rebate}.each do |name, pair|
-        values << %("#{name}":{"modalidade":#{pair[:type]},"valorPerc":#{money(pair[:value])}}) if pair
+        values << %("#{name}":{"modalidade":#{pair[:type]},"valorPerc":#{PixFields.money(pair[:value])}}) if pair
       end
       if discount
-        value = %("valorPerc":#{money(discount[:value])})
+        value = %("valorPerc":#{PixFields.money(discount[:value])})
         how = fixed ? %("descontoDataFixa":[{"data":"#{discount_date}",#{value}}]) : value
         values << %("desconto":{"modalidade":#{discount[:type]},#{how}})
       end
@@ -236,14 +179,6 @@ module BrasilInterface
       IsoDate.iso_date(last)
     end
 
-    # Hundredths with two places, in quotes.
-    def money(value)
-      whole, places = value.divmod(100)
-      format('"%d.%02d"', whole, places)
-    end
-
-    private_class_method :money
-    private_constant :TXID, :MONEY, :SECONDS, :MAX_SECONDS, :STANDARD_EXPIRATION, :DAYS, :STANDARD_VALIDITY, :CONTROL,
-      :HUNDRED, :Reader
+    private_constant :TXID, :SECONDS, :MAX_SECONDS, :STANDARD_EXPIRATION, :DAYS, :STANDARD_VALIDITY, :HUNDRED, :Reader
   end
 end

@@ -1,0 +1,8 @@
+module BrasilInterface
+  module PixPayment
+    NATURES: Array[String]
+
+    private def self.charge_notice: (PixBody::Reader read, String type, Hash[String, value] charge) -> PixChargeNotice
+    private def charge_notice: (PixBody::Reader read, String type, Hash[String, value] charge) -> PixChargeNotice
+  end
+end

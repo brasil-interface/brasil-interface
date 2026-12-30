@@ -4,14 +4,14 @@ defmodule BrasilInterface.PixCharge.Body do
   # The JSON of the two charges, written by hand (pixCharge.R3). Fields are read in the order of their type, and the
   # first wrong one is the error. Only `"` and `\` are escaped: the text has no control character.
 
-  alias BrasilInterface.Cnpj
-  alias BrasilInterface.Cpf
+  import BrasilInterface.PixFields, only: [bad: 3, hundredths: 4, json_string: 1, money: 1]
+
   alias BrasilInterface.Error
   alias BrasilInterface.IsoDate
   alias BrasilInterface.Normalise
+  alias BrasilInterface.PixFields
   alias BrasilInterface.PixKey
 
-  @money ~r/\A(0|[1-9][0-9]{0,9})(?:\.([0-9]{1,2}))?\z/
   @seconds ~r/\A[0-9]{1,10}\z/
   @max_seconds 2_147_483_647
   @days ~r/\A[0-9]{1,4}\z/
@@ -117,13 +117,7 @@ defmodule BrasilInterface.PixCharge.Body do
   defp optional_document(function, id), do: document(function, id)
 
   # The `cpf` or `cnpj` member of the payer, without the mask (R6).
-  defp document(function, id) do
-    cond do
-      Cpf.valid?(id) -> {:ok, ~s("cpf":"#{Cpf.parse!(id)}")}
-      Cnpj.valid?(id) -> {:ok, ~s("cnpj":"#{Cnpj.parse!(id)}")}
-      true -> {:error, bad(function, "payerTaxId", "pixCharge.R6")}
-    end
-  end
+  defp document(function, id), do: PixFields.document(function, id, "pixCharge.R6")
 
   defp payer(function, document, name) do
     with {:ok, quoted} <- quoted_text(function, "payerName", "pixCharge.R7", 200, name) do
@@ -274,25 +268,6 @@ defmodule BrasilInterface.PixCharge.Body do
     ~s(,"desconto":{"modalidade":#{type},#{how}})
   end
 
-  # An amount above zero, in hundredths: up to 10 digits, a point and one or two places (R5, R12 to R15).
-  defp hundredths(function, name, rule, text) do
-    with [whole | places] <- Regex.run(@money, text, capture: :all_but_first),
-         cents = String.to_integer(whole) * 100 + places_cents(places),
-         true <- cents > 0 do
-      {:ok, cents}
-    else
-      _other -> {:error, bad(function, name, rule)}
-    end
-  end
-
-  defp places_cents([]), do: 0
-
-  defp places_cents([places]) do
-    places
-    |> String.pad_trailing(2, "0")
-    |> String.to_integer()
-  end
-
   # A whole number, or `standard` when absent (R8, R11).
   defp whole(function, name, rule, shape, standard, value) do
     with {:ok, text} <- optional(function, name, value) do
@@ -305,54 +280,13 @@ defmodule BrasilInterface.PixCharge.Body do
   end
 
   # Text of up to `max` code points, with no control character, in JSON quotes (R2, R7, R9). It is not trimmed.
-  defp quoted_text(function, name, rule, max, text) do
-    count = length(String.codepoints(text))
-
-    cond do
-      count < 1 or count > max ->
-        {:error, bad(function, name, rule)}
-
-      Regex.match?(~r/[\x{0}-\x{1F}\x{7F}-\x{9F}]/u, text) ->
-        {:error, bad(function, name, "pixCharge.R2")}
-
-      true ->
-        {:ok, json_string(text)}
-    end
-  end
+  defp quoted_text(function, name, rule, max, text),
+    do: PixFields.text(function, name, rule, max, text, "pixCharge.R2")
 
   # The text of a field, or nil when it is absent. Any other value that is not text is R3.
-  defp optional(function, name, value) do
-    cond do
-      value == nil -> {:ok, nil}
-      is_binary(value) and String.valid?(value) -> {:ok, value}
-      true -> {:error, bad(function, name, "pixCharge.R3")}
-    end
-  end
+  defp optional(function, name, value),
+    do: PixFields.optional(function, name, "pixCharge.R3", value)
 
-  defp required(function, name, value) do
-    case optional(function, name, value) do
-      {:ok, nil} -> {:error, bad(function, name, "pixCharge.R3")}
-      result -> result
-    end
-  end
-
-  defp json_string(text) do
-    escaped = String.replace(text, ["\\", "\""], fn char -> "\\" <> char end)
-    "\"" <> escaped <> "\""
-  end
-
-  # Hundredths as a JSON string with two places, such as "37.00".
-  defp money(cents) do
-    places =
-      cents
-      |> rem(100)
-      |> to_string()
-      |> String.pad_leading(2, "0")
-
-    ~s("#{div(cents, 100)}.#{places}")
-  end
-
-  defp bad(function, field, rule) do
-    Error.bad_argument(function, field, rule, "#{function}: bad #{field}")
-  end
+  defp required(function, name, value),
+    do: PixFields.required(function, name, "pixCharge.R3", value)
 end

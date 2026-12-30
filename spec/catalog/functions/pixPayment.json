@@ -1,0 +1,78 @@
+[
+ {
+  "id": "pixPayment.buildRefund",
+  "domain": "pixPayment",
+  "op": "buildRefund",
+  "family": "payments",
+  "kind": "build",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "bcb-pix-api"
+  ],
+  "note": ""
+ },
+ {
+  "id": "pixPayment.getCharges",
+  "domain": "pixPayment",
+  "op": "getCharges",
+  "family": "payments",
+  "kind": "convert",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "bcb-pix-api"
+  ],
+  "note": ""
+ },
+ {
+  "id": "pixPayment.getPayments",
+  "domain": "pixPayment",
+  "op": "getPayments",
+  "family": "payments",
+  "kind": "convert",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "bcb-pix-api"
+  ],
+  "note": ""
+ },
+ {
+  "id": "pixPayment.getRefunds",
+  "domain": "pixPayment",
+  "op": "getRefunds",
+  "family": "payments",
+  "kind": "convert",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "bcb-pix-api"
+  ],
+  "note": ""
+ }
+]

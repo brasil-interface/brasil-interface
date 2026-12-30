@@ -12,7 +12,11 @@ import (
 )
 
 // receiver is a Pix key of an e-mail address, so no secret scanner reads it as a key.
-const receiver = "cobranca@example.com"
+const (
+	receiver         = "cobranca@example.com"
+	fnBuildImmediate = "pixCharge.buildImmediate"
+	fnBuildDue       = "pixCharge.buildDue"
+)
 
 // ptr is a pointer to s, for an optional field.
 func ptr(s string) *string {
@@ -92,20 +96,74 @@ func TestAChargeWithDueDateIsJSONThatReadsBack(t *testing.T) {
 		`"chave":"cobranca@example.com"}`)
 }
 
+func TestAPayerThatIsNotUTF8IsNotText(t *testing.T) {
+	t.Parallel()
+	in := dueCharge()
+	in.PayerName = "\xff"
+	_, err := pixcharge.BuildDue(&in)
+	wantError(t, err, brasilinterface.KindInvalidArgument, fnBuildDue, "payerName", "pixCharge.R3")
+	in.PayerTaxId = "\xff"
+	_, err = pixcharge.BuildDue(&in)
+	wantError(t, err, brasilinterface.KindInvalidArgument, fnBuildDue, "payerTaxId", "pixCharge.R3")
+}
+
+func TestFieldsThatAreNotUTF8AreNotText(t *testing.T) {
+	t.Parallel()
+	bad, one := "\xff", "1"
+	cases := []struct {
+		name string
+		run  func(t *testing.T)
+	}{
+		{"an expiration", func(t *testing.T) {
+			t.Helper()
+			_, err := pixcharge.BuildImmediate(pixcharge.ImmediateChargeInput{
+				Receiver: receiver, Amount: "1.00", Expiration: &bad,
+			})
+			wantError(t, err, brasilinterface.KindInvalidArgument, fnBuildImmediate, "expiration", "pixCharge.R3")
+		}},
+		{"a validity", func(t *testing.T) {
+			t.Helper()
+			in := dueCharge()
+			in.ValidityDays = &bad
+			_, err := pixcharge.BuildDue(&in)
+			wantError(t, err, brasilinterface.KindInvalidArgument, fnBuildDue, "validityDays", "pixCharge.R3")
+		}},
+		{"a fine type", func(t *testing.T) {
+			t.Helper()
+			in := dueCharge()
+			in.FineType = &bad
+			_, err := pixcharge.BuildDue(&in)
+			wantError(t, err, brasilinterface.KindInvalidArgument, fnBuildDue, "fineType", "pixCharge.R3")
+		}},
+		{"a fine value", func(t *testing.T) {
+			t.Helper()
+			in := dueCharge()
+			in.FineType, in.FineValue = &one, &bad
+			_, err := pixcharge.BuildDue(&in)
+			wantError(t, err, brasilinterface.KindInvalidArgument, fnBuildDue, "fineValue", "pixCharge.R3")
+		}},
+		{"a discount date", func(t *testing.T) {
+			t.Helper()
+			in := dueCharge()
+			in.DiscountType, in.DiscountValue, in.DiscountDate = &one, ptr("1.00"), &bad
+			_, err := pixcharge.BuildDue(&in)
+			wantError(t, err, brasilinterface.KindInvalidArgument, fnBuildDue, "discountDate", "pixCharge.R3")
+		}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			c.run(t)
+		})
+	}
+}
+
 func TestAnErrorNamesTheFieldAndTheRule(t *testing.T) {
 	t.Parallel()
 	in := dueCharge()
 	in.DiscountDate = ptr("2026-07-20")
 	_, err := pixcharge.BuildDue(&in)
 	wantError(t, err, brasilinterface.KindInvalidArgument, "pixCharge.buildDue", "discountDate", "pixCharge.R15")
-}
-
-func TestBytesThatAreNotUTF8AreNotText(t *testing.T) {
-	t.Parallel()
-	in := dueCharge()
-	in.Message = ptr("aluguel \xff")
-	_, err := pixcharge.BuildDue(&in)
-	wantError(t, err, brasilinterface.KindInvalidArgument, "pixCharge.buildDue", "message", "pixCharge.R3")
 }
 
 func TestTheClosedDaysAreNotChanged(t *testing.T) {
