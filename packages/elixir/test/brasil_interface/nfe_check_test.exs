@@ -242,5 +242,8 @@ defmodule BrasilInterface.NfeCheckTest do
 
     assert check_item.(item_args, []) == check_item_with()
     assert Registry.fetch("nfeCheck.nope") == :error
+    assert check_with(recipient_document: nil) == []
+    assert check_item_with(quantity: nil) == ["invalid_amount"]
+    assert check_item_with(quantity: <<255>>) == ["invalid_amount"]
   end
 end
