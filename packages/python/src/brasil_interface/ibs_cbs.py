@@ -62,11 +62,16 @@ def effective_rate(nominal_rate: int, reduction_rate: int) -> int:
     return _mul_div_half_even(nominal_rate, _SCALE - reduction_rate)
 
 
-def calculate(fields: IbsCbsInput) -> IbsCbsResult:
-    """Compute CBS and IBS (UF + municipal) amounts in cents with HALF_EVEN rounding (R1 to R3)."""
-    if not isinstance(fields, IbsCbsInput):
+def _require_input(raw: object) -> IbsCbsInput:
+    if not isinstance(raw, IbsCbsInput):
         fn = "ibsCbs.calculate"
         raise bad_argument(fn, "fields", _RULE_R1, "fields must be an IbsCbsInput")
+    return raw
+
+
+def calculate(fields: IbsCbsInput) -> IbsCbsResult:
+    """Compute CBS and IBS (UF + municipal) amounts in cents with HALF_EVEN rounding (R1 to R3)."""
+    fields = _require_input(fields)
     if (
         not _is_valid_base(fields.base_cents)
         or not _is_valid_rate(fields.cbs_rate)
