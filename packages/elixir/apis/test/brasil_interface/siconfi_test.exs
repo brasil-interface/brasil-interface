@@ -2,6 +2,7 @@ defmodule BrasilInterface.SiconfiTest do
   use ExUnit.Case, async: true
 
   alias BrasilInterface.Apis.Error
+  alias BrasilInterface.Apis.Wire
   alias BrasilInterface.Siconfi
   alias BrasilInterface.Siconfi.DcaQuery
   alias BrasilInterface.Siconfi.RgfQuery
@@ -106,6 +107,12 @@ defmodule BrasilInterface.SiconfiTest do
 
     assert {:error, %Error{kind: :invalid_argument, rule: "siconfi.R6"}} =
              Siconfi.get_dca(%DcaQuery{year: 0, entity_code: 35})
+
+    assert "bad" == Wire.record("siconfi.getRreo", RreoQuery, "bad")
+
+    assert_raise Error, fn ->
+      Wire.record("siconfi.getRreo", RreoQuery, %{"extra" => 1})
+    end
   end
 
   test "pagination, annex and shape paths are enforced" do

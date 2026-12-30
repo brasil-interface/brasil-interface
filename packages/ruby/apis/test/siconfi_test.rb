@@ -30,6 +30,7 @@ class ApisSiconfiTest < Minitest::Test
     expect_error(:invalid_argument, "siconfi.R4") { BrasilInterface::Siconfi.get_rreo("bad") }
     expect_error(:invalid_argument, "siconfi.R5") { BrasilInterface::Siconfi.get_rgf("bad") }
     expect_error(:invalid_argument, "siconfi.R6") { BrasilInterface::Siconfi.get_dca("bad") }
+    expect_error(:invalid_argument, "siconfi.R4") { BrasilInterface::Apis::REGISTRY["siconfi.getRreo"][0].call(["bad"], {}) }
     expect_error(:invalid_argument, "C-OPT-1") { BrasilInterface::Apis::REGISTRY["siconfi.getRreo"][0].call([{"year" => 2024, "extra" => 1}], {}) }
     expect_error(:invalid_input, "siconfi.R4") { BrasilInterface::Siconfi.get_rreo(rreo(year: "x")) }
     expect_error(:invalid_argument, "siconfi.R4") { BrasilInterface::Siconfi.get_rreo(rreo(statement_type: "bad")) }
