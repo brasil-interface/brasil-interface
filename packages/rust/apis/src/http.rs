@@ -190,7 +190,12 @@ impl Client {
     /// One request. The flag of a failure says whether another try can help.
     fn request(&self, path: &str, refusal: Option<Refusal>) -> Result<Reply, (ApiError, bool)> {
         let url = format!("{}{path}", self.base_url);
-        let mut reply = self.agent.get(url).call().map_err(|e| self.transport(&e))?;
+        let mut reply = self
+            .agent
+            .get(url)
+            .header("Accept", "application/json")
+            .call()
+            .map_err(|e| self.transport(&e))?;
         let status = reply.status().as_u16();
         if status == 429 {
             // Two Retry-After headers give no wait (DEC-343).

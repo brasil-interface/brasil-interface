@@ -2,7 +2,7 @@ use super::*;
 use serde_json::json;
 
 const GOOD_SENATOR: &str = r#"{"IdentificacaoParlamentar":{"CodigoParlamentar":"1","NomeParlamentar":"A","NomeCompletoParlamentar":"B","SexoParlamentar":"F","SiglaPartidoParlamentar":"PT","UfParlamentar":"SP","UrlFotoParlamentar":"https://x/p.jpg","UrlPaginaParlamentar":"https://x/p","EmailParlamentar":"a@b.br"}}"#;
-const GOOD_MATTER: &str = r#"{"IdentificacaoMateria":{"CodigoMateria":"1","DescricaoIdentificacaoMateria":"PL 1/2026","SiglaSubtipoMateria":"PL","DescricaoSubtipoMateria":"Projeto de Lei","NumeroMateria":"1","AnoMateria":"2026","IndicadorTramitando":"Sim"},"DadosBasicosMateria":{"EmentaMateria":"Ementa","Autor":"Sen","DataApresentacao":"2026-01-02"}}"#;
+const GOOD_MATTER: &str = r#"{"id":8542078,"codigoMateria":160000,"identificacao":"PL 4507/2023","tramitando":"Sim","tipoDocumento":"Projeto de Lei Ordinária","ementa":"Ementa","autoria":"Sen","dataApresentacao":"2026-01-02","situacaoAtual":"ATIVA","urlDocumento":"https://x/doc"}"#;
 
 fn client() -> Client {
     Client::new("senado.test", BASE_URL, ClientOptions::default()).unwrap()
@@ -53,38 +53,40 @@ fn matter_rejects_every_bad_field_and_shape() {
     let c = client();
     let good: Value = serde_json::from_str(GOOD_MATTER).unwrap();
     assert!(matter_of(&c, &good).unwrap().in_progress);
-    for bad in [json!([]), json!({}), json!({"IdentificacaoMateria": []})] {
-        upstream(matter_of(&c, &bad));
-    }
-    let mut bare = good.clone();
-    bare["IdentificacaoMateria"]["IndicadorTramitando"] = json!("Não");
-    bare["DadosBasicosMateria"] = json!(null);
+    upstream(matter_of(&c, &json!([])));
+    let mut bare: Value = serde_json::from_str(
+        r#"{"id":8542078,"codigoMateria":160000,"identificacao":"PL 4507/2023","tramitando":"Não"}"#,
+    )
+    .unwrap();
     assert_eq!(matter_of(&c, &bare).unwrap().summary, None);
-    bare["DadosBasicosMateria"] = json!([]);
+    bare["tramitando"] = json!("Talvez");
     upstream(matter_of(&c, &bare));
-    for key in [
-        "CodigoMateria",
-        "DescricaoIdentificacaoMateria",
-        "SiglaSubtipoMateria",
-        "DescricaoSubtipoMateria",
-        "NumeroMateria",
-        "AnoMateria",
-        "IndicadorTramitando",
-    ] {
+    for key in ["id", "codigoMateria"] {
         let mut v = good.clone();
-        v["IdentificacaoMateria"][key] = json!(123);
+        v[key] = json!("160000");
+        upstream(matter_of(&c, &v));
+        v[key] = json!(0);
         upstream(matter_of(&c, &v));
     }
-    let mut bad_tram = good.clone();
-    bad_tram["IdentificacaoMateria"]["IndicadorTramitando"] = json!("Talvez");
-    upstream(matter_of(&c, &bad_tram));
-    for key in ["EmentaMateria", "Autor", "DataApresentacao"] {
+    for key in ["identificacao", "tramitando"] {
         let mut v = good.clone();
-        v["DadosBasicosMateria"][key] = json!(123);
+        v[key] = json!(123);
+        upstream(matter_of(&c, &v));
+    }
+    for key in [
+        "tipoDocumento",
+        "ementa",
+        "autoria",
+        "dataApresentacao",
+        "situacaoAtual",
+        "urlDocumento",
+    ] {
+        let mut v = good.clone();
+        v[key] = json!(123);
         upstream(matter_of(&c, &v));
     }
     let mut bad_date = good;
-    bad_date["DadosBasicosMateria"]["DataApresentacao"] = json!("bad");
+    bad_date["dataApresentacao"] = json!("bad");
     upstream(matter_of(&c, &bad_date));
 }
 
@@ -169,12 +171,11 @@ fn endpoints_cover_options_errors_and_envelopes() {
             .is_some()
     );
     assert_eq!(
-        get_matter_with(1, serve(200, r#"{"DetalheMateria":{}}"#.to_owned())).unwrap(),
+        get_matter_with(1, serve(200, "[]".to_owned())).unwrap(),
         None
     );
-    let one_matter = format!(r#"{{"DetalheMateria":{{"Materia":{GOOD_MATTER}}}}}"#);
     assert!(
-        get_matter_with(1, serve(200, one_matter))
+        get_matter_with(1, serve(200, format!("[{GOOD_MATTER}]")))
             .unwrap()
             .is_some()
     );
@@ -192,7 +193,12 @@ fn endpoints_cover_options_errors_and_envelopes() {
     for body in ["[]", "{}", r#"{"DetalheParlamentar":[]}"#] {
         upstream(get_senator_with(1, serve(200, body.to_owned())));
     }
-    for body in ["[]", "{}", r#"{"DetalheMateria":[]}"#] {
+    for body in [
+        "not json",
+        "{}",
+        format!("[{GOOD_MATTER},{GOOD_MATTER}]").as_str(),
+        "[123]",
+    ] {
         upstream(get_matter_with(1, serve(200, body.to_owned())));
     }
 }

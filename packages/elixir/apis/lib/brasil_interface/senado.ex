@@ -74,19 +74,24 @@ defmodule BrasilInterface.Senado do
     |> Error.unwrap!()
   end
 
-  @doc "Look up a legislative matter by numeric code; returns `{:ok, nil}` when absent on HTTP 200 (DEC-511)."
+  @doc "Look up a legislative matter by numeric code; returns `{:ok, nil}` on `[]` and `{:error, upstream}` on >1 row (DEC-511)."
   @spec get_matter(term(), [BrasilInterface.Apis.option()]) ::
           {:ok, Matter.t() | nil} | {:error, Error.t()}
   def get_matter(code, opts \\ []) do
-    fetch_entity(
-      "senado.getMatter",
-      "/dadosabertos/materia/",
-      "DetalheMateria",
-      "Materia",
-      code,
-      opts,
-      &Matter.read/2
-    )
+    fun = "senado.getMatter"
+
+    with {:ok, client} <- Http.client(fun, @base_url, opts),
+         {:ok, id} <- code_of(fun, code),
+         {:ok, body} <-
+           Http.get_json(
+             client,
+             "/dadosabertos/processo?codigoMateria=#{id}",
+             nil,
+             false,
+             "senado.R8"
+           ) do
+      Http.shaped(fun, fn -> decode_matter(fun, body) end)
+    end
   end
 
   @doc "Like `get_matter/2`, raising on error."
@@ -117,6 +122,10 @@ defmodule BrasilInterface.Senado do
       raw -> read.(fun, raw)
     end
   end
+
+  defp decode_matter(_fun, []), do: nil
+  defp decode_matter(fun, [row]), do: Matter.read(fun, row)
+  defp decode_matter(fun, _other), do: raise(Shape.mismatch(fun))
 
   defp code_of(_fun, code) when is_integer(code) and code >= 1 and code <= @max_code,
     do: {:ok, code}

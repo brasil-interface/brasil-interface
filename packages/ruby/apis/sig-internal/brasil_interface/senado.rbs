@@ -1,17 +1,19 @@
 module BrasilInterface
   module Senado
-    private def self.fetch_hash: (String fn, Apis::Http::Client client, String path) -> Hash[String, untyped]
-    private def fetch_hash: (String fn, Apis::Http::Client client, String path) -> Hash[String, untyped]
+    private def self.fetch_json: (String fn, Apis::Http::Client client, String path) -> untyped
+    private def fetch_json: (String fn, Apis::Http::Client client, String path) -> untyped
     private def self.code_of: (String fn, untyped value) -> Integer
     private def code_of: (String fn, untyped value) -> Integer
     private def self.hash_of: (String fn, untyped value) -> Hash[String, untyped]
     private def hash_of: (String fn, untyped value) -> Hash[String, untyped]
+    private def self.req_int: (String fn, Hash[String, untyped] obj, String key) -> Integer
+    private def req_int: (String fn, Hash[String, untyped] obj, String key) -> Integer
     private def self.req_str: (String fn, Hash[String, untyped] obj, String key) -> String
     private def req_str: (String fn, Hash[String, untyped] obj, String key) -> String
-    private def self.opt_str: (String fn, Hash[String, untyped]? obj, String key) -> String?
-    private def opt_str: (String fn, Hash[String, untyped]? obj, String key) -> String?
-    private def self.opt_date: (String fn, Hash[String, untyped]? obj, String key) -> String?
-    private def opt_date: (String fn, Hash[String, untyped]? obj, String key) -> String?
+    private def self.opt_str: (String fn, Hash[String, untyped] obj, String key) -> String?
+    private def opt_str: (String fn, Hash[String, untyped] obj, String key) -> String?
+    private def self.opt_date: (String fn, Hash[String, untyped] obj, String key) -> String?
+    private def opt_date: (String fn, Hash[String, untyped] obj, String key) -> String?
     private def self.senator_of: (String fn, untyped holder) -> Senator
     private def senator_of: (String fn, untyped holder) -> Senator
     private def self.matter_of: (String fn, untyped raw) -> Matter

@@ -51,22 +51,29 @@ class Senator:
 class Matter:
     """Identification and basic details of a legislative matter (senado.R7)."""
 
-    code: str
+    id: int
+    code: int
     identification: str
-    subtype: str
-    subtype_description: str
-    number: str
-    year: str
     in_progress: bool
+    document_type: str | None
     summary: str | None
     author: str | None
     presented_on: str | None
+    current_status: str | None
+    document: str | None
 
 
 def _code_of(fn: str, value: object) -> int:
     """Validate a Senado numeric code (senado.R1, DEC-512)."""
     if type(value) is not int or value < 1 or value > MAX_SAFE_INTEGER:
         raise bad_argument(fn, "code", "senado.R1", "code must be an integer from 1 to 2^53 - 1")
+    return value
+
+
+def _req_int(fn: str, obj: dict[str, object], key: str) -> int:
+    value = obj.get(key)
+    if type(value) is not int or value < 1 or value > MAX_SAFE_INTEGER:
+        raise mismatch(fn)
     return value
 
 
@@ -112,10 +119,7 @@ def _senator_of(fn: str, holder: object) -> Senator:
 
 def _matter_of(fn: str, raw: object) -> Matter:
     m = object_of(fn, raw)
-    im = object_of(fn, m.get("IdentificacaoMateria"))
-    db_raw = m.get("DadosBasicosMateria")
-    db: dict[str, object] = {} if db_raw is None else object_of(fn, db_raw)
-    tram = _req_str(fn, im, "IndicadorTramitando")
+    tram = _req_str(fn, m, "tramitando")
     if tram == "Sim":
         in_progress = True
     elif tram == "Não":
@@ -123,27 +127,27 @@ def _matter_of(fn: str, raw: object) -> Matter:
     else:
         raise mismatch(fn)
     return Matter(
-        code=_req_str(fn, im, "CodigoMateria"),
-        identification=_req_str(fn, im, "DescricaoIdentificacaoMateria"),
-        subtype=_req_str(fn, im, "SiglaSubtipoMateria"),
-        subtype_description=_req_str(fn, im, "DescricaoSubtipoMateria"),
-        number=_req_str(fn, im, "NumeroMateria"),
-        year=_req_str(fn, im, "AnoMateria"),
+        id=_req_int(fn, m, "id"),
+        code=_req_int(fn, m, "codigoMateria"),
+        identification=_req_str(fn, m, "identificacao"),
         in_progress=in_progress,
-        summary=_opt_str(fn, db, "EmentaMateria"),
-        author=_opt_str(fn, db, "Autor"),
-        presented_on=_opt_date(fn, db, "DataApresentacao"),
+        document_type=_opt_str(fn, m, "tipoDocumento"),
+        summary=_opt_str(fn, m, "ementa"),
+        author=_opt_str(fn, m, "autoria"),
+        presented_on=_opt_date(fn, m, "dataApresentacao"),
+        current_status=_opt_str(fn, m, "situacaoAtual"),
+        document=_opt_str(fn, m, "urlDocumento"),
     )
 
 
-def _get_obj(
+def _get_json(
     fn: str,
     path: str,
     client_args: tuple[str | None, float, str | None],
     code: object = None,
     *,
     has_code: bool = False,
-) -> dict[str, object]:
+) -> object:
     base_url, timeout, user_agent = client_args
     client = client_of(fn, _BASE_URL, base_url, timeout, user_agent)
     if has_code:
@@ -157,7 +161,7 @@ def _get_obj(
             f"{fn}: HTTP 404",
             rule="senado.R8",
         )
-    return object_of(fn, json_of(reply.text))
+    return json_of(reply.text)
 
 
 def list_senators(
@@ -168,7 +172,10 @@ def list_senators(
 ) -> list[Senator]:
     """List senators currently in office (senado.R2, senado.R5)."""
     fn = "senado.listSenators"
-    body = _get_obj(fn, "/dadosabertos/senador/lista/atual.json", (base_url, timeout, user_agent))
+    body = object_of(
+        fn,
+        _get_json(fn, "/dadosabertos/senador/lista/atual.json", (base_url, timeout, user_agent)),
+    )
     root = object_of(fn, body.get("ListaParlamentarEmExercicio"))
     ps = object_of(fn, root.get("Parlamentares"))
     return [_senator_of(fn, item) for item in items_of(fn, ps.get("Parlamentar"))]
@@ -184,12 +191,15 @@ def get_senator(
 ) -> Senator | None:
     """Look up a senator by numeric code; returns None when absent on HTTP 200 (DEC-511)."""
     fn = "senado.getSenator"
-    body = _get_obj(
+    body = object_of(
         fn,
-        "/dadosabertos/senador/{code}.json",
-        (base_url, timeout, user_agent),
-        code,
-        has_code=True,
+        _get_json(
+            fn,
+            "/dadosabertos/senador/{code}.json",
+            (base_url, timeout, user_agent),
+            code,
+            has_code=True,
+        ),
     )
     det = object_of(fn, body.get("DetalheParlamentar"))
     parl = det.get("Parlamentar")
@@ -204,15 +214,20 @@ def get_matter(
     timeout: float = 10,
     user_agent: str | None = None,
 ) -> Matter | None:
-    """Look up a matter by numeric code; returns None when absent on HTTP 200 (DEC-511)."""
+    """Look up a matter by numeric code; returns None on [] and upstream on >1 row (DEC-511)."""
     fn = "senado.getMatter"
-    body = _get_obj(
+    rows = items_of(
         fn,
-        "/dadosabertos/materia/{code}.json",
-        (base_url, timeout, user_agent),
-        code,
-        has_code=True,
+        _get_json(
+            fn,
+            "/dadosabertos/processo?codigoMateria={code}",
+            (base_url, timeout, user_agent),
+            code,
+            has_code=True,
+        ),
     )
-    det = object_of(fn, body.get("DetalheMateria"))
-    mat = det.get("Materia")
-    return None if mat is None else _matter_of(fn, mat)
+    if not rows:
+        return None
+    if len(rows) > 1:
+        raise mismatch(fn)
+    return _matter_of(fn, rows[0])

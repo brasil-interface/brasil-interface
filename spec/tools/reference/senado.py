@@ -25,6 +25,14 @@ def as_obj(value: object) -> dict[str, Any]:
     return cast("dict[str, Any]", value)
 
 
+def req_int(obj: dict[str, Any], key: str) -> int:
+    """Return a required integer in 1..2^53-1 (rejecting bools/floats/strings) or raise upstream."""
+    v = obj.get(key)
+    if type(v) is not int or v < 1 or v > MAX_CODE:
+        raise RefError(kind="upstream")
+    return v
+
+
 def req_str(obj: dict[str, Any], key: str) -> str:
     """Return a required string field or raise upstream."""
     v = obj.get(key)
@@ -73,12 +81,9 @@ def senator_of(holder: object) -> dict[str, Any]:
 
 
 def matter_of(raw: object) -> dict[str, Any]:
-    """senado.R7: map a Materia object to Matter."""
+    """senado.R7: map a /dadosabertos/processo row object to Matter."""
     m = as_obj(raw)
-    im = as_obj(m.get("IdentificacaoMateria"))
-    db_raw = m.get("DadosBasicosMateria")
-    db = {} if db_raw is None else as_obj(db_raw)
-    tram = req_str(im, "IndicadorTramitando")
+    tram = req_str(m, "tramitando")
     if tram == "Sim":
         in_progress = True
     elif tram == "Não":
@@ -86,17 +91,32 @@ def matter_of(raw: object) -> dict[str, Any]:
     else:
         raise RefError(kind="upstream")
     return {
-        "code": req_str(im, "CodigoMateria"),
-        "identification": req_str(im, "DescricaoIdentificacaoMateria"),
-        "subtype": req_str(im, "SiglaSubtipoMateria"),
-        "subtypeDescription": req_str(im, "DescricaoSubtipoMateria"),
-        "number": req_str(im, "NumeroMateria"),
-        "year": req_str(im, "AnoMateria"),
+        "id": req_int(m, "id"),
+        "code": req_int(m, "codigoMateria"),
+        "identification": req_str(m, "identificacao"),
         "inProgress": in_progress,
-        "summary": opt_str(db, "EmentaMateria"),
-        "author": opt_str(db, "Autor"),
-        "presentedOn": opt_date(db, "DataApresentacao"),
+        "documentType": opt_str(m, "tipoDocumento"),
+        "summary": opt_str(m, "ementa"),
+        "author": opt_str(m, "autoria"),
+        "presentedOn": opt_date(m, "dataApresentacao"),
+        "currentStatus": opt_str(m, "situacaoAtual"),
+        "document": opt_str(m, "urlDocumento"),
     }
+
+
+def _get_matter(http: Http, base: str, raw_code: object) -> dict[str, object]:
+    code = code_of(raw_code)
+    status, body = get(http, f"{base}/dadosabertos/processo?codigoMateria={code}", also=(NOT_FOUND,))
+    if status == NOT_FOUND:
+        raise RefError(kind="not_found")
+    if not isinstance(body, list):
+        raise RefError(kind="upstream")
+    rows = cast("list[object]", body)
+    if not rows:
+        return {"returns": None}
+    if len(rows) > 1:
+        raise RefError(kind="upstream")
+    return {"returns": matter_of(rows[0])}
 
 
 def answer(contract: dict[str, Any], case: dict[str, Any], http: Http) -> dict[str, object] | None:
@@ -127,13 +147,5 @@ def answer(contract: dict[str, Any], case: dict[str, Any], http: Http) -> dict[s
             return {"returns": None}
         return {"returns": senator_of(parl)}
     if op == "getMatter":
-        code = code_of(args[0])
-        status, body = get(http, f"{base}/dadosabertos/materia/{code}.json", also=(NOT_FOUND,))
-        if status == NOT_FOUND:
-            raise RefError(kind="not_found")
-        det = as_obj(as_obj(body).get("DetalheMateria"))
-        mat = det.get("Materia")
-        if mat is None:
-            return {"returns": None}
-        return {"returns": matter_of(mat)}
+        return _get_matter(http, base, args[0])
     return None

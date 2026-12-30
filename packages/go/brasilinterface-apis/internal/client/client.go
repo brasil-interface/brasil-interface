@@ -254,6 +254,7 @@ func (c *Client) request(ctx context.Context, path string) (Reply, bool, error) 
 	if err != nil {
 		return Reply{}, false, c.noReply(tryCtx, err)
 	}
+	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", c.userAgent)
 	resp, err := c.http.Do(req)
 	if err != nil {

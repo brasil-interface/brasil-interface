@@ -2,29 +2,14 @@
   {
     "request": {
       "method": "GET",
-      "url": "https://legis.senado.leg.br/dadosabertos/materia/999999999.json"
+      "url": "https://legis.senado.leg.br/dadosabertos/processo?codigoMateria=999999999"
     },
     "response": {
       "status": 200,
       "headers": {
         "content-type": "application/json"
       },
-      "body": {
-        "DetalheMateria": {
-          "noNamespaceSchemaLocation": "https://legis.senado.leg.br/dadosabertos/dados/DetalheMateriav7.xsd",
-          "Metadados": {
-            "Versao": "29/12/2026 20:32:01",
-            "VersaoServico": "7",
-            "DataVersaoServico": "2021-09-14",
-            "DescricaoDataSet": "Detalhes da matéria.",
-            "Descontinuacao": {
-              "DataDepreciacao": "2025-03-18",
-              "DataDesativacaoCompleta": "2026-02-01",
-              "UrlServicoSubstituto": "https://legis.senado.leg.br/dadosabertos/processo/{idProcesso}"
-            }
-          }
-        }
-      }
+      "body": []
     }
   }
 ]

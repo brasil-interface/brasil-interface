@@ -24,11 +24,8 @@ class SenadoTest {
   private static final String SENATOR_BODY =
       "{\"DetalheParlamentar\":{\"Parlamentar\":" + SENATOR_OBJ + "}}";
   private static final String MATTER_BODY =
-      "{\"DetalheMateria\":{\"Materia\":{\"IdentificacaoMateria\":{"
-          + "\"CodigoMateria\":\"160000\",\"DescricaoIdentificacaoMateria\":\"PL 4507/2023\","
-          + "\"SiglaSubtipoMateria\":\"PL\",\"DescricaoSubtipoMateria\":\"Projeto de Lei\","
-          + "\"NumeroMateria\":\"04507\",\"AnoMateria\":\"2023\","
-          + "\"IndicadorTramitando\":\"Sim\"}}}}";
+      "[{\"id\":8542078,\"codigoMateria\":160000,\"identificacao\":\"PL 4507/2023\","
+          + "\"tramitando\":\"Sim\"}]";
 
   @Test
   void defaultOverloadsUseTheSenadoHost() {
@@ -44,12 +41,13 @@ class SenadoTest {
     }
     try (DefaultHostTest.Canned canned = new DefaultHostTest.Canned(MATTER_BODY).install()) {
       assertTrue(Senado.getMatter(160000).isPresent());
-      assertEquals(List.of(URI.create(host + "/dadosabertos/materia/160000.json")), canned.uris);
+      assertEquals(
+          List.of(URI.create(host + "/dadosabertos/processo?codigoMateria=160000")), canned.uris);
     }
   }
 
   @Test
-  void nonObjectReplyAndNonStringOptionalFieldAreUpstream() {
+  void malformedRepliesAndBadFieldTypesAreUpstream() {
     try (DefaultHostTest.Canned canned = new DefaultHostTest.Canned("[]").install()) {
       BrasilInterfaceApiException error =
           assertThrows(BrasilInterfaceApiException.class, Senado::listSenators);
@@ -62,6 +60,24 @@ class SenadoTest {
           assertThrows(BrasilInterfaceApiException.class, () -> Senado.getSenator(5672));
       assertEquals(ApiErrorKind.UPSTREAM, error.getKind());
       assertEquals(1, canned.uris.size());
+    }
+    for (String body :
+        List.of(
+            "{}",
+            "[{\"id\":0,\"codigoMateria\":160000,"
+                + "\"identificacao\":\"PL 1\",\"tramitando\":\"Sim\"}]",
+            "[{\"id\":1.5,\"codigoMateria\":160000,"
+                + "\"identificacao\":\"PL 1\",\"tramitando\":\"Sim\"}]",
+            "[{\"id\":99999999999999999999,\"codigoMateria\":160000,"
+                + "\"identificacao\":\"PL 1\",\"tramitando\":\"Sim\"}]",
+            "[{\"id\":9007199254740992,\"codigoMateria\":160000,"
+                + "\"identificacao\":\"PL 1\",\"tramitando\":\"Sim\"}]")) {
+      try (DefaultHostTest.Canned canned = new DefaultHostTest.Canned(body).install()) {
+        BrasilInterfaceApiException error =
+            assertThrows(BrasilInterfaceApiException.class, () -> Senado.getMatter(160000));
+        assertEquals(ApiErrorKind.UPSTREAM, error.getKind());
+        assertEquals(1, canned.uris.size());
+      }
     }
   }
 }

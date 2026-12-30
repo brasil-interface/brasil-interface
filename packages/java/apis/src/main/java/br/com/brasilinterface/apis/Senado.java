@@ -3,12 +3,14 @@ package br.com.brasilinterface.apis;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /** Senado Federal Open Data API client (spec domain {@code senado}, R1 to R10). */
 public final class Senado {
   private static final String BASE = "https://legis.senado.leg.br";
   private static final long MAX_CODE = 9_007_199_254_740_991L;
+  private static final Pattern POS_INT = Pattern.compile("[1-9][0-9]{0,15}");
 
   private Senado() {}
 
@@ -24,25 +26,25 @@ public final class Senado {
       Optional<String> page,
       Optional<String> email) {}
 
-  /** Identification and basic details of a legislative matter (senado.R7). */
+  /** Legislative matter returned by {@code /dadosabertos/processo} (senado.R7). */
   public record Matter(
-      String code,
+      long id,
+      long code,
       String identification,
-      String subtype,
-      String subtypeDescription,
-      String number,
-      String year,
       boolean inProgress,
+      Optional<String> documentType,
       Optional<String> summary,
       Optional<String> author,
-      Optional<String> presentedOn) {}
+      Optional<String> presentedOn,
+      Optional<String> currentStatus,
+      Optional<String> document) {}
 
-  private static Map<?, ?> fetchObj(Http.Client client, String path) {
+  private static @Nullable Object fetchJson(Http.Client client, String path, boolean keepNumbers) {
     Http.Reply reply = Http.get(client, path);
     if (reply.status() == 404) {
       throw Http.notFound(client.fn(), "senado.R8");
     }
-    return obj(client.fn(), Json.parseOrNone(reply.text()));
+    return keepNumbers ? Json.parseKeepingNumbers(reply.text()) : Json.parseOrNone(reply.text());
   }
 
   /** List senators currently in office with default options (senado.R2, senado.R5). */
@@ -54,7 +56,7 @@ public final class Senado {
   public static List<Senator> listSenators(ClientOptions options) {
     String fn = "senado.listSenators";
     Http.Client client = Http.clientOf(fn, BASE, options);
-    Map<?, ?> body = fetchObj(client, "/dadosabertos/senador/lista/atual.json");
+    Map<?, ?> body = obj(fn, fetchJson(client, "/dadosabertos/senador/lista/atual.json", false));
     Map<?, ?> root = obj(fn, body.get("ListaParlamentarEmExercicio"));
     Map<?, ?> ps = obj(fn, root.get("Parlamentares"));
     Object list = ps.get("Parlamentar");
@@ -74,7 +76,7 @@ public final class Senado {
     String fn = "senado.getSenator";
     Http.Client client = Http.clientOf(fn, BASE, options);
     checkCode(fn, code);
-    Map<?, ?> body = fetchObj(client, "/dadosabertos/senador/" + code + ".json");
+    Map<?, ?> body = obj(fn, fetchJson(client, "/dadosabertos/senador/" + code + ".json", false));
     Map<?, ?> det = obj(fn, body.get("DetalheParlamentar"));
     Object parl = det.get("Parlamentar");
     return isNone(parl) ? Optional.empty() : Optional.of(senatorOf(fn, parl));
@@ -90,10 +92,17 @@ public final class Senado {
     String fn = "senado.getMatter";
     Http.Client client = Http.clientOf(fn, BASE, options);
     checkCode(fn, code);
-    Map<?, ?> body = fetchObj(client, "/dadosabertos/materia/" + code + ".json");
-    Map<?, ?> det = obj(fn, body.get("DetalheMateria"));
-    Object mat = det.get("Materia");
-    return isNone(mat) ? Optional.empty() : Optional.of(matterOf(fn, mat));
+    Object body = fetchJson(client, "/dadosabertos/processo?codigoMateria=" + code, true);
+    if (!(body instanceof List<?> rows)) {
+      throw Http.mismatch(fn);
+    }
+    if (rows.isEmpty()) {
+      return Optional.empty();
+    }
+    if (rows.size() > 1) {
+      throw Http.mismatch(fn);
+    }
+    return Optional.of(matterOf(fn, rows.get(0)));
   }
 
   private static boolean isNone(@Nullable Object value) {
@@ -112,6 +121,18 @@ public final class Senado {
       throw Http.mismatch(fn);
     }
     return map;
+  }
+
+  private static long reqInt(String fn, Map<?, ?> map, String key) {
+    Object value = map.get(key);
+    if (!(value instanceof Json.NumberText num) || !POS_INT.matcher(num.text()).matches()) {
+      throw Http.mismatch(fn);
+    }
+    long parsed = Long.parseLong(num.text());
+    if (parsed > MAX_CODE) {
+      throw Http.mismatch(fn);
+    }
+    return parsed;
   }
 
   private static String reqStr(String fn, Map<?, ?> map, String key) {
@@ -157,10 +178,7 @@ public final class Senado {
 
   private static Matter matterOf(String fn, @Nullable Object raw) {
     Map<?, ?> m = obj(fn, raw);
-    Map<?, ?> im = obj(fn, m.get("IdentificacaoMateria"));
-    Object dbRaw = m.get("DadosBasicosMateria");
-    Map<?, ?> db = isNone(dbRaw) ? Map.of() : obj(fn, dbRaw);
-    String tram = reqStr(fn, im, "IndicadorTramitando");
+    String tram = reqStr(fn, m, "tramitando");
     boolean inProgress;
     if ("Sim".equals(tram)) {
       inProgress = true;
@@ -170,15 +188,15 @@ public final class Senado {
       throw Http.mismatch(fn);
     }
     return new Matter(
-        reqStr(fn, im, "CodigoMateria"),
-        reqStr(fn, im, "DescricaoIdentificacaoMateria"),
-        reqStr(fn, im, "SiglaSubtipoMateria"),
-        reqStr(fn, im, "DescricaoSubtipoMateria"),
-        reqStr(fn, im, "NumeroMateria"),
-        reqStr(fn, im, "AnoMateria"),
+        reqInt(fn, m, "id"),
+        reqInt(fn, m, "codigoMateria"),
+        reqStr(fn, m, "identificacao"),
         inProgress,
-        optStr(fn, db, "EmentaMateria"),
-        optStr(fn, db, "Autor"),
-        optDate(fn, db, "DataApresentacao"));
+        optStr(fn, m, "tipoDocumento"),
+        optStr(fn, m, "ementa"),
+        optStr(fn, m, "autoria"),
+        optDate(fn, m, "dataApresentacao"),
+        optStr(fn, m, "situacaoAtual"),
+        optStr(fn, m, "urlDocumento"));
   }
 }

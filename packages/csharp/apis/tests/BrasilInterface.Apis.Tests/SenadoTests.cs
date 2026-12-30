@@ -7,7 +7,7 @@ public class SenadoTests
 {
     private const string ListBody = "{\"ListaParlamentarEmExercicio\":{\"Parlamentares\":{\"Parlamentar\":[]}}}";
     private const string SenatorBody = "{\"DetalheParlamentar\":{}}";
-    private const string MatterBody = "{\"DetalheMateria\":{}}";
+    private const string MatterBody = "[]";
 
     [Fact]
     public async Task EachFunctionWithoutOptionsCallsItsDefaultHost()
@@ -33,7 +33,7 @@ public class SenadoTests
         [
             "https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json",
             "https://legis.senado.leg.br/dadosabertos/senador/1.json",
-            "https://legis.senado.leg.br/dadosabertos/materia/1.json",
+            "https://legis.senado.leg.br/dadosabertos/processo?codigoMateria=1",
         ];
         Assert.Equal(expected, script.Uris);
     }
@@ -86,21 +86,42 @@ public class SenadoTests
         Assert.Equal(ApiErrorKind.Upstream, error.Kind);
     }
 
-    [Fact]
-    public async Task GetMatterAcceptsMissingOrNullDadosBasicosMateria()
+    [Theory]
+    [InlineData("not json")]
+    [InlineData("{}")]
+    [InlineData("[123]")]
+    [InlineData("[{\"codigoMateria\":160000,\"identificacao\":\"PL 1/2026\",\"tramitando\":\"Sim\"}]")]
+    [InlineData("[{\"id\":\"8542078\",\"codigoMateria\":160000,\"identificacao\":\"PL 1/2026\",\"tramitando\":\"Sim\"}]")]
+    [InlineData("[{\"id\":1.5,\"codigoMateria\":160000,\"identificacao\":\"PL 1/2026\",\"tramitando\":\"Sim\"}]")]
+    [InlineData("[{\"id\":0,\"codigoMateria\":160000,\"identificacao\":\"PL 1/2026\",\"tramitando\":\"Sim\"}]")]
+    [InlineData("[{\"id\":9007199254740992,\"codigoMateria\":160000,\"identificacao\":\"PL 1/2026\",\"tramitando\":\"Sim\"}]")]
+    [InlineData("[{\"id\":8542078,\"codigoMateria\":160000,\"identificacao\":\"PL 1/2026\",\"tramitando\":\"Sim\"},{\"id\":8542079}]")]
+    public async Task GetMatterRejectsMalformedRepliesAsUpstream(string body)
     {
-        const string withoutDb = "{\"DetalheMateria\":{\"Materia\":{\"IdentificacaoMateria\":{\"CodigoMateria\":\"1\",\"DescricaoIdentificacaoMateria\":\"PL 1/2026\",\"SiglaSubtipoMateria\":\"PL\",\"DescricaoSubtipoMateria\":\"Projeto de Lei\",\"NumeroMateria\":\"1\",\"AnoMateria\":\"2026\",\"IndicadorTramitando\":\"Sim\"}}}}";
-        const string nullDb = "{\"DetalheMateria\":{\"Materia\":{\"IdentificacaoMateria\":{\"CodigoMateria\":\"1\",\"DescricaoIdentificacaoMateria\":\"PL 1/2026\",\"SiglaSubtipoMateria\":\"PL\",\"DescricaoSubtipoMateria\":\"Projeto de Lei\",\"NumeroMateria\":\"1\",\"AnoMateria\":\"2026\",\"IndicadorTramitando\":\"Não\"},\"DadosBasicosMateria\":null}}}";
-        using var script = new Script(Script.Reply(200, withoutDb), Script.Reply(200, nullDb));
-        Matter? first = await Senado.GetMatterAsync(1, null, script.Http).ConfigureAwait(true);
-        Matter? second = await Senado.GetMatterAsync(1, null, script.Http).ConfigureAwait(true);
+        using var script = new Script(Script.Reply(200, body));
+        BrasilInterfaceApiException error = await Assert.ThrowsAsync<BrasilInterfaceApiException>(
+            () => Senado.GetMatterAsync(160000, null, script.Http)).ConfigureAwait(true);
+        Assert.Equal(ApiErrorKind.Upstream, error.Kind);
+    }
+
+    [Fact]
+    public async Task GetMatterAcceptsMinimalRows()
+    {
+        const string active = "[{\"id\":8542078,\"codigoMateria\":160000,\"identificacao\":\"PL 1/2026\",\"tramitando\":\"Sim\"}]";
+        const string closed = "[{\"id\":8145618,\"codigoMateria\":150000,\"identificacao\":\"RQN 42/2021\",\"tramitando\":\"Não\",\"situacaoAtual\":null,\"urlDocumento\":null}]";
+        using var script = new Script(Script.Reply(200, active), Script.Reply(200, closed));
+        Matter? first = await Senado.GetMatterAsync(160000, null, script.Http).ConfigureAwait(true);
+        Matter? second = await Senado.GetMatterAsync(150000, null, script.Http).ConfigureAwait(true);
         Assert.NotNull(first);
         Assert.True(first.InProgress);
+        Assert.Null(first.DocumentType);
         Assert.Null(first.Summary);
         Assert.Null(first.Author);
         Assert.Null(first.PresentedOn);
+        Assert.Null(first.CurrentStatus);
+        Assert.Null(first.Document);
         Assert.NotNull(second);
         Assert.False(second.InProgress);
-        Assert.Null(second.Summary);
+        Assert.Null(second.Document);
     }
 }

@@ -57,6 +57,6 @@
       "senado-dados-abertos-api",
       "senado-dados-abertos-xsd"
     ],
-    "note": "DEC-510, DEC-511, DEC-512. GET /dadosabertos/materia/{code}.json; HTTP 200 without Materia returns none. API metadata marks /materia/{code} deprecated in favor of /processo/{idProcesso}."
+    "note": "DEC-510, DEC-511, DEC-512. GET /dadosabertos/processo?codigoMateria={code} with Accept: application/json; HTTP 200 with [] returns none and >1 row raises upstream."
   }
 ]

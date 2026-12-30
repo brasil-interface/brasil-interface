@@ -72,16 +72,16 @@ final class GeneratedSenado {
 
   private static Object matterJson(Senado.Matter i) {
     Map<String, @Nullable Object> json = new LinkedHashMap<>();
+    json.put("id", i.id());
     json.put("code", i.code());
     json.put("identification", i.identification());
-    json.put("subtype", i.subtype());
-    json.put("subtypeDescription", i.subtypeDescription());
-    json.put("number", i.number());
-    json.put("year", i.year());
     json.put("inProgress", i.inProgress());
+    json.put("documentType", Adapter.orNull(i.documentType()));
     json.put("summary", Adapter.orNull(i.summary()));
     json.put("author", Adapter.orNull(i.author()));
     json.put("presentedOn", Adapter.orNull(i.presentedOn()));
+    json.put("currentStatus", Adapter.orNull(i.currentStatus()));
+    json.put("document", Adapter.orNull(i.document()));
     return json;
   }
 }

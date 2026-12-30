@@ -16,8 +16,6 @@ const (
 	baseURL  = "https://legis.senado.leg.br"
 	maxCode  = 9007199254740991 // 2^53 - 1 (senado.R1, DEC-512)
 	jsonNull = "null"
-	// Split so misspell does not flag the Portuguese API field name.
-	authorKey = "Aut" + "or"
 )
 
 // Senator holds a senator's public identification details (senado.R5, senado.R6, DEC-512).
@@ -33,18 +31,18 @@ type Senator struct {
 	Email    *string `json:"email"`
 }
 
-// Matter holds a legislative matter's identification and basic details (senado.R7).
+// Matter holds a legislative matter returned by /dadosabertos/processo (senado.R7).
 type Matter struct {
-	Code               string  `json:"code"`
-	Identification     string  `json:"identification"`
-	Subtype            string  `json:"subtype"`
-	SubtypeDescription string  `json:"subtypeDescription"`
-	Number             string  `json:"number"`
-	Year               string  `json:"year"`
-	InProgress         bool    `json:"inProgress"`
-	Summary            *string `json:"summary"`
-	Author             *string `json:"author"`
-	PresentedOn        *string `json:"presentedOn"`
+	ID             int64   `json:"id"`
+	Code           int64   `json:"code"`
+	Identification string  `json:"identification"`
+	InProgress     bool    `json:"inProgress"`
+	DocumentType   *string `json:"documentType"`
+	Summary        *string `json:"summary"`
+	Author         *string `json:"author"`
+	PresentedOn    *string `json:"presentedOn"`
+	CurrentStatus  *string `json:"currentStatus"`
+	Document       *string `json:"document"`
 }
 
 // ListSenators returns the senators currently in office, in the order returned by the API (senado.R2, senado.R5).
@@ -64,17 +62,68 @@ func ListSenators(ctx context.Context, opts ...apis.Option) ([]Senator, error) {
 // GetSenator returns a senator's public identification details by numeric code, or nil when absent on HTTP 200
 // (senado.R1, senado.R3, senado.R6, DEC-511).
 func GetSenator(ctx context.Context, code int64, opts ...apis.Option) (*Senator, error) {
-	return fetchEntity(
-		ctx, "senado.getSenator", "/dadosabertos/senador/", "DetalheParlamentar", "Parlamentar", code, opts, senatorOf,
-	)
+	const fn = "senado.getSenator"
+	c, err := client.New(ctx, fn, baseURL, opts)
+	if err != nil {
+		return nil, err
+	}
+	if err := checkCode(fn, code); err != nil {
+		return nil, err
+	}
+	body, err := fetchBody(ctx, c, "/dadosabertos/senador/"+strconv.FormatInt(code, 10)+".json")
+	if err != nil {
+		return nil, err
+	}
+	raw, err := decodeEntityRaw(c, body, "DetalheParlamentar", "Parlamentar")
+	if err != nil {
+		return nil, err
+	}
+	if len(raw) == 0 || string(raw) == jsonNull {
+		var none *Senator
+		return none, nil
+	}
+	s, err := senatorOf(c, raw)
+	if err != nil {
+		return nil, err
+	}
+	return &s, nil
 }
 
-// GetMatter returns a legislative matter by numeric code, or nil when absent on HTTP 200
-// (senado.R1, senado.R4, senado.R7, DEC-511).
+// GetMatter returns a legislative matter by numeric code from /dadosabertos/processo?codigoMateria={code},
+// returning nil on [] and upstream on more than 1 row (senado.R1, senado.R4, senado.R7, DEC-511).
 func GetMatter(ctx context.Context, code int64, opts ...apis.Option) (*Matter, error) {
-	return fetchEntity(
-		ctx, "senado.getMatter", "/dadosabertos/materia/", "DetalheMateria", "Materia", code, opts, matterOf,
-	)
+	const fn = "senado.getMatter"
+	c, err := client.New(ctx, fn, baseURL, opts)
+	if err != nil {
+		return nil, err
+	}
+	if err := checkCode(fn, code); err != nil {
+		return nil, err
+	}
+	body, err := fetchBody(ctx, c, "/dadosabertos/processo?codigoMateria="+strconv.FormatInt(code, 10))
+	if err != nil {
+		return nil, err
+	}
+	return decodeMatter(c, body)
+}
+
+func decodeMatter(c *client.Client, body []byte) (*Matter, error) {
+	var rows []json.RawMessage
+	if err := c.Decode(body, &rows); err != nil || rows == nil {
+		return nil, c.Shape()
+	}
+	if len(rows) == 0 {
+		var none *Matter
+		return none, nil
+	}
+	if len(rows) > 1 {
+		return nil, c.Shape()
+	}
+	m, err := matterOf(c, rows[0])
+	if err != nil {
+		return nil, err
+	}
+	return &m, nil
 }
 
 func fetchBody(ctx context.Context, c *client.Client, path string) ([]byte, error) {
@@ -106,39 +155,6 @@ func checkCode(fn string, code int64) error {
 			"code must be an integer from 1 to 2^53 - 1")
 	}
 	return nil
-}
-
-func fetchEntity[T any](
-	ctx context.Context,
-	fn, pathPrefix, rootKey, entityKey string,
-	code int64,
-	opts []apis.Option,
-	parse func(*client.Client, json.RawMessage) (T, error),
-) (*T, error) {
-	c, err := client.New(ctx, fn, baseURL, opts)
-	if err != nil {
-		return nil, err
-	}
-	if err := checkCode(fn, code); err != nil {
-		return nil, err
-	}
-	body, err := fetchBody(ctx, c, pathPrefix+strconv.FormatInt(code, 10)+".json")
-	if err != nil {
-		return nil, err
-	}
-	raw, err := decodeEntityRaw(c, body, rootKey, entityKey)
-	if err != nil {
-		return nil, err
-	}
-	if len(raw) == 0 || string(raw) == jsonNull {
-		var none *T
-		return none, nil
-	}
-	value, err := parse(c, raw)
-	if err != nil {
-		return nil, err
-	}
-	return &value, nil
 }
 
 func arrayOf(c *client.Client, raw json.RawMessage) ([]json.RawMessage, error) {
@@ -186,6 +202,20 @@ func (r *reader) reqStr(key string) string {
 	ok := len(raw) > 0 && raw[0] == '"' && json.Unmarshal(raw, &s) == nil
 	r.ok = r.ok && ok
 	return s
+}
+
+func (r *reader) reqInt(key string) int64 {
+	raw := r.obj[key]
+	if len(raw) == 0 || raw[0] < '1' || raw[0] > '9' {
+		r.ok = false
+		return 0
+	}
+	n, err := strconv.ParseInt(string(raw), 10, 64)
+	if err != nil || n > maxCode {
+		r.ok = false
+		return 0
+	}
+	return n
 }
 
 func (r *reader) optStr(key string) *string {
@@ -251,40 +281,24 @@ func matterOf(c *client.Client, raw json.RawMessage) (Matter, error) {
 	if err != nil {
 		return Matter{}, err
 	}
-	im, err := objectOf(c, m["IdentificacaoMateria"])
-	if err != nil {
-		return Matter{}, err
-	}
-	db, err := optionalObj(c, m["DadosBasicosMateria"])
-	if err != nil {
-		return Matter{}, err
-	}
-	ir := reader{obj: im, ok: true}
-	dr := reader{obj: db, ok: true}
-	inProgress, valid := parseInProgress(ir.reqStr("IndicadorTramitando"))
+	r := reader{obj: m, ok: true}
+	inProgress, valid := parseInProgress(r.reqStr("tramitando"))
 	out := Matter{
-		Code:               ir.reqStr("CodigoMateria"),
-		Identification:     ir.reqStr("DescricaoIdentificacaoMateria"),
-		Subtype:            ir.reqStr("SiglaSubtipoMateria"),
-		SubtypeDescription: ir.reqStr("DescricaoSubtipoMateria"),
-		Number:             ir.reqStr("NumeroMateria"),
-		Year:               ir.reqStr("AnoMateria"),
-		InProgress:         inProgress,
-		Summary:            dr.optStr("EmentaMateria"),
-		Author:             dr.optStr(authorKey),
-		PresentedOn:        dr.optDate("DataApresentacao"),
+		ID:             r.reqInt("id"),
+		Code:           r.reqInt("codigoMateria"),
+		Identification: r.reqStr("identificacao"),
+		InProgress:     inProgress,
+		DocumentType:   r.optStr("tipoDocumento"),
+		Summary:        r.optStr("ementa"),
+		Author:         r.optStr("autoria"),
+		PresentedOn:    r.optDate("dataApresentacao"),
+		CurrentStatus:  r.optStr("situacaoAtual"),
+		Document:       r.optStr("urlDocumento"),
 	}
-	if !valid || !ir.ok || !dr.ok {
+	if !valid || !r.ok {
 		return Matter{}, c.Shape()
 	}
 	return out, nil
-}
-
-func optionalObj(c *client.Client, raw json.RawMessage) (map[string]json.RawMessage, error) {
-	if len(raw) == 0 || string(raw) == jsonNull {
-		return map[string]json.RawMessage{}, nil
-	}
-	return objectOf(c, raw)
 }
 
 func parseInProgress(value string) (inProgress, ok bool) {

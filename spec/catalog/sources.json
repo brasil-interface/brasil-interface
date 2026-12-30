@@ -1670,16 +1670,16 @@
    "tier": 1,
    "status": "unconfirmed",
    "url": "https://legis.senado.leg.br/dadosabertos",
-   "note": "Probed live on 2026-12-29: /senador/lista/atual.json, /senador/{code}.json and /materia/{code}.json. Endpoint discovery referenced github.com/Mcp-Brasil/mcp-brasil (MIT); no code copied. /materia/{code} metadata lists Descontinuacao pointing to /processo/{idProcesso}, though it still returned HTTP 200 on 2026-12-29."
+   "note": "Probed live on 2026-12-29: /senador/lista/atual.json, /senador/{code}.json and /processo?codigoMateria={code} (Accept: application/json; no deprecation flag in /v3/api-docs). Endpoint discovery referenced github.com/Mcp-Brasil/mcp-brasil (MIT); no code copied."
   },
   {
    "id": "senado-dados-abertos-xsd",
-   "title": "Senado Federal Dados Abertos XSD schemas (DetalheParlamentarv6, DetalheMateriav7)",
+   "title": "Senado Federal Dados Abertos XSD and OpenAPI (DetalheParlamentarv6, /v3/api-docs)",
    "issuer": "Senado Federal",
    "tier": 1,
    "status": "read",
    "url": "https://legis.senado.leg.br/dadosabertos/dados/DetalheParlamentarv6.xsd",
-   "note": "Fetched 2026-12-29 (DetalheParlamentarv6.xsd and DetalheMateriav7.xsd). Confirms element types and minOccurs=\"0\" for optional fields such as EmailParlamentar, SiglaPartidoParlamentar, DadosBasicosMateria, EmentaMateria, Autor and DataApresentacao."
+   "note": "Fetched 2026-12-29 (DetalheParlamentarv6.xsd and /v3/api-docs schema processo). Confirms element types and minOccurs=\"0\" for optional senator fields and the /dadosabertos/processo response shape."
   }
  ]
 }

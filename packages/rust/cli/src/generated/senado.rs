@@ -19,7 +19,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         cli_op: "list-senators",
         params: &[],
         summary: "List senators currently in office.",
-        help: "List senators currently in office.\n\nProvenance: consensus, sources: Senado Federal Dados Abertos REST API; Senado Federal Dados Abertos XSD schemas (DetalheParlamentarv6, DetalheMateriav7).",
+        help: "List senators currently in office.\n\nProvenance: consensus, sources: Senado Federal Dados Abertos REST API; Senado Federal Dados Abertos XSD and OpenAPI (DetalheParlamentarv6, /v3/api-docs).",
         mcp_tool: "api_call",
         options: &[
             OptionSpec {
@@ -53,7 +53,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         cli_op: "get-senator",
         params: &[("code", Kind::Int)],
         summary: "Look up a senator's identification details by numeric code.",
-        help: "Look up a senator's identification details by numeric code.\n\nProvenance: consensus, sources: Senado Federal Dados Abertos REST API; Senado Federal Dados Abertos XSD schemas (DetalheParlamentarv6, DetalheMateriav7).",
+        help: "Look up a senator's identification details by numeric code.\n\nProvenance: consensus, sources: Senado Federal Dados Abertos REST API; Senado Federal Dados Abertos XSD and OpenAPI (DetalheParlamentarv6, /v3/api-docs).",
         mcp_tool: "api_call",
         options: &[
             OptionSpec {
@@ -87,7 +87,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         cli_op: "get-matter",
         params: &[("code", Kind::Int)],
         summary: "Look up a legislative matter by numeric code.",
-        help: "Look up a legislative matter by numeric code.\n\nProvenance: consensus, sources: Senado Federal Dados Abertos REST API; Senado Federal Dados Abertos XSD schemas (DetalheParlamentarv6, DetalheMateriav7).",
+        help: "Look up a legislative matter by numeric code.\n\nProvenance: consensus, sources: Senado Federal Dados Abertos REST API; Senado Federal Dados Abertos XSD and OpenAPI (DetalheParlamentarv6, /v3/api-docs).",
         mcp_tool: "api_call",
         options: &[
             OptionSpec {
@@ -118,23 +118,23 @@ pub const COMMANDS: &[CommandSpec] = &[
 pub const MCP_MEMBERS: &[McpMember] = &[
     McpMember {
         tool: "api_call",
-        line: "- senado.listSenators(): List senators currently in office. Provenance: consensus, sources: Senado Federal Dados Abertos REST API; Senado Federal Dados Abertos XSD schemas (DetalheParlamentarv6, DetalheMateriav7).",
+        line: "- senado.listSenators(): List senators currently in office. Provenance: consensus, sources: Senado Federal Dados Abertos REST API; Senado Federal Dados Abertos XSD and OpenAPI (DetalheParlamentarv6, /v3/api-docs).",
         input: "{\"type\":\"object\",\"properties\":{\"domain\":{\"type\":\"string\",\"const\":\"senado\"},\"op\":{\"type\":\"string\",\"const\":\"listSenators\"},\"args\":{\"type\":\"array\",\"maxItems\":0},\"options\":{\"type\":\"object\",\"properties\":{\"timeout\":{\"type\":\"integer\"},\"userAgent\":{\"type\":\"string\"}},\"additionalProperties\":false}},\"required\":[\"domain\",\"op\",\"args\"],\"additionalProperties\":false}",
         output: "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"name\":{\"type\":\"string\"},\"fullName\":{\"type\":\"string\"},\"gender\":{\"type\":\"string\"},\"party\":{\"type\":[\"string\",\"null\"]},\"uf\":{\"type\":\"string\"},\"photo\":{\"type\":[\"string\",\"null\"]},\"page\":{\"type\":[\"string\",\"null\"]},\"email\":{\"type\":[\"string\",\"null\"]}},\"required\":[\"code\",\"name\",\"fullName\",\"gender\",\"party\",\"uf\",\"photo\",\"page\",\"email\"],\"additionalProperties\":false}}",
         object: false,
     },
     McpMember {
         tool: "api_call",
-        line: "- senado.getSenator(code): Look up a senator's identification details by numeric code. Provenance: consensus, sources: Senado Federal Dados Abertos REST API; Senado Federal Dados Abertos XSD schemas (DetalheParlamentarv6, DetalheMateriav7).",
+        line: "- senado.getSenator(code): Look up a senator's identification details by numeric code. Provenance: consensus, sources: Senado Federal Dados Abertos REST API; Senado Federal Dados Abertos XSD and OpenAPI (DetalheParlamentarv6, /v3/api-docs).",
         input: "{\"type\":\"object\",\"properties\":{\"domain\":{\"type\":\"string\",\"const\":\"senado\"},\"op\":{\"type\":\"string\",\"const\":\"getSenator\"},\"args\":{\"type\":\"array\",\"prefixItems\":[{\"type\":\"integer\"}],\"items\":false,\"minItems\":1,\"maxItems\":1},\"options\":{\"type\":\"object\",\"properties\":{\"timeout\":{\"type\":\"integer\"},\"userAgent\":{\"type\":\"string\"}},\"additionalProperties\":false}},\"required\":[\"domain\",\"op\",\"args\"],\"additionalProperties\":false}",
         output: "{\"type\":[\"object\",\"null\"],\"properties\":{\"code\":{\"type\":\"string\"},\"name\":{\"type\":\"string\"},\"fullName\":{\"type\":\"string\"},\"gender\":{\"type\":\"string\"},\"party\":{\"type\":[\"string\",\"null\"]},\"uf\":{\"type\":\"string\"},\"photo\":{\"type\":[\"string\",\"null\"]},\"page\":{\"type\":[\"string\",\"null\"]},\"email\":{\"type\":[\"string\",\"null\"]}},\"required\":[\"code\",\"name\",\"fullName\",\"gender\",\"party\",\"uf\",\"photo\",\"page\",\"email\"],\"additionalProperties\":false}",
         object: false,
     },
     McpMember {
         tool: "api_call",
-        line: "- senado.getMatter(code): Look up a legislative matter by numeric code. Provenance: consensus, sources: Senado Federal Dados Abertos REST API; Senado Federal Dados Abertos XSD schemas (DetalheParlamentarv6, DetalheMateriav7).",
+        line: "- senado.getMatter(code): Look up a legislative matter by numeric code. Provenance: consensus, sources: Senado Federal Dados Abertos REST API; Senado Federal Dados Abertos XSD and OpenAPI (DetalheParlamentarv6, /v3/api-docs).",
         input: "{\"type\":\"object\",\"properties\":{\"domain\":{\"type\":\"string\",\"const\":\"senado\"},\"op\":{\"type\":\"string\",\"const\":\"getMatter\"},\"args\":{\"type\":\"array\",\"prefixItems\":[{\"type\":\"integer\"}],\"items\":false,\"minItems\":1,\"maxItems\":1},\"options\":{\"type\":\"object\",\"properties\":{\"timeout\":{\"type\":\"integer\"},\"userAgent\":{\"type\":\"string\"}},\"additionalProperties\":false}},\"required\":[\"domain\",\"op\",\"args\"],\"additionalProperties\":false}",
-        output: "{\"type\":[\"object\",\"null\"],\"properties\":{\"code\":{\"type\":\"string\"},\"identification\":{\"type\":\"string\"},\"subtype\":{\"type\":\"string\"},\"subtypeDescription\":{\"type\":\"string\"},\"number\":{\"type\":\"string\"},\"year\":{\"type\":\"string\"},\"inProgress\":{\"type\":\"boolean\"},\"summary\":{\"type\":[\"string\",\"null\"]},\"author\":{\"type\":[\"string\",\"null\"]},\"presentedOn\":{\"type\":[\"string\",\"null\"]}},\"required\":[\"code\",\"identification\",\"subtype\",\"subtypeDescription\",\"number\",\"year\",\"inProgress\",\"summary\",\"author\",\"presentedOn\"],\"additionalProperties\":false}",
+        output: "{\"type\":[\"object\",\"null\"],\"properties\":{\"id\":{\"type\":\"integer\"},\"code\":{\"type\":\"integer\"},\"identification\":{\"type\":\"string\"},\"inProgress\":{\"type\":\"boolean\"},\"documentType\":{\"type\":[\"string\",\"null\"]},\"summary\":{\"type\":[\"string\",\"null\"]},\"author\":{\"type\":[\"string\",\"null\"]},\"presentedOn\":{\"type\":[\"string\",\"null\"]},\"currentStatus\":{\"type\":[\"string\",\"null\"]},\"document\":{\"type\":[\"string\",\"null\"]}},\"required\":[\"id\",\"code\",\"identification\",\"inProgress\",\"documentType\",\"summary\",\"author\",\"presentedOn\",\"currentStatus\",\"document\"],\"additionalProperties\":false}",
         object: false,
     },
 ];
@@ -205,15 +205,15 @@ fn senado_senator(item: &senado::Senator) -> Value {
 
 fn senado_matter(item: &senado::Matter) -> Value {
     json!({
+        "id": item.id,
         "code": item.code,
         "identification": item.identification,
-        "subtype": item.subtype,
-        "subtypeDescription": item.subtype_description,
-        "number": item.number,
-        "year": item.year,
         "inProgress": item.in_progress,
+        "documentType": item.document_type,
         "summary": item.summary,
         "author": item.author,
         "presentedOn": item.presented_on,
+        "currentStatus": item.current_status,
+        "document": item.document,
     })
 }

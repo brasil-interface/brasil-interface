@@ -24,16 +24,16 @@
       "email": "optional<string>"
     },
     "Matter": {
-      "code": "string",
+      "id": "int",
+      "code": "int",
       "identification": "string",
-      "subtype": "string",
-      "subtypeDescription": "string",
-      "number": "string",
-      "year": "string",
       "inProgress": "bool",
+      "documentType": "optional<string>",
       "summary": "optional<string>",
       "author": "optional<string>",
-      "presentedOn": "optional<date>"
+      "presentedOn": "optional<date>",
+      "currentStatus": "optional<string>",
+      "document": "optional<string>"
     }
   },
   "rules": [
@@ -79,14 +79,14 @@
     {
       "id": "senado.R4",
       "text": {
-        "pt-BR": "`getMatter` faz um GET em `{baseUrl}/dadosabertos/materia/{code}.json`. Os metadados da API marcam esta rota como descontinuada em favor de `/dadosabertos/processo/{idProcesso}`, mas ela seguiu respondendo HTTP 200 em 2026-12-29 (DEC-510).",
-        "en": "`getMatter` makes one GET to `{baseUrl}/dadosabertos/materia/{code}.json`. The API metadata marks this route deprecated in favor of `/dadosabertos/processo/{idProcesso}`, though it still returned HTTP 200 on 2026-12-29 (DEC-510)."
+        "pt-BR": "`getMatter` faz um GET em `{baseUrl}/dadosabertos/processo?codigoMateria={code}` com `Accept: application/json` (DEC-510).",
+        "en": "`getMatter` makes one GET to `{baseUrl}/dadosabertos/processo?codigoMateria={code}` with `Accept: application/json` (DEC-510)."
       },
       "provenance": "consensus",
       "sources": [
         {
           "id": "senado-dados-abertos-api",
-          "locator": "GET /dadosabertos/materia/{code}.json (checagem ao vivo 2026-12-29)",
+          "locator": "GET /dadosabertos/processo?codigoMateria={code} (checagem ao vivo 2026-12-29)",
           "status": "unconfirmed"
         }
       ]
@@ -134,14 +134,14 @@
     {
       "id": "senado.R7",
       "text": {
-        "pt-BR": "A resposta de sucesso de `getMatter` é um objeto JSON com o objeto `DetalheMateria`. Se `Materia` estiver ausente ou for `null`, o resultado é none (DEC-511; checagem ao vivo de 2026-12-29: `/materia/999999999.json` responde HTTP 200 só com metadados). Caso contrário, `Materia` é um objeto com `IdentificacaoMateria` e o objeto opcional `DadosBasicosMateria`, convertido para `Matter`: `code` (`CodigoMateria`, texto), `identification` (`DescricaoIdentificacaoMateria`, texto), `subtype` (`SiglaSubtipoMateria`, texto), `subtypeDescription` (`DescricaoSubtipoMateria`, texto), `number` (`NumeroMateria`, texto), `year` (`AnoMateria`, texto), `inProgress` (`IndicadorTramitando`: `\"Sim\"` vira `true`, `\"Não\"` vira `false`, outro valor gera `upstream`), `summary` (`DadosBasicosMateria.EmentaMateria`, texto opcional), `author` (`DadosBasicosMateria.Autor`, texto opcional) e `presentedOn` (`DadosBasicosMateria.DataApresentacao`, data ISO opcional `YYYY-MM-DD`; data inválida gera `upstream`). Se `DadosBasicosMateria` estiver ausente ou for `null`, `summary`, `author` e `presentedOn` ficam none. Qualquer outra forma gera `upstream`.",
-        "en": "A success reply of `getMatter` is a JSON object with object `DetalheMateria`. If `Materia` is absent or `null`, the result is none (DEC-511; live check on 2026-12-29: `/materia/999999999.json` returns HTTP 200 with metadata only). Otherwise `Materia` is an object with `IdentificacaoMateria` and optional object `DadosBasicosMateria`, mapped to `Matter`: `code` (`CodigoMateria`, string), `identification` (`DescricaoIdentificacaoMateria`, string), `subtype` (`SiglaSubtipoMateria`, string), `subtypeDescription` (`DescricaoSubtipoMateria`, string), `number` (`NumeroMateria`, string), `year` (`AnoMateria`, string), `inProgress` (`IndicadorTramitando`: `\"Sim\"` becomes `true`, `\"Não\"` becomes `false`, anything else raises `upstream`), `summary` (`DadosBasicosMateria.EmentaMateria`, optional string), `author` (`DadosBasicosMateria.Autor`, optional string) and `presentedOn` (`DadosBasicosMateria.DataApresentacao`, optional ISO date `YYYY-MM-DD`; invalid date raises `upstream`). If `DadosBasicosMateria` is absent or `null`, `summary`, `author` and `presentedOn` are none. Any other shape raises `upstream`."
+        "pt-BR": "A resposta de sucesso de `getMatter` é uma lista JSON. Lista vazia (`[]`) retorna none (DEC-511; checagem ao vivo de 2026-12-29: `/processo?codigoMateria=999999999` responde HTTP 200 `[]`). Mais de 1 item gera `upstream` (DEC-511; em 5.768 processos ativos com `tramitando=S`, não houve duplicata de `codigoMateria`). O item único é um objeto convertido para `Matter`: `id` (`id`, inteiro de 1 a 2^53 - 1), `code` (`codigoMateria`, inteiro de 1 a 2^53 - 1), `identification` (`identificacao`, texto), `inProgress` (`tramitando`: `\"Sim\"` vira `true`, `\"Não\"` vira `false`, outro valor gera `upstream`), `documentType` (`tipoDocumento`, texto opcional), `summary` (`ementa`, texto opcional), `author` (`autoria`, texto opcional), `presentedOn` (`dataApresentacao`, data ISO opcional `YYYY-MM-DD`; data inválida gera `upstream`), `currentStatus` (`situacaoAtual`, texto opcional; ausente em 60 de 5.768 processos ativos) e `document` (`urlDocumento`, texto opcional; ausente em 273 de 5.768 processos ativos). Campo opcional ausente ou `null` vira none. Qualquer outra forma gera `upstream`.",
+        "en": "A success reply of `getMatter` is a JSON array. An empty array (`[]`) returns none (DEC-511; live check on 2026-12-29: `/processo?codigoMateria=999999999` returns HTTP 200 `[]`). More than 1 row raises `upstream` (DEC-511; across 5,768 active matters with `tramitando=S`, there were 0 duplicate `codigoMateria` values). The single row is an object mapped to `Matter`: `id` (`id`, integer from 1 to 2^53 - 1), `code` (`codigoMateria`, integer from 1 to 2^53 - 1), `identification` (`identificacao`, string), `inProgress` (`tramitando`: `\"Sim\"` becomes `true`, `\"Não\"` becomes `false`, anything else raises `upstream`), `documentType` (`tipoDocumento`, optional string), `summary` (`ementa`, optional string), `author` (`autoria`, optional string), `presentedOn` (`dataApresentacao`, optional ISO date `YYYY-MM-DD`; invalid date raises `upstream`), `currentStatus` (`situacaoAtual`, optional string; missing on 60 of 5,768 active matters) and `document` (`urlDocumento`, optional string; missing on 273 of 5,768 active matters). A missing or `null` optional field becomes none. Any other shape raises `upstream`."
       },
       "provenance": "consensus",
       "sources": [
         {
           "id": "senado-dados-abertos-xsd",
-          "locator": "DetalheMateriav7.xsd (Materia, IdentificacaoMateria, DadosBasicosMateria)",
+          "locator": "/v3/api-docs schema processo",
           "status": "read"
         },
         {
@@ -367,21 +367,21 @@
       ],
       "request": {
         "method": "GET",
-        "url": "{baseUrl}/dadosabertos/materia/{code}.json"
+        "url": "{baseUrl}/dadosabertos/processo?codigoMateria={code}"
       },
       "response": {
-        "noResult": "HTTP 200 without `Materia` (or `Materia: null`) gives none (R7, DEC-511).",
+        "noResult": "HTTP 200 with `[]` gives none; more than 1 row raises upstream (R7, DEC-511).",
         "fields": {
-          "code": "IdentificacaoMateria.CodigoMateria",
-          "identification": "IdentificacaoMateria.DescricaoIdentificacaoMateria",
-          "subtype": "IdentificacaoMateria.SiglaSubtipoMateria",
-          "subtypeDescription": "IdentificacaoMateria.DescricaoSubtipoMateria",
-          "number": "IdentificacaoMateria.NumeroMateria",
-          "year": "IdentificacaoMateria.AnoMateria",
-          "inProgress": "IdentificacaoMateria.IndicadorTramitando (Sim/Não -> bool)",
-          "summary": "DadosBasicosMateria.EmentaMateria (optional)",
-          "author": "DadosBasicosMateria.Autor (optional)",
-          "presentedOn": "DadosBasicosMateria.DataApresentacao (optional ISO date)"
+          "id": "id (int)",
+          "code": "codigoMateria (int)",
+          "identification": "identificacao",
+          "inProgress": "tramitando (Sim/Não -> bool)",
+          "documentType": "tipoDocumento (optional)",
+          "summary": "ementa (optional)",
+          "author": "autoria (optional)",
+          "presentedOn": "dataApresentacao (optional ISO date)",
+          "currentStatus": "situacaoAtual (optional)",
+          "document": "urlDocumento (optional)"
         }
       }
     }
@@ -745,16 +745,16 @@
       "options": {},
       "expect": {
         "returns": {
-          "code": "160000",
+          "id": 8542078,
+          "code": 160000,
           "identification": "PL 4507/2023",
-          "subtype": "PL",
-          "subtypeDescription": "Projeto de Lei",
-          "number": "04507",
-          "year": "2023",
           "inProgress": true,
+          "documentType": "Projeto de Lei Ordinária",
           "summary": "Dispõe sobre a prorrogação do pagamento de financiamentos relacionados a operações de crédito rural em caso de prejuízo por queda nos preços dos produtos vinculados a atividade rural financiada.",
           "author": "Senador Alan Rick (UNIÃO/AC)",
-          "presentedOn": "2023-09-15"
+          "presentedOn": "2023-09-15",
+          "currentStatus": "MATÉRIA COM A RELATORIA",
+          "document": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/9ad199f5-4d17-4a0f-b879-4603a39c8e50"
         }
       },
       "rules": [
@@ -779,16 +779,16 @@
       "options": {},
       "expect": {
         "returns": {
-          "code": "150000",
+          "id": 8145618,
+          "code": 150000,
           "identification": "RQN 42/2021",
-          "subtype": "RQN",
-          "subtypeDescription": "Requerimento (CN)",
-          "number": "00042",
-          "year": "2021",
           "inProgress": false,
+          "documentType": "Requerimento",
           "summary": "Destaque para votação em separado do Veto nº 19/2021",
           "author": "Líder do PSB Danilo Cabral (PSB/PE)",
-          "presentedOn": "2021-09-27"
+          "presentedOn": "2021-09-27",
+          "currentStatus": "TRAMITAÇÃO ENCERRADA",
+          "document": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/a9dc7efb-d09a-4d63-924c-ad38d6189c11"
         }
       },
       "rules": [

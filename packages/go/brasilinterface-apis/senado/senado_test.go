@@ -54,10 +54,18 @@ func TestGetSenatorRejectsMalformedEnvelope(t *testing.T) {
 
 func TestGetMatterRejectsMalformedShapes(t *testing.T) {
 	t.Parallel()
+	if _, err := senado.GetMatter(context.Background(), 1, apis.WithTimeout(0)); err == nil {
+		t.Fatal("expected invalid_argument error")
+	}
 	bodies := []string{
-		`{"DetalheMateria":{"Materia":123}}`,
-		`{"DetalheMateria":{"Materia":{}}}`,
-		`{"DetalheMateria":{"Materia":{"IdentificacaoMateria":{},"DadosBasicosMateria":123}}}`,
+		"not json",
+		"{}",
+		"null",
+		"[123]",
+		`[{"codigoMateria":160000,"identificacao":"PL 1/2026","tramitando":"Sim"}]`,
+		`[{"id":0,"codigoMateria":160000,"identificacao":"PL 1/2026","tramitando":"Sim"}]`,
+		`[{"id":9007199254740992,"codigoMateria":160000,"identificacao":"PL 1/2026","tramitando":"Sim"}]`,
+		`[{"id":8542078,"codigoMateria":160000,"identificacao":"PL 1/2026","tramitando":"Sim"},{"id":8542079}]`,
 	}
 	for _, body := range bodies {
 		_, err := senado.GetMatter(context.Background(), 1, serveBody(t, body))

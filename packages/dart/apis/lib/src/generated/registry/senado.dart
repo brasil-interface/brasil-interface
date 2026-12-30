@@ -29,16 +29,16 @@ Map<String, Object?> _jsonSenator(senado.Senator r) => {
 };
 
 Map<String, Object?> _jsonMatter(senado.Matter r) => {
+  'id': r.id,
   'code': r.code,
   'identification': r.identification,
-  'subtype': r.subtype,
-  'subtypeDescription': r.subtypeDescription,
-  'number': r.number,
-  'year': r.year,
   'inProgress': r.inProgress,
+  'documentType': r.documentType,
   'summary': r.summary,
   'author': r.author,
   'presentedOn': r.presentedOn,
+  'currentStatus': r.currentStatus,
+  'document': r.document,
 };
 
 /// The entries of senado, by function id.

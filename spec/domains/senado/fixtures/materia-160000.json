@@ -2,44 +2,34 @@
   {
     "request": {
       "method": "GET",
-      "url": "https://legis.senado.leg.br/dadosabertos/materia/160000.json"
+      "url": "https://legis.senado.leg.br/dadosabertos/processo?codigoMateria=160000"
     },
     "response": {
       "status": 200,
       "headers": {
         "content-type": "application/json"
       },
-      "body": {
-        "DetalheMateria": {
-          "Metadados": {
-            "Versao": "29/12/2026 20:31:12",
-            "VersaoServico": "7",
-            "DataVersaoServico": "2021-09-14",
-            "DescricaoDataSet": "Detalhes da matéria.",
-            "Descontinuacao": {
-              "DataDepreciacao": "2025-03-18",
-              "DataDesativacaoCompleta": "2026-02-01",
-              "UrlServicoSubstituto": "https://legis.senado.leg.br/dadosabertos/processo/{idProcesso}"
-            }
-          },
-          "Materia": {
-            "IdentificacaoMateria": {
-              "CodigoMateria": "160000",
-              "SiglaSubtipoMateria": "PL",
-              "DescricaoSubtipoMateria": "Projeto de Lei",
-              "NumeroMateria": "04507",
-              "AnoMateria": "2023",
-              "DescricaoIdentificacaoMateria": "PL 4507/2023",
-              "IndicadorTramitando": "Sim"
-            },
-            "DadosBasicosMateria": {
-              "EmentaMateria": "Dispõe sobre a prorrogação do pagamento de financiamentos relacionados a operações de crédito rural em caso de prejuízo por queda nos preços dos produtos vinculados a atividade rural financiada.",
-              "Autor": "Senador Alan Rick (UNIÃO/AC)",
-              "DataApresentacao": "2023-09-15"
-            }
-          }
+      "body": [
+        {
+          "autoria": "Senador Alan Rick (UNIÃO/AC)",
+          "casaIdentificadora": "SF",
+          "codigoMateria": 160000,
+          "dataApresentacao": "2023-09-15",
+          "dataSituacaoAtual": "2023-11-01",
+          "dataUltimaAtualizacao": "2026-12-23T14:42:13.469",
+          "ementa": "Dispõe sobre a prorrogação do pagamento de financiamentos relacionados a operações de crédito rural em caso de prejuízo por queda nos preços dos produtos vinculados a atividade rural financiada.",
+          "enteIdentificador": "SF",
+          "id": 8542078,
+          "identificacao": "PL 4507/2023",
+          "objetivo": "Iniciadora",
+          "situacaoAtual": "MATÉRIA COM A RELATORIA",
+          "tipoConteudo": "Norma Geral",
+          "tipoDocumento": "Projeto de Lei Ordinária",
+          "tramitando": "Sim",
+          "ultimaInformacaoAtualizada": "RELATORIA",
+          "urlDocumento": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/9ad199f5-4d17-4a0f-b879-4603a39c8e50"
         }
-      }
+      ]
     }
   }
 ]

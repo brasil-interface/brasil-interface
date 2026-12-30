@@ -19,7 +19,7 @@ final class SenadoTest extends TestCase
         Http::$transport = null;
     }
 
-    public function testNonObjectReplyAndNonStringOptionalFieldAreUpstream(): void
+    public function testMalformedRepliesAndBadFieldsAreUpstream(): void
     {
         Http::$transport = static fn(): Reply => new Reply(200, '[]', null);
         $this->expectKind(ApiErrorKind::Upstream, static fn(): array => Senado::listSenators(baseUrl: 'https://senado.example'));
@@ -30,6 +30,9 @@ final class SenadoTest extends TestCase
             . '"UfParlamentar":"AC","EmailParlamentar":123}}}}';
         Http::$transport = static fn(): Reply => new Reply(200, $badEmail, null);
         $this->expectKind(ApiErrorKind::Upstream, static fn(): mixed => Senado::getSenator(5672, baseUrl: 'https://senado.example'));
+
+        Http::$transport = static fn(): Reply => new Reply(200, '{}', null);
+        $this->expectKind(ApiErrorKind::Upstream, static fn(): mixed => Senado::getMatter(160000, baseUrl: 'https://senado.example'));
     }
 
     /** @param \Closure(): mixed $call */

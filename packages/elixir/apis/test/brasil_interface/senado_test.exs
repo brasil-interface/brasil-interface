@@ -24,7 +24,7 @@ defmodule BrasilInterface.SenadoTest do
              Senado.get_matter(0)
   end
 
-  test "non-string required and optional fields are upstream" do
+  test "malformed required and optional fields are upstream" do
     bad_senator = %{
       "IdentificacaoParlamentar" => %{
         "CodigoParlamentar" => "5672",
@@ -42,15 +42,10 @@ defmodule BrasilInterface.SenadoTest do
              end)
 
     bad_req_matter = %{
-      "IdentificacaoMateria" => %{
-        "CodigoMateria" => 123,
-        "DescricaoIdentificacaoMateria" => "PL 1/2026",
-        "SiglaSubtipoMateria" => "PL",
-        "DescricaoSubtipoMateria" => "Projeto de Lei",
-        "NumeroMateria" => "1",
-        "AnoMateria" => "2026",
-        "IndicadorTramitando" => "Sim"
-      }
+      "id" => 8_542_078,
+      "codigoMateria" => 160_000,
+      "identificacao" => 123,
+      "tramitando" => "Sim"
     }
 
     assert {:error, %Error{kind: :upstream}} =
@@ -59,16 +54,11 @@ defmodule BrasilInterface.SenadoTest do
              end)
 
     bad_opt_matter = %{
-      "IdentificacaoMateria" => %{
-        "CodigoMateria" => "1",
-        "DescricaoIdentificacaoMateria" => "PL 1/2026",
-        "SiglaSubtipoMateria" => "PL",
-        "DescricaoSubtipoMateria" => "Projeto de Lei",
-        "NumeroMateria" => "1",
-        "AnoMateria" => "2026",
-        "IndicadorTramitando" => "Não"
-      },
-      "DadosBasicosMateria" => %{"EmentaMateria" => 123}
+      "id" => 8_542_078,
+      "codigoMateria" => 160_000,
+      "identificacao" => "PL 1/2026",
+      "tramitando" => "Não",
+      "ementa" => 123
     }
 
     assert {:error, %Error{kind: :upstream}} =

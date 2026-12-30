@@ -15,18 +15,18 @@ module BrasilInterface
     end
 
     class Matter < Data
-      attr_reader code: String
+      attr_reader id: Integer
+      attr_reader code: Integer
       attr_reader identification: String
-      attr_reader subtype: String
-      attr_reader subtype_description: String
-      attr_reader number: String
-      attr_reader year: String
       attr_reader in_progress: bool
+      attr_reader document_type: String?
       attr_reader summary: String?
       attr_reader author: String?
       attr_reader presented_on: String?
+      attr_reader current_status: String?
+      attr_reader document: String?
 
-      def self.new: (code: String, identification: String, subtype: String, subtype_description: String, number: String, year: String, in_progress: bool, summary: String?, author: String?, presented_on: String?) -> instance
+      def self.new: (id: Integer, code: Integer, identification: String, in_progress: bool, document_type: String?, summary: String?, author: String?, presented_on: String?, current_status: String?, document: String?) -> instance
     end
 
     def self?.list_senators: (?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Array[Senator]

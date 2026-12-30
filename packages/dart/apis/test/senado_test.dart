@@ -14,11 +14,8 @@ const _senatorBody =
     ' "EmailParlamentar":"sen.alanrick@senado.leg.br"}}}}';
 
 const _matterBody =
-    '{"DetalheMateria":{"Materia":{"IdentificacaoMateria":{'
-    ' "CodigoMateria":"160000","DescricaoIdentificacaoMateria":"PL 4507/2023",'
-    ' "SiglaSubtipoMateria":"PL","DescricaoSubtipoMateria":"Projeto de Lei",'
-    ' "NumeroMateria":"04507","AnoMateria":"2023",'
-    ' "IndicadorTramitando":"Sim"}}}}';
+    '[{"id":8542078,"codigoMateria":160000,"identificacao":"PL 4507/2023",'
+    ' "tramitando":"Sim"}]';
 
 void main() {
   test('toString includes key fields', () async {
@@ -37,21 +34,34 @@ void main() {
     expect(matter.toString(), contains('identification: PL 4507/2023'));
   });
 
-  test('non-object reply and non-string optional field are upstream', () async {
-    final listServer = await serve(body: '[]');
-    final err1 = await failure(
-      senado.listSenators(baseUrl: listServer.url.toString()),
-    );
-    expect(err1.kind, ErrorKind.upstream);
+  test('malformed replies and bad field types are upstream', () async {
+    for (final body in ['[]']) {
+      final listServer = await serve(body: body);
+      final err = await failure(
+        senado.listSenators(baseUrl: listServer.url.toString()),
+      );
+      expect(err.kind, ErrorKind.upstream);
+    }
 
     final badEmail = _senatorBody.replaceFirst(
       '"sen.alanrick@senado.leg.br"',
       '123',
     );
     final emailServer = await serve(body: badEmail);
-    final err2 = await failure(
+    final emailErr = await failure(
       senado.getSenator(5672, baseUrl: emailServer.url.toString()),
     );
-    expect(err2.kind, ErrorKind.upstream);
+    expect(emailErr.kind, ErrorKind.upstream);
+
+    const badMatter =
+        '[{"id":0,"codigoMateria":160000,'
+        ' "identificacao":"PL 1","tramitando":"Sim"}]';
+    for (final body in ['{}', badMatter]) {
+      final mServer = await serve(body: body);
+      final mErr = await failure(
+        senado.getMatter(160000, baseUrl: mServer.url.toString()),
+      );
+      expect(mErr.kind, ErrorKind.upstream);
+    }
   });
 }

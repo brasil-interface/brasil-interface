@@ -16,19 +16,19 @@ export interface Senator {
   readonly email: string | null;
 }
 
-/** A legislative matter's identification and basic details (senado.R7). */
+/** A legislative matter returned by `/dadosabertos/processo` (senado.R7). */
 export interface Matter {
-  readonly code: string;
+  readonly id: number;
+  readonly code: number;
   readonly identification: string;
-  readonly subtype: string;
-  readonly subtypeDescription: string;
-  readonly number: string;
-  readonly year: string;
   readonly inProgress: boolean;
+  readonly documentType: string | null;
   readonly summary: string | null;
   readonly author: string | null;
   /** ISO date `YYYY-MM-DD`, or `null`. */
   readonly presentedOn: string | null;
+  readonly currentStatus: string | null;
+  readonly document: string | null;
 }
 
 const BASE_URL = "https://legis.senado.leg.br";
@@ -82,12 +82,17 @@ function senatorOf(fn: string, holder: unknown): Senator {
   };
 }
 
+function reqInt(fn: string, obj: Record<string, unknown>, key: string): number {
+  const value = obj[key];
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 1 || value > MAX_CODE) {
+    throw mismatch(fn);
+  }
+  return value;
+}
+
 function matterOf(fn: string, raw: unknown): Matter {
   const m = recordOf(fn, raw);
-  const im = recordOf(fn, m["IdentificacaoMateria"]);
-  const dbRaw = m["DadosBasicosMateria"];
-  const db = dbRaw === undefined || dbRaw === null ? {} : recordOf(fn, dbRaw);
-  const tram = textOf(fn, im["IndicadorTramitando"]);
+  const tram = textOf(fn, m["tramitando"]);
   let inProgress: boolean;
   if (tram === "Sim") {
     inProgress = true;
@@ -97,16 +102,16 @@ function matterOf(fn: string, raw: unknown): Matter {
     throw mismatch(fn);
   }
   return {
-    code: textOf(fn, im["CodigoMateria"]),
-    identification: textOf(fn, im["DescricaoIdentificacaoMateria"]),
-    subtype: textOf(fn, im["SiglaSubtipoMateria"]),
-    subtypeDescription: textOf(fn, im["DescricaoSubtipoMateria"]),
-    number: textOf(fn, im["NumeroMateria"]),
-    year: textOf(fn, im["AnoMateria"]),
+    id: reqInt(fn, m, "id"),
+    code: reqInt(fn, m, "codigoMateria"),
+    identification: textOf(fn, m["identificacao"]),
     inProgress,
-    summary: optText(fn, db, "EmentaMateria"),
-    author: optText(fn, db, "Autor"),
-    presentedOn: optDate(fn, db, "DataApresentacao"),
+    documentType: optText(fn, m, "tipoDocumento"),
+    summary: optText(fn, m, "ementa"),
+    author: optText(fn, m, "autoria"),
+    presentedOn: optDate(fn, m, "dataApresentacao"),
+    currentStatus: optText(fn, m, "situacaoAtual"),
+    document: optText(fn, m, "urlDocumento"),
   };
 }
 
@@ -114,12 +119,12 @@ async function fetchJson(
   fn: string,
   path: string,
   client: ReturnType<typeof clientOf>,
-): Promise<Record<string, unknown>> {
+): Promise<unknown> {
   const reply = await get(client, path);
   if (reply.status === 404) {
     throw new BrasilInterfaceApiError("not_found", fn, `${fn}: HTTP 404`, { rule: "senado.R8" });
   }
-  return recordOf(fn, jsonOf(reply.text));
+  return jsonOf(reply.text);
 }
 
 /**
@@ -129,7 +134,7 @@ async function fetchJson(
 export async function listSenators(options?: ClientOptions): Promise<readonly Senator[]> {
   const fn = "senado.listSenators";
   const client = clientOf(fn, BASE_URL, options);
-  const body = await fetchJson(fn, "/dadosabertos/senador/lista/atual.json", client);
+  const body = recordOf(fn, await fetchJson(fn, "/dadosabertos/senador/lista/atual.json", client));
   const root = recordOf(fn, body["ListaParlamentarEmExercicio"]);
   const ps = recordOf(fn, root["Parlamentares"]);
   return arrayOf(fn, ps["Parlamentar"]).map((item) => senatorOf(fn, item));
@@ -143,7 +148,7 @@ export async function getSenator(code: number, options?: ClientOptions): Promise
   const fn = "senado.getSenator";
   const client = clientOf(fn, BASE_URL, options);
   const id = codeOf(fn, code);
-  const body = await fetchJson(fn, `/dadosabertos/senador/${id}.json`, client);
+  const body = recordOf(fn, await fetchJson(fn, `/dadosabertos/senador/${id}.json`, client));
   const det = recordOf(fn, body["DetalheParlamentar"]);
   const parl = det["Parlamentar"];
   if (parl === undefined || parl === null) {
@@ -154,17 +159,22 @@ export async function getSenator(code: number, options?: ClientOptions): Promise
 
 /**
  * Look up a legislative matter by numeric code (senado.R1, senado.R4, senado.R7).
- * Returns `null` when the API answers HTTP 200 without `Materia` (DEC-511).
+ * Returns `null` when `/dadosabertos/processo?codigoMateria={code}` answers HTTP 200 with `[]`
+ * (DEC-511). Raises `upstream` when more than one row is returned.
  */
 export async function getMatter(code: number, options?: ClientOptions): Promise<Matter | null> {
   const fn = "senado.getMatter";
   const client = clientOf(fn, BASE_URL, options);
   const id = codeOf(fn, code);
-  const body = await fetchJson(fn, `/dadosabertos/materia/${id}.json`, client);
-  const det = recordOf(fn, body["DetalheMateria"]);
-  const mat = det["Materia"];
-  if (mat === undefined || mat === null) {
+  const rows = arrayOf(
+    fn,
+    await fetchJson(fn, `/dadosabertos/processo?codigoMateria=${id}`, client),
+  );
+  if (rows.length === 0) {
     return null;
   }
-  return matterOf(fn, mat);
+  if (rows.length > 1) {
+    throw mismatch(fn);
+  }
+  return matterOf(fn, rows[0]);
 }

@@ -85,28 +85,21 @@
    {
     "request": {
      "method": "GET",
-     "url": "https://legis.senado.leg.br/dadosabertos/materia/160000.json"
+     "url": "https://legis.senado.leg.br/dadosabertos/processo?codigoMateria=160000"
     },
     "response": {
      "status": 200,
      "headers": {
       "content-type": "application/json"
      },
-     "body": {
-      "DetalheMateria": {
-       "Materia": {
-        "IdentificacaoMateria": {
-         "CodigoMateria": "160000",
-         "DescricaoIdentificacaoMateria": "PL 4507/2023",
-         "SiglaSubtipoMateria": "PL",
-         "DescricaoSubtipoMateria": "Projeto de Lei",
-         "NumeroMateria": "04507",
-         "AnoMateria": "2023",
-         "IndicadorTramitando": "Talvez"
-        }
-       }
+     "body": [
+      {
+       "id": 8542078,
+       "codigoMateria": 160000,
+       "identificacao": "PL 4507/2023",
+       "tramitando": "Talvez"
       }
-     }
+     ]
     }
    }
   ],
@@ -114,31 +107,22 @@
    {
     "request": {
      "method": "GET",
-     "url": "https://legis.senado.leg.br/dadosabertos/materia/160000.json"
+     "url": "https://legis.senado.leg.br/dadosabertos/processo?codigoMateria=160000"
     },
     "response": {
      "status": 200,
      "headers": {
       "content-type": "application/json"
      },
-     "body": {
-      "DetalheMateria": {
-       "Materia": {
-        "IdentificacaoMateria": {
-         "CodigoMateria": "160000",
-         "DescricaoIdentificacaoMateria": "PL 4507/2023",
-         "SiglaSubtipoMateria": "PL",
-         "DescricaoSubtipoMateria": "Projeto de Lei",
-         "NumeroMateria": "04507",
-         "AnoMateria": "2023",
-         "IndicadorTramitando": "Não"
-        },
-        "DadosBasicosMateria": {
-         "DataApresentacao": "2023-02-30"
-        }
-       }
+     "body": [
+      {
+       "id": 8542078,
+       "codigoMateria": 160000,
+       "identificacao": "PL 4507/2023",
+       "tramitando": "Não",
+       "dataApresentacao": "2023-02-30"
       }
-     }
+     ]
     }
    }
   ],
@@ -146,28 +130,21 @@
    {
     "request": {
      "method": "GET",
-     "url": "https://legis.senado.leg.br/dadosabertos/materia/160000.json"
+     "url": "https://legis.senado.leg.br/dadosabertos/processo?codigoMateria=160000"
     },
     "response": {
      "status": 200,
      "headers": {
       "content-type": "application/json"
      },
-     "body": {
-      "DetalheMateria": {
-       "Materia": {
-        "IdentificacaoMateria": {
-         "CodigoMateria": "160000",
-         "DescricaoIdentificacaoMateria": "PL 4507/2023",
-         "SiglaSubtipoMateria": "PL",
-         "DescricaoSubtipoMateria": "Projeto de Lei",
-         "NumeroMateria": "04507",
-         "AnoMateria": "2023",
-         "IndicadorTramitando": "Não"
-        }
-       }
+     "body": [
+      {
+       "id": 8542078,
+       "codigoMateria": 160000,
+       "identificacao": "PL 4507/2023",
+       "tramitando": "Não"
       }
-     }
+     ]
     }
    }
   ],
@@ -175,7 +152,7 @@
    {
     "request": {
      "method": "GET",
-     "url": "https://legis.senado.leg.br/dadosabertos/materia/160000.json"
+     "url": "https://legis.senado.leg.br/dadosabertos/processo?codigoMateria=160000"
     },
     "response": {
      "status": 400,
@@ -185,6 +162,56 @@
      "body": {
       "erro": "sintetico"
      }
+    }
+   }
+  ],
+  "getMatter-x005": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://legis.senado.leg.br/dadosabertos/processo?codigoMateria=160000"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": [
+      {
+       "id": 8542078,
+       "codigoMateria": 160000,
+       "identificacao": "PL 4507/2023",
+       "tramitando": "Sim"
+      },
+      {
+       "id": 8542079,
+       "codigoMateria": 160000,
+       "identificacao": "PL 4507/2023",
+       "tramitando": "Sim"
+      }
+     ]
+    }
+   }
+  ],
+  "getMatter-x006": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://legis.senado.leg.br/dadosabertos/processo?codigoMateria=160000"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": [
+      {
+       "id": "8542078",
+       "codigoMateria": 160000,
+       "identificacao": "PL 4507/2023",
+       "tramitando": "Sim"
+      }
+     ]
     }
    }
   ]
@@ -294,16 +321,16 @@
    ],
    "expect": {
     "returns": {
-     "code": "160000",
+     "id": 8542078,
+     "code": 160000,
      "identification": "PL 4507/2023",
-     "subtype": "PL",
-     "subtypeDescription": "Projeto de Lei",
-     "number": "04507",
-     "year": "2023",
      "inProgress": false,
+     "documentType": null,
      "summary": null,
      "author": null,
-     "presentedOn": null
+     "presentedOn": null,
+     "currentStatus": null,
+     "document": null
     }
    },
    "rules": [
@@ -327,6 +354,40 @@
     "senado.R8"
    ],
    "fixture": "getMatter-x004"
+  },
+  {
+   "id": "senado.getMatter.x005",
+   "fn": "senado.getMatter",
+   "args": [
+    160000
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "senado.R7"
+   ],
+   "fixture": "getMatter-x005"
+  },
+  {
+   "id": "senado.getMatter.x006",
+   "fn": "senado.getMatter",
+   "args": [
+    160000
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "senado.R7"
+   ],
+   "fixture": "getMatter-x006"
   }
  ]
 }

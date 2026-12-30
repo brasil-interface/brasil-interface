@@ -30,4 +30,20 @@ describe("senado error shapes (senado.R5, senado.R8)", () => {
       close();
     }
   });
+
+  it("raises upstream for malformed getMatter replies", async () => {
+    for (const body of [
+      "{}",
+      '[{"id":0,"codigoMateria":160000,"identificacao":"PL 1","tramitando":"Sim"}]',
+    ]) {
+      const { baseUrl, close } = await serve(body);
+      try {
+        await expect(senado.getMatter(160000, { baseUrl })).rejects.toMatchObject({
+          kind: "upstream",
+        });
+      } finally {
+        close();
+      }
+    }
+  });
 });

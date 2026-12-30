@@ -12,16 +12,16 @@
    "options": {},
    "expect": {
     "returns": {
-     "code": "160000",
+     "id": 8542078,
+     "code": 160000,
      "identification": "PL 4507/2023",
-     "subtype": "PL",
-     "subtypeDescription": "Projeto de Lei",
-     "number": "04507",
-     "year": "2023",
      "inProgress": true,
+     "documentType": "Projeto de Lei Ordinária",
      "summary": "Dispõe sobre a prorrogação do pagamento de financiamentos relacionados a operações de crédito rural em caso de prejuízo por queda nos preços dos produtos vinculados a atividade rural financiada.",
      "author": "Senador Alan Rick (UNIÃO/AC)",
-     "presentedOn": "2023-09-15"
+     "presentedOn": "2023-09-15",
+     "currentStatus": "MATÉRIA COM A RELATORIA",
+     "document": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/9ad199f5-4d17-4a0f-b879-4603a39c8e50"
     }
    },
    "rules": [
@@ -46,16 +46,16 @@
    "options": {},
    "expect": {
     "returns": {
-     "code": "150000",
+     "id": 8145618,
+     "code": 150000,
      "identification": "RQN 42/2021",
-     "subtype": "RQN",
-     "subtypeDescription": "Requerimento (CN)",
-     "number": "00042",
-     "year": "2021",
      "inProgress": false,
+     "documentType": "Requerimento",
      "summary": "Destaque para votação em separado do Veto nº 19/2021",
      "author": "Líder do PSB Danilo Cabral (PSB/PE)",
-     "presentedOn": "2021-09-27"
+     "presentedOn": "2021-09-27",
+     "currentStatus": "TRAMITAÇÃO ENCERRADA",
+     "document": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/a9dc7efb-d09a-4d63-924c-ad38d6189c11"
     }
    },
    "rules": [

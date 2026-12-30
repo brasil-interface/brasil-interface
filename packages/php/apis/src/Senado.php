@@ -56,7 +56,7 @@ final class Senado
     }
 
     /**
-     * Look up a legislative matter by numeric code; returns null when absent on HTTP 200 (DEC-511).
+     * Look up a legislative matter by numeric code; returns null on [] and upstream on >1 row (DEC-511).
      */
     public static function getMatter(
         mixed $code,
@@ -67,11 +67,18 @@ final class Senado
         $fn = 'senado.getMatter';
         $client = Http::client($fn, self::BASE_URL, $baseUrl, $timeout, $userAgent);
         $id = self::codeOf($fn, $code);
-        $body = self::obj($fn, Http::getJson($client, "/dadosabertos/materia/{$id}.json", null, false, 'senado.R8'));
-        $det = self::obj($fn, $body->DetalheMateria ?? null);
-        $mat = \property_exists($det, 'Materia') ? $det->Materia : null;
+        $rows = Http::getJson($client, "/dadosabertos/processo?codigoMateria={$id}", null, false, 'senado.R8');
+        if (!\is_array($rows)) {
+            throw Http::upstream($fn, 'the reply has an unknown shape');
+        }
+        if ($rows === []) {
+            return null;
+        }
+        if (\count($rows) > 1) {
+            throw Http::upstream($fn, 'the reply has an unknown shape');
+        }
 
-        return $mat === null ? null : self::matterOf($fn, $mat);
+        return self::matterOf($fn, $rows[0]);
     }
 
     private static function codeOf(string $fn, mixed $code): int
@@ -92,6 +99,15 @@ final class Senado
         return $value;
     }
 
+    private static function reqInt(string $fn, \stdClass $obj, string $key): int
+    {
+        if (!\property_exists($obj, $key) || !\is_int($obj->{$key}) || $obj->{$key} < 1 || $obj->{$key} > self::MAX_CODE) {
+            throw Http::upstream($fn, 'the reply has an unknown shape');
+        }
+
+        return $obj->{$key};
+    }
+
     private static function reqStr(string $fn, \stdClass $obj, string $key): string
     {
         if (!\property_exists($obj, $key) || !\is_string($obj->{$key})) {
@@ -101,9 +117,9 @@ final class Senado
         return $obj->{$key};
     }
 
-    private static function optStr(string $fn, ?\stdClass $obj, string $key): ?string
+    private static function optStr(string $fn, \stdClass $obj, string $key): ?string
     {
-        if ($obj === null || !\property_exists($obj, $key) || $obj->{$key} === null) {
+        if (!\property_exists($obj, $key) || $obj->{$key} === null) {
             return null;
         }
         if (!\is_string($obj->{$key})) {
@@ -113,7 +129,7 @@ final class Senado
         return $obj->{$key};
     }
 
-    private static function optDate(string $fn, ?\stdClass $obj, string $key): ?string
+    private static function optDate(string $fn, \stdClass $obj, string $key): ?string
     {
         $value = self::optStr($fn, $obj, $key);
         if ($value !== null && Isodate::parseDay($value) === null) {
@@ -143,10 +159,7 @@ final class Senado
     private static function matterOf(string $fn, mixed $raw): Matter
     {
         $m = self::obj($fn, $raw);
-        $im = self::obj($fn, $m->IdentificacaoMateria ?? null);
-        $dbRaw = \property_exists($m, 'DadosBasicosMateria') ? $m->DadosBasicosMateria : null;
-        $db = $dbRaw === null ? null : self::obj($fn, $dbRaw);
-        $tram = self::reqStr($fn, $im, 'IndicadorTramitando');
+        $tram = self::reqStr($fn, $m, 'tramitando');
         $inProgress = match ($tram) {
             'Sim' => true,
             'Não' => false,
@@ -154,16 +167,16 @@ final class Senado
         };
 
         return new Matter(
-            code: self::reqStr($fn, $im, 'CodigoMateria'),
-            identification: self::reqStr($fn, $im, 'DescricaoIdentificacaoMateria'),
-            subtype: self::reqStr($fn, $im, 'SiglaSubtipoMateria'),
-            subtypeDescription: self::reqStr($fn, $im, 'DescricaoSubtipoMateria'),
-            number: self::reqStr($fn, $im, 'NumeroMateria'),
-            year: self::reqStr($fn, $im, 'AnoMateria'),
+            id: self::reqInt($fn, $m, 'id'),
+            code: self::reqInt($fn, $m, 'codigoMateria'),
+            identification: self::reqStr($fn, $m, 'identificacao'),
             inProgress: $inProgress,
-            summary: self::optStr($fn, $db, 'EmentaMateria'),
-            author: self::optStr($fn, $db, 'Autor'),
-            presentedOn: self::optDate($fn, $db, 'DataApresentacao'),
+            documentType: self::optStr($fn, $m, 'tipoDocumento'),
+            summary: self::optStr($fn, $m, 'ementa'),
+            author: self::optStr($fn, $m, 'autoria'),
+            presentedOn: self::optDate($fn, $m, 'dataApresentacao'),
+            currentStatus: self::optStr($fn, $m, 'situacaoAtual'),
+            document: self::optStr($fn, $m, 'urlDocumento'),
         );
     }
 }

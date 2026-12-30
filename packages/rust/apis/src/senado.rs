@@ -32,29 +32,29 @@ pub struct Senator {
     pub email: Option<String>,
 }
 
-/// Identification and basic details of a legislative matter (`senado.R7`).
+/// Legislative matter returned by `/dadosabertos/processo` (`senado.R7`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Matter {
-    /// Matter numeric code as text.
-    pub code: String,
+    /// Senate process identifier.
+    pub id: i64,
+    /// Legacy matter numeric code (`codigoMateria`).
+    pub code: i64,
     /// Human-readable identification (e.g. `PL 4507/2023`).
     pub identification: String,
-    /// Subtype abbreviation (e.g. `PL`).
-    pub subtype: String,
-    /// Subtype description (e.g. `Projeto de Lei`).
-    pub subtype_description: String,
-    /// Matter number, keeping leading zeros.
-    pub number: String,
-    /// Matter year as text.
-    pub year: String,
     /// Whether the matter is currently in progress.
     pub in_progress: bool,
+    /// Document type label, if present.
+    pub document_type: Option<String>,
     /// Matter summary text, if present.
     pub summary: Option<String>,
     /// Matter author text, if present.
     pub author: Option<String>,
     /// Presentation ISO date (`YYYY-MM-DD`), if present.
     pub presented_on: Option<String>,
+    /// Current status label, if present.
+    pub current_status: Option<String>,
+    /// Official initial document URL, if present.
+    pub document: Option<String>,
 }
 
 fn check_code(function: &'static str, code: i64) -> Result<(), ApiError> {
@@ -77,6 +77,17 @@ fn as_obj<'a>(
     value
         .as_object()
         .ok_or_else(|| client.error(ApiErrorKind::Upstream, "expected a JSON object"))
+}
+
+fn req_int(
+    client: &Client,
+    obj: &serde_json::Map<String, Value>,
+    key: &str,
+) -> Result<i64, ApiError> {
+    obj.get(key)
+        .and_then(Value::as_i64)
+        .filter(|n| (1..=MAX_CODE).contains(n))
+        .ok_or_else(|| client.error(ApiErrorKind::Upstream, "missing or invalid integer field"))
 }
 
 fn req_str(
@@ -135,31 +146,22 @@ fn senator_of(client: &Client, value: &Value) -> Result<Senator, ApiError> {
 
 fn matter_of(client: &Client, value: &Value) -> Result<Matter, ApiError> {
     let m = as_obj(client, value)?;
-    let im_val = m
-        .get("IdentificacaoMateria")
-        .ok_or_else(|| client.error(ApiErrorKind::Upstream, "missing IdentificacaoMateria"))?;
-    let im = as_obj(client, im_val)?;
-    let empty = serde_json::Map::new();
-    let db = match m.get("DadosBasicosMateria") {
-        None | Some(Value::Null) => &empty,
-        Some(v) => as_obj(client, v)?,
-    };
-    let in_progress = match req_str(client, im, "IndicadorTramitando")?.as_str() {
+    let in_progress = match req_str(client, m, "tramitando")?.as_str() {
         "Sim" => true,
         "Não" => false,
-        _ => return Err(client.error(ApiErrorKind::Upstream, "invalid IndicadorTramitando")),
+        _ => return Err(client.error(ApiErrorKind::Upstream, "invalid tramitando")),
     };
     Ok(Matter {
-        code: req_str(client, im, "CodigoMateria")?,
-        identification: req_str(client, im, "DescricaoIdentificacaoMateria")?,
-        subtype: req_str(client, im, "SiglaSubtipoMateria")?,
-        subtype_description: req_str(client, im, "DescricaoSubtipoMateria")?,
-        number: req_str(client, im, "NumeroMateria")?,
-        year: req_str(client, im, "AnoMateria")?,
+        id: req_int(client, m, "id")?,
+        code: req_int(client, m, "codigoMateria")?,
+        identification: req_str(client, m, "identificacao")?,
         in_progress,
-        summary: opt_str(client, db, "EmentaMateria")?,
-        author: opt_str(client, db, "Autor")?,
-        presented_on: opt_date(client, db, "DataApresentacao")?,
+        document_type: opt_str(client, m, "tipoDocumento")?,
+        summary: opt_str(client, m, "ementa")?,
+        author: opt_str(client, m, "autoria")?,
+        presented_on: opt_date(client, m, "dataApresentacao")?,
+        current_status: opt_str(client, m, "situacaoAtual")?,
+        document: opt_str(client, m, "urlDocumento")?,
     })
 }
 
@@ -262,6 +264,9 @@ pub fn get_matter(code: i64) -> Result<Option<Matter>, ApiError> {
 
 /// Look up a legislative matter by numeric code (`senado.R1`, `senado.R4`, `senado.R7`, `DEC-511`).
 ///
+/// Returns `None` on `[]` and `Upstream` when `/dadosabertos/processo?codigoMateria={code}`
+/// returns more than one row.
+///
 /// # Errors
 ///
 /// Returns an [`ApiError`] on bad options, invalid code or network, timeout, rate limit, HTTP 404
@@ -272,14 +277,15 @@ pub fn get_matter_with(code: i64, options: ClientOptions) -> Result<Option<Matte
     let body = fetch_json(
         &client,
         "senado.getMatter",
-        &format!("/dadosabertos/materia/{code}.json"),
+        &format!("/dadosabertos/processo?codigoMateria={code}"),
     )?;
-    let det = as_obj(&client, &body)?
-        .get("DetalheMateria")
-        .ok_or_else(|| client.error(ApiErrorKind::Upstream, "missing DetalheMateria"))?;
-    match as_obj(&client, det)?.get("Materia") {
-        None | Some(Value::Null) => Ok(None),
-        Some(mat) => matter_of(&client, mat).map(Some),
+    let rows = body
+        .as_array()
+        .ok_or_else(|| client.error(ApiErrorKind::Upstream, "expected a JSON array"))?;
+    match rows.as_slice() {
+        [] => Ok(None),
+        [row] => matter_of(&client, row).map(Some),
+        _ => Err(client.error(ApiErrorKind::Upstream, "expected at most one process row")),
     }
 }
 

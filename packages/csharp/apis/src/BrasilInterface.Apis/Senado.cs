@@ -15,18 +15,18 @@ public sealed record Senator(
     string? Page,
     string? Email);
 
-/// <summary>Identification and basic details of a legislative matter (senado.R7).</summary>
+/// <summary>Legislative matter returned by /dadosabertos/processo (senado.R7).</summary>
 public sealed record Matter(
-    string Code,
+    long Id,
+    long Code,
     string Identification,
-    string Subtype,
-    string SubtypeDescription,
-    string Number,
-    string Year,
     bool InProgress,
+    string? DocumentType,
     string? Summary,
     string? Author,
-    string? PresentedOn);
+    string? PresentedOn,
+    string? CurrentStatus,
+    string? Document);
 
 /// <summary>Senado Federal Open Data API client (senado.R1 to R10).</summary>
 public static class Senado
@@ -134,14 +134,24 @@ public static class Senado
         const string fn = "senado.getMatter";
         Client client = Http.ClientOf(fn, DefaultRoot, options);
         CheckCode(fn, code);
-        JsonElement? body = await Http.GetJsonAsync(http, client, $"/dadosabertos/materia/{code}.json", cancellationToken, notFoundRule: "senado.R8").ConfigureAwait(false);
-        JsonElement det = ReqObj(fn, ReqObj(fn, body), "DetalheMateria");
-        if (!det.TryGetProperty("Materia", out JsonElement mat) || mat.ValueKind == JsonValueKind.Null)
+        JsonElement? body = await Http.GetJsonAsync(http, client, $"/dadosabertos/processo?codigoMateria={code}", cancellationToken, notFoundRule: "senado.R8").ConfigureAwait(false);
+        if (body is not { ValueKind: JsonValueKind.Array } rows)
+        {
+            throw Item.Mismatch(fn);
+        }
+
+        int count = rows.GetArrayLength();
+        if (count == 0)
         {
             return null;
         }
 
-        return MatterOf(fn, mat);
+        if (count > 1)
+        {
+            throw Item.Mismatch(fn);
+        }
+
+        return MatterOf(fn, rows[0]);
     }
 
     private static void CheckCode(string fn, long code)
@@ -158,14 +168,24 @@ public static class Senado
     private static JsonElement ReqObj(string fn, JsonElement obj, string key) =>
         obj.TryGetProperty(key, out JsonElement prop) && prop.ValueKind == JsonValueKind.Object ? prop : throw Item.Mismatch(fn);
 
+    private static long ReqInt(string fn, JsonElement obj, string key)
+    {
+        if (!obj.TryGetProperty(key, out JsonElement prop) || prop.ValueKind != JsonValueKind.Number || !prop.TryGetInt64(out long value) || value < 1 || value > MaxCode)
+        {
+            throw Item.Mismatch(fn);
+        }
+
+        return value;
+    }
+
     private static string ReqStr(string fn, JsonElement obj, string key) =>
         obj.TryGetProperty(key, out JsonElement prop) && prop.ValueKind == JsonValueKind.String
             ? prop.GetString()!
             : throw Item.Mismatch(fn);
 
-    private static string? OptStr(string fn, JsonElement? obj, string key)
+    private static string? OptStr(string fn, JsonElement obj, string key)
     {
-        if (obj is null || !obj.Value.TryGetProperty(key, out JsonElement prop) || prop.ValueKind == JsonValueKind.Null)
+        if (!obj.TryGetProperty(key, out JsonElement prop) || prop.ValueKind == JsonValueKind.Null)
         {
             return null;
         }
@@ -173,7 +193,7 @@ public static class Senado
         return prop.ValueKind == JsonValueKind.String ? prop.GetString() : throw Item.Mismatch(fn);
     }
 
-    private static string? OptDate(string fn, JsonElement? obj, string key)
+    private static string? OptDate(string fn, JsonElement obj, string key)
     {
         string? value = OptStr(fn, obj, key);
         if (value is not null && IsoDate.ParseDay(value) is null)
@@ -202,14 +222,7 @@ public static class Senado
     private static Matter MatterOf(string fn, JsonElement raw)
     {
         JsonElement m = ReqObj(fn, raw);
-        JsonElement im = ReqObj(fn, m, "IdentificacaoMateria");
-        JsonElement? db = null;
-        if (m.TryGetProperty("DadosBasicosMateria", out JsonElement dbProp) && dbProp.ValueKind != JsonValueKind.Null)
-        {
-            db = ReqObj(fn, dbProp);
-        }
-
-        string tram = ReqStr(fn, im, "IndicadorTramitando");
+        string tram = ReqStr(fn, m, "tramitando");
         bool inProgress = tram switch
         {
             "Sim" => true,
@@ -218,15 +231,15 @@ public static class Senado
         };
 
         return new Matter(
-            ReqStr(fn, im, "CodigoMateria"),
-            ReqStr(fn, im, "DescricaoIdentificacaoMateria"),
-            ReqStr(fn, im, "SiglaSubtipoMateria"),
-            ReqStr(fn, im, "DescricaoSubtipoMateria"),
-            ReqStr(fn, im, "NumeroMateria"),
-            ReqStr(fn, im, "AnoMateria"),
+            ReqInt(fn, m, "id"),
+            ReqInt(fn, m, "codigoMateria"),
+            ReqStr(fn, m, "identificacao"),
             inProgress,
-            OptStr(fn, db, "EmentaMateria"),
-            OptStr(fn, db, "Autor"),
-            OptDate(fn, db, "DataApresentacao"));
+            OptStr(fn, m, "tipoDocumento"),
+            OptStr(fn, m, "ementa"),
+            OptStr(fn, m, "autoria"),
+            OptDate(fn, m, "dataApresentacao"),
+            OptStr(fn, m, "situacaoAtual"),
+            OptStr(fn, m, "urlDocumento"));
     }
 }

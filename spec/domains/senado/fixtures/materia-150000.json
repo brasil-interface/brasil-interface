@@ -2,44 +2,33 @@
   {
     "request": {
       "method": "GET",
-      "url": "https://legis.senado.leg.br/dadosabertos/materia/150000.json"
+      "url": "https://legis.senado.leg.br/dadosabertos/processo?codigoMateria=150000"
     },
     "response": {
       "status": 200,
       "headers": {
         "content-type": "application/json"
       },
-      "body": {
-        "DetalheMateria": {
-          "Metadados": {
-            "Versao": "29/12/2026 20:31:12",
-            "VersaoServico": "7",
-            "DataVersaoServico": "2021-09-14",
-            "DescricaoDataSet": "Detalhes da matéria.",
-            "Descontinuacao": {
-              "DataDepreciacao": "2025-03-18",
-              "DataDesativacaoCompleta": "2026-02-01",
-              "UrlServicoSubstituto": "https://legis.senado.leg.br/dadosabertos/processo/{idProcesso}"
-            }
-          },
-          "Materia": {
-            "IdentificacaoMateria": {
-              "CodigoMateria": "150000",
-              "SiglaSubtipoMateria": "RQN",
-              "DescricaoSubtipoMateria": "Requerimento (CN)",
-              "NumeroMateria": "00042",
-              "AnoMateria": "2021",
-              "DescricaoIdentificacaoMateria": "RQN 42/2021",
-              "IndicadorTramitando": "Não"
-            },
-            "DadosBasicosMateria": {
-              "EmentaMateria": "Destaque para votação em separado do Veto nº 19/2021",
-              "Autor": "Líder do PSB Danilo Cabral (PSB/PE)",
-              "DataApresentacao": "2021-09-27"
-            }
-          }
+      "body": [
+        {
+          "autoria": "Líder do PSB Danilo Cabral (PSB/PE)",
+          "casaIdentificadora": "CN",
+          "codigoMateria": 150000,
+          "dataApresentacao": "2021-09-27",
+          "dataDeliberacao": "2021-09-27",
+          "dataSituacaoAtual": "2021-09-27",
+          "ementa": "Destaque para votação em separado do Veto nº 19/2021",
+          "enteIdentificador": "PLEN",
+          "id": 8145618,
+          "identificacao": "RQN 42/2021",
+          "siglaTipoDeliberacao": "RECEBIDO",
+          "situacaoAtual": "TRAMITAÇÃO ENCERRADA",
+          "tipoConteudo": "Destaque para votação em separado",
+          "tipoDocumento": "Requerimento",
+          "tramitando": "Não",
+          "urlDocumento": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/a9dc7efb-d09a-4d63-924c-ad38d6189c11"
         }
-      }
+      ]
     }
   }
 ]

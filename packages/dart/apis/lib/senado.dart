@@ -58,42 +58,36 @@ final class Senator {
   String toString() => 'Senator(code: $code, name: $name, uf: $uf)';
 }
 
-/// Identification and basic details of a legislative matter (senado.R7).
+/// Legislative matter returned by `/dadosabertos/processo` (senado.R7).
 final class Matter {
   /// Creates a matter record.
   const new({
+    required this.id,
     required this.code,
     required this.identification,
-    required this.subtype,
-    required this.subtypeDescription,
-    required this.number,
-    required this.year,
     required this.inProgress,
+    required this.documentType,
     required this.summary,
     required this.author,
     required this.presentedOn,
+    required this.currentStatus,
+    required this.document,
   });
 
-  /// Matter numeric code as text.
-  final String code;
+  /// Senate process identifier.
+  final int id;
+
+  /// Legacy matter numeric code (`codigoMateria`).
+  final int code;
 
   /// Human-readable identification (e.g. `PL 4507/2023`).
   final String identification;
 
-  /// Subtype abbreviation (e.g. `PL`).
-  final String subtype;
-
-  /// Subtype description (e.g. `Projeto de Lei`).
-  final String subtypeDescription;
-
-  /// Matter number, keeping leading zeros.
-  final String number;
-
-  /// Matter year as text.
-  final String year;
-
   /// Whether the matter is currently in progress.
   final bool inProgress;
+
+  /// Document type label, or null.
+  final String? documentType;
 
   /// Matter summary text, or null.
   final String? summary;
@@ -104,9 +98,15 @@ final class Matter {
   /// Presentation ISO date (`YYYY-MM-DD`), or null.
   final String? presentedOn;
 
+  /// Current status label, or null.
+  final String? currentStatus;
+
+  /// Official initial document URL, or null.
+  final String? document;
+
   @override
   String toString() =>
-      'Matter(code: $code, identification: $identification, '
+      'Matter(id: $id, code: $code, identification: $identification, '
       'inProgress: $inProgress)';
 }
 
@@ -126,6 +126,12 @@ void _checkCode(String fn, int code) {
 
 Map<String, Object?> _asMap(String fn, Object? value) {
   if (value is Map<String, Object?>) return value;
+  throw mismatch(fn);
+}
+
+int _reqInt(String fn, Map<String, Object?> map, String key) {
+  final value = map[key];
+  if (value is int && value >= 1 && value <= _maxCode) return value;
   throw mismatch(fn);
 }
 
@@ -166,26 +172,23 @@ Senator _senatorOf(String fn, Object? holder) {
 
 Matter _matterOf(String fn, Object? raw) {
   final m = _asMap(fn, raw);
-  final im = _asMap(fn, m['IdentificacaoMateria']);
-  final dbRaw = m['DadosBasicosMateria'];
-  final db = dbRaw == null ? null : _asMap(fn, dbRaw);
-  final tram = _reqStr(fn, im, 'IndicadorTramitando');
+  final tram = _reqStr(fn, m, 'tramitando');
   final inProgress = switch (tram) {
     'Sim' => true,
     'Não' => false,
     _ => throw mismatch(fn),
   };
   return Matter(
-    code: _reqStr(fn, im, 'CodigoMateria'),
-    identification: _reqStr(fn, im, 'DescricaoIdentificacaoMateria'),
-    subtype: _reqStr(fn, im, 'SiglaSubtipoMateria'),
-    subtypeDescription: _reqStr(fn, im, 'DescricaoSubtipoMateria'),
-    number: _reqStr(fn, im, 'NumeroMateria'),
-    year: _reqStr(fn, im, 'AnoMateria'),
+    id: _reqInt(fn, m, 'id'),
+    code: _reqInt(fn, m, 'codigoMateria'),
+    identification: _reqStr(fn, m, 'identificacao'),
     inProgress: inProgress,
-    summary: _optStr(fn, db, 'EmentaMateria'),
-    author: _optStr(fn, db, 'Autor'),
-    presentedOn: _optDate(fn, db, 'DataApresentacao'),
+    documentType: _optStr(fn, m, 'tipoDocumento'),
+    summary: _optStr(fn, m, 'ementa'),
+    author: _optStr(fn, m, 'autoria'),
+    presentedOn: _optDate(fn, m, 'dataApresentacao'),
+    currentStatus: _optStr(fn, m, 'situacaoAtual'),
+    document: _optStr(fn, m, 'urlDocumento'),
   );
 }
 
@@ -248,8 +251,9 @@ Future<Senator?> getSenator(
   return parl == null ? null : _senatorOf(fn, parl);
 }
 
-/// Look up a legislative matter by numeric code; returns null when absent on
-/// HTTP 200 (senado.R1, senado.R4, senado.R7, DEC-511).
+/// Look up a legislative matter by numeric code; returns null on `[]` and
+/// throws upstream on more than one row (senado.R1, senado.R4, senado.R7,
+/// DEC-511).
 Future<Matter?> getMatter(
   int code, {
   String? baseUrl,
@@ -265,15 +269,13 @@ Future<Matter?> getMatter(
     userAgent: userAgent,
   );
   _checkCode(fn, code);
-  final body = _asMap(
-    fn,
-    await getJson(
-      client,
-      '/dadosabertos/materia/$code.json',
-      notFoundRule: 'senado.R8',
-    ),
+  final rows = await getJson(
+    client,
+    '/dadosabertos/processo?codigoMateria=$code',
+    notFoundRule: 'senado.R8',
   );
-  final det = _asMap(fn, body['DetalheMateria']);
-  final mat = det['Materia'];
-  return mat == null ? null : _matterOf(fn, mat);
+  if (rows is! List<Object?>) throw mismatch(fn);
+  if (rows.isEmpty) return null;
+  if (rows.length > 1) throw mismatch(fn);
+  return _matterOf(fn, rows.first);
 }
