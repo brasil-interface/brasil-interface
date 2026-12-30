@@ -1,0 +1,141 @@
+"""Detached CMS (PKCS#7) signing using an A1 PKCS#12 (.pfx/.p12) certificate."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Literal
+
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.primitives.serialization import pkcs7, pkcs12
+
+from brasil_interface_crypto.icp_certificate import (
+    BrasilInterfaceCryptoError,
+    CryptoErrorKind,
+)
+
+MAX_PFX_BYTES = 262_144
+MAX_PASSWORD_BYTES = 1_024
+
+HashAlgorithm = Literal["SHA-256", "SHA-384", "SHA-512"]
+
+_HASH_MAP: dict[str, hashes.HashAlgorithm] = {
+    "SHA-256": hashes.SHA256(),
+    "SHA-384": hashes.SHA384(),
+    "SHA-512": hashes.SHA512(),
+}
+
+
+@dataclass(frozen=True)
+class CmsSignInput:
+    content: bytes
+    pfx: bytes
+    password: str
+    hash_algorithm: HashAlgorithm = "SHA-256"
+
+
+@dataclass(frozen=True)
+class CmsSignature:
+    signature: bytes
+    format: Literal["cms_detached_der"]
+    hash_algorithm: HashAlgorithm
+    signer_subject: str
+    signer_serial_number: str
+
+
+def sign_cms(data: CmsSignInput) -> CmsSignature:
+    """Sign document bytes with an A1 PKCS#12 container, returning detached DER CMS SignedData."""
+    if not data.content:
+        raise BrasilInterfaceCryptoError(
+            kind=CryptoErrorKind.INVALID_INPUT,
+            function="cmsSign.sign",
+            field="content",
+            rule="cmsSign.R1",
+            message="content must not be empty",
+        )
+    if not data.pfx:
+        raise BrasilInterfaceCryptoError(
+            kind=CryptoErrorKind.INVALID_INPUT,
+            function="cmsSign.sign",
+            field="pfx",
+            rule="cmsSign.R1",
+            message="pfx must not be empty",
+        )
+    if len(data.pfx) > MAX_PFX_BYTES:
+        raise BrasilInterfaceCryptoError(
+            kind=CryptoErrorKind.INVALID_INPUT,
+            function="cmsSign.sign",
+            field="pfx",
+            rule="cmsSign.R1",
+            message=f"pfx exceeds maximum size of {MAX_PFX_BYTES} bytes",
+        )
+    pw_bytes = data.password.encode("utf-8")
+    if len(pw_bytes) > MAX_PASSWORD_BYTES:
+        raise BrasilInterfaceCryptoError(
+            kind=CryptoErrorKind.INVALID_ARGUMENT,
+            function="cmsSign.sign",
+            field="password",
+            rule="cmsSign.R1",
+            message=f"password exceeds maximum size of {MAX_PASSWORD_BYTES} bytes",
+        )
+    hash_alg = _HASH_MAP.get(data.hash_algorithm)
+    if hash_alg is None:
+        raise BrasilInterfaceCryptoError(
+            kind=CryptoErrorKind.INVALID_ARGUMENT,
+            function="cmsSign.sign",
+            field="hash_algorithm",
+            rule="cmsSign.R4",
+            message="unsupported hash algorithm; use SHA-256, SHA-384, or SHA-512",
+        )
+
+    try:
+        private_key, cert, additional_certs = pkcs12.load_key_and_certificates(
+            data.pfx, pw_bytes if pw_bytes else None
+        )
+    except Exception:
+        # Never include password, pfx bytes, or key material in the error message.
+        raise BrasilInterfaceCryptoError(
+            kind=CryptoErrorKind.INVALID_INPUT,
+            function="cmsSign.sign",
+            field="pfx",
+            rule="cmsSign.R2",
+            message="failed to open PKCS#12 container (malformed file or wrong password)",
+        ) from None
+
+    if private_key is None or cert is None:
+        raise BrasilInterfaceCryptoError(
+            kind=CryptoErrorKind.INVALID_INPUT,
+            function="cmsSign.sign",
+            field="pfx",
+            rule="cmsSign.R2",
+            message="PKCS#12 container does not contain both a private key and certificate",
+        )
+
+    if isinstance(private_key, rsa.RSAPrivateKey) and private_key.key_size < 2048:
+        raise BrasilInterfaceCryptoError(
+            kind=CryptoErrorKind.INVALID_INPUT,
+            function="cmsSign.sign",
+            field="pfx",
+            rule="cmsSign.R3",
+            message="signing key is weaker than RSA-2048",
+        )
+
+    builder = pkcs7.PKCS7SignatureBuilder().set_data(data.content).add_signer(
+        cert, private_key, hash_alg
+    )
+    if additional_certs:
+        for extra in additional_certs:
+            builder = builder.add_certificate(extra)
+
+    sig_der = builder.sign(
+        serialization.Encoding.DER,
+        [pkcs7.PKCS7Options.DetachedSignature, pkcs7.PKCS7Options.Binary],
+    )
+
+    return CmsSignature(
+        signature=sig_der,
+        format="cms_detached_der",
+        hash_algorithm=data.hash_algorithm,
+        signer_subject=cert.subject.rfc4514_string(),
+        signer_serial_number=format(cert.serial_number, "x"),
+    )
