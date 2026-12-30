@@ -35,6 +35,11 @@ public final class CmsSign {
     public Input(byte[] content, byte[] pfx, String password) {
       this(content, pfx, password, "SHA-256");
     }
+
+    @Override
+    public String toString() {
+      return "Input[content=<" + (content == null ? 0 : content.length) + " bytes>, pfx=<redacted>, password=<redacted>, hashAlgorithm=" + hashAlgorithm + "]";
+    }
   }
 
   public record Signature(
@@ -47,34 +52,34 @@ public final class CmsSign {
   public static Signature sign(Input input) {
     if (input == null || input.content() == null || input.content().length == 0) {
       throw new BrasilInterfaceCryptoException(
-          BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, "cmsSign.sign", "content", "cmsSign.R1", "content must not be empty");
+          BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, "cmsSign.sign", "content must not be empty", "cmsSign.R1", "content");
     }
     if (input.pfx() == null || input.pfx().length == 0) {
       throw new BrasilInterfaceCryptoException(
-          BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, "cmsSign.sign", "pfx", "cmsSign.R1", "pfx must not be empty");
+          BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, "cmsSign.sign", "pfx must not be empty", "cmsSign.R1", "pfx");
     }
     if (input.pfx().length > MAX_PFX_BYTES) {
       throw new BrasilInterfaceCryptoException(
-          BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, "cmsSign.sign", "pfx", "cmsSign.R1", "pfx exceeds maximum size");
+          BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, "cmsSign.sign", "pfx exceeds maximum size", "cmsSign.R1", "pfx");
     }
     String pw = input.password() == null ? "" : input.password();
     if (pw.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
       throw new BrasilInterfaceCryptoException(
-          BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT, "cmsSign.sign", "password", "cmsSign.R1", "password exceeds maximum size");
+          BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT, "cmsSign.sign", "password exceeds maximum size", "cmsSign.R1", "password");
     }
     String hashAlg = input.hashAlgorithm() == null ? "SHA-256" : input.hashAlgorithm();
     String sigAlg = SIG_ALGS.get(hashAlg);
     if (sigAlg == null) {
       throw new BrasilInterfaceCryptoException(
-          BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT, "cmsSign.sign", "hash_algorithm", "cmsSign.R4", "unsupported hash algorithm");
+          BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT, "cmsSign.sign", "unsupported hash algorithm", "cmsSign.R4", "hash_algorithm");
     }
 
     PrivateKey privateKey = null;
     X509Certificate signerCert = null;
     List<X509Certificate> chainCerts = new ArrayList<>();
+    char[] chars = pw.toCharArray();
     try {
       KeyStore ks = KeyStore.getInstance("PKCS12");
-      char[] chars = pw.toCharArray();
       ks.load(new ByteArrayInputStream(input.pfx()), chars);
       Enumeration<String> aliases = ks.aliases();
       while (aliases.hasMoreElements()) {
@@ -95,16 +100,18 @@ public final class CmsSign {
       }
     } catch (Exception ex) {
       throw new BrasilInterfaceCryptoException(
-          BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, "cmsSign.sign", "pfx", "cmsSign.R2", "failed to open PKCS#12 container");
+          BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, "cmsSign.sign", "failed to open PKCS#12 container", "cmsSign.R2", "pfx");
+    } finally {
+      java.util.Arrays.fill(chars, '\0');
     }
 
     if (privateKey == null || signerCert == null) {
       throw new BrasilInterfaceCryptoException(
-          BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, "cmsSign.sign", "pfx", "cmsSign.R2", "PKCS#12 missing key or certificate");
+          BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, "cmsSign.sign", "PKCS#12 missing key or certificate", "cmsSign.R2", "pfx");
     }
-    if (privateKey instanceof RSAPrivateKey rsa && rsa.getModulus().bitLength() < 2048) {
+    if (!(privateKey instanceof RSAPrivateKey rsa) || rsa.getModulus().bitLength() < 2048) {
       throw new BrasilInterfaceCryptoException(
-          BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, "cmsSign.sign", "pfx", "cmsSign.R3", "signing key is weaker than RSA-2048");
+          BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, "cmsSign.sign", "signing key must be RSA >= 2048 bits", "cmsSign.R3", "pfx");
     }
 
     try {
@@ -123,7 +130,7 @@ public final class CmsSign {
           signerCert.getSerialNumber().toString(16));
     } catch (Exception ex) {
       throw new BrasilInterfaceCryptoException(
-          BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, "cmsSign.sign", "pfx", "cmsSign.R5", "failed to sign CMS payload");
+          BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, "cmsSign.sign", "failed to sign CMS payload", "cmsSign.R5", "pfx");
     }
   }
 }

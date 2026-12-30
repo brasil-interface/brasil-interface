@@ -8,7 +8,7 @@ module BrasilInterface
     module CmsSign
       MAX_PFX_BYTES = 262_144
       MAX_PASSWORD_BYTES = 1_024
-      ALLOWED_HASHES = %w[SHA-256 SHA-384 SHA-512].freeze
+      ALLOWED_HASHES = %w[SHA-256].freeze
 
       Signature = Data.define(:signature, :format, :hash_algorithm, :signer_subject, :signer_serial_number)
 
@@ -18,8 +18,11 @@ module BrasilInterface
         check_key_strength!(p12.key)
 
         flags = OpenSSL::PKCS7::DETACHED | OpenSSL::PKCS7::BINARY
-        # OpenSSL::PKCS7.sign uses SHA-256 by default in OpenSSL 3; for SHA-384/SHA-512 we use PKCS7::SignerInfo or CMS if available
-        p7 = OpenSSL::PKCS7.sign(p12.certificate, p12.key, content, p12.ca_certs || [], flags)
+        begin
+          p7 = OpenSSL::PKCS7.sign(p12.certificate, p12.key, content, p12.ca_certs || [], flags)
+        rescue StandardError
+          raise Error.new(kind: :invalid_input, function: "cmsSign.sign", field: "pfx", rule: "cmsSign.R5", message: "failed to sign CMS payload")
+        end
         Signature.new(
           signature: p7.to_der,
           format: "cms_detached_der",
@@ -39,7 +42,10 @@ module BrasilInterface
         if pfx.bytesize > MAX_PFX_BYTES
           raise Error.new(kind: :invalid_input, function: "cmsSign.sign", field: "pfx", rule: "cmsSign.R1", message: "pfx exceeds maximum size")
         end
-        if password.nil? || password.bytesize > MAX_PASSWORD_BYTES
+        if password.nil?
+          raise Error.new(kind: :invalid_argument, function: "cmsSign.sign", field: "password", rule: "cmsSign.R1", message: "password must not be nil")
+        end
+        if password.bytesize > MAX_PASSWORD_BYTES
           raise Error.new(kind: :invalid_argument, function: "cmsSign.sign", field: "password", rule: "cmsSign.R1", message: "password exceeds maximum size")
         end
         unless ALLOWED_HASHES.include?(hash_algorithm)
@@ -54,14 +60,14 @@ module BrasilInterface
           raise Error.new(kind: :invalid_input, function: "cmsSign.sign", field: "pfx", rule: "cmsSign.R2", message: "PKCS#12 missing key or certificate")
         end
         p12
-      rescue OpenSSL::PKCS12::PKCS12Error
+      rescue StandardError
         raise Error.new(kind: :invalid_input, function: "cmsSign.sign", field: "pfx", rule: "cmsSign.R2", message: "failed to open PKCS#12 container")
       end
       private_class_method :parse_pkcs12!
 
       def self.check_key_strength!(key)
-        if key.is_a?(OpenSSL::PKey::RSA) && key.n.num_bits < 2048
-          raise Error.new(kind: :invalid_input, function: "cmsSign.sign", field: "pfx", rule: "cmsSign.R3", message: "signing key is weaker than RSA-2048")
+        unless key.is_a?(OpenSSL::PKey::RSA) && key.n.num_bits >= 2048
+          raise Error.new(kind: :invalid_input, function: "cmsSign.sign", field: "pfx", rule: "cmsSign.R3", message: "signing key must be RSA >= 2048 bits")
         end
       end
       private_class_method :check_key_strength!

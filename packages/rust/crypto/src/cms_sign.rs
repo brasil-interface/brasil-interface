@@ -8,12 +8,23 @@ use crate::Error;
 pub const MAX_PFX_BYTES: usize = 262_144;
 pub const MAX_PASSWORD_BYTES: usize = 1_024;
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct CmsSignInput<'a> {
     pub content: &'a [u8],
     pub pfx: &'a [u8],
     pub password: &'a str,
     pub hash_algorithm: &'a str,
+}
+
+impl std::fmt::Debug for CmsSignInput<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CmsSignInput")
+            .field("content_len", &self.content.len())
+            .field("pfx", &"<redacted>")
+            .field("password", &"<redacted>")
+            .field("hash_algorithm", &self.hash_algorithm)
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -62,13 +73,20 @@ pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignature, Error> {
             message: "password exceeds maximum size".to_string(),
         });
     }
-    if !matches!(input.hash_algorithm, "SHA-256" | "SHA-384" | "SHA-512") {
+    let hash_alg = if input.hash_algorithm.is_empty() {
+        "SHA-256"
+    } else {
+        input.hash_algorithm
+    };
+    if hash_alg != "SHA-256" {
         return Err(Error {
             kind: "invalid_argument",
             function: "cmsSign.sign",
             field: Some("hash_algorithm"),
             rule: "cmsSign.R4",
-            message: "unsupported hash algorithm".to_string(),
+            message:
+                "unsupported hash algorithm (Rust openssl CmsContentInfo::sign supports SHA-256)"
+                    .to_string(),
         });
     }
 
@@ -103,16 +121,21 @@ pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignature, Error> {
         message: "PKCS#12 missing certificate".to_string(),
     })?;
 
-    if let Ok(rsa) = pkey.rsa() {
-        if rsa.size() * 8 < 2048 {
-            return Err(Error {
-                kind: "invalid_input",
-                function: "cmsSign.sign",
-                field: Some("pfx"),
-                rule: "cmsSign.R3",
-                message: "signing key is weaker than RSA-2048".to_string(),
-            });
-        }
+    let rsa = pkey.rsa().map_err(|_| Error {
+        kind: "invalid_input",
+        function: "cmsSign.sign",
+        field: Some("pfx"),
+        rule: "cmsSign.R3",
+        message: "signing key must be RSA >= 2048 bits".to_string(),
+    })?;
+    if rsa.n().num_bits() < 2048 {
+        return Err(Error {
+            kind: "invalid_input",
+            function: "cmsSign.sign",
+            field: Some("pfx"),
+            rule: "cmsSign.R3",
+            message: "signing key must be RSA >= 2048 bits".to_string(),
+        });
     }
 
     let mut certs = Stack::<X509>::new().map_err(|_| Error {

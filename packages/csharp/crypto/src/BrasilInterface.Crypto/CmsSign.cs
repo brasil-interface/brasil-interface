@@ -9,7 +9,11 @@ public sealed record CmsSignInput(
     ReadOnlyMemory<byte> Content,
     ReadOnlyMemory<byte> Pfx,
     string Password,
-    string HashAlgorithm = "SHA-256");
+    string HashAlgorithm = "SHA-256")
+{
+    public override string ToString() =>
+        $"CmsSignInput {{ Content = <{Content.Length} bytes>, Pfx = <redacted>, Password = <redacted>, HashAlgorithm = {HashAlgorithm} }}";
+}
 
 public sealed record CmsSignature(
     ReadOnlyMemory<byte> Signature,
@@ -35,29 +39,29 @@ public static class CmsSign
         if (input is null || input.Content.IsEmpty)
         {
             throw new BrasilInterfaceCryptoException(
-                CryptoErrorKind.InvalidInput, "cmsSign.sign", "content", "cmsSign.R1", "content must not be empty");
+                CryptoErrorKind.InvalidInput, "cmsSign.sign", "content must not be empty", "cmsSign.R1", "content");
         }
         if (input.Pfx.IsEmpty)
         {
             throw new BrasilInterfaceCryptoException(
-                CryptoErrorKind.InvalidInput, "cmsSign.sign", "pfx", "cmsSign.R1", "pfx must not be empty");
+                CryptoErrorKind.InvalidInput, "cmsSign.sign", "pfx must not be empty", "cmsSign.R1", "pfx");
         }
         if (input.Pfx.Length > MaxPfxBytes)
         {
             throw new BrasilInterfaceCryptoException(
-                CryptoErrorKind.InvalidInput, "cmsSign.sign", "pfx", "cmsSign.R1", "pfx exceeds maximum size");
+                CryptoErrorKind.InvalidInput, "cmsSign.sign", "pfx exceeds maximum size", "cmsSign.R1", "pfx");
         }
         var pw = input.Password ?? "";
         if (Encoding.UTF8.GetByteCount(pw) > MaxPasswordBytes)
         {
             throw new BrasilInterfaceCryptoException(
-                CryptoErrorKind.InvalidArgument, "cmsSign.sign", "password", "cmsSign.R1", "password exceeds maximum size");
+                CryptoErrorKind.InvalidArgument, "cmsSign.sign", "password exceeds maximum size", "cmsSign.R1", "password");
         }
         var hashAlg = string.IsNullOrEmpty(input.HashAlgorithm) ? "SHA-256" : input.HashAlgorithm;
         if (!HashOids.TryGetValue(hashAlg, out var digestOid))
         {
             throw new BrasilInterfaceCryptoException(
-                CryptoErrorKind.InvalidArgument, "cmsSign.sign", "hash_algorithm", "cmsSign.R4", "unsupported hash algorithm");
+                CryptoErrorKind.InvalidArgument, "cmsSign.sign", "unsupported hash algorithm", "cmsSign.R4", "hash_algorithm");
         }
 
         X509Certificate2Collection collection;
@@ -71,7 +75,7 @@ public static class CmsSign
         catch (Exception)
         {
             throw new BrasilInterfaceCryptoException(
-                CryptoErrorKind.InvalidInput, "cmsSign.sign", "pfx", "cmsSign.R2", "failed to open PKCS#12 container");
+                CryptoErrorKind.InvalidInput, "cmsSign.sign", "failed to open PKCS#12 container", "cmsSign.R2", "pfx");
         }
 
         try
@@ -88,33 +92,42 @@ public static class CmsSign
             if (signerCert is null)
             {
                 throw new BrasilInterfaceCryptoException(
-                    CryptoErrorKind.InvalidInput, "cmsSign.sign", "pfx", "cmsSign.R2", "PKCS#12 missing private key");
+                    CryptoErrorKind.InvalidInput, "cmsSign.sign", "PKCS#12 missing private key", "cmsSign.R2", "pfx");
             }
             using (var rsa = signerCert.GetRSAPrivateKey())
             {
-                if (rsa is not null && rsa.KeySize < 2048)
+                if (rsa is null || rsa.KeySize < 2048)
                 {
                     throw new BrasilInterfaceCryptoException(
-                        CryptoErrorKind.InvalidInput, "cmsSign.sign", "pfx", "cmsSign.R3", "signing key is weaker than RSA-2048");
+                        CryptoErrorKind.InvalidInput, "cmsSign.sign", "signing key must be RSA >= 2048 bits", "cmsSign.R3", "pfx");
                 }
             }
 
-            var contentInfo = new ContentInfo(input.Content.ToArray());
-            var signedCms = new SignedCms(contentInfo, detached: true);
-            var cmsSigner = new CmsSigner(SubjectIdentifierType.IssuerAndSerialNumber, signerCert)
+            byte[] der;
+            try
             {
-                DigestAlgorithm = digestOid,
-                IncludeOption = X509IncludeOption.ExcludeRoot,
-            };
-            foreach (var c in collection)
-            {
-                if (!c.Equals(signerCert))
+                var contentInfo = new ContentInfo(input.Content.ToArray());
+                var signedCms = new SignedCms(contentInfo, detached: true);
+                var cmsSigner = new CmsSigner(SubjectIdentifierType.IssuerAndSerialNumber, signerCert)
                 {
-                    cmsSigner.Certificates.Add(c);
+                    DigestAlgorithm = digestOid,
+                    IncludeOption = X509IncludeOption.ExcludeRoot,
+                };
+                foreach (var c in collection)
+                {
+                    if (!c.Equals(signerCert))
+                    {
+                        cmsSigner.Certificates.Add(c);
+                    }
                 }
+                signedCms.ComputeSignature(cmsSigner);
+                der = signedCms.Encode();
             }
-            signedCms.ComputeSignature(cmsSigner);
-            var der = signedCms.Encode();
+            catch (Exception)
+            {
+                throw new BrasilInterfaceCryptoException(
+                    CryptoErrorKind.InvalidInput, "cmsSign.sign", "failed to sign CMS payload", "cmsSign.R5", "pfx");
+            }
 
             var serial = Convert.ToHexStringLower(signerCert.SerialNumberBytes.Span).TrimStart('0');
             if (string.IsNullOrEmpty(serial)) serial = "0";

@@ -1,4 +1,4 @@
-import { webcrypto, X509Certificate } from "node:crypto";
+import { createPrivateKey, createPublicKey, webcrypto, X509Certificate } from "node:crypto";
 import * as asn1js from "asn1js";
 import * as pkijs from "pkijs";
 import { BrasilInterfaceCryptoError } from "./icpCertificate.js";
@@ -165,59 +165,105 @@ export async function signCms(input: CmsSignInput): Promise<CmsSignature> {
 		);
 	}
 
-	const signerCert = extracted.certs[0];
-	const certDer = new Uint8Array(signerCert.toSchema().toBER(false));
-	const nodeCert = new X509Certificate(certDer);
-	if (nodeCert.publicKey.asymmetricKeyType === "rsa") {
-		const keyBits = nodeCert.publicKey.asymmetricKeyDetails?.modulusLength ?? 0;
-		if (keyBits < 2048) {
-			throw new BrasilInterfaceCryptoError(
-				"invalid_input",
-				"cmsSign.sign",
-				"signing key is weaker than RSA-2048",
-				"cmsSign.R3",
-				"pfx",
-			);
+	let signerCert: pkijs.Certificate | undefined;
+	let nodeCert: X509Certificate | undefined;
+	try {
+		const privObj = createPrivateKey({
+			key: Buffer.from(extracted.privateKeyDer),
+			format: "der",
+			type: "pkcs8",
+		});
+		const expectedSpki = createPublicKey(privObj).export({ format: "der", type: "spki" });
+		for (const candidate of extracted.certs) {
+			const cDer = new Uint8Array(candidate.toSchema().toBER(false));
+			const cNode = new X509Certificate(cDer);
+			const cSpki = cNode.publicKey.export({ format: "der", type: "spki" });
+			if (cSpki.equals(expectedSpki)) {
+				signerCert = candidate;
+				nodeCert = cNode;
+				break;
+			}
 		}
+	} catch {
+		throw new BrasilInterfaceCryptoError(
+			"invalid_input",
+			"cmsSign.sign",
+			"failed to match private key to certificate",
+			"cmsSign.R2",
+			"pfx",
+		);
 	}
 
-	const cryptoKey = await webcrypto.subtle.importKey(
-		"pkcs8",
-		extracted.privateKeyDer,
-		{ name: "RSASSA-PKCS1-v1_5", hash: { name: hashAlgorithm } },
-		false,
-		["sign"],
-	);
+	if (!signerCert || !nodeCert) {
+		throw new BrasilInterfaceCryptoError(
+			"invalid_input",
+			"cmsSign.sign",
+			"PKCS#12 missing matching certificate for private key",
+			"cmsSign.R2",
+			"pfx",
+		);
+	}
+	if (
+		nodeCert.publicKey.asymmetricKeyType !== "rsa" ||
+		(nodeCert.publicKey.asymmetricKeyDetails?.modulusLength ?? 0) < 2048
+	) {
+		throw new BrasilInterfaceCryptoError(
+			"invalid_input",
+			"cmsSign.sign",
+			"signing key must be RSA >= 2048 bits",
+			"cmsSign.R3",
+			"pfx",
+		);
+	}
 
-	const cmsSigned = new pkijs.SignedData({
-		version: 1,
-		encapContentInfo: new pkijs.EncapsulatedContentInfo({
-			eContentType: "1.2.840.113549.1.7.1",
-		}),
-		signerInfos: [
-			new pkijs.SignerInfo({
-				version: 1,
-				sid: new pkijs.IssuerAndSerialNumber({
-					issuer: signerCert.issuer,
-					serialNumber: signerCert.serialNumber,
-				}),
+	let der: Uint8Array;
+	try {
+		const cryptoKey = await webcrypto.subtle.importKey(
+			"pkcs8",
+			extracted.privateKeyDer,
+			{ name: "RSASSA-PKCS1-v1_5", hash: { name: hashAlgorithm } },
+			false,
+			["sign"],
+		);
+
+		const cmsSigned = new pkijs.SignedData({
+			version: 1,
+			encapContentInfo: new pkijs.EncapsulatedContentInfo({
+				eContentType: "1.2.840.113549.1.7.1",
 			}),
-		],
-		certificates: extracted.certs,
-	});
+			signerInfos: [
+				new pkijs.SignerInfo({
+					version: 1,
+					sid: new pkijs.IssuerAndSerialNumber({
+						issuer: signerCert.issuer,
+						serialNumber: signerCert.serialNumber,
+					}),
+				}),
+			],
+			certificates: extracted.certs,
+		});
 
-	await cmsSigned.sign(
-		cryptoKey as unknown as CryptoKey,
-		0,
-		hashAlgorithm,
-		toArrayBuffer(input.content),
-	);
+		await cmsSigned.sign(
+			cryptoKey as unknown as CryptoKey,
+			0,
+			hashAlgorithm,
+			toArrayBuffer(input.content),
+		);
 
-	const contentInfo = new pkijs.ContentInfo({
-		contentType: "1.2.840.113549.1.7.2",
-		content: cmsSigned.toSchema(true),
-	});
-	const der = new Uint8Array(contentInfo.toSchema().toBER(false));
+		const contentInfo = new pkijs.ContentInfo({
+			contentType: "1.2.840.113549.1.7.2",
+			content: cmsSigned.toSchema(true),
+		});
+		der = new Uint8Array(contentInfo.toSchema().toBER(false));
+	} catch {
+		throw new BrasilInterfaceCryptoError(
+			"invalid_input",
+			"cmsSign.sign",
+			"failed to sign CMS payload",
+			"cmsSign.R5",
+			"pfx",
+		);
+	}
 
 	const serial = nodeCert.serialNumber.toLowerCase().replace(/^0+/, "") || "0";
 	const subject = nodeCert.subject.split("\n").reverse().join(",");

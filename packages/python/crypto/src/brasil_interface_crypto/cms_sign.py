@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 from cryptography.hazmat.primitives import hashes, serialization
@@ -29,8 +29,8 @@ _HASH_MAP: dict[str, hashes.HashAlgorithm] = {
 @dataclass(frozen=True)
 class CmsSignInput:
     content: bytes
-    pfx: bytes
-    password: str
+    pfx: bytes = field(repr=False)
+    password: str = field(repr=False)
     hash_algorithm: HashAlgorithm = "SHA-256"
 
 
@@ -69,7 +69,16 @@ def sign_cms(data: CmsSignInput) -> CmsSignature:
             rule="cmsSign.R1",
             message=f"pfx exceeds maximum size of {MAX_PFX_BYTES} bytes",
         )
-    pw_bytes = data.password.encode("utf-8")
+    try:
+        pw_bytes = data.password.encode("utf-8")
+    except UnicodeEncodeError:
+        raise BrasilInterfaceCryptoError(
+            kind=CryptoErrorKind.INVALID_ARGUMENT,
+            function="cmsSign.sign",
+            field="password",
+            rule="cmsSign.R1",
+            message="password is not valid UTF-8",
+        ) from None
     if len(pw_bytes) > MAX_PASSWORD_BYTES:
         raise BrasilInterfaceCryptoError(
             kind=CryptoErrorKind.INVALID_ARGUMENT,
@@ -111,13 +120,13 @@ def sign_cms(data: CmsSignInput) -> CmsSignature:
             message="PKCS#12 container does not contain both a private key and certificate",
         )
 
-    if isinstance(private_key, rsa.RSAPrivateKey) and private_key.key_size < 2048:
+    if not isinstance(private_key, rsa.RSAPrivateKey) or private_key.key_size < 2048:
         raise BrasilInterfaceCryptoError(
             kind=CryptoErrorKind.INVALID_INPUT,
             function="cmsSign.sign",
             field="pfx",
             rule="cmsSign.R3",
-            message="signing key is weaker than RSA-2048",
+            message="signing key must be RSA >= 2048 bits",
         )
 
     builder = pkcs7.PKCS7SignatureBuilder().set_data(data.content).add_signer(

@@ -80,8 +80,9 @@ func Sign(in Input) (*Signature, error) {
 		return nil, &Error{Kind: "invalid_input", Function: "cmsSign.sign", Field: "pfx", Rule: "cmsSign.R2", Message: "failed to open PKCS#12 container"}
 	}
 
-	if rsaKey, ok := privKey.(*rsa.PrivateKey); ok && rsaKey.N.BitLen() < 2048 {
-		return nil, &Error{Kind: "invalid_input", Function: "cmsSign.sign", Field: "pfx", Rule: "cmsSign.R3", Message: "signing key is weaker than RSA-2048"}
+	rsaKey, ok := privKey.(*rsa.PrivateKey)
+	if !ok || rsaKey.N.BitLen() < 2048 {
+		return nil, &Error{Kind: "invalid_input", Function: "cmsSign.sign", Field: "pfx", Rule: "cmsSign.R3", Message: "signing key must be RSA >= 2048 bits"}
 	}
 
 	sd, err := pkcs7.NewSignedData(in.Content)
