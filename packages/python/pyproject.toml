@@ -80,6 +80,7 @@ select = ["ALL"]
 "src/brasil_interface/cnpj.py" = ["A001"]
 "src/brasil_interface/cns.py" = ["A001"]
 "src/brasil_interface/cpf.py" = ["A001"]
+"src/brasil_interface/cte_key.py" = ["A001"]
 "src/brasil_interface/currency.py" = ["A001"]
 "src/brasil_interface/iban.py" = ["A001"]
 "src/brasil_interface/ie.py" = ["A001"]
@@ -87,6 +88,7 @@ select = ["ALL"]
 "src/brasil_interface/legal_nature.py" = ["A001"]
 "src/brasil_interface/legal_process.py" = ["A001"]
 "src/brasil_interface/license_plate.py" = ["A001"]
+"src/brasil_interface/mdfe_key.py" = ["A001"]
 "src/brasil_interface/municipality.py" = ["A001"]  # DEC-255: `list` is a fixed spec name; bob (coordinator) approves it
 "src/brasil_interface/nbs.py" = ["A001"]  # format: the public name is fixed by the interface; bob (coordinator) approves it
 "src/brasil_interface/ncm.py" = ["A001"]  # DEC-243: approved by bob, the coordinator
@@ -97,8 +99,8 @@ select = ["ALL"]
 "src/brasil_interface/pis.py" = ["A001"]
 "src/brasil_interface/rg.py" = ["A001"]
 "src/brasil_interface/state.py" = ["A001"]
-# boleto.format: the name is fixed by spec/conventions/naming.json. Approved by bob, the coordinator.
 "src/brasil_interface/suframa.py" = ["A001"]
+# boleto.format: the name is fixed by spec/conventions/naming.json. Approved by bob, the coordinator.
 # cbo.format: `format` is the spec name (naming.json), so the module hides the builtin. Approved by bob, the coordinator.
 # The MTE prints a acute accent (U+00B4) in the title of 773410 ("d´água"). The table keeps the source text unchanged (DEC-121), so the generated file is exempt from RUF001 for that one character. Approved by bob, the coordinator.
 # cnae: approved by bob (coordinating agent) in this PR: `format` is the public name the interface fixes (cnae.format, C-NAME-1), as cfop.format is.

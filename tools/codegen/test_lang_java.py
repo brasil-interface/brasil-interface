@@ -191,13 +191,18 @@ def test_record_json_writes_each_field_with_its_json_form() -> None:
 
 
 def test_record_input_reads_an_optional_field_as_text_and_the_rest_as_fields() -> None:
-    assert java.record_input(make_domain(types={"Info": INFO}), "Info") == [
+    assert java.record_input(
+        make_domain(
+            [make_fn(params=[{"name": "info", "type": "record<Info>", "rule": "demo.R1"}])], types={"Info": INFO}
+        ),
+        "Info",
+    ) == [
         "  private static Demo.Info info(String fn, List<?> args, int index) {",
-        "    var json = Adapter.object(fn, args, index, Demo.Info.class);",
+        '    var json = Adapter.object(fn, args, index, Demo.Info.class, "demo.R1");',
         "    return new Demo.Info(",
-        '        Adapter.field(json, fn, "uf"),',
-        '        Adapter.field(json, fn, "codes"),',
-        '        Adapter.string(json, fn, "note"));',
+        '        Adapter.field(json, fn, "uf", "demo.R1"),',
+        '        Adapter.field(json, fn, "codes", "demo.R1"),',
+        '        Adapter.string(json, fn, "note", "demo.R1"));',
         "  }",
         "",
     ]
@@ -205,7 +210,7 @@ def test_record_input_reads_an_optional_field_as_text_and_the_rest_as_fields() -
 
 def test_dispatch_file_has_the_switch_and_only_the_records_in_use() -> None:
     d = make_domain(
-        [make_fn(params=[{"name": "info", "type": "record<Info>"}], returns="record<Out>")],
+        [make_fn(params=[{"name": "info", "type": "record<Info>", "rule": "demo.R1"}], returns="record<Out>")],
         types={"Info": {"uf": "uf"}, "Out": {"uf": "uf"}, "Unused": {"x": "string"}},
     )
     out = java.area_file(java.PACKAGES["core"], d)

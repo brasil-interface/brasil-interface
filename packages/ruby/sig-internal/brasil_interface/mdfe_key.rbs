@@ -1,0 +1,9 @@
+module BrasilInterface
+  module MdfeKey
+    KIND: TransportKey::Kind
+    PERSON_SERIES: Regexp
+
+    private def self.series_fits?: (bool company, String key) -> bool
+    private def series_fits?: (bool company, String key) -> bool
+  end
+end

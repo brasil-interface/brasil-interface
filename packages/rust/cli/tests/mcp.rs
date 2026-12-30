@@ -194,7 +194,13 @@ fn offers_one_tool_per_kind_and_the_network_only_when_allowed() -> TestResult {
         assert_eq!(options["userAgent"], json!({ "type": "string" }));
         assert!(options.get("baseUrl").is_none(), "{variant}");
     }
-    let build_variant = &tools["build"]["inputSchema"]["oneOf"][0];
+    let build_variants = tools["build"]["inputSchema"]["oneOf"]
+        .as_array()
+        .ok_or("build oneOf")?;
+    let build_variant = build_variants
+        .iter()
+        .find(|v| v["properties"]["domain"]["const"] == "pixCode")
+        .ok_or("pixCode build")?;
     assert_eq!(build_variant["properties"]["domain"]["const"], "pixCode");
     assert_eq!(build_variant["properties"]["op"]["const"], "build");
     let pix_input = &build_variant["properties"]["args"]["prefixItems"][0];

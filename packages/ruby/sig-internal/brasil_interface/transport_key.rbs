@@ -1,0 +1,39 @@
+module BrasilInterface
+  module TransportKey
+    class Kind < Data
+      attr_reader domain: String
+      attr_reader models: Hash[String, Array[String]]
+      attr_reader first_year: Integer
+      attr_reader shape: Normalise::Shape
+
+      def self.new: (domain: String, models: Hash[String, Array[String]], first_year: Integer, shape: Normalise::Shape) -> instance
+    end
+
+    LAYOUT: Regexp
+    MASK: String
+    UF: Regexp
+    YEAR_MONTH: Regexp
+    PADDED_CPF: Regexp
+    ZEROS: Regexp
+    SERIES: Regexp
+    NUMBER: Regexp
+    NUMERIC_CODE: Regexp
+    READERS: Hash[Symbol, [String, ^(Kind, String, String) -> String?]]
+
+    def self?.kind: (String domain, Hash[String, Array[String]] models, Integer first_year) -> Kind
+    def self?.valid?: (Kind kind, value) -> bool
+    def self?.format: (Kind kind, value) -> String
+    def self?.parse: (Kind kind, value) -> String
+    def self?.get_info: (Kind kind, value) -> { uf: String, year_month: String, issuer: String, model: String, series: String, number: String, emission_type: String, numeric_code: String, check_digit: String }
+    def self?.build: (Kind kind, untyped fields, ?model: String?) -> String
+
+    private def self.issuer_of: (String value) -> String?
+    private def issuer_of: (String value) -> String?
+    private def self.canonical!: (Kind kind, String fn, value value) -> String
+    private def canonical!: (Kind kind, String fn, value value) -> String
+    private def self.check_digit_ok?: (String s) -> bool
+    private def check_digit_ok?: (String s) -> bool
+    private def self.model_of: (String s) -> String
+    private def model_of: (String s) -> String
+  end
+end

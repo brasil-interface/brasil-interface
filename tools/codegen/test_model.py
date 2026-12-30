@@ -163,3 +163,13 @@ def test_cell_text_joins_a_list_with_semicolons_and_refuses_a_separator() -> Non
     assert model.cell_text(None) == ""
     with pytest.raises(SystemExit, match="cannot join"):
         model.cell_text(["a;b"])
+
+
+def test_a_record_parameter_without_a_rule_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The adapters name the rule of a wrong record, so the contract must give it."""
+    fn = {**CONTRACT_FN, "params": [{"name": "fields", "type": "record<DemoInput>"}]}
+    row = {"kind": "predicate", "status": "ship", "doc": "written", "provenance": "official"}
+    fake_spec(tmp_path, [{"id": "demo.check", **row}], {"check": fn}, {"DemoInput": {"a": "string"}})
+    point_model_at(monkeypatch, tmp_path)
+    with pytest.raises(SystemExit, match="demo: the record parameter DemoInput names no rule"):
+        model.record_rule(model.load()[0], "DemoInput")

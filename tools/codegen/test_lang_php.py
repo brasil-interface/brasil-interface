@@ -115,7 +115,7 @@ def test_call_reads_the_options_then_the_other_arguments_then_the_value() -> Non
     ]
     fn = make_fn(
         params=[
-            {"name": "info", "type": "record<Info>"},
+            {"name": "info", "type": "record<Info>", "rule": "demo.R1"},
             {"name": "text", "type": "string"},
             {"name": "uf", "type": "string"},
         ],
@@ -156,11 +156,6 @@ def test_helper_lines_uses_the_apis_exception_in_the_apis_package() -> None:
     assert r"\BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $name, " in text
 
 
-def test_record_rules_names_the_spec_rule_of_pix_code_input_and_keeps_the_option_rules_for_the_rest() -> None:
-    assert php.record_rules("PixCodeInput") == ("pixCode.R34", "pixCode.R34")
-    assert php.record_rules("Info") == ("C-OPT-1", "C-OPT-2")
-
-
 def test_record_field_readers_refuse_a_field_that_is_not_text_with_the_rule() -> None:
     text = "\n".join(php.record_field_readers(CORE))
     assert "public static function requiredField(string $fn, array $given, string $name, string $rule): string" in text
@@ -169,13 +164,19 @@ def test_record_field_readers_refuse_a_field_that_is_not_text_with_the_rule() ->
 
 
 def test_record_lines_reads_each_field_and_defaults_an_absent_optional_to_null() -> None:
-    assert php.record_lines(CORE, make_domain(types={"Info": INFO}), "Info") == [
+    assert php.record_lines(
+        CORE,
+        make_domain(
+            [make_fn(params=[{"name": "info", "type": "record<Info>", "rule": "demo.R1"}])], types={"Info": INFO}
+        ),
+        "Info",
+    ) == [
         r"    private static function info(string $fn, string $arg, mixed $json): \BrasilInterface\Info",
         "    {",
         r"        if (!$json instanceof \stdClass) {",
         (
             r"            throw \BrasilInterface\BrasilInterfaceException::badArgument("
-            r'$fn, $arg, "C-OPT-1", "{$arg} must be an object");'
+            r'$fn, $arg, "demo.R1", "{$arg} must be an object");'
         ),
         "        }",
         "        $given = get_object_vars($json);",
@@ -189,8 +190,8 @@ def test_record_lines_reads_each_field_and_defaults_an_absent_optional_to_null()
         "        }",
         "",
         r"        return new \BrasilInterface\Info(",
-        r"            code: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'code', 'C-OPT-2'),",
-        r"            note: \BrasilInterface\Generated\Readers::optionalField($fn, $given, 'note', 'C-OPT-2'),",
+        r"            code: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'code', 'demo.R1'),",
+        r"            note: \BrasilInterface\Generated\Readers::optionalField($fn, $given, 'note', 'demo.R1'),",
         "        );",
         "    }",
         "",
@@ -207,7 +208,7 @@ def test_readers_holds_only_the_readers_the_package_uses() -> None:
 
 def test_readers_adds_each_option_and_field_kind_in_use() -> None:
     fn = make_fn(
-        params=[{"name": "info", "type": "record<Info>"}],
+        params=[{"name": "info", "type": "record<Info>", "rule": "demo.R1"}],
         options=[model.Option("formatted", "bool", default=False), model.Option("timeout", "int", default=10)],
     )
     text = php.readers(CORE, [make_domain([fn], types={"Info": INFO})])
@@ -218,7 +219,7 @@ def test_readers_adds_each_option_and_field_kind_in_use() -> None:
 
 
 def test_record_functions_are_the_records_a_domain_uses_only() -> None:
-    fn = make_fn(params=[{"name": "info", "type": "record<Info>"}])
+    fn = make_fn(params=[{"name": "info", "type": "record<Info>", "rule": "demo.R1"}])
     text = "\n".join(php.record_functions(CORE, make_domain([fn], types={"Info": INFO, "Unused": INFO})))
     assert "private static function info(" in text
     assert "unused(" not in text
@@ -247,7 +248,7 @@ def test_registry_index_merges_each_area_and_does_the_one_unknown_id_lookup() ->
 
 def test_pin_gives_a_typed_closure_for_each_argument_option_and_return() -> None:
     fn = make_fn(
-        params=[{"name": "value", "type": "string"}, {"name": "info", "type": "record<Info>"}],
+        params=[{"name": "value", "type": "string"}, {"name": "info", "type": "record<Info>", "rule": "demo.R1"}],
         options=[
             model.Option("mode", "enum<strict,loose>", default="strict"),
             model.Option("formatted", "bool", default=False),

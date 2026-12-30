@@ -21,6 +21,7 @@ import { entries as creditCard } from "./registry/creditCard.js";
 import { entries as csosn } from "./registry/csosn.js";
 import { entries as cst } from "./registry/cst.js";
 import { entries as cstIbsCbs } from "./registry/cstIbsCbs.js";
+import { entries as cteKey } from "./registry/cteKey.js";
 import { entries as currency } from "./registry/currency.js";
 import { entries as date } from "./registry/date.js";
 import { entries as email } from "./registry/email.js";
@@ -31,6 +32,7 @@ import { entries as isbn } from "./registry/isbn.js";
 import { entries as legalNature } from "./registry/legalNature.js";
 import { entries as legalProcess } from "./registry/legalProcess.js";
 import { entries as licensePlate } from "./registry/licensePlate.js";
+import { entries as mdfeKey } from "./registry/mdfeKey.js";
 import { entries as municipality } from "./registry/municipality.js";
 import { entries as nbs } from "./registry/nbs.js";
 import { entries as ncm } from "./registry/ncm.js";
@@ -81,6 +83,7 @@ export const registry: Readonly<Record<string, Entry>> = {
   ...csosn,
   ...cst,
   ...cstIbsCbs,
+  ...cteKey,
   ...currency,
   ...date,
   ...email,
@@ -91,6 +94,7 @@ export const registry: Readonly<Record<string, Entry>> = {
   ...legalNature,
   ...legalProcess,
   ...licensePlate,
+  ...mdfeKey,
   ...municipality,
   ...nbs,
   ...ncm,

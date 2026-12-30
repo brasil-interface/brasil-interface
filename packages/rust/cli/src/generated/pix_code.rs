@@ -95,7 +95,7 @@ fn call_pix_code_get_info(request: &Request) -> Result<Value, Failure> {
 }
 
 fn call_pix_code_build(request: &Request) -> Result<Value, Failure> {
-    let fields = &pix_code_pix_code_input(&request.record(0)?)?;
+    let fields = &pix_code_pix_code_input(&request.record(0, "pixCode.R34")?)?;
     let result = pix_code::build(fields)?;
     Ok(Value::from(result))
 }

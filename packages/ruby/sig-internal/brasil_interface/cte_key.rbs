@@ -1,0 +1,5 @@
+module BrasilInterface
+  module CteKey
+    KIND: TransportKey::Kind
+  end
+end

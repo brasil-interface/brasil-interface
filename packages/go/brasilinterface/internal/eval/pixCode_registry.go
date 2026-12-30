@@ -9,6 +9,27 @@ import (
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/pixcode"
 )
 
+// pixCodeInputArg reads the record argument of pixCode.build.
+var pixCodeInputArg = recordArg[pixcode.Input]{
+	fields:   []string{"pixKey", "merchantName", "merchantCity", "amount", "txid", "description"},
+	optional: []string{"amount", "txid", "description"},
+	rule:     "pixCode.R34",
+	read: func(t []*string) pixcode.Input {
+		return pixcode.Input{
+			PixKey:       orEmpty(t[0]),
+			MerchantName: orEmpty(t[1]),
+			MerchantCity: orEmpty(t[2]),
+			Amount:       t[3],
+			Txid:         t[4],
+			Description:  t[5],
+		}
+	},
+	check: func(in pixcode.Input) error {
+		_, err := pixcode.Build(in)
+		return err
+	},
+}
+
 func init() {
 	maps.Copy(registry, map[string]entry{
 		"pixCode.isValid": func(a []any, _ map[string]any) (any, error) {
@@ -26,7 +47,7 @@ func init() {
 			return pixcode.GetInfo(v0)
 		},
 		"pixCode.build": func(a []any, _ map[string]any) (any, error) {
-			v0, err := argPixInput(a, 0)
+			v0, err := pixCodeInputArg.arg(a, 0)
 			if err != nil {
 				return nil, err
 			}

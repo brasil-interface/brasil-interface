@@ -45,8 +45,8 @@ const MODES: &[(&str, &str, &str, &str)] = &[(
 pub const MCP_MEMBERS: &[McpMember] = &[
     McpMember {
         tool: "inspect",
-        line: "- <domain>.explain(value): The check-digit calculation of a value, step by step, with the id of each rule. Domains: boleto, caepf, cei, certidao, cnh, cno, cnpj, cns, cpf, creditCard, gtin, iban, isbn, legalProcess, nfeKey, nfseKey, pis, pixCode, pixKey, renavam, suframa, vin, voterId. A wrong check digit gives the steps with valid false, not an error.",
-        input: r#"{"type":"object","properties":{"domain":{"type":"string","enum":["boleto","caepf","cei","certidao","cnh","cno","cnpj","cns","cpf","creditCard","gtin","iban","isbn","legalProcess","nfeKey","nfseKey","pis","pixCode","pixKey","renavam","suframa","vin","voterId"]},"op":{"type":"string","const":"explain"},"args":{"type":"array","prefixItems":[{"type":"string"}],"items":false,"minItems":1,"maxItems":1},"options":{"type":"object","properties":{},"additionalProperties":false}},"required":["domain","op","args"],"additionalProperties":false}"#,
+        line: "- <domain>.explain(value): The check-digit calculation of a value, step by step, with the id of each rule. Domains: boleto, caepf, cei, certidao, cnh, cno, cnpj, cns, cpf, creditCard, cteKey, gtin, iban, isbn, legalProcess, mdfeKey, nfeKey, nfseKey, pis, pixCode, pixKey, renavam, suframa, vin, voterId. A wrong check digit gives the steps with valid false, not an error.",
+        input: r#"{"type":"object","properties":{"domain":{"type":"string","enum":["boleto","caepf","cei","certidao","cnh","cno","cnpj","cns","cpf","creditCard","cteKey","gtin","iban","isbn","legalProcess","mdfeKey","nfeKey","nfseKey","pis","pixCode","pixKey","renavam","suframa","vin","voterId"]},"op":{"type":"string","const":"explain"},"args":{"type":"array","prefixItems":[{"type":"string"}],"items":false,"minItems":1,"maxItems":1},"options":{"type":"object","properties":{},"additionalProperties":false}},"required":["domain","op","args"],"additionalProperties":false}"#,
         output: OUTPUT,
         object: true,
     },

@@ -36,6 +36,7 @@ final class Generated {
       case "csosn" -> GeneratedCsosn.dispatch(fn, args, o);
       case "cst" -> GeneratedCst.dispatch(fn, args, o);
       case "cstIbsCbs" -> GeneratedCstIbsCbs.dispatch(fn, args, o);
+      case "cteKey" -> GeneratedCteKey.dispatch(fn, args, o);
       case "currency" -> GeneratedBrCurrency.dispatch(fn, args, o);
       case "date" -> GeneratedBrDate.dispatch(fn, args, o);
       case "email" -> GeneratedEmail.dispatch(fn, args, o);
@@ -46,6 +47,7 @@ final class Generated {
       case "legalNature" -> GeneratedLegalNature.dispatch(fn, args, o);
       case "legalProcess" -> GeneratedLegalProcess.dispatch(fn, args, o);
       case "licensePlate" -> GeneratedLicensePlate.dispatch(fn, args, o);
+      case "mdfeKey" -> GeneratedMdfeKey.dispatch(fn, args, o);
       case "municipality" -> GeneratedMunicipality.dispatch(fn, args, o);
       case "nbs" -> GeneratedNbs.dispatch(fn, args, o);
       case "ncm" -> GeneratedNcm.dispatch(fn, args, o);
@@ -94,6 +96,7 @@ final class Generated {
       case "csosn" -> GeneratedCsosn.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "cst" -> GeneratedCst.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "cstIbsCbs" -> GeneratedCstIbsCbs.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "cteKey" -> GeneratedCteKey.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "currency" -> GeneratedBrCurrency.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "date" -> GeneratedBrDate.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "email" -> GeneratedEmail.OPTION_KEYS.getOrDefault(fn, Set.of());
@@ -104,6 +107,7 @@ final class Generated {
       case "legalNature" -> GeneratedLegalNature.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "legalProcess" -> GeneratedLegalProcess.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "licensePlate" -> GeneratedLicensePlate.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "mdfeKey" -> GeneratedMdfeKey.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "municipality" -> GeneratedMunicipality.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "nbs" -> GeneratedNbs.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "ncm" -> GeneratedNcm.OPTION_KEYS.getOrDefault(fn, Set.of());
@@ -152,6 +156,7 @@ final class Generated {
       case "csosn" -> Optional.ofNullable(GeneratedCsosn.PARAMS.get(fn));
       case "cst" -> Optional.ofNullable(GeneratedCst.PARAMS.get(fn));
       case "cstIbsCbs" -> Optional.ofNullable(GeneratedCstIbsCbs.PARAMS.get(fn));
+      case "cteKey" -> Optional.ofNullable(GeneratedCteKey.PARAMS.get(fn));
       case "currency" -> Optional.ofNullable(GeneratedBrCurrency.PARAMS.get(fn));
       case "date" -> Optional.ofNullable(GeneratedBrDate.PARAMS.get(fn));
       case "email" -> Optional.ofNullable(GeneratedEmail.PARAMS.get(fn));
@@ -162,6 +167,7 @@ final class Generated {
       case "legalNature" -> Optional.ofNullable(GeneratedLegalNature.PARAMS.get(fn));
       case "legalProcess" -> Optional.ofNullable(GeneratedLegalProcess.PARAMS.get(fn));
       case "licensePlate" -> Optional.ofNullable(GeneratedLicensePlate.PARAMS.get(fn));
+      case "mdfeKey" -> Optional.ofNullable(GeneratedMdfeKey.PARAMS.get(fn));
       case "municipality" -> Optional.ofNullable(GeneratedMunicipality.PARAMS.get(fn));
       case "nbs" -> Optional.ofNullable(GeneratedNbs.PARAMS.get(fn));
       case "ncm" -> Optional.ofNullable(GeneratedNcm.PARAMS.get(fn));

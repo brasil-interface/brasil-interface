@@ -1,0 +1,3713 @@
+{
+  "$schema": "../../../spec/schema/contract.schema.json",
+  "domain": "cteKey",
+  "status": "draft",
+  "specVersion": "0.1.0",
+  "title": {
+    "pt-BR": "Chave de acesso do CT-e",
+    "en": "CT-e access key"
+  },
+  "summary": {
+    "pt-BR": "Chave de 44 caracteres do CT-e, da GTV-e e do CT-e OS (modelos 57, 64 e 67): 43 posições e um dígito verificador.",
+    "en": "44-character access key of the CT-e, the GTV-e and the CT-e OS (models 57, 64 and 67): 43 positions and one check digit."
+  },
+  "normalisation": {
+    "separators": [
+      " "
+    ],
+    "alphabet": "alnum-upper",
+    "positionAlphabet": {
+      "1-6": "digits",
+      "7-18": "alnum-upper",
+      "19-44": "digits"
+    },
+    "case": "upper",
+    "length": [
+      44
+    ],
+    "padding": null,
+    "mask": "dddd dddd dddd dddd dddd dddd dddd dddd dddd dddd dddd"
+  },
+  "types": {
+    "CteKeyInfo": {
+      "uf": "string",
+      "yearMonth": "string",
+      "issuer": "string",
+      "model": "string",
+      "series": "string",
+      "number": "string",
+      "emissionType": "string",
+      "numericCode": "string",
+      "checkDigit": "string"
+    },
+    "CteKeyInput": {
+      "uf": "string",
+      "yearMonth": "string",
+      "issuer": "string",
+      "model": "string",
+      "series": "string",
+      "number": "string",
+      "emissionType": "string",
+      "numericCode": "string"
+    }
+  },
+  "constraints": [
+    {
+      "positions": [
+        21,
+        22
+      ],
+      "in": [
+        "57",
+        "64",
+        "67"
+      ],
+      "rule": "cteKey.R5",
+      "parseAndFormat": true
+    }
+  ],
+  "rules": [
+    {
+      "id": "cteKey.R1",
+      "text": {
+        "pt-BR": "Depois da normalização o valor tem exatamente 44 caracteres",
+        "en": "After normalisation the value is exactly 44 characters"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "cte-moc-400",
+          "locator": "§2.1.4 (tabela de campos: 2+4+14+2+3+9+1+8+1)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "cteKey.R2",
+      "text": {
+        "pt-BR": "O único separador é o espaço ASCII. Qualquer outro caractere torna o valor inválido",
+        "en": "The only separator is the ASCII space. Any other character makes the value invalid"
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "cteKey.R3",
+      "text": {
+        "pt-BR": "Letras ASCII viram maiúsculas antes de qualquer outra verificação",
+        "en": "ASCII letters fold to upper case before any other check"
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "cteKey.R4",
+      "text": {
+        "pt-BR": "As posições 1-6 e 19-44 são dígitos ASCII. As posições 7-18 são `A`-`Z` ou `0`-`9` ASCII. Regex `[0-9]{6}[A-Z0-9]{12}[0-9]{26}`",
+        "en": "Positions 1-6 and 19-44 are ASCII digits. Positions 7-18 are ASCII `A`-`Z` or `0`-`9`. Regex `[0-9]{6}[A-Z0-9]{12}[0-9]{26}`"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "nfe-ntcj-2025-001",
+          "locator": "§5 (regex da chave)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "cteKey.R5",
+      "text": {
+        "pt-BR": "O modelo (posições 21-22) é `57` (CT-e), `64` (GTV-e) ou `67` (CT-e OS). Uma chave de outro modelo não é uma chave de CT-e",
+        "en": "The model (positions 21-22) is `57` (CT-e), `64` (GTV-e) or `67` (CT-e OS). A key of another model is not a CT-e key"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "cte-moc-400",
+          "locator": "regra L03, p. 46 (Rejeição 236, modelo diferente de 57/67/64)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "cteKey.R6",
+      "text": {
+        "pt-BR": "Dígito verificador: tome as posições 1-43; troque cada caractere pelo código ASCII menos 48; multiplique a partir da posição mais à direita pelos pesos 2, 3, … 9, e recomece em 2; s = Σ; r = s mod 11; dv = 0 se r < 2, senão 11 − r. A posição 44 tem de ser igual a dv",
+        "en": "Check digit: take positions 1-43; map each character to its ASCII code minus 48; multiply from the rightmost position by weights 2, 3, … 9, then 2 again; s = Σ; r = s mod 11; dv = 0 if r < 2, else 11 − r. Position 44 must equal dv"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "cte-moc-400",
+          "locator": "§7.3",
+          "status": "read"
+        },
+        {
+          "id": "nfe-ntcj-2025-001",
+          "locator": "§5 \"Cálculo do DV da Chave de Acesso\"",
+          "status": "read"
+        }
+      ],
+      "descriptor": {
+        "type": "weighted-sum",
+        "target": 44,
+        "inputs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43
+        ],
+        "charValue": "ascii-minus-48",
+        "weights": [
+          4,
+          3,
+          2,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2
+        ],
+        "productTransform": "none",
+        "modulus": 11,
+        "value": "complement",
+        "map": {
+          "10": "0",
+          "11": "0"
+        }
+      }
+    },
+    {
+      "id": "cteKey.R7",
+      "text": {
+        "pt-BR": "Campos por posição: uf 1-2 (cUF); yearMonth 3-6 (AAMM); issuer 7-20; model 21-22; series 23-25; number 26-34; emissionType 35; numericCode 36-43; checkDigit 44",
+        "en": "Fields by position: uf 1-2 (cUF); yearMonth 3-6 (AAMM); issuer 7-20; model 21-22; series 23-25; number 26-34; emissionType 35; numericCode 36-43; checkDigit 44"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "cte-moc-400",
+          "locator": "§2.1.4",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "cteKey.R8",
+      "text": {
+        "pt-BR": "`yearMonth` lê AAMM como ano `20AA` e mês `MM`, então `2607` dá `2026-07`",
+        "en": "`yearMonth` reads AAMM as year `20AA` and month `MM`, so `2607` gives `2026-07`"
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "cteKey.R9",
+      "text": {
+        "pt-BR": "`format` agrupa os 44 caracteres de quatro em quatro, separados por um espaço",
+        "en": "`format` groups the 44 characters in fours, separated by one space"
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "cteKey.R10",
+      "text": {
+        "pt-BR": "`parse` devolve a forma canônica de um valor que satisfaz R1 a R5. Não verifica R6",
+        "en": "`parse` returns the canonical form of a value that satisfies R1 to R5. It does not check R6"
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "cteKey.R11",
+      "text": {
+        "pt-BR": "`build` junta os campos na ordem de R7, preenche `issuer`, `series` e `number` com zeros à esquerda e calcula a posição 44 por R6. Verifica os campos nesta ordem: `uf`, `yearMonth`, `issuer`, `model`, `series`, `number`, `emissionType`, `numericCode`. Todos são texto e obrigatórios. Um campo ausente ou que não é texto gera `invalid_argument` com esta regra. Os campos não são aparados, exceto `issuer`, que segue a normalização de `cnpj`/`cpf`",
+        "en": "`build` joins the fields in the order of R7, pads `issuer`, `series` and `number` with zeros on the left and computes position 44 by R6. It checks the fields in this order: `uf`, `yearMonth`, `issuer`, `model`, `series`, `number`, `emissionType`, `numericCode`. All are text and required. A field that is missing or is not text raises `invalid_argument` with this rule. The fields are not trimmed, except `issuer`, which follows `cnpj`/`cpf` normalisation"
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "cteKey.R12",
+      "text": {
+        "pt-BR": "Em `build`, `uf` é um dos 27 códigos de UF do IBGE, com dois dígitos: 11, 12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 35, 41, 42, 43, 50, 51, 52, 53",
+        "en": "In `build`, `uf` is one of the 27 two-digit IBGE state codes: 11, 12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 35, 41, 42, 43, 50, 51, 52, 53"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "cte-moc-400",
+          "locator": "§7.4; regra L03, p. 46 (UF inválida)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "cteKey.R13",
+      "text": {
+        "pt-BR": "Em `build`, `yearMonth` é `AAAA-MM`, com ano de 2009 a 2099 e mês de 01 a 12. A SEFAZ recusa também um ano depois do atual; `build` não lê o relógio (C-SIG-8), então quem chama confere isso",
+        "en": "In `build`, `yearMonth` is `YYYY-MM`, with a year from 2009 to 2099 and a month from 01 to 12. SEFAZ also refuses a year after the current one; `build` reads no clock (C-SIG-8), so the caller checks that"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "cte-moc-400",
+          "locator": "regra L03, p. 46 (ano < 2009, mês 0 ou > 12)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "cteKey.R14",
+      "text": {
+        "pt-BR": "Em `build`, `issuer` é um CNPJ aceito por `cnpj.isValid`, ou um CPF aceito por `cpf.isValid`, com ou sem máscara. Um CPF ocupa 14 posições, com três zeros à esquerda, e também é aceito já nessa forma. O CNPJ é testado primeiro. Só zeros é recusado",
+        "en": "In `build`, `issuer` is a CNPJ that `cnpj.isValid` accepts, or a CPF that `cpf.isValid` accepts, masked or not. A CPF takes 14 positions, with three zeros on the left, and is also accepted already in that form. The CNPJ is tried first. All zeros is refused"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "cte-moc-400",
+          "locator": "§2.1.6 (CPF com zeros à esquerda); regra L03, p. 46 (CNPJ/CPF zerado ou inválido)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "cteKey.R15",
+      "text": {
+        "pt-BR": "Em `build`, `series` tem de 1 a 3 dígitos ASCII e `number` de 1 a 9 dígitos ASCII, com ou sem zeros à esquerda. `number` não pode ser zero",
+        "en": "In `build`, `series` has 1 to 3 ASCII digits and `number` 1 to 9 ASCII digits, with or without zeros on the left. `number` cannot be zero"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "cte-moc-400-anexo-i",
+          "locator": "campos serie e nCT (ER34, ER32)",
+          "status": "read"
+        },
+        {
+          "id": "cte-moc-400",
+          "locator": "regra L03, p. 46 (número zerado)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "cteKey.R16",
+      "text": {
+        "pt-BR": "Em `build`, `emissionType` é um dos tipos de emissão do leiaute: no modelo 57: 1, 3, 4, 5, 7 ou 8; no 64: 1, 2, 7 ou 8; no 67: 1, 5, 7 ou 8",
+        "en": "In `build`, `emissionType` is one of the emission types of the layout: in model 57: 1, 3, 4, 5, 7 or 8; in 64: 1, 2, 7 or 8; in 67: 1, 5, 7 or 8"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "cte-moc-400-anexo-i",
+          "locator": "campo tpEmis de cada modelo (D19, D27, D15)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "cteKey.R17",
+      "text": {
+        "pt-BR": "Em `build`, `numericCode` tem exatamente 8 dígitos ASCII. Quem emite o sorteia: a função não gera um",
+        "en": "In `build`, `numericCode` has exactly 8 ASCII digits. The issuer draws it: the function does not make one up"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "cte-moc-400-anexo-i",
+          "locator": "campo cCT (ER41)",
+          "status": "read"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "isValid": {
+      "kind": "predicate",
+      "summary": {
+        "pt-BR": "Diz se o valor é uma chave de acesso de CT-e válida.",
+        "en": "Tells whether the value is a valid CT-e access key."
+      },
+      "params": [
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "bool"
+      },
+      "rules": [
+        "cteKey.R1",
+        "cteKey.R2",
+        "cteKey.R3",
+        "cteKey.R4",
+        "cteKey.R5",
+        "cteKey.R6"
+      ],
+      "errors": []
+    },
+    "format": {
+      "kind": "format",
+      "summary": {
+        "pt-BR": "Agrupa os 44 caracteres de quatro em quatro.",
+        "en": "Groups the 44 characters in fours."
+      },
+      "params": [
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "string"
+      },
+      "rules": [
+        "cteKey.R1",
+        "cteKey.R2",
+        "cteKey.R3",
+        "cteKey.R4",
+        "cteKey.R5",
+        "cteKey.R9"
+      ],
+      "errors": [
+        "invalid_input"
+      ]
+    },
+    "parse": {
+      "kind": "parse",
+      "summary": {
+        "pt-BR": "Devolve a forma canônica (44 caracteres).",
+        "en": "Returns the canonical form (44 characters)."
+      },
+      "params": [
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "string"
+      },
+      "rules": [
+        "cteKey.R1",
+        "cteKey.R2",
+        "cteKey.R3",
+        "cteKey.R4",
+        "cteKey.R5",
+        "cteKey.R10"
+      ],
+      "errors": [
+        "invalid_input"
+      ]
+    },
+    "getInfo": {
+      "kind": "inspect",
+      "summary": {
+        "pt-BR": "Lê os campos de uma chave válida.",
+        "en": "Reads the fields of a valid key."
+      },
+      "params": [
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "record<CteKeyInfo>"
+      },
+      "rules": [
+        "cteKey.R1",
+        "cteKey.R2",
+        "cteKey.R3",
+        "cteKey.R4",
+        "cteKey.R5",
+        "cteKey.R6",
+        "cteKey.R7",
+        "cteKey.R8"
+      ],
+      "errors": [
+        "invalid_input",
+        "invalid_check_digit"
+      ]
+    },
+    "build": {
+      "kind": "build",
+      "summary": {
+        "pt-BR": "Monta uma chave de acesso de CT-e a partir dos campos e calcula o dígito verificador.",
+        "en": "Builds a CT-e access key from its fields and computes the check digit."
+      },
+      "params": [
+        {
+          "name": "fields",
+          "type": "record<CteKeyInput>",
+          "rule": "cteKey.R11"
+        }
+      ],
+      "returns": {
+        "type": "string"
+      },
+      "rules": [
+        "cteKey.R5",
+        "cteKey.R6",
+        "cteKey.R7",
+        "cteKey.R8",
+        "cteKey.R11",
+        "cteKey.R12",
+        "cteKey.R13",
+        "cteKey.R14",
+        "cteKey.R15",
+        "cteKey.R16",
+        "cteKey.R17"
+      ],
+      "errors": [
+        "invalid_argument"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "cteKey.isValid.0001",
+      "fn": "cteKey.isValid",
+      "args": [
+        "35260747300005000101570010000000011000000010"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cteKey.R1",
+        "cteKey.R4",
+        "cteKey.R5",
+        "cteKey.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R6"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0002",
+      "fn": "cteKey.isValid",
+      "args": [
+        "35260747300005000101570010000000011000000011"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cteKey.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R6"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0003",
+      "fn": "cteKey.isValid",
+      "args": [
+        "35260712ABC34501DE35570010000000011100000005"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cteKey.R4",
+        "cteKey.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R4"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0004",
+      "fn": "cteKey.isValid",
+      "args": [
+        "35260712abc34501de35570010000000011100000005"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cteKey.R3",
+        "cteKey.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R3"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0005",
+      "fn": "cteKey.isValid",
+      "args": [
+        "35260700017286809725579200000000011100000009"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cteKey.R4",
+        "cteKey.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R6"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0006",
+      "fn": "cteKey.isValid",
+      "args": [
+        "3526 0747 3000 0500 0101 5700 1000 0000 0110 0000 0010"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cteKey.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R2"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0007",
+      "fn": "cteKey.isValid",
+      "args": [
+        "35260747300005000101550010000000011000000013"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cteKey.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R5"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0008",
+      "fn": "cteKey.isValid",
+      "args": [
+        "52060433009911002506550120000007800267301615"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cteKey.R5",
+        "cteKey.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R5"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0009",
+      "fn": "cteKey.isValid",
+      "args": [
+        "35260747300005000101640010000000011000000012"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cteKey.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R5"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0010",
+      "fn": "cteKey.isValid",
+      "args": [
+        "35260747300005000101670010000000011000000013"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cteKey.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R5"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0011",
+      "fn": "cteKey.isValid",
+      "args": [
+        "35260747300005000101580010000000011000000014"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cteKey.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R5"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0012",
+      "fn": "cteKey.isValid",
+      "args": [
+        "3526074730000500010157001000000001100000001"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cteKey.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R1"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0013",
+      "fn": "cteKey.isValid",
+      "args": [
+        ""
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cteKey.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R1"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0014",
+      "fn": "cteKey.isValid",
+      "args": [
+        "A5260747300005000101570010000000011000000010"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cteKey.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R4"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0015",
+      "fn": "cteKey.isValid",
+      "args": [
+        "3526-0747300005000101570010000000011000000010"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cteKey.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R2"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0016",
+      "fn": "cteKey.isValid",
+      "args": [
+        "３5260747300005000101570010000000011000000010"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cteKey.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-4"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0017",
+      "fn": "cteKey.isValid",
+      "args": [
+        "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cteKey.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-8"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0018",
+      "fn": "cteKey.isValid",
+      "args": [
+        "35260747300005000101570010000000021000000018"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cteKey.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R6"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0019",
+      "fn": "cteKey.isValid",
+      "args": [
+        "35260747300005000101570010000000031000000015"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cteKey.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R6"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0020",
+      "fn": "cteKey.isValid",
+      "args": [
+        "35260747300005000101570010000000041000000012"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cteKey.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R6"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0021",
+      "fn": "cteKey.isValid",
+      "args": [
+        "35260747300005000101570010000000051000000010"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cteKey.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R6"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0022",
+      "fn": "cteKey.isValid",
+      "args": [
+        "35260747300005000101570010000000061000000017"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cteKey.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R6"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0023",
+      "fn": "cteKey.isValid",
+      "args": [
+        "35260747300005000101570010000000071000000014"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cteKey.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R6"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0024",
+      "fn": "cteKey.isValid",
+      "args": [
+        "35260747300005000101570010000000081000000011"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cteKey.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R6"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0025",
+      "fn": "cteKey.isValid",
+      "args": [
+        "35260747300005000101570010000000091000000019"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cteKey.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R6"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0026",
+      "fn": "cteKey.isValid",
+      "args": [
+        "35260747300005000101570010000000151000000016"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cteKey.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R6"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0027",
+      "fn": "cteKey.isValid",
+      "args": [
+        "35260747300005000101570010000000161000000013"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cteKey.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R6"
+      }
+    },
+    {
+      "id": "cteKey.isValid.0028",
+      "fn": "cteKey.isValid",
+      "args": [
+        "35260747300005000101570010000000171000000010"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cteKey.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R6"
+      }
+    },
+    {
+      "id": "cteKey.format.0001",
+      "fn": "cteKey.format",
+      "args": [
+        "35260747300005000101570010000000011000000010"
+      ],
+      "expect": {
+        "returns": "3526 0747 3000 0500 0101 5700 1000 0000 0110 0000 0010"
+      },
+      "rules": [
+        "cteKey.R1",
+        "cteKey.R5",
+        "cteKey.R9"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R9"
+      }
+    },
+    {
+      "id": "cteKey.format.0002",
+      "fn": "cteKey.format",
+      "args": [
+        "35260712abc34501de35570010000000011100000005"
+      ],
+      "expect": {
+        "returns": "3526 0712 ABC3 4501 DE35 5700 1000 0000 0111 0000 0005"
+      },
+      "rules": [
+        "cteKey.R3",
+        "cteKey.R9"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R9"
+      }
+    },
+    {
+      "id": "cteKey.format.0003",
+      "fn": "cteKey.format",
+      "args": [
+        "35260747300005000101570010000000011000000011"
+      ],
+      "expect": {
+        "returns": "3526 0747 3000 0500 0101 5700 1000 0000 0110 0000 0011"
+      },
+      "rules": [
+        "cteKey.R9"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-SIG-2"
+      }
+    },
+    {
+      "id": "cteKey.format.0004",
+      "fn": "cteKey.format",
+      "args": [
+        "3526074730000500010157001000000001100000001"
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "cteKey.R1"
+        }
+      },
+      "rules": [
+        "cteKey.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R1"
+      }
+    },
+    {
+      "id": "cteKey.format.0005",
+      "fn": "cteKey.format",
+      "args": [
+        ""
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "cteKey.R1"
+        }
+      },
+      "rules": [
+        "cteKey.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R1"
+      }
+    },
+    {
+      "id": "cteKey.format.0006",
+      "fn": "cteKey.format",
+      "args": [
+        "35260747300005000101550010000000011000000013"
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "cteKey.R5"
+        }
+      },
+      "rules": [
+        "cteKey.R5"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R5"
+      }
+    },
+    {
+      "id": "cteKey.format.0007",
+      "fn": "cteKey.format",
+      "args": [
+        "3526-0747300005000101570010000000011000000010"
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "cteKey.R2"
+        }
+      },
+      "rules": [
+        "cteKey.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R2"
+      }
+    },
+    {
+      "id": "cteKey.parse.0001",
+      "fn": "cteKey.parse",
+      "args": [
+        "3526 0747 3000 0500 0101 5700 1000 0000 0110 0000 0010"
+      ],
+      "expect": {
+        "returns": "35260747300005000101570010000000011000000010"
+      },
+      "rules": [
+        "cteKey.R2",
+        "cteKey.R10"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-6"
+      }
+    },
+    {
+      "id": "cteKey.parse.0002",
+      "fn": "cteKey.parse",
+      "args": [
+        "35260712abc34501de35570010000000011100000005"
+      ],
+      "expect": {
+        "returns": "35260712ABC34501DE35570010000000011100000005"
+      },
+      "rules": [
+        "cteKey.R3",
+        "cteKey.R10"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R3"
+      }
+    },
+    {
+      "id": "cteKey.parse.0003",
+      "fn": "cteKey.parse",
+      "args": [
+        "35260747300005000101570010000000011000000011"
+      ],
+      "expect": {
+        "returns": "35260747300005000101570010000000011000000011"
+      },
+      "rules": [
+        "cteKey.R10"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-SIG-2"
+      }
+    },
+    {
+      "id": "cteKey.parse.0004",
+      "fn": "cteKey.parse",
+      "args": [
+        "3526074730000500010157001000000001100000001"
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "cteKey.R1"
+        }
+      },
+      "rules": [
+        "cteKey.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R1"
+      }
+    },
+    {
+      "id": "cteKey.parse.0005",
+      "fn": "cteKey.parse",
+      "args": [
+        "A5260747300005000101570010000000011000000010"
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "cteKey.R4"
+        }
+      },
+      "rules": [
+        "cteKey.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R4"
+      }
+    },
+    {
+      "id": "cteKey.parse.0006",
+      "fn": "cteKey.parse",
+      "args": [
+        "35260747300005000101550010000000011000000013"
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "cteKey.R5"
+        }
+      },
+      "rules": [
+        "cteKey.R5"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R5"
+      }
+    },
+    {
+      "id": "cteKey.parse.0007",
+      "fn": "cteKey.parse",
+      "args": [
+        "35260747300005000101570010000000011000000010🙂"
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "cteKey.R2"
+        }
+      },
+      "rules": [
+        "cteKey.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R2"
+      }
+    },
+    {
+      "id": "cteKey.parse.0008",
+      "fn": "cteKey.parse",
+      "args": [
+        "35260747300005000101²70010000000011000000010"
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "cteKey.R2"
+        }
+      },
+      "rules": [
+        "cteKey.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R2"
+      }
+    },
+    {
+      "id": "cteKey.parse.0009",
+      "fn": "cteKey.parse",
+      "args": [
+        "3526 0747 3000 0500 0101 5700 1000 0000 0110 0000 0010                                                                                                                                                                                                                                      "
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "cteKey.R1"
+        }
+      },
+      "rules": [
+        "cteKey.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R1"
+      }
+    },
+    {
+      "id": "cteKey.getInfo.0001",
+      "fn": "cteKey.getInfo",
+      "args": [
+        "35260747300005000101570010000000011000000010"
+      ],
+      "expect": {
+        "returns": {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001",
+          "checkDigit": "0"
+        }
+      },
+      "rules": [
+        "cteKey.R6",
+        "cteKey.R7",
+        "cteKey.R8"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R7"
+      }
+    },
+    {
+      "id": "cteKey.getInfo.0002",
+      "fn": "cteKey.getInfo",
+      "args": [
+        "35260712ABC34501DE35570010000000011100000005"
+      ],
+      "expect": {
+        "returns": {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "12ABC34501DE35",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "10000000",
+          "checkDigit": "5"
+        }
+      },
+      "rules": [
+        "cteKey.R4",
+        "cteKey.R7"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R7"
+      }
+    },
+    {
+      "id": "cteKey.getInfo.0003",
+      "fn": "cteKey.getInfo",
+      "args": [
+        "35260700017286809725579200000000011100000009"
+      ],
+      "expect": {
+        "returns": {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "00017286809725",
+          "model": "57",
+          "series": "920",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "10000000",
+          "checkDigit": "9"
+        }
+      },
+      "rules": [
+        "cteKey.R7"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R7"
+      }
+    },
+    {
+      "id": "cteKey.getInfo.0004",
+      "fn": "cteKey.getInfo",
+      "args": [
+        "35260747300005000101570010000000017123456780"
+      ],
+      "expect": {
+        "returns": {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "7",
+          "numericCode": "12345678",
+          "checkDigit": "0"
+        }
+      },
+      "rules": [
+        "cteKey.R7"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R7"
+      }
+    },
+    {
+      "id": "cteKey.getInfo.0005",
+      "fn": "cteKey.getInfo",
+      "args": [
+        "35260747300005000101570010000000011000000011"
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_check_digit",
+          "rule": "cteKey.R6"
+        }
+      },
+      "rules": [
+        "cteKey.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R6"
+      }
+    },
+    {
+      "id": "cteKey.getInfo.0006",
+      "fn": "cteKey.getInfo",
+      "args": [
+        "35260747300005000101550010000000011000000013"
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "cteKey.R5"
+        }
+      },
+      "rules": [
+        "cteKey.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R5"
+      }
+    },
+    {
+      "id": "cteKey.getInfo.0007",
+      "fn": "cteKey.getInfo",
+      "args": [
+        ""
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "cteKey.R1"
+        }
+      },
+      "rules": [
+        "cteKey.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R1"
+      }
+    },
+    {
+      "id": "cteKey.build.0001",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "35260747300005000101570010000000011000000010"
+      },
+      "rules": [
+        "cteKey.R6",
+        "cteKey.R7",
+        "cteKey.R8",
+        "cteKey.R11"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R11"
+      }
+    },
+    {
+      "id": "cteKey.build.0002",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "1",
+          "number": "1",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "35260747300005000101570010000000011000000010"
+      },
+      "rules": [
+        "cteKey.R11",
+        "cteKey.R15"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R15"
+      }
+    },
+    {
+      "id": "cteKey.build.0003",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47.300.005/0001-01",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "35260747300005000101570010000000011000000010"
+      },
+      "rules": [
+        "cteKey.R14"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R14"
+      }
+    },
+    {
+      "id": "cteKey.build.0004",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "12ABC34501DE35",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "10000000"
+        }
+      ],
+      "expect": {
+        "returns": "35260712ABC34501DE35570010000000011100000005"
+      },
+      "rules": [
+        "cteKey.R14"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R14"
+      }
+    },
+    {
+      "id": "cteKey.build.0005",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "12.abc.345/01de-35",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "10000000"
+        }
+      ],
+      "expect": {
+        "returns": "35260712ABC34501DE35570010000000011100000005"
+      },
+      "rules": [
+        "cteKey.R14"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R14"
+      }
+    },
+    {
+      "id": "cteKey.build.0006",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "172.868.097-25",
+          "model": "57",
+          "series": "920",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "10000000"
+        }
+      ],
+      "expect": {
+        "returns": "35260700017286809725579200000000011100000009"
+      },
+      "rules": [
+        "cteKey.R14"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R14"
+      }
+    },
+    {
+      "id": "cteKey.build.0007",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "00017286809725",
+          "model": "57",
+          "series": "920",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "10000000"
+        }
+      ],
+      "expect": {
+        "returns": "35260700017286809725579200000000011100000009"
+      },
+      "rules": [
+        "cteKey.R14"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R14"
+      }
+    },
+    {
+      "id": "cteKey.build.0008",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "0",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "35260747300005000101570000000000011000000014"
+      },
+      "rules": [
+        "cteKey.R15"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R15"
+      }
+    },
+    {
+      "id": "cteKey.build.0009",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "999",
+          "number": "999999999",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "35260747300005000101579999999999991000000010"
+      },
+      "rules": [
+        "cteKey.R15"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R15"
+      }
+    },
+    {
+      "id": "cteKey.build.0010",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "53",
+          "yearMonth": "2009-01",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "53090147300005000101570010000000011000000016"
+      },
+      "rules": [
+        "cteKey.R12",
+        "cteKey.R13"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R13"
+      }
+    },
+    {
+      "id": "cteKey.build.0011",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "11",
+          "yearMonth": "2099-12",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "11991247300005000101570010000000011000000016"
+      },
+      "rules": [
+        "cteKey.R12",
+        "cteKey.R13"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R13"
+      }
+    },
+    {
+      "id": "cteKey.build.0012",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "0",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R16"
+        }
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0013",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "35260747300005000101570010000000011000000010"
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0014",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "2",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R16"
+        }
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0015",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "3",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "35260747300005000101570010000000013000000017"
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0016",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "4",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "35260747300005000101570010000000014000000015"
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0017",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "5",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "35260747300005000101570010000000015000000013"
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0018",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "6",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R16"
+        }
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0019",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "7",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "35260747300005000101570010000000017000000010"
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0020",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "8",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "35260747300005000101570010000000018000000018"
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0021",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "9",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R16"
+        }
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0022",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "64",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "0",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R16"
+        }
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0023",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "64",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "35260747300005000101640010000000011000000012"
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0024",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "64",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "2",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "35260747300005000101640010000000012000000010"
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0025",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "64",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "4",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R16"
+        }
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0026",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "64",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "6",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R16"
+        }
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0027",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "64",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "7",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "35260747300005000101640010000000017000000011"
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0028",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "64",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "8",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "35260747300005000101640010000000018000000010"
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0029",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "64",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "9",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R16"
+        }
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0030",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "67",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "0",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R16"
+        }
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0031",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "67",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "35260747300005000101670010000000011000000013"
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0032",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "67",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "2",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R16"
+        }
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0033",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "67",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "3",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R16"
+        }
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0034",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "67",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "4",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R16"
+        }
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0035",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "67",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "5",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "35260747300005000101670010000000015000000016"
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0036",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "67",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "6",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R16"
+        }
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0037",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "67",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "7",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "35260747300005000101670010000000017000000012"
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0038",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "67",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "8",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "returns": "35260747300005000101670010000000018000000010"
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0039",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "67",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "9",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R16"
+        }
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0040",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "20",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R12"
+        }
+      },
+      "rules": [
+        "cteKey.R12"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R12"
+      }
+    },
+    {
+      "id": "cteKey.build.0041",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "SP",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R12"
+        }
+      },
+      "rules": [
+        "cteKey.R12"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R12"
+      }
+    },
+    {
+      "id": "cteKey.build.0042",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R12"
+        }
+      },
+      "rules": [
+        "cteKey.R12"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R12"
+      }
+    },
+    {
+      "id": "cteKey.build.0043",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": " 35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R12"
+        }
+      },
+      "rules": [
+        "cteKey.R12"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R12"
+      }
+    },
+    {
+      "id": "cteKey.build.0044",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-13",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R13"
+        }
+      },
+      "rules": [
+        "cteKey.R13"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R13"
+      }
+    },
+    {
+      "id": "cteKey.build.0045",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-00",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R13"
+        }
+      },
+      "rules": [
+        "cteKey.R13"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R13"
+      }
+    },
+    {
+      "id": "cteKey.build.0046",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2008-12",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R13"
+        }
+      },
+      "rules": [
+        "cteKey.R13"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R13"
+      }
+    },
+    {
+      "id": "cteKey.build.0047",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2100-01",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R13"
+        }
+      },
+      "rules": [
+        "cteKey.R13"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R13"
+      }
+    },
+    {
+      "id": "cteKey.build.0048",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2607",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R13"
+        }
+      },
+      "rules": [
+        "cteKey.R13"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R13"
+      }
+    },
+    {
+      "id": "cteKey.build.0049",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-7",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R13"
+        }
+      },
+      "rules": [
+        "cteKey.R13"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R13"
+      }
+    },
+    {
+      "id": "cteKey.build.0050",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000102",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R14"
+        }
+      },
+      "rules": [
+        "cteKey.R14"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R14"
+      }
+    },
+    {
+      "id": "cteKey.build.0051",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "00000000000000",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R14"
+        }
+      },
+      "rules": [
+        "cteKey.R14"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R14"
+      }
+    },
+    {
+      "id": "cteKey.build.0052",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "00000000000",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R14"
+        }
+      },
+      "rules": [
+        "cteKey.R14"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R14"
+      }
+    },
+    {
+      "id": "cteKey.build.0053",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "17286809726",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R14"
+        }
+      },
+      "rules": [
+        "cteKey.R14"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R14"
+      }
+    },
+    {
+      "id": "cteKey.build.0054",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R14"
+        }
+      },
+      "rules": [
+        "cteKey.R14"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R14"
+      }
+    },
+    {
+      "id": "cteKey.build.0055",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "00117286809725",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R14"
+        }
+      },
+      "rules": [
+        "cteKey.R14"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R14"
+      }
+    },
+    {
+      "id": "cteKey.build.0056",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R15"
+        }
+      },
+      "rules": [
+        "cteKey.R15"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R15"
+      }
+    },
+    {
+      "id": "cteKey.build.0057",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "1000",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R15"
+        }
+      },
+      "rules": [
+        "cteKey.R15"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R15"
+      }
+    },
+    {
+      "id": "cteKey.build.0058",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "A",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R15"
+        }
+      },
+      "rules": [
+        "cteKey.R15"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R15"
+      }
+    },
+    {
+      "id": "cteKey.build.0059",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "１",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R15"
+        }
+      },
+      "rules": [
+        "cteKey.R15"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R15"
+      }
+    },
+    {
+      "id": "cteKey.build.0060",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "0",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R15"
+        }
+      },
+      "rules": [
+        "cteKey.R15"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R15"
+      }
+    },
+    {
+      "id": "cteKey.build.0061",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000000",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R15"
+        }
+      },
+      "rules": [
+        "cteKey.R15"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R15"
+      }
+    },
+    {
+      "id": "cteKey.build.0062",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R15"
+        }
+      },
+      "rules": [
+        "cteKey.R15"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R15"
+      }
+    },
+    {
+      "id": "cteKey.build.0063",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "1000000000",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R15"
+        }
+      },
+      "rules": [
+        "cteKey.R15"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R15"
+      }
+    },
+    {
+      "id": "cteKey.build.0064",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "-1",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R15"
+        }
+      },
+      "rules": [
+        "cteKey.R15"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R15"
+      }
+    },
+    {
+      "id": "cteKey.build.0065",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R16"
+        }
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0066",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "11",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R16"
+        }
+      },
+      "rules": [
+        "cteKey.R16"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R16"
+      }
+    },
+    {
+      "id": "cteKey.build.0067",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "1"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R17"
+        }
+      },
+      "rules": [
+        "cteKey.R17"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R17"
+      }
+    },
+    {
+      "id": "cteKey.build.0068",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "123456789"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R17"
+        }
+      },
+      "rules": [
+        "cteKey.R17"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R17"
+      }
+    },
+    {
+      "id": "cteKey.build.0069",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "1234567a"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R17"
+        }
+      },
+      "rules": [
+        "cteKey.R17"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R17"
+      }
+    },
+    {
+      "id": "cteKey.build.0070",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "55",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R5"
+        }
+      },
+      "rules": [
+        "cteKey.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R5"
+      }
+    },
+    {
+      "id": "cteKey.build.0071",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "58",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R5"
+        }
+      },
+      "rules": [
+        "cteKey.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R5"
+      }
+    },
+    {
+      "id": "cteKey.build.0072",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R5"
+        }
+      },
+      "rules": [
+        "cteKey.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cteKey.R5"
+      }
+    },
+    {
+      "id": "cteKey.build.0073",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R11"
+        }
+      },
+      "rules": [
+        "cteKey.R11"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R11"
+      }
+    },
+    {
+      "id": "cteKey.build.0074",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R11"
+        }
+      },
+      "rules": [
+        "cteKey.R11"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R11"
+      }
+    },
+    {
+      "id": "cteKey.build.0075",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "0",
+          "emissionType": "1",
+          "numericCode": "x"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R15"
+        }
+      },
+      "rules": [
+        "cteKey.R11",
+        "cteKey.R15"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cteKey.R11"
+      }
+    },
+    {
+      "id": "cteKey.build.0076",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": "000000001",
+          "emissionType": "1",
+          "numericCode": "00000001",
+          "serie": "1"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-1"
+        }
+      },
+      "rules": [
+        "cteKey.R11"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-OPT-1"
+      },
+      "tags": [
+        "unknown-option"
+      ]
+    },
+    {
+      "id": "cteKey.build.0077",
+      "fn": "cteKey.build",
+      "args": [
+        {
+          "uf": "35",
+          "yearMonth": "2026-07",
+          "issuer": "47300005000101",
+          "model": "57",
+          "series": "001",
+          "number": 1,
+          "emissionType": "1",
+          "numericCode": "00000001"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R11"
+        }
+      },
+      "rules": [
+        "cteKey.R11"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-1"
+      },
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "cteKey.build.0078",
+      "fn": "cteKey.build",
+      "args": [
+        null
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R11"
+        }
+      },
+      "rules": [
+        "cteKey.R11"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-ERR-3"
+      }
+    },
+    {
+      "id": "cteKey.build.0079",
+      "fn": "cteKey.build",
+      "args": [
+        []
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "cteKey.R11"
+        }
+      },
+      "rules": [
+        "cteKey.R11"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-ERR-3"
+      }
+    }
+  ]
+}

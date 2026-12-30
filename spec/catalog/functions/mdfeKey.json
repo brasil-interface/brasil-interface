@@ -1,0 +1,107 @@
+[
+ {
+  "id": "mdfeKey.build",
+  "domain": "mdfeKey",
+  "op": "build",
+  "family": "fiscal-keys",
+  "kind": "build",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "mdfe-moc-300b",
+   "mdfe-moc-300b-anexo-i",
+   "nfe-ntcj-2025-001"
+  ],
+  "note": ""
+ },
+ {
+  "id": "mdfeKey.format",
+  "domain": "mdfeKey",
+  "op": "format",
+  "family": "fiscal-keys",
+  "kind": "format",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "mdfe-moc-300b",
+   "mdfe-moc-300b-anexo-i",
+   "nfe-ntcj-2025-001"
+  ],
+  "note": ""
+ },
+ {
+  "id": "mdfeKey.getInfo",
+  "domain": "mdfeKey",
+  "op": "getInfo",
+  "family": "fiscal-keys",
+  "kind": "inspect",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "mdfe-moc-300b",
+   "mdfe-moc-300b-anexo-i",
+   "nfe-ntcj-2025-001"
+  ],
+  "note": ""
+ },
+ {
+  "id": "mdfeKey.isValid",
+  "domain": "mdfeKey",
+  "op": "isValid",
+  "family": "fiscal-keys",
+  "kind": "predicate",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "mdfe-moc-300b",
+   "mdfe-moc-300b-anexo-i",
+   "nfe-ntcj-2025-001"
+  ],
+  "note": ""
+ },
+ {
+  "id": "mdfeKey.parse",
+  "domain": "mdfeKey",
+  "op": "parse",
+  "family": "fiscal-keys",
+  "kind": "parse",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "mdfe-moc-300b",
+   "mdfe-moc-300b-anexo-i",
+   "nfe-ntcj-2025-001"
+  ],
+  "note": ""
+ }
+]

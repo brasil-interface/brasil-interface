@@ -34,6 +34,6 @@ internal static class PixCodeRegistry
         {
             ["pixCode.isValid"] = r => PixCode.IsValid(Args.Str(r, 0)),
             ["pixCode.getInfo"] = r => PixCode.GetInfo(Args.Str(r, 0)),
-            ["pixCode.build"] = r => PixCode.Build(Args.Record<PixCodeInput>(r, 0)),
+            ["pixCode.build"] = r => PixCode.Build(Args.Record<PixCodeInput>(r, 0, "pixCode.R34")),
         };
 }
