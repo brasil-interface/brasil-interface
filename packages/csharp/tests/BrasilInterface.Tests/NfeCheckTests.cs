@@ -59,4 +59,30 @@ public class NfeCheckTests
         Assert.Equal(["negative_amount"], NfeCheck.Check(ValidKey, ValidIssuer, "", -100, 0, 0, 0, -100));
         Assert.Equal(["negative_amount"], NfeCheck.Check(ValidKey, ValidIssuer, "", 100, 0, 0, 0, -1));
     }
+
+    [Theory]
+    [InlineData("000")]
+    [InlineData("101")]
+    public void CheckItemReturnsEmptyForValidCstAndCsosn(string taxSituation) =>
+        Assert.Empty(NfeCheck.CheckItem("01012100", "5102", taxSituation, 2, 1000, 2000));
+
+    [Fact]
+    public void CheckItemReportsIssuesInFixedOrder() =>
+        Assert.Equal(
+            ["invalid_ncm", "invalid_cfop", "invalid_tax_situation", "item_total_mismatch"],
+            NfeCheck.CheckItem("00000000", "9999", "99", 2, 1000, 2500));
+
+    [Theory]
+    [InlineData(-1, 1000, -1000)]
+    [InlineData(2, -1, 2000)]
+    [InlineData(2, 1000, -1)]
+    public void CheckItemReportsNegativeAmountWithoutTotalMismatch(long quantity, long unitPrice, long total) =>
+        Assert.Equal(["negative_amount"], NfeCheck.CheckItem("01012100", "5102", "000", quantity, unitPrice, total));
+
+    [Fact]
+    public void CheckItemDoesNotOverflowOnLargeProducts()
+    {
+        const long half = 1L << 32;
+        Assert.Equal(["item_total_mismatch"], NfeCheck.CheckItem("01012100", "5102", "000", half, half, 0));
+    }
 }

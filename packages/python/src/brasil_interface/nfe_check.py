@@ -1,12 +1,13 @@
 # Copyright 2023-2026 Pietro Bondioli
-"""Pre-send NF-e field checker over already-read fields (nfeCheck.R1 to nfeCheck.R3)."""
+"""Pre-send NF-e field checker over already-read fields (nfeCheck.R1 to nfeCheck.R4)."""
 
-from brasil_interface import cnpj, cpf, nfe_key
+from brasil_interface import cfop, cnpj, cpf, csosn, cst, ncm, nfe_key
 from brasil_interface._normalise import trim
 from brasil_interface.errors import BrasilInterfaceError, ErrorKind
 
 __all__ = [
     "check",
+    "check_item",
     "expected_total",
 ]
 
@@ -77,4 +78,32 @@ def check(
         expected = products_total_cents - discount_cents - icms_deson_cents + additions_cents
         if invoice_total_cents != expected:
             issues.append("total_mismatch")
+    return issues
+
+
+def check_item(
+    ncm_code: str,
+    cfop_code: str,
+    tax_situation: str,
+    quantity: int,
+    unit_price_cents: int,
+    item_total_cents: int,
+) -> list[str]:
+    """Check NCM, CFOP, CST/CSOSN, and item total (`quantity * unit_price_cents`) (nfeCheck.R4)."""
+    issues: list[str] = []
+    if not ncm.is_valid(ncm_code):
+        issues.append("invalid_ncm")
+    if not cfop.is_valid(cfop_code):
+        issues.append("invalid_cfop")
+    if not cst.is_valid(tax_situation) and not csosn.is_valid(tax_situation):
+        issues.append("invalid_tax_situation")
+    amounts_ok = (
+        _is_non_negative_int(quantity)
+        and _is_non_negative_int(unit_price_cents)
+        and _is_non_negative_int(item_total_cents)
+    )
+    if not amounts_ok:
+        issues.append("negative_amount")
+    elif quantity * unit_price_cents != item_total_cents:
+        issues.append("item_total_mismatch")
     return issues

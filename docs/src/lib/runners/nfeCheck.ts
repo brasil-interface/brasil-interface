@@ -20,4 +20,13 @@ export default {
       Number(i.additionsCents),
       Number(i.invoiceTotalCents),
     ),
+  'nfeCheck.checkItem': (i) =>
+    nfeCheck.checkItem(
+      i.ncmCode,
+      i.cfopCode,
+      i.taxSituation,
+      Number(i.quantity),
+      Number(i.unitPriceCents),
+      Number(i.itemTotalCents),
+    ),
 } satisfies AreaRunners;

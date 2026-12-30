@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module BrasilInterface
-  # Pre-send NF-e field checker over already-read fields (nfeCheck.R1 to nfeCheck.R3, DEC-451).
+  # Pre-send NF-e field checker over already-read fields (nfeCheck.R1 to nfeCheck.R4, DEC-451).
   module NfeCheck
     module_function
 
@@ -62,6 +62,25 @@ module BrasilInterface
       else
         expected = products_total_cents - discount_cents - icms_deson_cents + additions_cents
         issues << "total_mismatch" unless invoice_total_cents == expected
+      end
+
+      issues
+    end
+
+    # Check NCM, CFOP, CST/CSOSN, and item total (quantity * unit_price_cents == item_total_cents) of one NF-e item (nfeCheck.R4).
+    def check_item(ncm_code, cfop_code, tax_situation, quantity, unit_price_cents, item_total_cents)
+      issues = [] #: Array[String]
+      issues << "invalid_ncm" unless Ncm.valid?(ncm_code)
+      issues << "invalid_cfop" unless Cfop.valid?(cfop_code)
+      issues << "invalid_tax_situation" unless Cst.valid?(tax_situation) || Csosn.valid?(tax_situation)
+
+      amounts_ok = non_negative_int?(quantity) &&
+        non_negative_int?(unit_price_cents) &&
+        non_negative_int?(item_total_cents)
+      if !amounts_ok
+        issues << "negative_amount"
+      elsif quantity * unit_price_cents != item_total_cents
+        issues << "item_total_mismatch"
       end
 
       issues

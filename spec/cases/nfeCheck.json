@@ -113,6 +113,56 @@
    }
   },
   {
+   "id": "nfeCheck.checkItem.0001",
+   "fn": "nfeCheck.checkItem",
+   "args": [
+    "01012100",
+    "5102",
+    "000",
+    2,
+    1000,
+    2000
+   ],
+   "expect": {
+    "returns": []
+   },
+   "rules": [
+    "nfeCheck.R1",
+    "nfeCheck.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "nfeCheck.R4"
+   }
+  },
+  {
+   "id": "nfeCheck.checkItem.0002",
+   "fn": "nfeCheck.checkItem",
+   "args": [
+    "00000000",
+    "9999",
+    "99",
+    2,
+    1000,
+    2500
+   ],
+   "expect": {
+    "returns": [
+     "invalid_ncm",
+     "invalid_cfop",
+     "invalid_tax_situation",
+     "item_total_mismatch"
+    ]
+   },
+   "rules": [
+    "nfeCheck.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "nfeCheck.R4"
+   }
+  },
+  {
    "id": "nfeCheck.expectedTotal.0001",
    "fn": "nfeCheck.expectedTotal",
    "args": [

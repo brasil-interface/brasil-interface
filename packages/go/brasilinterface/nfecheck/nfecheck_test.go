@@ -2,6 +2,7 @@ package nfecheck_test
 
 import (
 	"errors"
+	"math"
 	"slices"
 	"testing"
 
@@ -67,6 +68,34 @@ func TestCheck(t *testing.T) {
 		got := nfecheck.Check(c.key, c.issuer, c.recipient, c.prod, c.disc, c.deson, c.add, c.total)
 		if !slices.Equal(got, c.want) {
 			t.Errorf("%s: Check = %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
+func TestCheckItem(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct {
+		name     string
+		ncmCode  string
+		cfopCode string
+		tax      string
+		qty      int64
+		price    int64
+		total    int64
+		want     []string
+	}{
+		{"valid cst", "01012100", "5102", "000", 2, 1000, 2000, []string{}},
+		{"valid csosn", "01012100", "5102", "102", 2, 1000, 2000, []string{}},
+		{
+			"multiple issues in order", "00000000", "9999", "99", 2, 1000, 2500,
+			[]string{"invalid_ncm", "invalid_cfop", "invalid_tax_situation", "item_total_mismatch"},
+		},
+		{"negative qty", "01012100", "5102", "000", -1, 1000, -1000, []string{"negative_amount"}},
+		{"overflow product", "01012100", "5102", "000", math.MaxInt64, 2, 0, []string{"item_total_mismatch"}},
+	} {
+		got := nfecheck.CheckItem(c.ncmCode, c.cfopCode, c.tax, c.qty, c.price, c.total)
+		if !slices.Equal(got, c.want) {
+			t.Errorf("%s: CheckItem = %v, want %v", c.name, got, c.want)
 		}
 	}
 }

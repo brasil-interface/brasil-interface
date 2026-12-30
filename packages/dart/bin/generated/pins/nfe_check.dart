@@ -20,3 +20,12 @@ typedef PinNfeCheckCheck = List<String> Function(
   int invoiceTotalCents,
 );
 const PinNfeCheckCheck pinNfeCheckCheck = nfe_check.check;
+typedef PinNfeCheckCheckItem = List<String> Function(
+  String ncmCode,
+  String cfopCode,
+  String taxSituation,
+  int quantity,
+  int unitPriceCents,
+  int itemTotalCents,
+);
+const PinNfeCheckCheckItem pinNfeCheckCheckItem = nfe_check.checkItem;

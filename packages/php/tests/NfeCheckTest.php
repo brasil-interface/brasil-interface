@@ -79,4 +79,42 @@ final class NfeCheckTest extends TestCase
             NfeCheck::check(self::VALID_KEY, '47300005000101', '', 100, 0, 0, 0, -1),
         );
     }
+
+    public function testCheckItemReturnsEmptyListForValidFields(): void
+    {
+        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '000', 2, 1000, 2000));
+        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '102', 0, 1000, 0));
+    }
+
+    public function testCheckItemReportsIssuesInFixedOrder(): void
+    {
+        self::assertSame(
+            ['invalid_ncm', 'invalid_cfop', 'invalid_tax_situation', 'item_total_mismatch'],
+            NfeCheck::checkItem('00000000', '9999', '99', 2, 1000, 2500),
+        );
+        self::assertSame(
+            ['negative_amount'],
+            NfeCheck::checkItem('01012100', '5102', '000', -1, 1000, -1000),
+        );
+        self::assertSame(
+            ['negative_amount'],
+            NfeCheck::checkItem('01012100', '5102', '000', 2, -1000, -2000),
+        );
+        self::assertSame(
+            ['negative_amount'],
+            NfeCheck::checkItem('01012100', '5102', '000', 2, 1000, -1),
+        );
+        self::assertSame(
+            ['negative_amount'],
+            NfeCheck::checkItem('01012100', '5102', '000', 1.5, 1000, 1500),
+        );
+        self::assertSame(
+            ['item_total_mismatch'],
+            NfeCheck::checkItem('01012100', '5102', '000', \PHP_INT_MAX, \PHP_INT_MAX, \PHP_INT_MAX),
+        );
+        self::assertSame(
+            ['item_total_mismatch'],
+            NfeCheck::checkItem('01012100', '5102', '000', 0, 1000, 1),
+        );
+    }
 }

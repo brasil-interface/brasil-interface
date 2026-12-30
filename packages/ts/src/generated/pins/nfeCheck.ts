@@ -19,3 +19,12 @@ type PinNfeCheckCheck = (
   invoiceTotalCents: number,
 ) => readonly string[];
 export const pinNfeCheckCheck: PinNfeCheckCheck = nfeCheck.check;
+type PinNfeCheckCheckItem = (
+  ncmCode: string,
+  cfopCode: string,
+  taxSituation: string,
+  quantity: number,
+  unitPriceCents: number,
+  itemTotalCents: number,
+) => readonly string[];
+export const pinNfeCheckCheckItem: PinNfeCheckCheckItem = nfeCheck.checkItem;

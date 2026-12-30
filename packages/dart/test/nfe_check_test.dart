@@ -51,16 +51,7 @@ void main() {
       isEmpty,
     );
     expect(
-      nfe_check.check(
-        _validKey,
-        _validCnpj,
-        _otherCnpj,
-        10000,
-        0,
-        0,
-        0,
-        10000,
-      ),
+      nfe_check.check(_validKey, _validCnpj, _otherCnpj, 10000, 0, 0, 0, 10000),
       isEmpty,
     );
   });
@@ -84,17 +75,45 @@ void main() {
         'total_mismatch',
       ],
     );
-    expect(
-      nfe_check.check(_validKey, _otherCnpj, '', 10000, 0, 0, 0, 10000),
-      ['issuer_key_mismatch'],
-    );
+    expect(nfe_check.check(_validKey, _otherCnpj, '', 10000, 0, 0, 0, 10000), [
+      'issuer_key_mismatch',
+    ]);
     expect(
       nfe_check.check(_validKey, '47300005000101', '', -100, 0, 0, 0, -100),
       ['negative_amount'],
     );
+    expect(nfe_check.check(_validKey, '47300005000101', '', 100, 0, 0, 0, -1), [
+      'negative_amount',
+    ]);
+  });
+
+  test('checkItem returns an empty list for valid fields', () {
     expect(
-      nfe_check.check(_validKey, '47300005000101', '', 100, 0, 0, 0, -1),
-      ['negative_amount'],
+      nfe_check.checkItem('01012100', '5102', '000', 2, 1000, 2000),
+      isEmpty,
     );
+    expect(nfe_check.checkItem('01012100', '5102', '102', 0, 1000, 0), isEmpty);
+  });
+
+  test('checkItem returns issues in fixed order (R4)', () {
+    expect(nfe_check.checkItem('00000000', '9999', '99', 2, 1000, 2500), [
+      'invalid_ncm',
+      'invalid_cfop',
+      'invalid_tax_situation',
+      'item_total_mismatch',
+    ]);
+    expect(nfe_check.checkItem('01012100', '5102', '000', -1, 1000, -1000), [
+      'negative_amount',
+    ]);
+    expect(nfe_check.checkItem('01012100', '5102', '000', 2, -1000, -2000), [
+      'negative_amount',
+    ]);
+    expect(nfe_check.checkItem('01012100', '5102', '000', 2, 1000, -1), [
+      'negative_amount',
+    ]);
+    const big = 1 << 40;
+    expect(nfe_check.checkItem('01012100', '5102', '000', big, big, big), [
+      'item_total_mismatch',
+    ]);
   });
 }

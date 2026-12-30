@@ -19,6 +19,25 @@
     "note": "Pre-send NF-e field checker over already-read fields (access key, issuer/recipient docs, MOC 7.0 W16-10 totals; DEC-451)."
   },
   {
+    "id": "nfeCheck.checkItem",
+    "domain": "nfeCheck",
+    "op": "checkItem",
+    "family": "documents-and-keys",
+    "kind": "inspect",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "official",
+    "sourceStatus": "read",
+    "sources": [
+      "nfe-moc-7-0-anexo-i-w16"
+    ],
+    "note": "Pre-send NF-e item checker (NCM, CFOP, CST/CSOSN, and quantity * unitPriceCents == itemTotalCents; DEC-451)."
+  },
+  {
     "id": "nfeCheck.expectedTotal",
     "domain": "nfeCheck",
     "op": "expectedTotal",

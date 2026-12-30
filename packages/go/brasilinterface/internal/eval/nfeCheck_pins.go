@@ -11,4 +11,5 @@ import (
 var (
 	_ func(int64, int64, int64, int64) (int64, error)                          = nfecheck.ExpectedTotal
 	_ func(string, string, string, int64, int64, int64, int64, int64) []string = nfecheck.Check
+	_ func(string, string, string, int64, int64, int64) []string               = nfecheck.CheckItem
 )

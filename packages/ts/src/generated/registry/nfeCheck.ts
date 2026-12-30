@@ -24,4 +24,17 @@ export const entries: Readonly<Record<string, Entry>> = {
         a[7] as number,
       ),
   },
+  "nfeCheck.checkItem": {
+    params: 6,
+    options: [],
+    call: (a) =>
+      nfeCheck.checkItem(
+        a[0] as string,
+        a[1] as string,
+        a[2] as string,
+        a[3] as number,
+        a[4] as number,
+        a[5] as number,
+      ),
+  },
 };

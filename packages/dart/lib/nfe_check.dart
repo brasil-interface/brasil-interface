@@ -1,11 +1,15 @@
-/// Pre-send NF-e field checker over already-read fields (nfeCheck.R1 to R3).
+/// Pre-send NF-e field checker over already-read fields (nfeCheck.R1 to R4).
 ///
 /// Import with a prefix:
 /// `import 'package:brasil_interface/nfe_check.dart' as nfe_check;`
 library;
 
+import 'package:brasil_interface/cfop.dart' as cfop;
 import 'package:brasil_interface/cnpj.dart' as cnpj;
 import 'package:brasil_interface/cpf.dart' as cpf;
+import 'package:brasil_interface/csosn.dart' as csosn;
+import 'package:brasil_interface/cst.dart' as cst;
+import 'package:brasil_interface/ncm.dart' as ncm;
 import 'package:brasil_interface/nfe_key.dart' as nfe_key;
 import 'package:brasil_interface/src/errors.dart';
 
@@ -83,6 +87,35 @@ List<String> check(
     if (invoiceTotalCents != expected) {
       issues.add('total_mismatch');
     }
+  }
+  return issues;
+}
+
+/// Checks NCM, CFOP, CST/CSOSN, and item total (`quantity * unitPriceCents ==
+/// itemTotalCents`) of one NF-e item (`nfeCheck.R4`).
+List<String> checkItem(
+  String ncmCode,
+  String cfopCode,
+  String taxSituation,
+  int quantity,
+  int unitPriceCents,
+  int itemTotalCents,
+) {
+  final issues = <String>[];
+  if (!ncm.isValid(ncmCode)) {
+    issues.add('invalid_ncm');
+  }
+  if (!cfop.isValid(cfopCode)) {
+    issues.add('invalid_cfop');
+  }
+  if (!cst.isValid(taxSituation) && !csosn.isValid(taxSituation)) {
+    issues.add('invalid_tax_situation');
+  }
+  if (quantity < 0 || unitPriceCents < 0 || itemTotalCents < 0) {
+    issues.add('negative_amount');
+  } else if (BigInt.from(quantity) * BigInt.from(unitPriceCents) !=
+      BigInt.from(itemTotalCents)) {
+    issues.add('item_total_mismatch');
   }
   return issues;
 }

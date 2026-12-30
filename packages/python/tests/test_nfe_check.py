@@ -1,5 +1,5 @@
 # Copyright 2023-2026 Pietro Bondioli
-"""Pre-send NF-e field checker (nfeCheck.R1 to nfeCheck.R3)."""
+"""Pre-send NF-e field checker (nfeCheck.R1 to nfeCheck.R4)."""
 
 import pytest
 
@@ -59,4 +59,26 @@ def test_check_reports_issues_in_fixed_order() -> None:
     ]
     assert nfe_check.check(KEY, ISSUER, "", 10000, 0, 0, 0, -1) == [
         "negative_amount"
+    ]
+
+
+def test_check_item_accepts_valid_codes_and_total() -> None:
+    """Valid NCM, CFOP, CST or CSOSN, and matching item total yield []."""
+    assert nfe_check.check_item("01012100", "5102", "000", 2, 1000, 2000) == []
+    assert nfe_check.check_item("01012100", "5102", "102", 2, 1000, 2000) == []
+
+
+def test_check_item_reports_issues_in_fixed_order() -> None:
+    """Returns issue codes in the order fixed by nfeCheck.R4."""
+    assert nfe_check.check_item("00000000", "9999", "99", 2, 1000, 2500) == [
+        "invalid_ncm",
+        "invalid_cfop",
+        "invalid_tax_situation",
+        "item_total_mismatch",
+    ]
+    assert nfe_check.check_item("01012100", "5102", "000", -1, 1000, -1000) == [
+        "negative_amount"
+    ]
+    assert nfe_check.check_item("01012100", "5102", "000", 2**63 - 1, 2, 0) == [
+        "item_total_mismatch"
     ]

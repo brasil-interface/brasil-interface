@@ -45,3 +45,23 @@ class PinNfeCheckCheck(Protocol):
 
 
 pin_nfe_check_check: PinNfeCheckCheck = nfe_check.check
+
+
+class PinNfeCheckCheckItem(Protocol):
+    """Signature of nfeCheck.checkItem. pyright checks the library against it."""
+
+    def __call__(
+        self,
+        ncm_code: str,
+        cfop_code: str,
+        tax_situation: str,
+        quantity: int,
+        unit_price_cents: int,
+        item_total_cents: int,
+        /,
+    ) -> list[str]:
+        """Call the function."""
+        ...
+
+
+pin_nfe_check_check_item: PinNfeCheckCheckItem = nfe_check.check_item

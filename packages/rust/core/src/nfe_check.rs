@@ -1,4 +1,4 @@
-//! Pre-send NF-e field checker over already-read fields (`nfeCheck.R1`-`nfeCheck.R3`).
+//! Pre-send NF-e field checker over already-read fields (`nfeCheck.R1`-`nfeCheck.R4`).
 //!
 //! ```
 //! use brasil_interface::nfe_check;
@@ -17,7 +17,7 @@
 
 use crate::Error;
 use crate::error::invalid_input;
-use crate::{cnpj, cpf, nfe_key};
+use crate::{cfop, cnpj, cpf, csosn, cst, ncm, nfe_key};
 
 /// Computes the expected NF-e total (`vNF`, MOC 7.0 Anexo I W16-10) in cents (`nfeCheck.R1`, `nfeCheck.R2`).
 ///
@@ -92,6 +92,34 @@ pub fn check(
     issues
 }
 
+/// Checks NCM, CFOP, CST/CSOSN, and item total (`quantity * unit_price_cents == item_total_cents`) of one NF-e item (`nfeCheck.R4`).
+#[must_use]
+pub fn check_item(
+    ncm_code: &str,
+    cfop_code: &str,
+    tax_situation: &str,
+    quantity: i64,
+    unit_price_cents: i64,
+    item_total_cents: i64,
+) -> Vec<String> {
+    let mut issues = Vec::new();
+    if !ncm::is_valid(ncm_code) {
+        issues.push("invalid_ncm".to_owned());
+    }
+    if !cfop::is_valid(cfop_code) {
+        issues.push("invalid_cfop".to_owned());
+    }
+    if !cst::is_valid(tax_situation) && !csosn::is_valid(tax_situation) {
+        issues.push("invalid_tax_situation".to_owned());
+    }
+    if quantity < 0 || unit_price_cents < 0 || item_total_cents < 0 {
+        issues.push("negative_amount".to_owned());
+    } else if i128::from(quantity) * i128::from(unit_price_cents) != i128::from(item_total_cents) {
+        issues.push("item_total_mismatch".to_owned());
+    }
+    issues
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -140,6 +168,29 @@ mod tests {
         assert_eq!(
             check(KEY, ISSUER, "", 10000, 0, 0, 0, -1),
             vec!["negative_amount"]
+        );
+    }
+
+    #[test]
+    fn check_item_reports_issues_in_fixed_order() {
+        assert!(check_item("01012100", "5102", "000", 2, 1000, 2000).is_empty());
+        assert!(check_item("01012100", "5102", "102", 2, 1000, 2000).is_empty());
+        assert_eq!(
+            check_item("00000000", "9999", "99", 2, 1000, 2500),
+            vec![
+                "invalid_ncm",
+                "invalid_cfop",
+                "invalid_tax_situation",
+                "item_total_mismatch",
+            ]
+        );
+        assert_eq!(
+            check_item("01012100", "5102", "000", -1, 1000, -1000),
+            vec!["negative_amount"]
+        );
+        assert_eq!(
+            check_item("01012100", "5102", "000", i64::MAX, 2, 0),
+            vec!["item_total_mismatch"]
         );
     }
 }

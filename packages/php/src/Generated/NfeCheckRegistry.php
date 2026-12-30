@@ -16,6 +16,7 @@ final class NfeCheckRegistry
         return [
             'nfeCheck.expectedTotal' => static fn(array $args, array $options): mixed => NfeCheck::expectedTotal(discountCents: $args[1], icmsDesonCents: $args[2], additionsCents: $args[3], productsTotalCents: $args[0]),
             'nfeCheck.check' => static fn(array $args, array $options): mixed => NfeCheck::check(issuerCnpj: \BrasilInterface\Generated\Readers::argText('issuerCnpj', $args[1]), recipientDocument: \BrasilInterface\Generated\Readers::argText('recipientDocument', $args[2]), productsTotalCents: $args[3], discountCents: $args[4], icmsDesonCents: $args[5], additionsCents: $args[6], invoiceTotalCents: $args[7], accessKey: \BrasilInterface\Generated\Readers::argText('accessKey', $args[0])),
+            'nfeCheck.checkItem' => static fn(array $args, array $options): mixed => NfeCheck::checkItem(cfopCode: \BrasilInterface\Generated\Readers::argText('cfopCode', $args[1]), taxSituation: \BrasilInterface\Generated\Readers::argText('taxSituation', $args[2]), quantity: $args[3], unitPriceCents: $args[4], itemTotalCents: $args[5], ncmCode: \BrasilInterface\Generated\Readers::argText('ncmCode', $args[0])),
         ];
     }
 
@@ -24,6 +25,7 @@ final class NfeCheckRegistry
     {
         return [
             'nfeCheck.check' => [],
+            'nfeCheck.checkItem' => [],
             'nfeCheck.expectedTotal' => [],
         ];
     }
@@ -33,6 +35,7 @@ final class NfeCheckRegistry
     {
         return [
             'nfeCheck.check' => ['accessKey', 'issuerCnpj', 'recipientDocument', 'productsTotalCents', 'discountCents', 'icmsDesonCents', 'additionsCents', 'invoiceTotalCents'],
+            'nfeCheck.checkItem' => ['ncmCode', 'cfopCode', 'taxSituation', 'quantity', 'unitPriceCents', 'itemTotalCents'],
             'nfeCheck.expectedTotal' => ['productsTotalCents', 'discountCents', 'icmsDesonCents', 'additionsCents'],
         ];
     }

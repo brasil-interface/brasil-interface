@@ -1,14 +1,19 @@
 // Package nfecheck checks access key, issuer/recipient documents, and MOC 7.0 Anexo I W16-10 total over already-read
-// NF-e fields (nfeCheck.R1 to nfeCheck.R3).
+// NF-e fields (nfeCheck.R1 to nfeCheck.R4).
 package nfecheck
 
 import (
+	"math/bits"
 	"strings"
 
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/cfop"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/cnpj"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/cpf"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/csosn"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/cst"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/internal/norm"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/ncm"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/nfekey"
 )
 
@@ -58,6 +63,30 @@ func Check(
 		expected := productsTotalCents - discountCents - icmsDesonCents + additionsCents
 		if invoiceTotalCents != expected {
 			issues = append(issues, "total_mismatch")
+		}
+	}
+	return issues
+}
+
+// CheckItem validates NCM, CFOP, CST/CSOSN, and item total (quantity * unitPriceCents == itemTotalCents)
+// of one NF-e item, returning issue codes in the fixed order of nfeCheck.R4.
+func CheckItem(ncmCode, cfopCode, taxSituation string, quantity, unitPriceCents, itemTotalCents int64) []string {
+	issues := []string{}
+	if !ncm.IsValid(ncmCode) {
+		issues = append(issues, "invalid_ncm")
+	}
+	if !cfop.IsValid(cfopCode) {
+		issues = append(issues, "invalid_cfop")
+	}
+	if !cst.IsValid(taxSituation) && !csosn.IsValid(taxSituation) {
+		issues = append(issues, "invalid_tax_situation")
+	}
+	if quantity < 0 || unitPriceCents < 0 || itemTotalCents < 0 {
+		issues = append(issues, "negative_amount")
+	} else {
+		hi, lo := bits.Mul64(uint64(quantity), uint64(unitPriceCents))
+		if hi != 0 || lo != uint64(itemTotalCents) {
+			issues = append(issues, "item_total_mismatch")
 		}
 	}
 	return issues

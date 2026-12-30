@@ -49,6 +49,25 @@ pub const COMMANDS: &[CommandSpec] = &[
         mcp_tool: "inspect",
         options: &[],
     },
+    CommandSpec {
+        id: "nfeCheck.checkItem",
+        domain: "nfeCheck",
+        op: "checkItem",
+        cli_domain: "nfe-check",
+        cli_op: "check-item",
+        params: &[
+            ("ncmCode", Kind::Text),
+            ("cfopCode", Kind::Text),
+            ("taxSituation", Kind::Text),
+            ("quantity", Kind::Int),
+            ("unitPriceCents", Kind::Int),
+            ("itemTotalCents", Kind::Int),
+        ],
+        summary: "Checks codes (NCM, CFOP, CST/CSOSN) and total (`quantity * unitPriceCents`) of one NF-e item.",
+        help: "Checks codes (NCM, CFOP, CST/CSOSN) and total (`quantity * unitPriceCents`) of one NF-e item.\n\nProvenance: official, sources: MOC 7.0 Anexo I — Regra W16-10 (Total da NF-e).",
+        mcp_tool: "inspect",
+        options: &[],
+    },
 ];
 
 pub const MCP_MEMBERS: &[McpMember] = &[
@@ -66,12 +85,20 @@ pub const MCP_MEMBERS: &[McpMember] = &[
         output: "{\"type\":\"array\",\"items\":{\"type\":\"string\"}}",
         object: false,
     },
+    McpMember {
+        tool: "inspect",
+        line: "- nfeCheck.checkItem(ncmCode, cfopCode, taxSituation, quantity, unitPriceCents, itemTotalCents): Checks codes (NCM, CFOP, CST/CSOSN) and total (`quantity * unitPriceCents`) of one NF-e item. Provenance: official, sources: MOC 7.0 Anexo I — Regra W16-10 (Total da NF-e).",
+        input: "{\"type\":\"object\",\"properties\":{\"domain\":{\"type\":\"string\",\"const\":\"nfeCheck\"},\"op\":{\"type\":\"string\",\"const\":\"checkItem\"},\"args\":{\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"},{\"type\":\"string\"},{\"type\":\"string\"},{\"type\":\"integer\"},{\"type\":\"integer\"},{\"type\":\"integer\"}],\"items\":false,\"minItems\":6,\"maxItems\":6},\"options\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}},\"required\":[\"domain\",\"op\",\"args\"],\"additionalProperties\":false}",
+        output: "{\"type\":\"array\",\"items\":{\"type\":\"string\"}}",
+        object: false,
+    },
 ];
 
 pub(super) fn call(op: &str, request: &Request) -> Result<Value, Failure> {
     match op {
         "expectedTotal" => call_nfe_check_expected_total(request),
         "check" => call_nfe_check_check(request),
+        "checkItem" => call_nfe_check_check_item(request),
         _ => Err(request.unknown()),
     }
 }
@@ -95,5 +122,16 @@ fn call_nfe_check_check(request: &Request) -> Result<Value, Failure> {
     let invoice_total_cents = request.int(7);
     let access_key = request.text(0)?;
     let result = nfe_check::check(access_key, issuer_cnpj, recipient_document, products_total_cents, discount_cents, icms_deson_cents, additions_cents, invoice_total_cents);
+    Ok(Value::from(result))
+}
+
+fn call_nfe_check_check_item(request: &Request) -> Result<Value, Failure> {
+    let cfop_code = request.text(1)?;
+    let tax_situation = request.text(2)?;
+    let quantity = request.int(3);
+    let unit_price_cents = request.int(4);
+    let item_total_cents = request.int(5);
+    let ncm_code = request.text(0)?;
+    let result = nfe_check::check_item(ncm_code, cfop_code, tax_situation, quantity, unit_price_cents, item_total_cents);
     Ok(Value::from(result))
 }

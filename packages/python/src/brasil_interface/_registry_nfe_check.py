@@ -20,4 +20,9 @@ ENTRIES: Final[
         8,
         (),
     ),
+    "nfeCheck.checkItem": (
+        lambda a, _o: nfe_check.check_item(a[0], a[1], a[2], a[3], a[4], a[5]),
+        6,
+        (),
+    ),
 }

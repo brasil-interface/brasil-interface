@@ -33,4 +33,14 @@ describe("nfeCheck", () => {
       ),
     ).toEqual(["issuer_key_mismatch"]);
   });
+
+  it("checks item NCM, CFOP, CST/CSOSN, and item total", () => {
+    expect(nfeCheck.checkItem("01012100", "5102", "000", 2, 1000, 2000)).toEqual([]);
+    expect(nfeCheck.checkItem("00000000", "9999", "99", 2, 1000, 2500)).toEqual([
+      "invalid_ncm",
+      "invalid_cfop",
+      "invalid_tax_situation",
+      "item_total_mismatch",
+    ]);
+  });
 });

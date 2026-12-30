@@ -1,6 +1,8 @@
+using System.Numerics;
+
 namespace BrasilInterface;
 
-/// <summary>Pre-send NF-e field checker over already-read fields (nfeCheck.R1 to R3, DEC-451).</summary>
+/// <summary>Pre-send NF-e field checker over already-read fields (nfeCheck.R1 to R4, DEC-451).</summary>
 public static class NfeCheck
 {
     /// <summary>
@@ -86,6 +88,46 @@ public static class NfeCheck
             {
                 issues.Add("total_mismatch");
             }
+        }
+
+        return issues;
+    }
+
+    /// <summary>
+    /// Checks NCM, CFOP, CST/CSOSN, and item total (<c>quantity * unitPriceCents == itemTotalCents</c>)
+    /// of one NF-e item, returning issue codes in fixed order (nfeCheck.R4).
+    /// </summary>
+    public static IReadOnlyList<string> CheckItem(
+        string? ncmCode,
+        string? cfopCode,
+        string? taxSituation,
+        long quantity,
+        long unitPriceCents,
+        long itemTotalCents)
+    {
+        List<string> issues = [];
+        if (!Ncm.IsValid(ncmCode))
+        {
+            issues.Add("invalid_ncm");
+        }
+
+        if (!Cfop.IsValid(cfopCode))
+        {
+            issues.Add("invalid_cfop");
+        }
+
+        if (!Cst.IsValid(taxSituation) && !Csosn.IsValid(taxSituation))
+        {
+            issues.Add("invalid_tax_situation");
+        }
+
+        if (quantity < 0 || unitPriceCents < 0 || itemTotalCents < 0)
+        {
+            issues.Add("negative_amount");
+        }
+        else if (new BigInteger(quantity) * new BigInteger(unitPriceCents) != new BigInteger(itemTotalCents))
+        {
+            issues.Add("item_total_mismatch");
         }
 
         return issues;

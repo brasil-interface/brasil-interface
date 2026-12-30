@@ -10,9 +10,11 @@ namespace BrasilInterface.Eval;
 // library fails to compile here.
 internal delegate long PinNfeCheckExpectedTotal(long productsTotalCents, long discountCents, long icmsDesonCents, long additionsCents);
 internal delegate IReadOnlyList<string> PinNfeCheckCheck(string? accessKey, string? issuerCnpj, string? recipientDocument, long productsTotalCents, long discountCents, long icmsDesonCents, long additionsCents, long invoiceTotalCents);
+internal delegate IReadOnlyList<string> PinNfeCheckCheckItem(string? ncmCode, string? cfopCode, string? taxSituation, long quantity, long unitPriceCents, long itemTotalCents);
 
 internal static partial class Pins
 {
     internal static readonly PinNfeCheckExpectedTotal NfeCheckExpectedTotal = NfeCheck.ExpectedTotal;
     internal static readonly PinNfeCheckCheck NfeCheckCheck = NfeCheck.Check;
+    internal static readonly PinNfeCheckCheckItem NfeCheckCheckItem = NfeCheck.CheckItem;
 }

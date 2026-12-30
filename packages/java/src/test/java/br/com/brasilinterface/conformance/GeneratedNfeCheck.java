@@ -15,18 +15,22 @@ final class GeneratedNfeCheck {
   /** The option keys each function declares. The JSON boundary rejects any other (C-OPT-1). */
   static final Map<String, Set<String>> OPTION_KEYS =
       Map.ofEntries(
-          Map.entry("nfeCheck.check", Set.of()), Map.entry("nfeCheck.expectedTotal", Set.of()));
+          Map.entry("nfeCheck.check", Set.of()),
+          Map.entry("nfeCheck.checkItem", Set.of()),
+          Map.entry("nfeCheck.expectedTotal", Set.of()));
 
   /** The arguments of each function, in order. */
   static final Map<String, List<String>> PARAMS =
       Map.ofEntries(
           Map.entry("nfeCheck.check", List.of("accessKey", "issuerCnpj", "recipientDocument", "productsTotalCents", "discountCents", "icmsDesonCents", "additionsCents", "invoiceTotalCents")),
+          Map.entry("nfeCheck.checkItem", List.of("ncmCode", "cfopCode", "taxSituation", "quantity", "unitPriceCents", "itemTotalCents")),
           Map.entry("nfeCheck.expectedTotal", List.of("productsTotalCents", "discountCents", "icmsDesonCents", "additionsCents")));
 
   static @Nullable Object dispatch(String fn, List<?> args, Map<?, ?> o) {
     return switch (fn) {
       case "nfeCheck.expectedTotal" -> nfeCheckExpectedTotal(args);
       case "nfeCheck.check" -> nfeCheckCheck(args);
+      case "nfeCheck.checkItem" -> nfeCheckCheckItem(args);
       default -> throw new IllegalArgumentException("unknown function: " + fn);
     };
   }
@@ -49,5 +53,15 @@ final class GeneratedNfeCheck {
     var additionsCents = Adapter.number(args, 6);
     var invoiceTotalCents = Adapter.number(args, 7);
     return NfeCheck.check(accessKey, issuerCnpj, recipientDocument, productsTotalCents, discountCents, icmsDesonCents, additionsCents, invoiceTotalCents);
+  }
+
+  private static @Nullable Object nfeCheckCheckItem(List<?> args) {
+    var ncmCode = Adapter.text(args, 0);
+    var cfopCode = Adapter.text(args, 1);
+    var taxSituation = Adapter.text(args, 2);
+    var quantity = Adapter.number(args, 3);
+    var unitPriceCents = Adapter.number(args, 4);
+    var itemTotalCents = Adapter.number(args, 5);
+    return NfeCheck.checkItem(ncmCode, cfopCode, taxSituation, quantity, unitPriceCents, itemTotalCents);
   }
 }

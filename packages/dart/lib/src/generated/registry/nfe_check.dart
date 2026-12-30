@@ -5,6 +5,7 @@ import 'package:brasil_interface/src/generated/registry.dart';
 /// The option names each function declares (C-OPT-1).
 const Map<String, List<String>> nfeCheckDeclared = {
   'nfeCheck.check': [],
+  'nfeCheck.checkItem': [],
   'nfeCheck.expectedTotal': [],
 };
 
@@ -19,6 +20,14 @@ const Map<String, List<String>> nfeCheckParams = {
     'icmsDesonCents',
     'additionsCents',
     'invoiceTotalCents',
+  ],
+  'nfeCheck.checkItem': [
+    'ncmCode',
+    'cfopCode',
+    'taxSituation',
+    'quantity',
+    'unitPriceCents',
+    'itemTotalCents',
   ],
   'nfeCheck.expectedTotal': [
     'productsTotalCents',
@@ -47,5 +56,14 @@ final Map<String, Entry> nfeCheckEntries = {
     final arg6 = readInt(a[6]);
     final arg7 = readInt(a[7]);
     return nfe_check.check(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+  },
+  'nfeCheck.checkItem': (a, o) {
+    final arg0 = readText(a, 0);
+    final arg1 = readText(a, 1);
+    final arg2 = readText(a, 2);
+    final arg3 = readInt(a[3]);
+    final arg4 = readInt(a[4]);
+    final arg5 = readInt(a[5]);
+    return nfe_check.checkItem(arg0, arg1, arg2, arg3, arg4, arg5);
   },
 };

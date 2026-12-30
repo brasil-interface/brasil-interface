@@ -1,6 +1,6 @@
 # Pre-send NF-e checker (`nfeCheck`)
 
-> Catalog (generated, do not edit): family `documents-and-keys` · `nfeCheck.check` (official, read), `nfeCheck.expectedTotal` (official, read)
+> Catalog (generated, do not edit): family `documents-and-keys` · `nfeCheck.check` (official, read), `nfeCheck.checkItem` (official, read), `nfeCheck.expectedTotal` (official, read)
 
 > This PT-BR text is the normative one (C-DOC-1). It must carry the same rule ids as `rules.pt-br.md`. This English text is a translation.
 
@@ -20,6 +20,7 @@ Pre-send validation over already-read NF-e fields (access key, issuer CNPJ, opti
 |---|---|---|---|---|
 | `nfeCheck.expectedTotal` | convert | `(productsTotalCents: int, discountCents: int, icmsDesonCents: int, additionsCents: int) -> int` | none | `invalid_input` |
 | `nfeCheck.check` | inspect | `(accessKey: string, issuerCnpj: string, recipientDocument: string, productsTotalCents: int, discountCents: int, icmsDesonCents: int, additionsCents: int, invoiceTotalCents: int) -> list<string>` | none | none |
+| `nfeCheck.checkItem` | inspect | `(ncmCode: string, cfopCode: string, taxSituation: string, quantity: int, unitPriceCents: int, itemTotalCents: int) -> list<string>` | none | none |
 
 ## Rules
 
@@ -28,6 +29,7 @@ Pre-send validation over already-read NF-e fields (access key, issuer CNPJ, opti
 | `nfeCheck.R1` | All monetary amounts are non-negative integer cents (`>= 0`). In `expectedTotal`, any negative amount raises `invalid_input`; in `check`, it adds `"negative_amount"` | check, expectedTotal | `nfe-moc-7-0-anexo-i-w16`, W16-10 | convention | n/a |
 | `nfeCheck.R2` | `expectedTotal` computes `vNF = productsTotalCents - discountCents - icmsDesonCents + additionsCents`, where `additionsCents = vST + vFCPST + vFrete + vSeg + vOutro + vII + vIPI + vIPIDevol + vServ` (MOC 7.0 Anexo I W16-10, Msg 610) | check, expectedTotal | `nfe-moc-7-0-anexo-i-w16`, W16-10 | official | read |
 | `nfeCheck.R3` | `check` validates `accessKey` via `nfeKey.isValid` (`"invalid_access_key"`), `issuerCnpj` via `cnpj.isValid` (`"invalid_issuer_cnpj"`), consistency between `accessKey` and `issuerCnpj` (`"issuer_key_mismatch"`), `recipientDocument` (when non-empty) via `cpf.isValid` or `cnpj.isValid` (`"invalid_recipient_document"`), negative amounts (`"negative_amount"`), and equality of `invoiceTotalCents` with R2 (`"total_mismatch"`), in this fixed order (DEC-451) | check | `nfe-moc-7-0-anexo-i-w16`, W16-10 | official | read |
+| `nfeCheck.R4` | `checkItem` validates `ncmCode` via `ncm.isValid` (`"invalid_ncm"`), `cfopCode` via `cfop.isValid` (`"invalid_cfop"`), `taxSituation` via `cst.isValid` or `csosn.isValid` (`"invalid_tax_situation"`), negative values in `quantity`, `unitPriceCents`, or `itemTotalCents` (`"negative_amount"`), and `quantity * unitPriceCents == itemTotalCents` (`"item_total_mismatch"`, MOC 7.0 Msg 629), in this fixed order (DEC-451) | checkItem | `nfe-moc-7-0-anexo-i-w16`, W16-10; Msg 629 | official | read |
 
 ## Edge cases
 

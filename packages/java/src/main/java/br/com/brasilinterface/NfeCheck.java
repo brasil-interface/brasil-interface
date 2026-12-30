@@ -1,10 +1,11 @@
 package br.com.brasilinterface;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
-/** Pre-send NF-e field checker over already-read fields (nfeCheck.R1 to R3, DEC-451). */
+/** Pre-send NF-e field checker over already-read fields (nfeCheck.R1 to R4, DEC-451). */
 public final class NfeCheck {
   private NfeCheck() {}
 
@@ -72,6 +73,37 @@ public final class NfeCheck {
       if (invoiceTotalCents != expected) {
         issues.add("total_mismatch");
       }
+    }
+    return List.copyOf(issues);
+  }
+
+  /**
+   * Checks NCM, CFOP, CST/CSOSN, and item total ({@code quantity * unitPriceCents ==
+   * itemTotalCents}) of one NF-e item, returning issue codes in fixed order (nfeCheck.R4).
+   */
+  public static List<String> checkItem(
+      @Nullable String ncmCode,
+      @Nullable String cfopCode,
+      @Nullable String taxSituation,
+      long quantity,
+      long unitPriceCents,
+      long itemTotalCents) {
+    List<String> issues = new ArrayList<>();
+    if (!Ncm.isValid(ncmCode)) {
+      issues.add("invalid_ncm");
+    }
+    if (!Cfop.isValid(cfopCode)) {
+      issues.add("invalid_cfop");
+    }
+    if (!Cst.isValid(taxSituation) && !Csosn.isValid(taxSituation)) {
+      issues.add("invalid_tax_situation");
+    }
+    if (quantity < 0 || unitPriceCents < 0 || itemTotalCents < 0) {
+      issues.add("negative_amount");
+    } else if (!BigInteger.valueOf(quantity)
+        .multiply(BigInteger.valueOf(unitPriceCents))
+        .equals(BigInteger.valueOf(itemTotalCents))) {
+      issues.add("item_total_mismatch");
     }
     return List.copyOf(issues);
   }

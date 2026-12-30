@@ -90,4 +90,35 @@ class NfeCheckTest {
         List.of("negative_amount"),
         NfeCheck.check(VALID_KEY, VALID_ISSUER, "", 100, 0, 0, 0, -1));
   }
+
+  @Test
+  void checkItemReturnsEmptyForValidCstAndCsosn() {
+    assertEquals(List.of(), NfeCheck.checkItem("01012100", "5102", "000", 2, 1000, 2000));
+    assertEquals(List.of(), NfeCheck.checkItem("01012100", "5102", "101", 2, 1000, 2000));
+  }
+
+  @Test
+  void checkItemReportsIssuesInFixedOrder() {
+    assertEquals(
+        List.of("invalid_ncm", "invalid_cfop", "invalid_tax_situation", "item_total_mismatch"),
+        NfeCheck.checkItem("00000000", "9999", "99", 2, 1000, 2500));
+  }
+
+  @Test
+  void checkItemReportsNegativeAmountWithoutTotalMismatch() {
+    assertEquals(
+        List.of("negative_amount"), NfeCheck.checkItem("01012100", "5102", "000", -1, 1000, -1000));
+    assertEquals(
+        List.of("negative_amount"), NfeCheck.checkItem("01012100", "5102", "000", 2, -1, 2000));
+    assertEquals(
+        List.of("negative_amount"), NfeCheck.checkItem("01012100", "5102", "000", 2, 1000, -1));
+  }
+
+  @Test
+  void checkItemDoesNotOverflowOnLargeProducts() {
+    long half = 1L << 32;
+    assertEquals(
+        List.of("item_total_mismatch"),
+        NfeCheck.checkItem("01012100", "5102", "000", half, half, 0));
+  }
 }

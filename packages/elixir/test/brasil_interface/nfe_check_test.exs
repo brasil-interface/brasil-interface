@@ -72,7 +72,37 @@ defmodule BrasilInterface.NfeCheckTest do
            ]
   end
 
-  test "registry: nfeCheck.expectedTotal and nfeCheck.check call their domain" do
+  test "check_item returns an empty list for valid fields" do
+    assert NfeCheck.check_item("01012100", "5102", "000", 2, 1_000, 2_000) == []
+    assert NfeCheck.check_item("01012100", "5102", "102", 0, 1_000, 0) == []
+  end
+
+  test "check_item returns issues in fixed order" do
+    assert NfeCheck.check_item("00000000", "9999", "99", 2, 1_000, 2_500) == [
+             "invalid_ncm",
+             "invalid_cfop",
+             "invalid_tax_situation",
+             "item_total_mismatch"
+           ]
+
+    assert NfeCheck.check_item("01012100", "5102", "000", -1, 1_000, -1_000) == [
+             "negative_amount"
+           ]
+
+    assert NfeCheck.check_item("01012100", "5102", "000", 2, -1_000, -2_000) == [
+             "negative_amount"
+           ]
+
+    assert NfeCheck.check_item("01012100", "5102", "000", 2, 1_000, -1) == [
+             "negative_amount"
+           ]
+
+    assert NfeCheck.check_item("01012100", "5102", "000", 1.5, 1_000, 1_500) == [
+             "negative_amount"
+           ]
+  end
+
+  test "registry: nfeCheck.expectedTotal, nfeCheck.check, and nfeCheck.checkItem call their domain" do
     assert {:ok, {expected_total, 4, []}} = Registry.fetch("nfeCheck.expectedTotal")
 
     assert expected_total.([10_000, 500, 200, 1_700], []) ==
@@ -82,6 +112,13 @@ defmodule BrasilInterface.NfeCheckTest do
 
     args = [@valid_key, @valid_cnpj, "", 10_000, 500, 0, 500, 10_000]
     assert check.(args, []) == NfeCheck.check(@valid_key, @valid_cnpj, "", 10_000, 500, 0, 500, 10_000)
+
+    assert {:ok, {check_item, 6, []}} = Registry.fetch("nfeCheck.checkItem")
+
+    item_args = ["01012100", "5102", "000", 2, 1_000, 2_000]
+
+    assert check_item.(item_args, []) ==
+             NfeCheck.check_item("01012100", "5102", "000", 2, 1_000, 2_000)
 
     assert Registry.fetch("nfeCheck.nope") == :error
   end

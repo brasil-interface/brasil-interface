@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace BrasilInterface;
 
 /**
- * Pre-send NF-e field checker over already-read fields (nfeCheck.R1 to nfeCheck.R3).
+ * Pre-send NF-e field checker over already-read fields (nfeCheck.R1 to nfeCheck.R4).
  *
  * Text arguments are `string`: under `strict_types`, a value that is not a string raises `\TypeError` before the function runs (C-NORM-1).
  */
@@ -91,6 +91,57 @@ final class NfeCheck
         }
 
         return $issues;
+    }
+
+    /**
+     * Checks NCM, CFOP, CST/CSOSN, and item total (`quantity * unitPriceCents == itemTotalCents`) of one NF-e item (nfeCheck.R4).
+     *
+     * @return list<string>
+     */
+    public static function checkItem(
+        string $ncmCode,
+        string $cfopCode,
+        string $taxSituation,
+        mixed $quantity,
+        mixed $unitPriceCents,
+        mixed $itemTotalCents,
+    ): array {
+        $issues = [];
+        if (!Ncm::isValid($ncmCode)) {
+            $issues[] = 'invalid_ncm';
+        }
+        if (!Cfop::isValid($cfopCode)) {
+            $issues[] = 'invalid_cfop';
+        }
+        if (!Cst::isValid($taxSituation) && !Csosn::isValid($taxSituation)) {
+            $issues[] = 'invalid_tax_situation';
+        }
+        if (
+            !self::isNonNegativeInt($quantity)
+            || !self::isNonNegativeInt($unitPriceCents)
+            || !self::isNonNegativeInt($itemTotalCents)
+        ) {
+            $issues[] = 'negative_amount';
+        } elseif (!self::productEquals($quantity, $unitPriceCents, $itemTotalCents)) {
+            $issues[] = 'item_total_mismatch';
+        }
+
+        return $issues;
+    }
+
+    /**
+     * @param int<0, max> $quantity
+     * @param int<0, max> $unitPriceCents
+     * @param int<0, max> $itemTotalCents
+     */
+    private static function productEquals(int $quantity, int $unitPriceCents, int $itemTotalCents): bool
+    {
+        if ($quantity === 0) {
+            return $itemTotalCents === 0;
+        }
+
+        return \intdiv($itemTotalCents, $quantity) === $unitPriceCents
+            && $itemTotalCents % $quantity === 0;
     }
 
     /** @phpstan-assert-if-true int<0, max> $value */

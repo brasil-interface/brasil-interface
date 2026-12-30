@@ -49,4 +49,23 @@ class NfeCheckTest < Minitest::Test
     assert_equal ["negative_amount"], CHECK.check(VALID_KEY, VALID_ISSUER, "", 100, 0, 0, 0, -1)
     assert_equal ["negative_amount"], CHECK.check(VALID_KEY, VALID_ISSUER, "", 100, 1.5, 0, 0, 100)
   end
+
+  def test_check_item_returns_empty_for_valid_cst_and_csosn
+    assert_equal [], CHECK.check_item("01012100", "5102", "000", 2, 1_000, 2_000)
+    assert_equal [], CHECK.check_item("01012100", "5102", "101", 2, 1_000, 2_000)
+  end
+
+  def test_check_item_reports_issues_in_fixed_order
+    assert_equal(
+      %w[invalid_ncm invalid_cfop invalid_tax_situation item_total_mismatch],
+      CHECK.check_item("00000000", "9999", "99", 2, 1_000, 2_500)
+    )
+  end
+
+  def test_check_item_reports_negative_amount_without_total_mismatch
+    assert_equal ["negative_amount"], CHECK.check_item("01012100", "5102", "000", -1, 1_000, -1_000)
+    assert_equal ["negative_amount"], CHECK.check_item("01012100", "5102", "000", 2, -1, 2_000)
+    assert_equal ["negative_amount"], CHECK.check_item("01012100", "5102", "000", 2, 1_000, -1)
+    assert_equal ["negative_amount"], CHECK.check_item("01012100", "5102", "000", 1.5, 1_000, 1_500)
+  end
 end

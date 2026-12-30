@@ -1,7 +1,11 @@
 import { BrasilInterfaceError } from "../errors.js";
 import { trim } from "../normalise.js";
+import * as cfop from "./cfop.js";
 import * as cnpj from "./cnpj.js";
 import * as cpf from "./cpf.js";
+import * as csosn from "./csosn.js";
+import * as cst from "./cst.js";
+import * as ncm from "./ncm.js";
 import * as nfeKey from "./nfeKey.js";
 
 function isNonNegativeInt(value: number): boolean {
@@ -80,6 +84,39 @@ export function check(
     if (invoiceTotalCents !== expected) {
       issues.push("total_mismatch");
     }
+  }
+  return issues;
+}
+
+/**
+ * Checks NCM, CFOP, CST/CSOSN, and item total (`quantity * unitPriceCents == itemTotalCents`) of one NF-e item (`nfeCheck.R4`).
+ */
+export function checkItem(
+  ncmCode: string,
+  cfopCode: string,
+  taxSituation: string,
+  quantity: number,
+  unitPriceCents: number,
+  itemTotalCents: number,
+): string[] {
+  const issues: string[] = [];
+  if (!ncm.isValid(ncmCode)) {
+    issues.push("invalid_ncm");
+  }
+  if (!cfop.isValid(cfopCode)) {
+    issues.push("invalid_cfop");
+  }
+  if (!cst.isValid(taxSituation) && !csosn.isValid(taxSituation)) {
+    issues.push("invalid_tax_situation");
+  }
+  if (
+    !isNonNegativeInt(quantity) ||
+    !isNonNegativeInt(unitPriceCents) ||
+    !isNonNegativeInt(itemTotalCents)
+  ) {
+    issues.push("negative_amount");
+  } else if (BigInt(quantity) * BigInt(unitPriceCents) !== BigInt(itemTotalCents)) {
+    issues.push("item_total_mismatch");
   }
   return issues;
 }

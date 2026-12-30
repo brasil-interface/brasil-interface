@@ -65,13 +65,42 @@ func init() {
 			}
 			return nfecheck.Check(v0, v1, v2, v3, v4, v5, v6, v7), nil
 		},
+		"nfeCheck.checkItem": func(a []any, _ map[string]any) (any, error) {
+			v0, err := argString(a, 0)
+			if err != nil {
+				return nil, err
+			}
+			v1, err := argString(a, 1)
+			if err != nil {
+				return nil, err
+			}
+			v2, err := argString(a, 2)
+			if err != nil {
+				return nil, err
+			}
+			v3, err := argInt(a, 3)
+			if err != nil {
+				return nil, err
+			}
+			v4, err := argInt(a, 4)
+			if err != nil {
+				return nil, err
+			}
+			v5, err := argInt(a, 5)
+			if err != nil {
+				return nil, err
+			}
+			return nfecheck.CheckItem(v0, v1, v2, v3, v4, v5), nil
+		},
 	})
 	maps.Copy(optionKeys, map[string][]string{
 		"nfeCheck.check":         {},
+		"nfeCheck.checkItem":     {},
 		"nfeCheck.expectedTotal": {},
 	})
 	maps.Copy(paramNames, map[string][]string{
 		"nfeCheck.check":         {"accessKey", "issuerCnpj", "recipientDocument", "productsTotalCents", "discountCents", "icmsDesonCents", "additionsCents", "invoiceTotalCents"},
+		"nfeCheck.checkItem":     {"ncmCode", "cfopCode", "taxSituation", "quantity", "unitPriceCents", "itemTotalCents"},
 		"nfeCheck.expectedTotal": {"productsTotalCents", "discountCents", "icmsDesonCents", "additionsCents"},
 	})
 }
