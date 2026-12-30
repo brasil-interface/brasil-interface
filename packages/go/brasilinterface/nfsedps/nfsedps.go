@@ -55,6 +55,27 @@ func ParseId(v string) (IdInfo, error) {
 	}, nil
 }
 
+func padInsc(tp, doc string) (string, error) {
+	switch tp {
+	case "1":
+		if len(doc) != 11 || !norm.Digits(doc) {
+			return "", invalidBuild("invalid CPF insc")
+		}
+		return "000" + doc, nil
+	case "2":
+		if len(doc) != 14 || !allAlnumUpper(doc) {
+			return "", invalidBuild("invalid CNPJ insc")
+		}
+		return doc, nil
+	default:
+		return "", invalidBuild("invalid inscType")
+	}
+}
+
+func validDigitsLen(s string, minLen, maxLen int) bool {
+	return len(s) >= minLen && len(s) <= maxLen && norm.Digits(s)
+}
+
 // BuildId builds a 45-character NFS-e DPS identifier from its fields (nfseDps.R1, nfseDps.R3).
 func BuildId(municipalityCode, inscType, insc, series, number string) (string, error) {
 	mun := norm.Trim(municipalityCode)
@@ -63,27 +84,14 @@ func BuildId(municipalityCode, inscType, insc, series, number string) (string, e
 	ser := norm.Trim(series)
 	num := norm.Trim(number)
 
-	if len(mun) != 7 || !norm.Digits(mun) {
+	if !validDigitsLen(mun, 7, 7) {
 		return "", invalidBuild("invalid municipalityCode")
 	}
-
-	var paddedInsc string
-	switch tp {
-	case "1":
-		if len(doc) != 11 || !norm.Digits(doc) {
-			return "", invalidBuild("invalid CPF insc")
-		}
-		paddedInsc = "000" + doc
-	case "2":
-		if len(doc) != 14 || !allAlnumUpper(doc) {
-			return "", invalidBuild("invalid CNPJ insc")
-		}
-		paddedInsc = doc
-	default:
-		return "", invalidBuild("invalid inscType")
+	paddedInsc, err := padInsc(tp, doc)
+	if err != nil {
+		return "", err
 	}
-
-	if len(ser) < 1 || len(ser) > 5 || !norm.Digits(ser) || len(num) < 1 || len(num) > 15 || !norm.Digits(num) {
+	if !validDigitsLen(ser, 1, 5) || !validDigitsLen(num, 1, 15) {
 		return "", invalidBuild("invalid series or number")
 	}
 

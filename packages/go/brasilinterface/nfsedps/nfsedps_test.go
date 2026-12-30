@@ -99,7 +99,10 @@ func TestBuildId(t *testing.T) {
 	} {
 		got, err := nfsedps.BuildId(tc.mun, tc.tp, tc.insc, tc.ser, tc.num)
 		if err != nil || got != tc.want {
-			t.Errorf("BuildId(%q, %q, %q, %q, %q) = %q, %v; want %q", tc.mun, tc.tp, tc.insc, tc.ser, tc.num, got, err, tc.want)
+			t.Errorf(
+				"BuildId(%q, %q, %q, %q, %q) = %q, %v; want %q",
+				tc.mun, tc.tp, tc.insc, tc.ser, tc.num, got, err, tc.want,
+			)
 		}
 	}
 	for _, tc := range [][5]string{
