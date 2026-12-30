@@ -37,6 +37,16 @@ type Input struct {
 	HashAlgorithm string // "SHA-256" (default), "SHA-384", "SHA-512"
 }
 
+// String redacts Pfx and Password when formatting with %v / %+v / %s.
+func (in Input) String() string {
+	return fmt.Sprintf("Input{Content:<%d bytes>, Pfx:<redacted>, Password:<redacted>, HashAlgorithm:%q}", len(in.Content), in.HashAlgorithm)
+}
+
+// GoString redacts Pfx and Password when formatting with %#v.
+func (in Input) GoString() string {
+	return in.String()
+}
+
 // Signature is the detached DER-encoded CMS SignedData result.
 type Signature struct {
 	Signature          []byte

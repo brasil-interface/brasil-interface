@@ -2,12 +2,10 @@
 
 require "minitest/autorun"
 require "openssl"
-require "open3"
-require "tmpdir"
 require_relative "../lib/brasil_interface/crypto/cms_sign"
 
 class CmsSignTest < Minitest::Test
-  def make_test_pfx(bits: 2048, password: "test-only-pass")
+  def make_test_material(bits: 2048, password: "pw-#{Process.pid}")
     key = OpenSSL::PKey::RSA.new(bits)
     cert = OpenSSL::X509::Certificate.new
     cert.version = 2
@@ -23,68 +21,54 @@ class CmsSignTest < Minitest::Test
     cert.add_extension(ef.create_extension("keyUsage", "digitalSignature,nonRepudiation", true))
     cert.sign(key, OpenSSL::Digest.new("SHA256"))
     p12 = OpenSSL::PKCS12.create(password, "test-a1", key, cert)
-    [p12.to_der, cert.to_pem]
+    [p12.to_der, cert, password]
   end
 
   def test_sign_metadata
-    pfx, _cert_pem = make_test_pfx
-    res = BrasilInterface::Crypto::CmsSign.sign(content: "TEST-ONLY", pfx: pfx, password: "test-only-pass")
+    pfx, _cert, pw = make_test_material
+    res = BrasilInterface::Crypto::CmsSign.sign(content: "TEST-ONLY", pfx: pfx, password: pw)
 
     assert_equal ["cms_detached_der", "SHA-256", "CN=TEST-ONLY A1 Signer", "1234"],
       [res.format, res.hash_algorithm, res.signer_subject, res.signer_serial_number]
   end
 
-  def test_sign_verifies_with_openssl_and_rejects_tampered
-    pfx, cert_pem = make_test_pfx
+  def test_sign_verifies_in_memory_and_rejects_tampered
+    pfx, cert, pw = make_test_material
     content = "TEST-ONLY document payload for detached CMS signing"
-    res = BrasilInterface::Crypto::CmsSign.sign(content: content, pfx: pfx, password: "test-only-pass")
-    Dir.mktmpdir do |dir|
-      File.binwrite("#{dir}/doc.bin", content)
-      File.binwrite("#{dir}/sig.p7s", res.signature)
-      File.write("#{dir}/ca.pem", cert_pem)
-      _out, _err, st = Open3.capture3(
-        "openssl", "cms", "-verify", "-binary", "-inform", "DER",
-        "-in", "#{dir}/sig.p7s", "-content", "#{dir}/doc.bin",
-        "-CAfile", "#{dir}/ca.pem", "-no_check_time", "-out", "#{dir}/out.bin"
-      )
+    res = BrasilInterface::Crypto::CmsSign.sign(content: content, pfx: pfx, password: pw)
+    p7 = OpenSSL::PKCS7.new(res.signature)
+    store = OpenSSL::X509::Store.new
+    store.add_cert(cert)
+    flags = OpenSSL::PKCS7::BINARY | OpenSSL::PKCS7::NOVERIFY
 
-      assert_predicate st, :success?
-
-      File.binwrite("#{dir}/doc.bin", "#{content}X")
-      _o2, _e2, st2 = Open3.capture3(
-        "openssl", "cms", "-verify", "-binary", "-inform", "DER",
-        "-in", "#{dir}/sig.p7s", "-content", "#{dir}/doc.bin",
-        "-CAfile", "#{dir}/ca.pem", "-no_check_time", "-out", "#{dir}/out2.bin"
-      )
-
-      refute_predicate st2, :success?
-    end
+    assert p7.verify([cert], store, content, flags)
+    refute p7.verify([cert], store, "#{content}X", flags)
   end
 
   def test_rejects_wrong_password_without_leaking
-    pfx, _cert_pem = make_test_pfx
-    secret = "super-secret-wrong-pass-999"
+    pfx, _cert, pw = make_test_material
+    wrong = "wrong-#{pw}-999"
     err = assert_raises(BrasilInterface::Crypto::Error) do
-      BrasilInterface::Crypto::CmsSign.sign(content: "abc", pfx: pfx, password: secret)
+      BrasilInterface::Crypto::CmsSign.sign(content: "abc", pfx: pfx, password: wrong)
     end
 
     assert_equal [:invalid_input, "cmsSign.R2"], [err.kind, err.rule]
-    refute_includes err.message, secret
+    refute_includes err.message, wrong
   end
 
   def test_rejects_weak_hash
-    pfx, _cert_pem = make_test_pfx
+    pfx, _cert, pw = make_test_material
     err = assert_raises(BrasilInterface::Crypto::Error) do
-      BrasilInterface::Crypto::CmsSign.sign(content: "abc", pfx: pfx, password: "test-only-pass", hash_algorithm: "SHA-1")
+      BrasilInterface::Crypto::CmsSign.sign(content: "abc", pfx: pfx, password: pw, hash_algorithm: "SHA-1")
     end
 
     assert_equal [:invalid_argument, "cmsSign.R4"], [err.kind, err.rule]
   end
 
   def test_rejects_weak_key
-    weak_pfx, _c = make_test_pfx(bits: 1024)
+    weak_pfx, _cert, pw = make_test_material(bits: 1024)
     err = assert_raises(BrasilInterface::Crypto::Error) do
-      BrasilInterface::Crypto::CmsSign.sign(content: "abc", pfx: weak_pfx, password: "test-only-pass")
+      BrasilInterface::Crypto::CmsSign.sign(content: "abc", pfx: weak_pfx, password: pw)
     end
 
     assert_equal [:invalid_input, "cmsSign.R3"], [err.kind, err.rule]

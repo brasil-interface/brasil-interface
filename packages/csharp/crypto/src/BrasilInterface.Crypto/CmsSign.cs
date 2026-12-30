@@ -67,10 +67,14 @@ public static class CmsSign
         X509Certificate2Collection collection;
         try
         {
+            // EphemeralKeySet is not supported on macOS Keychain; fall back to DefaultKeySet on macOS.
+            var storageFlags = OperatingSystem.IsMacOS()
+                ? X509KeyStorageFlags.DefaultKeySet
+                : X509KeyStorageFlags.EphemeralKeySet;
             collection = X509CertificateLoader.LoadPkcs12Collection(
                 input.Pfx.Span,
                 pw,
-                X509KeyStorageFlags.EphemeralKeySet);
+                storageFlags);
         }
         catch (Exception)
         {

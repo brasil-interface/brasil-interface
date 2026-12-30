@@ -147,7 +147,13 @@ pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignature, Error> {
     })?;
     if let Some(ca) = parsed.ca {
         for c in ca {
-            let _ = certs.push(c);
+            certs.push(c).map_err(|_| Error {
+                kind: "invalid_input",
+                function: "cmsSign.sign",
+                field: Some("pfx"),
+                rule: "cmsSign.R5",
+                message: "failed to add CA certificate to stack".to_string(),
+            })?;
         }
     }
 
@@ -200,7 +206,7 @@ pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignature, Error> {
     Ok(CmsSignature {
         signature: der,
         format: "cms_detached_der",
-        hash_algorithm: input.hash_algorithm.to_string(),
+        hash_algorithm: hash_alg.to_string(),
         signer_subject: subject,
         signer_serial_number: if serial.is_empty() {
             "0".to_string()

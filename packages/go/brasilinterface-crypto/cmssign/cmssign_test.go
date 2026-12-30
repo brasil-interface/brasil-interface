@@ -97,3 +97,20 @@ func TestRejectsBadInputsWithoutLeakingPassword(t *testing.T) {
 		t.Fatalf("unexpected weak key error: %v", err)
 	}
 }
+
+func TestInputRedactsSecrets(t *testing.T) {
+	in := cmssign.Input{
+		Content:       []byte("payload"),
+		Pfx:           []byte("SECRET_PFX_BYTES"),
+		Password:      "SECRET_PASSWORD_123",
+		HashAlgorithm: "SHA-256",
+	}
+	for _, formatted := range []string{
+		in.String(),
+		in.GoString(),
+	} {
+		if strings.Contains(formatted, "SECRET_PASSWORD_123") || strings.Contains(formatted, "SECRET_PFX_BYTES") {
+			t.Fatalf("Input leaked secret: %s", formatted)
+		}
+	}
+}

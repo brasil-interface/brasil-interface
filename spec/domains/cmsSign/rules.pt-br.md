@@ -17,3 +17,4 @@
 | `cmsSign.R3` | Chaves de assinatura mais fracas que RSA-2048 são rejeitadas com `invalid_input`. | sign | `iti-doc-icp-04`, DEC-600 | official | read |
 | `cmsSign.R4` | `hashAlgorithm` aceita `"SHA-256"` (padrão), `"SHA-384"` ou `"SHA-512"`; hashes fracos (`MD5`, `SHA-1`) ou valores desconhecidos geram `invalid_argument`. | sign | RFC 5652 / DEC-600 | official | cited |
 | `cmsSign.R5` | A saída é um CMS `ContentInfo` (`id-signedData`) destacado em DER contendo o certificado do assinante e certificados da cadeia presentes no `.pfx`, com `format: "cms_detached_der"`, `hashAlgorithm`, `signerSubject` normalizado e `signerSerialNumber` em hex minúsculo. | sign | RFC 5652 | official | cited |
+| `cmsSign.R6` | `cmsSign.sign` não verifica datas de validade (`notBefore`/`notAfter`) nem revogação do certificado; chamadores que precisem validar validade ou cadeia antes de assinar devem chamar `icpCertificate.inspect` primeiro. | sign | DEC-600 | convention | n/a |

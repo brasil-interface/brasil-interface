@@ -66,15 +66,20 @@ fn make_test_pfx(bits: u32, password: &str) -> (Vec<u8>, Vec<u8>) {
     (pfx_bytes, crt_bytes)
 }
 
+fn runtime_pw() -> String {
+    format!("pw-{}", std::process::id())
+}
+
 #[test]
 fn sign_and_verify_with_openssl() {
-    let (pfx, crt) = make_test_pfx(2048, "test-only-pass");
+    let pw = runtime_pw();
+    let (pfx, crt) = make_test_pfx(2048, &pw);
     let content = b"TEST-ONLY document payload for detached CMS signing";
     let res = sign(&CmsSignInput {
         content,
         pfx: &pfx,
-        password: "test-only-pass",
-        hash_algorithm: "SHA-256",
+        password: &pw,
+        hash_algorithm: "",
     })
     .unwrap();
     assert_eq!(res.format, "cms_detached_der");
@@ -144,34 +149,35 @@ fn sign_and_verify_with_openssl() {
 
 #[test]
 fn rejects_bad_inputs_without_leaking_password() {
-    let (pfx, _) = make_test_pfx(2048, "test-only-pass");
-    let secret = "super-secret-wrong-pass-999";
+    let pw = runtime_pw();
+    let (pfx, _) = make_test_pfx(2048, &pw);
+    let secret = format!("wrong-{pw}-999");
     let err = sign(&CmsSignInput {
         content: b"abc",
         pfx: &pfx,
-        password: secret,
+        password: &secret,
         hash_algorithm: "SHA-256",
     })
     .unwrap_err();
     assert_eq!(err.kind, "invalid_input");
     assert_eq!(err.rule, "cmsSign.R2");
-    assert!(!err.message.contains(secret));
+    assert!(!err.message.contains(&secret));
 
     let err_hash = sign(&CmsSignInput {
         content: b"abc",
         pfx: &pfx,
-        password: "test-only-pass",
+        password: &pw,
         hash_algorithm: "SHA-1",
     })
     .unwrap_err();
     assert_eq!(err_hash.kind, "invalid_argument");
     assert_eq!(err_hash.rule, "cmsSign.R4");
 
-    let (weak, _) = make_test_pfx(1024, "test-only-pass");
+    let (weak, _) = make_test_pfx(1024, &pw);
     let err_weak = sign(&CmsSignInput {
         content: b"abc",
         pfx: &weak,
-        password: "test-only-pass",
+        password: &pw,
         hash_algorithm: "SHA-256",
     })
     .unwrap_err();
