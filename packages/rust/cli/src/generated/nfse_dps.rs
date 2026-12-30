@@ -95,7 +95,7 @@ fn call_nfse_dps_parse_id(request: &Request) -> Result<Value, Failure> {
 }
 
 fn call_nfse_dps_build_id(request: &Request) -> Result<Value, Failure> {
-    let fields = &nfse_dps_nfse_dps_id_input(&request.record(0)?)?;
+    let fields = &nfse_dps_nfse_dps_id_input(&request.record(0, "nfseDps.R3")?)?;
     let result = nfse_dps::build_id(fields)?;
     Ok(Value::from(result))
 }

@@ -8,9 +8,13 @@ import (
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/nfsedps"
 )
 
-var nfseDpsFields = []string{"municipalityCode", "inscType", "insc", "series", "number"}
+const (
+	ruleNfseDpsField = "nfseDps.R3"
+	fieldSeries      = "series"
+	fieldNumber      = "number"
+)
 
-const ruleNfseDpsField = "nfseDps.R3"
+var nfseDpsFields = []string{"municipalityCode", "inscType", "insc", fieldSeries, fieldNumber}
 
 func argNfseDpsIdInput(a []any, i int) (*nfsedps.IdInput, error) {
 	if i >= len(a) {
@@ -19,12 +23,12 @@ func argNfseDpsIdInput(a []any, i int) (*nfsedps.IdInput, error) {
 	rec, ok := a[i].(map[string]any)
 	if !ok {
 		return nil, invalidArgError{
-			field: fieldFields, rule: ruleNfseDpsField, message: "fields is not an object",
+			field: fieldFields, rule: ruleNfseDpsField, message: msgFieldsNotObject,
 		}
 	}
 	for _, key := range slices.Sorted(maps.Keys(rec)) {
 		if !slices.Contains(nfseDpsFields, key) {
-			return nil, invalidArgError{field: key, rule: ruleUnknownOption, message: "unknown field"}
+			return nil, invalidArgError{field: key, rule: ruleUnknownOption, message: msgUnknownField}
 		}
 	}
 	vals, err := readNfseDpsFields(rec)

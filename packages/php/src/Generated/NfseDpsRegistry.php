@@ -43,7 +43,7 @@ final class NfseDpsRegistry
     private static function nfseDpsIdInput(string $fn, string $arg, mixed $json): \BrasilInterface\NfseDpsIdInput
     {
         if (!$json instanceof \stdClass) {
-            throw \BrasilInterface\BrasilInterfaceException::badArgument($fn, $arg, "C-OPT-1", "{$arg} must be an object");
+            throw \BrasilInterface\BrasilInterfaceException::badArgument($fn, $arg, "nfseDps.R3", "{$arg} must be an object");
         }
         $given = get_object_vars($json);
         $unknown = array_diff_key($given, array_flip(['insc', 'inscType', 'municipalityCode', 'number', 'series']));
@@ -53,11 +53,11 @@ final class NfseDpsRegistry
         }
 
         return new \BrasilInterface\NfseDpsIdInput(
-            municipalityCode: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'municipalityCode', 'C-OPT-2'),
-            inscType: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'inscType', 'C-OPT-2'),
-            insc: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'insc', 'C-OPT-2'),
-            series: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'series', 'C-OPT-2'),
-            number: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'number', 'C-OPT-2'),
+            municipalityCode: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'municipalityCode', 'nfseDps.R3'),
+            inscType: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'inscType', 'nfseDps.R3'),
+            insc: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'insc', 'nfseDps.R3'),
+            series: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'series', 'nfseDps.R3'),
+            number: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'number', 'nfseDps.R3'),
         );
     }
 }

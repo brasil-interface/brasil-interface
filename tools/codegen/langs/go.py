@@ -103,7 +103,7 @@ def by_pointer(d: model.Domain, t: str) -> bool:
         return False
     return (
         sum(8 if f == "int" or model.inner(f, "optional") is not None else 16 for f in d.types[name].values())
-        > MAX_VALUE_BYTES
+        >= MAX_VALUE_BYTES
     )
 
 
@@ -119,24 +119,6 @@ def result_types(d: model.Domain, f: model.Function) -> list[str]:
         return [go_type(d, f.returns), *(["error"] if f.can_fail else [])]
     go = go_type(d, item)
     return [f"*{go}", "error"] if f.can_fail else [go, "bool"]
-
-
-HUGE_PARAM_BYTES = 80
-STRING_BYTES = 16
-WORD_BYTES = 8
-
-
-def param_type(d: model.Domain, t: str) -> str:
-    """Return the Go parameter type, using a pointer for structs >= 80 bytes (gocritic hugeParam)."""
-    go = go_type(d, t)
-    name = model.record_name(t)
-    if name is not None:
-        size = sum(
-            STRING_BYTES if ft in {"string", "decimal", "date", "uf"} else WORD_BYTES for ft in d.types[name].values()
-        )
-        if size >= HUGE_PARAM_BYTES:
-            return f"*{go}"
-    return go
 
 
 def pin(d: model.Domain, f: model.Function) -> tuple[str, str]:

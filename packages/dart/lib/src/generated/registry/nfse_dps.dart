@@ -26,7 +26,7 @@ Map<String, Object?> _jsonNfseDpsIdInfo(nfse_dps.NfseDpsIdInfo r) => {
 };
 
 nfse_dps.NfseDpsIdInput _nfseDpsIdInput(Object? value, String fn) {
-  final r = readRecord(value, fn);
+  final r = readRecord(value, fn, 'nfseDps.R3');
   const keys = ['insc', 'inscType', 'municipalityCode', 'number', 'series'];
   for (final key in r.keys) {
     if (!keys.contains(key)) {
@@ -34,11 +34,11 @@ nfse_dps.NfseDpsIdInput _nfseDpsIdInput(Object? value, String fn) {
     }
   }
   return nfse_dps.NfseDpsIdInput(
-    municipalityCode: readField(r, 'municipalityCode', fn),
-    inscType: readField(r, 'inscType', fn),
-    insc: readField(r, 'insc', fn),
-    series: readField(r, 'series', fn),
-    number: readField(r, 'number', fn),
+    municipalityCode: readField(r, 'municipalityCode', fn, 'nfseDps.R3'),
+    inscType: readField(r, 'inscType', fn, 'nfseDps.R3'),
+    insc: readField(r, 'insc', fn, 'nfseDps.R3'),
+    series: readField(r, 'series', fn, 'nfseDps.R3'),
+    number: readField(r, 'number', fn, 'nfseDps.R3'),
   );
 }
 

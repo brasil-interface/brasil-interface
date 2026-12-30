@@ -117,7 +117,7 @@
         "pt-BR": "Monta o identificador DPS de 45 caracteres a partir dos seus campos.",
         "en": "Builds the 45-character DPS identifier from its fields."
       },
-      "params": [{ "name": "fields", "type": "record<NfseDpsIdInput>" }],
+      "params": [{ "name": "fields", "type": "record<NfseDpsIdInput>", "rule": "nfseDps.R3" }],
       "returns": { "type": "string" },
       "rules": ["nfseDps.R1", "nfseDps.R3"],
       "errors": ["invalid_input", "invalid_argument"]

@@ -53,13 +53,13 @@ final class GeneratedNfseDps {
   }
 
   private static NfseDps.NfseDpsIdInput nfseDpsIdInput(String fn, List<?> args, int index) {
-    var json = Adapter.object(fn, args, index, NfseDps.NfseDpsIdInput.class);
+    var json = Adapter.object(fn, args, index, NfseDps.NfseDpsIdInput.class, "nfseDps.R3");
     return new NfseDps.NfseDpsIdInput(
-        Adapter.field(json, fn, "municipalityCode"),
-        Adapter.field(json, fn, "inscType"),
-        Adapter.field(json, fn, "insc"),
-        Adapter.field(json, fn, "series"),
-        Adapter.field(json, fn, "number"));
+        Adapter.field(json, fn, "municipalityCode", "nfseDps.R3"),
+        Adapter.field(json, fn, "inscType", "nfseDps.R3"),
+        Adapter.field(json, fn, "insc", "nfseDps.R3"),
+        Adapter.field(json, fn, "series", "nfseDps.R3"),
+        Adapter.field(json, fn, "number", "nfseDps.R3"));
   }
 
   private static Object nfseDpsIdInfoJson(NfseDps.NfseDpsIdInfo i) {

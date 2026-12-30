@@ -34,6 +34,6 @@ internal static class NfseDpsRegistry
         {
             ["nfseDps.isValidId"] = r => NfseDps.IsValidId(Args.Str(r, 0)),
             ["nfseDps.parseId"] = r => NfseDps.ParseId(Args.Str(r, 0)),
-            ["nfseDps.buildId"] = r => NfseDps.BuildId(Args.Record<NfseDpsIdInput>(r, 0)),
+            ["nfseDps.buildId"] = r => NfseDps.BuildId(Args.Record<NfseDpsIdInput>(r, 0, "nfseDps.R3")),
         };
 }
