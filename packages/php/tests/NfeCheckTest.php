@@ -152,4 +152,25 @@ final class NfeCheckTest extends TestCase
             NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', "\xFF", '10.00', 0)),
         );
     }
+
+    public function testRegistryRejectsBadInput(): void
+    {
+        $calls = \BrasilInterface\Generated\NfeCheckRegistry::calls();
+        foreach (['nfeCheck.check', 'nfeCheck.checkItem'] as $fn) {
+            foreach (['bad', (object) ['extra' => 1]] as $arg) {
+                try {
+                    $calls[$fn]([$arg], []);
+                    self::fail('expected BrasilInterfaceException');
+                } catch (BrasilInterfaceException $e) {
+                    self::assertSame(ErrorKind::InvalidArgument, $e->kind);
+                }
+            }
+        }
+        try {
+            $calls['nfeCheck.check']([(object) ['accessKey' => 'a', 'issuerCnpj' => 'b', 'recipientDocument' => '', 'productsTotalCents' => 'x']], []);
+            self::fail('expected BrasilInterfaceException');
+        } catch (BrasilInterfaceException $e) {
+            self::assertSame(ErrorKind::InvalidArgument, $e->kind);
+        }
+    }
 }
