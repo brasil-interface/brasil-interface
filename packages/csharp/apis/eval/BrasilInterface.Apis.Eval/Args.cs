@@ -69,7 +69,7 @@ internal static class Args
     };
 
     /// <summary>Reads a record argument by spec field name, rejecting undeclared keys (C-OPT-1).</summary>
-    internal static T? Record<T>(JsonElement request, int index)
+    internal static T? Record<T>(JsonElement request, int index, string rule)
         where T : class
     {
         string fn = Function(request);
@@ -81,7 +81,7 @@ internal static class Args
 
         if (value.ValueKind != JsonValueKind.Object)
         {
-            throw BrasilInterfaceApiException.BadArgument(fn, "query", "C-OPT-1", "query must be an object");
+            throw BrasilInterfaceApiException.BadArgument(fn, "query", rule, "query must be an object");
         }
 
         System.Reflection.PropertyInfo[] props = typeof(T).GetProperties();
@@ -106,7 +106,7 @@ internal static class Args
         catch (JsonException ex)
         {
             string field = ex.Path is { Length: > 2 } path && path.StartsWith("$.", StringComparison.Ordinal) ? path[2..] : "query";
-            throw BrasilInterfaceApiException.BadArgument(fn, field, "C-OPT-2", ex.Message);
+            throw BrasilInterfaceApiException.BadArgument(fn, field, rule, ex.Message);
         }
     }
 
