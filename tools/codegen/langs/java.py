@@ -1,17 +1,4 @@
-"""Java backend: the conformance dispatch, the signature pins and the data tables of both Maven modules.
-
-Writes, for core (packages/java) and apis (packages/java/apis):
-- Generated.java, in the test sources: the index. It routes a function id by its domain prefix to
-  Generated<Area>.java, one class per domain: function id -> native call with JSON adapters (PROTOCOL.md).
-  The readers (Adapter.java) are hand-written.
-- Pins<Area>.java, one per domain, has one field per public overload, typed by its spec signature. A
-  method reference to the wrong overload or return type fails to compile. javac finds the area files
-  itself, so the pins have no index. FunctionN.java holds an interface java.util.function lacks (N = 3..5).
-- Data.java, in the library, and one <Table>Data.java per large table.
-
-Java names come from naming.json. The output follows google-java-format (100 columns, 2-space indent,
-continuation +4), so spotless passes: a call that could need a break is split into short statements.
-"""
+"""Java backend: conformance dispatch, signature pins and data tables for packages/java (core and apis)."""
 
 import json
 from dataclasses import dataclass
