@@ -15,9 +15,9 @@ final class SiconfiRegistry
     {
         return [
             'siconfi.listEntities' => static fn(array $args, array $options): mixed => Siconfi::listEntities(baseUrl: \BrasilInterface\Apis\Generated\Readers::optionalText('siconfi.listEntities', $options, 'baseUrl', null), timeout: \BrasilInterface\Apis\Generated\Readers::seconds('siconfi.listEntities', $options, 'timeout', 10), userAgent: \BrasilInterface\Apis\Generated\Readers::optionalText('siconfi.listEntities', $options, 'userAgent', null)),
-            'siconfi.getRreo' => static fn(array $args, array $options): mixed => Siconfi::getRreo(statementType: \BrasilInterface\Apis\StatementType::tryFrom(\BrasilInterface\Apis\Generated\Readers::text('siconfi.getRreo', $options, 'statementType', 'standard')) ?? throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument('siconfi.getRreo', 'statementType', 'C-OPT-2', 'statementType is not a known value'), annex: \BrasilInterface\Apis\Generated\Readers::optionalText('siconfi.getRreo', $options, 'annex', null), baseUrl: \BrasilInterface\Apis\Generated\Readers::optionalText('siconfi.getRreo', $options, 'baseUrl', null), timeout: \BrasilInterface\Apis\Generated\Readers::seconds('siconfi.getRreo', $options, 'timeout', 10), userAgent: \BrasilInterface\Apis\Generated\Readers::optionalText('siconfi.getRreo', $options, 'userAgent', null), period: $args[1], entityCode: $args[2], year: $args[0]),
-            'siconfi.getRgf' => static fn(array $args, array $options): mixed => Siconfi::getRgf(periodicity: \BrasilInterface\Apis\Periodicity::tryFrom(\BrasilInterface\Apis\Generated\Readers::text('siconfi.getRgf', $options, 'periodicity', 'quadrimestral')) ?? throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument('siconfi.getRgf', 'periodicity', 'C-OPT-2', 'periodicity is not a known value'), statementType: \BrasilInterface\Apis\StatementType::tryFrom(\BrasilInterface\Apis\Generated\Readers::text('siconfi.getRgf', $options, 'statementType', 'standard')) ?? throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument('siconfi.getRgf', 'statementType', 'C-OPT-2', 'statementType is not a known value'), annex: \BrasilInterface\Apis\Generated\Readers::optionalText('siconfi.getRgf', $options, 'annex', null), baseUrl: \BrasilInterface\Apis\Generated\Readers::optionalText('siconfi.getRgf', $options, 'baseUrl', null), timeout: \BrasilInterface\Apis\Generated\Readers::seconds('siconfi.getRgf', $options, 'timeout', 10), userAgent: \BrasilInterface\Apis\Generated\Readers::optionalText('siconfi.getRgf', $options, 'userAgent', null), period: $args[1], entityCode: $args[2], power: \BrasilInterface\Apis\Generated\Readers::argText('power', $args[3]), year: $args[0]),
-            'siconfi.getDca' => static fn(array $args, array $options): mixed => Siconfi::getDca(annex: \BrasilInterface\Apis\Generated\Readers::optionalText('siconfi.getDca', $options, 'annex', null), baseUrl: \BrasilInterface\Apis\Generated\Readers::optionalText('siconfi.getDca', $options, 'baseUrl', null), timeout: \BrasilInterface\Apis\Generated\Readers::seconds('siconfi.getDca', $options, 'timeout', 10), userAgent: \BrasilInterface\Apis\Generated\Readers::optionalText('siconfi.getDca', $options, 'userAgent', null), entityCode: $args[1], year: $args[0]),
+            'siconfi.getRreo' => static fn(array $args, array $options): mixed => Siconfi::getRreo(baseUrl: \BrasilInterface\Apis\Generated\Readers::optionalText('siconfi.getRreo', $options, 'baseUrl', null), timeout: \BrasilInterface\Apis\Generated\Readers::seconds('siconfi.getRreo', $options, 'timeout', 10), userAgent: \BrasilInterface\Apis\Generated\Readers::optionalText('siconfi.getRreo', $options, 'userAgent', null), query: self::rreoQuery('siconfi.getRreo', 'query', $args[0])),
+            'siconfi.getRgf' => static fn(array $args, array $options): mixed => Siconfi::getRgf(baseUrl: \BrasilInterface\Apis\Generated\Readers::optionalText('siconfi.getRgf', $options, 'baseUrl', null), timeout: \BrasilInterface\Apis\Generated\Readers::seconds('siconfi.getRgf', $options, 'timeout', 10), userAgent: \BrasilInterface\Apis\Generated\Readers::optionalText('siconfi.getRgf', $options, 'userAgent', null), query: self::rgfQuery('siconfi.getRgf', 'query', $args[0])),
+            'siconfi.getDca' => static fn(array $args, array $options): mixed => Siconfi::getDca(baseUrl: \BrasilInterface\Apis\Generated\Readers::optionalText('siconfi.getDca', $options, 'baseUrl', null), timeout: \BrasilInterface\Apis\Generated\Readers::seconds('siconfi.getDca', $options, 'timeout', 10), userAgent: \BrasilInterface\Apis\Generated\Readers::optionalText('siconfi.getDca', $options, 'userAgent', null), query: self::dcaQuery('siconfi.getDca', 'query', $args[0])),
         ];
     }
 
@@ -25,9 +25,9 @@ final class SiconfiRegistry
     public static function options(): array
     {
         return [
-            'siconfi.getDca' => ['annex', 'baseUrl', 'timeout', 'userAgent'],
-            'siconfi.getRgf' => ['annex', 'baseUrl', 'periodicity', 'statementType', 'timeout', 'userAgent'],
-            'siconfi.getRreo' => ['annex', 'baseUrl', 'statementType', 'timeout', 'userAgent'],
+            'siconfi.getDca' => ['baseUrl', 'timeout', 'userAgent'],
+            'siconfi.getRgf' => ['baseUrl', 'timeout', 'userAgent'],
+            'siconfi.getRreo' => ['baseUrl', 'timeout', 'userAgent'],
             'siconfi.listEntities' => ['baseUrl', 'timeout', 'userAgent'],
         ];
     }
@@ -36,10 +36,73 @@ final class SiconfiRegistry
     public static function params(): array
     {
         return [
-            'siconfi.getDca' => ['year', 'entityCode'],
-            'siconfi.getRgf' => ['year', 'period', 'entityCode', 'power'],
-            'siconfi.getRreo' => ['year', 'period', 'entityCode'],
+            'siconfi.getDca' => ['query'],
+            'siconfi.getRgf' => ['query'],
+            'siconfi.getRreo' => ['query'],
             'siconfi.listEntities' => [],
         ];
+    }
+
+    private static function rreoQuery(string $fn, string $arg, mixed $json): \BrasilInterface\Apis\RreoQuery
+    {
+        if (!$json instanceof \stdClass) {
+            throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $arg, "siconfi.R4", "{$arg} must be an object");
+        }
+        $given = get_object_vars($json);
+        $unknown = array_diff_key($given, array_flip(['annex', 'entityCode', 'period', 'statementType', 'year']));
+        if ($unknown !== []) {
+            $key = (string) array_key_first($unknown);
+            throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $key, "C-OPT-1", "unknown field {$key}");
+        }
+
+        return new \BrasilInterface\Apis\RreoQuery(
+            year: \BrasilInterface\Apis\Generated\Readers::requiredIntField($fn, $given, 'year', 'siconfi.R4'),
+            period: \BrasilInterface\Apis\Generated\Readers::requiredIntField($fn, $given, 'period', 'siconfi.R4'),
+            entityCode: \BrasilInterface\Apis\Generated\Readers::requiredIntField($fn, $given, 'entityCode', 'siconfi.R4'),
+            statementType: \BrasilInterface\Apis\Generated\Readers::optionalEnumField($fn, $given, 'statementType', \BrasilInterface\Apis\StatementType::class, 'siconfi.R4'),
+            annex: \BrasilInterface\Apis\Generated\Readers::optionalField($fn, $given, 'annex', 'siconfi.R4'),
+        );
+    }
+
+    private static function rgfQuery(string $fn, string $arg, mixed $json): \BrasilInterface\Apis\RgfQuery
+    {
+        if (!$json instanceof \stdClass) {
+            throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $arg, "siconfi.R5", "{$arg} must be an object");
+        }
+        $given = get_object_vars($json);
+        $unknown = array_diff_key($given, array_flip(['annex', 'entityCode', 'period', 'periodicity', 'power', 'statementType', 'year']));
+        if ($unknown !== []) {
+            $key = (string) array_key_first($unknown);
+            throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $key, "C-OPT-1", "unknown field {$key}");
+        }
+
+        return new \BrasilInterface\Apis\RgfQuery(
+            year: \BrasilInterface\Apis\Generated\Readers::requiredIntField($fn, $given, 'year', 'siconfi.R5'),
+            period: \BrasilInterface\Apis\Generated\Readers::requiredIntField($fn, $given, 'period', 'siconfi.R5'),
+            entityCode: \BrasilInterface\Apis\Generated\Readers::requiredIntField($fn, $given, 'entityCode', 'siconfi.R5'),
+            power: \BrasilInterface\Apis\Generated\Readers::requiredField($fn, $given, 'power', 'siconfi.R5'),
+            periodicity: \BrasilInterface\Apis\Generated\Readers::optionalEnumField($fn, $given, 'periodicity', \BrasilInterface\Apis\Periodicity::class, 'siconfi.R5'),
+            statementType: \BrasilInterface\Apis\Generated\Readers::optionalEnumField($fn, $given, 'statementType', \BrasilInterface\Apis\StatementType::class, 'siconfi.R5'),
+            annex: \BrasilInterface\Apis\Generated\Readers::optionalField($fn, $given, 'annex', 'siconfi.R5'),
+        );
+    }
+
+    private static function dcaQuery(string $fn, string $arg, mixed $json): \BrasilInterface\Apis\DcaQuery
+    {
+        if (!$json instanceof \stdClass) {
+            throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $arg, "siconfi.R6", "{$arg} must be an object");
+        }
+        $given = get_object_vars($json);
+        $unknown = array_diff_key($given, array_flip(['annex', 'entityCode', 'year']));
+        if ($unknown !== []) {
+            $key = (string) array_key_first($unknown);
+            throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $key, "C-OPT-1", "unknown field {$key}");
+        }
+
+        return new \BrasilInterface\Apis\DcaQuery(
+            year: \BrasilInterface\Apis\Generated\Readers::requiredIntField($fn, $given, 'year', 'siconfi.R6'),
+            entityCode: \BrasilInterface\Apis\Generated\Readers::requiredIntField($fn, $given, 'entityCode', 'siconfi.R6'),
+            annex: \BrasilInterface\Apis\Generated\Readers::optionalField($fn, $given, 'annex', 'siconfi.R6'),
+        );
     }
 }

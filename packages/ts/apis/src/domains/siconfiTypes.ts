@@ -1,27 +1,34 @@
-import type { ClientOptions } from "../http.js";
-
 /** Report type for RREO and RGF queries (DEC-523). */
 export type StatementType = "standard" | "simplified";
 
 /** Periodicity for RGF queries (DEC-523). */
 export type Periodicity = "quadrimestral" | "semestral";
 
-/** Options of RREO queries (siconfi.R4, siconfi.R7, siconfi.R9). */
-export interface GetRreoOptions extends ClientOptions {
-  readonly statementType?: StatementType;
-  readonly annex?: string;
+/** Input record for RREO queries (siconfi.R4, siconfi.R7). */
+export interface RreoQuery {
+  readonly year: number;
+  readonly period: number;
+  readonly entityCode: number;
+  readonly statementType?: StatementType | null;
+  readonly annex?: string | null;
 }
 
-/** Options of RGF queries (siconfi.R5, siconfi.R7, siconfi.R9). */
-export interface GetRgfOptions extends ClientOptions {
-  readonly periodicity?: Periodicity;
-  readonly statementType?: StatementType;
-  readonly annex?: string;
+/** Input record for RGF queries (siconfi.R5, siconfi.R7). */
+export interface RgfQuery {
+  readonly year: number;
+  readonly period: number;
+  readonly entityCode: number;
+  readonly power: string;
+  readonly periodicity?: Periodicity | null;
+  readonly statementType?: StatementType | null;
+  readonly annex?: string | null;
 }
 
-/** Options of DCA queries (siconfi.R6, siconfi.R7, siconfi.R9). */
-export interface GetDcaOptions extends ClientOptions {
-  readonly annex?: string;
+/** Input record for DCA queries (siconfi.R6, siconfi.R7). */
+export interface DcaQuery {
+  readonly year: number;
+  readonly entityCode: number;
+  readonly annex?: string | null;
 }
 
 /** One federative entity from SICONFI `/entes` (siconfi.R3). */

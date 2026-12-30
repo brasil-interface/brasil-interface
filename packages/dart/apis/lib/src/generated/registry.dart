@@ -88,6 +88,46 @@ int readInt(Object? value) => switch (value) {
   _ => -1,
 };
 
+/// A record argument of [fn]. One that is not an object is `rule`.
+Map<String, Object?> readRecord(
+  Object? value,
+  String fn, [
+  String rule = 'pixCode.R34',
+]) => value is Map<String, Object?>
+    ? value
+    : throw badArgument(fn, 'fields', rule, 'not an object');
+
+/// Field [key] of a record argument of [fn]. Wrong type or missing
+/// required is `rule`.
+T readField<T>(
+  Map<String, Object?> r,
+  String key,
+  String fn, [
+  String rule = 'pixCode.R34',
+]) {
+  final value = r[key];
+  if (value is T) return value;
+  throw badArgument(fn, key, rule, 'bad $key');
+}
+
+/// Optional enum field [key] of a record argument of [fn].
+E? readEnum<E extends Enum>(
+  Map<String, Object?> r,
+  String key,
+  String fn,
+  List<E> values,
+  String rule,
+) {
+  final value = r[key];
+  if (value == null) return null;
+  if (value is String) {
+    for (final v in values) {
+      if (v.name == value) return v;
+    }
+  }
+  throw badArgument(fn, key, rule, 'bad $key');
+}
+
 /// Every public function by id, as the eval program dispatches it.
 final Map<String, Entry> registry = {
   ...bcbFocusEntries,

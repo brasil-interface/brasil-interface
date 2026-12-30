@@ -3,7 +3,6 @@ package siconfi
 import (
 	"encoding/json"
 
-	apis "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/jsonnum"
 )
 
@@ -27,48 +26,32 @@ const (
 	PeriodicitySemestral Periodicity = "semestral"
 )
 
-// GetRreoOption is an option of GetRreo (C-NET-5).
-type GetRreoOption interface{ Apply(*apis.Config) }
+// RreoQuery holds the report inputs for GetRreo (siconfi.R4, siconfi.R7).
+type RreoQuery struct {
+	Year          int64
+	Period        int64
+	EntityCode    int64
+	StatementType *StatementType
+	Annex         *string
+}
 
-// GetRgfOption is an option of GetRgf (C-NET-5).
-type GetRgfOption interface{ Apply(*apis.Config) }
+// RgfQuery holds the report inputs for GetRgf (siconfi.R5, siconfi.R7).
+type RgfQuery struct {
+	Year          int64
+	Period        int64
+	EntityCode    int64
+	Power         string
+	Periodicity   *Periodicity
+	StatementType *StatementType
+	Annex         *string
+}
 
-// GetDcaOption is an option of GetDca (C-NET-5).
-type GetDcaOption interface{ Apply(*apis.Config) }
-
-type (
-	rreoStatementOpt  struct{ v StatementType }
-	rreoAnnexOpt      struct{ v string }
-	rgfPeriodicityOpt struct{ v Periodicity }
-	rgfStatementOpt   struct{ v StatementType }
-	rgfAnnexOpt       struct{ v string }
-	dcaAnnexOpt       struct{ v string }
-)
-
-func (rreoStatementOpt) Apply(*apis.Config)  {}
-func (rreoAnnexOpt) Apply(*apis.Config)      {}
-func (rgfPeriodicityOpt) Apply(*apis.Config) {}
-func (rgfStatementOpt) Apply(*apis.Config)   {}
-func (rgfAnnexOpt) Apply(*apis.Config)       {}
-func (dcaAnnexOpt) Apply(*apis.Config)       {}
-
-// GetRreoWithStatementType sets the statement type for GetRreo.
-func GetRreoWithStatementType(v StatementType) GetRreoOption { return rreoStatementOpt{v: v} }
-
-// GetRreoWithAnnex filters GetRreo by annex name.
-func GetRreoWithAnnex(v string) GetRreoOption { return rreoAnnexOpt{v: v} }
-
-// GetRgfWithPeriodicity sets the periodicity for GetRgf.
-func GetRgfWithPeriodicity(v Periodicity) GetRgfOption { return rgfPeriodicityOpt{v: v} }
-
-// GetRgfWithStatementType sets the statement type for GetRgf.
-func GetRgfWithStatementType(v StatementType) GetRgfOption { return rgfStatementOpt{v: v} }
-
-// GetRgfWithAnnex filters GetRgf by annex name.
-func GetRgfWithAnnex(v string) GetRgfOption { return rgfAnnexOpt{v: v} }
-
-// GetDcaWithAnnex filters GetDca by annex name.
-func GetDcaWithAnnex(v string) GetDcaOption { return dcaAnnexOpt{v: v} }
+// DcaQuery holds the report inputs for GetDca (siconfi.R6, siconfi.R7).
+type DcaQuery struct {
+	Year       int64
+	EntityCode int64
+	Annex      *string
+}
 
 // Entity is one federative entity from `/entes` (siconfi.R3).
 type Entity struct {

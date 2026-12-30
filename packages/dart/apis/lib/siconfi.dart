@@ -218,11 +218,7 @@ Future<List<SiconfiEntity>> listEntities({
 
 /// Queries rows from the Summary Budget Execution Report (`/rreo`).
 Future<List<RreoEntry>> getRreo(
-  int year,
-  int period,
-  int entityCode, {
-  StatementType statementType = StatementType.standard,
-  String? annex,
+  RreoQuery query, {
   String? baseUrl,
   Duration timeout = const Duration(seconds: 10),
   String? userAgent,
@@ -235,18 +231,19 @@ Future<List<RreoEntry>> getRreo(
     timeout: timeout,
     userAgent: userAgent,
   );
-  final cleanAnnex = _annexOpt(fn, annex);
-  final y = _wholeArg(fn, 'year', 'siconfi.R4', year, _yearMin, _yearMax);
-  final p = _wholeArg(fn, 'period', 'siconfi.R4', period, 1, 6);
+  final y = _wholeArg(fn, 'year', 'siconfi.R4', query.year, _yearMin, _yearMax);
+  final p = _wholeArg(fn, 'period', 'siconfi.R4', query.period, 1, 6);
   final e = _wholeArg(
     fn,
     'entityCode',
     'siconfi.R4',
-    entityCode,
+    query.entityCode,
     _entityMin,
     _entityMax,
   );
-  final stmt = statementType == StatementType.simplified
+  final stmtType = query.statementType ?? StatementType.standard;
+  final cleanAnnex = _annexOpt(fn, query.annex);
+  final stmt = stmtType == StatementType.simplified
       ? 'RREO Simplificado'
       : 'RREO';
   var path =
@@ -258,13 +255,7 @@ Future<List<RreoEntry>> getRreo(
 
 /// Queries rows from the Fiscal Management Report (`/rgf`).
 Future<List<RgfEntry>> getRgf(
-  int year,
-  int period,
-  int entityCode,
-  String power, {
-  Periodicity periodicity = Periodicity.quadrimestral,
-  StatementType statementType = StatementType.standard,
-  String? annex,
+  RgfQuery query, {
   String? baseUrl,
   Duration timeout = const Duration(seconds: 10),
   String? userAgent,
@@ -277,24 +268,26 @@ Future<List<RgfEntry>> getRgf(
     timeout: timeout,
     userAgent: userAgent,
   );
-  final cleanAnnex = _annexOpt(fn, annex);
+  final periodicity = query.periodicity ?? Periodicity.quadrimestral;
   final semestral = periodicity == Periodicity.semestral;
   final per = semestral ? 'S' : 'Q';
   final pMax = semestral ? 2 : 3;
-  final stmt = statementType == StatementType.simplified
-      ? 'RGF Simplificado'
-      : 'RGF';
-  final y = _wholeArg(fn, 'year', 'siconfi.R5', year, _yearMin, _yearMax);
-  final p = _wholeArg(fn, 'period', 'siconfi.R5', period, 1, pMax);
+  final y = _wholeArg(fn, 'year', 'siconfi.R5', query.year, _yearMin, _yearMax);
+  final p = _wholeArg(fn, 'period', 'siconfi.R5', query.period, 1, pMax);
   final e = _wholeArg(
     fn,
     'entityCode',
     'siconfi.R5',
-    entityCode,
+    query.entityCode,
     _entityMin,
     _entityMax,
   );
-  final pw = _powerArg(fn, power);
+  final pw = _powerArg(fn, query.power);
+  final stmtType = query.statementType ?? StatementType.standard;
+  final cleanAnnex = _annexOpt(fn, query.annex);
+  final stmt = stmtType == StatementType.simplified
+      ? 'RGF Simplificado'
+      : 'RGF';
   var path =
       '$_prefix/rgf?an_exercicio=$y&in_periodicidade=$per&nr_periodo=$p'
       '&co_tipo_demonstrativo=${_encodeValue(stmt)}&co_poder=$pw&id_ente=$e';
@@ -305,9 +298,7 @@ Future<List<RgfEntry>> getRgf(
 
 /// Queries rows from the Annual Accounts Statement (`/dca`).
 Future<List<DcaEntry>> getDca(
-  int year,
-  int entityCode, {
-  String? annex,
+  DcaQuery query, {
   String? baseUrl,
   Duration timeout = const Duration(seconds: 10),
   String? userAgent,
@@ -320,16 +311,16 @@ Future<List<DcaEntry>> getDca(
     timeout: timeout,
     userAgent: userAgent,
   );
-  final cleanAnnex = _annexOpt(fn, annex);
-  final y = _wholeArg(fn, 'year', 'siconfi.R6', year, _yearMin, _yearMax);
+  final y = _wholeArg(fn, 'year', 'siconfi.R6', query.year, _yearMin, _yearMax);
   final e = _wholeArg(
     fn,
     'entityCode',
     'siconfi.R6',
-    entityCode,
+    query.entityCode,
     _entityMin,
     _entityMax,
   );
+  final cleanAnnex = _annexOpt(fn, query.annex);
   var path = '$_prefix/dca?an_exercicio=$y&id_ente=$e';
   if (cleanAnnex != null) path += '&no_anexo=${_encodeValue(cleanAnnex)}';
   final rows = await _fetchAll(client, fn, path);

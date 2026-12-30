@@ -14,6 +14,7 @@ from dataclasses import dataclass
 
 from tools.codegen import model, names
 from tools.codegen.langs._dart_layout import WIDTH, fit, literal
+from tools.codegen.langs._dart_records import RECORD_RULES, has_enum_record, record_helpers
 from tools.codegen.langs._dart_tables import table_lines
 
 
@@ -208,26 +209,6 @@ def uf_helper() -> list[str]:
     ]
 
 
-def record_helpers() -> list[str]:
-    """Return the readers of a record argument and its fields. A wrong one breaks the rule its contract names."""
-    return [
-        "/// A record argument of [fn]. One that is not an object breaks [rule].",
-        "Map<String, Object?> readRecord(Object? value, String fn, String rule) =>",
-        "    value is Map<String, Object?>",
-        "    ? value",
-        "    : throw badArgument(fn, 'fields', rule, 'not an object');",
-        "",
-        "/// Field [key] of a record argument of [fn]. One that is not a [T] breaks",
-        "/// [rule]: missing or null when it is required, or not text.",
-        "T readField<T>(Map<String, Object?> r, String key, String fn, String rule) {",
-        "  final value = r[key];",
-        "  if (value is T) return value;",
-        "  throw badArgument(fn, key, rule, 'bad $key');",
-        "}",
-        "",
-    ]
-
-
 def to_json(t: str, expr: str) -> str:
     """Return the expression that turns a result or a field into JSON."""
     item = model.inner(t, "list")
@@ -327,10 +308,16 @@ def record_helper(d: model.Domain, record: str) -> list[str]:
         "    }",
         "  }",
     ]
-    fields = [
-        "\n".join(fit(f"    {names.camel(k)}: readField(", ["r", f"'{k}'", "fn", f"'{rule}'"], ")", WIDTH - 1)).lstrip()
-        for k in d.types[record]
-    ]
+    fields: list[str] = []
+    for k, t in d.types[record].items():
+        opt = model.inner(t, "optional")
+        if opt is not None and opt.startswith("enum<"):
+            values = f"{alias(d)}.{names.pascal(k)}.values"
+            fields.append(f"{names.camel(k)}: readEnum(\n      r,\n      '{k}',\n      fn,\n      {values},\n      '{rule}',\n    )")
+        else:
+            fields.append(
+                "\n".join(fit(f"    {names.camel(k)}: readField(", ["r", f"'{k}'", "fn", f"'{rule}'"], ")", WIDTH - 1)).lstrip()
+            )
     typ = f"{alias(d)}.{record}"
     return [
         *fit(f"{typ} _{names.camel(record)}(", ["Object? value", "String fn"], ") {"),
@@ -366,7 +353,7 @@ def registry(p: Package, domains: list[model.Domain]) -> str:
         *(uf_helper() if any(x["name"] == "uf" for x in params) else []),
         *(list_helper() if any(model.list_rule(x) for x in params) else []),
         *(int_helper() if "int" in types else []),
-        *(record_helpers() if any(model.record_name(t) for t in types) else []),
+        *(record_helpers(with_enum=has_enum_record(domains)) if any(model.record_name(t) for t in types) else []),
     ]
     return "\n".join(
         [

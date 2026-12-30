@@ -7,12 +7,12 @@ type Called<T> = Result<T, ApiError>;
 
 const _: fn() -> Called<Vec<siconfi::SiconfiEntity>> = siconfi::list_entities;
 const _: fn(ClientOptions) -> Called<Vec<siconfi::SiconfiEntity>> = siconfi::list_entities_with;
-const _: fn(i64, i64, i64) -> Called<Vec<siconfi::RreoEntry>> = siconfi::get_rreo;
-const _: fn(i64, i64, i64, siconfi::GetRreoOptions) -> Called<Vec<siconfi::RreoEntry>> =
+const _: fn(&siconfi::RreoQuery) -> Called<Vec<siconfi::RreoEntry>> = siconfi::get_rreo;
+const _: fn(&siconfi::RreoQuery, ClientOptions) -> Called<Vec<siconfi::RreoEntry>> =
     siconfi::get_rreo_with;
-const _: fn(i64, i64, i64, &str) -> Called<Vec<siconfi::RgfEntry>> = siconfi::get_rgf;
-const _: fn(i64, i64, i64, &str, siconfi::GetRgfOptions) -> Called<Vec<siconfi::RgfEntry>> =
+const _: fn(&siconfi::RgfQuery) -> Called<Vec<siconfi::RgfEntry>> = siconfi::get_rgf;
+const _: fn(&siconfi::RgfQuery, ClientOptions) -> Called<Vec<siconfi::RgfEntry>> =
     siconfi::get_rgf_with;
-const _: fn(i64, i64) -> Called<Vec<siconfi::DcaEntry>> = siconfi::get_dca;
-const _: fn(i64, i64, siconfi::GetDcaOptions) -> Called<Vec<siconfi::DcaEntry>> =
+const _: fn(&siconfi::DcaQuery) -> Called<Vec<siconfi::DcaEntry>> = siconfi::get_dca;
+const _: fn(&siconfi::DcaQuery, ClientOptions) -> Called<Vec<siconfi::DcaEntry>> =
     siconfi::get_dca_with;

@@ -1,27 +1,27 @@
-import { badArgument, badInput, BrasilInterfaceApiError } from "../errors.js";
+import { BrasilInterfaceApiError, badArgument, badInput } from "../errors.js";
 import { type Client, type ClientOptions, clientOf, get, jsonOf } from "../http.js";
 import { Item, mismatch } from "../reply.js";
-import { trimmed, withinCap, wellFormed } from "../text.js";
+import { trimmed, wellFormed, withinCap } from "../text.js";
 import type {
   DcaEntry,
-  GetDcaOptions,
-  GetRgfOptions,
-  GetRreoOptions,
+  DcaQuery,
   Periodicity,
   RgfEntry,
+  RgfQuery,
   RreoEntry,
+  RreoQuery,
   SiconfiEntity,
   StatementType,
 } from "./siconfiTypes.js";
 
 export type {
   DcaEntry,
-  GetDcaOptions,
-  GetRgfOptions,
-  GetRreoOptions,
+  DcaQuery,
   Periodicity,
   RgfEntry,
+  RgfQuery,
   RreoEntry,
+  RreoQuery,
   SiconfiEntity,
   StatementType,
 } from "./siconfiTypes.js";
@@ -270,12 +270,29 @@ function fetchAll(fn: string, client: Client, path: string): Promise<unknown[]> 
   return fetchPages({ fn, client, path, sep: path.includes("?") ? "&" : "?" }, 0, 0, []);
 }
 
-function splitOptions(fn: string, options: unknown): Record<string, unknown> {
-  const given: unknown = options ?? {};
-  if (Object.prototype.toString.call(given) !== "[object Object]") {
-    throw badArgument(fn, "options", "C-OPT-1", "options must be an object");
+const RREO_KEYS = new Set(["year", "period", "entityCode", "statementType", "annex"]);
+const RGF_KEYS = new Set([
+  "year",
+  "period",
+  "entityCode",
+  "power",
+  "periodicity",
+  "statementType",
+  "annex",
+]);
+const DCA_KEYS = new Set(["year", "entityCode", "annex"]);
+
+function readQuery<T>(fn: string, rule: string, query: unknown, keys: Set<string>): T {
+  if (Object.prototype.toString.call(query) !== "[object Object]") {
+    throw badArgument(fn, "query", rule, "query must be an object");
   }
-  return given as Record<string, unknown>;
+  const obj = query as Record<string, unknown>;
+  for (const key of Object.keys(obj)) {
+    if (!keys.has(key)) {
+      throw badArgument(fn, key, "C-OPT-1", `unknown field ${key}`);
+    }
+  }
+  return obj as T;
 }
 
 /** Lists all federative entities registered in SICONFI (`/entes`). */
@@ -288,14 +305,21 @@ export async function listEntities(options?: ClientOptions): Promise<readonly Si
 
 /** Queries rows from the Summary Budget Execution Report (`/rreo`). */
 export async function getRreo(
-  year: number,
-  period: number,
-  entityCode: number,
-  options?: GetRreoOptions,
+  query: RreoQuery,
+  options?: ClientOptions,
 ): Promise<readonly RreoEntry[]> {
   const fn = "siconfi.getRreo";
-  const { statementType: rawStmt, annex: rawAnnex, ...rest } = splitOptions(fn, options);
-  const client = clientOf(fn, BASE_URL, rest);
+  const client = clientOf(fn, BASE_URL, options);
+  const q = readQuery<RreoQuery>(fn, "siconfi.R4", query, RREO_KEYS);
+  const y = wholeArg(
+    { fn, field: "year", rule: "siconfi.R4", min: YEAR_MIN, max: YEAR_MAX },
+    q.year,
+  );
+  const p = wholeArg({ fn, field: "period", rule: "siconfi.R4", min: 1, max: 6 }, q.period);
+  const e = wholeArg(
+    { fn, field: "entityCode", rule: "siconfi.R4", min: ENTITY_MIN, max: ENTITY_MAX },
+    q.entityCode,
+  );
   const stmt = choiceOpt(
     {
       fn,
@@ -304,15 +328,9 @@ export async function getRreo(
       fallback: "standard",
       allowed: RREO_STATEMENTS,
     },
-    rawStmt,
+    q.statementType,
   );
-  const annex = annexOpt(fn, rawAnnex);
-  const y = wholeArg({ fn, field: "year", rule: "siconfi.R4", min: YEAR_MIN, max: YEAR_MAX }, year);
-  const p = wholeArg({ fn, field: "period", rule: "siconfi.R4", min: 1, max: 6 }, period);
-  const e = wholeArg(
-    { fn, field: "entityCode", rule: "siconfi.R4", min: ENTITY_MIN, max: ENTITY_MAX },
-    entityCode,
-  );
+  const annex = annexOpt(fn, q.annex);
   let path = `${PREFIX}/rreo?an_exercicio=${y}&nr_periodo=${p}&co_tipo_demonstrativo=${encodeValue(RREO_STATEMENTS[stmt])}&id_ente=${e}`;
   if (annex !== undefined) {
     path += `&no_anexo=${encodeValue(annex)}`;
@@ -323,20 +341,12 @@ export async function getRreo(
 
 /** Queries rows from the Fiscal Management Report (`/rgf`). */
 export async function getRgf(
-  year: number,
-  period: number,
-  entityCode: number,
-  power: string,
-  options?: GetRgfOptions,
+  query: RgfQuery,
+  options?: ClientOptions,
 ): Promise<readonly RgfEntry[]> {
   const fn = "siconfi.getRgf";
-  const {
-    periodicity: rawPeriodicity,
-    statementType: rawStmt,
-    annex: rawAnnex,
-    ...rest
-  } = splitOptions(fn, options);
-  const client = clientOf(fn, BASE_URL, rest);
+  const client = clientOf(fn, BASE_URL, options);
+  const q = readQuery<RgfQuery>(fn, "siconfi.R5", query, RGF_KEYS);
   const periodicity = choiceOpt(
     {
       fn,
@@ -345,8 +355,19 @@ export async function getRgf(
       fallback: "quadrimestral",
       allowed: PERIODICITIES,
     },
-    rawPeriodicity,
+    q.periodicity,
   );
+  const y = wholeArg(
+    { fn, field: "year", rule: "siconfi.R5", min: YEAR_MIN, max: YEAR_MAX },
+    q.year,
+  );
+  const max = periodicity === "quadrimestral" ? 3 : 2;
+  const p = wholeArg({ fn, field: "period", rule: "siconfi.R5", min: 1, max }, q.period);
+  const e = wholeArg(
+    { fn, field: "entityCode", rule: "siconfi.R5", min: ENTITY_MIN, max: ENTITY_MAX },
+    q.entityCode,
+  );
+  const pw = powerArg(fn, q.power);
   const stmt = choiceOpt(
     {
       fn,
@@ -355,17 +376,9 @@ export async function getRgf(
       fallback: "standard",
       allowed: RGF_STATEMENTS,
     },
-    rawStmt,
+    q.statementType,
   );
-  const annex = annexOpt(fn, rawAnnex);
-  const y = wholeArg({ fn, field: "year", rule: "siconfi.R5", min: YEAR_MIN, max: YEAR_MAX }, year);
-  const max = periodicity === "quadrimestral" ? 3 : 2;
-  const p = wholeArg({ fn, field: "period", rule: "siconfi.R5", min: 1, max }, period);
-  const e = wholeArg(
-    { fn, field: "entityCode", rule: "siconfi.R5", min: ENTITY_MIN, max: ENTITY_MAX },
-    entityCode,
-  );
-  const pw = powerArg(fn, power);
+  const annex = annexOpt(fn, q.annex);
   let path = `${PREFIX}/rgf?an_exercicio=${y}&in_periodicidade=${PERIODICITIES[periodicity]}&nr_periodo=${p}&co_tipo_demonstrativo=${encodeValue(RGF_STATEMENTS[stmt])}&co_poder=${pw}&id_ente=${e}`;
   if (annex !== undefined) {
     path += `&no_anexo=${encodeValue(annex)}`;
@@ -376,19 +389,21 @@ export async function getRgf(
 
 /** Queries rows from the Annual Accounts Statement (`/dca`). */
 export async function getDca(
-  year: number,
-  entityCode: number,
-  options?: GetDcaOptions,
+  query: DcaQuery,
+  options?: ClientOptions,
 ): Promise<readonly DcaEntry[]> {
   const fn = "siconfi.getDca";
-  const { annex: rawAnnex, ...rest } = splitOptions(fn, options);
-  const client = clientOf(fn, BASE_URL, rest);
-  const annex = annexOpt(fn, rawAnnex);
-  const y = wholeArg({ fn, field: "year", rule: "siconfi.R6", min: YEAR_MIN, max: YEAR_MAX }, year);
+  const client = clientOf(fn, BASE_URL, options);
+  const q = readQuery<DcaQuery>(fn, "siconfi.R6", query, DCA_KEYS);
+  const y = wholeArg(
+    { fn, field: "year", rule: "siconfi.R6", min: YEAR_MIN, max: YEAR_MAX },
+    q.year,
+  );
   const e = wholeArg(
     { fn, field: "entityCode", rule: "siconfi.R6", min: ENTITY_MIN, max: ENTITY_MAX },
-    entityCode,
+    q.entityCode,
   );
+  const annex = annexOpt(fn, q.annex);
   let path = `${PREFIX}/dca?an_exercicio=${y}&id_ente=${e}`;
   if (annex !== undefined) {
     path += `&no_anexo=${encodeValue(annex)}`;

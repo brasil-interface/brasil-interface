@@ -19,6 +19,83 @@ enum Periodicity {
   semestral,
 }
 
+/// Input record for `/rreo` (siconfi.R4, siconfi.R7).
+final class RreoQuery {
+  /// Creates an RREO query record.
+  const new({
+    required this.year,
+    required this.period,
+    required this.entityCode,
+    this.statementType,
+    this.annex,
+  });
+
+  /// Fiscal year (1 to 9999).
+  final int year;
+
+  /// Bimonth period (1 to 6).
+  final int period;
+
+  /// IBGE entity code (1 to 9999999).
+  final int entityCode;
+
+  /// Optional statement type (defaults to [StatementType.standard]).
+  final StatementType? statementType;
+
+  /// Optional annex filter (`no_anexo`).
+  final String? annex;
+}
+
+/// Input record for `/rgf` (siconfi.R5, siconfi.R7).
+final class RgfQuery {
+  /// Creates an RGF query record.
+  const new({
+    required this.year,
+    required this.period,
+    required this.entityCode,
+    required this.power,
+    this.periodicity,
+    this.statementType,
+    this.annex,
+  });
+
+  /// Fiscal year (1 to 9999).
+  final int year;
+
+  /// Period (1 to 3 for quadrimestral, 1 to 2 for semestral).
+  final int period;
+
+  /// IBGE entity code (1 to 9999999).
+  final int entityCode;
+
+  /// Power code (`E`, `L`, `J`, `M` or `D`).
+  final String power;
+
+  /// Optional periodicity (defaults to [Periodicity.quadrimestral]).
+  final Periodicity? periodicity;
+
+  /// Optional statement type (defaults to [StatementType.standard]).
+  final StatementType? statementType;
+
+  /// Optional annex filter (`no_anexo`).
+  final String? annex;
+}
+
+/// Input record for `/dca` (siconfi.R6, siconfi.R7).
+final class DcaQuery {
+  /// Creates a DCA query record.
+  const new({required this.year, required this.entityCode, this.annex});
+
+  /// Fiscal year (1 to 9999).
+  final int year;
+
+  /// IBGE entity code (1 to 9999999).
+  final int entityCode;
+
+  /// Optional annex filter (`no_anexo`).
+  final String? annex;
+}
+
 /// One federative entity from `/entes` (siconfi.R3).
 final class SiconfiEntity {
   /// Creates an entity row.

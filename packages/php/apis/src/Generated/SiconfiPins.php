@@ -15,11 +15,11 @@ final class SiconfiPins
     {
         /** @var \Closure(?string=, int|float=, ?string=): (list<\BrasilInterface\Apis\SiconfiEntity>) $siconfiListEntities */
         $siconfiListEntities = Siconfi::listEntities(...);
-        /** @var \Closure(mixed, mixed, mixed, \BrasilInterface\Apis\StatementType=, ?string=, ?string=, int|float=, ?string=): (list<\BrasilInterface\Apis\RreoEntry>) $siconfiGetRreo */
+        /** @var \Closure(\BrasilInterface\Apis\RreoQuery, ?string=, int|float=, ?string=): (list<\BrasilInterface\Apis\RreoEntry>) $siconfiGetRreo */
         $siconfiGetRreo = Siconfi::getRreo(...);
-        /** @var \Closure(mixed, mixed, mixed, string, \BrasilInterface\Apis\Periodicity=, \BrasilInterface\Apis\StatementType=, ?string=, ?string=, int|float=, ?string=): (list<\BrasilInterface\Apis\RgfEntry>) $siconfiGetRgf */
+        /** @var \Closure(\BrasilInterface\Apis\RgfQuery, ?string=, int|float=, ?string=): (list<\BrasilInterface\Apis\RgfEntry>) $siconfiGetRgf */
         $siconfiGetRgf = Siconfi::getRgf(...);
-        /** @var \Closure(mixed, mixed, ?string=, ?string=, int|float=, ?string=): (list<\BrasilInterface\Apis\DcaEntry>) $siconfiGetDca */
+        /** @var \Closure(\BrasilInterface\Apis\DcaQuery, ?string=, int|float=, ?string=): (list<\BrasilInterface\Apis\DcaEntry>) $siconfiGetDca */
         $siconfiGetDca = Siconfi::getDca(...);
         return [
             $siconfiListEntities,

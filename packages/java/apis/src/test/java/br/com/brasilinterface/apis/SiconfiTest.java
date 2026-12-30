@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
@@ -25,34 +26,81 @@ class SiconfiTest {
 
   @Test
   void validationAndOptionErrorsFailBeforeAnyRequest() {
-    expectRule("siconfi.R4", () -> Siconfi.getRreo(0, 1, 35));
+    expectRule(
+        "siconfi.R4",
+        () -> Siconfi.getRreo(new Siconfi.RreoQuery(0, 1, 35, Optional.empty(), Optional.empty())));
     expectRule(
         "siconfi.R7",
         () ->
-            Siconfi.getRreo(2024, 1, 35, GetRreoOptions.builder().annex("a".repeat(257)).build()));
+            Siconfi.getRreo(
+                new Siconfi.RreoQuery(
+                    2024, 1, 35, Optional.empty(), Optional.of("a".repeat(257)))));
     expectRule(
         "siconfi.R7",
-        () -> Siconfi.getRreo(2024, 1, 35, GetRreoOptions.builder().annex("a\uD800").build()));
+        () ->
+            Siconfi.getRreo(
+                new Siconfi.RreoQuery(2024, 1, 35, Optional.empty(), Optional.of("a\uD800"))));
     expectRule(
         "siconfi.R7",
-        () -> Siconfi.getRreo(2024, 1, 35, GetRreoOptions.builder().annex("   ").build()));
-    expectRule("siconfi.R5", () -> Siconfi.getRgf(0, 1, 35, "E"));
-    expectRule("siconfi.R5", () -> Siconfi.getRgf(2024, 1, 35, "E".repeat(257)));
-    expectRule("siconfi.R5", () -> Siconfi.getRgf(2024, 1, 35, null));
-    expectRule("siconfi.R5", () -> Siconfi.getRgf(2024, 1, 35, "E\uD800"));
-    expectRule("siconfi.R5", () -> Siconfi.getRgf(2024, 1, 35, "EE"));
+        () ->
+            Siconfi.getRreo(
+                new Siconfi.RreoQuery(2024, 1, 35, Optional.empty(), Optional.of("   "))));
     expectRule(
         "siconfi.R5",
         () ->
             Siconfi.getRgf(
-                2024,
-                3,
-                35,
-                "E",
-                GetRgfOptions.builder().periodicity(Periodicity.SEMESTRAL).build()));
-    expectRule("siconfi.R6", () -> Siconfi.getDca(0, 35));
+                new Siconfi.RgfQuery(
+                    0, 1, 35, "E", Optional.empty(), Optional.empty(), Optional.empty())));
     expectRule(
-        "siconfi.R7", () -> Siconfi.getDca(2023, 35, GetDcaOptions.builder().annex("").build()));
+        "siconfi.R5",
+        () ->
+            Siconfi.getRgf(
+                new Siconfi.RgfQuery(
+                    2024,
+                    1,
+                    35,
+                    "E".repeat(257),
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty())));
+    expectRule(
+        "siconfi.R5",
+        () ->
+            Siconfi.getRgf(
+                new Siconfi.RgfQuery(
+                    2024, 1, 35, null, Optional.empty(), Optional.empty(), Optional.empty())));
+    expectRule(
+        "siconfi.R5",
+        () ->
+            Siconfi.getRgf(
+                new Siconfi.RgfQuery(
+                    2024,
+                    1,
+                    35,
+                    "E\uD800",
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty())));
+    expectRule(
+        "siconfi.R5",
+        () ->
+            Siconfi.getRgf(
+                new Siconfi.RgfQuery(
+                    2024, 1, 35, "EE", Optional.empty(), Optional.empty(), Optional.empty())));
+    expectRule(
+        "siconfi.R5",
+        () ->
+            Siconfi.getRgf(
+                new Siconfi.RgfQuery(
+                    2024,
+                    3,
+                    35,
+                    "E",
+                    Optional.of(Periodicity.SEMESTRAL),
+                    Optional.empty(),
+                    Optional.empty())));
+    expectRule("siconfi.R6", () -> Siconfi.getDca(new Siconfi.DcaQuery(0, 35, Optional.empty())));
+    expectRule("siconfi.R7", () -> Siconfi.getDca(new Siconfi.DcaQuery(2023, 35, Optional.of(""))));
   }
 
   @Test
@@ -99,14 +147,13 @@ class SiconfiTest {
     try (LocalServer s = new LocalServer(LocalServer.reply(ok(rreoBody)))) {
       var rows =
           Siconfi.getRreo(
-              2024,
-              1,
-              35,
-              GetRreoOptions.builder()
-                  .clientOptions(at(s))
-                  .statementType(StatementType.SIMPLIFIED)
-                  .annex("RREO-Anexo 01 é")
-                  .build());
+              new Siconfi.RreoQuery(
+                  2024,
+                  1,
+                  35,
+                  Optional.of(StatementType.SIMPLIFIED),
+                  Optional.of("RREO-Anexo 01 é")),
+              at(s));
       assertEquals(1, rows.size());
       assertTrue(s.requestLines().get(0).contains("no_anexo=RREO-Anexo%2001"));
     }
@@ -120,16 +167,15 @@ class SiconfiTest {
     try (LocalServer s = new LocalServer(LocalServer.reply(ok(rgfBody)))) {
       var rows =
           Siconfi.getRgf(
-              2024,
-              1,
-              4305371,
-              "e",
-              GetRgfOptions.builder()
-                  .clientOptions(at(s))
-                  .periodicity(Periodicity.SEMESTRAL)
-                  .statementType(StatementType.SIMPLIFIED)
-                  .annex("RGF-Anexo 01")
-                  .build());
+              new Siconfi.RgfQuery(
+                  2024,
+                  1,
+                  4305371,
+                  "e",
+                  Optional.of(Periodicity.SEMESTRAL),
+                  Optional.of(StatementType.SIMPLIFIED),
+                  Optional.of("RGF-Anexo 01")),
+              at(s));
       assertEquals(1, rows.size());
     }
     String dcaBody =
@@ -139,24 +185,9 @@ class SiconfiTest {
     try (LocalServer s = new LocalServer(LocalServer.reply(ok(dcaBody)))) {
       var rows =
           Siconfi.getDca(
-              2023,
-              35,
-              GetDcaOptions.builder().clientOptions(at(s)).annex("DCA-Anexo I-AB!").build());
+              new Siconfi.DcaQuery(2023, 35, Optional.of("DCA-Anexo I-AB!")), at(s));
       assertEquals(1, rows.size());
       assertTrue(s.requestLines().get(0).contains("no_anexo=DCA-Anexo%20I-AB%21"));
     }
-    // Exercise Options builder setters.
-    var co =
-        ClientOptions.builder()
-            .baseUrl("http://127.0.0.1:1")
-            .timeout(Duration.ofSeconds(1))
-            .userAgent("u")
-            .build();
-    var rreoOpts = GetRreoOptions.builder().clientOptions(co).build();
-    var rgfOpts = GetRgfOptions.builder().clientOptions(co).build();
-    var dcaOpts = GetDcaOptions.builder().clientOptions(co).build();
-    assertEquals("u", rreoOpts.clientOptions().userAgent());
-    assertEquals("u", rgfOpts.clientOptions().userAgent());
-    assertEquals("u", dcaOpts.clientOptions().userAgent());
   }
 }

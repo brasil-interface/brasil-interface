@@ -220,8 +220,15 @@ def record_input(d: model.Domain, name: str) -> list[str]:
     rule = model.record_rule(d, name)
     args: list[str] = []
     for k, t in fields.items():
-        optional = model.inner(t, "optional") is not None
-        args.append(f'Adapter.{"string" if optional else "field"}(json, fn, "{k}", "{rule}")')
+        opt = model.inner(t, "optional")
+        if t == "int":
+            args.append(f'Adapter.intField(json, fn, "{k}")')
+        elif opt is not None and opt.startswith("enum<"):
+            args.append(f'Adapter.optionalEnum(json, fn, "{k}", {names.pascal(k)}.class)')
+        elif opt is not None:
+            args.append(f'Adapter.string(json, fn, "{k}", "{rule}")')
+        else:
+            args.append(f'Adapter.field(json, fn, "{k}", "{rule}")')
     return [
         *wrapped(f"{IND}private static {cls(d)}.{name} {names.camel(name)}(", "String fn, List<?> args, int index) {"),
         *wrapped(f"{IND * 2}var json =", f' Adapter.object(fn, args, index, {cls(d)}.{name}.class, "{rule}");'),
@@ -274,9 +281,15 @@ def param_names(functions: list[model.Function]) -> list[str]:
 def area_file(p: Package, d: model.Domain) -> str:
     """Return Generated<Area>.java: the switch over the functions of one domain, with its helpers."""
     funcs = [(d, f) for f in d.functions]
+    input_records = model.records_in(d, [x["type"] for f in d.functions for x in f.params])
     enums = {names.pascal(o.name) for f in d.functions for o in f.options if o.enum_values}
+    for r in input_records:
+        for k, t in d.types[r].items():
+            opt = model.inner(t, "optional")
+            if opt is not None and opt.startswith("enum<"):
+                enums.add(names.pascal(k))
     body = [line for _, f in funcs for line in handler(d, f)]
-    for name in model.records_in(d, [x["type"] for f in d.functions for x in f.params]):
+    for name in input_records:
         body += record_input(d, name)
     for name in model.records_in(d, [f.returns for f in d.functions]):
         body += record_json(d, name)

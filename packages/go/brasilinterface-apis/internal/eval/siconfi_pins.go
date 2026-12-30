@@ -12,8 +12,8 @@ import (
 
 // Signature pins: each fails to build when a public function drifts from the spec.
 var (
-	_ func(context.Context, ...apis.Option) ([]siconfi.Entity, error)                                         = siconfi.ListEntities
-	_ func(context.Context, int64, int64, int64, ...siconfi.GetRreoOption) ([]siconfi.RreoEntry, error)       = siconfi.GetRreo
-	_ func(context.Context, int64, int64, int64, string, ...siconfi.GetRgfOption) ([]siconfi.RgfEntry, error) = siconfi.GetRgf
-	_ func(context.Context, int64, int64, ...siconfi.GetDcaOption) ([]siconfi.DcaEntry, error)                = siconfi.GetDca
+	_ func(context.Context, ...apis.Option) ([]siconfi.Entity, error)                       = siconfi.ListEntities
+	_ func(context.Context, siconfi.RreoQuery, ...apis.Option) ([]siconfi.RreoEntry, error) = siconfi.GetRreo
+	_ func(context.Context, siconfi.RgfQuery, ...apis.Option) ([]siconfi.RgfEntry, error)   = siconfi.GetRgf
+	_ func(context.Context, siconfi.DcaQuery, ...apis.Option) ([]siconfi.DcaEntry, error)   = siconfi.GetDca
 )

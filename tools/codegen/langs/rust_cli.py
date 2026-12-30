@@ -291,12 +291,29 @@ def from_json_fn(d: Domain, record: str) -> list[str]:
     out = [
         *rust.fit(head, ["fields: &Fields"], tail, rust.WIDTH - len(head) - len(tail)),
         *("    " + line for line in rust.fit("fields.only(&[", [f'"{n}"' for n in fields], "])?;", ARRAY_WIDTH)),
-        f"    Ok({rust.path_of(d)}::{record} {{",
     ]
+    rows: list[str] = []
     for name, t in fields.items():
-        read = "optional" if inner(t, "optional") is not None else "required"
-        out.append(f'        {rust.field(name)}: fields.{read}("{name}")?,')
-    return [*out, "    })", "}", ""]
+        opt = inner(t, "optional")
+        fname = rust.field(name)
+        if t == "int":
+            rows.append(f'        {fname}: fields.required_int("{name}")?,')
+        elif opt is not None and opt.startswith("enum<"):
+            enum_name = names.pascal(name)
+            enum_path = f"{rust.path_of(d)}::{enum_name}"
+            choices = opt[5:-1].split(",")
+            out.append(f'    let raw_{fname} = fields.optional("{name}")?;')
+            out.append(f"    let {fname} = match raw_{fname}.as_deref() {{")
+            out.append("        None => None,")
+            for c in choices:
+                out.append(f'        Some("{c}") => Some({enum_path}::{names.pascal(c)}),')
+            out.append(f'        Some(other) => return Err(fields.bad_choice("{name}", other)),')
+            out.append("    };")
+            rows.append(f"        {fname},")
+        else:
+            read = "optional" if opt is not None else "required"
+            rows.append(f'        {fname}: fields.{read}("{name}")?,')
+    return [*out, f"    Ok({rust.path_of(d)}::{record} {{", *rows, "    })", "}", ""]
 
 
 def record_lines(d: Domain) -> list[str]:

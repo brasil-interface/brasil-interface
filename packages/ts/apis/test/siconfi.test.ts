@@ -8,42 +8,58 @@ function replyWith(body: string, status = 200): void {
 describe("siconfi", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it("refuses invalid arguments, powers, annexes and options before any request", async () => {
+  it("refuses invalid query records, powers, annexes and options before any request", async () => {
     const spy = vi.spyOn(globalThis, "fetch");
-    await expect(siconfi.getRreo(2024.5, 1, 35)).rejects.toMatchObject({ kind: "invalid_input" });
+    await expect(siconfi.getRreo("bad" as unknown as siconfi.RreoQuery)).rejects.toMatchObject({
+      kind: "invalid_argument",
+      rule: "siconfi.R4",
+    });
     await expect(
-      siconfi.getRreo(2024, 1, 35, { statementType: "bad" as "standard" }),
+      siconfi.getRreo({
+        year: 2024,
+        period: 1,
+        entityCode: 35,
+        extra: 1,
+      } as unknown as siconfi.RreoQuery),
+    ).rejects.toMatchObject({ kind: "invalid_argument", rule: "C-OPT-1" });
+    await expect(
+      siconfi.getRreo({ year: 2024.5, period: 1, entityCode: 35 }),
+    ).rejects.toMatchObject({ kind: "invalid_input" });
+    await expect(
+      siconfi.getRreo({
+        year: 2024,
+        period: 1,
+        entityCode: 35,
+        statementType: "bad" as "standard",
+      }),
     ).rejects.toMatchObject({ kind: "invalid_argument", rule: "siconfi.R4" });
-    await expect(siconfi.getRreo(2024, 1, 35, { annex: "a".repeat(257) })).rejects.toMatchObject({
-      kind: "invalid_argument",
-      rule: "siconfi.R7",
-    });
-    await expect(siconfi.getRreo(2024, 1, 35, { annex: "a\uD800" })).rejects.toMatchObject({
-      kind: "invalid_argument",
-      rule: "siconfi.R7",
-    });
-    await expect(siconfi.getRreo(2024, 1, 35, { annex: "   " })).rejects.toMatchObject({
-      kind: "invalid_argument",
-      rule: "siconfi.R7",
-    });
-    await expect(siconfi.getRgf(2024, 1, 35, "E".repeat(257))).rejects.toMatchObject({
-      kind: "invalid_argument",
-      rule: "siconfi.R5",
-    });
-    await expect(siconfi.getRgf(2024, 1, 35, "E\uD800")).rejects.toMatchObject({
-      kind: "invalid_input",
-      rule: "siconfi.R5",
-    });
-    await expect(siconfi.getRgf(2024, 1, 35, "EE")).rejects.toMatchObject({
-      kind: "invalid_argument",
-      rule: "siconfi.R5",
-    });
     await expect(
-      siconfi.getRgf(2024, 3, 35, "E", { periodicity: "semestral" }),
+      siconfi.getRreo({ year: 2024, period: 1, entityCode: 35, annex: "a".repeat(257) }),
+    ).rejects.toMatchObject({ kind: "invalid_argument", rule: "siconfi.R7" });
+    await expect(
+      siconfi.getRreo({ year: 2024, period: 1, entityCode: 35, annex: "a\uD800" }),
+    ).rejects.toMatchObject({ kind: "invalid_argument", rule: "siconfi.R7" });
+    await expect(
+      siconfi.getRreo({ year: 2024, period: 1, entityCode: 35, annex: "   " }),
+    ).rejects.toMatchObject({ kind: "invalid_argument", rule: "siconfi.R7" });
+    await expect(
+      siconfi.getRgf({ year: 2024, period: 1, entityCode: 35, power: "E".repeat(257) }),
     ).rejects.toMatchObject({ kind: "invalid_argument", rule: "siconfi.R5" });
     await expect(
-      siconfi.getRreo(2024, 1, 35, "bad" as unknown as Parameters<typeof siconfi.getRreo>[3]),
-    ).rejects.toMatchObject({ kind: "invalid_argument", rule: "C-OPT-1" });
+      siconfi.getRgf({ year: 2024, period: 1, entityCode: 35, power: "E\uD800" }),
+    ).rejects.toMatchObject({ kind: "invalid_input", rule: "siconfi.R5" });
+    await expect(
+      siconfi.getRgf({ year: 2024, period: 1, entityCode: 35, power: "EE" }),
+    ).rejects.toMatchObject({ kind: "invalid_argument", rule: "siconfi.R5" });
+    await expect(
+      siconfi.getRgf({
+        year: 2024,
+        period: 3,
+        entityCode: 35,
+        power: "E",
+        periodicity: "semestral",
+      }),
+    ).rejects.toMatchObject({ kind: "invalid_argument", rule: "siconfi.R5" });
     expect(spy).not.toHaveBeenCalled();
   });
 
@@ -78,7 +94,7 @@ describe("siconfi", () => {
           ),
         ),
       );
-    const dca = await siconfi.getDca(2023, 35, { annex: "DCA-Anexo I-AB!" });
+    const dca = await siconfi.getDca({ year: 2023, entityCode: 35, annex: "DCA-Anexo I-AB!" });
     expect(dca).toHaveLength(1);
     expect(String(spy.mock.calls[0]?.[0])).toContain("no_anexo=DCA-Anexo%20I-AB%21");
 
@@ -89,7 +105,11 @@ describe("siconfi", () => {
         ),
       ),
     );
-    const rgf = await siconfi.getRgf(2024, 1, 4_305_371, "e", {
+    const rgf = await siconfi.getRgf({
+      year: 2024,
+      period: 1,
+      entityCode: 4_305_371,
+      power: "e",
       periodicity: "semestral",
       statementType: "simplified",
       annex: "RGF-Anexo 01",

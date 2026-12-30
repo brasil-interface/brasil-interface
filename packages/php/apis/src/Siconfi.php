@@ -39,22 +39,19 @@ final class Siconfi
      * @return list<RreoEntry>
      */
     public static function getRreo(
-        mixed $year,
-        mixed $period,
-        mixed $entityCode,
-        StatementType $statementType = StatementType::Standard,
-        ?string $annex = null,
+        RreoQuery $query,
         ?string $baseUrl = null,
         int|float $timeout = 10,
         ?string $userAgent = null,
     ): array {
         $fn = 'siconfi.getRreo';
         $client = Http::client($fn, self::BASE_URL, $baseUrl, $timeout, $userAgent);
-        $cleanAnnex = self::annexOpt($fn, $annex);
-        $y = self::wholeArg($fn, 'year', 'siconfi.R4', $year, self::YEAR_MIN, self::YEAR_MAX);
-        $p = self::wholeArg($fn, 'period', 'siconfi.R4', $period, 1, 6);
-        $e = self::wholeArg($fn, 'entityCode', 'siconfi.R4', $entityCode, self::ENTITY_MIN, self::ENTITY_MAX);
-        $stmt = $statementType === StatementType::Simplified ? 'RREO Simplificado' : 'RREO';
+        $y = self::wholeArg($fn, 'year', 'siconfi.R4', $query->year, self::YEAR_MIN, self::YEAR_MAX);
+        $p = self::wholeArg($fn, 'period', 'siconfi.R4', $query->period, 1, 6);
+        $e = self::wholeArg($fn, 'entityCode', 'siconfi.R4', $query->entityCode, self::ENTITY_MIN, self::ENTITY_MAX);
+        $stmtType = $query->statementType ?? StatementType::Standard;
+        $cleanAnnex = self::annexOpt($fn, $query->annex);
+        $stmt = $stmtType === StatementType::Simplified ? 'RREO Simplificado' : 'RREO';
         $path = self::PREFIX . "/rreo?an_exercicio={$y}&nr_periodo={$p}&co_tipo_demonstrativo=" . \rawurlencode($stmt) . "&id_ente={$e}";
         if ($cleanAnnex !== null) {
             $path .= '&no_anexo=' . \rawurlencode($cleanAnnex);
@@ -68,28 +65,24 @@ final class Siconfi
      * @return list<RgfEntry>
      */
     public static function getRgf(
-        mixed $year,
-        mixed $period,
-        mixed $entityCode,
-        string $power,
-        Periodicity $periodicity = Periodicity::Quadrimestral,
-        StatementType $statementType = StatementType::Standard,
-        ?string $annex = null,
+        RgfQuery $query,
         ?string $baseUrl = null,
         int|float $timeout = 10,
         ?string $userAgent = null,
     ): array {
         $fn = 'siconfi.getRgf';
         $client = Http::client($fn, self::BASE_URL, $baseUrl, $timeout, $userAgent);
-        $cleanAnnex = self::annexOpt($fn, $annex);
+        $periodicity = $query->periodicity ?? Periodicity::Quadrimestral;
         $semestral = $periodicity === Periodicity::Semestral;
         $per = $semestral ? 'S' : 'Q';
         $pMax = $semestral ? 2 : 3;
-        $stmt = $statementType === StatementType::Simplified ? 'RGF Simplificado' : 'RGF';
-        $y = self::wholeArg($fn, 'year', 'siconfi.R5', $year, self::YEAR_MIN, self::YEAR_MAX);
-        $p = self::wholeArg($fn, 'period', 'siconfi.R5', $period, 1, $pMax);
-        $e = self::wholeArg($fn, 'entityCode', 'siconfi.R5', $entityCode, self::ENTITY_MIN, self::ENTITY_MAX);
-        $pw = self::powerArg($fn, $power);
+        $y = self::wholeArg($fn, 'year', 'siconfi.R5', $query->year, self::YEAR_MIN, self::YEAR_MAX);
+        $p = self::wholeArg($fn, 'period', 'siconfi.R5', $query->period, 1, $pMax);
+        $e = self::wholeArg($fn, 'entityCode', 'siconfi.R5', $query->entityCode, self::ENTITY_MIN, self::ENTITY_MAX);
+        $pw = self::powerArg($fn, $query->power);
+        $stmtType = $query->statementType ?? StatementType::Standard;
+        $cleanAnnex = self::annexOpt($fn, $query->annex);
+        $stmt = $stmtType === StatementType::Simplified ? 'RGF Simplificado' : 'RGF';
         $path = self::PREFIX . "/rgf?an_exercicio={$y}&in_periodicidade={$per}&nr_periodo={$p}&co_tipo_demonstrativo=" . \rawurlencode($stmt) . "&co_poder={$pw}&id_ente={$e}";
         if ($cleanAnnex !== null) {
             $path .= '&no_anexo=' . \rawurlencode($cleanAnnex);
@@ -103,18 +96,16 @@ final class Siconfi
      * @return list<DcaEntry>
      */
     public static function getDca(
-        mixed $year,
-        mixed $entityCode,
-        ?string $annex = null,
+        DcaQuery $query,
         ?string $baseUrl = null,
         int|float $timeout = 10,
         ?string $userAgent = null,
     ): array {
         $fn = 'siconfi.getDca';
         $client = Http::client($fn, self::BASE_URL, $baseUrl, $timeout, $userAgent);
-        $cleanAnnex = self::annexOpt($fn, $annex);
-        $y = self::wholeArg($fn, 'year', 'siconfi.R6', $year, self::YEAR_MIN, self::YEAR_MAX);
-        $e = self::wholeArg($fn, 'entityCode', 'siconfi.R6', $entityCode, self::ENTITY_MIN, self::ENTITY_MAX);
+        $y = self::wholeArg($fn, 'year', 'siconfi.R6', $query->year, self::YEAR_MIN, self::YEAR_MAX);
+        $e = self::wholeArg($fn, 'entityCode', 'siconfi.R6', $query->entityCode, self::ENTITY_MIN, self::ENTITY_MAX);
+        $cleanAnnex = self::annexOpt($fn, $query->annex);
         $path = self::PREFIX . "/dca?an_exercicio={$y}&id_ente={$e}";
         if ($cleanAnnex !== null) {
             $path .= '&no_anexo=' . \rawurlencode($cleanAnnex);
@@ -157,11 +148,8 @@ final class Siconfi
         throw new BrasilInterfaceApiException(ApiErrorKind::Upstream, $fn, "{$fn}: too many pages", rule: 'siconfi.R2');
     }
 
-    private static function wholeArg(string $fn, string $field, string $rule, mixed $value, int $lo, int $hi): int
+    private static function wholeArg(string $fn, string $field, string $rule, int $value, int $lo, int $hi): int
     {
-        if (!\is_int($value)) {
-            throw new BrasilInterfaceApiException(ApiErrorKind::InvalidInput, $fn, "{$fn}: {$field} must be an integer", rule: $rule, field: $field);
-        }
         if ($value < $lo || $value > $hi) {
             throw BrasilInterfaceApiException::badArgument($fn, $field, $rule, "{$field} must be between {$lo} and {$hi}");
         }

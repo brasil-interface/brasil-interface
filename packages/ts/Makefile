@@ -23,7 +23,6 @@ fmt: ## Biome format check (writes nothing)
 #   useExportsLast: exported types come first, and generated pins pair each type with its value.
 #   noTernary: style only.
 #   The two eval.ts and tests may import Node modules; vitest.config.ts must default-export.
-#   apis/src/domains/siconfi.ts and apis/src/generated/pins/siconfi.ts allow useMaxParams max 5: siconfi.getRgf takes 4 required official query args plus options (DEC-523).
 lint: ## Biome lint, then tsc type check (no emit)
 	$(BIN)/biome lint --error-on-warnings .
 	$(BIN)/tsc --noEmit -p tsconfig.json

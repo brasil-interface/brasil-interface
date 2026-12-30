@@ -10,7 +10,14 @@ import 'bcb_support.dart';
 void main() {
   test('validation, annex and pagination edge cases', () async {
     await expectLater(
-      siconfi.getRreo(2024, 1, 35, annex: 'a' * 257),
+      siconfi.getRreo(
+        siconfi.RreoQuery(
+          year: 2024,
+          period: 1,
+          entityCode: 35,
+          annex: 'a' * 257,
+        ),
+      ),
       throwsA(
         isA<BrasilInterfaceApiException>().having(
           (e) => e.rule,
@@ -20,7 +27,14 @@ void main() {
       ),
     );
     await expectLater(
-      siconfi.getRreo(2024, 1, 35, annex: 'a\uD800'),
+      siconfi.getRreo(
+        const siconfi.RreoQuery(
+          year: 2024,
+          period: 1,
+          entityCode: 35,
+          annex: 'a\uD800',
+        ),
+      ),
       throwsA(
         isA<BrasilInterfaceApiException>().having(
           (e) => e.rule,
@@ -71,13 +85,15 @@ void main() {
           '"hasMore":false}',
     );
     final rgf = await siconfi.getRgf(
-      2024,
-      1,
-      4305371,
-      'e',
-      periodicity: siconfi.Periodicity.semestral,
-      statementType: siconfi.StatementType.simplified,
-      annex: 'RGF-Anexo 01',
+      const siconfi.RgfQuery(
+        year: 2024,
+        period: 1,
+        entityCode: 4305371,
+        power: 'e',
+        periodicity: siconfi.Periodicity.semestral,
+        statementType: siconfi.StatementType.simplified,
+        annex: 'RGF-Anexo 01',
+      ),
       baseUrl: okRgf.url.toString(),
     );
     expect(rgf, hasLength(1));
@@ -90,21 +106,21 @@ void main() {
           '"hasMore":false}',
     );
     final dca = await siconfi.getDca(
-      2023,
-      35,
-      annex: 'DCA-Anexo I-AB!',
+      const siconfi.DcaQuery(
+        year: 2023,
+        entityCode: 35,
+        annex: 'DCA-Anexo I-AB!',
+      ),
       baseUrl: okDca.url.toString(),
     );
     expect(dca, hasLength(1));
     expect(okDca.targets.first, contains('no_anexo=DCA-Anexo%20I-AB%21'));
 
-    // Registry rejects invalid enum names.
+    // Registry rejects invalid enum names and unknown fields.
     await expectLater(
       reg.siconfiEntries['siconfi.getRreo']!([
-        2024,
-        1,
-        35,
-      ], const Options('siconfi.getRreo', {'statementType': 'bad'})),
+        {'year': 2024, 'period': 1, 'entityCode': 35, 'statementType': 'bad'},
+      ], const Options('siconfi.getRreo', {})),
       throwsA(
         isA<BrasilInterfaceApiException>().having(
           (e) => e.rule,
@@ -115,11 +131,14 @@ void main() {
     );
     await expectLater(
       reg.siconfiEntries['siconfi.getRgf']!([
-        2024,
-        1,
-        35,
-        'E',
-      ], const Options('siconfi.getRgf', {'periodicity': 'bad'})),
+        {
+          'year': 2024,
+          'period': 1,
+          'entityCode': 35,
+          'power': 'E',
+          'periodicity': 'bad',
+        },
+      ], const Options('siconfi.getRgf', {})),
       throwsA(
         isA<BrasilInterfaceApiException>().having(
           (e) => e.rule,
@@ -130,11 +149,14 @@ void main() {
     );
     await expectLater(
       reg.siconfiEntries['siconfi.getRgf']!([
-        2024,
-        1,
-        35,
-        'E',
-      ], const Options('siconfi.getRgf', {'statementType': 'bad'})),
+        {
+          'year': 2024,
+          'period': 1,
+          'entityCode': 35,
+          'power': 'E',
+          'statementType': 'bad',
+        },
+      ], const Options('siconfi.getRgf', {})),
       throwsA(
         isA<BrasilInterfaceApiException>().having(
           (e) => e.rule,

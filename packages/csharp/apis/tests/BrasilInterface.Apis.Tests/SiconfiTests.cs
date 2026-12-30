@@ -11,31 +11,37 @@ public class SiconfiTests
     {
         using var script = new Script();
         Assert.Equal("siconfi.R4", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-            Siconfi.GetRreoAsync(2024, 1, 35, new Siconfi.GetRreoOptions { StatementType = (StatementType)99 }, script.Http))).Rule);
-        Assert.Equal("siconfi.R7", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-            Siconfi.GetRreoAsync(2024, 1, 35, new Siconfi.GetRreoOptions { Annex = new string('a', 257) }, script.Http))).Rule);
-        Assert.Equal("siconfi.R7", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-            Siconfi.GetRreoAsync(2024, 1, 35, new Siconfi.GetRreoOptions { Annex = "a\uD800" }, script.Http))).Rule);
-        Assert.Equal("siconfi.R7", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-            Siconfi.GetRreoAsync(2024, 1, 35, new Siconfi.GetRreoOptions { Annex = "   " }, script.Http))).Rule);
+            Siconfi.GetRreoAsync(null, null, script.Http))).Rule);
         Assert.Equal("siconfi.R4", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-            Siconfi.GetRreoAsync(0, 1, 35, null, script.Http))).Rule);
+            Siconfi.GetRreoAsync(new RreoQuery(2024, 1, 35, (StatementType)99), null, script.Http))).Rule);
+        Assert.Equal("siconfi.R7", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
+            Siconfi.GetRreoAsync(new RreoQuery(2024, 1, 35, Annex: new string('a', 257)), null, script.Http))).Rule);
+        Assert.Equal("siconfi.R7", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
+            Siconfi.GetRreoAsync(new RreoQuery(2024, 1, 35, Annex: "a\uD800"), null, script.Http))).Rule);
+        Assert.Equal("siconfi.R7", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
+            Siconfi.GetRreoAsync(new RreoQuery(2024, 1, 35, Annex: "   "), null, script.Http))).Rule);
+        Assert.Equal("siconfi.R4", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
+            Siconfi.GetRreoAsync(new RreoQuery(0, 1, 35), null, script.Http))).Rule);
         Assert.Equal("siconfi.R5", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-            Siconfi.GetRgfAsync(2024, 1, 35, "E", new Siconfi.GetRgfOptions { Periodicity = (Periodicity)99 }, script.Http))).Rule);
+            Siconfi.GetRgfAsync(null, null, script.Http))).Rule);
         Assert.Equal("siconfi.R5", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-            Siconfi.GetRgfAsync(2024, 1, 35, "E", new Siconfi.GetRgfOptions { StatementType = (StatementType)99 }, script.Http))).Rule);
+            Siconfi.GetRgfAsync(new RgfQuery(2024, 1, 35, "E", (Periodicity)99), null, script.Http))).Rule);
         Assert.Equal("siconfi.R5", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-            Siconfi.GetRgfAsync(2024, 1, 35, new string('E', 257), null, script.Http))).Rule);
+            Siconfi.GetRgfAsync(new RgfQuery(2024, 1, 35, "E", StatementType: (StatementType)99), null, script.Http))).Rule);
         Assert.Equal("siconfi.R5", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-            Siconfi.GetRgfAsync(2024, 1, 35, null, null, script.Http))).Rule);
+            Siconfi.GetRgfAsync(new RgfQuery(2024, 1, 35, new string('E', 257)), null, script.Http))).Rule);
         Assert.Equal("siconfi.R5", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-            Siconfi.GetRgfAsync(2024, 1, 35, "E\uD800", null, script.Http))).Rule);
+            Siconfi.GetRgfAsync(new RgfQuery(2024, 1, 35, null), null, script.Http))).Rule);
         Assert.Equal("siconfi.R5", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-            Siconfi.GetRgfAsync(2024, 1, 35, "EE", null, script.Http))).Rule);
+            Siconfi.GetRgfAsync(new RgfQuery(2024, 1, 35, "E\uD800"), null, script.Http))).Rule);
         Assert.Equal("siconfi.R5", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-            Siconfi.GetRgfAsync(2024, 3, 35, "E", new Siconfi.GetRgfOptions { Periodicity = Periodicity.Semestral }, script.Http))).Rule);
+            Siconfi.GetRgfAsync(new RgfQuery(2024, 1, 35, "EE"), null, script.Http))).Rule);
+        Assert.Equal("siconfi.R5", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
+            Siconfi.GetRgfAsync(new RgfQuery(2024, 3, 35, "E", Periodicity.Semestral), null, script.Http))).Rule);
         Assert.Equal("siconfi.R6", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-            Siconfi.GetDcaAsync(0, 35, null, script.Http))).Rule);
+            Siconfi.GetDcaAsync(null, null, script.Http))).Rule);
+        Assert.Equal("siconfi.R6", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
+            Siconfi.GetDcaAsync(new DcaQuery(0, 35), null, script.Http))).Rule);
         Assert.Empty(script.Uris);
     }
 
@@ -74,7 +80,7 @@ public class SiconfiTests
 
         using var rreo = new Script(Script.Reply(200,
             "{\"items\":[{\"exercicio\":2024,\"demonstrativo\":\"RREO Simplificado\",\"periodo\":1,\"periodicidade\":\"B\",\"instituicao\":\"SP\",\"cod_ibge\":35,\"uf\":\"SP\",\"populacao\":1,\"anexo\":\"RREO-Anexo 01\",\"esfera\":\"E\",\"rotulo\":\"L\",\"coluna\":\"C\",\"cod_conta\":\"A\",\"conta\":\"D\",\"valor\":10}],\"hasMore\":false}"));
-        var rreoRows = await Siconfi.GetRreoAsync(2024, 1, 35, new Siconfi.GetRreoOptions { StatementType = StatementType.Simplified, Annex = "RREO-Anexo 01 é" }, rreo.Http);
+        var rreoRows = await Siconfi.GetRreoAsync(new RreoQuery(2024, 1, 35, StatementType.Simplified, "RREO-Anexo 01 é"), null, rreo.Http);
         Assert.Single(rreoRows);
 
         using var rgf = new Script(
@@ -83,23 +89,22 @@ public class SiconfiTests
             Script.Reply(200, "{\"items\":[],\"hasMore\":false}"),
             Script.Reply(200, "{\"items\":[],\"hasMore\":false}"),
             Script.Reply(200, "{\"items\":[],\"hasMore\":false}"));
-        var rgfRows = await Siconfi.GetRgfAsync(2024, 1, 4305371, "e", new Siconfi.GetRgfOptions { Periodicity = Periodicity.Semestral, StatementType = StatementType.Simplified, Annex = "RGF-Anexo 01._~" }, rgf.Http);
+        var rgfRows = await Siconfi.GetRgfAsync(new RgfQuery(2024, 1, 4305371, "e", Periodicity.Semestral, StatementType.Simplified, "RGF-Anexo 01._~"), null, rgf.Http);
         Assert.Single(rgfRows);
         foreach (string pw in new[] { "L", "J", "M", "D" })
         {
-            Assert.Empty(await Siconfi.GetRgfAsync(2024, 1, 35, pw, null, rgf.Http));
+            Assert.Empty(await Siconfi.GetRgfAsync(new RgfQuery(2024, 1, 35, pw), null, rgf.Http));
         }
 
         using var dca = new Script(Script.Reply(200,
             "{\"items\":[{\"exercicio\":2023,\"instituicao\":\"SP\",\"cod_ibge\":35,\"uf\":\"SP\",\"anexo\":\"DCA-Anexo I-AB\",\"rotulo\":\"L\",\"coluna\":\"C\",\"cod_conta\":\"A\",\"conta\":\"D\",\"valor\":0,\"populacao\":1}],\"hasMore\":false}"));
-        var dcaRows = await Siconfi.GetDcaAsync(2023, 35, new Siconfi.GetDcaOptions { Annex = "DCA-Anexo I-AB!" }, dca.Http);
+        var dcaRows = await Siconfi.GetDcaAsync(new DcaQuery(2023, 35, "DCA-Anexo I-AB!"), null, dca.Http);
         Assert.Single(dcaRows);
         Assert.Contains("no_anexo=DCA-Anexo%20I-AB%21", dca.Uris[0], StringComparison.Ordinal);
 
-        // Exercise zero-arg / default-arg overloads (invalid local args so zero network).
-        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Siconfi.GetRreoAsync(0, 1, 35));
-        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Siconfi.GetRgfAsync(0, 1, 35, "E"));
-        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Siconfi.GetDcaAsync(0, 35));
+        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Siconfi.GetRreoAsync(new RreoQuery(0, 1, 35)));
+        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Siconfi.GetRgfAsync(new RgfQuery(0, 1, 35, "E")));
+        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Siconfi.GetDcaAsync(new DcaQuery(0, 35)));
         await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Siconfi.ListEntitiesAsync(new ClientOptions { BaseUrl = new Uri("ftp://bad") }));
         Assert.Equal(HttpStatusCode.OK, HttpStatusCode.OK);
     }
@@ -118,11 +123,12 @@ public class SiconfiTests
         {
             Http.Shared = original;
         }
+        var local = new ClientOptions { BaseUrl = new Uri("http://127.0.0.1:1") };
         using var rreo = new Script(Script.Reply(200, "{\"items\":[],\"hasMore\":false}"));
-        Assert.Empty(await Siconfi.GetRreoAsync(2024, 1, 35, new Siconfi.GetRreoOptions { BaseUrl = new Uri("http://127.0.0.1:1") }, rreo.Http));
+        Assert.Empty(await Siconfi.GetRreoAsync(new RreoQuery(2024, 1, 35), local, rreo.Http));
         using var rgf = new Script(Script.Reply(200, "{\"items\":[],\"hasMore\":false}"));
-        Assert.Empty(await Siconfi.GetRgfAsync(2024, 1, 35, "E", new Siconfi.GetRgfOptions { BaseUrl = new Uri("http://127.0.0.1:1") }, rgf.Http));
+        Assert.Empty(await Siconfi.GetRgfAsync(new RgfQuery(2024, 1, 35, "E"), local, rgf.Http));
         using var dca = new Script(Script.Reply(200, "{\"items\":[],\"hasMore\":false}"));
-        Assert.Empty(await Siconfi.GetDcaAsync(2023, 35, new Siconfi.GetDcaOptions { BaseUrl = new Uri("http://127.0.0.1:1") }, dca.Http));
+        Assert.Empty(await Siconfi.GetDcaAsync(new DcaQuery(2023, 35), local, dca.Http));
     }
 }

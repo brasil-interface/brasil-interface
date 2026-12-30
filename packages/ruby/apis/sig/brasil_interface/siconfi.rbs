@@ -1,5 +1,35 @@
 module BrasilInterface
   module Siconfi
+    class RreoQuery < Data
+      attr_reader year: untyped
+      attr_reader period: untyped
+      attr_reader entity_code: untyped
+      attr_reader statement_type: Symbol | String | nil
+      attr_reader annex: String?
+
+      def self.new: (year: untyped, period: untyped, entity_code: untyped, ?statement_type: Symbol | String | nil, ?annex: String?) -> instance
+    end
+
+    class RgfQuery < Data
+      attr_reader year: untyped
+      attr_reader period: untyped
+      attr_reader entity_code: untyped
+      attr_reader power: untyped
+      attr_reader periodicity: Symbol | String | nil
+      attr_reader statement_type: Symbol | String | nil
+      attr_reader annex: String?
+
+      def self.new: (year: untyped, period: untyped, entity_code: untyped, power: untyped, ?periodicity: Symbol | String | nil, ?statement_type: Symbol | String | nil, ?annex: String?) -> instance
+    end
+
+    class DcaQuery < Data
+      attr_reader year: untyped
+      attr_reader entity_code: untyped
+      attr_reader annex: String?
+
+      def self.new: (year: untyped, entity_code: untyped, ?annex: String?) -> instance
+    end
+
     class SiconfiEntity < Data
       attr_reader ibge_code: Integer
       attr_reader name: String
@@ -71,8 +101,8 @@ module BrasilInterface
     end
 
     def self?.list_entities: (?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Array[SiconfiEntity]
-    def self?.get_rreo: (untyped year, untyped period, untyped entity_code, ?statement_type: Symbol | String, ?annex: String?, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Array[RreoEntry]
-    def self?.get_rgf: (untyped year, untyped period, untyped entity_code, untyped power, ?periodicity: Symbol | String, ?statement_type: Symbol | String, ?annex: String?, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Array[RgfEntry]
-    def self?.get_dca: (untyped year, untyped entity_code, ?annex: String?, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Array[DcaEntry]
+    def self?.get_rreo: (untyped query, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Array[RreoEntry]
+    def self?.get_rgf: (untyped query, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Array[RgfEntry]
+    def self?.get_dca: (untyped query, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Array[DcaEntry]
   end
 end

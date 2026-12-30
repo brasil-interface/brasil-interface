@@ -18,6 +18,10 @@ const (
 	ruleErr2 = "C-ERR-2"
 )
 
+func strPtr(s string) *string                                { return &s }
+func stmtPtr(s siconfi.StatementType) *siconfi.StatementType { return &s }
+func perPtr(p siconfi.Periodicity) *siconfi.Periodicity      { return &p }
+
 func serveBody(t *testing.T, status int, body string) *httptest.Server {
 	t.Helper()
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -43,11 +47,9 @@ func TestListEntitiesErrors(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 
-	// Invalid client option.
 	_, err := siconfi.ListEntities(ctx, apis.WithBaseUrl("ftp://bad"))
 	wantKind(t, err, apis.KindInvalidArgument, "C-NET-2")
 
-	// Empty items with hasMore=true, missing hasMore, non-JSON, 404, 500, bad row, shape mismatch.
 	for _, tc := range []struct {
 		status int
 		body   string
@@ -68,7 +70,6 @@ func TestListEntitiesErrors(t *testing.T) {
 		wantKind(t, err, tc.kind, tc.rule)
 	}
 
-	// Invalid capital flag.
 	badCap := serveBody(t, http.StatusOK, `{"items":[{"cod_ibge":1,"ente":"U","capital":"9",`+
 		`"regiao":"BR","uf":null,"esfera":"U","exercicio":2024,"populacao":100,`+
 		`"cnpj":"00000000000100"}],"hasMore":false}`)
@@ -103,36 +104,27 @@ func TestGetRreoOptionsAndErrors(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 
-	// Invalid client option.
-	_, err := siconfi.GetRreo(ctx, 2024, 1, 35, apis.WithBaseUrl("ftp://bad"))
+	_, err := siconfi.GetRreo(ctx, siconfi.RreoQuery{Year: 2024, Period: 1, EntityCode: 35}, apis.WithBaseUrl("ftp://bad"))
 	wantKind(t, err, apis.KindInvalidArgument, "C-NET-2")
-
-	// Invalid statementType.
-	_, err = siconfi.GetRreo(ctx, 2024, 1, 35, siconfi.GetRreoWithStatementType("bogus"))
+	_, err = siconfi.GetRreo(ctx, siconfi.RreoQuery{Year: 2024, Period: 1, EntityCode: 35, StatementType: stmtPtr("bogus")})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R4")
-
-	// Invalid annex cases.
-	_, err = siconfi.GetRreo(ctx, 2024, 1, 35, siconfi.GetRreoWithAnnex(strings.Repeat("a", 257)))
+	_, err = siconfi.GetRreo(ctx, siconfi.RreoQuery{Year: 2024, Period: 1, EntityCode: 35, Annex: strPtr(strings.Repeat("a", 257))})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R7")
-	_, err = siconfi.GetRreo(ctx, 2024, 1, 35, siconfi.GetRreoWithAnnex("\xff"))
+	_, err = siconfi.GetRreo(ctx, siconfi.RreoQuery{Year: 2024, Period: 1, EntityCode: 35, Annex: strPtr("\xff")})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R7")
-	_, err = siconfi.GetRreo(ctx, 2024, 1, 35, siconfi.GetRreoWithAnnex("   "))
+	_, err = siconfi.GetRreo(ctx, siconfi.RreoQuery{Year: 2024, Period: 1, EntityCode: 35, Annex: strPtr("   ")})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R7")
-
-	// Invalid numeric args.
-	_, err = siconfi.GetRreo(ctx, 0, 1, 35)
+	_, err = siconfi.GetRreo(ctx, siconfi.RreoQuery{Year: 0, Period: 1, EntityCode: 35})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R4")
-	_, err = siconfi.GetRreo(ctx, 2024, 7, 35)
+	_, err = siconfi.GetRreo(ctx, siconfi.RreoQuery{Year: 2024, Period: 7, EntityCode: 35})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R4")
-	_, err = siconfi.GetRreo(ctx, 2024, 1, 0)
+	_, err = siconfi.GetRreo(ctx, siconfi.RreoQuery{Year: 2024, Period: 1, EntityCode: 0})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R4")
 
-	// Shape mismatch in row.
 	bad := serveBody(t, http.StatusOK, `{"items":[{"exercicio":"bad"}],"hasMore":false}`)
-	_, err = siconfi.GetRreo(ctx, 2024, 1, 35, apis.WithBaseUrl(bad.URL))
+	_, err = siconfi.GetRreo(ctx, siconfi.RreoQuery{Year: 2024, Period: 1, EntityCode: 35}, apis.WithBaseUrl(bad.URL))
 	wantKind(t, err, apis.KindUpstream, "C-ERR-2")
 
-	// Valid simplified with annex.
 	ok := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Query().Get("no_anexo") != "RREO-Anexo 01" {
 			w.WriteHeader(http.StatusBadRequest)
@@ -144,11 +136,11 @@ func TestGetRreoOptionsAndErrors(t *testing.T) {
 			`"cod_conta":"A","conta":"D","valor":10.5}],"hasMore":false}`)
 	}))
 	t.Cleanup(ok.Close)
-	got, err := siconfi.GetRreo(ctx, 2024, 1, 35,
-		siconfi.GetRreoWithStatementType(siconfi.StatementSimplified),
-		siconfi.GetRreoWithAnnex("RREO-Anexo 01"),
-		apis.WithBaseUrl(ok.URL),
-	)
+	got, err := siconfi.GetRreo(ctx, siconfi.RreoQuery{
+		Year: 2024, Period: 1, EntityCode: 35,
+		StatementType: stmtPtr(siconfi.StatementSimplified),
+		Annex:         strPtr("RREO-Anexo 01"),
+	}, apis.WithBaseUrl(ok.URL))
 	if err != nil || len(got) != 1 || got[0].Value != "10.5" {
 		t.Fatalf("got=%+v err=%v", got, err)
 	}
@@ -158,50 +150,43 @@ func TestGetRgfOptionsAndErrors(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 
-	// Invalid client option.
-	_, err := siconfi.GetRgf(ctx, 2024, 1, 35, "E", apis.WithBaseUrl("ftp://bad"))
+	_, err := siconfi.GetRgf(ctx, siconfi.RgfQuery{Year: 2024, Period: 1, EntityCode: 35, Power: "E"}, apis.WithBaseUrl("ftp://bad"))
 	wantKind(t, err, apis.KindInvalidArgument, "C-NET-2")
-
-	// Invalid periodicity & statementType & annex.
-	_, err = siconfi.GetRgf(ctx, 2024, 1, 35, "E", siconfi.GetRgfWithPeriodicity("bogus"))
+	_, err = siconfi.GetRgf(ctx, siconfi.RgfQuery{Year: 2024, Period: 1, EntityCode: 35, Power: "E", Periodicity: perPtr("bogus")})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R5")
-	_, err = siconfi.GetRgf(ctx, 2024, 1, 35, "E", siconfi.GetRgfWithStatementType("bogus"))
+	_, err = siconfi.GetRgf(ctx, siconfi.RgfQuery{Year: 2024, Period: 1, EntityCode: 35, Power: "E", StatementType: stmtPtr("bogus")})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R5")
-	_, err = siconfi.GetRgf(ctx, 2024, 1, 35, "E", siconfi.GetRgfWithAnnex(" "))
+	_, err = siconfi.GetRgf(ctx, siconfi.RgfQuery{Year: 2024, Period: 1, EntityCode: 35, Power: "E", Annex: strPtr(" ")})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R7")
-
-	// Invalid args including power.
-	_, err = siconfi.GetRgf(ctx, 0, 1, 35, "E")
+	_, err = siconfi.GetRgf(ctx, siconfi.RgfQuery{Year: 0, Period: 1, EntityCode: 35, Power: "E"})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R5")
-	_, err = siconfi.GetRgf(ctx, 2024, 3, 35, "E", siconfi.GetRgfWithPeriodicity(siconfi.PeriodicitySemestral))
+	_, err = siconfi.GetRgf(ctx, siconfi.RgfQuery{Year: 2024, Period: 3, EntityCode: 35, Power: "E", Periodicity: perPtr(siconfi.PeriodicitySemestral)})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R5")
-	_, err = siconfi.GetRgf(ctx, 2024, 1, 0, "E")
+	_, err = siconfi.GetRgf(ctx, siconfi.RgfQuery{Year: 2024, Period: 1, EntityCode: 0, Power: "E"})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R5")
-	_, err = siconfi.GetRgf(ctx, 2024, 1, 35, strings.Repeat("E", 257))
+	_, err = siconfi.GetRgf(ctx, siconfi.RgfQuery{Year: 2024, Period: 1, EntityCode: 35, Power: strings.Repeat("E", 257)})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R5")
-	_, err = siconfi.GetRgf(ctx, 2024, 1, 35, "\xff")
+	_, err = siconfi.GetRgf(ctx, siconfi.RgfQuery{Year: 2024, Period: 1, EntityCode: 35, Power: "\xff"})
 	wantKind(t, err, apis.KindInvalidInput, "siconfi.R5")
-	_, err = siconfi.GetRgf(ctx, 2024, 1, 35, "EE")
+	_, err = siconfi.GetRgf(ctx, siconfi.RgfQuery{Year: 2024, Period: 1, EntityCode: 35, Power: "EE"})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R5")
-	_, err = siconfi.GetRgf(ctx, 2024, 1, 35, "X")
+	_, err = siconfi.GetRgf(ctx, siconfi.RgfQuery{Year: 2024, Period: 1, EntityCode: 35, Power: "X"})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R5")
 
-	// Shape mismatch in row.
 	bad := serveBody(t, http.StatusOK, `{"items":[{"exercicio":"bad"}],"hasMore":false}`)
-	_, err = siconfi.GetRgf(ctx, 2024, 1, 35, "E", apis.WithBaseUrl(bad.URL))
+	_, err = siconfi.GetRgf(ctx, siconfi.RgfQuery{Year: 2024, Period: 1, EntityCode: 35, Power: "E"}, apis.WithBaseUrl(bad.URL))
 	wantKind(t, err, apis.KindUpstream, "C-ERR-2")
 
-	// Valid semestral simplified with annex.
 	ok := serveBody(t, http.StatusOK, `{"items":[{"exercicio":2024,"periodo":1,"periodicidade":"S",`+
 		`"instituicao":"C","cod_ibge":4305371,"uf":"RS","co_poder":"E","populacao":1,`+
 		`"anexo":"RGF-Anexo 01","esfera":"M","rotulo":"L","coluna":"C","cod_conta":"A",`+
 		`"conta":"D","valor":-1.25}],"hasMore":false}`)
-	got, err := siconfi.GetRgf(ctx, 2024, 1, 4305371, "e",
-		siconfi.GetRgfWithPeriodicity(siconfi.PeriodicitySemestral),
-		siconfi.GetRgfWithStatementType(siconfi.StatementSimplified),
-		siconfi.GetRgfWithAnnex("RGF-Anexo 01"),
-		apis.WithBaseUrl(ok.URL),
-	)
+	got, err := siconfi.GetRgf(ctx, siconfi.RgfQuery{
+		Year: 2024, Period: 1, EntityCode: 4305371, Power: "e",
+		Periodicity:   perPtr(siconfi.PeriodicitySemestral),
+		StatementType: stmtPtr(siconfi.StatementSimplified),
+		Annex:         strPtr("RGF-Anexo 01"),
+	}, apis.WithBaseUrl(ok.URL))
 	if err != nil || len(got) != 1 || got[0].Value != "-1.25" {
 		t.Fatalf("got=%+v err=%v", got, err)
 	}
@@ -211,28 +196,23 @@ func TestGetDcaOptionsAndErrors(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 
-	// Invalid client option.
-	_, err := siconfi.GetDca(ctx, 2023, 35, apis.WithBaseUrl("ftp://bad"))
+	_, err := siconfi.GetDca(ctx, siconfi.DcaQuery{Year: 2023, EntityCode: 35}, apis.WithBaseUrl("ftp://bad"))
 	wantKind(t, err, apis.KindInvalidArgument, "C-NET-2")
-
-	// Invalid annex and numeric args.
-	_, err = siconfi.GetDca(ctx, 2023, 35, siconfi.GetDcaWithAnnex(""))
+	_, err = siconfi.GetDca(ctx, siconfi.DcaQuery{Year: 2023, EntityCode: 35, Annex: strPtr("")})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R7")
-	_, err = siconfi.GetDca(ctx, 0, 35)
+	_, err = siconfi.GetDca(ctx, siconfi.DcaQuery{Year: 0, EntityCode: 35})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R6")
-	_, err = siconfi.GetDca(ctx, 2023, 0)
+	_, err = siconfi.GetDca(ctx, siconfi.DcaQuery{Year: 2023, EntityCode: 0})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R6")
 
-	// Shape mismatch in row.
 	bad := serveBody(t, http.StatusOK, `{"items":[{"exercicio":"bad"}],"hasMore":false}`)
-	_, err = siconfi.GetDca(ctx, 2023, 35, apis.WithBaseUrl(bad.URL))
+	_, err = siconfi.GetDca(ctx, siconfi.DcaQuery{Year: 2023, EntityCode: 35}, apis.WithBaseUrl(bad.URL))
 	wantKind(t, err, apis.KindUpstream, "C-ERR-2")
 
-	// Valid with annex.
 	ok := serveBody(t, http.StatusOK, `{"items":[{"exercicio":2023,"instituicao":"SP","cod_ibge":35,`+
 		`"uf":"SP","anexo":"DCA-Anexo I-AB","rotulo":"L","coluna":"C","cod_conta":"A",`+
 		`"conta":"D","valor":0,"populacao":1}],"hasMore":false}`)
-	got, err := siconfi.GetDca(ctx, 2023, 35, siconfi.GetDcaWithAnnex("DCA-Anexo I-AB"), apis.WithBaseUrl(ok.URL))
+	got, err := siconfi.GetDca(ctx, siconfi.DcaQuery{Year: 2023, EntityCode: 35, Annex: strPtr("DCA-Anexo I-AB")}, apis.WithBaseUrl(ok.URL))
 	if err != nil || len(got) != 1 || got[0].Value != "0" {
 		t.Fatalf("got=%+v err=%v", got, err)
 	}

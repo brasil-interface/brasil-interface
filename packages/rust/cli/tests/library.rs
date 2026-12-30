@@ -305,11 +305,12 @@ fn a_whole_number_past_i64_and_minus_zero_are_judged_like_the_other_languages() 
 
 #[test]
 fn siconfi_rreo_accepts_simplified_statement_type() -> TestResult {
-    let options = json!({ "statementType": "simplified", "baseUrl": "ftp://bad" })
+    let options = json!({ "baseUrl": "ftp://bad" })
         .as_object()
         .cloned()
         .ok_or("options")?;
-    let args = [json!(2024), json!(1), json!(35)];
+    let args =
+        [json!({ "year": 2024, "period": 1, "entityCode": 35, "statementType": "simplified" })];
     let err = call::run(&Request {
         id: "siconfi.getRreo",
         args: &args,

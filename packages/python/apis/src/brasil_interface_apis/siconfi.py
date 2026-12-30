@@ -28,8 +28,11 @@ from brasil_interface_apis.http import (
 
 __all__ = [
     "DcaEntry",
+    "DcaQuery",
     "RgfEntry",
+    "RgfQuery",
     "RreoEntry",
+    "RreoQuery",
     "SiconfiEntity",
     "get_dca",
     "get_rgf",
@@ -54,6 +57,39 @@ _POWERS: Final = frozenset(["E", "L", "J", "M", "D"])
 _RREO_STATEMENTS: Final[dict[str, str]] = {"standard": "RREO", "simplified": "RREO Simplificado"}
 _RGF_STATEMENTS: Final[dict[str, str]] = {"standard": "RGF", "simplified": "RGF Simplificado"}
 _PERIODICITIES: Final[dict[str, str]] = {"quadrimestral": "Q", "semestral": "S"}
+
+
+@dataclass(frozen=True, slots=True)
+class RreoQuery:
+    """Input record for SICONFI `/rreo` (siconfi.R4, siconfi.R7)."""
+
+    year: int
+    period: int
+    entity_code: int
+    statement_type: StatementType | None = None
+    annex: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class RgfQuery:
+    """Input record for SICONFI `/rgf` (siconfi.R5, siconfi.R7)."""
+
+    year: int
+    period: int
+    entity_code: int
+    power: str
+    periodicity: Periodicity | None = None
+    statement_type: StatementType | None = None
+    annex: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class DcaQuery:
+    """Input record for SICONFI `/dca` (siconfi.R6, siconfi.R7)."""
+
+    year: int
+    entity_code: int
+    annex: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -171,10 +207,24 @@ def _annex_opt(fn: str, value: object) -> str | None:
     return text
 
 
-def _choice_opt(fn: str, field: str, rule: str, value: object, allowed: dict[str, str]) -> str:
-    if not isinstance(value, str) or value not in allowed:
+def _check_query[T](fn: str, rule: str, cls: type[T], query: object) -> T:
+    if not isinstance(query, cls):
+        raise bad_argument(fn, "query", rule, f"query must be a {cls.__name__}")
+    return query
+
+
+def _choice_opt(
+    fn: str,
+    field: str,
+    rule: str,
+    value: object,
+    fallback: str,
+    allowed: dict[str, str],
+) -> str:
+    chosen = fallback if value is None else value
+    if not isinstance(chosen, str) or chosen not in allowed:
         raise bad_argument(fn, field, rule, f"invalid {field}")
-    return value
+    return chosen
 
 
 def _capital_of(fn: str, value: str) -> bool:
@@ -303,13 +353,9 @@ def list_entities(
 
 
 def get_rreo(
-    year: int,
-    period: int,
-    entity_code: int,
+    query: RreoQuery,
     /,
     *,
-    statement_type: StatementType = "standard",
-    annex: str | None = None,
     base_url: str | None = None,
     timeout: float = 10,
     user_agent: str | None = None,
@@ -317,11 +363,19 @@ def get_rreo(
     """Query rows from the Summary Budget Execution Report (`/rreo`)."""
     fn = "siconfi.getRreo"
     client = client_of(fn, _BASE_URL, base_url, timeout, user_agent)
-    stmt = _choice_opt(fn, "statementType", "siconfi.R4", statement_type, _RREO_STATEMENTS)
-    clean_annex = _annex_opt(fn, annex)
-    y = _whole_arg(fn, "year", "siconfi.R4", year, _YEAR_MIN, _YEAR_MAX)
-    p = _whole_arg(fn, "period", "siconfi.R4", period, 1, _RREO_MAX)
-    e = _whole_arg(fn, "entityCode", "siconfi.R4", entity_code, _ENTITY_MIN, _ENTITY_MAX)
+    q = _check_query(fn, "siconfi.R4", RreoQuery, query)
+    y = _whole_arg(fn, "year", "siconfi.R4", q.year, _YEAR_MIN, _YEAR_MAX)
+    p = _whole_arg(fn, "period", "siconfi.R4", query.period, 1, _RREO_MAX)
+    e = _whole_arg(fn, "entityCode", "siconfi.R4", query.entity_code, _ENTITY_MIN, _ENTITY_MAX)
+    stmt = _choice_opt(
+        fn,
+        "statementType",
+        "siconfi.R4",
+        query.statement_type,
+        "standard",
+        _RREO_STATEMENTS,
+    )
+    clean_annex = _annex_opt(fn, query.annex)
     encoded_stmt = urllib.parse.quote(_RREO_STATEMENTS[stmt], safe="-._~")
     path = (
         f"{_PREFIX}/rreo?an_exercicio={y}&nr_periodo={p}"
@@ -333,15 +387,9 @@ def get_rreo(
 
 
 def get_rgf(
-    year: int,
-    period: int,
-    entity_code: int,
-    power: str,
+    query: RgfQuery,
     /,
     *,
-    periodicity: Periodicity = "quadrimestral",
-    statement_type: StatementType = "standard",
-    annex: str | None = None,
     base_url: str | None = None,
     timeout: float = 10,
     user_agent: str | None = None,
@@ -349,14 +397,29 @@ def get_rgf(
     """Query rows from the Fiscal Management Report (`/rgf`)."""
     fn = "siconfi.getRgf"
     client = client_of(fn, _BASE_URL, base_url, timeout, user_agent)
-    per = _choice_opt(fn, "periodicity", "siconfi.R5", periodicity, _PERIODICITIES)
-    stmt = _choice_opt(fn, "statementType", "siconfi.R5", statement_type, _RGF_STATEMENTS)
-    clean_annex = _annex_opt(fn, annex)
-    y = _whole_arg(fn, "year", "siconfi.R5", year, _YEAR_MIN, _YEAR_MAX)
+    q = _check_query(fn, "siconfi.R5", RgfQuery, query)
+    per = _choice_opt(
+        fn,
+        "periodicity",
+        "siconfi.R5",
+        q.periodicity,
+        "quadrimestral",
+        _PERIODICITIES,
+    )
+    y = _whole_arg(fn, "year", "siconfi.R5", q.year, _YEAR_MIN, _YEAR_MAX)
     p_max = _RGF_Q_MAX if per == "quadrimestral" else _RGF_S_MAX
-    p = _whole_arg(fn, "period", "siconfi.R5", period, 1, p_max)
-    e = _whole_arg(fn, "entityCode", "siconfi.R5", entity_code, _ENTITY_MIN, _ENTITY_MAX)
-    pw = _power_arg(fn, power)
+    p = _whole_arg(fn, "period", "siconfi.R5", q.period, 1, p_max)
+    e = _whole_arg(fn, "entityCode", "siconfi.R5", q.entity_code, _ENTITY_MIN, _ENTITY_MAX)
+    pw = _power_arg(fn, q.power)
+    stmt = _choice_opt(
+        fn,
+        "statementType",
+        "siconfi.R5",
+        q.statement_type,
+        "standard",
+        _RGF_STATEMENTS,
+    )
+    clean_annex = _annex_opt(fn, q.annex)
     encoded_stmt = urllib.parse.quote(_RGF_STATEMENTS[stmt], safe="-._~")
     path = (
         f"{_PREFIX}/rgf?an_exercicio={y}&in_periodicidade={_PERIODICITIES[per]}"
@@ -368,11 +431,9 @@ def get_rgf(
 
 
 def get_dca(
-    year: int,
-    entity_code: int,
+    query: DcaQuery,
     /,
     *,
-    annex: str | None = None,
     base_url: str | None = None,
     timeout: float = 10,
     user_agent: str | None = None,
@@ -380,9 +441,10 @@ def get_dca(
     """Query rows from the Annual Accounts Statement (`/dca`)."""
     fn = "siconfi.getDca"
     client = client_of(fn, _BASE_URL, base_url, timeout, user_agent)
-    clean_annex = _annex_opt(fn, annex)
-    y = _whole_arg(fn, "year", "siconfi.R6", year, _YEAR_MIN, _YEAR_MAX)
-    e = _whole_arg(fn, "entityCode", "siconfi.R6", entity_code, _ENTITY_MIN, _ENTITY_MAX)
+    q = _check_query(fn, "siconfi.R6", DcaQuery, query)
+    clean_annex = _annex_opt(fn, q.annex)
+    y = _whole_arg(fn, "year", "siconfi.R6", query.year, _YEAR_MIN, _YEAR_MAX)
+    e = _whole_arg(fn, "entityCode", "siconfi.R6", query.entity_code, _ENTITY_MIN, _ENTITY_MAX)
     path = f"{_PREFIX}/dca?an_exercicio={y}&id_ente={e}"
     if clean_annex is not None:
         path += f"&no_anexo={urllib.parse.quote(clean_annex, safe='-._~')}"

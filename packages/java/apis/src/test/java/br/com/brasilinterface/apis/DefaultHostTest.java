@@ -370,7 +370,10 @@ class DefaultHostTest {
     assertDefaultHost(
         rreo,
         host + "/rreo?an_exercicio=2024&nr_periodo=1&co_tipo_demonstrativo=RREO&id_ente=35",
-        () -> Siconfi.getRreo(2024, 1, 35));
+        () ->
+            Siconfi.getRreo(
+                new Siconfi.RreoQuery(
+                    2024, 1, 35, java.util.Optional.empty(), java.util.Optional.empty())));
     String rgf =
         "{\"items\":[{\"exercicio\":2024,\"periodo\":1,\"periodicidade\":\"Q\","
             + "\"instituicao\":\"C\",\"cod_ibge\":35,\"uf\":\"SP\",\"co_poder\":\"E\","
@@ -382,13 +385,24 @@ class DefaultHostTest {
         host
             + "/rgf?an_exercicio=2024&in_periodicidade=Q&nr_periodo=1"
             + "&co_tipo_demonstrativo=RGF&co_poder=E&id_ente=35",
-        () -> Siconfi.getRgf(2024, 1, 35, "E"));
+        () ->
+            Siconfi.getRgf(
+                new Siconfi.RgfQuery(
+                    2024,
+                    1,
+                    35,
+                    "E",
+                    java.util.Optional.empty(),
+                    java.util.Optional.empty(),
+                    java.util.Optional.empty())));
     String dca =
         "{\"items\":[{\"exercicio\":2023,\"instituicao\":\"SP\",\"cod_ibge\":35,\"uf\":\"SP\","
             + "\"anexo\":\"A\",\"rotulo\":\"L\",\"coluna\":\"C\",\"cod_conta\":\"A\","
             + "\"conta\":\"D\",\"valor\":1,\"populacao\":1}],\"hasMore\":false}";
     assertDefaultHost(
-        dca, host + "/dca?an_exercicio=2023&id_ente=35", () -> Siconfi.getDca(2023, 35));
+        dca,
+        host + "/dca?an_exercicio=2023&id_ente=35",
+        () -> Siconfi.getDca(new Siconfi.DcaQuery(2023, 35, java.util.Optional.empty())));
   }
 
   @Test

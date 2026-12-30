@@ -16,9 +16,9 @@ internal static class SiconfiRegistry
     internal static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> DeclaredOptions =
         new Dictionary<string, IReadOnlyList<string>>
         {
-            ["siconfi.getDca"] = ["annex", "baseUrl", "timeout", "userAgent"],
-            ["siconfi.getRgf"] = ["annex", "baseUrl", "periodicity", "statementType", "timeout", "userAgent"],
-            ["siconfi.getRreo"] = ["annex", "baseUrl", "statementType", "timeout", "userAgent"],
+            ["siconfi.getDca"] = ["baseUrl", "timeout", "userAgent"],
+            ["siconfi.getRgf"] = ["baseUrl", "timeout", "userAgent"],
+            ["siconfi.getRreo"] = ["baseUrl", "timeout", "userAgent"],
             ["siconfi.listEntities"] = ["baseUrl", "timeout", "userAgent"],
         };
 
@@ -26,9 +26,9 @@ internal static class SiconfiRegistry
     internal static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> Params =
         new Dictionary<string, IReadOnlyList<string>>
         {
-            ["siconfi.getDca"] = ["year", "entityCode"],
-            ["siconfi.getRgf"] = ["year", "period", "entityCode", "power"],
-            ["siconfi.getRreo"] = ["year", "period", "entityCode"],
+            ["siconfi.getDca"] = ["query"],
+            ["siconfi.getRgf"] = ["query"],
+            ["siconfi.getRreo"] = ["query"],
             ["siconfi.listEntities"] = [],
         };
 
@@ -42,18 +42,18 @@ internal static class SiconfiRegistry
             },
             ["siconfi.getRreo"] = async r =>
             {
-                var options = new Siconfi.GetRreoOptions { StatementType = Args.Choice<StatementType>(r, "statementType", "standard"), Annex = Args.Text(r, "annex"), BaseUrl = Args.Url(r, "baseUrl"), Timeout = Args.Seconds(r, "timeout", 10), UserAgent = Args.Text(r, "userAgent") };
-                return await Siconfi.GetRreoAsync(Args.Whole(r, 0), Args.Whole(r, 1), Args.Whole(r, 2), options).ConfigureAwait(false);
+                var options = new ClientOptions { BaseUrl = Args.Url(r, "baseUrl"), Timeout = Args.Seconds(r, "timeout", 10), UserAgent = Args.Text(r, "userAgent") };
+                return await Siconfi.GetRreoAsync(Args.Record<RreoQuery>(r, 0), options).ConfigureAwait(false);
             },
             ["siconfi.getRgf"] = async r =>
             {
-                var options = new Siconfi.GetRgfOptions { Periodicity = Args.Choice<Periodicity>(r, "periodicity", "quadrimestral"), StatementType = Args.Choice<StatementType>(r, "statementType", "standard"), Annex = Args.Text(r, "annex"), BaseUrl = Args.Url(r, "baseUrl"), Timeout = Args.Seconds(r, "timeout", 10), UserAgent = Args.Text(r, "userAgent") };
-                return await Siconfi.GetRgfAsync(Args.Whole(r, 0), Args.Whole(r, 1), Args.Whole(r, 2), Args.Str(r, 3), options).ConfigureAwait(false);
+                var options = new ClientOptions { BaseUrl = Args.Url(r, "baseUrl"), Timeout = Args.Seconds(r, "timeout", 10), UserAgent = Args.Text(r, "userAgent") };
+                return await Siconfi.GetRgfAsync(Args.Record<RgfQuery>(r, 0), options).ConfigureAwait(false);
             },
             ["siconfi.getDca"] = async r =>
             {
-                var options = new Siconfi.GetDcaOptions { Annex = Args.Text(r, "annex"), BaseUrl = Args.Url(r, "baseUrl"), Timeout = Args.Seconds(r, "timeout", 10), UserAgent = Args.Text(r, "userAgent") };
-                return await Siconfi.GetDcaAsync(Args.Whole(r, 0), Args.Whole(r, 1), options).ConfigureAwait(false);
+                var options = new ClientOptions { BaseUrl = Args.Url(r, "baseUrl"), Timeout = Args.Seconds(r, "timeout", 10), UserAgent = Args.Text(r, "userAgent") };
+                return await Siconfi.GetDcaAsync(Args.Record<DcaQuery>(r, 0), options).ConfigureAwait(false);
             },
         };
 }

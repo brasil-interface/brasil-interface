@@ -33,6 +33,27 @@ public final class Siconfi {
 
   private Siconfi() {}
 
+  /** Input record for {@code /rreo} (siconfi.R4, siconfi.R7). */
+  public record RreoQuery(
+      long year,
+      long period,
+      long entityCode,
+      Optional<StatementType> statementType,
+      Optional<String> annex) {}
+
+  /** Input record for {@code /rgf} (siconfi.R5, siconfi.R7). */
+  public record RgfQuery(
+      long year,
+      long period,
+      long entityCode,
+      @Nullable String power,
+      Optional<Periodicity> periodicity,
+      Optional<StatementType> statementType,
+      Optional<String> annex) {}
+
+  /** Input record for {@code /dca} (siconfi.R6, siconfi.R7). */
+  public record DcaQuery(long year, long entityCode, Optional<String> annex) {}
+
   /** One federative entity from {@code /entes} (siconfi.R3). */
   public record SiconfiEntity(
       long ibgeCode,
@@ -109,20 +130,20 @@ public final class Siconfi {
   }
 
   /** Queries rows from the Summary Budget Execution Report ({@code /rreo}). */
-  public static List<RreoEntry> getRreo(long year, long period, long entityCode) {
-    return getRreo(year, period, entityCode, GetRreoOptions.builder().build());
+  public static List<RreoEntry> getRreo(RreoQuery query) {
+    return getRreo(query, ClientOptions.builder().build());
   }
 
-  /** Queries rows from the Summary Budget Execution Report ({@code /rreo}) with options. */
-  public static List<RreoEntry> getRreo(
-      long year, long period, long entityCode, GetRreoOptions options) {
-    Http.Client client = Http.clientOf(FN_RREO, BASE, options.clientOptions());
-    String annex = annexOpt(FN_RREO, options.annex());
-    long y = wholeArg(FN_RREO, "year", "siconfi.R4", year, YEAR_MIN, YEAR_MAX);
-    long p = wholeArg(FN_RREO, "period", "siconfi.R4", period, 1, RREO_MAX);
-    long e = wholeArg(FN_RREO, "entityCode", "siconfi.R4", entityCode, ENTITY_MIN, ENTITY_MAX);
-    String stmt =
-        options.statementType() == StatementType.SIMPLIFIED ? "RREO Simplificado" : "RREO";
+  /** Queries rows from the Summary Budget Execution Report ({@code /rreo}) with client options. */
+  public static List<RreoEntry> getRreo(RreoQuery query, ClientOptions options) {
+    Http.Client client = Http.clientOf(FN_RREO, BASE, options);
+    long y = wholeArg(FN_RREO, "year", "siconfi.R4", query.year(), YEAR_MIN, YEAR_MAX);
+    long p = wholeArg(FN_RREO, "period", "siconfi.R4", query.period(), 1, RREO_MAX);
+    long e =
+        wholeArg(FN_RREO, "entityCode", "siconfi.R4", query.entityCode(), ENTITY_MIN, ENTITY_MAX);
+    StatementType stmtType = query.statementType().orElse(StatementType.STANDARD);
+    String annex = annexOpt(FN_RREO, query.annex().orElse(null));
+    String stmt = stmtType == StatementType.SIMPLIFIED ? "RREO Simplificado" : "RREO";
     String path =
         PREFIX
             + "/rreo?an_exercicio="
@@ -140,24 +161,25 @@ public final class Siconfi {
   }
 
   /** Queries rows from the Fiscal Management Report ({@code /rgf}). */
-  public static List<RgfEntry> getRgf(
-      long year, long period, long entityCode, @Nullable String power) {
-    return getRgf(year, period, entityCode, power, GetRgfOptions.builder().build());
+  public static List<RgfEntry> getRgf(RgfQuery query) {
+    return getRgf(query, ClientOptions.builder().build());
   }
 
-  /** Queries rows from the Fiscal Management Report ({@code /rgf}) with options. */
-  public static List<RgfEntry> getRgf(
-      long year, long period, long entityCode, @Nullable String power, GetRgfOptions options) {
-    Http.Client client = Http.clientOf(FN_RGF, BASE, options.clientOptions());
-    String annex = annexOpt(FN_RGF, options.annex());
-    boolean semestral = options.periodicity() == Periodicity.SEMESTRAL;
+  /** Queries rows from the Fiscal Management Report ({@code /rgf}) with client options. */
+  public static List<RgfEntry> getRgf(RgfQuery query, ClientOptions options) {
+    Http.Client client = Http.clientOf(FN_RGF, BASE, options);
+    Periodicity periodicity = query.periodicity().orElse(Periodicity.QUADRIMESTRAL);
+    boolean semestral = periodicity == Periodicity.SEMESTRAL;
     String per = semestral ? "S" : "Q";
     long periodMax = semestral ? RGF_S_MAX : RGF_Q_MAX;
-    String stmt = options.statementType() == StatementType.SIMPLIFIED ? "RGF Simplificado" : "RGF";
-    long y = wholeArg(FN_RGF, "year", "siconfi.R5", year, YEAR_MIN, YEAR_MAX);
-    long p = wholeArg(FN_RGF, "period", "siconfi.R5", period, 1, periodMax);
-    long e = wholeArg(FN_RGF, "entityCode", "siconfi.R5", entityCode, ENTITY_MIN, ENTITY_MAX);
-    String pw = powerArg(power);
+    long y = wholeArg(FN_RGF, "year", "siconfi.R5", query.year(), YEAR_MIN, YEAR_MAX);
+    long p = wholeArg(FN_RGF, "period", "siconfi.R5", query.period(), 1, periodMax);
+    long e =
+        wholeArg(FN_RGF, "entityCode", "siconfi.R5", query.entityCode(), ENTITY_MIN, ENTITY_MAX);
+    String pw = powerArg(query.power());
+    StatementType stmtType = query.statementType().orElse(StatementType.STANDARD);
+    String stmt = stmtType == StatementType.SIMPLIFIED ? "RGF Simplificado" : "RGF";
+    String annex = annexOpt(FN_RGF, query.annex().orElse(null));
     String path =
         PREFIX
             + "/rgf?an_exercicio="
@@ -179,16 +201,17 @@ public final class Siconfi {
   }
 
   /** Queries rows from the Annual Accounts Statement ({@code /dca}). */
-  public static List<DcaEntry> getDca(long year, long entityCode) {
-    return getDca(year, entityCode, GetDcaOptions.builder().build());
+  public static List<DcaEntry> getDca(DcaQuery query) {
+    return getDca(query, ClientOptions.builder().build());
   }
 
-  /** Queries rows from the Annual Accounts Statement ({@code /dca}) with options. */
-  public static List<DcaEntry> getDca(long year, long entityCode, GetDcaOptions options) {
-    Http.Client client = Http.clientOf(FN_DCA, BASE, options.clientOptions());
-    String annex = annexOpt(FN_DCA, options.annex());
-    long y = wholeArg(FN_DCA, "year", "siconfi.R6", year, YEAR_MIN, YEAR_MAX);
-    long e = wholeArg(FN_DCA, "entityCode", "siconfi.R6", entityCode, ENTITY_MIN, ENTITY_MAX);
+  /** Queries rows from the Annual Accounts Statement ({@code /dca}) with client options. */
+  public static List<DcaEntry> getDca(DcaQuery query, ClientOptions options) {
+    Http.Client client = Http.clientOf(FN_DCA, BASE, options);
+    long y = wholeArg(FN_DCA, "year", "siconfi.R6", query.year(), YEAR_MIN, YEAR_MAX);
+    long e =
+        wholeArg(FN_DCA, "entityCode", "siconfi.R6", query.entityCode(), ENTITY_MIN, ENTITY_MAX);
+    String annex = annexOpt(FN_DCA, query.annex().orElse(null));
     String path = PREFIX + "/dca?an_exercicio=" + y + "&id_ente=" + e;
     if (annex != null) {
       path += "&no_anexo=" + encodeValue(annex);

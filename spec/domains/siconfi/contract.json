@@ -12,6 +12,27 @@
     "en": "Federative entities and fiscal reports (RREO, RGF and DCA) from the public SICONFI / Tesouro Nacional ORDS API. Network client (apis): no key."
   },
   "types": {
+    "RreoQuery": {
+      "year": "int",
+      "period": "int",
+      "entityCode": "int",
+      "statementType": "optional<enum<standard,simplified>>",
+      "annex": "optional<string>"
+    },
+    "RgfQuery": {
+      "year": "int",
+      "period": "int",
+      "entityCode": "int",
+      "power": "string",
+      "periodicity": "optional<enum<quadrimestral,semestral>>",
+      "statementType": "optional<enum<standard,simplified>>",
+      "annex": "optional<string>"
+    },
+    "DcaQuery": {
+      "year": "int",
+      "entityCode": "int",
+      "annex": "optional<string>"
+    },
     "SiconfiEntity": {
       "ibgeCode": "int",
       "name": "string",
@@ -120,8 +141,8 @@
     {
       "id": "siconfi.R4",
       "text": {
-        "pt-BR": "`getRreo(year, period, entityCode, options?)` faz GET em `{baseUrl}/ords/siconfi/tt/rreo` com `an_exercicio`, `nr_periodo`, `co_tipo_demonstrativo` (`RREO` para `statementType: standard`, padrão; `RREO Simplificado` para `simplified`) e `id_ente`, além de `no_anexo` quando `annex` é informado. `year` é inteiro de 1 a 9999; `period` de 1 a 6; `entityCode` de 1 a 9999999. Cada item vira `RreoEntry` com `esfera` e `valor` como `decimal` assinado (DEC-522, DEC-523).",
-        "en": "`getRreo(year, period, entityCode, options?)` makes a GET to `{baseUrl}/ords/siconfi/tt/rreo` with `an_exercicio`, `nr_periodo`, `co_tipo_demonstrativo` (`RREO` for `statementType: standard`, default; `RREO Simplificado` for `simplified`) and `id_ente`, plus `no_anexo` when `annex` is provided. `year` is an integer from 1 to 9999; `period` from 1 to 6; `entityCode` from 1 to 9999999. Each item becomes `RreoEntry` including `esfera` and `valor` as a signed `decimal` (DEC-522, DEC-523)."
+        "pt-BR": "`getRreo(query, options?)` recebe `RreoQuery` (`year`, `period`, `entityCode`, `statementType` opcional e `annex` opcional) e faz GET em `{baseUrl}/ords/siconfi/tt/rreo` com `an_exercicio`, `nr_periodo`, `co_tipo_demonstrativo` (`RREO` para `statementType: standard`, padrão; `RREO Simplificado` para `simplified`) e `id_ente`, além de `no_anexo` quando `annex` é informado. `year` é inteiro de 1 a 9999; `period` de 1 a 6; `entityCode` de 1 a 9999999. Cada item vira `RreoEntry` com `esfera` e `valor` como `decimal` assinado (DEC-522, DEC-523).",
+        "en": "`getRreo(query, options?)` takes `RreoQuery` (`year`, `period`, `entityCode`, optional `statementType`, optional `annex`) and makes a GET to `{baseUrl}/ords/siconfi/tt/rreo` with `an_exercicio`, `nr_periodo`, `co_tipo_demonstrativo` (`RREO` for `statementType: standard`, default; `RREO Simplificado` for `simplified`) and `id_ente`, plus `no_anexo` when `annex` is provided. `year` is an integer from 1 to 9999; `period` from 1 to 6; `entityCode` from 1 to 9999999. Each item becomes `RreoEntry` including `esfera` and `valor` as a signed `decimal` (DEC-522, DEC-523)."
       },
       "provenance": "consensus",
       "sources": [
@@ -135,8 +156,8 @@
     {
       "id": "siconfi.R5",
       "text": {
-        "pt-BR": "`getRgf(year, period, entityCode, power, options?)` faz GET em `{baseUrl}/ords/siconfi/tt/rgf` com `an_exercicio`, `in_periodicidade` (`Q` para `periodicity: quadrimestral`, padrão; `S` para `semestral`), `nr_periodo`, `co_tipo_demonstrativo` (`RGF` para `statementType: standard`, padrão; `RGF Simplificado` para `simplified`), `co_poder` e `id_ente`, além de `no_anexo` quando `annex` é informado. `year` é inteiro de 1 a 9999; `period` de 1 a 3 (ou 1 a 2 se `semestral`); `entityCode` de 1 a 9999999. `power` é texto aparado em maiúsculas ASCII: `E`, `L`, `J`, `M` ou `D`. Cada item vira `RgfEntry` com `esfera` e `valor` como `decimal` assinado (DEC-522, DEC-523).",
-        "en": "`getRgf(year, period, entityCode, power, options?)` makes a GET to `{baseUrl}/ords/siconfi/tt/rgf` with `an_exercicio`, `in_periodicidade` (`Q` for `periodicity: quadrimestral`, default; `S` for `semestral`), `nr_periodo`, `co_tipo_demonstrativo` (`RGF` for `statementType: standard`, default; `RGF Simplificado` for `simplified`), `co_poder` and `id_ente`, plus `no_anexo` when `annex` is provided. `year` is an integer from 1 to 9999; `period` from 1 to 3 (or 1 to 2 when `semestral`); `entityCode` from 1 to 9999999. `power` is trimmed ASCII upper-case text: `E`, `L`, `J`, `M` or `D`. Each item becomes `RgfEntry` including `esfera` and `valor` as a signed `decimal` (DEC-522, DEC-523)."
+        "pt-BR": "`getRgf(query, options?)` recebe `RgfQuery` (`year`, `period`, `entityCode`, `power`, `periodicity` opcional, `statementType` opcional e `annex` opcional) e faz GET em `{baseUrl}/ords/siconfi/tt/rgf` com `an_exercicio`, `in_periodicidade` (`Q` para `periodicity: quadrimestral`, padrão; `S` para `semestral`), `nr_periodo`, `co_tipo_demonstrativo` (`RGF` para `statementType: standard`, padrão; `RGF Simplificado` para `simplified`), `co_poder` e `id_ente`, além de `no_anexo` quando `annex` é informado. `year` é inteiro de 1 a 9999; `period` de 1 a 3 (ou 1 a 2 se `semestral`); `entityCode` de 1 a 9999999. `power` é texto aparado em maiúsculas ASCII: `E`, `L`, `J`, `M` ou `D`. Cada item vira `RgfEntry` com `esfera` e `valor` como `decimal` assinado (DEC-522, DEC-523).",
+        "en": "`getRgf(query, options?)` takes `RgfQuery` (`year`, `period`, `entityCode`, `power`, optional `periodicity`, optional `statementType`, optional `annex`) and makes a GET to `{baseUrl}/ords/siconfi/tt/rgf` with `an_exercicio`, `in_periodicidade` (`Q` for `periodicity: quadrimestral`, default; `S` for `semestral`), `nr_periodo`, `co_tipo_demonstrativo` (`RGF` for `statementType: standard`, default; `RGF Simplificado` for `simplified`), `co_poder` and `id_ente`, plus `no_anexo` when `annex` is provided. `year` is an integer from 1 to 9999; `period` from 1 to 3 (or 1 to 2 when `semestral`); `entityCode` from 1 to 9999999. `power` is trimmed ASCII upper-case text: `E`, `L`, `J`, `M` or `D`. Each item becomes `RgfEntry` including `esfera` and `valor` as a signed `decimal` (DEC-522, DEC-523)."
       },
       "provenance": "consensus",
       "sources": [
@@ -150,8 +171,8 @@
     {
       "id": "siconfi.R6",
       "text": {
-        "pt-BR": "`getDca(year, entityCode, options?)` faz GET em `{baseUrl}/ords/siconfi/tt/dca` com `an_exercicio` e `id_ente`, além de `no_anexo` quando `annex` é informado. `year` é inteiro de 1 a 9999; `entityCode` de 1 a 9999999. Cada item vira `DcaEntry` com `valor` como `decimal` assinado (DEC-522, DEC-523).",
-        "en": "`getDca(year, entityCode, options?)` makes a GET to `{baseUrl}/ords/siconfi/tt/dca` with `an_exercicio` and `id_ente`, plus `no_anexo` when `annex` is provided. `year` is an integer from 1 to 9999; `entityCode` from 1 to 9999999. Each item becomes `DcaEntry` with `valor` as a signed `decimal` (DEC-522, DEC-523)."
+        "pt-BR": "`getDca(query, options?)` recebe `DcaQuery` (`year`, `entityCode`, `annex` opcional) e faz GET em `{baseUrl}/ords/siconfi/tt/dca` com `an_exercicio` e `id_ente`, além de `no_anexo` quando `annex` é informado. `year` é inteiro de 1 a 9999; `entityCode` de 1 a 9999999. Cada item vira `DcaEntry` com `valor` como `decimal` assinado (DEC-522, DEC-523).",
+        "en": "`getDca(query, options?)` takes `DcaQuery` (`year`, `entityCode`, optional `annex`) and makes a GET to `{baseUrl}/ords/siconfi/tt/dca` with `an_exercicio` and `id_ente`, plus `no_anexo` when `annex` is provided. `year` is an integer from 1 to 9999; `entityCode` from 1 to 9999999. Each item becomes `DcaEntry` with `valor` as a signed `decimal` (DEC-522, DEC-523)."
       },
       "provenance": "consensus",
       "sources": [
@@ -192,8 +213,8 @@
     {
       "id": "siconfi.R10",
       "text": {
-        "pt-BR": "Ordem de checagem (C-SIG-12): primeiro as opções, depois os parâmetros na ordem da assinatura. A primeira falha decide o erro, antes de qualquer requisição.",
-        "en": "Check order (C-SIG-12): options first, then parameters in signature order. The first failure decides the error, before any request."
+        "pt-BR": "Ordem de checagem (C-SIG-12, DEC-366): primeiro as opções de cliente, depois os campos do registro de consulta na ordem declarada (em `getRgf`, `periodicity` define o limite de `period`). A primeira falha decide o erro, antes de qualquer requisição.",
+        "en": "Check order (C-SIG-12, DEC-366): client options first, then the query record fields in declaration order (in `getRgf`, `periodicity` decides the upper bound of `period`). The first failure decides the error, before any request."
       },
       "provenance": "convention",
       "sources": []
@@ -274,31 +295,11 @@
       },
       "params": [
         {
-          "name": "year",
-          "type": "int"
-        },
-        {
-          "name": "period",
-          "type": "int"
-        },
-        {
-          "name": "entityCode",
-          "type": "int"
+          "name": "query",
+          "type": "record<RreoQuery>"
         }
       ],
       "options": [
-        {
-          "name": "statementType",
-          "type": "enum<standard,simplified>",
-          "default": "standard",
-          "rule": "siconfi.R4"
-        },
-        {
-          "name": "annex",
-          "type": "string",
-          "default": null,
-          "rule": "siconfi.R7"
-        },
         {
           "name": "baseUrl",
           "type": "string",
@@ -379,41 +380,11 @@
       },
       "params": [
         {
-          "name": "year",
-          "type": "int"
-        },
-        {
-          "name": "period",
-          "type": "int"
-        },
-        {
-          "name": "entityCode",
-          "type": "int"
-        },
-        {
-          "name": "power",
-          "type": "string"
+          "name": "query",
+          "type": "record<RgfQuery>"
         }
       ],
       "options": [
-        {
-          "name": "periodicity",
-          "type": "enum<quadrimestral,semestral>",
-          "default": "quadrimestral",
-          "rule": "siconfi.R5"
-        },
-        {
-          "name": "statementType",
-          "type": "enum<standard,simplified>",
-          "default": "standard",
-          "rule": "siconfi.R5"
-        },
-        {
-          "name": "annex",
-          "type": "string",
-          "default": null,
-          "rule": "siconfi.R7"
-        },
         {
           "name": "baseUrl",
           "type": "string",
@@ -496,21 +467,11 @@
       },
       "params": [
         {
-          "name": "year",
-          "type": "int"
-        },
-        {
-          "name": "entityCode",
-          "type": "int"
+          "name": "query",
+          "type": "record<DcaQuery>"
         }
       ],
       "options": [
-        {
-          "name": "annex",
-          "type": "string",
-          "default": null,
-          "rule": "siconfi.R7"
-        },
         {
           "name": "baseUrl",
           "type": "string",
@@ -697,9 +658,11 @@
       "id": "siconfi.getRreo.0001",
       "fn": "siconfi.getRreo",
       "args": [
-        2024,
-        1,
-        3550308
+        {
+          "year": 2024,
+          "period": 1,
+          "entityCode": 3550308
+        }
       ],
       "options": {},
       "expect": {
@@ -776,13 +739,14 @@
       "id": "siconfi.getRreo.0002",
       "fn": "siconfi.getRreo",
       "args": [
-        2024,
-        1,
-        3550308
+        {
+          "year": 2024,
+          "period": 1,
+          "entityCode": 3550308,
+          "annex": "  RREO-Anexo 01 "
+        }
       ],
-      "options": {
-        "annex": "  RREO-Anexo 01 "
-      },
+      "options": {},
       "expect": {
         "returns": [
           {
@@ -821,9 +785,11 @@
       "id": "siconfi.getRreo.0003",
       "fn": "siconfi.getRreo",
       "args": [
-        2024,
-        1,
-        9999999
+        {
+          "year": 2024,
+          "period": 1,
+          "entityCode": 9999999
+        }
       ],
       "options": {},
       "expect": {
@@ -846,9 +812,11 @@
       "id": "siconfi.getRreo.0004",
       "fn": "siconfi.getRreo",
       "args": [
-        2024,
-        7,
-        3550308
+        {
+          "year": 2024,
+          "period": 7,
+          "entityCode": 3550308
+        }
       ],
       "options": {},
       "expect": {
@@ -871,9 +839,11 @@
       "id": "siconfi.getRreo.0005",
       "fn": "siconfi.getRreo",
       "args": [
-        0,
-        1,
-        3550308
+        {
+          "year": 0,
+          "period": 1,
+          "entityCode": 3550308
+        }
       ],
       "options": {},
       "expect": {
@@ -896,13 +866,14 @@
       "id": "siconfi.getRreo.0006",
       "fn": "siconfi.getRreo",
       "args": [
-        2024,
-        1,
-        3550308
+        {
+          "year": 2024,
+          "period": 1,
+          "entityCode": 3550308,
+          "annex": "   "
+        }
       ],
-      "options": {
-        "annex": "   "
-      },
+      "options": {},
       "expect": {
         "error": {
           "kind": "invalid_argument",
@@ -924,10 +895,12 @@
       "id": "siconfi.getRgf.0001",
       "fn": "siconfi.getRgf",
       "args": [
-        2024,
-        1,
-        3550308,
-        " e "
+        {
+          "year": 2024,
+          "period": 1,
+          "entityCode": 3550308,
+          "power": " e "
+        }
       ],
       "options": {},
       "expect": {
@@ -987,15 +960,16 @@
       "id": "siconfi.getRgf.0002",
       "fn": "siconfi.getRgf",
       "args": [
-        2024,
-        1,
-        4305371,
-        "E"
+        {
+          "year": 2024,
+          "period": 1,
+          "entityCode": 4305371,
+          "power": "E",
+          "periodicity": "semestral",
+          "statementType": "simplified"
+        }
       ],
-      "options": {
-        "periodicity": "semestral",
-        "statementType": "simplified"
-      },
+      "options": {},
       "expect": {
         "returns": [
           {
@@ -1033,14 +1007,15 @@
       "id": "siconfi.getRgf.0003",
       "fn": "siconfi.getRgf",
       "args": [
-        2024,
-        3,
-        4305371,
-        "E"
+        {
+          "year": 2024,
+          "period": 3,
+          "entityCode": 4305371,
+          "power": "E",
+          "periodicity": "semestral"
+        }
       ],
-      "options": {
-        "periodicity": "semestral"
-      },
+      "options": {},
       "expect": {
         "error": {
           "kind": "invalid_argument",
@@ -1061,10 +1036,12 @@
       "id": "siconfi.getRgf.0004",
       "fn": "siconfi.getRgf",
       "args": [
-        2024,
-        1,
-        3550308,
-        "X"
+        {
+          "year": 2024,
+          "period": 1,
+          "entityCode": 3550308,
+          "power": "X"
+        }
       ],
       "options": {},
       "expect": {
@@ -1087,8 +1064,10 @@
       "id": "siconfi.getDca.0001",
       "fn": "siconfi.getDca",
       "args": [
-        2023,
-        3550308
+        {
+          "year": 2023,
+          "entityCode": 3550308
+        }
       ],
       "options": {},
       "expect": {
@@ -1140,8 +1119,10 @@
       "id": "siconfi.getDca.0002",
       "fn": "siconfi.getDca",
       "args": [
-        2023,
-        1
+        {
+          "year": 2023,
+          "entityCode": 1
+        }
       ],
       "options": {},
       "expect": {
@@ -1191,8 +1172,10 @@
       "id": "siconfi.getDca.0003",
       "fn": "siconfi.getDca",
       "args": [
-        2023,
-        0
+        {
+          "year": 2023,
+          "entityCode": 0
+        }
       ],
       "options": {},
       "expect": {

@@ -20,36 +20,6 @@ public static class Siconfi
     private const string FnRgf = "siconfi.getRgf";
     private const string FnDca = "siconfi.getDca";
 
-    /// <summary>Options for <see cref="GetRreoAsync(long, long, long, GetRreoOptions?)"/>.</summary>
-    public sealed record GetRreoOptions : ClientOptions
-    {
-        /// <summary>Standard or simplified statement.</summary>
-        public StatementType StatementType { get; init; } = StatementType.Standard;
-
-        /// <summary>Optional annex filter (<c>no_anexo</c>).</summary>
-        public string? Annex { get; init; }
-    }
-
-    /// <summary>Options for <see cref="GetRgfAsync(long, long, long, string?, GetRgfOptions?)"/>.</summary>
-    public sealed record GetRgfOptions : ClientOptions
-    {
-        /// <summary>Quadrimestral or semestral periodicity.</summary>
-        public Periodicity Periodicity { get; init; } = Periodicity.Quadrimestral;
-
-        /// <summary>Standard or simplified statement.</summary>
-        public StatementType StatementType { get; init; } = StatementType.Standard;
-
-        /// <summary>Optional annex filter (<c>no_anexo</c>).</summary>
-        public string? Annex { get; init; }
-    }
-
-    /// <summary>Options for <see cref="GetDcaAsync(long, long, GetDcaOptions?)"/>.</summary>
-    public sealed record GetDcaOptions : ClientOptions
-    {
-        /// <summary>Optional annex filter (<c>no_anexo</c>).</summary>
-        public string? Annex { get; init; }
-    }
-
     /// <summary>Lists all federative entities registered in SICONFI with default options.</summary>
     public static Task<IReadOnlyList<SiconfiEntity>> ListEntitiesAsync() =>
         ListEntitiesAsync(null);
@@ -69,34 +39,37 @@ public static class Siconfi
     }
 
     /// <summary>Queries rows from the Summary Budget Execution Report (RREO) with default options.</summary>
-    public static Task<IReadOnlyList<RreoEntry>> GetRreoAsync(long year, long period, long entityCode) =>
-        GetRreoAsync(year, period, entityCode, null);
+    public static Task<IReadOnlyList<RreoEntry>> GetRreoAsync(RreoQuery? query) =>
+        GetRreoAsync(query, null);
 
     /// <summary>Queries rows from the Summary Budget Execution Report (RREO).</summary>
-    public static Task<IReadOnlyList<RreoEntry>> GetRreoAsync(long year, long period, long entityCode, GetRreoOptions? options) =>
-        GetRreoAsync(year, period, entityCode, options, Http.Shared);
+    public static Task<IReadOnlyList<RreoEntry>> GetRreoAsync(RreoQuery? query, ClientOptions? options) =>
+        GetRreoAsync(query, options, Http.Shared);
 
     internal static async Task<IReadOnlyList<RreoEntry>> GetRreoAsync(
-        long year,
-        long period,
-        long entityCode,
-        GetRreoOptions? options,
+        RreoQuery? query,
+        ClientOptions? options,
         HttpClient http,
         CancellationToken cancellationToken = default)
     {
-        GetRreoOptions given = options ?? new GetRreoOptions();
-        Client client = Http.ClientOf(FnRreo, DefaultRoot, given);
-        if (!Enum.IsDefined(given.StatementType))
+        Client client = Http.ClientOf(FnRreo, DefaultRoot, options);
+        if (query is null)
+        {
+            throw BrasilInterfaceApiException.BadArgument(FnRreo, "query", "siconfi.R4", "query is required");
+        }
+
+        WholeArg(FnRreo, "year", "siconfi.R4", query.Year, YearMin, YearMax);
+        WholeArg(FnRreo, "period", "siconfi.R4", query.Period, 1, 6);
+        WholeArg(FnRreo, "entityCode", "siconfi.R4", query.EntityCode, EntityMin, EntityMax);
+        StatementType stmtType = query.StatementType ?? StatementType.Standard;
+        if (!Enum.IsDefined(stmtType))
         {
             throw BrasilInterfaceApiException.BadArgument(FnRreo, "statementType", "siconfi.R4", "invalid statementType");
         }
 
-        string? annex = AnnexOpt(FnRreo, given.Annex);
-        WholeArg(FnRreo, "year", "siconfi.R4", year, YearMin, YearMax);
-        WholeArg(FnRreo, "period", "siconfi.R4", period, 1, 6);
-        WholeArg(FnRreo, "entityCode", "siconfi.R4", entityCode, EntityMin, EntityMax);
-        string stmt = given.StatementType == StatementType.Simplified ? "RREO Simplificado" : "RREO";
-        string path = $"{Prefix}/rreo?an_exercicio={year}&nr_periodo={period}&co_tipo_demonstrativo={EncodeValue(stmt)}&id_ente={entityCode}";
+        string? annex = AnnexOpt(FnRreo, query.Annex);
+        string stmt = stmtType == StatementType.Simplified ? "RREO Simplificado" : "RREO";
+        string path = $"{Prefix}/rreo?an_exercicio={query.Year}&nr_periodo={query.Period}&co_tipo_demonstrativo={EncodeValue(stmt)}&id_ente={query.EntityCode}";
         if (annex is not null)
         {
             path += $"&no_anexo={EncodeValue(annex)}";
@@ -107,44 +80,47 @@ public static class Siconfi
     }
 
     /// <summary>Queries rows from the Fiscal Management Report (RGF) with default options.</summary>
-    public static Task<IReadOnlyList<RgfEntry>> GetRgfAsync(long year, long period, long entityCode, string? power) =>
-        GetRgfAsync(year, period, entityCode, power, null);
+    public static Task<IReadOnlyList<RgfEntry>> GetRgfAsync(RgfQuery? query) =>
+        GetRgfAsync(query, null);
 
     /// <summary>Queries rows from the Fiscal Management Report (RGF).</summary>
-    public static Task<IReadOnlyList<RgfEntry>> GetRgfAsync(long year, long period, long entityCode, string? power, GetRgfOptions? options) =>
-        GetRgfAsync(year, period, entityCode, power, options, Http.Shared);
+    public static Task<IReadOnlyList<RgfEntry>> GetRgfAsync(RgfQuery? query, ClientOptions? options) =>
+        GetRgfAsync(query, options, Http.Shared);
 
     internal static async Task<IReadOnlyList<RgfEntry>> GetRgfAsync(
-        long year,
-        long period,
-        long entityCode,
-        string? power,
-        GetRgfOptions? options,
+        RgfQuery? query,
+        ClientOptions? options,
         HttpClient http,
         CancellationToken cancellationToken = default)
     {
-        GetRgfOptions given = options ?? new GetRgfOptions();
-        Client client = Http.ClientOf(FnRgf, DefaultRoot, given);
-        if (!Enum.IsDefined(given.Periodicity))
+        Client client = Http.ClientOf(FnRgf, DefaultRoot, options);
+        if (query is null)
+        {
+            throw BrasilInterfaceApiException.BadArgument(FnRgf, "query", "siconfi.R5", "query is required");
+        }
+
+        Periodicity periodicity = query.Periodicity ?? Periodicity.Quadrimestral;
+        if (!Enum.IsDefined(periodicity))
         {
             throw BrasilInterfaceApiException.BadArgument(FnRgf, "periodicity", "siconfi.R5", "invalid periodicity");
         }
 
-        if (!Enum.IsDefined(given.StatementType))
+        bool semestral = periodicity == Periodicity.Semestral;
+        string per = semestral ? "S" : "Q";
+        long pMax = semestral ? 2 : 3;
+        WholeArg(FnRgf, "year", "siconfi.R5", query.Year, YearMin, YearMax);
+        WholeArg(FnRgf, "period", "siconfi.R5", query.Period, 1, pMax);
+        WholeArg(FnRgf, "entityCode", "siconfi.R5", query.EntityCode, EntityMin, EntityMax);
+        string pw = PowerArg(query.Power);
+        StatementType stmtType = query.StatementType ?? StatementType.Standard;
+        if (!Enum.IsDefined(stmtType))
         {
             throw BrasilInterfaceApiException.BadArgument(FnRgf, "statementType", "siconfi.R5", "invalid statementType");
         }
 
-        string? annex = AnnexOpt(FnRgf, given.Annex);
-        bool semestral = given.Periodicity == Periodicity.Semestral;
-        string per = semestral ? "S" : "Q";
-        long pMax = semestral ? 2 : 3;
-        string stmt = given.StatementType == StatementType.Simplified ? "RGF Simplificado" : "RGF";
-        WholeArg(FnRgf, "year", "siconfi.R5", year, YearMin, YearMax);
-        WholeArg(FnRgf, "period", "siconfi.R5", period, 1, pMax);
-        WholeArg(FnRgf, "entityCode", "siconfi.R5", entityCode, EntityMin, EntityMax);
-        string pw = PowerArg(power);
-        string path = $"{Prefix}/rgf?an_exercicio={year}&in_periodicidade={per}&nr_periodo={period}&co_tipo_demonstrativo={EncodeValue(stmt)}&co_poder={pw}&id_ente={entityCode}";
+        string? annex = AnnexOpt(FnRgf, query.Annex);
+        string stmt = stmtType == StatementType.Simplified ? "RGF Simplificado" : "RGF";
+        string path = $"{Prefix}/rgf?an_exercicio={query.Year}&in_periodicidade={per}&nr_periodo={query.Period}&co_tipo_demonstrativo={EncodeValue(stmt)}&co_poder={pw}&id_ente={query.EntityCode}";
         if (annex is not null)
         {
             path += $"&no_anexo={EncodeValue(annex)}";
@@ -155,26 +131,29 @@ public static class Siconfi
     }
 
     /// <summary>Queries rows from the Annual Accounts Statement (DCA) with default options.</summary>
-    public static Task<IReadOnlyList<DcaEntry>> GetDcaAsync(long year, long entityCode) =>
-        GetDcaAsync(year, entityCode, null);
+    public static Task<IReadOnlyList<DcaEntry>> GetDcaAsync(DcaQuery? query) =>
+        GetDcaAsync(query, null);
 
     /// <summary>Queries rows from the Annual Accounts Statement (DCA).</summary>
-    public static Task<IReadOnlyList<DcaEntry>> GetDcaAsync(long year, long entityCode, GetDcaOptions? options) =>
-        GetDcaAsync(year, entityCode, options, Http.Shared);
+    public static Task<IReadOnlyList<DcaEntry>> GetDcaAsync(DcaQuery? query, ClientOptions? options) =>
+        GetDcaAsync(query, options, Http.Shared);
 
     internal static async Task<IReadOnlyList<DcaEntry>> GetDcaAsync(
-        long year,
-        long entityCode,
-        GetDcaOptions? options,
+        DcaQuery? query,
+        ClientOptions? options,
         HttpClient http,
         CancellationToken cancellationToken = default)
     {
-        GetDcaOptions given = options ?? new GetDcaOptions();
-        Client client = Http.ClientOf(FnDca, DefaultRoot, given);
-        string? annex = AnnexOpt(FnDca, given.Annex);
-        WholeArg(FnDca, "year", "siconfi.R6", year, YearMin, YearMax);
-        WholeArg(FnDca, "entityCode", "siconfi.R6", entityCode, EntityMin, EntityMax);
-        string path = $"{Prefix}/dca?an_exercicio={year}&id_ente={entityCode}";
+        Client client = Http.ClientOf(FnDca, DefaultRoot, options);
+        if (query is null)
+        {
+            throw BrasilInterfaceApiException.BadArgument(FnDca, "query", "siconfi.R6", "query is required");
+        }
+
+        WholeArg(FnDca, "year", "siconfi.R6", query.Year, YearMin, YearMax);
+        WholeArg(FnDca, "entityCode", "siconfi.R6", query.EntityCode, EntityMin, EntityMax);
+        string? annex = AnnexOpt(FnDca, query.Annex);
+        string path = $"{Prefix}/dca?an_exercicio={query.Year}&id_ente={query.EntityCode}";
         if (annex is not null)
         {
             path += $"&no_anexo={EncodeValue(annex)}";

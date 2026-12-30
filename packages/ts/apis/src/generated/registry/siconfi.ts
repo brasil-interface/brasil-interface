@@ -10,26 +10,18 @@ export const entries: Readonly<Record<string, Entry>> = {
     call: (_a, o) => siconfi.listEntities(o as ClientOptions),
   },
   "siconfi.getRreo": {
-    params: 3,
-    options: ["statementType", "annex", "baseUrl", "timeout", "userAgent"],
-    call: (a, o) =>
-      siconfi.getRreo(a[0] as number, a[1] as number, a[2] as number, o as siconfi.GetRreoOptions),
+    params: 1,
+    options: ["baseUrl", "timeout", "userAgent"],
+    call: (a, o) => siconfi.getRreo(a[0] as siconfi.RreoQuery, o as ClientOptions),
   },
   "siconfi.getRgf": {
-    params: 4,
-    options: ["periodicity", "statementType", "annex", "baseUrl", "timeout", "userAgent"],
-    call: (a, o) =>
-      siconfi.getRgf(
-        a[0] as number,
-        a[1] as number,
-        a[2] as number,
-        a[3] as string,
-        o as siconfi.GetRgfOptions,
-      ),
+    params: 1,
+    options: ["baseUrl", "timeout", "userAgent"],
+    call: (a, o) => siconfi.getRgf(a[0] as siconfi.RgfQuery, o as ClientOptions),
   },
   "siconfi.getDca": {
-    params: 2,
-    options: ["annex", "baseUrl", "timeout", "userAgent"],
-    call: (a, o) => siconfi.getDca(a[0] as number, a[1] as number, o as siconfi.GetDcaOptions),
+    params: 1,
+    options: ["baseUrl", "timeout", "userAgent"],
+    call: (a, o) => siconfi.getDca(a[0] as siconfi.DcaQuery, o as ClientOptions),
   },
 };

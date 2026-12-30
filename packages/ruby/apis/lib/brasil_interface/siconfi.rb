@@ -3,6 +3,9 @@
 module BrasilInterface
   # Tesouro Nacional SICONFI ORDS client: entes, RREO, RGF and DCA (siconfi.R1 to R10).
   module Siconfi
+    RreoQuery = Data.define(:year, :period, :entity_code, :statement_type, :annex)
+    RgfQuery = Data.define(:year, :period, :entity_code, :power, :periodicity, :statement_type, :annex)
+    DcaQuery = Data.define(:year, :entity_code, :annex)
     SiconfiEntity = Data.define(:ibge_code, :name, :is_capital, :region, :uf, :sphere, :year, :population, :cnpj)
     RreoEntry = Data.define(:year, :statement_type, :period, :periodicity, :institution, :ibge_code, :uf,
       :population, :annex, :sphere, :label, :column, :account_code, :account, :value)
@@ -37,45 +40,48 @@ module BrasilInterface
       fetch_all(fn, client, "#{PREFIX}/entes").map { |raw| entity_of(fn, raw, client.number_key) }
     end
 
-    def get_rreo(year, period, entity_code, statement_type: :standard, annex: nil, base_url: BASE_URL,
-      timeout: Apis::Http::DEFAULT_TIMEOUT, user_agent: Apis::Http::USER_AGENT)
+    def get_rreo(query, base_url: BASE_URL, timeout: Apis::Http::DEFAULT_TIMEOUT, user_agent: Apis::Http::USER_AGENT)
       fn = "siconfi.getRreo"
       client = Apis::Http.client(fn, BASE_URL, base_url:, timeout:, user_agent:)
-      stmt = choice_opt(fn, "statementType", "siconfi.R4", statement_type, RREO_STATEMENTS)
-      clean_annex = annex_opt(fn, annex)
-      y = whole_arg(fn, "year", "siconfi.R4", year, YEAR_MIN, YEAR_MAX)
-      p = whole_arg(fn, "period", "siconfi.R4", period, 1, 6)
-      e = whole_arg(fn, "entityCode", "siconfi.R4", entity_code, ENTITY_MIN, ENTITY_MAX)
+      raise ApiError.bad_argument(fn, "query", "siconfi.R4", "query must be a RreoQuery") unless query.is_a?(RreoQuery)
+
+      y = whole_arg(fn, "year", "siconfi.R4", query.year, YEAR_MIN, YEAR_MAX)
+      p = whole_arg(fn, "period", "siconfi.R4", query.period, 1, 6)
+      e = whole_arg(fn, "entityCode", "siconfi.R4", query.entity_code, ENTITY_MIN, ENTITY_MAX)
+      stmt = choice_opt(fn, "statementType", "siconfi.R4", query.statement_type || :standard, RREO_STATEMENTS)
+      clean_annex = annex_opt(fn, query.annex)
       path = "#{PREFIX}/rreo?an_exercicio=#{y}&nr_periodo=#{p}&co_tipo_demonstrativo=#{encode_value(stmt)}&id_ente=#{e}"
       path += "&no_anexo=#{encode_value(clean_annex)}" unless clean_annex.nil?
       fetch_all(fn, client, path).map { |raw| rreo_of(fn, raw, client.number_key) }
     end
 
-    def get_rgf(year, period, entity_code, power, periodicity: :quadrimestral, statement_type: :standard, annex: nil,
-      base_url: BASE_URL, timeout: Apis::Http::DEFAULT_TIMEOUT, user_agent: Apis::Http::USER_AGENT)
+    def get_rgf(query, base_url: BASE_URL, timeout: Apis::Http::DEFAULT_TIMEOUT, user_agent: Apis::Http::USER_AGENT)
       fn = "siconfi.getRgf"
       client = Apis::Http.client(fn, BASE_URL, base_url:, timeout:, user_agent:)
-      per = choice_opt(fn, "periodicity", "siconfi.R5", periodicity, PERIODICITIES)
-      stmt = choice_opt(fn, "statementType", "siconfi.R5", statement_type, RGF_STATEMENTS)
-      clean_annex = annex_opt(fn, annex)
-      y = whole_arg(fn, "year", "siconfi.R5", year, YEAR_MIN, YEAR_MAX)
+      raise ApiError.bad_argument(fn, "query", "siconfi.R5", "query must be a RgfQuery") unless query.is_a?(RgfQuery)
+
+      per = choice_opt(fn, "periodicity", "siconfi.R5", query.periodicity || :quadrimestral, PERIODICITIES)
+      y = whole_arg(fn, "year", "siconfi.R5", query.year, YEAR_MIN, YEAR_MAX)
       p_max = (per == "Q") ? 3 : 2
-      p = whole_arg(fn, "period", "siconfi.R5", period, 1, p_max)
-      e = whole_arg(fn, "entityCode", "siconfi.R5", entity_code, ENTITY_MIN, ENTITY_MAX)
-      pw = power_arg(fn, power)
+      p = whole_arg(fn, "period", "siconfi.R5", query.period, 1, p_max)
+      e = whole_arg(fn, "entityCode", "siconfi.R5", query.entity_code, ENTITY_MIN, ENTITY_MAX)
+      pw = power_arg(fn, query.power)
+      stmt = choice_opt(fn, "statementType", "siconfi.R5", query.statement_type || :standard, RGF_STATEMENTS)
+      clean_annex = annex_opt(fn, query.annex)
       path = "#{PREFIX}/rgf?an_exercicio=#{y}&in_periodicidade=#{per}&nr_periodo=#{p}" \
              "&co_tipo_demonstrativo=#{encode_value(stmt)}&co_poder=#{pw}&id_ente=#{e}"
       path += "&no_anexo=#{encode_value(clean_annex)}" unless clean_annex.nil?
       fetch_all(fn, client, path).map { |raw| rgf_of(fn, raw, client.number_key) }
     end
 
-    def get_dca(year, entity_code, annex: nil, base_url: BASE_URL,
-      timeout: Apis::Http::DEFAULT_TIMEOUT, user_agent: Apis::Http::USER_AGENT)
+    def get_dca(query, base_url: BASE_URL, timeout: Apis::Http::DEFAULT_TIMEOUT, user_agent: Apis::Http::USER_AGENT)
       fn = "siconfi.getDca"
       client = Apis::Http.client(fn, BASE_URL, base_url:, timeout:, user_agent:)
-      clean_annex = annex_opt(fn, annex)
-      y = whole_arg(fn, "year", "siconfi.R6", year, YEAR_MIN, YEAR_MAX)
-      e = whole_arg(fn, "entityCode", "siconfi.R6", entity_code, ENTITY_MIN, ENTITY_MAX)
+      raise ApiError.bad_argument(fn, "query", "siconfi.R6", "query must be a DcaQuery") unless query.is_a?(DcaQuery)
+
+      y = whole_arg(fn, "year", "siconfi.R6", query.year, YEAR_MIN, YEAR_MAX)
+      e = whole_arg(fn, "entityCode", "siconfi.R6", query.entity_code, ENTITY_MIN, ENTITY_MAX)
+      clean_annex = annex_opt(fn, query.annex)
       path = "#{PREFIX}/dca?an_exercicio=#{y}&id_ente=#{e}"
       path += "&no_anexo=#{encode_value(clean_annex)}" unless clean_annex.nil?
       fetch_all(fn, client, path).map { |raw| dca_of(fn, raw, client.number_key) }

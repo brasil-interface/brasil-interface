@@ -8,33 +8,21 @@ typedef PinSiconfiListEntities = Future<List<siconfi.SiconfiEntity>> Function({
 });
 const PinSiconfiListEntities pinSiconfiListEntities = siconfi.listEntities;
 typedef PinSiconfiGetRreo = Future<List<siconfi.RreoEntry>> Function(
-  int year,
-  int period,
-  int entityCode, {
-  siconfi.StatementType statementType,
-  String? annex,
+  siconfi.RreoQuery query, {
   String? baseUrl,
   Duration timeout,
   String? userAgent,
 });
 const PinSiconfiGetRreo pinSiconfiGetRreo = siconfi.getRreo;
 typedef PinSiconfiGetRgf = Future<List<siconfi.RgfEntry>> Function(
-  int year,
-  int period,
-  int entityCode,
-  String power, {
-  siconfi.Periodicity periodicity,
-  siconfi.StatementType statementType,
-  String? annex,
+  siconfi.RgfQuery query, {
   String? baseUrl,
   Duration timeout,
   String? userAgent,
 });
 const PinSiconfiGetRgf pinSiconfiGetRgf = siconfi.getRgf;
 typedef PinSiconfiGetDca = Future<List<siconfi.DcaEntry>> Function(
-  int year,
-  int entityCode, {
-  String? annex,
+  siconfi.DcaQuery query, {
   String? baseUrl,
   Duration timeout,
   String? userAgent,

@@ -11,12 +11,12 @@ namespace BrasilInterface.Apis.Eval;
 // library fails to compile here.
 internal delegate Task<IReadOnlyList<SiconfiEntity>> PinSiconfiListEntities();
 internal delegate Task<IReadOnlyList<SiconfiEntity>> PinSiconfiListEntitiesWithOptions(ClientOptions? options);
-internal delegate Task<IReadOnlyList<RreoEntry>> PinSiconfiGetRreo(long year, long period, long entityCode);
-internal delegate Task<IReadOnlyList<RreoEntry>> PinSiconfiGetRreoWithOptions(long year, long period, long entityCode, Siconfi.GetRreoOptions? options);
-internal delegate Task<IReadOnlyList<RgfEntry>> PinSiconfiGetRgf(long year, long period, long entityCode, string? power);
-internal delegate Task<IReadOnlyList<RgfEntry>> PinSiconfiGetRgfWithOptions(long year, long period, long entityCode, string? power, Siconfi.GetRgfOptions? options);
-internal delegate Task<IReadOnlyList<DcaEntry>> PinSiconfiGetDca(long year, long entityCode);
-internal delegate Task<IReadOnlyList<DcaEntry>> PinSiconfiGetDcaWithOptions(long year, long entityCode, Siconfi.GetDcaOptions? options);
+internal delegate Task<IReadOnlyList<RreoEntry>> PinSiconfiGetRreo(RreoQuery? query);
+internal delegate Task<IReadOnlyList<RreoEntry>> PinSiconfiGetRreoWithOptions(RreoQuery? query, ClientOptions? options);
+internal delegate Task<IReadOnlyList<RgfEntry>> PinSiconfiGetRgf(RgfQuery? query);
+internal delegate Task<IReadOnlyList<RgfEntry>> PinSiconfiGetRgfWithOptions(RgfQuery? query, ClientOptions? options);
+internal delegate Task<IReadOnlyList<DcaEntry>> PinSiconfiGetDca(DcaQuery? query);
+internal delegate Task<IReadOnlyList<DcaEntry>> PinSiconfiGetDcaWithOptions(DcaQuery? query, ClientOptions? options);
 
 internal static partial class Pins
 {

@@ -6,9 +6,9 @@ module BrasilInterface
   module Apis
     REGISTRY.merge!({
       "siconfi.listEntities" => [->(_args, opts) { Siconfi.public_send(:list_entities, **opts) }, 0, %w[baseUrl timeout userAgent]],
-      "siconfi.getRreo" => [->(args, opts) { Siconfi.public_send(:get_rreo, *args, **opts.to_h { |k, v| [k, (v.is_a?(String) && %i[statement_type].include?(k)) ? v.to_sym : v] }) }, 3, %w[statementType annex baseUrl timeout userAgent]],
-      "siconfi.getRgf" => [->(args, opts) { Siconfi.public_send(:get_rgf, *args, **opts.to_h { |k, v| [k, (v.is_a?(String) && %i[periodicity statement_type].include?(k)) ? v.to_sym : v] }) }, 4, %w[periodicity statementType annex baseUrl timeout userAgent]],
-      "siconfi.getDca" => [->(args, opts) { Siconfi.public_send(:get_dca, *args, **opts) }, 2, %w[annex baseUrl timeout userAgent]]
+      "siconfi.getRreo" => [->(args, opts) { Siconfi.public_send(:get_rreo, Wire.record("siconfi.getRreo", Siconfi::RreoQuery, args[0]), **opts) }, 1, %w[baseUrl timeout userAgent]],
+      "siconfi.getRgf" => [->(args, opts) { Siconfi.public_send(:get_rgf, Wire.record("siconfi.getRgf", Siconfi::RgfQuery, args[0]), **opts) }, 1, %w[baseUrl timeout userAgent]],
+      "siconfi.getDca" => [->(args, opts) { Siconfi.public_send(:get_dca, Wire.record("siconfi.getDca", Siconfi::DcaQuery, args[0]), **opts) }, 1, %w[baseUrl timeout userAgent]]
     })
   end
 end

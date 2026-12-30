@@ -20,73 +20,49 @@ func init() {
 			return siconfi.ListEntities(context.Background(), opts...)
 		},
 		"siconfi.getRreo": func(a []any, o map[string]any) (any, error) {
-			opts, err := getRreoOpts(o)
+			opts, err := clientOpts(o)
 			if err != nil {
 				return nil, err
 			}
-			v0, err := argInt(a, 0)
+			v0, err := argRreoQuery(a, 0)
 			if err != nil {
 				return nil, err
 			}
-			v1, err := argInt(a, 1)
-			if err != nil {
-				return nil, err
-			}
-			v2, err := argInt(a, 2)
-			if err != nil {
-				return nil, err
-			}
-			return siconfi.GetRreo(context.Background(), v0, v1, v2, opts...)
+			return siconfi.GetRreo(context.Background(), v0, opts...)
 		},
 		"siconfi.getRgf": func(a []any, o map[string]any) (any, error) {
-			opts, err := getRgfOpts(o)
+			opts, err := clientOpts(o)
 			if err != nil {
 				return nil, err
 			}
-			v0, err := argInt(a, 0)
+			v0, err := argRgfQuery(a, 0)
 			if err != nil {
 				return nil, err
 			}
-			v1, err := argInt(a, 1)
-			if err != nil {
-				return nil, err
-			}
-			v2, err := argInt(a, 2)
-			if err != nil {
-				return nil, err
-			}
-			v3, err := argString(a, 3)
-			if err != nil {
-				return nil, err
-			}
-			return siconfi.GetRgf(context.Background(), v0, v1, v2, v3, opts...)
+			return siconfi.GetRgf(context.Background(), v0, opts...)
 		},
 		"siconfi.getDca": func(a []any, o map[string]any) (any, error) {
-			opts, err := getDcaOpts(o)
+			opts, err := clientOpts(o)
 			if err != nil {
 				return nil, err
 			}
-			v0, err := argInt(a, 0)
+			v0, err := argDcaQuery(a, 0)
 			if err != nil {
 				return nil, err
 			}
-			v1, err := argInt(a, 1)
-			if err != nil {
-				return nil, err
-			}
-			return siconfi.GetDca(context.Background(), v0, v1, opts...)
+			return siconfi.GetDca(context.Background(), v0, opts...)
 		},
 	})
 	maps.Copy(optionKeys, map[string][]string{
-		"siconfi.getDca":       {"annex", "baseUrl", "timeout", "userAgent"},
-		"siconfi.getRgf":       {"annex", "baseUrl", "periodicity", "statementType", "timeout", "userAgent"},
-		"siconfi.getRreo":      {"annex", "baseUrl", "statementType", "timeout", "userAgent"},
+		"siconfi.getDca":       clientOptionKeys,
+		"siconfi.getRgf":       clientOptionKeys,
+		"siconfi.getRreo":      clientOptionKeys,
 		"siconfi.listEntities": clientOptionKeys,
 	})
 	maps.Copy(paramNames, map[string][]string{
-		"siconfi.getDca":       {"year", "entityCode"},
-		"siconfi.getRgf":       {"year", "period", "entityCode", "power"},
-		"siconfi.getRreo":      {"year", "period", "entityCode"},
+		"siconfi.getDca":       {"query"},
+		"siconfi.getRgf":       {"query"},
+		"siconfi.getRreo":      {"query"},
 		"siconfi.listEntities": {},
 	})
 }

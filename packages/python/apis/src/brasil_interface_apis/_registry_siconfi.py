@@ -6,6 +6,7 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Final
 
 from brasil_interface_apis import siconfi
+from brasil_interface_apis._json import record
 
 ENTRIES: Final[
     Mapping[str, tuple[Callable[[Sequence[Any], Mapping[str, Any]], object], int, tuple[str, ...]]]
@@ -16,18 +17,18 @@ ENTRIES: Final[
         ("baseUrl", "timeout", "userAgent"),
     ),
     "siconfi.getRreo": (
-        lambda a, o: siconfi.get_rreo(a[0], a[1], a[2], **o),
-        3,
-        ("statementType", "annex", "baseUrl", "timeout", "userAgent"),
+        lambda a, o: siconfi.get_rreo(record("siconfi.getRreo", siconfi.RreoQuery, a[0]), **o),
+        1,
+        ("baseUrl", "timeout", "userAgent"),
     ),
     "siconfi.getRgf": (
-        lambda a, o: siconfi.get_rgf(a[0], a[1], a[2], a[3], **o),
-        4,
-        ("periodicity", "statementType", "annex", "baseUrl", "timeout", "userAgent"),
+        lambda a, o: siconfi.get_rgf(record("siconfi.getRgf", siconfi.RgfQuery, a[0]), **o),
+        1,
+        ("baseUrl", "timeout", "userAgent"),
     ),
     "siconfi.getDca": (
-        lambda a, o: siconfi.get_dca(a[0], a[1], **o),
-        2,
-        ("annex", "baseUrl", "timeout", "userAgent"),
+        lambda a, o: siconfi.get_dca(record("siconfi.getDca", siconfi.DcaQuery, a[0]), **o),
+        1,
+        ("baseUrl", "timeout", "userAgent"),
     ),
 }

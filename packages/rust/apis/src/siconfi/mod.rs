@@ -3,8 +3,8 @@
 mod types;
 
 pub use types::{
-    DcaEntry, GetDcaOptions, GetRgfOptions, GetRreoOptions, Periodicity, RgfEntry, RreoEntry,
-    SiconfiEntity, StatementType,
+    DcaEntry, DcaQuery, Periodicity, RgfEntry, RgfQuery, RreoEntry, RreoQuery, SiconfiEntity,
+    StatementType,
 };
 
 use std::fmt::Write as _;
@@ -63,11 +63,11 @@ fn whole_arg(
     ))
 }
 
-fn annex_opt(function: &'static str, value: Option<String>) -> Result<Option<String>, ApiError> {
+fn annex_opt(function: &'static str, value: Option<&str>) -> Result<Option<String>, ApiError> {
     let Some(raw) = value else {
         return Ok(None);
     };
-    if !text::within_cap(&raw) {
+    if !text::within_cap(raw) {
         return Err(ApiError::refused(
             ApiErrorKind::InvalidArgument,
             function,
@@ -217,8 +217,8 @@ pub fn list_entities_with(options: ClientOptions) -> Result<Vec<SiconfiEntity>, 
 /// # Errors
 ///
 /// Returns `InvalidArgument` for out-of-range arguments, or network/upstream errors.
-pub fn get_rreo(year: i64, period: i64, entity_code: i64) -> Result<Vec<RreoEntry>, ApiError> {
-    get_rreo_with(year, period, entity_code, GetRreoOptions::default())
+pub fn get_rreo(query: &RreoQuery) -> Result<Vec<RreoEntry>, ApiError> {
+    get_rreo_with(query, ClientOptions::default())
 }
 
 /// [`get_rreo`] with options.
@@ -227,35 +227,32 @@ pub fn get_rreo(year: i64, period: i64, entity_code: i64) -> Result<Vec<RreoEntr
 ///
 /// Same as [`get_rreo`], plus `InvalidArgument` for invalid options.
 pub fn get_rreo_with(
-    year: i64,
-    period: i64,
-    entity_code: i64,
-    options: GetRreoOptions,
+    query: &RreoQuery,
+    options: ClientOptions,
 ) -> Result<Vec<RreoEntry>, ApiError> {
-    let client = Client::new(
+    let client = Client::new(FN_RREO, BASE_URL, options)?;
+    let y = whole_arg(
         FN_RREO,
-        BASE_URL,
-        ClientOptions {
-            base_url: options.base_url,
-            timeout: options.timeout,
-            user_agent: options.user_agent,
-        },
+        "year",
+        "siconfi.R4",
+        query.year,
+        YEAR_MIN,
+        YEAR_MAX,
     )?;
-    let annex = annex_opt(FN_RREO, options.annex)?;
-    let y = whole_arg(FN_RREO, "year", "siconfi.R4", year, YEAR_MIN, YEAR_MAX)?;
-    let p = whole_arg(FN_RREO, "period", "siconfi.R4", period, 1, RREO_MAX)?;
+    let p = whole_arg(FN_RREO, "period", "siconfi.R4", query.period, 1, RREO_MAX)?;
     let e = whole_arg(
         FN_RREO,
         "entityCode",
         "siconfi.R4",
-        entity_code,
+        query.entity_code,
         ENTITY_MIN,
         ENTITY_MAX,
     )?;
-    let stmt = match options.statement_type {
+    let stmt = match query.statement_type.unwrap_or(StatementType::Standard) {
         StatementType::Standard => "RREO",
         StatementType::Simplified => "RREO Simplificado",
     };
+    let annex = annex_opt(FN_RREO, query.annex.as_deref())?;
     let mut path = format!(
         "{PREFIX}/rreo?an_exercicio={y}&nr_periodo={p}&co_tipo_demonstrativo={}&id_ente={e}",
         encode_value(stmt)
@@ -293,13 +290,8 @@ pub fn get_rreo_with(
 /// # Errors
 ///
 /// Returns `InvalidArgument` for out-of-range arguments, or network/upstream errors.
-pub fn get_rgf(
-    year: i64,
-    period: i64,
-    entity_code: i64,
-    power: &str,
-) -> Result<Vec<RgfEntry>, ApiError> {
-    get_rgf_with(year, period, entity_code, power, GetRgfOptions::default())
+pub fn get_rgf(query: &RgfQuery) -> Result<Vec<RgfEntry>, ApiError> {
+    get_rgf_with(query, ClientOptions::default())
 }
 
 /// [`get_rgf`] with options.
@@ -307,42 +299,28 @@ pub fn get_rgf(
 /// # Errors
 ///
 /// Same as [`get_rgf`], plus `InvalidArgument` for invalid options.
-pub fn get_rgf_with(
-    year: i64,
-    period: i64,
-    entity_code: i64,
-    power: &str,
-    options: GetRgfOptions,
-) -> Result<Vec<RgfEntry>, ApiError> {
-    let client = Client::new(
-        FN_RGF,
-        BASE_URL,
-        ClientOptions {
-            base_url: options.base_url,
-            timeout: options.timeout,
-            user_agent: options.user_agent,
-        },
-    )?;
-    let annex = annex_opt(FN_RGF, options.annex)?;
-    let (per, p_max) = match options.periodicity {
+pub fn get_rgf_with(query: &RgfQuery, options: ClientOptions) -> Result<Vec<RgfEntry>, ApiError> {
+    let client = Client::new(FN_RGF, BASE_URL, options)?;
+    let (per, p_max) = match query.periodicity.unwrap_or(Periodicity::Quadrimestral) {
         Periodicity::Quadrimestral => ("Q", RGF_Q_MAX),
         Periodicity::Semestral => ("S", RGF_S_MAX),
     };
-    let stmt = match options.statement_type {
-        StatementType::Standard => "RGF",
-        StatementType::Simplified => "RGF Simplificado",
-    };
-    let y = whole_arg(FN_RGF, "year", "siconfi.R5", year, YEAR_MIN, YEAR_MAX)?;
-    let p = whole_arg(FN_RGF, "period", "siconfi.R5", period, 1, p_max)?;
+    let y = whole_arg(FN_RGF, "year", "siconfi.R5", query.year, YEAR_MIN, YEAR_MAX)?;
+    let p = whole_arg(FN_RGF, "period", "siconfi.R5", query.period, 1, p_max)?;
     let e = whole_arg(
         FN_RGF,
         "entityCode",
         "siconfi.R5",
-        entity_code,
+        query.entity_code,
         ENTITY_MIN,
         ENTITY_MAX,
     )?;
-    let pw = power_arg(power)?;
+    let pw = power_arg(&query.power)?;
+    let stmt = match query.statement_type.unwrap_or(StatementType::Standard) {
+        StatementType::Standard => "RGF",
+        StatementType::Simplified => "RGF Simplificado",
+    };
+    let annex = annex_opt(FN_RGF, query.annex.as_deref())?;
     let mut path = format!(
         "{PREFIX}/rgf?an_exercicio={y}&in_periodicidade={per}&nr_periodo={p}&co_tipo_demonstrativo={}&co_poder={pw}&id_ente={e}",
         encode_value(stmt)
@@ -380,8 +358,8 @@ pub fn get_rgf_with(
 /// # Errors
 ///
 /// Returns `InvalidArgument` for out-of-range arguments, or network/upstream errors.
-pub fn get_dca(year: i64, entity_code: i64) -> Result<Vec<DcaEntry>, ApiError> {
-    get_dca_with(year, entity_code, GetDcaOptions::default())
+pub fn get_dca(query: &DcaQuery) -> Result<Vec<DcaEntry>, ApiError> {
+    get_dca_with(query, ClientOptions::default())
 }
 
 /// [`get_dca`] with options.
@@ -389,30 +367,18 @@ pub fn get_dca(year: i64, entity_code: i64) -> Result<Vec<DcaEntry>, ApiError> {
 /// # Errors
 ///
 /// Same as [`get_dca`], plus `InvalidArgument` for invalid options.
-pub fn get_dca_with(
-    year: i64,
-    entity_code: i64,
-    options: GetDcaOptions,
-) -> Result<Vec<DcaEntry>, ApiError> {
-    let client = Client::new(
-        FN_DCA,
-        BASE_URL,
-        ClientOptions {
-            base_url: options.base_url,
-            timeout: options.timeout,
-            user_agent: options.user_agent,
-        },
-    )?;
-    let annex = annex_opt(FN_DCA, options.annex)?;
-    let y = whole_arg(FN_DCA, "year", "siconfi.R6", year, YEAR_MIN, YEAR_MAX)?;
+pub fn get_dca_with(query: &DcaQuery, options: ClientOptions) -> Result<Vec<DcaEntry>, ApiError> {
+    let client = Client::new(FN_DCA, BASE_URL, options)?;
+    let y = whole_arg(FN_DCA, "year", "siconfi.R6", query.year, YEAR_MIN, YEAR_MAX)?;
     let e = whole_arg(
         FN_DCA,
         "entityCode",
         "siconfi.R6",
-        entity_code,
+        query.entity_code,
         ENTITY_MIN,
         ENTITY_MAX,
     )?;
+    let annex = annex_opt(FN_DCA, query.annex.as_deref())?;
     let mut path = format!("{PREFIX}/dca?an_exercicio={y}&id_ente={e}");
     if let Some(a) = annex {
         let _ = write!(path, "&no_anexo={}", encode_value(&a));

@@ -104,14 +104,14 @@ def domain_file(namespace: str, d: model.Domain) -> str:
     """Return registry/<domain>.ex: the module with one `fetch/1` clause per function of a domain."""
     body = [line for f in d.functions for line in clause(d, f)]
     wire = [f"  alias {namespace}.Wire"] if any("Wire.record(" in line for line in body) else []
+    aliases = sorted([f"  alias BrasilInterface.{module(d)}", *wire])
     lines = [
         COPYRIGHT,
         f"# {model.HEADER}",
         f"defmodule {namespace}.Registry.{module(d)} do",
         "  @moduledoc false",
         "",
-        f"  alias BrasilInterface.{module(d)}",
-        *wire,
+        *aliases,
         "",
         f"  @spec fetch(String.t()) :: {namespace}.Registry.entry()",
         *body,

@@ -8,6 +8,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -123,6 +125,56 @@ final class Adapter {
       throw Boundary.invalid(fn, key, "C-OPT-2", key + " has the wrong type");
     }
     return Optional.ofNullable(value).map(type::cast);
+  }
+
+  /** The JSON object of a record argument, rejecting any undeclared key (C-OPT-1). */
+  static Map<?, ?> object(String fn, List<?> args, int index, Class<?> type) {
+    Object value = args.get(index);
+    if (!(value instanceof Map<?, ?> map)) {
+      throw Boundary.invalid(fn, "query", "C-OPT-1", "query must be an object");
+    }
+    Set<String> allowed =
+        Arrays.stream(type.getRecordComponents())
+            .map(java.lang.reflect.RecordComponent::getName)
+            .collect(Collectors.toSet());
+    for (Object key : map.keySet()) {
+      if (!(key instanceof String s) || !allowed.contains(s)) {
+        throw Boundary.invalid(fn, String.valueOf(key), "C-OPT-1", "unknown field " + key);
+      }
+    }
+    return map;
+  }
+
+  /** A required integer field of a record argument. */
+  static long intField(Map<?, ?> json, String fn, String key) {
+    Object value = json.get(key);
+    if (value instanceof Long whole) {
+      return whole;
+    }
+    if (value instanceof Double real && real.doubleValue() == Math.rint(real.doubleValue())) {
+      return (long) real.doubleValue();
+    }
+    throw Boundary.invalid(fn, key, "C-OPT-2", key + " must be an integer");
+  }
+
+  /** A required string field of a record argument. */
+  static String field(Map<?, ?> json, String fn, String key) {
+    Object value = json.get(key);
+    if (value instanceof String s) {
+      return s;
+    }
+    throw Boundary.invalid(fn, key, "C-OPT-2", key + " must be a string");
+  }
+
+  /** An optional string field of a record argument (matching core Adapter.string order). */
+  static Optional<String> string(Map<?, ?> json, String fn, String key) {
+    return option(fn, json, key, String.class);
+  }
+
+  /** An optional enum field of a record argument. */
+  static <E extends Enum<E>> Optional<E> optionalEnum(
+      Map<?, ?> json, String fn, String key, Class<E> type) {
+    return choice(fn, json, key, type);
   }
 
   /** The JSON value of an optional library value: its content, or null when it is empty. */

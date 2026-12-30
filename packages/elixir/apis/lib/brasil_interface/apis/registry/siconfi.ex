@@ -3,6 +3,7 @@
 defmodule BrasilInterface.Apis.Registry.Siconfi do
   @moduledoc false
 
+  alias BrasilInterface.Apis.Wire
   alias BrasilInterface.Siconfi
 
   @spec fetch(String.t()) :: BrasilInterface.Apis.Registry.entry()
@@ -12,39 +13,30 @@ defmodule BrasilInterface.Apis.Registry.Siconfi do
   end
 
   def fetch("siconfi.getRreo") do
-    call = fn [year, period, entity_code], o -> Siconfi.get_rreo(year, period, entity_code, o) end
+    call = fn [query], o ->
+      query = Wire.record("siconfi.getRreo", Siconfi.RreoQuery, query)
+      Siconfi.get_rreo(query, o)
+    end
 
-    {:ok,
-     {call, 3,
-      [
-        statement_type: [:standard, :simplified],
-        annex: :string,
-        base_url: :string,
-        timeout: :seconds,
-        user_agent: :string
-      ]}}
+    {:ok, {call, 1, [base_url: :string, timeout: :seconds, user_agent: :string]}}
   end
 
   def fetch("siconfi.getRgf") do
-    call = fn [year, period, entity_code, power], o ->
-      Siconfi.get_rgf(year, period, entity_code, power, o)
+    call = fn [query], o ->
+      query = Wire.record("siconfi.getRgf", Siconfi.RgfQuery, query)
+      Siconfi.get_rgf(query, o)
     end
 
-    {:ok,
-     {call, 4,
-      [
-        periodicity: [:quadrimestral, :semestral],
-        statement_type: [:standard, :simplified],
-        annex: :string,
-        base_url: :string,
-        timeout: :seconds,
-        user_agent: :string
-      ]}}
+    {:ok, {call, 1, [base_url: :string, timeout: :seconds, user_agent: :string]}}
   end
 
   def fetch("siconfi.getDca") do
-    call = fn [year, entity_code], o -> Siconfi.get_dca(year, entity_code, o) end
-    {:ok, {call, 2, [annex: :string, base_url: :string, timeout: :seconds, user_agent: :string]}}
+    call = fn [query], o ->
+      query = Wire.record("siconfi.getDca", Siconfi.DcaQuery, query)
+      Siconfi.get_dca(query, o)
+    end
+
+    {:ok, {call, 1, [base_url: :string, timeout: :seconds, user_agent: :string]}}
   end
 
   def fetch(_id), do: :error

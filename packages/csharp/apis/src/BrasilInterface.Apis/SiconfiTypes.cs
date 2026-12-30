@@ -20,6 +20,45 @@ public enum Periodicity
     Semestral,
 }
 
+/// <summary>Input record for SICONFI <c>/rreo</c> (siconfi.R4, siconfi.R7).</summary>
+/// <param name="Year">Fiscal year (1 to 9999).</param>
+/// <param name="Period">Bimonth period (1 to 6).</param>
+/// <param name="EntityCode">IBGE entity code (1 to 9999999).</param>
+/// <param name="StatementType">Optional statement type (defaults to Standard).</param>
+/// <param name="Annex">Optional annex filter (<c>no_anexo</c>).</param>
+public sealed record RreoQuery(
+    long Year,
+    long Period,
+    long EntityCode,
+    StatementType? StatementType = null,
+    string? Annex = null);
+
+/// <summary>Input record for SICONFI <c>/rgf</c> (siconfi.R5, siconfi.R7).</summary>
+/// <param name="Year">Fiscal year (1 to 9999).</param>
+/// <param name="Period">Period (1 to 3 for quadrimestral, 1 to 2 for semestral).</param>
+/// <param name="EntityCode">IBGE entity code (1 to 9999999).</param>
+/// <param name="Power">Power code (E, L, J, M or D).</param>
+/// <param name="Periodicity">Optional periodicity (defaults to Quadrimestral).</param>
+/// <param name="StatementType">Optional statement type (defaults to Standard).</param>
+/// <param name="Annex">Optional annex filter (<c>no_anexo</c>).</param>
+public sealed record RgfQuery(
+    long Year,
+    long Period,
+    long EntityCode,
+    string? Power,
+    Periodicity? Periodicity = null,
+    StatementType? StatementType = null,
+    string? Annex = null);
+
+/// <summary>Input record for SICONFI <c>/dca</c> (siconfi.R6, siconfi.R7).</summary>
+/// <param name="Year">Fiscal year (1 to 9999).</param>
+/// <param name="EntityCode">IBGE entity code (1 to 9999999).</param>
+/// <param name="Annex">Optional annex filter (<c>no_anexo</c>).</param>
+public sealed record DcaQuery(
+    long Year,
+    long EntityCode,
+    string? Annex = null);
+
 /// <summary>One federative entity from SICONFI <c>/entes</c> (siconfi.R3).</summary>
 /// <param name="IbgeCode">IBGE entity code.</param>
 /// <param name="Name">Entity name.</param>

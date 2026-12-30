@@ -334,8 +334,8 @@ def test_registry_index_holds_only_the_readers_its_areas_use() -> None:
     params: list[model.Param] = [{"name": "uf", "type": "string"}, INFO_PARAM]
     both = dart.registry(CORE, [make_domain([make_fn(params=params)], {"Info": {"uf": "string"}})])
     assert "String readUf(List<Object?> a, int i) {" in both
-    assert "Map<String, Object?> readRecord(Object? value, String fn, String rule) =>" in both
-    assert "T readField<T>(Map<String, Object?> r, String key, String fn, String rule) {" in both
+    assert "Map<String, Object?> readRecord(" in both
+    assert "T readField<T>(" in both
 
 
 def test_an_entry_reads_its_options_before_its_arguments() -> None:

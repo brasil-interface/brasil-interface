@@ -12,40 +12,31 @@ export const optsSiconfiListEntities: ClientOptions = {
   userAgent: "brasil-interface/<version>",
 };
 type PinSiconfiGetRreo = (
-  year: number,
-  period: number,
-  entityCode: number,
-  options?: siconfi.GetRreoOptions,
+  query: siconfi.RreoQuery,
+  options?: ClientOptions,
 ) => Promise<readonly siconfi.RreoEntry[]>;
 export const pinSiconfiGetRreo: PinSiconfiGetRreo = siconfi.getRreo;
-export const optsSiconfiGetRreo: siconfi.GetRreoOptions = {
-  statementType: "standard",
+export const optsSiconfiGetRreo: ClientOptions = {
   baseUrl: "https://apidatalake.tesouro.gov.br",
   timeout: 10_000,
   userAgent: "brasil-interface/<version>",
 };
 type PinSiconfiGetRgf = (
-  year: number,
-  period: number,
-  entityCode: number,
-  power: string,
-  options?: siconfi.GetRgfOptions,
+  query: siconfi.RgfQuery,
+  options?: ClientOptions,
 ) => Promise<readonly siconfi.RgfEntry[]>;
 export const pinSiconfiGetRgf: PinSiconfiGetRgf = siconfi.getRgf;
-export const optsSiconfiGetRgf: siconfi.GetRgfOptions = {
-  periodicity: "quadrimestral",
-  statementType: "standard",
+export const optsSiconfiGetRgf: ClientOptions = {
   baseUrl: "https://apidatalake.tesouro.gov.br",
   timeout: 10_000,
   userAgent: "brasil-interface/<version>",
 };
 type PinSiconfiGetDca = (
-  year: number,
-  entityCode: number,
-  options?: siconfi.GetDcaOptions,
+  query: siconfi.DcaQuery,
+  options?: ClientOptions,
 ) => Promise<readonly siconfi.DcaEntry[]>;
 export const pinSiconfiGetDca: PinSiconfiGetDca = siconfi.getDca;
-export const optsSiconfiGetDca: siconfi.GetDcaOptions = {
+export const optsSiconfiGetDca: ClientOptions = {
   baseUrl: "https://apidatalake.tesouro.gov.br",
   timeout: 10_000,
   userAgent: "brasil-interface/<version>",

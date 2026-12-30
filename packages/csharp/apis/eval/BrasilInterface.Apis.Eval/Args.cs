@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using System.Text.Json;
 
 namespace BrasilInterface.Apis.Eval;
@@ -59,6 +60,46 @@ internal static class Args
         }
 
         throw BrasilInterfaceApiException.BadArgument(Function(request), "uf", rule, "uf is not text");
+    }
+
+    private static readonly JsonSerializerOptions RecordJson = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
+    };
+
+    /// <summary>Reads a record argument by spec field name, rejecting undeclared keys (C-OPT-1).</summary>
+    internal static T? Record<T>(JsonElement request, int index)
+        where T : class
+    {
+        string fn = Function(request);
+        JsonElement value = request.GetProperty("args")[index];
+        if (value.ValueKind == JsonValueKind.Null)
+        {
+            return null;
+        }
+
+        if (value.ValueKind != JsonValueKind.Object)
+        {
+            throw BrasilInterfaceApiException.BadArgument(fn, "query", "C-OPT-1", "query must be an object");
+        }
+
+        System.Reflection.PropertyInfo[] props = typeof(T).GetProperties();
+        var allowed = new HashSet<string>(props.Length);
+        foreach (System.Reflection.PropertyInfo p in props)
+        {
+            allowed.Add(JsonNamingPolicy.CamelCase.ConvertName(p.Name));
+        }
+
+        foreach (JsonProperty property in value.EnumerateObject())
+        {
+            if (!allowed.Contains(property.Name))
+            {
+                throw BrasilInterfaceApiException.BadArgument(fn, property.Name, "C-OPT-1", $"unknown field {property.Name}");
+            }
+        }
+
+        return value.Deserialize<T>(RecordJson);
     }
 
     private static string Function(JsonElement request) => request.GetProperty("fn").GetString() ?? "";

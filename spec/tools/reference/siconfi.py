@@ -16,6 +16,19 @@ POWERS = frozenset(["E", "L", "J", "M", "D"])
 RREO_STATEMENTS = {"standard": "RREO", "simplified": "RREO Simplificado"}
 RGF_STATEMENTS = {"standard": "RGF", "simplified": "RGF Simplificado"}
 PERIODICITIES = {"quadrimestral": "Q", "semestral": "S"}
+RREO_FIELDS = frozenset(["year", "period", "entityCode", "statementType", "annex"])
+RGF_FIELDS = frozenset(["year", "period", "entityCode", "power", "periodicity", "statementType", "annex"])
+DCA_FIELDS = frozenset(["year", "entityCode", "annex"])
+
+
+def _query_obj(raw: object, allowed: frozenset[str]) -> dict[str, Any]:
+    if not isinstance(raw, dict):
+        raise RefError(kind="invalid_argument")
+    q = cast("dict[str, Any]", raw)
+    for key in q:
+        if key not in allowed:
+            raise RefError(kind="invalid_argument")
+    return q
 
 
 def _whole_arg(raw: object, lo: int, hi: int) -> int:
@@ -44,10 +57,10 @@ def _power_arg(raw: object) -> str:
     return up
 
 
-def _annex_opt(opts: dict[str, Any]) -> str | None:
-    if "annex" not in opts:
+def _annex_opt(query: dict[str, Any]) -> str | None:
+    if "annex" not in query or query["annex"] is None:
         return None
-    raw = opts["annex"]
+    raw = query["annex"]
     if not isinstance(raw, str):
         raise RefError(kind="invalid_argument")
     if len(raw) > CAP:
@@ -210,10 +223,11 @@ def _dca_entry(item: object) -> dict[str, Any]:
     }
 
 
-def _choice(raw: object, allowed: dict[str, str]) -> str:
-    if not isinstance(raw, str) or raw not in allowed:
+def _choice(raw: object, fallback: str, allowed: dict[str, str]) -> str:
+    value = fallback if raw is None else raw
+    if not isinstance(value, str) or value not in allowed:
         raise RefError(kind="invalid_argument")
-    return allowed[raw]
+    return allowed[value]
 
 
 def _enc(value: str) -> str:
@@ -232,11 +246,12 @@ def answer(contract: dict[str, Any], case: dict[str, Any], http: Http) -> dict[s
         return {"returns": [_entity(x) for x in _fetch_all(http, f"{base}{PREFIX}/entes")]}
 
     if op == "getRreo":
-        stmt = _choice(opts.get("statementType", "standard"), RREO_STATEMENTS)
-        annex = _annex_opt(opts)
-        year = _whole_arg(a[0], YEAR_MIN, YEAR_MAX)
-        period = _whole_arg(a[1], 1, 6)
-        entity_code = _whole_arg(a[2], ENTITY_MIN, ENTITY_MAX)
+        q = _query_obj(a[0], RREO_FIELDS)
+        year = _whole_arg(q.get("year"), YEAR_MIN, YEAR_MAX)
+        period = _whole_arg(q.get("period"), 1, 6)
+        entity_code = _whole_arg(q.get("entityCode"), ENTITY_MIN, ENTITY_MAX)
+        stmt = _choice(q.get("statementType"), "standard", RREO_STATEMENTS)
+        annex = _annex_opt(q)
         url = (
             f"{base}{PREFIX}/rreo?an_exercicio={year}&nr_periodo={period}"
             f"&co_tipo_demonstrativo={_enc(stmt)}&id_ente={entity_code}"
@@ -246,14 +261,15 @@ def answer(contract: dict[str, Any], case: dict[str, Any], http: Http) -> dict[s
         return {"returns": [_rreo_entry(x) for x in _fetch_all(http, url)]}
 
     if op == "getRgf":
-        periodicity = _choice(opts.get("periodicity", "quadrimestral"), PERIODICITIES)
-        stmt = _choice(opts.get("statementType", "standard"), RGF_STATEMENTS)
-        annex = _annex_opt(opts)
-        year = _whole_arg(a[0], YEAR_MIN, YEAR_MAX)
+        q = _query_obj(a[0], RGF_FIELDS)
+        periodicity = _choice(q.get("periodicity"), "quadrimestral", PERIODICITIES)
+        year = _whole_arg(q.get("year"), YEAR_MIN, YEAR_MAX)
         period_max = 3 if periodicity == "Q" else 2
-        period = _whole_arg(a[1], 1, period_max)
-        entity_code = _whole_arg(a[2], ENTITY_MIN, ENTITY_MAX)
-        power = _power_arg(a[3])
+        period = _whole_arg(q.get("period"), 1, period_max)
+        entity_code = _whole_arg(q.get("entityCode"), ENTITY_MIN, ENTITY_MAX)
+        power = _power_arg(q.get("power"))
+        stmt = _choice(q.get("statementType"), "standard", RGF_STATEMENTS)
+        annex = _annex_opt(q)
         url = (
             f"{base}{PREFIX}/rgf?an_exercicio={year}&in_periodicidade={periodicity}"
             f"&nr_periodo={period}&co_tipo_demonstrativo={_enc(stmt)}"
@@ -264,9 +280,10 @@ def answer(contract: dict[str, Any], case: dict[str, Any], http: Http) -> dict[s
         return {"returns": [_rgf_entry(x) for x in _fetch_all(http, url)]}
 
     if op == "getDca":
-        annex = _annex_opt(opts)
-        year = _whole_arg(a[0], YEAR_MIN, YEAR_MAX)
-        entity_code = _whole_arg(a[1], ENTITY_MIN, ENTITY_MAX)
+        q = _query_obj(a[0], DCA_FIELDS)
+        year = _whole_arg(q.get("year"), YEAR_MIN, YEAR_MAX)
+        entity_code = _whole_arg(q.get("entityCode"), ENTITY_MIN, ENTITY_MAX)
+        annex = _annex_opt(q)
         url = f"{base}{PREFIX}/dca?an_exercicio={year}&id_ente={entity_code}"
         if annex is not None:
             url += f"&no_anexo={_enc(annex)}"

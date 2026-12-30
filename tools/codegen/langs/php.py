@@ -12,6 +12,7 @@ Hand-written domain code is not generated.
 from dataclasses import dataclass
 
 from tools.codegen import model, names
+from tools.codegen.langs._php_records import record_extra_readers
 from tools.codegen.langs._php_tables import KEYED, group_lines, grouped, lit, table_lines
 
 
@@ -189,8 +190,17 @@ def record_lines(p: Package, d: model.Domain, record: str) -> list[str]:
     rule = model.record_rule(d, record)
     rows: list[str] = []
     for name, t in d.types[record].items():
-        reader = "optionalField" if model.inner(t, "optional") is not None else "requiredField"
-        rows.append(f"            {name}: {shared(p)}::{reader}($fn, $given, '{name}', '{rule}'),")
+        opt = model.inner(t, "optional")
+        if t == "int":
+            rows.append(f"            {name}: {shared(p)}::requiredIntField($fn, $given, '{name}', '{rule}'),")
+        elif opt is not None and opt.startswith("enum<"):
+            enum_cls = f"\\{p.ns}\\{names.pascal(name)}::class"
+            rows.append(
+                f"            {name}: {shared(p)}::optionalEnumField($fn, $given, '{name}', {enum_cls}, '{rule}'),"
+            )
+        else:
+            reader = "optionalField" if opt is not None else "requiredField"
+            rows.append(f"            {name}: {shared(p)}::{reader}($fn, $given, '{name}', '{rule}'),")
     return [
         f"    private static function {names.camel(record)}(string $fn, string $arg, mixed $json): \\{p.ns}\\{record}",
         "    {",
@@ -260,12 +270,19 @@ def readers(p: Package, domains: list[model.Domain]) -> str:
     used = {helper(o) for d in domains for f in d.functions for o in f.options}
     text = any(x["type"] in TEXT_TYPES for d in domains for f in d.functions for x in f.params)
     lists = any(model.list_rule(x) for d in domains for f in d.functions for x in f.params)
-    records = any(model.records_in(d, [x["type"] for f in d.functions for x in f.params]) for d in domains)
+    records = [r for d in domains for r in model.records_in(d, [x["type"] for f in d.functions for x in f.params])]
+    record_types = {
+        t
+        for d in domains
+        for r in model.records_in(d, [x["type"] for f in d.functions for x in f.params])
+        for t in d.types[r].values()
+    }
     body = [
         *(arg_readers(p) if text else []),
         *(list_reader(p) if lists else []),
         *(line for name in HELPERS if name in used for line in helper_lines(p, name)),
         *(record_field_readers(p) if records else []),
+        *(record_extra_readers(p.ns, p.error, record_types) if records else []),
     ]
     return file(p, ["final class Readers", "{", *body])
 

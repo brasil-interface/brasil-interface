@@ -1,11 +1,7 @@
 //! Public types and options for the SICONFI client.
 
-use std::time::Duration;
-
 use serde::Deserialize;
 use serde_json::value::RawValue;
-
-use crate::ClientOptions;
 
 #[derive(Deserialize)]
 pub(super) struct Page {
@@ -100,85 +96,49 @@ pub enum Periodicity {
     Semestral,
 }
 
-/// Options for [`super::get_rreo_with`].
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct GetRreoOptions {
-    /// Statement type (`Standard` or `Simplified`).
-    pub statement_type: StatementType,
+/// Input record for [`super::get_rreo`] and [`super::get_rreo_with`] (`siconfi.R4`, `siconfi.R7`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RreoQuery {
+    /// Fiscal year (1..9999).
+    pub year: i64,
+    /// Bimonth period (1..6).
+    pub period: i64,
+    /// IBGE entity code (1..9999999).
+    pub entity_code: i64,
+    /// Statement type (`None` defaults to `Standard`).
+    pub statement_type: Option<StatementType>,
     /// Optional annex filter (`no_anexo`).
     pub annex: Option<String>,
-    /// Override base URL.
-    pub base_url: Option<String>,
-    /// Per-request timeout.
-    pub timeout: Option<Duration>,
-    /// Custom `User-Agent` header.
-    pub user_agent: Option<String>,
 }
 
-impl From<ClientOptions> for GetRreoOptions {
-    fn from(o: ClientOptions) -> Self {
-        Self {
-            statement_type: StatementType::Standard,
-            annex: None,
-            base_url: o.base_url,
-            timeout: o.timeout,
-            user_agent: o.user_agent,
-        }
-    }
-}
-
-/// Options for [`super::get_rgf_with`].
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct GetRgfOptions {
-    /// Reporting periodicity (`Quadrimestral` or `Semestral`).
-    pub periodicity: Periodicity,
-    /// Statement type (`Standard` or `Simplified`).
-    pub statement_type: StatementType,
+/// Input record for [`super::get_rgf`] and [`super::get_rgf_with`] (`siconfi.R5`, `siconfi.R7`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RgfQuery {
+    /// Fiscal year (1..9999).
+    pub year: i64,
+    /// Period (1..3 for quadrimestral, 1..2 for semestral).
+    pub period: i64,
+    /// IBGE entity code (1..9999999).
+    pub entity_code: i64,
+    /// Power code (`E`, `L`, `J`, `M`, `D`).
+    pub power: String,
+    /// Reporting periodicity (`None` defaults to `Quadrimestral`).
+    pub periodicity: Option<Periodicity>,
+    /// Statement type (`None` defaults to `Standard`).
+    pub statement_type: Option<StatementType>,
     /// Optional annex filter (`no_anexo`).
     pub annex: Option<String>,
-    /// Override base URL.
-    pub base_url: Option<String>,
-    /// Per-request timeout.
-    pub timeout: Option<Duration>,
-    /// Custom `User-Agent` header.
-    pub user_agent: Option<String>,
 }
 
-impl From<ClientOptions> for GetRgfOptions {
-    fn from(o: ClientOptions) -> Self {
-        Self {
-            periodicity: Periodicity::Quadrimestral,
-            statement_type: StatementType::Standard,
-            annex: None,
-            base_url: o.base_url,
-            timeout: o.timeout,
-            user_agent: o.user_agent,
-        }
-    }
-}
-
-/// Options for [`super::get_dca_with`].
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct GetDcaOptions {
+/// Input record for [`super::get_dca`] and [`super::get_dca_with`] (`siconfi.R6`, `siconfi.R7`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DcaQuery {
+    /// Fiscal year (1..9999).
+    pub year: i64,
+    /// IBGE entity code (1..9999999).
+    pub entity_code: i64,
     /// Optional annex filter (`no_anexo`).
     pub annex: Option<String>,
-    /// Override base URL.
-    pub base_url: Option<String>,
-    /// Per-request timeout.
-    pub timeout: Option<Duration>,
-    /// Custom `User-Agent` header.
-    pub user_agent: Option<String>,
-}
-
-impl From<ClientOptions> for GetDcaOptions {
-    fn from(o: ClientOptions) -> Self {
-        Self {
-            annex: None,
-            base_url: o.base_url,
-            timeout: o.timeout,
-            user_agent: o.user_agent,
-        }
-    }
 }
 
 /// One federative entity from `/entes` (`siconfi.R3`).

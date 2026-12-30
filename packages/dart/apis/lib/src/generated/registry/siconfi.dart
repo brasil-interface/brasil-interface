@@ -5,30 +5,17 @@ import 'package:brasil_interface_apis/src/generated/registry.dart';
 
 /// The option names each function declares (C-OPT-1).
 const Map<String, List<String>> siconfiDeclared = {
-  'siconfi.getDca': ['annex', 'baseUrl', 'timeout', 'userAgent'],
-  'siconfi.getRgf': [
-    'annex',
-    'baseUrl',
-    'periodicity',
-    'statementType',
-    'timeout',
-    'userAgent',
-  ],
-  'siconfi.getRreo': [
-    'annex',
-    'baseUrl',
-    'statementType',
-    'timeout',
-    'userAgent',
-  ],
+  'siconfi.getDca': ['baseUrl', 'timeout', 'userAgent'],
+  'siconfi.getRgf': ['baseUrl', 'timeout', 'userAgent'],
+  'siconfi.getRreo': ['baseUrl', 'timeout', 'userAgent'],
   'siconfi.listEntities': ['baseUrl', 'timeout', 'userAgent'],
 };
 
 /// The arguments of each function, in order.
 const Map<String, List<String>> siconfiParams = {
-  'siconfi.getDca': ['year', 'entityCode'],
-  'siconfi.getRgf': ['year', 'period', 'entityCode', 'power'],
-  'siconfi.getRreo': ['year', 'period', 'entityCode'],
+  'siconfi.getDca': ['query'],
+  'siconfi.getRgf': ['query'],
+  'siconfi.getRreo': ['query'],
   'siconfi.listEntities': [],
 };
 
@@ -94,6 +81,83 @@ Map<String, Object?> _jsonDcaEntry(siconfi.DcaEntry r) => {
   'population': r.population,
 };
 
+siconfi.RreoQuery _rreoQuery(Object? value, String fn) {
+  final r = readRecord(value, fn, 'siconfi.R4');
+  const keys = ['annex', 'entityCode', 'period', 'statementType', 'year'];
+  for (final key in r.keys) {
+    if (!keys.contains(key)) {
+      throw badArgument(fn, key, 'C-OPT-1', 'unknown field $key');
+    }
+  }
+  return siconfi.RreoQuery(
+    year: readField(r, 'year', fn, 'siconfi.R4'),
+    period: readField(r, 'period', fn, 'siconfi.R4'),
+    entityCode: readField(r, 'entityCode', fn, 'siconfi.R4'),
+    statementType: readEnum(
+      r,
+      'statementType',
+      fn,
+      siconfi.StatementType.values,
+      'siconfi.R4',
+    ),
+    annex: readField(r, 'annex', fn, 'siconfi.R4'),
+  );
+}
+
+siconfi.RgfQuery _rgfQuery(Object? value, String fn) {
+  final r = readRecord(value, fn, 'siconfi.R5');
+  const keys = [
+    'annex',
+    'entityCode',
+    'period',
+    'periodicity',
+    'power',
+    'statementType',
+    'year',
+  ];
+  for (final key in r.keys) {
+    if (!keys.contains(key)) {
+      throw badArgument(fn, key, 'C-OPT-1', 'unknown field $key');
+    }
+  }
+  return siconfi.RgfQuery(
+    year: readField(r, 'year', fn, 'siconfi.R5'),
+    period: readField(r, 'period', fn, 'siconfi.R5'),
+    entityCode: readField(r, 'entityCode', fn, 'siconfi.R5'),
+    power: readField(r, 'power', fn, 'siconfi.R5'),
+    periodicity: readEnum(
+      r,
+      'periodicity',
+      fn,
+      siconfi.Periodicity.values,
+      'siconfi.R5',
+    ),
+    statementType: readEnum(
+      r,
+      'statementType',
+      fn,
+      siconfi.StatementType.values,
+      'siconfi.R5',
+    ),
+    annex: readField(r, 'annex', fn, 'siconfi.R5'),
+  );
+}
+
+siconfi.DcaQuery _dcaQuery(Object? value, String fn) {
+  final r = readRecord(value, fn, 'siconfi.R6');
+  const keys = ['annex', 'entityCode', 'year'];
+  for (final key in r.keys) {
+    if (!keys.contains(key)) {
+      throw badArgument(fn, key, 'C-OPT-1', 'unknown field $key');
+    }
+  }
+  return siconfi.DcaQuery(
+    year: readField(r, 'year', fn, 'siconfi.R6'),
+    entityCode: readField(r, 'entityCode', fn, 'siconfi.R6'),
+    annex: readField(r, 'annex', fn, 'siconfi.R6'),
+  );
+}
+
 /// The entries of siconfi, by function id.
 final Map<String, Entry> siconfiEntries = {
   'siconfi.listEntities': (a, o) async {
@@ -108,31 +172,12 @@ final Map<String, Entry> siconfiEntries = {
     return [for (final r in result) _jsonSiconfiEntity(r)];
   },
   'siconfi.getRreo': (a, o) async {
-    final statementTypeName = o.read('statementType', 'standard');
-    if (!siconfi.StatementType.values.any((v) => v.name == statementTypeName)) {
-      throw badArgument(
-        'siconfi.getRreo',
-        'statementType',
-        'siconfi.R4',
-        'statementType is not standard or simplified',
-      );
-    }
-    final statementType = siconfi.StatementType.values.byName(
-      statementTypeName,
-    );
-    final annex = o.read<String?>('annex', null);
     final baseUrl = o.read<String?>('baseUrl', null);
     final timeout = Duration(seconds: o.read('timeout', 10));
     final userAgent = o.read<String?>('userAgent', null);
-    final arg0 = readInt(a[0]);
-    final arg1 = readInt(a[1]);
-    final arg2 = readInt(a[2]);
+    final arg0 = _rreoQuery(a[0], 'siconfi.getRreo');
     final result = await siconfi.getRreo(
       arg0,
-      arg1,
-      arg2,
-      statementType: statementType,
-      annex: annex,
       baseUrl: baseUrl,
       timeout: timeout,
       userAgent: userAgent,
@@ -140,44 +185,12 @@ final Map<String, Entry> siconfiEntries = {
     return [for (final r in result) _jsonRreoEntry(r)];
   },
   'siconfi.getRgf': (a, o) async {
-    final periodicityName = o.read('periodicity', 'quadrimestral');
-    if (!siconfi.Periodicity.values.any((v) => v.name == periodicityName)) {
-      throw badArgument(
-        'siconfi.getRgf',
-        'periodicity',
-        'siconfi.R5',
-        'periodicity is not quadrimestral or semestral',
-      );
-    }
-    final periodicity = siconfi.Periodicity.values.byName(periodicityName);
-    final statementTypeName = o.read('statementType', 'standard');
-    if (!siconfi.StatementType.values.any((v) => v.name == statementTypeName)) {
-      throw badArgument(
-        'siconfi.getRgf',
-        'statementType',
-        'siconfi.R5',
-        'statementType is not standard or simplified',
-      );
-    }
-    final statementType = siconfi.StatementType.values.byName(
-      statementTypeName,
-    );
-    final annex = o.read<String?>('annex', null);
     final baseUrl = o.read<String?>('baseUrl', null);
     final timeout = Duration(seconds: o.read('timeout', 10));
     final userAgent = o.read<String?>('userAgent', null);
-    final arg0 = readInt(a[0]);
-    final arg1 = readInt(a[1]);
-    final arg2 = readInt(a[2]);
-    final arg3 = readText(a, 3);
+    final arg0 = _rgfQuery(a[0], 'siconfi.getRgf');
     final result = await siconfi.getRgf(
       arg0,
-      arg1,
-      arg2,
-      arg3,
-      periodicity: periodicity,
-      statementType: statementType,
-      annex: annex,
       baseUrl: baseUrl,
       timeout: timeout,
       userAgent: userAgent,
@@ -185,16 +198,12 @@ final Map<String, Entry> siconfiEntries = {
     return [for (final r in result) _jsonRgfEntry(r)];
   },
   'siconfi.getDca': (a, o) async {
-    final annex = o.read<String?>('annex', null);
     final baseUrl = o.read<String?>('baseUrl', null);
     final timeout = Duration(seconds: o.read('timeout', 10));
     final userAgent = o.read<String?>('userAgent', null);
-    final arg0 = readInt(a[0]);
-    final arg1 = readInt(a[1]);
+    final arg0 = _dcaQuery(a[0], 'siconfi.getDca');
     final result = await siconfi.getDca(
       arg0,
-      arg1,
-      annex: annex,
       baseUrl: baseUrl,
       timeout: timeout,
       userAgent: userAgent,

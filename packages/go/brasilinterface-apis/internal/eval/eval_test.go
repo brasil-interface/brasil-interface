@@ -113,9 +113,9 @@ func TestEveryFunctionRefusesABadOption(t *testing.T) {
 		"cep.getAddressInfo":               {"01001000"},
 		getInfoByAddress:                   {"SP", "São Paulo", "Paulista"},
 		"siconfi.listEntities":             nil,
-		"siconfi.getRreo":                  {2024, 1, 3550308},
-		"siconfi.getRgf":                   {2024, 1, 3550308, "E"},
-		"siconfi.getDca":                   {2023, 3550308},
+		"siconfi.getRreo":                  {map[string]any{"year": 2024, "period": 1, "entityCode": 3550308}},
+		"siconfi.getRgf":                   {map[string]any{"year": 2024, "period": 1, "entityCode": 3550308, "power": "E"}},
+		"siconfi.getDca":                   {map[string]any{"year": 2023, "entityCode": 3550308}},
 	}
 	coverEveryFunction(t, cases)
 	for fn, args := range cases {
@@ -356,9 +356,9 @@ func TestEveryEntryChecksItsArguments(t *testing.T) {
 		"cep.getAddressInfo":               {"01001000"},
 		getInfoByAddress:                   {"SP", "São Paulo", "Paulista"},
 		"siconfi.listEntities":             nil,
-		"siconfi.getRreo":                  {2024, 1, 3550308},
-		"siconfi.getRgf":                   {2024, 1, 3550308, "E"},
-		"siconfi.getDca":                   {2023, 3550308},
+		"siconfi.getRreo":                  {map[string]any{"year": 2024, "period": 1, "entityCode": 3550308}},
+		"siconfi.getRgf":                   {map[string]any{"year": 2024, "period": 1, "entityCode": 3550308, "power": "E"}},
+		"siconfi.getDca":                   {map[string]any{"year": 2023, "entityCode": 3550308}},
 	}
 	coverEveryFunction(t, entries)
 	for fn, args := range entries {
@@ -416,15 +416,15 @@ func TestPanicIsACrash(t *testing.T) {
 
 func TestSiconfiBadAndNullOptions(t *testing.T) {
 	t.Parallel()
-	got := answer(t, request(t, "siconfi.getRreo", []any{2024, 1, 35}, `{"annex":1}`))
-	want := apiError("siconfi.getRreo", "annex", "C-OPT-2", "option is not a string")
+	got := answer(t, request(t, "siconfi.getRreo", []any{map[string]any{"year": 2024, "period": 1, "entityCode": 35, "annex": 1}}, ""))
+	want := apiError("siconfi.getRreo", "annex", "siconfi.R7", "field is not a string")
 	if fmt.Sprint(got) != fmt.Sprint(want) {
-		t.Errorf("bad annex opt = %v; want %v", got, want)
+		t.Errorf("bad annex field = %v; want %v", got, want)
 	}
-	got = answer(t, request(t, "siconfi.getRreo", []any{0, 1, 35}, `{"annex":null,"statementType":"standard"}`))
+	got = answer(t, request(t, "siconfi.getRreo", []any{map[string]any{"year": 0, "period": 1, "entityCode": 35, "annex": nil, "statementType": "standard"}}, ""))
 	want = apiError("siconfi.getRreo", "year", "siconfi.R4", "year must be between 1 and 9999")
 	if fmt.Sprint(got) != fmt.Sprint(want) {
-		t.Errorf("null annex opt = %v; want %v", got, want)
+		t.Errorf("null annex field = %v; want %v", got, want)
 	}
 }
 

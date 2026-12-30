@@ -2,9 +2,6 @@
 
 package br.com.brasilinterface.apis.conformance;
 
-import br.com.brasilinterface.apis.GetDcaOptions;
-import br.com.brasilinterface.apis.GetRgfOptions;
-import br.com.brasilinterface.apis.GetRreoOptions;
 import br.com.brasilinterface.apis.Periodicity;
 import br.com.brasilinterface.apis.Siconfi;
 import br.com.brasilinterface.apis.StatementType;
@@ -21,21 +18,17 @@ final class GeneratedSiconfi {
   /** The option keys each function declares. The JSON boundary rejects any other (C-OPT-1). */
   static final Map<String, Set<String>> OPTION_KEYS =
       Map.ofEntries(
-          Map.entry("siconfi.getDca", Set.of("annex", "baseUrl", "timeout", "userAgent")),
-          Map.entry(
-              "siconfi.getRgf",
-              Set.of("annex", "baseUrl", "periodicity", "statementType", "timeout", "userAgent")),
-          Map.entry(
-              "siconfi.getRreo",
-              Set.of("annex", "baseUrl", "statementType", "timeout", "userAgent")),
+          Map.entry("siconfi.getDca", Set.of("baseUrl", "timeout", "userAgent")),
+          Map.entry("siconfi.getRgf", Set.of("baseUrl", "timeout", "userAgent")),
+          Map.entry("siconfi.getRreo", Set.of("baseUrl", "timeout", "userAgent")),
           Map.entry("siconfi.listEntities", Set.of("baseUrl", "timeout", "userAgent")));
 
   /** The arguments of each function, in order. */
   static final Map<String, List<String>> PARAMS =
       Map.ofEntries(
-          Map.entry("siconfi.getDca", List.of("year", "entityCode")),
-          Map.entry("siconfi.getRgf", List.of("year", "period", "entityCode", "power")),
-          Map.entry("siconfi.getRreo", List.of("year", "period", "entityCode")),
+          Map.entry("siconfi.getDca", List.of("query")),
+          Map.entry("siconfi.getRgf", List.of("query")),
+          Map.entry("siconfi.getRreo", List.of("query")),
           Map.entry("siconfi.listEntities", List.of()));
 
   static @Nullable Object dispatch(String fn, List<?> args, Map<?, ?> o) {
@@ -55,44 +48,54 @@ final class GeneratedSiconfi {
   }
 
   private static @Nullable Object siconfiGetRreo(List<?> args, Map<?, ?> o) {
-    var b = GetRreoOptions.builder();
-    b.clientOptions(Adapter.clientOptions("siconfi.getRreo", o));
-    Adapter.choice("siconfi.getRreo", o, "statementType", StatementType.class)
-        .ifPresent(b::statementType);
-    Adapter.string("siconfi.getRreo", o, "annex").ifPresent(b::annex);
-    var options = b.build();
-    var year = Adapter.number(args, 0);
-    var period = Adapter.number(args, 1);
-    var entityCode = Adapter.number(args, 2);
-    var result = Siconfi.getRreo(year, period, entityCode, options);
+    var options = Adapter.clientOptions("siconfi.getRreo", o);
+    var query = rreoQuery("siconfi.getRreo", args, 0);
+    var result = Siconfi.getRreo(query, options);
     return result.stream().map(GeneratedSiconfi::rreoEntryJson).toList();
   }
 
   private static @Nullable Object siconfiGetRgf(List<?> args, Map<?, ?> o) {
-    var b = GetRgfOptions.builder();
-    b.clientOptions(Adapter.clientOptions("siconfi.getRgf", o));
-    Adapter.choice("siconfi.getRgf", o, "periodicity", Periodicity.class).ifPresent(b::periodicity);
-    Adapter.choice("siconfi.getRgf", o, "statementType", StatementType.class)
-        .ifPresent(b::statementType);
-    Adapter.string("siconfi.getRgf", o, "annex").ifPresent(b::annex);
-    var options = b.build();
-    var year = Adapter.number(args, 0);
-    var period = Adapter.number(args, 1);
-    var entityCode = Adapter.number(args, 2);
-    var power = Adapter.text(args, 3);
-    var result = Siconfi.getRgf(year, period, entityCode, power, options);
+    var options = Adapter.clientOptions("siconfi.getRgf", o);
+    var query = rgfQuery("siconfi.getRgf", args, 0);
+    var result = Siconfi.getRgf(query, options);
     return result.stream().map(GeneratedSiconfi::rgfEntryJson).toList();
   }
 
   private static @Nullable Object siconfiGetDca(List<?> args, Map<?, ?> o) {
-    var b = GetDcaOptions.builder();
-    b.clientOptions(Adapter.clientOptions("siconfi.getDca", o));
-    Adapter.string("siconfi.getDca", o, "annex").ifPresent(b::annex);
-    var options = b.build();
-    var year = Adapter.number(args, 0);
-    var entityCode = Adapter.number(args, 1);
-    var result = Siconfi.getDca(year, entityCode, options);
+    var options = Adapter.clientOptions("siconfi.getDca", o);
+    var query = dcaQuery("siconfi.getDca", args, 0);
+    var result = Siconfi.getDca(query, options);
     return result.stream().map(GeneratedSiconfi::dcaEntryJson).toList();
+  }
+
+  private static Siconfi.RreoQuery rreoQuery(String fn, List<?> args, int index) {
+    var json = Adapter.object(fn, args, index, Siconfi.RreoQuery.class);
+    return new Siconfi.RreoQuery(
+        Adapter.intField(json, fn, "year"),
+        Adapter.intField(json, fn, "period"),
+        Adapter.intField(json, fn, "entityCode"),
+        Adapter.optionalEnum(json, fn, "statementType", StatementType.class),
+        Adapter.string(json, fn, "annex"));
+  }
+
+  private static Siconfi.RgfQuery rgfQuery(String fn, List<?> args, int index) {
+    var json = Adapter.object(fn, args, index, Siconfi.RgfQuery.class);
+    return new Siconfi.RgfQuery(
+        Adapter.intField(json, fn, "year"),
+        Adapter.intField(json, fn, "period"),
+        Adapter.intField(json, fn, "entityCode"),
+        Adapter.field(json, fn, "power"),
+        Adapter.optionalEnum(json, fn, "periodicity", Periodicity.class),
+        Adapter.optionalEnum(json, fn, "statementType", StatementType.class),
+        Adapter.string(json, fn, "annex"));
+  }
+
+  private static Siconfi.DcaQuery dcaQuery(String fn, List<?> args, int index) {
+    var json = Adapter.object(fn, args, index, Siconfi.DcaQuery.class);
+    return new Siconfi.DcaQuery(
+        Adapter.intField(json, fn, "year"),
+        Adapter.intField(json, fn, "entityCode"),
+        Adapter.string(json, fn, "annex"));
   }
 
   private static Object siconfiEntityJson(Siconfi.SiconfiEntity i) {

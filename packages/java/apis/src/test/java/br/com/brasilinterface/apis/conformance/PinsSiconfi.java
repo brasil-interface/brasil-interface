@@ -3,9 +3,6 @@
 package br.com.brasilinterface.apis.conformance;
 
 import br.com.brasilinterface.apis.ClientOptions;
-import br.com.brasilinterface.apis.GetDcaOptions;
-import br.com.brasilinterface.apis.GetRgfOptions;
-import br.com.brasilinterface.apis.GetRreoOptions;
 import br.com.brasilinterface.apis.Siconfi;
 import java.util.List;
 import java.util.function.BiFunction;
@@ -19,15 +16,14 @@ final class PinsSiconfi {
   static final Supplier<List<Siconfi.SiconfiEntity>> SICONFI_LIST_ENTITIES = Siconfi::listEntities;
   static final Function<ClientOptions, List<Siconfi.SiconfiEntity>>
       SICONFI_LIST_ENTITIES_WITH_OPTIONS = Siconfi::listEntities;
-  static final Function3<Long, Long, Long, List<Siconfi.RreoEntry>> SICONFI_GET_RREO =
+  static final Function<Siconfi.RreoQuery, List<Siconfi.RreoEntry>> SICONFI_GET_RREO =
       Siconfi::getRreo;
-  static final Function4<Long, Long, Long, GetRreoOptions, List<Siconfi.RreoEntry>>
+  static final BiFunction<Siconfi.RreoQuery, ClientOptions, List<Siconfi.RreoEntry>>
       SICONFI_GET_RREO_WITH_OPTIONS = Siconfi::getRreo;
-  static final Function4<Long, Long, Long, String, List<Siconfi.RgfEntry>> SICONFI_GET_RGF =
-      Siconfi::getRgf;
-  static final Function5<Long, Long, Long, String, GetRgfOptions, List<Siconfi.RgfEntry>>
+  static final Function<Siconfi.RgfQuery, List<Siconfi.RgfEntry>> SICONFI_GET_RGF = Siconfi::getRgf;
+  static final BiFunction<Siconfi.RgfQuery, ClientOptions, List<Siconfi.RgfEntry>>
       SICONFI_GET_RGF_WITH_OPTIONS = Siconfi::getRgf;
-  static final BiFunction<Long, Long, List<Siconfi.DcaEntry>> SICONFI_GET_DCA = Siconfi::getDca;
-  static final Function3<Long, Long, GetDcaOptions, List<Siconfi.DcaEntry>>
+  static final Function<Siconfi.DcaQuery, List<Siconfi.DcaEntry>> SICONFI_GET_DCA = Siconfi::getDca;
+  static final BiFunction<Siconfi.DcaQuery, ClientOptions, List<Siconfi.DcaEntry>>
       SICONFI_GET_DCA_WITH_OPTIONS = Siconfi::getDca;
 }
