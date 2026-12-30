@@ -25,7 +25,8 @@ final class GeneratedNfeCheck {
           Map.entry("nfeCheck.check", List.of("fields")),
           Map.entry("nfeCheck.checkItem", List.of("fields")),
           Map.entry(
-              "nfeCheck.expectedTotal", List.of("productsTotalCents", "discountCents", "icmsDesonCents", "additionsCents")));
+              "nfeCheck.expectedTotal",
+              List.of("productsTotalCents", "discountCents", "icmsDesonCents", "additionsCents")));
 
   static @Nullable Object dispatch(String fn, List<?> args, Map<?, ?> o) {
     return switch (fn) {
@@ -41,7 +42,8 @@ final class GeneratedNfeCheck {
     var discountCents = Adapter.number(args, 1);
     var icmsDesonCents = Adapter.number(args, 2);
     var additionsCents = Adapter.number(args, 3);
-    return NfeCheck.expectedTotal(productsTotalCents, discountCents, icmsDesonCents, additionsCents);
+    return NfeCheck.expectedTotal(
+        productsTotalCents, discountCents, icmsDesonCents, additionsCents);
   }
 
   private static @Nullable Object nfeCheckCheck(List<?> args) {
