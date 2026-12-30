@@ -257,9 +257,9 @@ def test_a_record_over_80_bytes_is_taken_by_pointer() -> None:
         kind="build", params=[{"name": "fields", "type": "record<DemoInput>", "rule": "demo.R1"}], errors=["demo.E1"]
     )
     d = make_domain([f])
-    d.types["DemoInput"] = dict.fromkeys("abcde", "string")
+    d.types["DemoInput"] = dict.fromkeys("abcd", "string")
     assert go.param_type(d, "record<DemoInput>") == "demo.Input"
-    d.types["DemoInput"]["f"] = "optional<string>"
+    d.types["DemoInput"]["e"] = "string"
     assert go.pin(d, f)[0].startswith("func(*demo.Input)")
     assert "return demo.Check(&v0)" in go.adapter(d, f)
     assert "_, err := demo.Check(&in)" in go.record_arg(d, f, "DemoInput")
