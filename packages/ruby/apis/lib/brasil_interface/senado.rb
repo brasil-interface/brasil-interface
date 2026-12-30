@@ -18,10 +18,7 @@ module BrasilInterface
     def list_senators(base_url: BASE_URL, timeout: Apis::Http::DEFAULT_TIMEOUT, user_agent: Apis::Http::USER_AGENT)
       fn = "senado.listSenators"
       client = Apis::Http.client(fn, BASE_URL, base_url:, timeout:, user_agent:)
-      reply = Apis::Http.get(client, "/dadosabertos/senador/lista/atual.json")
-      raise ApiError.new(:not_found, fn, "senado.R8", "#{fn}: HTTP 404") if reply.status == 404
-
-      body = hash_of(fn, Apis::Http.json_of(reply.text))
+      body = fetch_hash(fn, client, "/dadosabertos/senador/lista/atual.json")
       root = hash_of(fn, body["ListaParlamentarEmExercicio"])
       ps = hash_of(fn, root["Parlamentares"])
       Apis::Item.array_of(fn, ps["Parlamentar"]).map { |item| senator_of(fn, item) }
@@ -32,10 +29,7 @@ module BrasilInterface
       fn = "senado.getSenator"
       client = Apis::Http.client(fn, BASE_URL, base_url:, timeout:, user_agent:)
       id = code_of(fn, code)
-      reply = Apis::Http.get(client, "/dadosabertos/senador/#{id}.json")
-      raise ApiError.new(:not_found, fn, "senado.R8", "#{fn}: HTTP 404") if reply.status == 404
-
-      body = hash_of(fn, Apis::Http.json_of(reply.text))
+      body = fetch_hash(fn, client, "/dadosabertos/senador/#{id}.json")
       det = hash_of(fn, body["DetalheParlamentar"])
       parl = det["Parlamentar"]
       parl.nil? ? nil : senator_of(fn, parl)
@@ -46,13 +40,17 @@ module BrasilInterface
       fn = "senado.getMatter"
       client = Apis::Http.client(fn, BASE_URL, base_url:, timeout:, user_agent:)
       id = code_of(fn, code)
-      reply = Apis::Http.get(client, "/dadosabertos/materia/#{id}.json")
-      raise ApiError.new(:not_found, fn, "senado.R8", "#{fn}: HTTP 404") if reply.status == 404
-
-      body = hash_of(fn, Apis::Http.json_of(reply.text))
+      body = fetch_hash(fn, client, "/dadosabertos/materia/#{id}.json")
       det = hash_of(fn, body["DetalheMateria"])
       mat = det["Materia"]
       mat.nil? ? nil : matter_of(fn, mat)
+    end
+
+    def fetch_hash(fn, client, path)
+      reply = Apis::Http.get(client, path)
+      raise ApiError.new(:not_found, fn, "senado.R8", "#{fn}: HTTP 404") if reply.status == 404
+
+      hash_of(fn, Apis::Http.json_of(reply.text))
     end
 
     def code_of(fn, value)
@@ -121,7 +119,7 @@ module BrasilInterface
         presented_on: opt_date(fn, db, "DataApresentacao"))
     end
 
-    private_class_method :code_of, :hash_of, :req_str, :opt_str, :opt_date, :senator_of, :matter_of
+    private_class_method :fetch_hash, :code_of, :hash_of, :req_str, :opt_str, :opt_date, :senator_of, :matter_of
     private_constant :BASE_URL, :MAX_CODE
   end
 end

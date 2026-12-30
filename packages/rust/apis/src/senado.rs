@@ -282,3 +282,7 @@ pub fn get_matter_with(code: i64, options: ClientOptions) -> Result<Option<Matte
         Some(mat) => matter_of(&client, mat).map(Some),
     }
 }
+
+#[cfg(test)]
+#[path = "senado_tests.rs"]
+mod tests;
