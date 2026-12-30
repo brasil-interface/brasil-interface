@@ -83,6 +83,16 @@ defmodule BrasilInterface.IbsCbs do
     end
   end
 
+  def calculate(_other) do
+    {:error,
+     Error.bad_argument(
+       "ibsCbs.calculate",
+       "fields",
+       "C-OPT-1",
+       "fields must be an IbsCbs.Input"
+     )}
+  end
+
   defp valid_input?(%Input{} = i) do
     valid_base?(i.base_cents) and
       valid_rate?(i.cbs_rate) and
@@ -105,16 +115,6 @@ defmodule BrasilInterface.IbsCbs do
       ibs_total_cents: ibs_total_cents,
       total_cents: cbs_cents + ibs_total_cents
     }
-  end
-
-  def calculate(_other) do
-    {:error,
-     Error.bad_argument(
-       "ibsCbs.calculate",
-       "fields",
-       "C-OPT-1",
-       "fields must be an IbsCbs.Input"
-     )}
   end
 
   @doc "Like `calculate/1`, raising on error."
