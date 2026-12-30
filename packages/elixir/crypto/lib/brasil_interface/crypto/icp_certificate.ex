@@ -157,7 +157,18 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     end)
   end
 
+  @max_chain_depth 8
+  @max_chains 64
+
   defp build_chains(cur_der, cur_otp, inters, acc) do
+    build_chains(cur_der, cur_otp, inters, acc, 0) |> Enum.take(@max_chains)
+  end
+
+  defp build_chains(cur_der, cur_otp, _inters, acc, depth) when depth >= @max_chain_depth do
+    [[{cur_der, cur_otp} | acc]]
+  end
+
+  defp build_chains(cur_der, cur_otp, inters, acc, depth) do
     issuer = elem(elem(cur_otp, 1), 4)
     subject = elem(elem(cur_otp, 1), 6)
     next_acc = [{cur_der, cur_otp} | acc]
@@ -170,14 +181,23 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
       if matches == [] do
         [next_acc]
       else
-        Enum.flat_map(matches, fn {next_der, next_otp} = m ->
-          build_chains(next_der, next_otp, List.delete(inters, m), next_acc)
+        Enum.reduce_while(matches, [], fn {next_der, next_otp} = m, out ->
+          found = build_chains(next_der, next_otp, List.delete(inters, m), next_acc, depth + 1)
+          combined = out ++ found
+
+          if length(combined) >= @max_chains do
+            {:halt, Enum.take(combined, @max_chains)}
+          else
+            {:cont, combined}
+          end
         end)
       end
     end
   end
 
   defp validate_against_roots(roots, chains, now) do
+    now_dt = DateTime.new!(now, ~T[00:00:00], "Etc/UTC")
+
     verify_fun =
       {fn
          _cert, {:bad_cert, :cert_expired}, state -> {:valid, state}
@@ -200,10 +220,14 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
                   Enum.any?(all_certs, fn {_d, o} -> weak_rsa?(o) end) ->
                 {:error, :weak}
 
-              Enum.any?(all_certs, fn {_d, o} -> Date.compare(now, elem(validity_dates(o), 1)) == :gt end) ->
+              Enum.any?(all_certs, fn {_d, o} ->
+                DateTime.compare(now_dt, elem(validity_datetimes(o), 1)) == :gt
+              end) ->
                 {:error, :expired}
 
-              Enum.any?(all_certs, fn {_d, o} -> Date.compare(now, elem(validity_dates(o), 0)) == :lt end) ->
+              Enum.any?(all_certs, fn {_d, o} ->
+                DateTime.compare(now_dt, elem(validity_datetimes(o), 0)) == :lt
+              end) ->
                 {:error, :not_yet_valid}
 
               true ->
@@ -313,27 +337,37 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
   defp decode_asn1_str(_), do: ""
 
   defp validity_dates(otp_cert) do
-    tbs = elem(otp_cert, 1)
-    {:Validity, nb, na} = elem(tbs, 5)
-    {parse_asn1_time(nb), parse_asn1_time(na)}
+    {nb, na} = validity_datetimes(otp_cert)
+    {DateTime.to_date(nb), DateTime.to_date(na)}
   end
 
-  defp parse_asn1_time({:utcTime, chars}) do
+  defp validity_datetimes(otp_cert) do
+    tbs = elem(otp_cert, 1)
+    {:Validity, nb, na} = elem(tbs, 5)
+    {parse_asn1_datetime(nb), parse_asn1_datetime(na)}
+  end
+
+  defp parse_asn1_datetime({:utcTime, chars}) do
     s = to_string(chars)
     yy = String.to_integer(String.slice(s, 0, 2))
     year = if yy >= 50, do: 1900 + yy, else: 2000 + yy
     month = String.to_integer(String.slice(s, 2, 2))
     day = String.to_integer(String.slice(s, 4, 2))
-    Date.new!(year, month, day)
+    hour = String.to_integer(String.slice(s, 6, 2))
+    min = String.to_integer(String.slice(s, 8, 2))
+    sec = String.to_integer(String.slice(s, 10, 2))
+    DateTime.new!(Date.new!(year, month, day), Time.new!(hour, min, sec), "Etc/UTC")
   end
 
-  defp parse_asn1_time({:generalTime, chars}) do
+  defp parse_asn1_datetime({:generalTime, chars}) do
     s = to_string(chars)
-    Date.new!(
-      String.to_integer(String.slice(s, 0, 4)),
-      String.to_integer(String.slice(s, 4, 2)),
-      String.to_integer(String.slice(s, 6, 2))
-    )
+    year = String.to_integer(String.slice(s, 0, 4))
+    month = String.to_integer(String.slice(s, 4, 2))
+    day = String.to_integer(String.slice(s, 6, 2))
+    hour = String.to_integer(String.slice(s, 8, 2))
+    min = String.to_integer(String.slice(s, 10, 2))
+    sec = String.to_integer(String.slice(s, 12, 2))
+    DateTime.new!(Date.new!(year, month, day), Time.new!(hour, min, sec), "Etc/UTC")
   end
 
   defp serial_hex(otp_cert) do

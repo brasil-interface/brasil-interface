@@ -45,4 +45,4 @@ crypto: ## Run brasil-interface-crypto tests
 
 ci: fmt lint test crypto conformance pack ## Everything CI runs for this unit
 
-.PHONY: help fmt lint test conformance mutation pack ci
+.PHONY: help fmt lint test crypto conformance mutation pack ci

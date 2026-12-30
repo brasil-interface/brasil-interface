@@ -56,4 +56,4 @@ crypto: ## Run brasil-interface-crypto tests
 
 ci: install fmt lint test crypto conformance pack ## Everything CI runs for this unit
 
-.PHONY: help pack install fmt lint tls-cert test mutation conformance ty ci
+.PHONY: help pack install fmt lint tls-cert test crypto mutation conformance ty ci

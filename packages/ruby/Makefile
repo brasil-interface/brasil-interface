@@ -40,4 +40,4 @@ crypto: ## Run brasil_interface-crypto tests
 
 ci: install fmt lint test crypto conformance pack ## Everything CI runs for this unit
 
-.PHONY: help pack install fmt lint test conformance ci
+.PHONY: help pack install fmt lint test crypto conformance ci

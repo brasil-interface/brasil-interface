@@ -54,4 +54,4 @@ crypto: ## Run BrasilInterface.Crypto tests
 
 ci: restore fmt lint test crypto conformance pack ## Everything CI runs for this unit
 
-.PHONY: help restore fmt lint test mutation conformance pack ci
+.PHONY: help restore fmt lint test crypto mutation conformance pack ci

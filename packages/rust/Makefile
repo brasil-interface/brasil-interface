@@ -64,4 +64,4 @@ crypto: ## Run brasil_interface_crypto fmt and tests
 
 ci: fmt lint test crypto conformance pack
 
-.PHONY: fmt lint test mutation conformance pack ci
+.PHONY: fmt lint test crypto mutation conformance pack ci
