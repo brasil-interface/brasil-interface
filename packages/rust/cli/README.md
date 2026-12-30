@@ -22,6 +22,8 @@ brasili mcp
 
 `brasili scan [FILE]...` finds the CPFs and CNPJs in files or stdin and prints `file:line:column` and the mask of each, never the number. `--json` prints one object per line, and `--mask` prints the text with each document covered. It exits 0 when nothing is found, 1 when something is, and 2 when an input cannot be read.
 
+`brasili pix-server [--port 8080]` runs a simulator of the Pix API for tests: it listens on 127.0.0.1 only, keeps everything in memory, and has no bank and no money. `POST /simulador/pagar/{txid}` pays a charge.
+
 `brasili mcp` serves the tools over stdio. The `api_call` tool, which makes network requests, is offered only with `--allow-network`.
 
 ## Data licences

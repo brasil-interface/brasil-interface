@@ -107,6 +107,10 @@ brasili scan --mask app.log > app.enmascarado.log
 
 El código de salida es `0` si no se encuentra nada, `1` si se encuentra algo y `2` si una entrada no se puede leer. La salida `0` no prueba que un archivo esté limpio: un número escrito de otra forma, como con espacios, no se encuentra.
 
+## Simulador de Pix (`pix-server`)
+
+`brasili pix-server` abre en tu equipo un servidor que imita la API Pix del Banco Central, para pruebas. No hay banco ni dinero. Consulta la [guía del simulador](/es/cli/pix-server/).
+
 ## Códigos de salida
 
 | Código | Significado |

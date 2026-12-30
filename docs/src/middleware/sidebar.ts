@@ -10,6 +10,7 @@ import {
   mcpGuideHref,
   mcpRefHref,
   playgroundHref,
+  pixServerHref,
   sqlHref,
   type Locale,
 } from '../lib/catalog';
@@ -28,6 +29,7 @@ export const onRequest = defineRouteMiddleware((context) => {
   const cliRef = cliRefHref(locale);
   const mcpGuide = mcpGuideHref(locale);
   const mcpRef = mcpRefHref(locale);
+  const pixServer = pixServerHref(locale);
   const sql = sqlHref(locale);
 
   // A split domain (DEC-3) has one entry per package; a category names the package it lists.
@@ -41,6 +43,7 @@ export const onRequest = defineRouteMiddleware((context) => {
           toolsGroup: 'CLI, MCP & SQL',
           cliGuide: 'CLI guide',
           cliRef: 'CLI commands',
+          pixServer: 'Pix simulator',
           mcpGuide: 'MCP server guide',
           mcpRef: 'MCP tools',
           apiTag: 'API',
@@ -52,6 +55,7 @@ export const onRequest = defineRouteMiddleware((context) => {
             toolsGroup: 'CLI, MCP y SQL',
             cliGuide: 'Guía de la CLI',
             cliRef: 'Comandos de la CLI',
+            pixServer: 'Simulador de Pix',
             mcpGuide: 'Guía del servidor MCP',
             mcpRef: 'Herramientas MCP',
             apiTag: 'API',
@@ -62,6 +66,7 @@ export const onRequest = defineRouteMiddleware((context) => {
             toolsGroup: 'CLI, MCP e SQL',
             cliGuide: 'Guia da CLI',
             cliRef: 'Comandos da CLI',
+            pixServer: 'Simulador de Pix',
             mcpGuide: 'Guia do servidor MCP',
             mcpRef: 'Ferramentas MCP',
             apiTag: 'API',
@@ -122,11 +127,12 @@ export const onRequest = defineRouteMiddleware((context) => {
     {
       type: 'group',
       label: t.toolsGroup,
-      collapsed: ![cliGuide, cliRef, mcpGuide, mcpRef, sql].includes(currentPath),
+      collapsed: ![cliGuide, cliRef, pixServer, mcpGuide, mcpRef, sql].includes(currentPath),
       badge: undefined,
       entries: [
         { type: 'link', label: t.cliGuide, href: cliGuide, isCurrent: currentPath === cliGuide, badge: undefined, attrs: {} },
         { type: 'link', label: t.cliRef, href: cliRef, isCurrent: currentPath === cliRef, badge: undefined, attrs: {} },
+        { type: 'link', label: t.pixServer, href: pixServer, isCurrent: currentPath === pixServer, badge: undefined, attrs: {} },
         { type: 'link', label: t.mcpGuide, href: mcpGuide, isCurrent: currentPath === mcpGuide, badge: undefined, attrs: {} },
         { type: 'link', label: t.mcpRef, href: mcpRef, isCurrent: currentPath === mcpRef, badge: undefined, attrs: {} },
         { type: 'link', label: 'PostgreSQL', href: sql, isCurrent: currentPath === sql, badge: undefined, attrs: {} },

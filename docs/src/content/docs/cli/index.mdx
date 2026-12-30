@@ -121,6 +121,10 @@ brasili scan --mask app.log > app.mascarado.log
 
 O código de saída é `0` quando nada é achado, `1` quando algo é achado e `2` quando uma entrada não pode ser lida: arquivo que não existe, pasta, texto em UTF-16 ou linha com mais de 1.000.000 de caracteres. As outras entradas ainda são lidas. A saída `0` não prova que o arquivo está limpo: um número escrito de outra forma, como com espaços, não é achado.
 
+## Simulador do Pix (`pix-server`)
+
+`brasili pix-server` abre no seu computador um servidor que imita a API Pix do Banco Central, para testes. Não há banco nem dinheiro. Veja o [guia do simulador](/cli/pix-server/).
+
 ## Tabelas de dados (`brasili data`)
 
 `brasili data list` imprime o nome de cada tabela incluída. `brasili data export <tabela> --format csv` imprime na saída padrão a linha de cabeçalho e uma linha por registro. A procedência (versão dos dados, licença, fontes e o aviso, quando a tabela tem um) vai para a saída de erro. `--format json` imprime um único objeto: a procedência em `provenance`, depois `columns` e `rows`, em que cada linha tem as chaves pelo nome da coluna. Se quem lê fecha o canal antes do fim, como faz `| head`, o comando para em silêncio e sai com código `0`.

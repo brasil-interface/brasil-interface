@@ -97,7 +97,7 @@ impl Failure {
 
     /// The argument a library error names. The options and a UF are read before a text, so a bad
     /// request never follows an argument that is not text.
-    const fn field(&self) -> Option<&str> {
+    pub(crate) const fn field(&self) -> Option<&str> {
         match self {
             Self::Library { field, .. } => *field,
             _ => None,

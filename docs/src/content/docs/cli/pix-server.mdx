@@ -1,0 +1,78 @@
+---
+title: "Simulador da API Pix"
+description: "Um servidor local que imita a API Pix do Banco Central, para testar cobranças, devoluções, webhooks e Pix Automático sem banco e sem dinheiro."
+---
+
+`brasili pix-server` abre no seu computador um servidor que imita a API Pix do Banco Central, versão 2.11.0. Use nos testes do seu programa, em qualquer linguagem.
+
+:::caution[É um simulador]
+Não há banco, dinheiro nem certificado. Ele não prova que o seu PSP vai aceitar o pedido: para isso, use o ambiente de testes do PSP. Não envie dados reais de clientes.
+:::
+
+```sh
+brasili pix-server --port 8080
+```
+
+Ele imprime o endereço na saída padrão quando está pronto. Com `--port 0`, escolhe uma porta livre. Atende só em `127.0.0.1` e esquece tudo quando para.
+
+## Do pedido ao pagamento
+
+```sh
+PIX=http://127.0.0.1:8080
+TXID=7978c0c97ea847e78e8849634473c1f1
+
+# onde o seu programa recebe os avisos
+curl -X PUT $PIX/webhook/cobranca@example.com -d '{"webhookUrl":"http://localhost:3000/avisos"}'
+
+# cria a cobrança
+brasili pix-charge build-immediate '{"receiver":"cobranca@example.com","amount":"37.00"}' |
+  curl -X PUT $PIX/cob/$TXID -d @-
+
+# paga, como se fosse o cliente
+curl -X POST $PIX/simulador/pagar/$TXID
+```
+
+O seu programa recebe o aviso em `http://localhost:3000/avisos/pix`, com o corpo que [`pixPayment.getPayments`](/funcoes/pixpayment/getpayments/) lê. No seu código, troque só o endereço da API pelo do simulador.
+
+## O que ele atende
+
+| Pedido | Caminho |
+|---|---|
+| Cobrança imediata | `POST /cob`, `PUT`, `PATCH` e `GET /cob/{txid}` |
+| Cobrança com vencimento | `PUT`, `PATCH` e `GET /cobv/{txid}` |
+| Pix recebidos | `GET /pix?inicio=...&fim=...`, `GET /pix/{e2eid}` |
+| Devolução | `PUT` e `GET /pix/{e2eid}/devolucao/{id}` |
+| Pix Automático | `POST /rec`, `/solicrec` e `/cobr`, `PUT /cobr/{txid}`, `PATCH` e `GET` de cada um pelo id |
+| Webhooks | `PUT`, `GET` e `DELETE` em `/webhook/{chave}`, `/webhookcob`, `/webhookcobv`, `/webhookrec` e `/webhookcobr` |
+| Login | `POST /oauth/token` devolve um token falso; nenhum pedido precisa dele |
+
+Estes caminhos são só do simulador e fazem o papel do pagador:
+
+| Pedido | O que faz |
+|---|---|
+| `POST /simulador/pagar/{txid}` | paga uma cobrança pelo valor original |
+| `POST /simulador/rec/{idRec}/aprovar` | aprova uma recorrência |
+| `POST /simulador/rec/{idRec}/rejeitar` | rejeita uma recorrência |
+
+## O que muda em relação a um PSP
+
+- **Navegador:** recusa pedidos de páginas web, com o cabeçalho `Origin`, e um `Host` que não é deste computador.
+- **Avisos:** vão só para endereços `http://` deste computador, uma vez, sem nova tentativa.
+- **Valores:** juros, multa e desconto não entram no pagamento.
+- **Devolução:** é concluída na hora.
+- **Código para copiar:** `pixCopiaECola` é um texto que nenhum banco aceita.
+- **Marca:** toda resposta tem o cabeçalho `X-Simulador: brasil-interface`.
+- **Fora do simulador:** `loc`, `locrec`, `lotecobv`, a lista de cobranças e a nova tentativa do Pix Automático. A resposta é `404`.
+
+## No CI
+
+Exemplo para o GitHub Actions:
+
+```yaml
+- run: |
+    npx @brasil-interface/brasili pix-server --port 8080 &
+    timeout 30 sh -c 'until curl -s http://127.0.0.1:8080 >/dev/null; do sleep 1; done'
+- run: npm test
+  env:
+    PIX_API_URL: http://127.0.0.1:8080
+```

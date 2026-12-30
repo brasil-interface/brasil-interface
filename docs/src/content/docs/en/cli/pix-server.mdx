@@ -1,0 +1,78 @@
+---
+title: "Pix API simulator"
+description: "A local server that imitates the Pix API of the Banco Central, to test charges, refunds, webhooks and Pix Automático with no bank and no money."
+---
+
+`brasili pix-server` opens a server on your computer that imitates the Pix API of the Banco Central, version 2.11.0. Use it in the tests of your program, in any language.
+
+:::caution[It is a simulator]
+There is no bank, money or certificate. It does not prove that your PSP will take the request: use the PSP's test environment for that. Do not send real customer data.
+:::
+
+```sh
+brasili pix-server --port 8080
+```
+
+It prints its address on stdout when it is ready. With `--port 0`, it picks a free port. It listens on `127.0.0.1` only and forgets everything when it stops.
+
+## From the request to the payment
+
+```sh
+PIX=http://127.0.0.1:8080
+TXID=7978c0c97ea847e78e8849634473c1f1
+
+# where your program receives the notices
+curl -X PUT $PIX/webhook/cobranca@example.com -d '{"webhookUrl":"http://localhost:3000/avisos"}'
+
+# create the charge
+brasili pix-charge build-immediate '{"receiver":"cobranca@example.com","amount":"37.00"}' |
+  curl -X PUT $PIX/cob/$TXID -d @-
+
+# pay it, as the customer would
+curl -X POST $PIX/simulador/pagar/$TXID
+```
+
+Your program receives the notice at `http://localhost:3000/avisos/pix`, with the body that [`pixPayment.getPayments`](/en/functions/pixpayment/getpayments/) reads. In your code, only the address of the API changes.
+
+## What it answers
+
+| Request | Path |
+|---|---|
+| Immediate charge | `POST /cob`, `PUT`, `PATCH` and `GET /cob/{txid}` |
+| Charge with a due date | `PUT`, `PATCH` and `GET /cobv/{txid}` |
+| Pix received | `GET /pix?inicio=...&fim=...`, `GET /pix/{e2eid}` |
+| Refund | `PUT` and `GET /pix/{e2eid}/devolucao/{id}` |
+| Pix Automático | `POST /rec`, `/solicrec` and `/cobr`, `PUT /cobr/{txid}`, `PATCH` and `GET` of each one by its id |
+| Webhooks | `PUT`, `GET` and `DELETE` on `/webhook/{chave}`, `/webhookcob`, `/webhookcobv`, `/webhookrec` and `/webhookcobr` |
+| Login | `POST /oauth/token` gives a fake token; no request needs it |
+
+These paths are the simulator's own, and play the payer:
+
+| Request | What it does |
+|---|---|
+| `POST /simulador/pagar/{txid}` | pays a charge, by its original amount |
+| `POST /simulador/rec/{idRec}/aprovar` | approves a recurrence |
+| `POST /simulador/rec/{idRec}/rejeitar` | rejects a recurrence |
+
+## How it differs from a PSP
+
+- **Browser:** it refuses requests from web pages, with the header `Origin`, and a `Host` that is not this computer.
+- **Notices:** they go only to `http://` addresses on this computer, once, with no new attempt.
+- **Amounts:** interest, fine and discount do not count in the payment.
+- **Refund:** it settles at once.
+- **Code to copy:** `pixCopiaECola` is a text no bank accepts.
+- **Mark:** every answer has the header `X-Simulador: brasil-interface`.
+- **Left out:** `loc`, `locrec`, `lotecobv`, the list of charges and the retries of Pix Automático. The answer is `404`.
+
+## In CI
+
+Example for GitHub Actions:
+
+```yaml
+- run: |
+    npx @brasil-interface/brasili pix-server --port 8080 &
+    timeout 30 sh -c 'until curl -s http://127.0.0.1:8080 >/dev/null; do sleep 1; done'
+- run: npm test
+  env:
+    PIX_API_URL: http://127.0.0.1:8080
+```
