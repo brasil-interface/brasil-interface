@@ -74,13 +74,7 @@ class SiconfiTest {
         () ->
             Siconfi.getRgf(
                 new Siconfi.RgfQuery(
-                    2024,
-                    1,
-                    35,
-                    "E\uD800",
-                    Optional.empty(),
-                    Optional.empty(),
-                    Optional.empty())));
+                    2024, 1, 35, "E\uD800", Optional.empty(), Optional.empty(), Optional.empty())));
     expectRule(
         "siconfi.R5",
         () ->
@@ -184,8 +178,7 @@ class SiconfiTest {
             + "\"conta\":\"D\",\"valor\":0,\"populacao\":1}],\"hasMore\":false}";
     try (LocalServer s = new LocalServer(LocalServer.reply(ok(dcaBody)))) {
       var rows =
-          Siconfi.getDca(
-              new Siconfi.DcaQuery(2023, 35, Optional.of("DCA-Anexo I-AB!")), at(s));
+          Siconfi.getDca(new Siconfi.DcaQuery(2023, 35, Optional.of("DCA-Anexo I-AB!")), at(s));
       assertEquals(1, rows.size());
       assertTrue(s.requestLines().get(0).contains("no_anexo=DCA-Anexo%20I-AB%21"));
     }

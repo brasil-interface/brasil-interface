@@ -87,6 +87,11 @@ final class Adapter {
     return option(fn, options, key, String.class);
   }
 
+  /** An optional string field of a record argument (matching core Adapter.string order). */
+  static Optional<String> string(Map<?, ?> json, String fn, String key) {
+    return option(fn, json, key, String.class);
+  }
+
   /**
    * An enum option, or empty when left out or null. The JSON value is the constant's name in
    * camelCase (VIA_CEP is viaCep). Any other value is {@code invalid_argument} (C-OPT-2).
@@ -164,11 +169,6 @@ final class Adapter {
       return s;
     }
     throw Boundary.invalid(fn, key, "C-OPT-2", key + " must be a string");
-  }
-
-  /** An optional string field of a record argument (matching core Adapter.string order). */
-  static Optional<String> string(Map<?, ?> json, String fn, String key) {
-    return option(fn, json, key, String.class);
   }
 
   /** An optional enum field of a record argument. */

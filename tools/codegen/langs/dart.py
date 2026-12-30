@@ -313,7 +313,9 @@ def record_helper(d: model.Domain, record: str) -> list[str]:
         opt = model.inner(t, "optional")
         if opt is not None and opt.startswith("enum<"):
             values = f"{alias(d)}.{names.pascal(k)}.values"
-            fields.append(f"{names.camel(k)}: readEnum(\n      r,\n      '{k}',\n      fn,\n      {values},\n      '{rule}',\n    )")
+            fields.append(
+                f"{names.camel(k)}: readEnum(\n      r,\n      '{k}',\n      fn,\n      {values},\n      '{rule}',\n    )"
+            )
         else:
             fields.append(
                 "\n".join(fit(f"    {names.camel(k)}: readField(", ["r", f"'{k}'", "fn", f"'{rule}'"], ")", WIDTH - 1)).lstrip()
