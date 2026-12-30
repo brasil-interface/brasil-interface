@@ -22,7 +22,9 @@ ENTRIES: Final[
         (),
     ),
     "nfeCheck.checkItem": (
-        lambda a, _o: nfe_check.check_item(record("nfeCheck.checkItem", nfe_check.NfeCheckItemInput, a[0])),
+        lambda a, _o: nfe_check.check_item(
+            record("nfeCheck.checkItem", nfe_check.NfeCheckItemInput, a[0])
+        ),
         1,
         (),
     ),
