@@ -195,6 +195,17 @@ def test_key_table_is_a_dict_read_by_key() -> None:
     ]
 
 
+def test_key_table_breaks_a_long_list_one_item_per_line() -> None:
+    table = model.KeyTable("demo.R1", {"a": ["x"], "b": ["y" * 60, "z" * 60]})
+    assert python.key_table("DEMO", table)[2:-2] == [
+        '    "a": ["x"],',
+        '    "b": [',
+        f'        "{"y" * 60}",',
+        f'        "{"z" * 60}",',
+        "    ],",
+    ]
+
+
 def test_row_table_makes_absent_cells_optional() -> None:
     table = model.RowTable("demo.R2", ["code", "name"], [["01", None], ["02", "x"]], large=False)
     lines = python.row_table("DEMO_UF", "DemoUfRow", table)

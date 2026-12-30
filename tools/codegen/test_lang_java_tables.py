@@ -11,6 +11,16 @@ def test_java_value_writes_a_string_or_a_list_of_strings() -> None:
     assert tables.java_value(["SP", 'a"b']) == 'List.of("SP", "a\\"b")'
 
 
+def test_map_entry_breaks_a_long_list_one_item_per_line() -> None:
+    assert tables.map_entry("a", ["y" * 60, "z" * 60]) == [
+        "          Map.entry(",
+        '              "a",',
+        "              List.of(",
+        f'                  "{"y" * 60}",',
+        f'                  "{"z" * 60}")),',
+    ]
+
+
 def test_key_table_is_a_map_of_strings_or_of_lists() -> None:
     assert tables.key_table("UF", model.KeyTable("demo.R1", {"01": "SP", "02": "RJ"})) == [
         "  // demo.R1",

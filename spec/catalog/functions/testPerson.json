@@ -1,0 +1,24 @@
+[
+ {
+  "id": "testPerson.fromSeed",
+  "domain": "testPerson",
+  "op": "fromSeed",
+  "family": "check-digit-documents",
+  "kind": "convert",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "ibge-nomes-2022",
+   "rfb-folheto-cpf",
+   "rfb-composicao",
+   "ietf-rfc2606"
+  ],
+  "note": ""
+ }
+]

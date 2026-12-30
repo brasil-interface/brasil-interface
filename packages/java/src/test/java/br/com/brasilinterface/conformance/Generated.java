@@ -67,6 +67,7 @@ final class Generated {
       case "serviceItem" -> GeneratedServiceItem.dispatch(fn, args, o);
       case "state" -> GeneratedState.dispatch(fn, args, o);
       case "suframa" -> GeneratedSuframa.dispatch(fn, args, o);
+      case "testPerson" -> GeneratedTestPerson.dispatch(fn, args, o);
       case "text" -> GeneratedText.dispatch(fn, args, o);
       case "vin" -> GeneratedVin.dispatch(fn, args, o);
       case "voterId" -> GeneratedVoterId.dispatch(fn, args, o);
@@ -130,6 +131,7 @@ final class Generated {
       case "serviceItem" -> GeneratedServiceItem.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "state" -> GeneratedState.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "suframa" -> GeneratedSuframa.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "testPerson" -> GeneratedTestPerson.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "text" -> GeneratedText.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "vin" -> GeneratedVin.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "voterId" -> GeneratedVoterId.OPTION_KEYS.getOrDefault(fn, Set.of());
@@ -193,6 +195,7 @@ final class Generated {
       case "serviceItem" -> Optional.ofNullable(GeneratedServiceItem.PARAMS.get(fn));
       case "state" -> Optional.ofNullable(GeneratedState.PARAMS.get(fn));
       case "suframa" -> Optional.ofNullable(GeneratedSuframa.PARAMS.get(fn));
+      case "testPerson" -> Optional.ofNullable(GeneratedTestPerson.PARAMS.get(fn));
       case "text" -> Optional.ofNullable(GeneratedText.PARAMS.get(fn));
       case "vin" -> Optional.ofNullable(GeneratedVin.PARAMS.get(fn));
       case "voterId" -> Optional.ofNullable(GeneratedVoterId.PARAMS.get(fn));

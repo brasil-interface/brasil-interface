@@ -66,6 +66,7 @@ final class Pins
             ...ServiceItemPins::check(),
             ...StatePins::check(),
             ...SuframaPins::check(),
+            ...TestPersonPins::check(),
             ...TextPins::check(),
             ...VinPins::check(),
             ...VoterIdPins::check(),

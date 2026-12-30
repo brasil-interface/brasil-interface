@@ -81,7 +81,10 @@ def table_lines(d: model.Domain, name: str, table: model.KeyTable | model.RowTab
     if isinstance(table, model.KeyTable):
         lists = any(isinstance(v, list) for v in table.values.values())
         head = f"const Map<String, {'List<String>' if lists else 'String'}> {var} = {{"
-        rows = [f"  {literal(k)}: {literal(v)}," for k, v in table.values.items()]
+        rows: list[str] = []
+        for k, v in table.values.items():
+            key = f"  {literal(k)}: "
+            rows += fit(f"{key}[", [literal(x) for x in v], "],") if isinstance(v, list) else [f"{key}{literal(v)},"]
         return [doc, head, *rows, "};", ""]
     cells = [
         ("List<String>" if model.is_list_column(table, i) else "String")

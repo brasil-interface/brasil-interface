@@ -1475,6 +1475,42 @@
    "note": "The STF site answers 403 to automated reads, so this is a copy."
   },
   {
+   "id": "ibge-nomes-2022",
+   "title": "Nomes no Brasil, Censo 2022: ranking dos nomes femininos",
+   "issuer": "IBGE",
+   "tier": 1,
+   "status": "read",
+   "url": "https://servicodados.ibge.gov.br/api/v3/nomes/2022/localidade/0/ranking/nome?sexo=F",
+   "note": "First page of the national ranking of female names. The same API gives male names (nome?sexo=M) and surnames (sobrenome); the three replies are in the evidence."
+  },
+  {
+   "id": "rfb-folheto-cpf",
+   "title": "CPF leaflet (Educação Fiscal)",
+   "issuer": "Receita Federal",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.gov.br/receitafederal/pt-br/assuntos/educacao-fiscal/educacao-fiscal/publicacoes/folhetos/cpf.pdf",
+   "note": "Read in full. Says the ninth digit is the fiscal region of the home."
+  },
+  {
+   "id": "rfb-composicao",
+   "title": "Composição da Receita Federal",
+   "issuer": "Receita Federal",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.gov.br/receitafederal/pt-br/composicao",
+   "note": "Read for the states of each fiscal region."
+  },
+  {
+   "id": "ietf-rfc2606",
+   "title": "RFC 2606, Reserved Top Level DNS Names",
+   "issuer": "IETF",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.rfc-editor.org/rfc/rfc2606.txt",
+   "note": "Read in full."
+  },
+  {
    "id": "lei-8245-1991",
    "title": "Lei 8.245/1991 (tenancy of urban property)",
    "issuer": "Presidência",

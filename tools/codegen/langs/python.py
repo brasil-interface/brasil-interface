@@ -224,7 +224,10 @@ def literal(v: object) -> str:
 
 def key_table(name: str, table: model.KeyTable) -> list[str]:
     """Return a table read by key as a dict: VOTER_ID_UF_CODES = {"01": "SP", ...}."""
-    rows = [f"    {literal(k)}: {literal(v)}," for k, v in table.values.items()]
+    rows: list[str] = []
+    for k, v in table.values.items():
+        head = f"    {literal(k)}: "
+        rows += fit(f"{head}[", [literal(x) for x in v], "],") if isinstance(v, list) else [f"{head}{literal(v)},"]
     return [f"# {table.rule}", f"{name} = {{", *rows, "}", ""]
 
 

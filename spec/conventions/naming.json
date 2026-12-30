@@ -338,6 +338,18 @@
       "dart": "List<T> (unmodifiable)",
       "elixir": "[T]"
     },
+    "date": {
+      "ts": "string",
+      "python": "str",
+      "java": "String",
+      "php": "string",
+      "csharp": "string",
+      "go": "string",
+      "rust": "String",
+      "ruby": "String",
+      "dart": "String",
+      "elixir": "String.t()"
+    },
     "decimal": {
       "ts": "string",
       "python": "str",

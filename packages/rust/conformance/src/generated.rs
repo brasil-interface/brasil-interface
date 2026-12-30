@@ -60,6 +60,7 @@ mod rg;
 mod service_item;
 mod state;
 mod suframa;
+mod test_person;
 mod text;
 mod vin;
 mod voter_id;

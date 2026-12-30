@@ -5,6 +5,8 @@ namespace BrasilInterface;
 
 internal sealed record DateHolidaysRow(string Uf, string Rule, string? ValidFrom, string? ValidUntil, string Answer, string? Name);
 
+internal sealed record TestPersonPlacesRow(string Uf, string City, string MunicipalityCode, string Ddd, string CepStart, string CepEnd, string CpfRegion);
+
 /// <summary>Data tables from the contracts `data` blocks (generated, see tools/codegen/langs/csharp.py).</summary>
 internal static class Data
 {
@@ -181,6 +183,47 @@ internal static class Data
             ["S"] = "Sul",
             ["SE"] = "Sudeste",
         };
+
+    // testPerson.R3
+    internal static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> TestPersonNames =
+        new Dictionary<string, IReadOnlyList<string>>
+        {
+            ["female"] = ["Maria", "Ana", "Francisca", "Julia", "Antonia", "Juliana", "Adriana", "Fernanda", "Marcia", "Patricia", "Amanda", "Alice", "Leticia", "Aline", "Laura", "Bruna", "Mariana", "Jessica", "Sandra", "Beatriz", "Vitoria", "Camila", "Larissa", "Gabriela", "Luciana", "Vanessa", "Helena", "Luana", "Isabela", "Vera"],
+            ["male"] = ["Jose", "Joao", "Antonio", "Francisco", "Pedro", "Carlos", "Lucas", "Luiz", "Paulo", "Gabriel", "Marcos", "Davi", "Rafael", "Luis", "Daniel", "Miguel", "Gustavo", "Felipe", "Guilherme", "Eduardo", "Matheus", "Bruno", "Marcelo", "Arthur", "Leonardo", "Rodrigo", "Andre", "Samuel", "Fernando", "Fabio"],
+            ["family"] = ["Silva", "Santos", "Oliveira", "Souza", "Pereira", "Ferreira", "Lima", "Alves", "Rodrigues", "Costa", "Sousa", "Gomes", "Nascimento", "Araujo", "Ribeiro", "Almeida", "Jesus", "Barbosa", "Soares", "Carvalho", "Martins", "Lopes", "Vieira", "Rocha", "Dias", "Goncalves", "Fernandes", "Santana", "Andrade", "Batista"],
+        };
+
+    // testPerson.R6
+    internal static readonly IReadOnlyList<TestPersonPlacesRow> TestPersonPlaces =
+    [
+        new("RO", "Porto Velho", "1100205", "69", "76801000", "76999999", "2"),
+        new("AC", "Rio Branco", "1200401", "68", "69900000", "69990999", "2"),
+        new("AM", "Manaus", "1302603", "92", "69400000", "69895999", "2"),
+        new("RR", "Boa Vista", "1400100", "95", "69301000", "69390999", "2"),
+        new("PA", "Belém", "1501402", "91", "66010000", "68890999", "2"),
+        new("AP", "Macapá", "1600303", "96", "68900000", "68997999", "2"),
+        new("TO", "Palmas", "1721000", "63", "77001000", "77995999", "1"),
+        new("MA", "São Luís", "2111300", "98", "65002000", "65995999", "3"),
+        new("PI", "Teresina", "2211001", "86", "64000000", "64995999", "3"),
+        new("CE", "Fortaleza", "2304400", "85", "60010000", "63970999", "3"),
+        new("RN", "Natal", "2408102", "84", "59010000", "59995999", "4"),
+        new("PB", "João Pessoa", "2507507", "83", "58010000", "58995999", "4"),
+        new("PE", "Recife", "2611606", "81", "50010000", "56980999", "4"),
+        new("AL", "Maceió", "2704302", "82", "57010000", "57995999", "4"),
+        new("SE", "Aracaju", "2800308", "79", "49000000", "49995999", "5"),
+        new("BA", "Salvador", "2927408", "71", "40000000", "48990999", "5"),
+        new("MG", "Belo Horizonte", "3106200", "31", "30001000", "39998999", "6"),
+        new("ES", "Vitória", "3205309", "27", "29000000", "29980999", "7"),
+        new("RJ", "Rio de Janeiro", "3304557", "21", "20010000", "28999999", "7"),
+        new("SP", "São Paulo", "3550308", "11", "01001000", "19990999", "8"),
+        new("PR", "Curitiba", "4106902", "41", "80001000", "87990999", "9"),
+        new("SC", "Florianópolis", "4205407", "48", "88010000", "89998999", "9"),
+        new("RS", "Porto Alegre", "4314902", "51", "90001000", "99990999", "0"),
+        new("MS", "Campo Grande", "5002704", "67", "79002000", "79995999", "1"),
+        new("MT", "Cuiabá", "5103403", "65", "78005000", "78899999", "1"),
+        new("GO", "Goiânia", "5208707", "62", "73700000", "76740999", "1"),
+        new("DF", "Brasília", "5300108", "61", "70002000", "72773999", "1"),
+    ];
 
     // voterId.R3
     internal static readonly IReadOnlyDictionary<string, string> VoterIdUfCodes =
