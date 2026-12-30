@@ -79,4 +79,17 @@ final class IbsCbsTest extends TestCase
             }
         }
     }
+
+    public function testRegistryRejectsBadInput(): void
+    {
+        $call = \BrasilInterface\Generated\IbsCbsRegistry::calls()['ibsCbs.calculate'];
+        foreach (['bad', (object) ['extra' => 1], (object) ['baseCents' => 'x']] as $arg) {
+            try {
+                $call([$arg], []);
+                self::fail('expected BrasilInterfaceException');
+            } catch (BrasilInterfaceException $e) {
+                self::assertSame(ErrorKind::InvalidArgument, $e->kind);
+            }
+        }
+    }
 }
