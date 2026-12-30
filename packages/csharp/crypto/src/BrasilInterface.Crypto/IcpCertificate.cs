@@ -1,0 +1,331 @@
+using System.Formats.Asn1;
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using System.Text;
+
+namespace BrasilInterface.Crypto;
+
+public enum CryptoErrorKind
+{
+    InvalidInput,
+    InvalidArgument,
+}
+
+public sealed class BrasilInterfaceCryptoException : Exception
+{
+    public CryptoErrorKind Kind { get; }
+    public string Function { get; }
+    public string Rule { get; }
+    public string? Field { get; }
+
+    public BrasilInterfaceCryptoException()
+        : this(CryptoErrorKind.InvalidInput, "", "", "")
+    {
+    }
+
+    public BrasilInterfaceCryptoException(string message)
+        : this(CryptoErrorKind.InvalidInput, "", message, "")
+    {
+    }
+
+    public BrasilInterfaceCryptoException(string message, Exception innerException)
+        : base(message, innerException)
+    {
+        Kind = CryptoErrorKind.InvalidInput;
+        Function = "";
+        Rule = "";
+    }
+
+    public BrasilInterfaceCryptoException(CryptoErrorKind kind, string function, string message, string rule, string? field = null)
+        : base(message)
+    {
+        Kind = kind;
+        Function = function;
+        Rule = rule;
+        Field = field;
+    }
+}
+
+public enum CertificatePurpose
+{
+    Any,
+    Signing,
+    ClientAuth,
+}
+
+public sealed record IcpCertificateOptions
+{
+    public IReadOnlyList<string>? IntermediatesPem { get; init; }
+    public IReadOnlyList<string>? RootsPem { get; init; }
+    public string? Now { get; init; }
+    public CertificatePurpose Purpose { get; init; } = CertificatePurpose.Any;
+}
+
+public sealed record IcpCertificateInfo(
+    string Kind,
+    string? Cpf,
+    string? Cnpj,
+    string Subject,
+    string Issuer,
+    string SerialNumber,
+    string ValidFrom,
+    string ValidUntil,
+    IReadOnlyList<string> Purposes,
+    bool ChainValid,
+    string Revocation,
+    string Status,
+    string? FailureReason
+);
+
+public static class IcpCertificate
+{
+    private const string OidSan = "2.5.29.17";
+    private const string OidIcpCpf = "2.16.76.1.3.1";
+    private const string OidIcpCnpj = "2.16.76.1.3.3";
+    private const string OidClientAuth = "1.3.6.1.5.5.7.3.2";
+
+    private static readonly HashSet<string> WeakSigOids = new(StringComparer.Ordinal)
+    {
+        "1.2.840.113549.1.1.2", // md2WithRSAEncryption
+        "1.2.840.113549.1.1.4", // md5WithRSAEncryption
+        "1.2.840.113549.1.1.5", // sha1WithRSAEncryption
+        "1.2.840.10040.4.3",    // dsaWithSHA1
+        "1.2.840.10045.4.1",    // ecdsaWithSHA1
+    };
+
+    public static IcpCertificateInfo Inspect(string certPem, IcpCertificateOptions? options = null)
+    {
+        var purpose = options?.Purpose ?? CertificatePurpose.Any;
+        if (!Enum.IsDefined(purpose))
+        {
+            throw new BrasilInterfaceCryptoException(
+                CryptoErrorKind.InvalidArgument, "icpCertificate.inspect", "unsupported purpose", "icpCertificate.R5", "purpose");
+        }
+
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        if (!string.IsNullOrEmpty(options?.Now))
+        {
+            if (!DateTimeOffset.TryParseExact(
+                    options.Now, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                    DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out now))
+            {
+                throw new BrasilInterfaceCryptoException(
+                    CryptoErrorKind.InvalidArgument, "icpCertificate.inspect", "now must be YYYY-MM-DD", "C-SIG-10", "now");
+            }
+        }
+
+        X509Certificate2 cert;
+        try
+        {
+            if (string.IsNullOrWhiteSpace(certPem) || !certPem.Contains("BEGIN CERTIFICATE", StringComparison.Ordinal))
+            {
+                throw new CryptographicException("not PEM");
+            }
+            cert = X509Certificate2.CreateFromPem(certPem);
+        }
+        catch (Exception ex) when (ex is CryptographicException or ArgumentException)
+        {
+            throw new BrasilInterfaceCryptoException(
+                CryptoErrorKind.InvalidInput, "icpCertificate.inspect", "invalid PEM certificate", "icpCertificate.R1");
+        }
+
+        using (cert)
+        {
+            var (kind, cpf, cnpj) = ExtractIcpHolder(cert);
+            var purposes = ExtractPurposes(cert);
+            var (chainValid, failureReason) = VerifyChain(cert, options?.IntermediatesPem, options?.RootsPem, now, purpose);
+            return new IcpCertificateInfo(
+                Kind: kind,
+                Cpf: cpf,
+                Cnpj: cnpj,
+                Subject: cert.Subject,
+                Issuer: cert.Issuer,
+                SerialNumber: cert.SerialNumber.ToUpperInvariant(),
+                ValidFrom: cert.NotBefore.ToUniversalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                ValidUntil: cert.NotAfter.ToUniversalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                Purposes: purposes,
+                ChainValid: chainValid,
+                Revocation: "not_checked",
+                Status: chainValid ? "chain_ok_revocation_unchecked" : "invalid",
+                FailureReason: failureReason
+            );
+        }
+    }
+
+    private static (bool Valid, string? Reason) VerifyChain(
+        X509Certificate2 cert,
+        IReadOnlyList<string>? intermediatesPem,
+        IReadOnlyList<string>? rootsPem,
+        DateTimeOffset now,
+        CertificatePurpose purpose)
+    {
+        if (WeakSigOids.Contains(cert.SignatureAlgorithm.Value ?? ""))
+        {
+            return (false, "weak_algorithm");
+        }
+        using (var rsa = cert.GetRSAPublicKey())
+        {
+            if (rsa is not null && rsa.KeySize < 2048)
+            {
+                return (false, "weak_algorithm");
+            }
+        }
+        if (!MatchesPurpose(cert, purpose))
+        {
+            return (false, "wrong_purpose");
+        }
+        if (now.UtcDateTime < cert.NotBefore.ToUniversalTime())
+        {
+            return (false, "not_yet_valid");
+        }
+        if (now.UtcDateTime > cert.NotAfter.ToUniversalTime())
+        {
+            return (false, "expired");
+        }
+
+        using var chain = new X509Chain();
+        chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
+        chain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
+        chain.ChainPolicy.VerificationTime = now.UtcDateTime;
+        chain.ChainPolicy.VerificationFlags = X509VerificationFlags.NoFlag;
+
+        var roots = rootsPem is { Count: > 0 } ? rootsPem : IcpRoots.DefaultPem;
+        try
+        {
+            foreach (var r in roots)
+            {
+                chain.ChainPolicy.CustomTrustStore.Add(X509Certificate2.CreateFromPem(r));
+            }
+            if (intermediatesPem is not null)
+            {
+                foreach (var im in intermediatesPem)
+                {
+                    chain.ChainPolicy.ExtraStore.Add(X509Certificate2.CreateFromPem(im));
+                }
+            }
+        }
+        catch (CryptographicException)
+        {
+            return (false, "invalid_chain");
+        }
+
+        if (!chain.Build(cert))
+        {
+            foreach (var st in chain.ChainStatus)
+            {
+                if (st.Status == X509ChainStatusFlags.NotTimeValid)
+                {
+                    return (false, "expired");
+                }
+                if (st.Status is X509ChainStatusFlags.UntrustedRoot or X509ChainStatusFlags.PartialChain)
+                {
+                    return (false, "unknown_root");
+                }
+            }
+            return (false, "invalid_chain");
+        }
+
+        foreach (var elem in chain.ChainElements)
+        {
+            if (WeakSigOids.Contains(elem.Certificate.SignatureAlgorithm.Value ?? ""))
+            {
+                return (false, "weak_algorithm");
+            }
+        }
+        return (true, null);
+    }
+
+    private static bool MatchesPurpose(X509Certificate2 cert, CertificatePurpose purpose)
+    {
+        if (purpose == CertificatePurpose.Any) return true;
+        var ku = cert.Extensions.OfType<X509KeyUsageExtension>().FirstOrDefault()?.KeyUsages ?? X509KeyUsageFlags.None;
+        if (purpose == CertificatePurpose.Signing)
+        {
+            return (ku & (X509KeyUsageFlags.DigitalSignature | X509KeyUsageFlags.NonRepudiation)) != 0;
+        }
+        if (purpose == CertificatePurpose.ClientAuth)
+        {
+            if ((ku & X509KeyUsageFlags.DigitalSignature) == 0) return false;
+            var eku = cert.Extensions.OfType<X509EnhancedKeyUsageExtension>().FirstOrDefault();
+            if (eku is null) return false;
+            foreach (var oid in eku.EnhancedKeyUsages)
+            {
+                if (oid.Value == OidClientAuth) return true;
+            }
+            return false;
+        }
+        return false;
+    }
+
+    private static List<string> ExtractPurposes(X509Certificate2 cert)
+    {
+        var list = new List<string>();
+        var ku = cert.Extensions.OfType<X509KeyUsageExtension>().FirstOrDefault()?.KeyUsages ?? X509KeyUsageFlags.None;
+        if ((ku & X509KeyUsageFlags.DigitalSignature) != 0) list.Add("digitalSignature");
+        if ((ku & X509KeyUsageFlags.NonRepudiation) != 0) list.Add("contentCommitment");
+        var eku = cert.Extensions.OfType<X509EnhancedKeyUsageExtension>().FirstOrDefault();
+        if (eku is not null)
+        {
+            foreach (var oid in eku.EnhancedKeyUsages)
+            {
+                if (oid.Value == OidClientAuth) list.Add("clientAuth");
+            }
+        }
+        return list;
+    }
+
+    private static (string Kind, string? Cpf, string? Cnpj) ExtractIcpHolder(X509Certificate2 cert)
+    {
+        string? cpf = null;
+        string? cnpj = null;
+        var san = cert.Extensions[OidSan];
+        if (san is not null)
+        {
+            try
+            {
+                var reader = new AsnReader(san.RawData, AsnEncodingRules.DER);
+                var seq = reader.ReadSequence();
+                while (seq.HasData)
+                {
+                    var tag = seq.PeekTag();
+                    if (tag.TagClass == TagClass.ContextSpecific && tag.TagValue == 0)
+                    {
+                        var on = seq.ReadSequence(tag);
+                        var oid = on.ReadObjectIdentifier();
+                        var valWrap = on.ReadSequence(new Asn1Tag(TagClass.ContextSpecific, 0, true));
+                        var rawBytes = valWrap.ReadEncodedValue();
+                        var valReader = new AsnReader(rawBytes, AsnEncodingRules.DER);
+                        var valTag = valReader.PeekTag();
+                        string text = valTag.TagValue == (int)UniversalTagNumber.OctetString
+                            ? Encoding.UTF8.GetString(valReader.ReadOctetString()).Trim()
+                            : Encoding.UTF8.GetString(valReader.ReadEncodedValue().Span).Trim();
+                        if (oid == OidIcpCpf && text.Length >= 19)
+                        {
+                            var cand = text.Substring(8, 11);
+                            if (IsDigits(cand, 11)) cpf = cand;
+                        }
+                        else if (oid == OidIcpCnpj && IsDigits(text, 14))
+                        {
+                            cnpj = text;
+                        }
+                    }
+                    else
+                    {
+                        seq.ReadEncodedValue();
+                    }
+                }
+            }
+            catch (AsnContentException)
+            {
+                // Ignore malformed SAN
+            }
+        }
+        if (cnpj is not null) return ("eCNPJ", cpf, cnpj);
+        if (cpf is not null) return ("eCPF", cpf, null);
+        return ("other", null, null);
+    }
+
+    private static bool IsDigits(string s, int len) =>
+        s.Length == len && s.All(c => c >= '0' && c <= '9');
+}
