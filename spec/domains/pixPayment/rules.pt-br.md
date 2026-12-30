@@ -45,7 +45,7 @@ Os campos de `buildRefund` são usados como vêm. Nos corpos lidos, só os espa�
 - **O aviso não prova o pagamento.** O PSP se identifica com certificado (mTLS), e quem confere é o seu servidor. Se ele não confere, consulte `GET /pix/{e2eid}` antes de entregar o produto.
 - O mesmo Pix pode chegar mais de uma vez, por exemplo quando uma devolução termina. Use `endToEndId` para não contar duas vezes.
 - Um exemplo oficial escreve `devolucoes` como objeto. O esquema diz lista, e a função só aceita lista. Dois exemplos têm `endToEndId` com mais de 32 caracteres, por isso o tamanho não é conferido.
-- Chave JSON repetida, ou mais de 64 níveis de aninhamento: o resultado depende da linguagem.
+- Chave JSON repetida, escape de substituto isolado (`\uD800`), ou mais de 64 níveis de aninhamento: o resultado depende da linguagem.
 
 ## Exemplos
 

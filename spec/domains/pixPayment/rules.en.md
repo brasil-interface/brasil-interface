@@ -45,7 +45,7 @@ The fields of `buildRefund` are used as they come. In the bodies read, only the 
 - **The notification does not prove the payment.** The PSP identifies itself with a certificate (mTLS), and your server is what checks it. If it does not, ask `GET /pix/{e2eid}` before you deliver.
 - The same Pix can arrive more than once, for example when a refund ends. Use `endToEndId` so you do not count it twice.
 - One official example writes `devolucoes` as an object. The schema says list, and the function takes only a list. Two examples have an `endToEndId` with more than 32 characters, so the length is not checked.
-- A repeated JSON key, or nesting deeper than 64 levels: the result depends on the language.
+- A repeated JSON key, a lone surrogate escape (`\uD800`), or nesting deeper than 64 levels: the result depends on the language.
 
 ## Examples
 
