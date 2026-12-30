@@ -39,6 +39,7 @@ import network
 import phone
 import pixcode
 import ptax
+import siconfi
 from norm import CAP, CASE_OFFSET, WHITE, RefError, collapse, fold, trim
 from norm import uf as norm_uf
 
@@ -477,6 +478,7 @@ NETWORK: dict[str, Callable[[dict[str, Any], dict[str, Any], network.Http], obje
     "brasilApi": brasilapi.answer,
     "cep": cep.answer,
     "ibge": ibge.answer,
+    "siconfi": siconfi.answer,
 }
 
 

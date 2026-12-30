@@ -51,6 +51,8 @@ def json_schema(t: str, d: Domain, *, is_output: bool) -> dict[str, object]:
     """Return the JSON Schema Draft 2020-12 object for a contract type."""
     if t in JSON_TYPES:
         return {"type": JSON_TYPES[t]}
+    if t.startswith("enum<"):
+        return {"type": "string", "enum": t[5:-1].split(",")}
     item = inner(t, "list")
     if item is not None:
         return {"type": "array", "items": json_schema(item, d, is_output=is_output)}

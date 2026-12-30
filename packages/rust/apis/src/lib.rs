@@ -23,6 +23,7 @@ pub mod bcb_sgs;
 pub mod brasil_api;
 pub mod cep;
 pub mod ibge;
+pub mod siconfi;
 
 mod calendar;
 mod http;

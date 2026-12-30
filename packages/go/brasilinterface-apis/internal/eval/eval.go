@@ -54,6 +54,8 @@ func (e refusedError) Error() string {
 	return string(e)
 }
 
+const ruleOptKeys = "C-OPT-1"
+
 // checkOptions reads the options of a request before the call. A missing or null value is no options (DEC-334). A
 // value that is not a JSON object, or a key that fn does not declare, is refused: nothing is dropped.
 func checkOptions(fn string, raw json.RawMessage) (map[string]any, error) {
@@ -62,11 +64,11 @@ func checkOptions(fn string, raw json.RawMessage) (map[string]any, error) {
 		return o, nil
 	}
 	if err := json.Unmarshal(raw, &o); err != nil {
-		return nil, invalidArgError{field: "options", rule: "C-OPT-1", message: "options is not a JSON object"}
+		return nil, invalidArgError{field: "options", rule: ruleOptKeys, message: "options is not a JSON object"}
 	}
 	for _, key := range slices.Sorted(maps.Keys(o)) {
 		if !slices.Contains(optionKeys[fn], key) {
-			return nil, invalidArgError{field: key, rule: "C-OPT-1", message: "unknown option"}
+			return nil, invalidArgError{field: key, rule: ruleOptKeys, message: "unknown option"}
 		}
 	}
 	return o, nil

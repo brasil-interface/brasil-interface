@@ -63,4 +63,62 @@ final class Readers
 
         throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $name, "C-OPT-2", "{$name} must be a number of seconds");
     }
+
+    /** @param array<mixed> $given */
+    public static function requiredField(string $fn, array $given, string $name, string $rule): string
+    {
+        $value = $given[$name] ?? null;
+
+        if (is_string($value)) {
+            return $value;
+        }
+
+        throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $name, $rule, "bad {$name}");
+    }
+
+    /** @param array<mixed> $given */
+    public static function optionalField(string $fn, array $given, string $name, string $rule): ?string
+    {
+        $value = $given[$name] ?? null;
+
+        if ($value === null || is_string($value)) {
+            return $value;
+        }
+
+        throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $name, $rule, "bad {$name}");
+    }
+
+    /** @param array<mixed> $given */
+    public static function requiredIntField(string $fn, array $given, string $name, string $rule): int
+    {
+        $value = $given[$name] ?? null;
+
+        if (is_int($value)) {
+            return $value;
+        }
+
+        throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $name, $rule, "bad {$name}");
+    }
+
+    /**
+     * @template E of \BackedEnum
+     * @param array<mixed> $given
+     * @param class-string<E> $enum
+     * @return E|null
+     */
+    public static function optionalEnumField(
+        string $fn,
+        array $given,
+        string $name,
+        string $enum,
+        string $rule,
+    ): ?\BackedEnum {
+        $value = $given[$name] ?? null;
+        if ($value === null) {
+            return null;
+        }
+        $case = is_string($value) ? $enum::tryFrom($value) : null;
+
+        return $case ?? throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $name, $rule, "bad {$name}");
+    }
 }

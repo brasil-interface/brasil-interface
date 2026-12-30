@@ -1,0 +1,75 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/dca?an_exercicio=2023&id_ente=1"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "exercicio": 2023,
+            "instituicao": "Prefeitura Municipal de São Paulo - SP",
+            "cod_ibge": 3550308,
+            "uf": "SP",
+            "anexo": "DCA-Anexo I-AB",
+            "rotulo": "Padrão",
+            "coluna": "31/12/2023",
+            "cod_conta": "P1.0.0.0.0.00.00",
+            "conta": "1.0.0.0.0.00.00 - Ativo",
+            "valor": 235549991023.74,
+            "populacao": 12396372
+          }
+        ],
+        "hasMore": true,
+        "limit": 5000,
+        "offset": 0,
+        "count": 1,
+        "links": [
+          {
+            "rel": "next",
+            "href": "https://host-5hrds-scan.prosubnet.vcndados.oraclevcn.com/ords/cdwhprd/siconfi/tt/dca?an_exercicio=2023&id_ente=1&offset=1"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/dca?an_exercicio=2023&id_ente=1&offset=1"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "exercicio": 2023,
+            "instituicao": "Prefeitura Municipal de São Paulo - SP",
+            "cod_ibge": 3550308,
+            "uf": "SP",
+            "anexo": "DCA-Anexo I-AB",
+            "rotulo": "Padrão",
+            "coluna": "31/12/2023",
+            "cod_conta": "P2.3.0.0.0.00.00",
+            "conta": "2.3.0.0.0.00.00 - Patrimônio Liquido",
+            "valor": -74889232981.02,
+            "populacao": 12396372
+          }
+        ],
+        "hasMore": false,
+        "limit": 5000,
+        "offset": 1,
+        "count": 1,
+        "links": []
+      }
+    }
+  }
+]

@@ -1,0 +1,1201 @@
+{
+  "$schema": "../../../spec/schema/contract.schema.json",
+  "domain": "siconfi",
+  "status": "draft",
+  "specVersion": "0.1.0",
+  "title": {
+    "pt-BR": "SICONFI (Tesouro Nacional)",
+    "en": "SICONFI (National Treasury)"
+  },
+  "summary": {
+    "pt-BR": "Entes federativos e relatórios fiscais (RREO, RGF e DCA) da API ORDS pública do SICONFI / Tesouro Nacional. Cliente de rede (apis): sem chave.",
+    "en": "Federative entities and fiscal reports (RREO, RGF and DCA) from the public SICONFI / Tesouro Nacional ORDS API. Network client (apis): no key."
+  },
+  "types": {
+    "RreoQuery": {
+      "year": "int",
+      "period": "int",
+      "entityCode": "int",
+      "statementType": "optional<enum<standard,simplified>>",
+      "annex": "optional<string>"
+    },
+    "RgfQuery": {
+      "year": "int",
+      "period": "int",
+      "entityCode": "int",
+      "power": "string",
+      "periodicity": "optional<enum<quadrimestral,semestral>>",
+      "statementType": "optional<enum<standard,simplified>>",
+      "annex": "optional<string>"
+    },
+    "DcaQuery": {
+      "year": "int",
+      "entityCode": "int",
+      "annex": "optional<string>"
+    },
+    "SiconfiEntity": {
+      "ibgeCode": "int",
+      "name": "string",
+      "isCapital": "bool",
+      "region": "string",
+      "uf": "optional<string>",
+      "sphere": "string",
+      "year": "int",
+      "population": "int",
+      "cnpj": "string"
+    },
+    "RreoEntry": {
+      "year": "int",
+      "statementType": "string",
+      "period": "int",
+      "periodicity": "string",
+      "institution": "string",
+      "ibgeCode": "int",
+      "uf": "string",
+      "population": "int",
+      "annex": "string",
+      "sphere": "string",
+      "label": "string",
+      "column": "string",
+      "accountCode": "string",
+      "account": "string",
+      "value": "decimal"
+    },
+    "RgfEntry": {
+      "year": "int",
+      "period": "int",
+      "periodicity": "string",
+      "institution": "string",
+      "ibgeCode": "int",
+      "uf": "string",
+      "power": "string",
+      "population": "int",
+      "annex": "string",
+      "sphere": "string",
+      "label": "string",
+      "column": "string",
+      "accountCode": "string",
+      "account": "string",
+      "value": "decimal"
+    },
+    "DcaEntry": {
+      "year": "int",
+      "institution": "string",
+      "ibgeCode": "int",
+      "uf": "string",
+      "annex": "string",
+      "label": "string",
+      "column": "string",
+      "accountCode": "string",
+      "account": "string",
+      "value": "decimal",
+      "population": "int"
+    }
+  },
+  "rules": [
+    {
+      "id": "siconfi.R1",
+      "text": {
+        "pt-BR": "Os clientes acessam a API ORDS pública do SICONFI em `{baseUrl}/ords/siconfi/tt` (padrão `https://apidatalake.tesouro.gov.br`), sem chave. A descoberta dos endpoints usou `github.com/Mcp-Brasil/mcp-brasil` (MIT) como referência, sem cópia de código; URLs, parâmetros e campos foram verificados na especificação oficial e na API ao vivo (DEC-520).",
+        "en": "The clients call the public SICONFI ORDS API at `{baseUrl}/ords/siconfi/tt` (default `https://apidatalake.tesouro.gov.br`), with no key. Endpoint discovery used `github.com/Mcp-Brasil/mcp-brasil` (MIT) as a reference only, with no code copied; URLs, parameters and fields were verified against the official specification and live API (DEC-520)."
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "siconfi-api-swagger",
+          "locator": "paths /entes, /rreo, /rgf, /dca",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "siconfi.R2",
+      "text": {
+        "pt-BR": "Toda resposta de sucesso é um objeto JSON ORDS com a lista `items` e o booleano `hasMore`. Enquanto `hasMore` for `true`, o cliente faz novo GET na mesma URL em `{baseUrl}` com `offset` somando o número de itens já recebidos, ignorando `links[].href` (que expõe hostname interno Oracle VCN). `hasMore: true` com `items` vazio, ou mais de 20 páginas, gera `upstream` (DEC-521).",
+        "en": "Every success reply is an ORDS JSON object with an `items` list and a boolean `hasMore`. While `hasMore` is `true`, the client sends another GET to the same URL on `{baseUrl}` with `offset` equal to the total number of items read so far, ignoring `links[].href` (which exposes an internal Oracle VCN hostname). `hasMore: true` with an empty `items` list, or more than 20 pages, raises `upstream` (DEC-521)."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "siconfi-api-live",
+          "locator": "ORDS envelope items/hasMore/offset",
+          "status": "unconfirmed"
+        }
+      ]
+    },
+    {
+      "id": "siconfi.R3",
+      "text": {
+        "pt-BR": "`listEntities` faz GET em `{baseUrl}/ords/siconfi/tt/entes`. Cada item vira `SiconfiEntity`: `ibgeCode` (`cod_ibge`, contagem), `name` (`ente`), `isCapital` (`capital` aparado: `\"1\"` vira `true`, `\"0\"` vira `false`, outro valor gera `upstream`), `region` (`regiao`), `uf` (`uf`, texto ou none; `null` para a União), `sphere` (`esfera`), `year` (`exercicio`, contagem), `population` (`populacao`, contagem) e `cnpj` (`cnpj`). Estes nomes e tipos seguem a API ao vivo onde divergem do Swagger (DEC-522).",
+        "en": "`listEntities` makes a GET to `{baseUrl}/ords/siconfi/tt/entes`. Each item becomes `SiconfiEntity`: `ibgeCode` (`cod_ibge`, count), `name` (`ente`), `isCapital` (`capital` trimmed: `\"1\"` gives `true`, `\"0\"` gives `false`, anything else raises `upstream`), `region` (`regiao`), `uf` (`uf`, text or none; `null` for União), `sphere` (`esfera`), `year` (`exercicio`, count), `population` (`populacao`, count) and `cnpj` (`cnpj`). These names and types follow the live API where it diverges from the Swagger spec (DEC-522)."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "siconfi-api-live",
+          "locator": "/entes JSON fields",
+          "status": "unconfirmed"
+        }
+      ]
+    },
+    {
+      "id": "siconfi.R4",
+      "text": {
+        "pt-BR": "`getRreo(query, options?)` recebe `RreoQuery` (`year`, `period`, `entityCode`, `statementType` opcional e `annex` opcional) e faz GET em `{baseUrl}/ords/siconfi/tt/rreo` com `an_exercicio`, `nr_periodo`, `co_tipo_demonstrativo` (`RREO` para `statementType: standard`, padrão; `RREO Simplificado` para `simplified`) e `id_ente`, além de `no_anexo` quando `annex` é informado. `year` é inteiro de 1 a 9999; `period` de 1 a 6; `entityCode` de 1 a 9999999. Cada item vira `RreoEntry` com `esfera` e `valor` como `decimal` assinado (DEC-522, DEC-523).",
+        "en": "`getRreo(query, options?)` takes `RreoQuery` (`year`, `period`, `entityCode`, optional `statementType`, optional `annex`) and makes a GET to `{baseUrl}/ords/siconfi/tt/rreo` with `an_exercicio`, `nr_periodo`, `co_tipo_demonstrativo` (`RREO` for `statementType: standard`, default; `RREO Simplificado` for `simplified`) and `id_ente`, plus `no_anexo` when `annex` is provided. `year` is an integer from 1 to 9999; `period` from 1 to 6; `entityCode` from 1 to 9999999. Each item becomes `RreoEntry` including `esfera` and `valor` as a signed `decimal` (DEC-522, DEC-523)."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "siconfi-api-live",
+          "locator": "/rreo params and JSON fields",
+          "status": "unconfirmed"
+        }
+      ]
+    },
+    {
+      "id": "siconfi.R5",
+      "text": {
+        "pt-BR": "`getRgf(query, options?)` recebe `RgfQuery` (`year`, `period`, `entityCode`, `power`, `periodicity` opcional, `statementType` opcional e `annex` opcional) e faz GET em `{baseUrl}/ords/siconfi/tt/rgf` com `an_exercicio`, `in_periodicidade` (`Q` para `periodicity: quadrimestral`, padrão; `S` para `semestral`), `nr_periodo`, `co_tipo_demonstrativo` (`RGF` para `statementType: standard`, padrão; `RGF Simplificado` para `simplified`), `co_poder` e `id_ente`, além de `no_anexo` quando `annex` é informado. `year` é inteiro de 1 a 9999; `period` de 1 a 3 (ou 1 a 2 se `semestral`); `entityCode` de 1 a 9999999. `power` é texto aparado em maiúsculas ASCII: `E`, `L`, `J`, `M` ou `D`. Cada item vira `RgfEntry` com `esfera` e `valor` como `decimal` assinado (DEC-522, DEC-523).",
+        "en": "`getRgf(query, options?)` takes `RgfQuery` (`year`, `period`, `entityCode`, `power`, optional `periodicity`, optional `statementType`, optional `annex`) and makes a GET to `{baseUrl}/ords/siconfi/tt/rgf` with `an_exercicio`, `in_periodicidade` (`Q` for `periodicity: quadrimestral`, default; `S` for `semestral`), `nr_periodo`, `co_tipo_demonstrativo` (`RGF` for `statementType: standard`, default; `RGF Simplificado` for `simplified`), `co_poder` and `id_ente`, plus `no_anexo` when `annex` is provided. `year` is an integer from 1 to 9999; `period` from 1 to 3 (or 1 to 2 when `semestral`); `entityCode` from 1 to 9999999. `power` is trimmed ASCII upper-case text: `E`, `L`, `J`, `M` or `D`. Each item becomes `RgfEntry` including `esfera` and `valor` as a signed `decimal` (DEC-522, DEC-523)."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "siconfi-api-live",
+          "locator": "/rgf params and JSON fields",
+          "status": "unconfirmed"
+        }
+      ]
+    },
+    {
+      "id": "siconfi.R6",
+      "text": {
+        "pt-BR": "`getDca(query, options?)` recebe `DcaQuery` (`year`, `entityCode`, `annex` opcional) e faz GET em `{baseUrl}/ords/siconfi/tt/dca` com `an_exercicio` e `id_ente`, além de `no_anexo` quando `annex` é informado. `year` é inteiro de 1 a 9999; `entityCode` de 1 a 9999999. Cada item vira `DcaEntry` com `valor` como `decimal` assinado (DEC-522, DEC-523).",
+        "en": "`getDca(query, options?)` takes `DcaQuery` (`year`, `entityCode`, optional `annex`) and makes a GET to `{baseUrl}/ords/siconfi/tt/dca` with `an_exercicio` and `id_ente`, plus `no_anexo` when `annex` is provided. `year` is an integer from 1 to 9999; `entityCode` from 1 to 9999999. Each item becomes `DcaEntry` with `valor` as a signed `decimal` (DEC-522, DEC-523)."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "siconfi-api-live",
+          "locator": "/dca params and JSON fields",
+          "status": "unconfirmed"
+        }
+      ]
+    },
+    {
+      "id": "siconfi.R7",
+      "text": {
+        "pt-BR": "Quando `annex` é fornecido, deve ser texto (outro tipo gera `invalid_argument`, campo `annex`), ter no máximo 256 pontos de código antes do corte (C-NORM-8) e não ficar vazio após aparar (C-NORM-2); caso contrário gera `invalid_argument` (campo `annex`). Valores de query são codificados em percent-encoding RFC 3986 (espaço como `%20`).",
+        "en": "When `annex` is provided, it must be text (any other type raises `invalid_argument`, field `annex`), at most 256 code points before trimming (C-NORM-8), and non-empty after trimming (C-NORM-2); otherwise `invalid_argument` (field `annex`). Query values use RFC 3986 percent-encoding (space as `%20`)."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "siconfi.R8",
+      "text": {
+        "pt-BR": "Um `items` vazio retorna lista vazia (C-NULL-2). Contagem é inteiro JSON sem expoente nem fração não zero, de 0 a 2^53 - 1. `decimal` é o texto do número JSON (positivo, negativo ou zero), sem zeros finais na fração e sem ponto final; expoente ou tipo errado gera `upstream`. Campo ausente ou de tipo errado gera `upstream`.",
+        "en": "An empty `items` list returns an empty list (C-NULL-2). A count is a JSON integer with no exponent and no non-zero fraction, from 0 to 2^53 - 1. A `decimal` is the JSON number text (positive, negative or zero), without trailing fractional zeros or a trailing dot; an exponent or wrong type raises `upstream`. A missing field or wrong type raises `upstream`."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "siconfi.R9",
+      "text": {
+        "pt-BR": "Erros (C-ERR-2): falha de conexão ou DNS gera `network`; tempo esgotado gera `timeout`; 429 gera `rate_limited` com `retryAfter` do cabeçalho `Retry-After`; 404 gera `not_found`; 5xx, 400, 3xx (C-NET-6) e corpo inválido geram `upstream`. GET tenta de novo no máximo 2 vezes em `network`, `timeout`, 502, 503 e 504 (esperas de 1 s e 2 s, C-NET-3). Opções de cliente (C-NET-2): `baseUrl` (padrão `https://apidatalake.tesouro.gov.br`), `timeout` (padrão 10 s) e `userAgent` (padrão `brasil-interface/<version>`).",
+        "en": "Errors (C-ERR-2): a connection or DNS failure raises `network`; a timeout raises `timeout`; 429 raises `rate_limited` with `retryAfter` from the `Retry-After` header; 404 raises `not_found`; 5xx, 400, 3xx (C-NET-6) and an invalid body raise `upstream`. GET retries at most 2 times on `network`, `timeout`, 502, 503 and 504 (1 s and 2 s waits, C-NET-3). Client options (C-NET-2): `baseUrl` (default `https://apidatalake.tesouro.gov.br`), `timeout` (default 10 s) and `userAgent` (default `brasil-interface/<version>`)."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "siconfi.R10",
+      "text": {
+        "pt-BR": "Ordem de checagem (C-SIG-12, DEC-366): primeiro as opções de cliente, depois os campos do registro de consulta na ordem declarada (em `getRgf`, `periodicity` define o limite de `period`). A primeira falha decide o erro, antes de qualquer requisição.",
+        "en": "Check order (C-SIG-12, DEC-366): client options first, then the query record fields in declaration order (in `getRgf`, `periodicity` decides the upper bound of `period`). The first failure decides the error, before any request."
+      },
+      "provenance": "convention",
+      "sources": []
+    }
+  ],
+  "functions": {
+    "listEntities": {
+      "kind": "network",
+      "summary": {
+        "pt-BR": "Lista os entes da federação cadastrados no SICONFI.",
+        "en": "Lists the federative entities registered in SICONFI."
+      },
+      "params": [],
+      "options": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "default": "https://apidatalake.tesouro.gov.br",
+          "rule": "siconfi.R9"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "default": 10,
+          "rule": "siconfi.R9"
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "default": "brasil-interface/<version>",
+          "rule": "siconfi.R9"
+        }
+      ],
+      "returns": {
+        "type": "list<SiconfiEntity>"
+      },
+      "rules": [
+        "siconfi.R1",
+        "siconfi.R2",
+        "siconfi.R3",
+        "siconfi.R8",
+        "siconfi.R9",
+        "siconfi.R10"
+      ],
+      "errors": [
+        "invalid_argument",
+        "invalid_input",
+        "network",
+        "timeout",
+        "not_found",
+        "rate_limited",
+        "upstream"
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{baseUrl}/ords/siconfi/tt/entes"
+      },
+      "response": {
+        "noResult": "Empty items list returns [].",
+        "fields": {
+          "ibgeCode": "cod_ibge",
+          "name": "ente",
+          "isCapital": "capital",
+          "region": "regiao",
+          "uf": "uf",
+          "sphere": "esfera",
+          "year": "exercicio",
+          "population": "populacao",
+          "cnpj": "cnpj"
+        }
+      }
+    },
+    "getRreo": {
+      "kind": "network",
+      "summary": {
+        "pt-BR": "Consulta linhas do Relatório Resumido da Execução Orçamentária (RREO).",
+        "en": "Queries rows from the Summary Budget Execution Report (RREO)."
+      },
+      "params": [
+        {
+          "name": "query",
+          "type": "record<RreoQuery>",
+          "rule": "siconfi.R4"
+        }
+      ],
+      "options": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "default": "https://apidatalake.tesouro.gov.br",
+          "rule": "siconfi.R9"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "default": 10,
+          "rule": "siconfi.R9"
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "default": "brasil-interface/<version>",
+          "rule": "siconfi.R9"
+        }
+      ],
+      "returns": {
+        "type": "list<RreoEntry>"
+      },
+      "rules": [
+        "siconfi.R1",
+        "siconfi.R2",
+        "siconfi.R4",
+        "siconfi.R7",
+        "siconfi.R8",
+        "siconfi.R9",
+        "siconfi.R10"
+      ],
+      "errors": [
+        "invalid_argument",
+        "invalid_input",
+        "network",
+        "timeout",
+        "not_found",
+        "rate_limited",
+        "upstream"
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{baseUrl}/ords/siconfi/tt/rreo",
+        "query": {
+          "an_exercicio": "{year}",
+          "nr_periodo": "{period}",
+          "co_tipo_demonstrativo": "{RREO|RREO Simplificado}",
+          "id_ente": "{entityCode}",
+          "no_anexo": "{optional annex}"
+        }
+      },
+      "response": {
+        "noResult": "Empty items list returns [].",
+        "fields": {
+          "year": "exercicio",
+          "statementType": "demonstrativo",
+          "period": "periodo",
+          "periodicity": "periodicidade",
+          "institution": "instituicao",
+          "ibgeCode": "cod_ibge",
+          "uf": "uf",
+          "population": "populacao",
+          "annex": "anexo",
+          "sphere": "esfera",
+          "label": "rotulo",
+          "column": "coluna",
+          "accountCode": "cod_conta",
+          "account": "conta",
+          "value": "valor"
+        }
+      }
+    },
+    "getRgf": {
+      "kind": "network",
+      "summary": {
+        "pt-BR": "Consulta linhas do Relatório de Gestão Fiscal (RGF).",
+        "en": "Queries rows from the Fiscal Management Report (RGF)."
+      },
+      "params": [
+        {
+          "name": "query",
+          "type": "record<RgfQuery>",
+          "rule": "siconfi.R5"
+        }
+      ],
+      "options": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "default": "https://apidatalake.tesouro.gov.br",
+          "rule": "siconfi.R9"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "default": 10,
+          "rule": "siconfi.R9"
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "default": "brasil-interface/<version>",
+          "rule": "siconfi.R9"
+        }
+      ],
+      "returns": {
+        "type": "list<RgfEntry>"
+      },
+      "rules": [
+        "siconfi.R1",
+        "siconfi.R2",
+        "siconfi.R5",
+        "siconfi.R7",
+        "siconfi.R8",
+        "siconfi.R9",
+        "siconfi.R10"
+      ],
+      "errors": [
+        "invalid_argument",
+        "invalid_input",
+        "network",
+        "timeout",
+        "not_found",
+        "rate_limited",
+        "upstream"
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{baseUrl}/ords/siconfi/tt/rgf",
+        "query": {
+          "an_exercicio": "{year}",
+          "in_periodicidade": "{Q|S}",
+          "nr_periodo": "{period}",
+          "co_tipo_demonstrativo": "{RGF|RGF Simplificado}",
+          "co_poder": "{power}",
+          "id_ente": "{entityCode}",
+          "no_anexo": "{optional annex}"
+        }
+      },
+      "response": {
+        "noResult": "Empty items list returns [].",
+        "fields": {
+          "year": "exercicio",
+          "period": "periodo",
+          "periodicity": "periodicidade",
+          "institution": "instituicao",
+          "ibgeCode": "cod_ibge",
+          "uf": "uf",
+          "power": "co_poder",
+          "population": "populacao",
+          "annex": "anexo",
+          "sphere": "esfera",
+          "label": "rotulo",
+          "column": "coluna",
+          "accountCode": "cod_conta",
+          "account": "conta",
+          "value": "valor"
+        }
+      }
+    },
+    "getDca": {
+      "kind": "network",
+      "summary": {
+        "pt-BR": "Consulta linhas da Declaração de Contas Anuais (DCA).",
+        "en": "Queries rows from the Annual Accounts Statement (DCA)."
+      },
+      "params": [
+        {
+          "name": "query",
+          "type": "record<DcaQuery>",
+          "rule": "siconfi.R6"
+        }
+      ],
+      "options": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "default": "https://apidatalake.tesouro.gov.br",
+          "rule": "siconfi.R9"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "default": 10,
+          "rule": "siconfi.R9"
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "default": "brasil-interface/<version>",
+          "rule": "siconfi.R9"
+        }
+      ],
+      "returns": {
+        "type": "list<DcaEntry>"
+      },
+      "rules": [
+        "siconfi.R1",
+        "siconfi.R2",
+        "siconfi.R6",
+        "siconfi.R7",
+        "siconfi.R8",
+        "siconfi.R9",
+        "siconfi.R10"
+      ],
+      "errors": [
+        "invalid_argument",
+        "invalid_input",
+        "network",
+        "timeout",
+        "not_found",
+        "rate_limited",
+        "upstream"
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{baseUrl}/ords/siconfi/tt/dca",
+        "query": {
+          "an_exercicio": "{year}",
+          "id_ente": "{entityCode}",
+          "no_anexo": "{optional annex}"
+        }
+      },
+      "response": {
+        "noResult": "Empty items list returns [].",
+        "fields": {
+          "year": "exercicio",
+          "institution": "instituicao",
+          "ibgeCode": "cod_ibge",
+          "uf": "uf",
+          "annex": "anexo",
+          "label": "rotulo",
+          "column": "coluna",
+          "accountCode": "cod_conta",
+          "account": "conta",
+          "value": "valor",
+          "population": "populacao"
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "siconfi.listEntities.0001",
+      "fn": "siconfi.listEntities",
+      "args": [],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "ibgeCode": 1,
+            "name": "União",
+            "isCapital": false,
+            "region": "BR",
+            "uf": null,
+            "sphere": "U",
+            "year": 2027,
+            "population": 8569324,
+            "cnpj": "00394411000109"
+          },
+          {
+            "ibgeCode": 35,
+            "name": "São Paulo",
+            "isCapital": false,
+            "region": "SE",
+            "uf": "BR",
+            "sphere": "E",
+            "year": 2027,
+            "population": 46024937,
+            "cnpj": "46379400000150"
+          },
+          {
+            "ibgeCode": 3550308,
+            "name": "São Paulo",
+            "isCapital": true,
+            "region": "SE",
+            "uf": "SP",
+            "sphere": "M",
+            "year": 2027,
+            "population": 11904961,
+            "cnpj": "46395000000139"
+          },
+          {
+            "ibgeCode": 4305371,
+            "name": "Charrua",
+            "isCapital": false,
+            "region": "SU",
+            "uf": "RS",
+            "sphere": "M",
+            "year": 2027,
+            "population": 2800,
+            "cnpj": "92450733000146"
+          }
+        ]
+      },
+      "rules": [
+        "siconfi.R1",
+        "siconfi.R2",
+        "siconfi.R3"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "siconfi.R3"
+      },
+      "fixture": "entes-recorte",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "siconfi.listEntities.0002",
+      "fn": "siconfi.listEntities",
+      "args": [],
+      "options": {
+        "timeout": 0
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-NET-2"
+        }
+      },
+      "rules": [
+        "siconfi.R9",
+        "siconfi.R10"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "siconfi.R9"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "siconfi.listEntities.0003",
+      "fn": "siconfi.listEntities",
+      "args": [],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "siconfi.R9"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "siconfi.R9"
+      },
+      "fixture": "entes-500-sintetico",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "siconfi.getRreo.0001",
+      "fn": "siconfi.getRreo",
+      "args": [
+        {
+          "year": 2024,
+          "period": 1,
+          "entityCode": 3550308
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "year": 2024,
+            "statementType": "RREO",
+            "period": 1,
+            "periodicity": "B",
+            "institution": "Prefeitura Municipal de São Paulo - SP",
+            "ibgeCode": 3550308,
+            "uf": "SP",
+            "population": 12200180,
+            "annex": "RREO-Anexo 01",
+            "sphere": "M",
+            "label": "Padrão",
+            "column": "PREVISÃO INICIAL",
+            "accountCode": "ReceitasExcetoIntraOrcamentarias",
+            "account": "RECEITAS (EXCETO INTRA-ORÇAMENTÁRIAS) (I)",
+            "value": "101399617833"
+          },
+          {
+            "year": 2024,
+            "statementType": "RREO",
+            "period": 1,
+            "periodicity": "B",
+            "institution": "Prefeitura Municipal de São Paulo - SP",
+            "ibgeCode": 3550308,
+            "uf": "SP",
+            "population": 12200180,
+            "annex": "RREO-Anexo 01",
+            "sphere": "M",
+            "label": "Padrão",
+            "column": "No Bimestre (b)",
+            "accountCode": "ReceitasExcetoIntraOrcamentarias",
+            "account": "RECEITAS (EXCETO INTRA-ORÇAMENTÁRIAS) (I)",
+            "value": "18306199549.3"
+          },
+          {
+            "year": 2024,
+            "statementType": "RREO",
+            "period": 1,
+            "periodicity": "B",
+            "institution": "Prefeitura Municipal de São Paulo - SP",
+            "ibgeCode": 3550308,
+            "uf": "SP",
+            "population": 12200180,
+            "annex": "RREO-Anexo 01",
+            "sphere": "M",
+            "label": "Padrão",
+            "column": "SALDO (a-c)",
+            "accountCode": "MultasEJurosDeMoraDasReceitasDeCapital",
+            "account": "Multas e Juros de Mora das Receitas de Capital",
+            "value": "-24755.05"
+          }
+        ]
+      },
+      "rules": [
+        "siconfi.R1",
+        "siconfi.R2",
+        "siconfi.R4",
+        "siconfi.R8"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "siconfi.R4"
+      },
+      "fixture": "rreo-sp-2024-b1",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "siconfi.getRreo.0002",
+      "fn": "siconfi.getRreo",
+      "args": [
+        {
+          "year": 2024,
+          "period": 1,
+          "entityCode": 3550308,
+          "annex": "  RREO-Anexo 01 "
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "year": 2024,
+            "statementType": "RREO",
+            "period": 1,
+            "periodicity": "B",
+            "institution": "Prefeitura Municipal de São Paulo - SP",
+            "ibgeCode": 3550308,
+            "uf": "SP",
+            "population": 12200180,
+            "annex": "RREO-Anexo 01",
+            "sphere": "M",
+            "label": "Padrão",
+            "column": "PREVISÃO INICIAL",
+            "accountCode": "ReceitasExcetoIntraOrcamentarias",
+            "account": "RECEITAS (EXCETO INTRA-ORÇAMENTÁRIAS) (I)",
+            "value": "101399617833"
+          }
+        ]
+      },
+      "rules": [
+        "siconfi.R4",
+        "siconfi.R7"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "siconfi.R7"
+      },
+      "fixture": "rreo-sp-2024-b1-anexo01",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "siconfi.getRreo.0003",
+      "fn": "siconfi.getRreo",
+      "args": [
+        {
+          "year": 2024,
+          "period": 1,
+          "entityCode": 9999999
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "siconfi.R4",
+        "siconfi.R8"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "siconfi.R8"
+      },
+      "fixture": "rreo-vazio",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "siconfi.getRreo.0004",
+      "fn": "siconfi.getRreo",
+      "args": [
+        {
+          "year": 2024,
+          "period": 7,
+          "entityCode": 3550308
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "siconfi.R4"
+        }
+      },
+      "rules": [
+        "siconfi.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "siconfi.R4"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "siconfi.getRreo.0005",
+      "fn": "siconfi.getRreo",
+      "args": [
+        {
+          "year": 0,
+          "period": 1,
+          "entityCode": 3550308
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "siconfi.R4"
+        }
+      },
+      "rules": [
+        "siconfi.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "siconfi.R4"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "siconfi.getRreo.0006",
+      "fn": "siconfi.getRreo",
+      "args": [
+        {
+          "year": 2024,
+          "period": 1,
+          "entityCode": 3550308,
+          "annex": "   "
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "siconfi.R7"
+        }
+      },
+      "rules": [
+        "siconfi.R7",
+        "siconfi.R10"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "siconfi.R7"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "siconfi.getRgf.0001",
+      "fn": "siconfi.getRgf",
+      "args": [
+        {
+          "year": 2024,
+          "period": 1,
+          "entityCode": 3550308,
+          "power": " e "
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "year": 2024,
+            "period": 1,
+            "periodicity": "Q",
+            "institution": "Prefeitura Municipal de São Paulo - SP",
+            "ibgeCode": 3550308,
+            "uf": "SP",
+            "power": "E",
+            "population": 12200180,
+            "annex": "RGF-Anexo 01",
+            "sphere": "M",
+            "label": "Padrão",
+            "column": "<MR-11>",
+            "accountCode": "DespesaComPessoalBruta",
+            "account": "DESPESA BRUTA COM PESSOAL (I)",
+            "value": "2682586692.35"
+          },
+          {
+            "year": 2024,
+            "period": 1,
+            "periodicity": "Q",
+            "institution": "Prefeitura Municipal de São Paulo - SP",
+            "ibgeCode": 3550308,
+            "uf": "SP",
+            "power": "E",
+            "population": 12200180,
+            "annex": "RGF-Anexo 02",
+            "sphere": "M",
+            "label": "Padrão",
+            "column": "SALDO DO EXERCÍCIO ANTERIOR",
+            "accountCode": "DividaConsolidadaLiquida",
+            "account": "DÍVIDA CONSOLIDADA LÍQUIDA (DCL) (III) = (I - II)",
+            "value": "-3112541135.31"
+          }
+        ]
+      },
+      "rules": [
+        "siconfi.R1",
+        "siconfi.R2",
+        "siconfi.R5",
+        "siconfi.R8"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "siconfi.R5"
+      },
+      "fixture": "rgf-sp-2024-q1-e",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "siconfi.getRgf.0002",
+      "fn": "siconfi.getRgf",
+      "args": [
+        {
+          "year": 2024,
+          "period": 1,
+          "entityCode": 4305371,
+          "power": "E",
+          "periodicity": "semestral",
+          "statementType": "simplified"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "year": 2024,
+            "period": 1,
+            "periodicity": "S",
+            "institution": "Prefeitura Municipal de Charrua - RS",
+            "ibgeCode": 4305371,
+            "uf": "RS",
+            "power": "E",
+            "population": 3345,
+            "annex": "RGF-Anexo 01",
+            "sphere": "M",
+            "label": "Padrão",
+            "column": "<MR-11>",
+            "accountCode": "DespesaComPessoalBruta",
+            "account": "DESPESA BRUTA COM PESSOAL (I)",
+            "value": "807767.24"
+          }
+        ]
+      },
+      "rules": [
+        "siconfi.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "siconfi.R5"
+      },
+      "fixture": "rgf-charrua-2024-s1-e",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "siconfi.getRgf.0003",
+      "fn": "siconfi.getRgf",
+      "args": [
+        {
+          "year": 2024,
+          "period": 3,
+          "entityCode": 4305371,
+          "power": "E",
+          "periodicity": "semestral"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "siconfi.R5"
+        }
+      },
+      "rules": [
+        "siconfi.R5"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "siconfi.R5"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "siconfi.getRgf.0004",
+      "fn": "siconfi.getRgf",
+      "args": [
+        {
+          "year": 2024,
+          "period": 1,
+          "entityCode": 3550308,
+          "power": "X"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "siconfi.R5"
+        }
+      },
+      "rules": [
+        "siconfi.R5"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "siconfi.R5"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "siconfi.getDca.0001",
+      "fn": "siconfi.getDca",
+      "args": [
+        {
+          "year": 2023,
+          "entityCode": 3550308
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "year": 2023,
+            "institution": "Prefeitura Municipal de São Paulo - SP",
+            "ibgeCode": 3550308,
+            "uf": "SP",
+            "annex": "DCA-Anexo I-AB",
+            "label": "Padrão",
+            "column": "31/12/2023",
+            "accountCode": "P1.0.0.0.0.00.00",
+            "account": "1.0.0.0.0.00.00 - Ativo",
+            "value": "235549991023.74",
+            "population": 12396372
+          },
+          {
+            "year": 2023,
+            "institution": "Prefeitura Municipal de São Paulo - SP",
+            "ibgeCode": 3550308,
+            "uf": "SP",
+            "annex": "DCA-Anexo I-AB",
+            "label": "Padrão",
+            "column": "31/12/2023",
+            "accountCode": "P2.3.0.0.0.00.00",
+            "account": "2.3.0.0.0.00.00 - Patrimônio Liquido",
+            "value": "-74889232981.02",
+            "population": 12396372
+          }
+        ]
+      },
+      "rules": [
+        "siconfi.R1",
+        "siconfi.R2",
+        "siconfi.R6",
+        "siconfi.R8"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "siconfi.R6"
+      },
+      "fixture": "dca-sp-2023",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "siconfi.getDca.0002",
+      "fn": "siconfi.getDca",
+      "args": [
+        {
+          "year": 2023,
+          "entityCode": 1
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "year": 2023,
+            "institution": "Prefeitura Municipal de São Paulo - SP",
+            "ibgeCode": 3550308,
+            "uf": "SP",
+            "annex": "DCA-Anexo I-AB",
+            "label": "Padrão",
+            "column": "31/12/2023",
+            "accountCode": "P1.0.0.0.0.00.00",
+            "account": "1.0.0.0.0.00.00 - Ativo",
+            "value": "235549991023.74",
+            "population": 12396372
+          },
+          {
+            "year": 2023,
+            "institution": "Prefeitura Municipal de São Paulo - SP",
+            "ibgeCode": 3550308,
+            "uf": "SP",
+            "annex": "DCA-Anexo I-AB",
+            "label": "Padrão",
+            "column": "31/12/2023",
+            "accountCode": "P2.3.0.0.0.00.00",
+            "account": "2.3.0.0.0.00.00 - Patrimônio Liquido",
+            "value": "-74889232981.02",
+            "population": 12396372
+          }
+        ]
+      },
+      "rules": [
+        "siconfi.R2",
+        "siconfi.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "siconfi.R2"
+      },
+      "fixture": "dca-paginado-sintetico",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "siconfi.getDca.0003",
+      "fn": "siconfi.getDca",
+      "args": [
+        {
+          "year": 2023,
+          "entityCode": 0
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "siconfi.R6"
+        }
+      },
+      "rules": [
+        "siconfi.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "siconfi.R6"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    }
+  ]
+}

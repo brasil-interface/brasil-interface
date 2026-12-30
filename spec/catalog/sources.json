@@ -1563,6 +1563,33 @@
    "status": "read",
    "url": "https://raw.githubusercontent.com/bacen/pix-api/ad1361cbef38f7e5d5631cde41ad8a3ca723d690/openapi.yaml",
    "note": "Official OpenAPI specification of the Pix API, Apache 2.0. Read for the schemas, examples and error types cited, at a fixed commit."
+  },
+  {
+   "id": "siconfi-api-swagger",
+   "title": "SICONFI API Swagger 2.0 specification (siconfi.yaml)",
+   "issuer": "STN",
+   "tier": 1,
+   "status": "read",
+   "url": "https://apidatalake.tesouro.gov.br/docs/siconfi.yaml",
+   "note": "Official Swagger 2.0 specification (v1.1.0) for the Tesouro Nacional SICONFI ORDS API (/entes, /rreo, /rgf, /dca). Saved in spec/evidence/siconfi-api-swagger.yaml on 2026-12-29."
+  },
+  {
+   "id": "siconfi-api-live",
+   "title": "SICONFI ORDS live API responses",
+   "issuer": "STN",
+   "tier": 1,
+   "status": "read",
+   "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/",
+   "note": "Live API verified on 2026-12-29 for /entes, /rreo, /rgf, and /dca (including União id_ente=1 pagination, SP state id_ente=35, São Paulo id_ente=3550308, and Charrua id_ente=4305371)."
+  },
+  {
+   "id": "mcp-brasil-siconfi",
+   "title": "Mcp-Brasil/mcp-brasil (MIT) — endpoint discovery reference",
+   "issuer": "Mcp-Brasil",
+   "tier": 2,
+   "status": "cited",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "note": "Used only to discover the SICONFI endpoint list. No code was copied; every URL, parameter, and JSON field was verified directly against the official SICONFI Swagger spec and live API."
   }
  ]
 }

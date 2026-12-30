@@ -1,0 +1,8 @@
+module BrasilInterface
+  module Apis
+    module Wire
+      def self?.record: (String fn, untyped klass, untyped json) -> untyped
+      def self?.camel: (Symbol | String name) -> String
+    end
+  end
+end

@@ -112,6 +112,12 @@ func TestEveryFunctionRefusesABadOption(t *testing.T) {
 		"brasilApi.cptec":                  {244},
 		"cep.getAddressInfo":               {"01001000"},
 		getInfoByAddress:                   {"SP", "São Paulo", "Paulista"},
+		"siconfi.listEntities":             nil,
+		fnGetRreo:                          {map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 3550308}},
+		fnGetRgf: {
+			map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 3550308, keyPower: "E"},
+		},
+		"siconfi.getDca": {map[string]any{keyYear: 2023, keyEntity: 3550308}},
 	}
 	coverEveryFunction(t, cases)
 	for fn, args := range cases {
@@ -351,6 +357,12 @@ func TestEveryEntryChecksItsArguments(t *testing.T) {
 		"brasilApi.cptec":                  {244},
 		"cep.getAddressInfo":               {"01001000"},
 		getInfoByAddress:                   {"SP", "São Paulo", "Paulista"},
+		"siconfi.listEntities":             nil,
+		fnGetRreo:                          {map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 3550308}},
+		fnGetRgf: {
+			map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 3550308, keyPower: "E"},
+		},
+		"siconfi.getDca": {map[string]any{keyYear: 2023, keyEntity: 3550308}},
 	}
 	coverEveryFunction(t, entries)
 	for fn, args := range entries {

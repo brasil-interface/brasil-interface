@@ -1,0 +1,40 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2024&nr_periodo=1&co_tipo_demonstrativo=RREO&id_ente=3550308&no_anexo=RREO-Anexo%2001"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "exercicio": 2024,
+            "demonstrativo": "RREO",
+            "periodo": 1,
+            "periodicidade": "B",
+            "instituicao": "Prefeitura Municipal de São Paulo - SP",
+            "cod_ibge": 3550308,
+            "uf": "SP",
+            "populacao": 12200180,
+            "anexo": "RREO-Anexo 01",
+            "esfera": "M",
+            "rotulo": "Padrão",
+            "coluna": "PREVISÃO INICIAL",
+            "cod_conta": "ReceitasExcetoIntraOrcamentarias",
+            "conta": "RECEITAS (EXCETO INTRA-ORÇAMENTÁRIAS) (I)",
+            "valor": 101399617833
+          }
+        ],
+        "hasMore": false,
+        "limit": 5000,
+        "offset": 0,
+        "count": 1,
+        "links": []
+      }
+    }
+  }
+]

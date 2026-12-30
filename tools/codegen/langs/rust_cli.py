@@ -291,12 +291,29 @@ def from_json_fn(d: Domain, record: str) -> list[str]:
     out = [
         *rust.fit(head, ["fields: &Fields"], tail, rust.WIDTH - len(head) - len(tail)),
         *("    " + line for line in rust.fit("fields.only(&[", [f'"{n}"' for n in fields], "])?;", ARRAY_WIDTH)),
-        f"    Ok({rust.path_of(d)}::{record} {{",
     ]
+    has_enum = any((opt := inner(t, "optional")) is not None and opt.startswith("enum<") for t in fields.values())
+    rows: list[str] = []
     for name, t in fields.items():
-        read = "optional" if inner(t, "optional") is not None else "required"
-        out.append(f'        {rust.field(name)}: fields.{read}("{name}")?,')
-    return [*out, "    })", "}", ""]
+        opt = inner(t, "optional")
+        fname = rust.field(name)
+        if opt is not None and opt.startswith("enum<"):
+            enum_path, choices = f"{rust.path_of(d)}::{names.pascal(name)}", opt[5:-1].split(",")
+            out += [
+                f'    let raw_{fname} = fields.optional("{name}")?;',
+                f"    let {fname} = match raw_{fname}.as_deref() {{",
+                "        None => None,",
+                *(f'        Some("{c}") => Some({enum_path}::{names.pascal(c)}),' for c in choices),
+                f'        Some(other) => return Err(fields.bad_choice("{name}", other)),',
+                "    };",
+            ]
+            rows.append(f"        {fname},")
+            continue
+        read = "required_int" if t == "int" else ("optional" if opt is not None else "required")
+        reader = f'fields.{read}("{name}")?'
+        out += [f"    let {fname} = {reader};"] if has_enum else []
+        rows.append(f"        {fname}," if has_enum else f"        {fname}: {reader},")
+    return [*out, f"    Ok({rust.path_of(d)}::{record} {{", *rows, "    })", "}", ""]
 
 
 def record_lines(d: Domain) -> list[str]:

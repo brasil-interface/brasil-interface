@@ -1,0 +1,57 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rgf?an_exercicio=2024&in_periodicidade=Q&nr_periodo=1&co_tipo_demonstrativo=RGF&co_poder=E&id_ente=3550308"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "exercicio": 2024,
+            "periodo": 1,
+            "periodicidade": "Q",
+            "instituicao": "Prefeitura Municipal de São Paulo - SP",
+            "cod_ibge": 3550308,
+            "uf": "SP",
+            "co_poder": "E",
+            "populacao": 12200180,
+            "anexo": "RGF-Anexo 01",
+            "esfera": "M",
+            "rotulo": "Padrão",
+            "coluna": "<MR-11>",
+            "cod_conta": "DespesaComPessoalBruta",
+            "conta": "DESPESA BRUTA COM PESSOAL (I)",
+            "valor": 2682586692.35
+          },
+          {
+            "exercicio": 2024,
+            "periodo": 1,
+            "periodicidade": "Q",
+            "instituicao": "Prefeitura Municipal de São Paulo - SP",
+            "cod_ibge": 3550308,
+            "uf": "SP",
+            "co_poder": "E",
+            "populacao": 12200180,
+            "anexo": "RGF-Anexo 02",
+            "esfera": "M",
+            "rotulo": "Padrão",
+            "coluna": "SALDO DO EXERCÍCIO ANTERIOR",
+            "cod_conta": "DividaConsolidadaLiquida",
+            "conta": "DÍVIDA CONSOLIDADA LÍQUIDA (DCL) (III) = (I - II)",
+            "valor": -3112541135.31
+          }
+        ],
+        "hasMore": false,
+        "limit": 5000,
+        "offset": 0,
+        "count": 2,
+        "links": []
+      }
+    }
+  }
+]

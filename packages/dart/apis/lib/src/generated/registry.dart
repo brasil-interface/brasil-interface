@@ -6,6 +6,7 @@ import 'package:brasil_interface_apis/src/generated/registry/bcb_sgs.dart';
 import 'package:brasil_interface_apis/src/generated/registry/brasil_api.dart';
 import 'package:brasil_interface_apis/src/generated/registry/cep.dart';
 import 'package:brasil_interface_apis/src/generated/registry/ibge.dart';
+import 'package:brasil_interface_apis/src/generated/registry/siconfi.dart';
 
 /// One eval call: the JSON arguments and options in, the result out.
 typedef Entry = Future<Object?> Function(List<Object?> a, Options o);
@@ -39,6 +40,7 @@ const Map<String, List<String>> declared = {
   ...brasilApiDeclared,
   ...cepDeclared,
   ...ibgeDeclared,
+  ...siconfiDeclared,
 };
 
 /// The arguments of each function, in order.
@@ -49,6 +51,7 @@ const Map<String, List<String>> params = {
   ...brasilApiParams,
   ...cepParams,
   ...ibgeParams,
+  ...siconfiParams,
 };
 
 /// Argument [index] is not text, which a Dart `String` cannot hold (C-NORM-1).
@@ -85,6 +88,38 @@ int readInt(Object? value) => switch (value) {
   _ => -1,
 };
 
+/// A record argument of [fn]. One that is not an object breaks [rule].
+Map<String, Object?> readRecord(Object? value, String fn, String rule) =>
+    value is Map<String, Object?>
+    ? value
+    : throw badArgument(fn, 'fields', rule, 'not an object');
+
+/// Field [key] of a record argument of [fn]. One that is not a [T] breaks
+/// [rule]: missing or null when it is required, or not text.
+T readField<T>(Map<String, Object?> r, String key, String fn, String rule) {
+  final value = r[key];
+  if (value is T) return value;
+  throw badArgument(fn, key, rule, 'bad $key');
+}
+
+/// Optional enum field [key] of a record argument of [fn].
+E? readEnum<E extends Enum>(
+  Map<String, Object?> r,
+  String key,
+  String fn,
+  List<E> values,
+  String rule,
+) {
+  final value = r[key];
+  if (value == null) return null;
+  if (value is String) {
+    for (final v in values) {
+      if (v.name == value) return v;
+    }
+  }
+  throw badArgument(fn, key, rule, 'bad $key');
+}
+
 /// Every public function by id, as the eval program dispatches it.
 final Map<String, Entry> registry = {
   ...bcbFocusEntries,
@@ -93,4 +128,5 @@ final Map<String, Entry> registry = {
   ...brasilApiEntries,
   ...cepEntries,
   ...ibgeEntries,
+  ...siconfiEntries,
 };

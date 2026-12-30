@@ -3017,6 +3017,36 @@
    "url": "https://raw.githubusercontent.com/bacen/pix-api/ad1361cbef38f7e5d5631cde41ad8a3ca723d690/openapi.yaml",
    "checked": "2026-12-29",
    "reason": "Read in full at the commit in the URL, sha256 acd866ddc139a6d982f1ccee369aed4cda0c5423eb1db949727f7d19365bd0d3. Not copied: its examples have sample tokens that the secret scan of this repository refuses."
+  },
+  {
+   "id": "siconfi-api-swagger",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "note": "Official Swagger 2.0 specification served by the Tesouro Nacional Data Lake for the SICONFI API.",
+   "parts": [
+    {
+     "url": "https://apidatalake.tesouro.gov.br/docs/siconfi.yaml",
+     "sha256": "e7c46693b184c40df45934d3deef3419854977a998ffea579e71c09efc757478",
+     "format": "yaml",
+     "files": [
+      "siconfi-api-swagger.yaml"
+     ],
+     "original": "siconfi-api-swagger.yaml"
+    }
+   ]
+  },
+  {
+   "id": "siconfi-api-live",
+   "status": "elsewhere",
+   "path": "spec/domains/siconfi/fixtures/",
+   "note": "Live API responses verified 2026-12-29; trimmed slices are stored as domain fixtures."
+  },
+  {
+   "id": "mcp-brasil-siconfi",
+   "status": "missing",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "checked": "2026-12-29",
+   "reason": "External MIT repository cited for endpoint discovery only; no files copied into evidence."
   }
  ]
 }

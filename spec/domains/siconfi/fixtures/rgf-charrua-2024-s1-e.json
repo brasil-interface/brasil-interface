@@ -1,0 +1,40 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rgf?an_exercicio=2024&in_periodicidade=S&nr_periodo=1&co_tipo_demonstrativo=RGF%20Simplificado&co_poder=E&id_ente=4305371"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "exercicio": 2024,
+            "periodo": 1,
+            "periodicidade": "S",
+            "instituicao": "Prefeitura Municipal de Charrua - RS",
+            "cod_ibge": 4305371,
+            "uf": "RS",
+            "co_poder": "E",
+            "populacao": 3345,
+            "anexo": "RGF-Anexo 01",
+            "esfera": "M",
+            "rotulo": "Padrão",
+            "coluna": "<MR-11>",
+            "cod_conta": "DespesaComPessoalBruta",
+            "conta": "DESPESA BRUTA COM PESSOAL (I)",
+            "valor": 807767.24
+          }
+        ],
+        "hasMore": false,
+        "limit": 5000,
+        "offset": 0,
+        "count": 1,
+        "links": []
+      }
+    }
+  }
+]

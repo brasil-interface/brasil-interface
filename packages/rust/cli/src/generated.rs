@@ -64,6 +64,7 @@ mod renavam;
 mod rent;
 mod rg;
 mod service_item;
+mod siconfi;
 mod state;
 mod suframa;
 mod test_person;
@@ -199,6 +200,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     rent::DOMAINS,
     rg::DOMAINS,
     service_item::DOMAINS,
+    siconfi::DOMAINS,
     state::DOMAINS,
     suframa::DOMAINS,
     test_person::DOMAINS,
@@ -267,6 +269,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     rent::COMMANDS,
     rg::COMMANDS,
     service_item::COMMANDS,
+    siconfi::COMMANDS,
     state::COMMANDS,
     suframa::COMMANDS,
     test_person::COMMANDS,
@@ -335,6 +338,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     rent::MCP_MEMBERS,
     rg::MCP_MEMBERS,
     service_item::MCP_MEMBERS,
+    siconfi::MCP_MEMBERS,
     state::MCP_MEMBERS,
     suframa::MCP_MEMBERS,
     test_person::MCP_MEMBERS,
@@ -507,6 +511,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "rent" => rent::call(op, request),
         "rg" => rg::call(op, request),
         "serviceItem" => service_item::call(op, request),
+        "siconfi" => siconfi::call(op, request),
         "state" => state::call(op, request),
         "suframa" => suframa::call(op, request),
         "testPerson" => test_person::call(op, request),

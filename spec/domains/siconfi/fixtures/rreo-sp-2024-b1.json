@@ -1,0 +1,74 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2024&nr_periodo=1&co_tipo_demonstrativo=RREO&id_ente=3550308"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "exercicio": 2024,
+            "demonstrativo": "RREO",
+            "periodo": 1,
+            "periodicidade": "B",
+            "instituicao": "Prefeitura Municipal de São Paulo - SP",
+            "cod_ibge": 3550308,
+            "uf": "SP",
+            "populacao": 12200180,
+            "anexo": "RREO-Anexo 01",
+            "esfera": "M",
+            "rotulo": "Padrão",
+            "coluna": "PREVISÃO INICIAL",
+            "cod_conta": "ReceitasExcetoIntraOrcamentarias",
+            "conta": "RECEITAS (EXCETO INTRA-ORÇAMENTÁRIAS) (I)",
+            "valor": 101399617833
+          },
+          {
+            "exercicio": 2024,
+            "demonstrativo": "RREO",
+            "periodo": 1,
+            "periodicidade": "B",
+            "instituicao": "Prefeitura Municipal de São Paulo - SP",
+            "cod_ibge": 3550308,
+            "uf": "SP",
+            "populacao": 12200180,
+            "anexo": "RREO-Anexo 01",
+            "esfera": "M",
+            "rotulo": "Padrão",
+            "coluna": "No Bimestre (b)",
+            "cod_conta": "ReceitasExcetoIntraOrcamentarias",
+            "conta": "RECEITAS (EXCETO INTRA-ORÇAMENTÁRIAS) (I)",
+            "valor": 18306199549.3
+          },
+          {
+            "exercicio": 2024,
+            "demonstrativo": "RREO",
+            "periodo": 1,
+            "periodicidade": "B",
+            "instituicao": "Prefeitura Municipal de São Paulo - SP",
+            "cod_ibge": 3550308,
+            "uf": "SP",
+            "populacao": 12200180,
+            "anexo": "RREO-Anexo 01",
+            "esfera": "M",
+            "rotulo": "Padrão",
+            "coluna": "SALDO (a-c)",
+            "cod_conta": "MultasEJurosDeMoraDasReceitasDeCapital",
+            "conta": "Multas e Juros de Mora das Receitas de Capital",
+            "valor": -24755.05
+          }
+        ],
+        "hasMore": false,
+        "limit": 5000,
+        "offset": 0,
+        "count": 3,
+        "links": []
+      }
+    }
+  }
+]

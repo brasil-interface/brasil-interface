@@ -93,7 +93,7 @@ func cepOpt(key string, v any) (cep.GetAddressInfoOption, error) {
 	}
 	s, ok := v.(string)
 	if !ok {
-		return nil, invalidArgError{field: key, rule: optionRule, message: "option is not a string"}
+		return nil, invalidArgError{field: key, rule: optionRule, message: notStringMsg}
 	}
 	p, ok := providers[s]
 	if !ok {
@@ -135,7 +135,7 @@ func clientOpt(key string, v any) (apis.Option, error) {
 func stringOpt(key string, v any, with func(string) apis.Option) (apis.Option, error) {
 	s, ok := v.(string)
 	if !ok {
-		return nil, invalidArgError{field: key, rule: optionRule, message: "option is not a string"}
+		return nil, invalidArgError{field: key, rule: optionRule, message: notStringMsg}
 	}
 	return with(s), nil
 }
