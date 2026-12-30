@@ -36,7 +36,7 @@ module BrasilInterface
     # A recurrence that changed (pixAutomatic.R14, R15). The reason is the rejection, or else the cancellation.
     RecurrenceNotice = Data.define(:recurrence_id, :status, :reason_code, :reason)
     # A recurring charge that changed (pixAutomatic.R14, R16).
-    RecurringChargeNotice = Data.define(:recurrence_id, :status, :reason_code, :reason, :txid, :amount)
+    RecurringChargeNotice = Data.define(:recurrence_id, :txid, :status, :amount, :reason_code, :reason)
 
     # Reads the fields of a request in the order of its type, and raises at the first wrong one (pixAutomatic.R3).
     class Reader < PixFields::Reader

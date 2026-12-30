@@ -135,11 +135,17 @@ class RecurrenceNotice:
 
 
 @dataclass(frozen=True, slots=True)
-class RecurringChargeNotice(RecurrenceNotice):
+class RecurringChargeNotice:
     """A recurring charge that changed."""
 
+    recurrence_id: str
     txid: str
+    # `CRIADA`, `APROVADA`, `REJEITADA`, `EXPIRADA`, `CANCELADA`, or a status the API adds later.
+    status: str
     amount: str | None
+    # The code of the rejection or cancellation, if any.
+    reason_code: str | None
+    reason: str | None
 
 
 class _Reader(FieldReader):
@@ -360,11 +366,11 @@ def get_charges(body: str) -> list[RecurringChargeNotice]:
         charges.append(
             RecurringChargeNotice(
                 notice.recurrence_id,
+                read.text(item, "txid"),
                 notice.status,
+                read.optional_amount(read.child(item, "valor"), "original"),
                 notice.reason_code,
                 notice.reason,
-                read.text(item, "txid"),
-                read.optional_amount(read.child(item, "valor"), "original"),
             ),
         )
     return charges
