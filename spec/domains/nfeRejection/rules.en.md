@@ -21,7 +21,7 @@ Three-digit `cStat` codes returned by SEFAZ when processing NF-e and NFC-e docum
 | `nfeRejection.get` | lookup | `(value: string) -> record or none` | none | none (C-NULL-1) |
 | `nfeRejection.isValid` | predicate | `(value: string) -> bool` | none | none (returns `false`) |
 
-A record is `{code, category, message}`: the three-digit code, the category (`processing`, `rejected`, or `denied`), and the official message from MOC 7.0 Anexo I.
+A record is `{code, category, message, fix}`: the three-digit code, the category (`processing`, `rejected`, or `denied`), the official message from MOC 7.0 Anexo I, and an optional `fix` hint. Scope: covers only the 612 three-digit codes of MOC 7.0 Anexo I; post-MOC 7.0 Notas Técnicas (including NT 2025.002's 4-digit codes `1000`–`1272` for IBS/CBS/IS) are not yet included (DEC-450).
 
 ## Normalisation
 

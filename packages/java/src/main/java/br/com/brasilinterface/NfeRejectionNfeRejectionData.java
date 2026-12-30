@@ -38,7 +38,7 @@ final class NfeRejectionNfeRejectionData {
           151|processing|Cancelamento de NF-e homologado fora de prazo|
           201|rejected|Rejeição: Número máximo de numeração a inutilizar ultrapassou o limite|
           203|rejected|Rejeição: Emissor não habilitado para emissão da NF-e|Verifique na SEFAZ da\
-           UF se o CNPJ do emitente está credenciado para emissão de NF-e/NFC-e.
+           UF se o emitente está credenciado para emissão de NF-e.
           204|rejected|Rejeição: Duplicidade de NF-e [nRec:999999999999999]|Consulte a chave de\
            acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente.
           205|rejected|Rejeição: NF-e está denegada na base de dados da SEFAZ\
@@ -66,8 +66,8 @@ final class NfeRejectionNfeRejectionData {
           217|rejected|Rejeição: NF-e não consta na base de dados da SEFAZ|Verifique a chave de\
            acesso e o ambiente (produção/homologação); a NF-e não consta na SEFAZ.
           218|rejected|Rejeição: NF-e já está cancelada na base de dados da SEFAZ\
-           [nRec:999999999999999]|A NF-e já está cancelada na SEFAZ; não é necessário reenviar o\
-           cancelamento.
+           [nRec:999999999999999]|A NF-e já está cancelada na base de dados da SEFAZ e não aceita\
+           novas operações que exijam nota autorizada.
           219|rejected|Rejeição: Circulação da NF-e verificada|
           220|rejected|Rejeição: Destinatário com identificação igual à identificação do emitente|
           221|rejected|Rejeição: Confirmado o recebimento da NF-e pelo destinatário|
@@ -359,9 +359,10 @@ final class NfeRejectionNfeRejectionData {
           505|rejected|Rejeição: Data de Entrada/Saída anterior ao permitido|
           506|rejected|Rejeição: Data de Saída menor que a Data de Emissão|
           508|rejected|Rejeição: CST incompatível na operação com Não Contribuinte [nItem: 999]|Use\
-           um CST/CSOSN compatível com o CRT do emitente (Simples Nacional ou Regime Normal).
+           um CST compatível com operação destinada a Não Contribuinte (indIEDest=9).
           509|rejected|Rejeição: Informado código de município diferente de “9999999” para operação\
-           com o exterior|Informe um código de município IBGE (cMun) pertencente à UF declarada.
+           com o exterior|Informe o código de município 9999999 para operações com o exterior\
+           (UF=EX).
           510|rejected|Rejeição: Operação com Exterior e Código País destinatário é 1058 (Brasil)\
            ou não informado|
           511|rejected|Rejeição: Não é de Operação com Exterior e Código País destinatário difere\
@@ -541,7 +542,7 @@ final class NfeRejectionNfeRejectionData {
            do destinatário|
           656|rejected|Rejeição: Consumo indevido pelo aplicativo da empresa [det:\
            DESC_ERRO]|Reduza a frequência de consultas ao Web Service da SEFAZ e aguarde o\
-           intervalo regulamentar (NT 2014.002).
+           intervalo regulamentar antes de tentar novamente.
           657|rejected|Rejeição: Código do Órgão diverge do órgão autorizador|
           658|rejected|Rejeição: UF do destinatário da Chave de Acesso diverge da UF autorizadora|
           659|rejected|Rejeição: Ano-Mês da Data de Emissão diverge do Ano_Mês da Chave de Acesso|

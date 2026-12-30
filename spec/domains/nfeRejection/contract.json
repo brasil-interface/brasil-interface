@@ -83,8 +83,8 @@
     "get": {
       "kind": "lookup",
       "summary": {
-        "pt-BR": "Registro do código cStat da NF-e: código, categoria (`processing`, `rejected` ou `denied`) e mensagem oficial do MOC 7.0. `none` se não existir.",
-        "en": "NF-e cStat record: code, category (`processing`, `rejected`, or `denied`), and official MOC 7.0 message. `none` if unknown."
+        "pt-BR": "Registro do código cStat da NF-e (MOC 7.0 Anexo I): código, categoria (`processing`, `rejected` ou `denied`), mensagem oficial e dica de correção (`fix`). `none` se não existir.",
+        "en": "NF-e cStat record (MOC 7.0 Anexo I): code, category (`processing`, `rejected`, or `denied`), official message, and optional `fix` hint. `none` if unknown."
       },
       "params": [
         {

@@ -18,8 +18,8 @@ pub const COMMANDS: &[CommandSpec] = &[
         cli_domain: "nfe-rejection",
         cli_op: "get",
         params: &[("value", Kind::Text)],
-        summary: "NF-e cStat record: code, category (`processing`, `rejected`, or `denied`), and official MOC 7.0 message. `none` if unknown.",
-        help: "NF-e cStat record: code, category (`processing`, `rejected`, or `denied`), and official MOC 7.0 message. `none` if unknown.\n\nProvenance: official, sources: MOC 7.0 Anexo I — Leiaute e Regras de Validação da NF-e e da NFC-e.",
+        summary: "NF-e cStat record (MOC 7.0 Anexo I): code, category (`processing`, `rejected`, or `denied`), official message, and optional `fix` hint. `none` if unknown.",
+        help: "NF-e cStat record (MOC 7.0 Anexo I): code, category (`processing`, `rejected`, or `denied`), official message, and optional `fix` hint. `none` if unknown.\n\nProvenance: official, sources: MOC 7.0 Anexo I — Leiaute e Regras de Validação da NF-e e da NFC-e.",
         mcp_tool: "lookup",
         options: &[],
     },
@@ -40,7 +40,7 @@ pub const COMMANDS: &[CommandSpec] = &[
 pub const MCP_MEMBERS: &[McpMember] = &[
     McpMember {
         tool: "lookup",
-        line: "- nfeRejection.get(value): NF-e cStat record: code, category (`processing`, `rejected`, or `denied`), and official MOC 7.0 message. `none` if unknown. Provenance: official, sources: MOC 7.0 Anexo I — Leiaute e Regras de Validação da NF-e e da NFC-e.",
+        line: "- nfeRejection.get(value): NF-e cStat record (MOC 7.0 Anexo I): code, category (`processing`, `rejected`, or `denied`), official message, and optional `fix` hint. `none` if unknown. Provenance: official, sources: MOC 7.0 Anexo I — Leiaute e Regras de Validação da NF-e e da NFC-e.",
         input: "{\"type\":\"object\",\"properties\":{\"domain\":{\"type\":\"string\",\"const\":\"nfeRejection\"},\"op\":{\"type\":\"string\",\"const\":\"get\"},\"args\":{\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"}],\"items\":false,\"minItems\":1,\"maxItems\":1},\"options\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}},\"required\":[\"domain\",\"op\",\"args\"],\"additionalProperties\":false}",
         output: "{\"type\":[\"object\",\"null\"],\"properties\":{\"code\":{\"type\":\"string\"},\"category\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"fix\":{\"type\":[\"string\",\"null\"]}},\"required\":[\"code\",\"category\",\"message\",\"fix\"],\"additionalProperties\":false}",
         object: false,

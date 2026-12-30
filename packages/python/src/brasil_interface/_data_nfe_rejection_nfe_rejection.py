@@ -90,10 +90,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
         "203",
         "rejected",
         "Rejeição: Emissor não habilitado para emissão da NF-e",
-        (
-            "Verifique na SEFAZ da UF se o CNPJ do emitente está credenciado para emissão de "
-            "NF-e/NFC-e."
-        ),
+        "Verifique na SEFAZ da UF se o emitente está credenciado para emissão de NF-e.",
     ),
     NfeRejectionNfeRejectionRow(
         "204",
@@ -181,7 +178,10 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
         "218",
         "rejected",
         "Rejeição: NF-e já está cancelada na base de dados da SEFAZ [nRec:999999999999999]",
-        "A NF-e já está cancelada na SEFAZ; não é necessário reenviar o cancelamento.",
+        (
+            "A NF-e já está cancelada na base de dados da SEFAZ e não aceita novas operações que "
+            "exijam nota autorizada."
+        ),
     ),
     NfeRejectionNfeRejectionRow("219", "rejected", "Rejeição: Circulação da NF-e verificada", None),
     NfeRejectionNfeRejectionRow(
@@ -1547,7 +1547,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
         "508",
         "rejected",
         "Rejeição: CST incompatível na operação com Não Contribuinte [nItem: 999]",
-        "Use um CST/CSOSN compatível com o CRT do emitente (Simples Nacional ou Regime Normal).",
+        "Use um CST compatível com operação destinada a Não Contribuinte (indIEDest=9).",
     ),
     NfeRejectionNfeRejectionRow(
         "509",
@@ -1556,7 +1556,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
             "Rejeição: Informado código de município diferente de “9999999” para operação com o "
             "exterior"
         ),
-        "Informe um código de município IBGE (cMun) pertencente à UF declarada.",
+        "Informe o código de município 9999999 para operações com o exterior (UF=EX).",
     ),
     NfeRejectionNfeRejectionRow(
         "510",
@@ -2369,7 +2369,7 @@ NFE_REJECTION_NFE_REJECTION: Final[tuple[NfeRejectionNfeRejectionRow, ...]] = (
         "Rejeição: Consumo indevido pelo aplicativo da empresa [det: DESC_ERRO]",
         (
             "Reduza a frequência de consultas ao Web Service da SEFAZ e aguarde o intervalo "
-            "regulamentar (NT 2014.002)."
+            "regulamentar antes de tentar novamente."
         ),
     ),
     NfeRejectionNfeRejectionRow(

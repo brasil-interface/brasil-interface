@@ -21,7 +21,7 @@ Os códigos `cStat` de três dígitos retornados pela SEFAZ no processamento de 
 | `nfeRejection.get` | lookup | `(value: string) -> record or none` | nenhuma | nenhum (C-NULL-1) |
 | `nfeRejection.isValid` | predicate | `(value: string) -> bool` | nenhuma | nenhum (retorna `false`) |
 
-Um registro é `{code, category, message}`: o código de três dígitos, a categoria (`processing`, `rejected` ou `denied`) e a mensagem oficial do MOC 7.0 Anexo I.
+Um registro é `{code, category, message, fix}`: o código de três dígitos, a categoria (`processing`, `rejected` ou `denied`), a mensagem oficial do MOC 7.0 Anexo I e a dica de correção (`fix`, opcional). Escopo: cobre apenas os 612 códigos de 3 dígitos do MOC 7.0 Anexo I; Notas Técnicas posteriores (incluindo os códigos de 4 dígitos `1000`–`1272` da NT 2025.002 para IBS/CBS/IS) ainda não estão incluídos (DEC-450).
 
 ## Normalização
 

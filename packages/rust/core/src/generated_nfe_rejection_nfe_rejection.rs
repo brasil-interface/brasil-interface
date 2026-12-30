@@ -99,7 +99,7 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         "203",
         "rejected",
         "Rejeição: Emissor não habilitado para emissão da NF-e",
-        Some("Verifique na SEFAZ da UF se o CNPJ do emitente está credenciado para emissão de NF-e/NFC-e."),
+        Some("Verifique na SEFAZ da UF se o emitente está credenciado para emissão de NF-e."),
     ),
     (
         "204",
@@ -183,7 +183,7 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         "218",
         "rejected",
         "Rejeição: NF-e já está cancelada na base de dados da SEFAZ [nRec:999999999999999]",
-        Some("A NF-e já está cancelada na SEFAZ; não é necessário reenviar o cancelamento."),
+        Some("A NF-e já está cancelada na base de dados da SEFAZ e não aceita novas operações que exijam nota autorizada."),
     ),
     (
         "219",
@@ -1507,13 +1507,13 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         "508",
         "rejected",
         "Rejeição: CST incompatível na operação com Não Contribuinte [nItem: 999]",
-        Some("Use um CST/CSOSN compatível com o CRT do emitente (Simples Nacional ou Regime Normal)."),
+        Some("Use um CST compatível com operação destinada a Não Contribuinte (indIEDest=9)."),
     ),
     (
         "509",
         "rejected",
         "Rejeição: Informado código de município diferente de “9999999” para operação com o exterior",
-        Some("Informe um código de município IBGE (cMun) pertencente à UF declarada."),
+        Some("Informe o código de município 9999999 para operações com o exterior (UF=EX)."),
     ),
     (
         "510",
@@ -2264,7 +2264,7 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         "656",
         "rejected",
         "Rejeição: Consumo indevido pelo aplicativo da empresa [det: DESC_ERRO]",
-        Some("Reduza a frequência de consultas ao Web Service da SEFAZ e aguarde o intervalo regulamentar (NT 2014.002)."),
+        Some("Reduza a frequência de consultas ao Web Service da SEFAZ e aguarde o intervalo regulamentar antes de tentar novamente."),
     ),
     (
         "657",
