@@ -19,8 +19,8 @@ Conferência pré-envio de campos já lidos de uma NF-e (chave de acesso, CNPJ d
 | Spec id | Kind | Signature (canonical) | Options | Errors |
 |---|---|---|---|---|
 | `nfeCheck.expectedTotal` | convert | `(productsTotalCents: int, discountCents: int, icmsDesonCents: int, additionsCents: int) -> int` | nenhuma | `invalid_input` |
-| `nfeCheck.check` | inspect | `(accessKey: string, issuerCnpj: string, recipientDocument: string, productsTotalCents: int, discountCents: int, icmsDesonCents: int, additionsCents: int, invoiceTotalCents: int) -> list<string>` | nenhuma | nenhum |
-| `nfeCheck.checkItem` | inspect | `(ncmCode: string, cfopCode: string, taxSituation: string, quantity: decimal, unitPrice: decimal, itemTotalCents: int) -> list<string>` | nenhuma | nenhum |
+| `nfeCheck.check` | inspect | `(fields: record<NfeCheckInput>) -> list<string>` | nenhuma | nenhum |
+| `nfeCheck.checkItem` | inspect | `(fields: record<NfeCheckItemInput>) -> list<string>` | nenhuma | nenhum |
 
 ## Regras
 

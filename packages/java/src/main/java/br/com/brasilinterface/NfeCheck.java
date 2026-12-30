@@ -13,6 +13,26 @@ public final class NfeCheck {
   private static final BigInteger TWO = BigInteger.valueOf(2);
   private static final Pattern DECIMAL_FORM = Pattern.compile("\\A([0-9]+)(?:\\.([0-9]+))?\\z");
 
+  /** Input fields for {@link #check(NfeCheckInput)} (nfeCheck.R1 to nfeCheck.R3). */
+  public record NfeCheckInput(
+      @Nullable String accessKey,
+      @Nullable String issuerCnpj,
+      @Nullable String recipientDocument,
+      long productsTotalCents,
+      long discountCents,
+      long icmsDesonCents,
+      long additionsCents,
+      long invoiceTotalCents) {}
+
+  /** Input fields for {@link #checkItem(NfeCheckItemInput)} (nfeCheck.R4). */
+  public record NfeCheckItemInput(
+      @Nullable String ncmCode,
+      @Nullable String cfopCode,
+      @Nullable String taxSituation,
+      @Nullable String quantity,
+      @Nullable String unitPrice,
+      long itemTotalCents) {}
+
   private NfeCheck() {}
 
   /**
@@ -35,15 +55,15 @@ public final class NfeCheck {
    * Checks access key, issuer/recipient documents, and MOC 7.0 W16-10 total over already-read NF-e
    * fields, returning issue codes in fixed order (nfeCheck.R3).
    */
-  public static List<String> check(
-      @Nullable String accessKey,
-      @Nullable String issuerCnpj,
-      @Nullable String recipientDocument,
-      long productsTotalCents,
-      long discountCents,
-      long icmsDesonCents,
-      long additionsCents,
-      long invoiceTotalCents) {
+  public static List<String> check(NfeCheckInput fields) {
+    String accessKey = fields.accessKey();
+    String issuerCnpj = fields.issuerCnpj();
+    String recipientDocument = fields.recipientDocument();
+    long productsTotalCents = fields.productsTotalCents();
+    long discountCents = fields.discountCents();
+    long icmsDesonCents = fields.icmsDesonCents();
+    long additionsCents = fields.additionsCents();
+    long invoiceTotalCents = fields.invoiceTotalCents();
     List<String> issues = new ArrayList<>();
     boolean keyValid = NfeKey.isValid(accessKey);
     if (!keyValid) {
@@ -88,13 +108,13 @@ public final class NfeCheck {
    * 0.01 tolerance per MOC 7.0 I11-10) of one NF-e item, returning issue codes in fixed order
    * (nfeCheck.R4).
    */
-  public static List<String> checkItem(
-      @Nullable String ncmCode,
-      @Nullable String cfopCode,
-      @Nullable String taxSituation,
-      @Nullable String quantity,
-      @Nullable String unitPrice,
-      long itemTotalCents) {
+  public static List<String> checkItem(NfeCheckItemInput fields) {
+    String ncmCode = fields.ncmCode();
+    String cfopCode = fields.cfopCode();
+    String taxSituation = fields.taxSituation();
+    String quantity = fields.quantity();
+    String unitPrice = fields.unitPrice();
+    long itemTotalCents = fields.itemTotalCents();
     List<String> issues = new ArrayList<>();
     if (!Ncm.isValid(ncmCode)) {
       issues.add("invalid_ncm");

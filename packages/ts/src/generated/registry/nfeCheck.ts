@@ -10,31 +10,13 @@ export const entries: Readonly<Record<string, Entry>> = {
       nfeCheck.expectedTotal(a[0] as number, a[1] as number, a[2] as number, a[3] as number),
   },
   "nfeCheck.check": {
-    params: 8,
+    params: 1,
     options: [],
-    call: (a) =>
-      nfeCheck.check(
-        a[0] as string,
-        a[1] as string,
-        a[2] as string,
-        a[3] as number,
-        a[4] as number,
-        a[5] as number,
-        a[6] as number,
-        a[7] as number,
-      ),
+    call: (a) => nfeCheck.check(a[0] as nfeCheck.NfeCheckInput),
   },
   "nfeCheck.checkItem": {
-    params: 6,
+    params: 1,
     options: [],
-    call: (a) =>
-      nfeCheck.checkItem(
-        a[0] as string,
-        a[1] as string,
-        a[2] as string,
-        a[3] as string,
-        a[4] as string,
-        a[5] as number,
-      ),
+    call: (a) => nfeCheck.checkItem(a[0] as nfeCheck.NfeCheckItemInput),
   },
 };

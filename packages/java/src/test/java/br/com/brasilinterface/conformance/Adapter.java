@@ -48,7 +48,18 @@ final class Adapter {
    * the library's own rule answers (DEC-336).
    */
   static long number(List<?> args, int index) {
-    Object value = args.get(index);
+    return asLong(args.get(index));
+  }
+
+  /**
+   * A whole-number field of a JSON object. Uses the same conversion as {@link #number(List, int)},
+   * returning -1 when absent, null or not a whole number so the library's own rule answers.
+   */
+  static long whole(Map<?, ?> json, String fn, String key) {
+    return asLong(json.get(key));
+  }
+
+  private static long asLong(@Nullable Object value) {
     if (value instanceof BigInteger big) {
       return big.signum() < 0 ? Long.MIN_VALUE : Long.MAX_VALUE;
     }

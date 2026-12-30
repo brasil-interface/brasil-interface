@@ -3,50 +3,97 @@ import { nfeCheck } from "../src/index.js";
 
 describe("nfeCheck", () => {
   it("computes expectedTotal per MOC 7.0 W16-10", () => {
-    expect(nfeCheck.expectedTotal(10000, 500, 200, 1700)).toBe(11000);
+    expect(nfeCheck.expectedTotal(10_000, 500, 200, 1700)).toBe(11_000);
     expect(() => nfeCheck.expectedTotal(-1, 0, 0, 0)).toThrow();
   });
 
   it("checks access key, issuer, recipient, and totals", () => {
     expect(
-      nfeCheck.check(
-        "35260747300005000101550010000000011000000013",
-        "47.300.005/0001-01",
-        "",
-        10000,
-        500,
-        0,
-        500,
-        10000,
-      ),
+      nfeCheck.check({
+        accessKey: "35260747300005000101550010000000011000000013",
+        issuerCnpj: "47.300.005/0001-01",
+        recipientDocument: "",
+        productsTotalCents: 10_000,
+        discountCents: 500,
+        icmsDesonCents: 0,
+        additionsCents: 500,
+        invoiceTotalCents: 10_000,
+      }),
     ).toEqual([]);
     expect(
-      nfeCheck.check(
-        "35260747300005000101550010000000011000000013",
-        "11.222.333/0001-81",
-        "",
-        10000,
-        0,
-        0,
-        0,
-        10000,
-      ),
+      nfeCheck.check({
+        accessKey: "35260747300005000101550010000000011000000013",
+        issuerCnpj: "11.222.333/0001-81",
+        recipientDocument: "",
+        productsTotalCents: 10_000,
+        discountCents: 0,
+        icmsDesonCents: 0,
+        additionsCents: 0,
+        invoiceTotalCents: 10_000,
+      }),
     ).toEqual(["issuer_key_mismatch"]);
   });
 
   it("checks item NCM, CFOP, CST/CSOSN, and decimal item total with R$ 0.01 tolerance", () => {
-    expect(nfeCheck.checkItem("01012100", "5102", "000", "2.5", "10.00", 2500)).toEqual([]);
-    expect(nfeCheck.checkItem("01012100", "5102", "101", "3", "0.3333", 100)).toEqual([]);
-    expect(nfeCheck.checkItem("01012100", "5102", "000", "2", "10.00", 2001)).toEqual([]);
-    expect(nfeCheck.checkItem("01012100", "5102", "000", "2", "10.00", 1999)).toEqual([]);
-    expect(nfeCheck.checkItem("01012100", "5102", "000", "2", "10.00", 2002)).toEqual([
-      "item_total_mismatch",
-    ]);
-    expect(nfeCheck.checkItem("00000000", "9999", "99", "2", "10.00", 2500)).toEqual([
-      "invalid_ncm",
-      "invalid_cfop",
-      "invalid_tax_situation",
-      "item_total_mismatch",
-    ]);
+    expect(
+      nfeCheck.checkItem({
+        ncmCode: "01012100",
+        cfopCode: "5102",
+        taxSituation: "000",
+        quantity: "2.5",
+        unitPrice: "10.00",
+        itemTotalCents: 2500,
+      }),
+    ).toEqual([]);
+    expect(
+      nfeCheck.checkItem({
+        ncmCode: "01012100",
+        cfopCode: "5102",
+        taxSituation: "101",
+        quantity: "3",
+        unitPrice: "0.3333",
+        itemTotalCents: 100,
+      }),
+    ).toEqual([]);
+    expect(
+      nfeCheck.checkItem({
+        ncmCode: "01012100",
+        cfopCode: "5102",
+        taxSituation: "000",
+        quantity: "2",
+        unitPrice: "10.00",
+        itemTotalCents: 2001,
+      }),
+    ).toEqual([]);
+    expect(
+      nfeCheck.checkItem({
+        ncmCode: "01012100",
+        cfopCode: "5102",
+        taxSituation: "000",
+        quantity: "2",
+        unitPrice: "10.00",
+        itemTotalCents: 1999,
+      }),
+    ).toEqual([]);
+    expect(
+      nfeCheck.checkItem({
+        ncmCode: "01012100",
+        cfopCode: "5102",
+        taxSituation: "000",
+        quantity: "2",
+        unitPrice: "10.00",
+        itemTotalCents: 2002,
+      }),
+    ).toEqual(["item_total_mismatch"]);
+    expect(
+      nfeCheck.checkItem({
+        ncmCode: "00000000",
+        cfopCode: "9999",
+        taxSituation: "99",
+        quantity: "2",
+        unitPrice: "10.00",
+        itemTotalCents: 2500,
+      }),
+    ).toEqual(["invalid_ncm", "invalid_cfop", "invalid_tax_situation", "item_total_mismatch"]);
   });
 });

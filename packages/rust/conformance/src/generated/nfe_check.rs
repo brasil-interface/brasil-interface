@@ -4,5 +4,5 @@
 use brasil_interface::{Error, nfe_check};
 
 const _: fn(i64, i64, i64, i64) -> Result<i64, Error> = nfe_check::expected_total;
-const _: fn(&str, &str, &str, i64, i64, i64, i64, i64) -> Vec<String> = nfe_check::check;
-const _: fn(&str, &str, &str, &str, &str, i64) -> Vec<String> = nfe_check::check_item;
+const _: fn(&nfe_check::NfeCheckInput) -> Vec<String> = nfe_check::check;
+const _: fn(&nfe_check::NfeCheckItemInput) -> Vec<String> = nfe_check::check_item;

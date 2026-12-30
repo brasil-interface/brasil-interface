@@ -5,7 +5,7 @@
 module BrasilInterface
   REGISTRY.merge!({
     "nfeCheck.expectedTotal" => [->(args, _opts) { NfeCheck.public_send(:expected_total, *args) }, 4, %w[]],
-    "nfeCheck.check" => [->(args, _opts) { NfeCheck.public_send(:check, *args) }, 8, %w[]],
-    "nfeCheck.checkItem" => [->(args, _opts) { NfeCheck.public_send(:check_item, *args) }, 6, %w[]]
+    "nfeCheck.check" => [->(args, _opts) { NfeCheck.public_send(:check, Wire.record("nfeCheck.check", NfeCheck::NfeCheckInput, args[0])) }, 1, %w[]],
+    "nfeCheck.checkItem" => [->(args, _opts) { NfeCheck.public_send(:check_item, Wire.record("nfeCheck.checkItem", NfeCheck::NfeCheckItemInput, args[0])) }, 1, %w[]]
   })
 end

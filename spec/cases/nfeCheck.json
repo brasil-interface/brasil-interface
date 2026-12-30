@@ -7,14 +7,16 @@
    "id": "nfeCheck.check.0001",
    "fn": "nfeCheck.check",
    "args": [
-    "35260747300005000101550010000000011000000013",
-    "47.300.005/0001-01",
-    "",
-    10000,
-    500,
-    0,
-    500,
-    10000
+    {
+     "accessKey": "35260747300005000101550010000000011000000013",
+     "issuerCnpj": "47.300.005/0001-01",
+     "recipientDocument": "",
+     "productsTotalCents": 10000,
+     "discountCents": 500,
+     "icmsDesonCents": 0,
+     "additionsCents": 500,
+     "invoiceTotalCents": 10000
+    }
    ],
    "expect": {
     "returns": []
@@ -33,14 +35,16 @@
    "id": "nfeCheck.check.0002",
    "fn": "nfeCheck.check",
    "args": [
-    "35260747300005000101550010000000011000000014",
-    "47300005000102",
-    "123",
-    10000,
-    0,
-    0,
-    0,
-    9999
+    {
+     "accessKey": "35260747300005000101550010000000011000000014",
+     "issuerCnpj": "47300005000102",
+     "recipientDocument": "123",
+     "productsTotalCents": 10000,
+     "discountCents": 0,
+     "icmsDesonCents": 0,
+     "additionsCents": 0,
+     "invoiceTotalCents": 9999
+    }
    ],
    "expect": {
     "returns": [
@@ -63,14 +67,16 @@
    "id": "nfeCheck.check.0003",
    "fn": "nfeCheck.check",
    "args": [
-    "35260747300005000101550010000000011000000013",
-    "11.222.333/0001-81",
-    "",
-    10000,
-    0,
-    0,
-    0,
-    10000
+    {
+     "accessKey": "35260747300005000101550010000000011000000013",
+     "issuerCnpj": "11.222.333/0001-81",
+     "recipientDocument": "",
+     "productsTotalCents": 10000,
+     "discountCents": 0,
+     "icmsDesonCents": 0,
+     "additionsCents": 0,
+     "invoiceTotalCents": 10000
+    }
    ],
    "expect": {
     "returns": [
@@ -89,14 +95,16 @@
    "id": "nfeCheck.check.0004",
    "fn": "nfeCheck.check",
    "args": [
-    "35260747300005000101550010000000011000000013",
-    "47300005000101",
-    "",
-    -100,
-    0,
-    0,
-    0,
-    -100
+    {
+     "accessKey": "35260747300005000101550010000000011000000013",
+     "issuerCnpj": "47300005000101",
+     "recipientDocument": "",
+     "productsTotalCents": -100,
+     "discountCents": 0,
+     "icmsDesonCents": 0,
+     "additionsCents": 0,
+     "invoiceTotalCents": -100
+    }
    ],
    "expect": {
     "returns": [
@@ -116,12 +124,14 @@
    "id": "nfeCheck.checkItem.0001",
    "fn": "nfeCheck.checkItem",
    "args": [
-    "01012100",
-    "5102",
-    "000",
-    "2.5",
-    "10.00",
-    2500
+    {
+     "ncmCode": "01012100",
+     "cfopCode": "5102",
+     "taxSituation": "000",
+     "quantity": "2.5",
+     "unitPrice": "10.00",
+     "itemTotalCents": 2500
+    }
    ],
    "expect": {
     "returns": []
@@ -139,12 +149,14 @@
    "id": "nfeCheck.checkItem.0002",
    "fn": "nfeCheck.checkItem",
    "args": [
-    "01012100",
-    "5102",
-    "101",
-    "3",
-    "0.3333",
-    100
+    {
+     "ncmCode": "01012100",
+     "cfopCode": "5102",
+     "taxSituation": "101",
+     "quantity": "3",
+     "unitPrice": "0.3333",
+     "itemTotalCents": 100
+    }
    ],
    "expect": {
     "returns": []
@@ -162,12 +174,14 @@
    "id": "nfeCheck.checkItem.0003",
    "fn": "nfeCheck.checkItem",
    "args": [
-    "01012100",
-    "5102",
-    "000",
-    "2",
-    "10.00",
-    2001
+    {
+     "ncmCode": "01012100",
+     "cfopCode": "5102",
+     "taxSituation": "000",
+     "quantity": "2",
+     "unitPrice": "10.00",
+     "itemTotalCents": 2001
+    }
    ],
    "expect": {
     "returns": []
@@ -185,12 +199,14 @@
    "id": "nfeCheck.checkItem.0004",
    "fn": "nfeCheck.checkItem",
    "args": [
-    "01012100",
-    "5102",
-    "000",
-    "2",
-    "10.00",
-    1999
+    {
+     "ncmCode": "01012100",
+     "cfopCode": "5102",
+     "taxSituation": "000",
+     "quantity": "2",
+     "unitPrice": "10.00",
+     "itemTotalCents": 1999
+    }
    ],
    "expect": {
     "returns": []
@@ -208,12 +224,14 @@
    "id": "nfeCheck.checkItem.0005",
    "fn": "nfeCheck.checkItem",
    "args": [
-    "01012100",
-    "5102",
-    "000",
-    "2",
-    "10.00",
-    2002
+    {
+     "ncmCode": "01012100",
+     "cfopCode": "5102",
+     "taxSituation": "000",
+     "quantity": "2",
+     "unitPrice": "10.00",
+     "itemTotalCents": 2002
+    }
    ],
    "expect": {
     "returns": [
@@ -233,12 +251,14 @@
    "id": "nfeCheck.checkItem.0006",
    "fn": "nfeCheck.checkItem",
    "args": [
-    "00000000",
-    "9999",
-    "99",
-    "2",
-    "10.00",
-    2500
+    {
+     "ncmCode": "00000000",
+     "cfopCode": "9999",
+     "taxSituation": "99",
+     "quantity": "2",
+     "unitPrice": "10.00",
+     "itemTotalCents": 2500
+    }
    ],
    "expect": {
     "returns": [

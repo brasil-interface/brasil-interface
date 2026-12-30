@@ -10,22 +10,10 @@ typedef PinNfeCheckExpectedTotal = int Function(
 const PinNfeCheckExpectedTotal pinNfeCheckExpectedTotal =
     nfe_check.expectedTotal;
 typedef PinNfeCheckCheck = List<String> Function(
-  String accessKey,
-  String issuerCnpj,
-  String recipientDocument,
-  int productsTotalCents,
-  int discountCents,
-  int icmsDesonCents,
-  int additionsCents,
-  int invoiceTotalCents,
+  nfe_check.NfeCheckInput fields,
 );
 const PinNfeCheckCheck pinNfeCheckCheck = nfe_check.check;
 typedef PinNfeCheckCheckItem = List<String> Function(
-  String ncmCode,
-  String cfopCode,
-  String taxSituation,
-  String quantity,
-  String unitPrice,
-  int itemTotalCents,
+  nfe_check.NfeCheckItemInput fields,
 );
 const PinNfeCheckCheckItem pinNfeCheckCheckItem = nfe_check.checkItem;

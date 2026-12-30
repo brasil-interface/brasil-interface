@@ -8,23 +8,7 @@ type PinNfeCheckExpectedTotal = (
   additionsCents: number,
 ) => number;
 export const pinNfeCheckExpectedTotal: PinNfeCheckExpectedTotal = nfeCheck.expectedTotal;
-type PinNfeCheckCheck = (
-  accessKey: string,
-  issuerCnpj: string,
-  recipientDocument: string,
-  productsTotalCents: number,
-  discountCents: number,
-  icmsDesonCents: number,
-  additionsCents: number,
-  invoiceTotalCents: number,
-) => readonly string[];
+type PinNfeCheckCheck = (fields: nfeCheck.NfeCheckInput) => readonly string[];
 export const pinNfeCheckCheck: PinNfeCheckCheck = nfeCheck.check;
-type PinNfeCheckCheckItem = (
-  ncmCode: string,
-  cfopCode: string,
-  taxSituation: string,
-  quantity: string,
-  unitPrice: string,
-  itemTotalCents: number,
-) => readonly string[];
+type PinNfeCheckCheckItem = (fields: nfeCheck.NfeCheckItemInput) => readonly string[];
 export const pinNfeCheckCheckItem: PinNfeCheckCheckItem = nfeCheck.checkItem;

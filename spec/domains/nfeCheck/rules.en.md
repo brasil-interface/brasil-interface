@@ -19,8 +19,8 @@ Pre-send validation over already-read NF-e fields (access key, issuer CNPJ, opti
 | Spec id | Kind | Signature (canonical) | Options | Errors |
 |---|---|---|---|---|
 | `nfeCheck.expectedTotal` | convert | `(productsTotalCents: int, discountCents: int, icmsDesonCents: int, additionsCents: int) -> int` | none | `invalid_input` |
-| `nfeCheck.check` | inspect | `(accessKey: string, issuerCnpj: string, recipientDocument: string, productsTotalCents: int, discountCents: int, icmsDesonCents: int, additionsCents: int, invoiceTotalCents: int) -> list<string>` | none | none |
-| `nfeCheck.checkItem` | inspect | `(ncmCode: string, cfopCode: string, taxSituation: string, quantity: decimal, unitPrice: decimal, itemTotalCents: int) -> list<string>` | none | none |
+| `nfeCheck.check` | inspect | `(fields: record<NfeCheckInput>) -> list<string>` | none | none |
+| `nfeCheck.checkItem` | inspect | `(fields: record<NfeCheckItemInput>) -> list<string>` | none | none |
 
 ## Rules
 

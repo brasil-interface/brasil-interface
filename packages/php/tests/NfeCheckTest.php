@@ -7,6 +7,8 @@ namespace BrasilInterface\Tests;
 use BrasilInterface\BrasilInterfaceException;
 use BrasilInterface\ErrorKind;
 use BrasilInterface\NfeCheck;
+use BrasilInterface\NfeCheckInput;
+use BrasilInterface\NfeCheckItemInput;
 use PHPUnit\Framework\TestCase;
 
 final class NfeCheckTest extends TestCase
@@ -45,17 +47,17 @@ final class NfeCheckTest extends TestCase
 
     public function testCheckReturnsEmptyListForValidFields(): void
     {
-        self::assertSame([], NfeCheck::check(self::VALID_KEY, self::VALID_CNPJ, '', 10000, 500, 0, 500, 10000));
-        self::assertSame([], NfeCheck::check(self::VALID_KEY, self::VALID_CNPJ, '   ', 10000, 0, 0, 0, 10000));
-        self::assertSame([], NfeCheck::check(self::VALID_KEY, self::VALID_CNPJ, self::VALID_CPF, 10000, 0, 0, 0, 10000));
-        self::assertSame([], NfeCheck::check(self::VALID_KEY, self::VALID_CNPJ, self::OTHER_CNPJ, 10000, 0, 0, 0, 10000));
+        self::assertSame([], NfeCheck::check(new NfeCheckInput(self::VALID_KEY, self::VALID_CNPJ, '', 10000, 500, 0, 500, 10000)));
+        self::assertSame([], NfeCheck::check(new NfeCheckInput(self::VALID_KEY, self::VALID_CNPJ, '   ', 10000, 0, 0, 0, 10000)));
+        self::assertSame([], NfeCheck::check(new NfeCheckInput(self::VALID_KEY, self::VALID_CNPJ, self::VALID_CPF, 10000, 0, 0, 0, 10000)));
+        self::assertSame([], NfeCheck::check(new NfeCheckInput(self::VALID_KEY, self::VALID_CNPJ, self::OTHER_CNPJ, 10000, 0, 0, 0, 10000)));
     }
 
     public function testCheckReportsIssuesInFixedOrder(): void
     {
         self::assertSame(
             ['invalid_access_key', 'invalid_issuer_cnpj', 'invalid_recipient_document', 'total_mismatch'],
-            NfeCheck::check(
+            NfeCheck::check(new NfeCheckInput(
                 '35260747300005000101550010000000011000000014',
                 '47300005000102',
                 '123',
@@ -64,94 +66,90 @@ final class NfeCheckTest extends TestCase
                 0,
                 0,
                 9999,
-            ),
+            )),
         );
         self::assertSame(
             ['issuer_key_mismatch'],
-            NfeCheck::check(self::VALID_KEY, self::OTHER_CNPJ, '', 10000, 0, 0, 0, 10000),
+            NfeCheck::check(new NfeCheckInput(self::VALID_KEY, self::OTHER_CNPJ, '', 10000, 0, 0, 0, 10000)),
         );
         self::assertSame(
             ['negative_amount'],
-            NfeCheck::check(self::VALID_KEY, '47300005000101', '', -100, 0, 0, 0, -100),
+            NfeCheck::check(new NfeCheckInput(self::VALID_KEY, '47300005000101', '', -100, 0, 0, 0, -100)),
         );
         self::assertSame(
             ['negative_amount'],
-            NfeCheck::check(self::VALID_KEY, '47300005000101', '', 100, 0, 0, 0, -1),
+            NfeCheck::check(new NfeCheckInput(self::VALID_KEY, '47300005000101', '', 100, 0, 0, 0, -1)),
         );
     }
 
     public function testCheckItemReturnsEmptyListForValidFields(): void
     {
-        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '000', '2.5', '10.00', 2500));
-        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '101', '3', '0.3333', 100));
-        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '102', '0', '10.00', 0));
-        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '000', '2', '10.00', 2001));
-        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '000', '2', '10.00', 1999));
-        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '000', " \u{00A0}2.5\t", '10.00', 2500));
+        self::assertSame([], NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '2.5', '10.00', 2500)));
+        self::assertSame([], NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '101', '3', '0.3333', 100)));
+        self::assertSame([], NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '102', '0', '10.00', 0)));
+        self::assertSame([], NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '2', '10.00', 2001)));
+        self::assertSame([], NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '2', '10.00', 1999)));
+        self::assertSame([], NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', " \u{00A0}2.5\t", '10.00', 2500)));
         // HALF_EVEN tie checks: 0.5 -> 0 (even), 1.5 -> 2 (even), 2.5 -> 2 (even), 0.50000001 -> 1.
-        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '000', '1', '0.005', 0));
-        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '000', '1', '0.015', 2));
-        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '000', '1', '0.025', 2));
-        self::assertSame([], NfeCheck::checkItem('01012100', '5102', '000', '1', '0.0050000001', 1));
+        self::assertSame([], NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '1', '0.005', 0)));
+        self::assertSame([], NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '1', '0.015', 2)));
+        self::assertSame([], NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '1', '0.025', 2)));
+        self::assertSame([], NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '1', '0.0050000001', 1)));
     }
 
     public function testCheckItemReportsIssuesInFixedOrder(): void
     {
         self::assertSame(
             ['invalid_ncm', 'invalid_cfop', 'invalid_tax_situation', 'item_total_mismatch'],
-            NfeCheck::checkItem('00000000', '9999', '99', '2', '10.00', 2500),
+            NfeCheck::checkItem(new NfeCheckItemInput('00000000', '9999', '99', '2', '10.00', 2500)),
         );
         self::assertSame(
             ['item_total_mismatch'],
-            NfeCheck::checkItem('01012100', '5102', '000', '2', '10.00', 2002),
+            NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '2', '10.00', 2002)),
         );
         self::assertSame(
             ['item_total_mismatch'],
-            NfeCheck::checkItem('01012100', '5102', '000', '2', '10.00', 1998),
+            NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '2', '10.00', 1998)),
         );
         self::assertSame(
             ['item_total_mismatch'],
-            NfeCheck::checkItem('01012100', '5102', '000', '99999999999.9999', '99999999999.9999999999', \PHP_INT_MAX),
+            NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '99999999999.9999', '99999999999.9999999999', \PHP_INT_MAX)),
         );
         self::assertSame(
             ['item_total_mismatch'],
-            NfeCheck::checkItem('01012100', '5102', '000', '0', '10.00', 2),
+            NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '0', '10.00', 2)),
         );
         self::assertSame(
             ['negative_amount'],
-            NfeCheck::checkItem('01012100', '5102', '000', '-1', '10.00', 1000),
+            NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '-1', '10.00', 1000)),
         );
         self::assertSame(
             ['negative_amount'],
-            NfeCheck::checkItem('01012100', '5102', '000', '2', '-10.00', 2000),
+            NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '2', '-10.00', 2000)),
         );
         self::assertSame(
             ['negative_amount'],
-            NfeCheck::checkItem('01012100', '5102', '000', '2', '10.00', -1),
+            NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '2', '10.00', -1)),
         );
         self::assertSame(
             ['negative_amount'],
-            NfeCheck::checkItem('01012100', '5102', '000', '123456789012', '1', 0),
+            NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '123456789012', '1', 0)),
         );
         self::assertSame(
             ['negative_amount'],
-            NfeCheck::checkItem('01012100', '5102', '000', '1.12345', '1', 0),
+            NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '1.12345', '1', 0)),
         );
         self::assertSame(
             ['negative_amount'],
-            NfeCheck::checkItem('01012100', '5102', '000', '1', '1.12345678901', 0),
+            NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '1', '1.12345678901', 0)),
         );
         self::assertSame(
             ['negative_amount'],
-            NfeCheck::checkItem('01012100', '5102', '000', '1,5', '10.00', 1500),
+            NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '1,5', '10.00', 1500)),
         );
         self::assertSame(
             ['negative_amount'],
-            NfeCheck::checkItem('01012100', '5102', '000', "\xFF", '10.00', 0),
-        );
-        self::assertSame(
-            ['negative_amount'],
-            NfeCheck::checkItem('01012100', '5102', '000', '1', '10.00', 1.5),
+            NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', "\xFF", '10.00', 0)),
         );
     }
 }

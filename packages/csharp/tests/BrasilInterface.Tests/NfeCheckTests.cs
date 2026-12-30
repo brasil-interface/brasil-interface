@@ -30,6 +30,40 @@ public class NfeCheckTests
         Assert.Equal("nfeCheck.R1", e.Rule);
     }
 
+    private static IReadOnlyList<string> Check(
+        string? accessKey,
+        string? issuerCnpj,
+        string? recipientDocument,
+        long productsTotalCents,
+        long discountCents,
+        long icmsDesonCents,
+        long additionsCents,
+        long invoiceTotalCents) =>
+        NfeCheck.Check(new NfeCheckInput(
+            accessKey,
+            issuerCnpj,
+            recipientDocument,
+            productsTotalCents,
+            discountCents,
+            icmsDesonCents,
+            additionsCents,
+            invoiceTotalCents));
+
+    private static IReadOnlyList<string> CheckItem(
+        string? ncmCode,
+        string? cfopCode,
+        string? taxSituation,
+        string? quantity,
+        string? unitPrice,
+        long itemTotalCents) =>
+        NfeCheck.CheckItem(new NfeCheckItemInput(
+            ncmCode,
+            cfopCode,
+            taxSituation,
+            quantity,
+            unitPrice,
+            itemTotalCents));
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
@@ -37,27 +71,27 @@ public class NfeCheckTests
     [InlineData(ValidCpf)]
     [InlineData(OtherIssuer)]
     public void CheckReturnsEmptyForValidFields(string? recipient) =>
-        Assert.Empty(NfeCheck.Check(ValidKey, ValidIssuer, recipient, 10000, 500, 0, 500, 10000));
+        Assert.Empty(Check(ValidKey, ValidIssuer, recipient, 10000, 500, 0, 500, 10000));
 
     [Fact]
     public void CheckReportsIssuesInFixedOrder() =>
         Assert.Equal(
             ["invalid_access_key", "invalid_issuer_cnpj", "invalid_recipient_document", "total_mismatch"],
-            NfeCheck.Check("35260747300005000101550010000000011000000014", "47300005000102", "123", 10000, 0, 0, 0, 9999));
+            Check("35260747300005000101550010000000011000000014", "47300005000102", "123", 10000, 0, 0, 0, 9999));
 
     [Fact]
     public void CheckReportsIssuerKeyMismatchOnlyWhenBothValid()
     {
-        Assert.Equal(["issuer_key_mismatch"], NfeCheck.Check(ValidKey, OtherIssuer, "", 10000, 0, 0, 0, 10000));
-        Assert.Equal(["invalid_access_key"], NfeCheck.Check("bad", OtherIssuer, "", 10000, 0, 0, 0, 10000));
-        Assert.Equal(["invalid_issuer_cnpj"], NfeCheck.Check(ValidKey, "bad", "", 10000, 0, 0, 0, 10000));
+        Assert.Equal(["issuer_key_mismatch"], Check(ValidKey, OtherIssuer, "", 10000, 0, 0, 0, 10000));
+        Assert.Equal(["invalid_access_key"], Check("bad", OtherIssuer, "", 10000, 0, 0, 0, 10000));
+        Assert.Equal(["invalid_issuer_cnpj"], Check(ValidKey, "bad", "", 10000, 0, 0, 0, 10000));
     }
 
     [Fact]
     public void CheckReportsNegativeAmountWithoutTotalMismatch()
     {
-        Assert.Equal(["negative_amount"], NfeCheck.Check(ValidKey, ValidIssuer, "", -100, 0, 0, 0, -100));
-        Assert.Equal(["negative_amount"], NfeCheck.Check(ValidKey, ValidIssuer, "", 100, 0, 0, 0, -1));
+        Assert.Equal(["negative_amount"], Check(ValidKey, ValidIssuer, "", -100, 0, 0, 0, -100));
+        Assert.Equal(["negative_amount"], Check(ValidKey, ValidIssuer, "", 100, 0, 0, 0, -1));
     }
 
     [Theory]
@@ -67,17 +101,17 @@ public class NfeCheckTests
     [InlineData("000", "2", "10.00", 2001)]
     [InlineData("000", "2", "10.00", 1999)]
     public void CheckItemReturnsEmptyForValidCstAndCsosn(string taxSituation, string quantity, string unitPrice, long total) =>
-        Assert.Empty(NfeCheck.CheckItem("01012100", "5102", taxSituation, quantity, unitPrice, total));
+        Assert.Empty(CheckItem("01012100", "5102", taxSituation, quantity, unitPrice, total));
 
     [Fact]
     public void CheckItemReportsIssuesInFixedOrder()
     {
         Assert.Equal(
             ["invalid_ncm", "invalid_cfop", "invalid_tax_situation", "item_total_mismatch"],
-            NfeCheck.CheckItem("00000000", "9999", "99", "2", "10.00", 2500));
+            CheckItem("00000000", "9999", "99", "2", "10.00", 2500));
         Assert.Equal(
             ["item_total_mismatch"],
-            NfeCheck.CheckItem("01012100", "5102", "000", "2", "10.00", 2002));
+            CheckItem("01012100", "5102", "000", "2", "10.00", 2002));
     }
 
     [Theory]
@@ -90,15 +124,15 @@ public class NfeCheckTests
     [InlineData("1,5", "10.00", 0)]
     [InlineData(null, "10.00", 0)]
     public void CheckItemReportsNegativeAmountWithoutTotalMismatch(string? quantity, string? unitPrice, long total) =>
-        Assert.Equal(["negative_amount"], NfeCheck.CheckItem("01012100", "5102", "000", quantity, unitPrice, total));
+        Assert.Equal(["negative_amount"], CheckItem("01012100", "5102", "000", quantity, unitPrice, total));
 
     [Fact]
     public void CheckItemRoundsHalfEvenAndDoesNotOverflow()
     {
-        Assert.Empty(NfeCheck.CheckItem("01012100", "5102", "000", "1", "0.025", 2));
-        Assert.Equal(["item_total_mismatch"], NfeCheck.CheckItem("01012100", "5102", "000", "1", "0.025", 4));
-        Assert.Empty(NfeCheck.CheckItem("01012100", "5102", "000", "1", "0.035", 4));
-        Assert.Equal(["item_total_mismatch"], NfeCheck.CheckItem("01012100", "5102", "000", "1", "0.035", 2));
-        Assert.Equal(["item_total_mismatch"], NfeCheck.CheckItem("01012100", "5102", "000", "99999999999", "99999999999", 0));
+        Assert.Empty(CheckItem("01012100", "5102", "000", "1", "0.025", 2));
+        Assert.Equal(["item_total_mismatch"], CheckItem("01012100", "5102", "000", "1", "0.025", 4));
+        Assert.Empty(CheckItem("01012100", "5102", "000", "1", "0.035", 4));
+        Assert.Equal(["item_total_mismatch"], CheckItem("01012100", "5102", "000", "1", "0.035", 2));
+        Assert.Equal(["item_total_mismatch"], CheckItem("01012100", "5102", "000", "99999999999", "99999999999", 0));
     }
 }

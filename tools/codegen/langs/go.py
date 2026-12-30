@@ -25,6 +25,8 @@ READERS = {
     "siconfi.RreoQuery": "argRreoQuery",
     "siconfi.RgfQuery": "argRgfQuery",
     "siconfi.DcaQuery": "argDcaQuery",
+    "nfecheck.Input": "argNfeCheckInput",
+    "nfecheck.ItemInput": "argNfeCheckItemInput",
 }
 # The rule of a uf argument that is not text: C-NORM-9, except where a domain names its own (state.R5).
 UF_RULES = {"state": "state.R5"}
@@ -117,6 +119,24 @@ def result_types(d: model.Domain, f: model.Function) -> list[str]:
     return [f"*{go}", "error"] if f.can_fail else [go, "bool"]
 
 
+HUGE_PARAM_BYTES = 80
+STRING_BYTES = 16
+WORD_BYTES = 8
+
+
+def param_type(d: model.Domain, t: str) -> str:
+    """Return the Go parameter type, using a pointer for structs >= 80 bytes (gocritic hugeParam)."""
+    go = go_type(d, t)
+    name = model.record_name(t)
+    if name is not None:
+        size = sum(
+            STRING_BYTES if ft in {"string", "decimal", "date", "uf"} else WORD_BYTES for ft in d.types[name].values()
+        )
+        if size >= HUGE_PARAM_BYTES:
+            return f"*{go}"
+    return go
+
+
 def pin(d: model.Domain, f: model.Function) -> tuple[str, str]:
     """Return the pinned signature of a function and the native function it must equal."""
     params = ["context.Context"] if d.package == "apis" else []
@@ -179,7 +199,7 @@ def adapter(d: model.Domain, f: model.Function) -> list[str]:
     if f.options:
         out += option_lines(d, f)
     for i, p in enumerate(f.params):
-        go = go_type(d, p["type"])
+        go = param_type(d, p["type"])
         uf = p["name"] == "uf"
         record = model.record_name(p["type"])
         if record is not None and go in READERS:

@@ -8,6 +8,30 @@ import * as cst from "./cst.js";
 import * as ncm from "./ncm.js";
 import * as nfeKey from "./nfeKey.js";
 
+/** Input fields for {@link check} (`nfeCheck.R1`-`nfeCheck.R3`). */
+export interface NfeCheckInput {
+  readonly accessKey: string;
+  readonly issuerCnpj: string;
+  readonly recipientDocument: string;
+  readonly productsTotalCents: number;
+  readonly discountCents: number;
+  readonly icmsDesonCents: number;
+  readonly additionsCents: number;
+  readonly invoiceTotalCents: number;
+}
+
+/** Input fields for {@link checkItem} (`nfeCheck.R4`). */
+export interface NfeCheckItemInput {
+  readonly ncmCode: string;
+  readonly cfopCode: string;
+  readonly taxSituation: string;
+  readonly quantity: string;
+  readonly unitPrice: string;
+  readonly itemTotalCents: number;
+}
+
+const DEC_RE = /^([0-9]+)(?:\.([0-9]+))?$/u;
+
 function isNonNegativeInt(value: number): boolean {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
@@ -22,10 +46,12 @@ export function expectedTotal(
   additionsCents: number,
 ): number {
   if (
-    !isNonNegativeInt(productsTotalCents) ||
-    !isNonNegativeInt(discountCents) ||
-    !isNonNegativeInt(icmsDesonCents) ||
-    !isNonNegativeInt(additionsCents)
+    !(
+      isNonNegativeInt(productsTotalCents) &&
+      isNonNegativeInt(discountCents) &&
+      isNonNegativeInt(icmsDesonCents) &&
+      isNonNegativeInt(additionsCents)
+    )
   ) {
     throw new BrasilInterfaceError(
       "invalid_input",
@@ -40,16 +66,17 @@ export function expectedTotal(
 /**
  * Checks access key, issuer/recipient documents, and MOC 7.0 W16-10 total over already-read NF-e fields (`nfeCheck.R3`).
  */
-export function check(
-  accessKey: string,
-  issuerCnpj: string,
-  recipientDocument: string,
-  productsTotalCents: number,
-  discountCents: number,
-  icmsDesonCents: number,
-  additionsCents: number,
-  invoiceTotalCents: number,
-): string[] {
+export function check(fields: NfeCheckInput): string[] {
+  const {
+    accessKey,
+    issuerCnpj,
+    recipientDocument,
+    productsTotalCents,
+    discountCents,
+    icmsDesonCents,
+    additionsCents,
+    invoiceTotalCents,
+  } = fields;
   const issues: string[] = [];
   const keyValid = nfeKey.isValid(accessKey);
   if (!keyValid) {
@@ -66,10 +93,12 @@ export function check(
       issues.push("issuer_key_mismatch");
     }
   }
-  if (typeof recipientDocument === "string" && trim(recipientDocument) !== "") {
-    if (!cpf.isValid(recipientDocument) && !cnpj.isValid(recipientDocument)) {
-      issues.push("invalid_recipient_document");
-    }
+  if (
+    typeof recipientDocument === "string" &&
+    trim(recipientDocument) !== "" &&
+    !(cpf.isValid(recipientDocument) || cnpj.isValid(recipientDocument))
+  ) {
+    issues.push("invalid_recipient_document");
   }
   const amountsOk =
     isNonNegativeInt(productsTotalCents) &&
@@ -77,13 +106,13 @@ export function check(
     isNonNegativeInt(icmsDesonCents) &&
     isNonNegativeInt(additionsCents) &&
     isNonNegativeInt(invoiceTotalCents);
-  if (!amountsOk) {
-    issues.push("negative_amount");
-  } else {
+  if (amountsOk) {
     const expected = productsTotalCents - discountCents - icmsDesonCents + additionsCents;
     if (invoiceTotalCents !== expected) {
       issues.push("total_mismatch");
     }
+  } else {
+    issues.push("negative_amount");
   }
   return issues;
 }
@@ -95,11 +124,11 @@ function parseDecimalScaled(value: string, maxInt: number, maxFrac: number): big
     return null;
   }
   const s = trim(value);
-  const match = /^([0-9]+)(?:\.([0-9]+))?$/u.exec(s);
-  if (match === null) {
+  const match = DEC_RE.exec(s);
+  if (match === null || match[1] === undefined) {
     return null;
   }
-  const intPart = match[1]!;
+  const intPart = match[1];
   const fracPart = match[2] ?? "";
   if (intPart.length > maxInt || fracPart.length > maxFrac) {
     return null;
@@ -120,14 +149,8 @@ function roundHalfEvenDiv(numerator: bigint, denom: bigint): bigint {
 /**
  * Checks NCM, CFOP, CST/CSOSN, and item total (`qCom * vUnCom` vs `vProd` with R$ 0.01 tolerance per MOC 7.0 I11-10) of one NF-e item (`nfeCheck.R4`).
  */
-export function checkItem(
-  ncmCode: string,
-  cfopCode: string,
-  taxSituation: string,
-  quantity: string,
-  unitPrice: string,
-  itemTotalCents: number,
-): string[] {
+export function checkItem(fields: NfeCheckItemInput): string[] {
+  const { ncmCode, cfopCode, taxSituation, quantity, unitPrice, itemTotalCents } = fields;
   const issues: string[] = [];
   if (!ncm.isValid(ncmCode)) {
     issues.push("invalid_ncm");
@@ -135,7 +158,7 @@ export function checkItem(
   if (!cfop.isValid(cfopCode)) {
     issues.push("invalid_cfop");
   }
-  if (!cst.isValid(taxSituation) && !csosn.isValid(taxSituation)) {
+  if (!(cst.isValid(taxSituation) || csosn.isValid(taxSituation))) {
     issues.push("invalid_tax_situation");
   }
   const qScaled = parseDecimalScaled(quantity, 11, 4);

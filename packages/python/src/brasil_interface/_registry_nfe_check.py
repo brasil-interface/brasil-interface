@@ -6,6 +6,7 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Final
 
 from brasil_interface import nfe_check
+from brasil_interface._json import record
 
 ENTRIES: Final[
     Mapping[str, tuple[Callable[[Sequence[Any], Mapping[str, Any]], object], int, tuple[str, ...]]]
@@ -16,13 +17,13 @@ ENTRIES: Final[
         (),
     ),
     "nfeCheck.check": (
-        lambda a, _o: nfe_check.check(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]),
-        8,
+        lambda a, _o: nfe_check.check(record("nfeCheck.check", nfe_check.NfeCheckInput, a[0])),
+        1,
         (),
     ),
     "nfeCheck.checkItem": (
-        lambda a, _o: nfe_check.check_item(a[0], a[1], a[2], a[3], a[4], a[5]),
-        6,
+        lambda a, _o: nfe_check.check_item(record("nfeCheck.checkItem", nfe_check.NfeCheckItemInput, a[0])),
+        1,
         (),
     ),
 }

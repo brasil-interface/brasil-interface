@@ -28,18 +28,7 @@ pin_nfe_check_expected_total: PinNfeCheckExpectedTotal = nfe_check.expected_tota
 class PinNfeCheckCheck(Protocol):
     """Signature of nfeCheck.check. pyright checks the library against it."""
 
-    def __call__(
-        self,
-        access_key: str,
-        issuer_cnpj: str,
-        recipient_document: str,
-        products_total_cents: int,
-        discount_cents: int,
-        icms_deson_cents: int,
-        additions_cents: int,
-        invoice_total_cents: int,
-        /,
-    ) -> list[str]:
+    def __call__(self, fields: nfe_check.NfeCheckInput, /) -> list[str]:
         """Call the function."""
         ...
 
@@ -50,16 +39,7 @@ pin_nfe_check_check: PinNfeCheckCheck = nfe_check.check
 class PinNfeCheckCheckItem(Protocol):
     """Signature of nfeCheck.checkItem. pyright checks the library against it."""
 
-    def __call__(
-        self,
-        ncm_code: str,
-        cfop_code: str,
-        tax_situation: str,
-        quantity: str,
-        unit_price: str,
-        item_total_cents: int,
-        /,
-    ) -> list[str]:
+    def __call__(self, fields: nfe_check.NfeCheckItemInput, /) -> list[str]:
         """Call the function."""
         ...
 

@@ -4,6 +4,40 @@ using System.Text.RegularExpressions;
 
 namespace BrasilInterface;
 
+/// <summary>Input fields for <see cref="NfeCheck.Check(NfeCheckInput?)"/> (nfeCheck.R1 to nfeCheck.R3).</summary>
+/// <param name="AccessKey">44-digit NF-e access key.</param>
+/// <param name="IssuerCnpj">Issuer CNPJ (formatted or digits).</param>
+/// <param name="RecipientDocument">Recipient CPF/CNPJ, or empty/null when absent.</param>
+/// <param name="ProductsTotalCents">Total value of products in cents.</param>
+/// <param name="DiscountCents">Total discount in cents.</param>
+/// <param name="IcmsDesonCents">Total ICMS desonerado in cents.</param>
+/// <param name="AdditionsCents">Sum of additions (vST + vFCPST + vFrete + vSeg + vOutro + vII + vIPI + vIPIDevol + vServ) in cents.</param>
+/// <param name="InvoiceTotalCents">Reported invoice total (vNF) in cents.</param>
+public sealed record NfeCheckInput(
+    string? AccessKey,
+    string? IssuerCnpj,
+    string? RecipientDocument,
+    long ProductsTotalCents,
+    long DiscountCents,
+    long IcmsDesonCents,
+    long AdditionsCents,
+    long InvoiceTotalCents);
+
+/// <summary>Input fields for <see cref="NfeCheck.CheckItem(NfeCheckItemInput?)"/> (nfeCheck.R4).</summary>
+/// <param name="NcmCode">8-digit NCM code.</param>
+/// <param name="CfopCode">4-digit CFOP code.</param>
+/// <param name="TaxSituation">CST or CSOSN code.</param>
+/// <param name="Quantity">Item quantity (qCom, decimal 11v0-4).</param>
+/// <param name="UnitPrice">Unit price (vUnCom, decimal 11v0-10).</param>
+/// <param name="ItemTotalCents">Reported item total (vProd) in cents.</param>
+public sealed record NfeCheckItemInput(
+    string? NcmCode,
+    string? CfopCode,
+    string? TaxSituation,
+    string? Quantity,
+    string? UnitPrice,
+    long ItemTotalCents);
+
 /// <summary>Pre-send NF-e field checker over already-read fields (nfeCheck.R1 to R4, DEC-451).</summary>
 public static class NfeCheck
 {
@@ -36,16 +70,17 @@ public static class NfeCheck
     /// Checks access key, issuer/recipient documents, and MOC 7.0 W16-10 total over already-read NF-e fields,
     /// returning issue codes in fixed order (nfeCheck.R3).
     /// </summary>
-    public static IReadOnlyList<string> Check(
-        string? accessKey,
-        string? issuerCnpj,
-        string? recipientDocument,
-        long productsTotalCents,
-        long discountCents,
-        long icmsDesonCents,
-        long additionsCents,
-        long invoiceTotalCents)
+    public static IReadOnlyList<string> Check(NfeCheckInput? fields)
     {
+        ArgumentNullException.ThrowIfNull(fields);
+        string? accessKey = fields.AccessKey;
+        string? issuerCnpj = fields.IssuerCnpj;
+        string? recipientDocument = fields.RecipientDocument;
+        long productsTotalCents = fields.ProductsTotalCents;
+        long discountCents = fields.DiscountCents;
+        long icmsDesonCents = fields.IcmsDesonCents;
+        long additionsCents = fields.AdditionsCents;
+        long invoiceTotalCents = fields.InvoiceTotalCents;
         List<string> issues = [];
         bool keyValid = NfeKey.IsValid(accessKey);
         if (!keyValid)
@@ -102,14 +137,15 @@ public static class NfeCheck
     /// Checks NCM, CFOP, CST/CSOSN, and item total (<c>qCom * vUnCom</c> vs <c>vProd</c> with R$ 0.01 tolerance per MOC 7.0 I11-10)
     /// of one NF-e item, returning issue codes in fixed order (nfeCheck.R4).
     /// </summary>
-    public static IReadOnlyList<string> CheckItem(
-        string? ncmCode,
-        string? cfopCode,
-        string? taxSituation,
-        string? quantity,
-        string? unitPrice,
-        long itemTotalCents)
+    public static IReadOnlyList<string> CheckItem(NfeCheckItemInput? fields)
     {
+        ArgumentNullException.ThrowIfNull(fields);
+        string? ncmCode = fields.NcmCode;
+        string? cfopCode = fields.CfopCode;
+        string? taxSituation = fields.TaxSituation;
+        string? quantity = fields.Quantity;
+        string? unitPrice = fields.UnitPrice;
+        long itemTotalCents = fields.ItemTotalCents;
         List<string> issues = [];
         if (!Ncm.IsValid(ncmCode))
         {

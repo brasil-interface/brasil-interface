@@ -4,30 +4,38 @@ defmodule BrasilInterface.Registry.NfeCheck do
   @moduledoc false
 
   alias BrasilInterface.NfeCheck
+  alias BrasilInterface.Wire
 
   @spec fetch(String.t()) :: BrasilInterface.Registry.entry()
   def fetch("nfeCheck.expectedTotal") do
     call = fn [products_total_cents, discount_cents, icms_deson_cents, additions_cents], _o ->
-      NfeCheck.expected_total(products_total_cents, discount_cents, icms_deson_cents, additions_cents)
+      NfeCheck.expected_total(
+        products_total_cents,
+        discount_cents,
+        icms_deson_cents,
+        additions_cents
+      )
     end
 
     {:ok, {call, 4, []}}
   end
 
   def fetch("nfeCheck.check") do
-    call = fn [access_key, issuer_cnpj, recipient_document, products_total_cents, discount_cents, icms_deson_cents, additions_cents, invoice_total_cents], _o ->
-      NfeCheck.check(access_key, issuer_cnpj, recipient_document, products_total_cents, discount_cents, icms_deson_cents, additions_cents, invoice_total_cents)
+    call = fn [fields], _o ->
+      fields = Wire.record("nfeCheck.check", NfeCheck.Input, fields)
+      NfeCheck.check(fields)
     end
 
-    {:ok, {call, 8, []}}
+    {:ok, {call, 1, []}}
   end
 
   def fetch("nfeCheck.checkItem") do
-    call = fn [ncm_code, cfop_code, tax_situation, quantity, unit_price, item_total_cents], _o ->
-      NfeCheck.check_item(ncm_code, cfop_code, tax_situation, quantity, unit_price, item_total_cents)
+    call = fn [fields], _o ->
+      fields = Wire.record("nfeCheck.checkItem", NfeCheck.ItemInput, fields)
+      NfeCheck.check_item(fields)
     end
 
-    {:ok, {call, 6, []}}
+    {:ok, {call, 1, []}}
   end
 
   def fetch(_id), do: :error

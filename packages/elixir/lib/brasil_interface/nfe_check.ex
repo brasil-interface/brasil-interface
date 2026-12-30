@@ -14,6 +14,70 @@ defmodule BrasilInterface.NfeCheck do
   alias BrasilInterface.NfeKey
   alias BrasilInterface.Normalise
 
+  defmodule Input do
+    @moduledoc "The fields of an already-read NF-e (`nfeCheck.check`)."
+    @enforce_keys [
+      :access_key,
+      :issuer_cnpj,
+      :recipient_document,
+      :products_total_cents,
+      :discount_cents,
+      :icms_deson_cents,
+      :additions_cents,
+      :invoice_total_cents
+    ]
+    defstruct [
+      :access_key,
+      :issuer_cnpj,
+      :recipient_document,
+      :products_total_cents,
+      :discount_cents,
+      :icms_deson_cents,
+      :additions_cents,
+      :invoice_total_cents
+    ]
+
+    @type t :: %__MODULE__{
+            access_key: String.t() | nil,
+            issuer_cnpj: String.t() | nil,
+            recipient_document: String.t() | nil,
+            products_total_cents: term(),
+            discount_cents: term(),
+            icms_deson_cents: term(),
+            additions_cents: term(),
+            invoice_total_cents: term()
+          }
+  end
+
+  defmodule ItemInput do
+    @moduledoc "The fields of one NF-e item (`nfeCheck.checkItem`)."
+    @enforce_keys [
+      :ncm_code,
+      :cfop_code,
+      :tax_situation,
+      :quantity,
+      :unit_price,
+      :item_total_cents
+    ]
+    defstruct [
+      :ncm_code,
+      :cfop_code,
+      :tax_situation,
+      :quantity,
+      :unit_price,
+      :item_total_cents
+    ]
+
+    @type t :: %__MODULE__{
+            ncm_code: String.t() | nil,
+            cfop_code: String.t() | nil,
+            tax_situation: String.t() | nil,
+            quantity: String.t() | nil,
+            unit_price: String.t() | nil,
+            item_total_cents: term()
+          }
+  end
+
   @item_scale 1_000_000_000_000
   @decimal_pattern ~r/\A([0-9]+)(?:\.([0-9]+))?\z/
 
@@ -45,54 +109,41 @@ defmodule BrasilInterface.NfeCheck do
   end
 
   @doc "Checks access key, issuer/recipient documents, and MOC 7.0 W16-10 total over already-read NF-e fields (nfeCheck.R3)."
-  @spec check(String.t(), String.t(), String.t(), term(), term(), term(), term(), term()) :: [
-          String.t()
-        ]
-  def check(
-        access_key,
-        issuer_cnpj,
-        recipient_document,
-        products_total_cents,
-        discount_cents,
-        icms_deson_cents,
-        additions_cents,
-        invoice_total_cents
-      ) do
-    key_valid = NfeKey.valid?(access_key)
-    issuer_valid = Cnpj.valid?(issuer_cnpj)
+  @spec check(Input.t()) :: [String.t()]
+  def check(%Input{} = fields) do
+    key_valid = NfeKey.valid?(fields.access_key)
+    issuer_valid = Cnpj.valid?(fields.issuer_cnpj)
 
     []
     |> add_if(not key_valid, "invalid_access_key")
     |> add_if(not issuer_valid, "invalid_issuer_cnpj")
     |> add_if(
       key_valid and issuer_valid and
-        NfeKey.get_info!(access_key).issuer != Cnpj.parse!(issuer_cnpj),
+        NfeKey.get_info!(fields.access_key).issuer != Cnpj.parse!(fields.issuer_cnpj),
       "issuer_key_mismatch"
     )
-    |> add_if(invalid_recipient?(recipient_document), "invalid_recipient_document")
+    |> add_if(invalid_recipient?(fields.recipient_document), "invalid_recipient_document")
     |> check_amounts(
-      products_total_cents,
-      discount_cents,
-      icms_deson_cents,
-      additions_cents,
-      invoice_total_cents
+      fields.products_total_cents,
+      fields.discount_cents,
+      fields.icms_deson_cents,
+      fields.additions_cents,
+      fields.invoice_total_cents
     )
     |> Enum.reverse()
   end
 
   @doc "Checks NCM, CFOP, CST/CSOSN, and item total (`qCom * vUnCom` vs `vProd` with R$ 0.01 tolerance per MOC 7.0 I11-10) of one NF-e item (nfeCheck.R4)."
-  @spec check_item(String.t(), String.t(), String.t(), String.t(), String.t(), term()) :: [
-          String.t()
-        ]
-  def check_item(ncm_code, cfop_code, tax_situation, quantity, unit_price, item_total_cents) do
+  @spec check_item(ItemInput.t()) :: [String.t()]
+  def check_item(%ItemInput{} = fields) do
     []
-    |> add_if(not Ncm.valid?(ncm_code), "invalid_ncm")
-    |> add_if(not Cfop.valid?(cfop_code), "invalid_cfop")
+    |> add_if(not Ncm.valid?(fields.ncm_code), "invalid_ncm")
+    |> add_if(not Cfop.valid?(fields.cfop_code), "invalid_cfop")
     |> add_if(
-      not Cst.valid?(tax_situation) and not Csosn.valid?(tax_situation),
+      not Cst.valid?(fields.tax_situation) and not Csosn.valid?(fields.tax_situation),
       "invalid_tax_situation"
     )
-    |> check_item_amounts(quantity, unit_price, item_total_cents)
+    |> check_item_amounts(fields.quantity, fields.unit_price, fields.item_total_cents)
     |> Enum.reverse()
   end
 

@@ -1,7 +1,31 @@
 module BrasilInterface
   module NfeCheck
+    class NfeCheckInput < Data
+      attr_reader access_key: value
+      attr_reader issuer_cnpj: value
+      attr_reader recipient_document: value
+      attr_reader products_total_cents: value
+      attr_reader discount_cents: value
+      attr_reader icms_deson_cents: value
+      attr_reader additions_cents: value
+      attr_reader invoice_total_cents: value
+
+      def self.new: (access_key: value, issuer_cnpj: value, recipient_document: value, products_total_cents: value, discount_cents: value, icms_deson_cents: value, additions_cents: value, invoice_total_cents: value) -> instance
+    end
+
+    class NfeCheckItemInput < Data
+      attr_reader ncm_code: value
+      attr_reader cfop_code: value
+      attr_reader tax_situation: value
+      attr_reader quantity: value
+      attr_reader unit_price: value
+      attr_reader item_total_cents: value
+
+      def self.new: (ncm_code: value, cfop_code: value, tax_situation: value, quantity: value, unit_price: value, item_total_cents: value) -> instance
+    end
+
     def self?.expected_total: (value products_total_cents, value discount_cents, value icms_deson_cents, value additions_cents) -> Integer
-    def self?.check: (value access_key, value issuer_cnpj, value recipient_document, value products_total_cents, value discount_cents, value icms_deson_cents, value additions_cents, value invoice_total_cents) -> Array[String]
-    def self?.check_item: (value ncm_code, value cfop_code, value tax_situation, value quantity, value unit_price, value item_total_cents) -> Array[String]
+    def self?.check: (NfeCheckInput fields) -> Array[String]
+    def self?.check_item: (NfeCheckItemInput fields) -> Array[String]
   end
 end

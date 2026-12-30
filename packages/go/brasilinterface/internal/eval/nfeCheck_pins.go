@@ -9,7 +9,7 @@ import (
 
 // Signature pins: each fails to build when a public function drifts from the spec.
 var (
-	_ func(int64, int64, int64, int64) (int64, error)                          = nfecheck.ExpectedTotal
-	_ func(string, string, string, int64, int64, int64, int64, int64) []string = nfecheck.Check
-	_ func(string, string, string, string, string, int64) []string             = nfecheck.CheckItem
+	_ func(int64, int64, int64, int64) (int64, error) = nfecheck.ExpectedTotal
+	_ func(*nfecheck.Input) []string                  = nfecheck.Check
+	_ func(*nfecheck.ItemInput) []string              = nfecheck.CheckItem
 )

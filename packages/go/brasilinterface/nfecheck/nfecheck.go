@@ -17,6 +17,28 @@ import (
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/nfekey"
 )
 
+// Input holds already-read header fields of an NF-e for Check.
+type Input struct {
+	AccessKey          string `json:"accessKey"`
+	IssuerCnpj         string `json:"issuerCnpj"`
+	RecipientDocument  string `json:"recipientDocument"`
+	ProductsTotalCents int64  `json:"productsTotalCents"`
+	DiscountCents      int64  `json:"discountCents"`
+	IcmsDesonCents     int64  `json:"icmsDesonCents"`
+	AdditionsCents     int64  `json:"additionsCents"`
+	InvoiceTotalCents  int64  `json:"invoiceTotalCents"`
+}
+
+// ItemInput holds already-read fields of one NF-e item for CheckItem.
+type ItemInput struct {
+	NcmCode        string `json:"ncmCode"`
+	CfopCode       string `json:"cfopCode"`
+	TaxSituation   string `json:"taxSituation"`
+	Quantity       string `json:"quantity"`
+	UnitPrice      string `json:"unitPrice"`
+	ItemTotalCents int64  `json:"itemTotalCents"`
+}
+
 // ExpectedTotal computes the expected NF-e total (vNF, MOC 7.0 Anexo I W16-10) in cents (nfeCheck.R1, R2).
 // Any negative amount returns invalid_input with rule nfeCheck.R1.
 func ExpectedTotal(productsTotalCents, discountCents, icmsDesonCents, additionsCents int64) (int64, error) {
@@ -34,38 +56,48 @@ func ExpectedTotal(productsTotalCents, discountCents, icmsDesonCents, additionsC
 
 // Check validates access key, issuer/recipient documents, and MOC 7.0 W16-10 total over already-read NF-e fields,
 // returning issue codes in the fixed order of nfeCheck.R3.
-func Check(
-	accessKey, issuerCnpj, recipientDocument string,
-	productsTotalCents, discountCents, icmsDesonCents, additionsCents, invoiceTotalCents int64,
-) []string {
+func Check(in *Input) []string {
 	issues := []string{}
-	keyValid := nfekey.IsValid(accessKey)
+	keyValid := nfekey.IsValid(in.AccessKey)
 	if !keyValid {
 		issues = append(issues, "invalid_access_key")
 	}
-	issuerValid := cnpj.IsValid(issuerCnpj)
+	issuerValid := cnpj.IsValid(in.IssuerCnpj)
 	if !issuerValid {
 		issues = append(issues, "invalid_issuer_cnpj")
 	}
-	if keyValid && issuerValid {
-		info, keyErr := nfekey.GetInfo(accessKey)
-		canonicalIssuer, issuerErr := cnpj.Parse(issuerCnpj)
-		if keyErr == nil && issuerErr == nil && info.Issuer != canonicalIssuer {
-			issues = append(issues, "issuer_key_mismatch")
-		}
+	if keyValid && issuerValid && issuerKeyMismatch(in.AccessKey, in.IssuerCnpj) {
+		issues = append(issues, "issuer_key_mismatch")
 	}
-	if strings.TrimSpace(recipientDocument) != "" && !cpf.IsValid(recipientDocument) && !cnpj.IsValid(recipientDocument) {
+	if isInvalidRecipient(in.RecipientDocument) {
 		issues = append(issues, "invalid_recipient_document")
 	}
-	if productsTotalCents < 0 || discountCents < 0 || icmsDesonCents < 0 || additionsCents < 0 || invoiceTotalCents < 0 {
-		issues = append(issues, "negative_amount")
-	} else {
-		expected := productsTotalCents - discountCents - icmsDesonCents + additionsCents
-		if invoiceTotalCents != expected {
-			issues = append(issues, "total_mismatch")
-		}
+	if issue := checkTotals(in); issue != "" {
+		issues = append(issues, issue)
 	}
 	return issues
+}
+
+func issuerKeyMismatch(accessKey, issuerCnpj string) bool {
+	info, keyErr := nfekey.GetInfo(accessKey)
+	canonicalIssuer, issuerErr := cnpj.Parse(issuerCnpj)
+	return keyErr == nil && issuerErr == nil && info.Issuer != canonicalIssuer
+}
+
+func isInvalidRecipient(doc string) bool {
+	return strings.TrimSpace(doc) != "" && !cpf.IsValid(doc) && !cnpj.IsValid(doc)
+}
+
+func checkTotals(in *Input) string {
+	if in.ProductsTotalCents < 0 || in.DiscountCents < 0 ||
+		in.IcmsDesonCents < 0 || in.AdditionsCents < 0 || in.InvoiceTotalCents < 0 {
+		return "negative_amount"
+	}
+	expected := in.ProductsTotalCents - in.DiscountCents - in.IcmsDesonCents + in.AdditionsCents
+	if in.InvoiceTotalCents != expected {
+		return "total_mismatch"
+	}
+	return ""
 }
 
 var (
@@ -103,28 +135,34 @@ func roundHalfEvenDiv(numerator, denom *big.Int) *big.Int {
 
 // CheckItem validates NCM, CFOP, CST/CSOSN, and item total (qCom * vUnCom vs vProd with R$ 0.01 tolerance per
 // MOC 7.0 I11-10) of one NF-e item, returning issue codes in the fixed order of nfeCheck.R4.
-func CheckItem(ncmCode, cfopCode, taxSituation, quantity, unitPrice string, itemTotalCents int64) []string {
+func CheckItem(in *ItemInput) []string {
 	issues := []string{}
-	if !ncm.IsValid(ncmCode) {
+	if !ncm.IsValid(in.NcmCode) {
 		issues = append(issues, "invalid_ncm")
 	}
-	if !cfop.IsValid(cfopCode) {
+	if !cfop.IsValid(in.CfopCode) {
 		issues = append(issues, "invalid_cfop")
 	}
-	if !cst.IsValid(taxSituation) && !csosn.IsValid(taxSituation) {
+	if !cst.IsValid(in.TaxSituation) && !csosn.IsValid(in.TaxSituation) {
 		issues = append(issues, "invalid_tax_situation")
 	}
+	if issue := checkItemTotal(in.Quantity, in.UnitPrice, in.ItemTotalCents); issue != "" {
+		issues = append(issues, issue)
+	}
+	return issues
+}
+
+func checkItemTotal(quantity, unitPrice string, itemTotalCents int64) string {
 	qScaled, qOK := parseDecimalScaled(quantity, 11, 4)
 	uScaled, uOK := parseDecimalScaled(unitPrice, 11, 10)
 	if !qOK || !uOK || itemTotalCents < 0 {
-		issues = append(issues, "negative_amount")
-	} else {
-		product := new(big.Int).Mul(qScaled, uScaled)
-		expectedCents := roundHalfEvenDiv(product, itemScale)
-		diff := expectedCents.Sub(expectedCents, big.NewInt(itemTotalCents))
-		if diff.Cmp(bigOne) > 0 || diff.Cmp(bigNegOne) < 0 {
-			issues = append(issues, "item_total_mismatch")
-		}
+		return "negative_amount"
 	}
-	return issues
+	product := new(big.Int).Mul(qScaled, uScaled)
+	expectedCents := roundHalfEvenDiv(product, itemScale)
+	diff := expectedCents.Sub(expectedCents, big.NewInt(itemTotalCents))
+	if diff.Cmp(bigOne) > 0 || diff.Cmp(bigNegOne) < 0 {
+		return "item_total_mismatch"
+	}
+	return ""
 }

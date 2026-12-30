@@ -48,48 +48,43 @@ final class NfeCheck
      *
      * @return list<string>
      */
-    public static function check(
-        string $accessKey,
-        string $issuerCnpj,
-        string $recipientDocument,
-        mixed $productsTotalCents,
-        mixed $discountCents,
-        mixed $icmsDesonCents,
-        mixed $additionsCents,
-        mixed $invoiceTotalCents,
-    ): array {
+    public static function check(NfeCheckInput $fields): array
+    {
         $issues = [];
-        $keyValid = NfeKey::isValid($accessKey);
+        $keyValid = NfeKey::isValid($fields->accessKey);
         if (!$keyValid) {
             $issues[] = 'invalid_access_key';
         }
-        $issuerValid = Cnpj::isValid($issuerCnpj);
+        $issuerValid = Cnpj::isValid($fields->issuerCnpj);
         if (!$issuerValid) {
             $issues[] = 'invalid_issuer_cnpj';
         }
         if ($keyValid && $issuerValid) {
-            $keyIssuer = NfeKey::getInfo($accessKey)->issuer;
-            $canonicalIssuer = Cnpj::parse($issuerCnpj);
+            $keyIssuer = NfeKey::getInfo($fields->accessKey)->issuer;
+            $canonicalIssuer = Cnpj::parse($fields->issuerCnpj);
             if ($keyIssuer !== $canonicalIssuer) {
                 $issues[] = 'issuer_key_mismatch';
             }
         }
-        if (\trim($recipientDocument) !== '') {
-            if (!Cpf::isValid($recipientDocument) && !Cnpj::isValid($recipientDocument)) {
+        if (\trim($fields->recipientDocument) !== '') {
+            if (!Cpf::isValid($fields->recipientDocument) && !Cnpj::isValid($fields->recipientDocument)) {
                 $issues[] = 'invalid_recipient_document';
             }
         }
         if (
-            !self::isNonNegativeInt($productsTotalCents)
-            || !self::isNonNegativeInt($discountCents)
-            || !self::isNonNegativeInt($icmsDesonCents)
-            || !self::isNonNegativeInt($additionsCents)
-            || !self::isNonNegativeInt($invoiceTotalCents)
+            $fields->productsTotalCents < 0
+            || $fields->discountCents < 0
+            || $fields->icmsDesonCents < 0
+            || $fields->additionsCents < 0
+            || $fields->invoiceTotalCents < 0
         ) {
             $issues[] = 'negative_amount';
         } else {
-            $expected = $productsTotalCents - $discountCents - $icmsDesonCents + $additionsCents;
-            if ($invoiceTotalCents !== $expected) {
+            $expected = $fields->productsTotalCents
+                - $fields->discountCents
+                - $fields->icmsDesonCents
+                + $fields->additionsCents;
+            if ($fields->invoiceTotalCents !== $expected) {
                 $issues[] = 'total_mismatch';
             }
         }
@@ -102,31 +97,25 @@ final class NfeCheck
      *
      * @return list<string>
      */
-    public static function checkItem(
-        string $ncmCode,
-        string $cfopCode,
-        string $taxSituation,
-        string $quantity,
-        string $unitPrice,
-        mixed $itemTotalCents,
-    ): array {
+    public static function checkItem(NfeCheckItemInput $fields): array
+    {
         $issues = [];
-        if (!Ncm::isValid($ncmCode)) {
+        if (!Ncm::isValid($fields->ncmCode)) {
             $issues[] = 'invalid_ncm';
         }
-        if (!Cfop::isValid($cfopCode)) {
+        if (!Cfop::isValid($fields->cfopCode)) {
             $issues[] = 'invalid_cfop';
         }
-        if (!Cst::isValid($taxSituation) && !Csosn::isValid($taxSituation)) {
+        if (!Cst::isValid($fields->taxSituation) && !Csosn::isValid($fields->taxSituation)) {
             $issues[] = 'invalid_tax_situation';
         }
-        $qScaled = self::parseDecimalScaled($quantity, 11, 4);
-        $uScaled = self::parseDecimalScaled($unitPrice, 11, 10);
-        if ($qScaled === null || $uScaled === null || !self::isNonNegativeInt($itemTotalCents)) {
+        $qScaled = self::parseDecimalScaled($fields->quantity, 11, 4);
+        $uScaled = self::parseDecimalScaled($fields->unitPrice, 11, 10);
+        if ($qScaled === null || $uScaled === null || $fields->itemTotalCents < 0) {
             $issues[] = 'negative_amount';
         } else {
             $expectedCents = self::roundHalfEvenScale12(self::mulDecimal($qScaled, $uScaled));
-            if (!self::decimalWithinOne($expectedCents, (string) $itemTotalCents)) {
+            if (!self::decimalWithinOne($expectedCents, (string) $fields->itemTotalCents)) {
                 $issues[] = 'item_total_mismatch';
             }
         }

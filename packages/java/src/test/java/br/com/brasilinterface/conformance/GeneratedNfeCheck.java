@@ -22,8 +22,8 @@ final class GeneratedNfeCheck {
   /** The arguments of each function, in order. */
   static final Map<String, List<String>> PARAMS =
       Map.ofEntries(
-          Map.entry("nfeCheck.check", List.of("accessKey", "issuerCnpj", "recipientDocument", "productsTotalCents", "discountCents", "icmsDesonCents", "additionsCents", "invoiceTotalCents")),
-          Map.entry("nfeCheck.checkItem", List.of("ncmCode", "cfopCode", "taxSituation", "quantity", "unitPrice", "itemTotalCents")),
+          Map.entry("nfeCheck.check", List.of("fields")),
+          Map.entry("nfeCheck.checkItem", List.of("fields")),
           Map.entry("nfeCheck.expectedTotal", List.of("productsTotalCents", "discountCents", "icmsDesonCents", "additionsCents")));
 
   static @Nullable Object dispatch(String fn, List<?> args, Map<?, ?> o) {
@@ -44,24 +44,36 @@ final class GeneratedNfeCheck {
   }
 
   private static @Nullable Object nfeCheckCheck(List<?> args) {
-    var accessKey = Adapter.text(args, 0);
-    var issuerCnpj = Adapter.text(args, 1);
-    var recipientDocument = Adapter.text(args, 2);
-    var productsTotalCents = Adapter.number(args, 3);
-    var discountCents = Adapter.number(args, 4);
-    var icmsDesonCents = Adapter.number(args, 5);
-    var additionsCents = Adapter.number(args, 6);
-    var invoiceTotalCents = Adapter.number(args, 7);
-    return NfeCheck.check(accessKey, issuerCnpj, recipientDocument, productsTotalCents, discountCents, icmsDesonCents, additionsCents, invoiceTotalCents);
+    var fields = nfeCheckInput("nfeCheck.check", args, 0);
+    return NfeCheck.check(fields);
   }
 
   private static @Nullable Object nfeCheckCheckItem(List<?> args) {
-    var ncmCode = Adapter.text(args, 0);
-    var cfopCode = Adapter.text(args, 1);
-    var taxSituation = Adapter.text(args, 2);
-    var quantity = Adapter.text(args, 3);
-    var unitPrice = Adapter.text(args, 4);
-    var itemTotalCents = Adapter.number(args, 5);
-    return NfeCheck.checkItem(ncmCode, cfopCode, taxSituation, quantity, unitPrice, itemTotalCents);
+    var fields = nfeCheckItemInput("nfeCheck.checkItem", args, 0);
+    return NfeCheck.checkItem(fields);
+  }
+
+  private static NfeCheck.NfeCheckInput nfeCheckInput(String fn, List<?> args, int index) {
+    var json = Adapter.object(fn, args, index, NfeCheck.NfeCheckInput.class);
+    return new NfeCheck.NfeCheckInput(
+        Adapter.field(json, fn, "accessKey"),
+        Adapter.field(json, fn, "issuerCnpj"),
+        Adapter.field(json, fn, "recipientDocument"),
+        Adapter.whole(json, fn, "productsTotalCents"),
+        Adapter.whole(json, fn, "discountCents"),
+        Adapter.whole(json, fn, "icmsDesonCents"),
+        Adapter.whole(json, fn, "additionsCents"),
+        Adapter.whole(json, fn, "invoiceTotalCents"));
+  }
+
+  private static NfeCheck.NfeCheckItemInput nfeCheckItemInput(String fn, List<?> args, int index) {
+    var json = Adapter.object(fn, args, index, NfeCheck.NfeCheckItemInput.class);
+    return new NfeCheck.NfeCheckItemInput(
+        Adapter.field(json, fn, "ncmCode"),
+        Adapter.field(json, fn, "cfopCode"),
+        Adapter.field(json, fn, "taxSituation"),
+        Adapter.field(json, fn, "quantity"),
+        Adapter.field(json, fn, "unitPrice"),
+        Adapter.whole(json, fn, "itemTotalCents"));
   }
 }

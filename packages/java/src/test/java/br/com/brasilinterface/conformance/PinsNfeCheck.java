@@ -4,6 +4,7 @@ package br.com.brasilinterface.conformance;
 
 import br.com.brasilinterface.NfeCheck;
 import java.util.List;
+import java.util.function.Function;
 
 /** Signature pins: each public overload must match its spec signature. */
 final class PinsNfeCheck {
@@ -11,8 +12,7 @@ final class PinsNfeCheck {
 
   static final Function4<Long, Long, Long, Long, Long> NFE_CHECK_EXPECTED_TOTAL =
       NfeCheck::expectedTotal;
-  static final Function8<String, String, String, Long, Long, Long, Long, Long, List<String>>
-      NFE_CHECK_CHECK = NfeCheck::check;
-  static final Function6<String, String, String, String, String, Long, List<String>>
-      NFE_CHECK_CHECK_ITEM = NfeCheck::checkItem;
+  static final Function<NfeCheck.NfeCheckInput, List<String>> NFE_CHECK_CHECK = NfeCheck::check;
+  static final Function<NfeCheck.NfeCheckItemInput, List<String>> NFE_CHECK_CHECK_ITEM =
+      NfeCheck::checkItem;
 }
