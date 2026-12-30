@@ -12,8 +12,17 @@ defmodule BrasilInterface.NfeCheckTest do
   @other_cnpj "11.222.333/0001-81"
   @valid_cpf "52998224725"
 
-  defp check_with(overrides \\ []), do: overrides |> input() |> NfeCheck.check()
-  defp check_item_with(overrides \\ []), do: overrides |> item() |> NfeCheck.check_item()
+  defp check_with(overrides) do
+    overrides
+    |> input()
+    |> NfeCheck.check()
+  end
+
+  defp check_item_with(overrides \\ []) do
+    overrides
+    |> item()
+    |> NfeCheck.check_item()
+  end
 
   defp input(overrides) do
     struct!(
@@ -34,7 +43,7 @@ defmodule BrasilInterface.NfeCheckTest do
     )
   end
 
-  defp item(overrides \\ []) do
+  defp item(overrides) do
     struct!(
       ItemInput,
       Keyword.merge(
@@ -84,13 +93,11 @@ defmodule BrasilInterface.NfeCheckTest do
   end
 
   test "check returns issues in fixed order" do
-    assert NfeCheck.check(
-             input(
-               access_key: "35260747300005000101550010000000011000000014",
-               issuer_cnpj: "47300005000102",
-               recipient_document: "123",
-               invoice_total_cents: 9_999
-             )
+    assert check_with(
+             access_key: "35260747300005000101550010000000011000000014",
+             issuer_cnpj: "47300005000102",
+             recipient_document: "123",
+             invoice_total_cents: 9_999
            ) == [
              "invalid_access_key",
              "invalid_issuer_cnpj",
@@ -100,33 +107,27 @@ defmodule BrasilInterface.NfeCheckTest do
 
     assert check_with(issuer_cnpj: @other_cnpj) == ["issuer_key_mismatch"]
 
-    assert NfeCheck.check(
-             input(
-               issuer_cnpj: "47300005000101",
-               products_total_cents: -100,
-               invoice_total_cents: -100
-             )
+    assert check_with(
+             issuer_cnpj: "47300005000101",
+             products_total_cents: -100,
+             invoice_total_cents: -100
            ) == ["negative_amount"]
 
-    assert NfeCheck.check(
-             input(
-               issuer_cnpj: "47300005000101",
-               products_total_cents: 100,
-               invoice_total_cents: -1
-             )
+    assert check_with(
+             issuer_cnpj: "47300005000101",
+             products_total_cents: 100,
+             invoice_total_cents: -1
            ) == ["negative_amount"]
   end
 
   test "check_item returns an empty list for valid fields" do
     assert check_item_with(quantity: "2.5", item_total_cents: 2_500) == []
 
-    assert NfeCheck.check_item(
-             item(
-               tax_situation: "101",
-               quantity: "3",
-               unit_price: "0.3333",
-               item_total_cents: 100
-             )
+    assert check_item_with(
+             tax_situation: "101",
+             quantity: "3",
+             unit_price: "0.3333",
+             item_total_cents: 100
            ) == []
 
     assert check_item_with(tax_situation: "102", quantity: "0", item_total_cents: 0) ==
@@ -145,19 +146,15 @@ defmodule BrasilInterface.NfeCheckTest do
     assert check_item_with(quantity: "1", unit_price: "0.025", item_total_cents: 2) ==
              []
 
-    assert NfeCheck.check_item(
-             item(quantity: "1", unit_price: "0.0050000001", item_total_cents: 1)
-           ) == []
+    assert check_item_with(quantity: "1", unit_price: "0.0050000001", item_total_cents: 1) == []
   end
 
   test "check_item returns issues in fixed order" do
-    assert NfeCheck.check_item(
-             item(
-               ncm_code: "00000000",
-               cfop_code: "9999",
-               tax_situation: "99",
-               item_total_cents: 2_500
-             )
+    assert check_item_with(
+             ncm_code: "00000000",
+             cfop_code: "9999",
+             tax_situation: "99",
+             item_total_cents: 2_500
            ) == [
              "invalid_ncm",
              "invalid_cfop",
@@ -178,17 +175,13 @@ defmodule BrasilInterface.NfeCheckTest do
 
     assert check_item_with(item_total_cents: -1) == ["invalid_amount"]
 
-    assert NfeCheck.check_item(
-             item(quantity: "123456789012", unit_price: "1", item_total_cents: 0)
-           ) ==
+    assert check_item_with(quantity: "123456789012", unit_price: "1", item_total_cents: 0) ==
              ["invalid_amount"]
 
     assert check_item_with(quantity: "1.12345", unit_price: "1", item_total_cents: 0) ==
              ["invalid_amount"]
 
-    assert NfeCheck.check_item(
-             item(quantity: "1", unit_price: "1.12345678901", item_total_cents: 0)
-           ) ==
+    assert check_item_with(quantity: "1", unit_price: "1.12345678901", item_total_cents: 0) ==
              ["invalid_amount"]
 
     assert check_item_with(quantity: "1,5", item_total_cents: 1_500) == [
@@ -203,12 +196,10 @@ defmodule BrasilInterface.NfeCheckTest do
              "invalid_amount"
            ]
 
-    assert NfeCheck.check_item(
-             item(
-               quantity: "99999999999.9999",
-               unit_price: "99999999999.9999999999",
-               item_total_cents: 1_000_000
-             )
+    assert check_item_with(
+             quantity: "99999999999.9999",
+             unit_price: "99999999999.9999999999",
+             item_total_cents: 1_000_000
            ) == ["item_total_mismatch"]
   end
 
