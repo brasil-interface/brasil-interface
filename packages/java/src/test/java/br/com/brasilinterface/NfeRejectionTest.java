@@ -52,8 +52,8 @@ class NfeRejectionTest {
                 "denied",
                 "Uso Denegado: Irregularidade fiscal do emitente",
                 Optional.of(
-                    "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir"
-                        + " novas notas."))),
+                    "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de"
+                        + " emitir novas notas."))),
         NfeRejection.get("301"));
     assertEquals(Optional.empty(), NfeRejection.get("000"));
     assertEquals(Optional.empty(), NfeRejection.get(""));
