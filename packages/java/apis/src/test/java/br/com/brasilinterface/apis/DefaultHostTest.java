@@ -354,6 +354,44 @@ class DefaultHostTest {
   }
 
   @Test
+  void theSiconfiRoutesUseTheTesouroHost() {
+    String host = "https://apidatalake.tesouro.gov.br/ords/siconfi/tt";
+    String ent =
+        "{\"items\":[{\"cod_ibge\":1,\"ente\":\"U\",\"capital\":\"0\",\"regiao\":\"BR\","
+            + "\"uf\":null,\"esfera\":\"U\",\"exercicio\":2024,\"populacao\":1,"
+            + "\"cnpj\":\"00000000000100\"}],\"hasMore\":false}";
+    assertDefaultHost(ent, host + "/entes", Siconfi::listEntities);
+    String rreo =
+        "{\"items\":[{\"exercicio\":2024,\"demonstrativo\":\"RREO\",\"periodo\":1,"
+            + "\"periodicidade\":\"B\",\"instituicao\":\"SP\",\"cod_ibge\":35,\"uf\":\"SP\","
+            + "\"populacao\":1,\"anexo\":\"A\",\"esfera\":\"E\",\"rotulo\":\"L\","
+            + "\"coluna\":\"C\",\"cod_conta\":\"A\",\"conta\":\"D\",\"valor\":1}],"
+            + "\"hasMore\":false}";
+    assertDefaultHost(
+        rreo,
+        host + "/rreo?an_exercicio=2024&nr_periodo=1&co_tipo_demonstrativo=RREO&id_ente=35",
+        () -> Siconfi.getRreo(2024, 1, 35));
+    String rgf =
+        "{\"items\":[{\"exercicio\":2024,\"periodo\":1,\"periodicidade\":\"Q\","
+            + "\"instituicao\":\"C\",\"cod_ibge\":35,\"uf\":\"SP\",\"co_poder\":\"E\","
+            + "\"populacao\":1,\"anexo\":\"A\",\"esfera\":\"M\",\"rotulo\":\"L\","
+            + "\"coluna\":\"C\",\"cod_conta\":\"A\",\"conta\":\"D\",\"valor\":1}],"
+            + "\"hasMore\":false}";
+    assertDefaultHost(
+        rgf,
+        host
+            + "/rgf?an_exercicio=2024&in_periodicidade=Q&nr_periodo=1"
+            + "&co_tipo_demonstrativo=RGF&co_poder=E&id_ente=35",
+        () -> Siconfi.getRgf(2024, 1, 35, "E"));
+    String dca =
+        "{\"items\":[{\"exercicio\":2023,\"instituicao\":\"SP\",\"cod_ibge\":35,\"uf\":\"SP\","
+            + "\"anexo\":\"A\",\"rotulo\":\"L\",\"coluna\":\"C\",\"cod_conta\":\"A\","
+            + "\"conta\":\"D\",\"valor\":1,\"populacao\":1}],\"hasMore\":false}";
+    assertDefaultHost(
+        dca, host + "/dca?an_exercicio=2023&id_ente=35", () -> Siconfi.getDca(2023, 35));
+  }
+
+  @Test
   void theCepLookupsUseTheProviderHosts() {
     assertDefaultHost(
         ADDRESS, "https://viacep.com.br/ws/01001000/json/", () -> Cep.getAddressInfo("01001000"));

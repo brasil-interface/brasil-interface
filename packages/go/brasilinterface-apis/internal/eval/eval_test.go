@@ -414,6 +414,20 @@ func TestPanicIsACrash(t *testing.T) {
 	}
 }
 
+func TestSiconfiBadAndNullOptions(t *testing.T) {
+	t.Parallel()
+	got := answer(t, request(t, "siconfi.getRreo", []any{2024, 1, 35}, `{"annex":1}`))
+	want := apiError("siconfi.getRreo", "annex", "C-OPT-2", "option is not a string")
+	if fmt.Sprint(got) != fmt.Sprint(want) {
+		t.Errorf("bad annex opt = %v; want %v", got, want)
+	}
+	got = answer(t, request(t, "siconfi.getRreo", []any{0, 1, 35}, `{"annex":null,"statementType":"standard"}`))
+	want = apiError("siconfi.getRreo", "year", "siconfi.R4", "year must be between 1 and 9999")
+	if fmt.Sprint(got) != fmt.Sprint(want) {
+		t.Errorf("null annex opt = %v; want %v", got, want)
+	}
+}
+
 func TestServeFailures(t *testing.T) {
 	t.Parallel()
 	if err := eval.Serve(strings.NewReader(`{"fn":"nope"}`+"\n"), failingWriter{}); err == nil ||
