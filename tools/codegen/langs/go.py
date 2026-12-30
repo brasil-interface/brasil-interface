@@ -182,7 +182,7 @@ def adapter(d: model.Domain, f: model.Function) -> list[str]:
         go = go_type(d, p["type"])
         uf = p["name"] == "uf"
         record = model.record_name(p["type"])
-        if go in READERS:
+        if record is not None and go in READERS:
             read = f"{READERS[go]}(a, {i})"
         elif record is not None:
             read = f"{record_var(record)}.arg(a, {i})"
