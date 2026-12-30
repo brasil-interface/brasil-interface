@@ -208,7 +208,7 @@ class Function:
     rules: list[str]
     provenance: str
     mcp_tool: str
-    package: str = "core"
+    package: str | None = None
     unsupported_languages: dict[str, str] = field(default_factory=dict[str, str])
 
     @property
@@ -240,7 +240,7 @@ class Domain:
         """Return the package that ships the domain: `core`, `apis` or `crypto`."""
         if self.split:
             return self.split
-        if self.functions:
+        if self.functions and self.functions[0].package is not None:
             return self.functions[0].package
         return "apis" if any(f["kind"] == "network" for f in self.contract["functions"].values()) else "core"
 

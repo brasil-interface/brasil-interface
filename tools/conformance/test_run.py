@@ -442,7 +442,7 @@ def test_run_marks_unsupported_crypto_function_na_and_not_passed(
     """A crypto function listed in unsupportedLanguages for a language is n/a, not passed."""
     (root / "spec/catalog/functions").mkdir(parents=True, exist_ok=True)
     (root / "spec/catalog/functions/icp.json").write_text(
-        json.dumps([{"id": "icp.inspect", "unsupportedLanguages": {"pkg": "DEC-601"}}])
+        json.dumps([{"id": "icp.other"}, {"id": "icp.inspect", "unsupportedLanguages": {"pkg": "DEC-601"}}])
     )
     case: dict[str, object] = {"id": "icp-1", "fn": "icp.inspect", "args": ["x"], "expect": {"returns": {}}}
     (root / "spec/cases/icp.json").write_text(json.dumps({"domain": "icp", "package": "crypto", "cases": [case]}))
@@ -468,7 +468,7 @@ def test_run_fails_when_unsupported_language_implements_the_function(
     """A stale unsupportedLanguages entry fails conformance if the language actually implements it."""
     (root / "spec/catalog/functions").mkdir(parents=True, exist_ok=True)
     (root / "spec/catalog/functions/icp.json").write_text(
-        json.dumps([{"id": "icp.inspect", "unsupportedLanguages": {"pkg": "DEC-601"}}])
+        json.dumps([{"id": "icp.other"}, {"id": "icp.inspect", "unsupportedLanguages": {"pkg": "DEC-601"}}])
     )
     case: dict[str, object] = {"id": "icp-1", "fn": "icp.inspect", "args": ["x"], "expect": {"returns": {}}}
     (root / "spec/cases/icp.json").write_text(json.dumps({"domain": "icp", "package": "crypto", "cases": [case]}))
