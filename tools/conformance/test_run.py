@@ -444,7 +444,7 @@ def test_run_marks_unsupported_crypto_function_na_and_not_passed(
     (root / "spec/catalog/functions/icp.json").write_text(
         json.dumps([{"id": "icp.inspect", "unsupportedLanguages": {"pkg": "DEC-601"}}])
     )
-    case = {"id": "icp-1", "fn": "icp.inspect", "args": ["x"], "expect": {"returns": {}}}
+    case: dict[str, object] = {"id": "icp-1", "fn": "icp.inspect", "args": ["x"], "expect": {"returns": {}}}
     (root / "spec/cases/icp.json").write_text(json.dumps({"domain": "icp", "package": "crypto", "cases": [case]}))
     pkg = package("pkg", program("nofn.py", NOFN), [])
     conf = json.loads((pkg / "conformance.json").read_text())
@@ -470,7 +470,7 @@ def test_run_fails_when_unsupported_language_implements_the_function(
     (root / "spec/catalog/functions/icp.json").write_text(
         json.dumps([{"id": "icp.inspect", "unsupportedLanguages": {"pkg": "DEC-601"}}])
     )
-    case = {"id": "icp-1", "fn": "icp.inspect", "args": ["x"], "expect": {"returns": {}}}
+    case: dict[str, object] = {"id": "icp-1", "fn": "icp.inspect", "args": ["x"], "expect": {"returns": {}}}
     (root / "spec/cases/icp.json").write_text(json.dumps({"domain": "icp", "package": "crypto", "cases": [case]}))
     impl = "import json, sys\nfor _ in sys.stdin:\n    print(json.dumps({'returns': {}}), flush=True)\n"
     pkg = package("pkg", program("impl.py", impl), [])

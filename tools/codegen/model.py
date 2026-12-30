@@ -209,7 +209,7 @@ class Function:
     provenance: str
     mcp_tool: str
     package: str = "core"
-    unsupported_languages: dict[str, str] = field(default_factory=dict)
+    unsupported_languages: dict[str, str] = field(default_factory=dict[str, str])
 
     @property
     def can_fail(self) -> bool:
