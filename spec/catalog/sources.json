@@ -1608,6 +1608,24 @@
    "status": "cited",
    "url": "https://github.com/Mcp-Brasil/mcp-brasil",
    "note": "Used only to discover the SICONFI endpoint list. No code was copied; every URL, parameter, and JSON field was verified directly against the official SICONFI Swagger spec and live API."
+  },
+  {
+   "id": "iti-doc-icp-04",
+   "title": "DOC-ICP-04 v8.4, Requisitos Mínimos para as Políticas de Certificado na ICP-Brasil",
+   "issuer": "ITI / CG ICP-Brasil",
+   "tier": 1,
+   "status": "read",
+   "url": "https://repositorio.iti.gov.br/resolucoes/Resolucao179_DOC-ICP-04_compilada.htm",
+   "note": "Read 2026-12-30: SAN otherName OIDs 2.16.76.1.3.1, 2.16.76.1.3.3 (mandatory until 2028-12-31, then optional with serialNumber OID 2.5.4.5), 2.16.76.1.3.4."
+  },
+  {
+   "id": "iti-doc-icp-04-01",
+   "title": "DOC-ICP-04.01 v6.0, Atribuição de OID na ICP-Brasil",
+   "issuer": "ITI / CG ICP-Brasil",
+   "tier": 1,
+   "status": "read",
+   "url": "https://repositorio.iti.gov.br/instrucoes-normativas/IN2026_40_DOC-ICP-04.01.htm",
+   "note": "Read 2026-12-30: ICP-Brasil OID tree under 2.16.76.1."
   }
  ]
 }

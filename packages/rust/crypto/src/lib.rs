@@ -218,10 +218,11 @@ fn is_weak_sig(cert: &X509Ref) -> bool {
 }
 
 fn is_weak_rsa(cert: &X509Ref) -> bool {
-    if let Ok(pkey) = cert.public_key() {
-        if let Ok(rsa) = pkey.rsa() {
-            return rsa.size() * 8 < 2048;
-        }
+    let Ok(pkey) = cert.public_key() else {
+        return true;
+    };
+    if let Ok(rsa) = pkey.rsa() {
+        return rsa.size() * 8 < 2048;
     }
     false
 }
@@ -348,7 +349,12 @@ fn parse_iso_date_utc(s: &str) -> Result<i64, Error> {
         field: Some("now"),
     };
     let parts: Vec<&str> = s.split('-').collect();
-    if parts.len() != 3 || parts[0].len() != 4 || parts[1].len() != 2 || parts[2].len() != 2 {
+    if parts.len() != 3
+        || parts[0].len() != 4
+        || parts[1].len() != 2
+        || parts[2].len() != 2
+        || !parts.iter().all(|p| p.bytes().all(|b| b.is_ascii_digit()))
+    {
         return Err(err());
     }
     let y: i64 = parts[0].parse().map_err(|_| err())?;
@@ -381,4 +387,3 @@ fn days_in_month(y: i64, m: i64) -> i64 {
         _ => 0,
     }
 }
-

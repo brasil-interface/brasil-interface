@@ -3081,6 +3081,36 @@
      "original": "nfe-nt-2025-002-v162-cstat.txt"
     }
    ]
+  },
+  {
+   "id": "iti-doc-icp-04",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://repositorio.iti.gov.br/resolucoes/Resolucao179_DOC-ICP-04_compilada.htm",
+     "format": "html",
+     "files": [
+      "doc-icp-04.htm"
+     ],
+     "original": "doc-icp-04.htm"
+    }
+   ]
+  },
+  {
+   "id": "iti-doc-icp-04-01",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://repositorio.iti.gov.br/instrucoes-normativas/IN2026_40_DOC-ICP-04.01.htm",
+     "format": "html",
+     "files": [
+      "doc-icp-04.01.htm"
+     ],
+     "original": "doc-icp-04.01.htm"
+    }
+   ]
   }
  ]
 }
