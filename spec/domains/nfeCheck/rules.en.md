@@ -6,7 +6,7 @@
 
 ## What it is
 
-Pre-send validation over already-read NF-e fields (access key, issuer CNPJ, optional recipient CPF/CNPJ, and the MOC 7.0 Anexo I W16-10 `vNF` total formula), with no XML parser (DEC-451).
+Pre-send validation over already-read NF-e fields (access key, issuer CNPJ, optional recipient CPF/CNPJ, the MOC 7.0 Anexo I W16-10 `vNF` total formula, and per-item NCM, CFOP, CST/CSOSN, and `quantity * unitPriceCents` checks), with no XML parser (DEC-451). Scope: covers MOC 7.0 Anexo I `W16-10`; the three W16-10 exceptions and NT 2025.002's `W60` (`vNFTot` with IBS/CBS/IS) are out of scope.
 
 ## Sources
 

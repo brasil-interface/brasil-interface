@@ -6,7 +6,7 @@
 
 ## O que é
 
-Conferência pré-envio de campos já lidos de uma NF-e (chave de acesso, CNPJ do emitente, CPF/CNPJ do destinatário e soma total `vNF` da regra W16-10 do MOC 7.0 Anexo I), sem parser XML (DEC-451).
+Conferência pré-envio de campos já lidos de uma NF-e (chave de acesso, CNPJ do emitente, CPF/CNPJ do destinatário, soma total `vNF` da regra W16-10 do MOC 7.0 Anexo I e conferência por item de NCM, CFOP, CST/CSOSN e `quantity * unitPriceCents`), sem parser XML (DEC-451). Escopo: cobre MOC 7.0 Anexo I `W16-10`; as três exceções de W16-10 e o novo campo `W60` (`vNFTot` com IBS/CBS/IS) da NT 2025.002 ficam fora de escopo.
 
 ## Fontes
 
