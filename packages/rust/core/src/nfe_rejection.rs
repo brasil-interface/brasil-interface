@@ -89,7 +89,9 @@ mod tests {
         );
         assert_eq!(
             rejected.fix.as_deref(),
-            Some("Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente.")
+            Some(
+                "Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente."
+            )
         );
         let denied = get("301").unwrap();
         assert_eq!(denied.category, "denied");
@@ -99,7 +101,9 @@ mod tests {
         );
         assert_eq!(
             denied.fix.as_deref(),
-            Some("Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas.")
+            Some(
+                "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas."
+            )
         );
         assert!(get("000").is_none());
         assert!(get("20A").is_none());

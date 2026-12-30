@@ -105,19 +105,25 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         "204",
         "rejected",
         "Rejeição: Duplicidade de NF-e [nRec:999999999999999]",
-        Some("Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente."),
+        Some(
+            "Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente.",
+        ),
     ),
     (
         "205",
         "rejected",
         "Rejeição: NF-e está denegada na base de dados da SEFAZ [nRec:999999999999999]",
-        Some("A NF-e já está denegada na SEFAZ e não pode ser reenviada com o mesmo número e série."),
+        Some(
+            "A NF-e já está denegada na SEFAZ e não pode ser reenviada com o mesmo número e série.",
+        ),
     ),
     (
         "206",
         "rejected",
         "Rejeição: NF-e já está inutilizada na Base de Dados da SEFAZ",
-        Some("A numeração informada já foi inutilizada na SEFAZ; utilize o próximo número disponível."),
+        Some(
+            "A numeração informada já foi inutilizada na SEFAZ; utilize o próximo número disponível.",
+        ),
     ),
     (
         "207",
@@ -129,7 +135,9 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         "208",
         "rejected",
         "Rejeição: CNPJ do destinatário inválido",
-        Some("Corrija o CNPJ do destinatário (tag dest/CNPJ): dígito verificador ou formato inválido."),
+        Some(
+            "Corrija o CNPJ do destinatário (tag dest/CNPJ): dígito verificador ou formato inválido.",
+        ),
     ),
     (
         "209",
@@ -141,7 +149,9 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         "210",
         "rejected",
         "Rejeição: IE do destinatário inválida",
-        Some("Corrija a Inscrição Estadual do destinatário (tag dest/IE) conforme o cadastro da UF."),
+        Some(
+            "Corrija a Inscrição Estadual do destinatário (tag dest/IE) conforme o cadastro da UF.",
+        ),
     ),
     (
         "211",
@@ -153,13 +163,17 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         "212",
         "rejected",
         "Rejeição: Data de emissão NF-e posterior a data de recebimento",
-        Some("Ajuste a data/hora de emissão (tag ide/dhEmi), pois está posterior ao relógio da SEFAZ."),
+        Some(
+            "Ajuste a data/hora de emissão (tag ide/dhEmi), pois está posterior ao relógio da SEFAZ.",
+        ),
     ),
     (
         "213",
         "rejected",
         "Rejeição: CNPJ-Base do Emitente difere do CNPJ-Base do Certificado Digital",
-        Some("Use o certificado digital pertencente ao mesmo CNPJ-Base do emitente (tag emit/CNPJ)."),
+        Some(
+            "Use o certificado digital pertencente ao mesmo CNPJ-Base do emitente (tag emit/CNPJ).",
+        ),
     ),
     (
         "214",
@@ -171,19 +185,25 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         "215",
         "rejected",
         "Rejeição: Falha no schema XML",
-        Some("Valide o XML contra os esquemas XSD oficiais da NF-e para corrigir tags obrigatórias ou formatos."),
+        Some(
+            "Valide o XML contra os esquemas XSD oficiais da NF-e para corrigir tags obrigatórias ou formatos.",
+        ),
     ),
     (
         "217",
         "rejected",
         "Rejeição: NF-e não consta na base de dados da SEFAZ",
-        Some("Verifique a chave de acesso e o ambiente (produção/homologação); a NF-e não consta na SEFAZ."),
+        Some(
+            "Verifique a chave de acesso e o ambiente (produção/homologação); a NF-e não consta na SEFAZ.",
+        ),
     ),
     (
         "218",
         "rejected",
         "Rejeição: NF-e já está cancelada na base de dados da SEFAZ [nRec:999999999999999]",
-        Some("A NF-e já está cancelada na base de dados da SEFAZ e não aceita novas operações que exijam nota autorizada."),
+        Some(
+            "A NF-e já está cancelada na base de dados da SEFAZ e não aceita novas operações que exijam nota autorizada.",
+        ),
     ),
     (
         "219",
@@ -231,7 +251,9 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         "226",
         "rejected",
         "Rejeição: Código da UF do Emitente diverge da UF autorizadora",
-        Some("Alinhe o código da UF do emitente (tag ide/cUF) com o Web Service da UF autorizadora."),
+        Some(
+            "Alinhe o código da UF do emitente (tag ide/cUF) com o Web Service da UF autorizadora.",
+        ),
     ),
     (
         "227",
@@ -243,7 +265,9 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         "228",
         "rejected",
         "Rejeição: Data de Emissão muito atrasada",
-        Some("Corrija a data de emissão (tag ide/dhEmi), pois excede o prazo retroativo aceito pela UF."),
+        Some(
+            "Corrija a data de emissão (tag ide/dhEmi), pois excede o prazo retroativo aceito pela UF.",
+        ),
     ),
     (
         "229",
@@ -647,7 +671,9 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         "301",
         "denied",
         "Uso Denegado: Irregularidade fiscal do emitente",
-        Some("Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas."),
+        Some(
+            "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas.",
+        ),
     ),
     (
         "302",
@@ -1693,7 +1719,9 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         "539",
         "rejected",
         "Rejeição: Duplicidade de NF-e com diferença na Chave de Acesso [chNFe: 99999999999999999999999999999999999999999999][nRec:999999999999999]",
-        Some("Já existe NF-e autorizada com o mesmo número/série e outra chave; consulte a chave autorizada ou use novo número."),
+        Some(
+            "Já existe NF-e autorizada com o mesmo número/série e outra chave; consulte a chave autorizada ou use novo número.",
+        ),
     ),
     (
         "540",
@@ -1825,7 +1853,9 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         "564",
         "rejected",
         "Rejeição: Total do Produto / Serviço difere do somatório dos itens",
-        Some("Recalcule o total dos produtos e serviços (tag total/ICMSTot/vProd) somando o vProd dos itens."),
+        Some(
+            "Recalcule o total dos produtos e serviços (tag total/ICMSTot/vProd) somando o vProd dos itens.",
+        ),
     ),
     (
         "565",
@@ -2048,7 +2078,9 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         "610",
         "rejected",
         "Rejeição: Total da NF difere do somatório dos Valores compõe o valor Total da NF.",
-        Some("Recalcule vNF (W16) conforme a fórmula W16-10: vProd - vDesc - vICMSDeson + vST + vFCPST + vFrete + vSeg + vOutro + vII + vIPI + vIPIDevol + vServ."),
+        Some(
+            "Recalcule vNF (W16) conforme a fórmula W16-10: vProd - vDesc - vICMSDeson + vST + vFCPST + vFrete + vSeg + vOutro + vII + vIPI + vIPIDevol + vServ.",
+        ),
     ),
     (
         "611",
@@ -2264,7 +2296,9 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         "656",
         "rejected",
         "Rejeição: Consumo indevido pelo aplicativo da empresa [det: DESC_ERRO]",
-        Some("Reduza a frequência de consultas ao Web Service da SEFAZ e aguarde o intervalo regulamentar antes de tentar novamente."),
+        Some(
+            "Reduza a frequência de consultas ao Web Service da SEFAZ e aguarde o intervalo regulamentar antes de tentar novamente.",
+        ),
     ),
     (
         "657",
@@ -3570,6 +3604,8 @@ pub static NFE_REJECTION_NFE_REJECTION: &[NfeRejectionNfeRejectionRow] = &[
         "999",
         "rejected",
         "Rejeição: Erro não catalogado (informar a mensagem de erro capturado no tratamento da exceção)",
-        Some("Erro não catalogado na SEFAZ; consulte o campo xMotivo retornado e tente novamente mais tarde."),
+        Some(
+            "Erro não catalogado na SEFAZ; consulte o campo xMotivo retornado e tente novamente mais tarde.",
+        ),
     ),
 ];

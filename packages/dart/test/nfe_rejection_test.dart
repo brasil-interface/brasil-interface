@@ -38,7 +38,8 @@ void main() {
     );
     expect(
       rejected?.fix,
-      'Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente.',
+      'Consulte a chave de acesso na SEFAZ; esta numeração e série já foi '
+      'autorizada anteriormente.',
     );
 
     final denied = nfe_rejection.get('301');
@@ -47,7 +48,8 @@ void main() {
     expect(denied?.message, 'Uso Denegado: Irregularidade fiscal do emitente');
     expect(
       denied?.fix,
-      'Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas.',
+      'Regularize a situação cadastral do emitente junto à SEFAZ da UF antes '
+      'de emitir novas notas.',
     );
 
     expect(nfe_rejection.get('000'), isNull);
