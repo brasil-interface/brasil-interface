@@ -13,7 +13,7 @@ use std::time::Duration;
 use brasil_interface_apis::cep::{GetAddressInfoOptions, Provider};
 use brasil_interface_apis::{
     ApiError, ApiErrorKind, ClientOptions, bcb_focus, bcb_ptax, bcb_sgs, brasil_api, cep, ibge,
-    siconfi,
+    ipeadata, siconfi,
 };
 
 type TestResult = Result<(), Box<dyn Error>>;
@@ -426,7 +426,8 @@ fn the_default_host_is_the_public_one() -> TestResult {
             "CONNECT brasilapi.com.br:443 HTTP/1.1\r\n",
             "CONNECT olinda.bcb.gov.br:443 HTTP/1.1\r\n",
             "CONNECT servicodados.ibge.gov.br:443 HTTP/1.1\r\n",
-            "CONNECT viacep.com.br:443 HTTP/1.1\r\n"
+            "CONNECT viacep.com.br:443 HTTP/1.1\r\n",
+            "CONNECT www.ipeadata.gov.br:443 HTTP/1.1\r\n",
         ]
     );
     Ok(())
@@ -437,7 +438,7 @@ fn the_default_host_is_the_public_one() -> TestResult {
 fn calls_without_options() {
     // Without the proxy these would reach the live services.
     assert!(std::env::var_os("ALL_PROXY").is_some());
-    let calls: [fn() -> Option<ApiError>; 25] = [
+    let calls: [fn() -> Option<ApiError>; 27] = [
         || bcb_sgs::get_series(433, "2024-01-01", "2024-01-01").err(),
         || bcb_sgs::selic("2024-01-01", "2024-01-01").err(),
         || bcb_sgs::ipca("2024-01-01", "2024-01-01").err(),
@@ -449,6 +450,8 @@ fn calls_without_options() {
         || ibge::list_municipalities("SP").err(),
         || ibge::get_municipality("3550308").err(),
         || ibge::get_cnae("4929902").err(),
+        || ipeadata::get_metadata("PRECOS12_IPCA12").err(),
+        || ipeadata::get_values("PRECOS12_IPCA12").err(),
         || brasil_api::cnpj("00344163000191").err(),
         || brasil_api::banks().err(),
         || brasil_api::ddd("11").err(),
@@ -469,7 +472,17 @@ fn calls_without_options() {
         .into_iter()
         .map(|call| call.join().ok().flatten().map(|error| error.kind))
         .collect();
-    assert_eq!(kinds, [Some(ApiErrorKind::Network); 25]);
+    assert_eq!(kinds, [Some(ApiErrorKind::Network); 27]);
+}
+
+#[test]
+fn ipeadata_values_rejects_bad_envelope() -> TestResult {
+    let (address, _lines) = fake("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}")?;
+    let error = ipeadata::get_values_with("S", at(address))
+        .err()
+        .ok_or("values")?;
+    assert_eq!(error.kind, ApiErrorKind::Upstream);
+    Ok(())
 }
 
 #[test]

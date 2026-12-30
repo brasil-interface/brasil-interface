@@ -11,7 +11,7 @@ use crate::{ApiError, ApiErrorKind, ClientOptions, calendar, text};
 const BASE_URL: &str = "https://www.ipeadata.gov.br";
 const API_PREFIX: &str = "/api/odata4";
 const ISO: &str = "yyyy-mm-dd";
-const MAX_EXP: i32 = 324;
+const MAX_EXP: u16 = 324;
 
 /// Metadata record of one IPEADATA series (`ipeadata.R3`).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -159,9 +159,9 @@ fn opt_bool(client: &Client, raw: &RawValue) -> Result<Option<bool>, ApiError> {
 
 fn req_int32(client: &Client, raw: &RawValue) -> Result<i64, ApiError> {
     let short = text::decimal(client, raw)?;
-    let n = short
-        .parse::<i64>()
-        .map_err(|_| client.error(ApiErrorKind::Upstream, "expected int32"))?;
+    let Ok(n) = short.parse::<i64>() else {
+        return Err(client.error(ApiErrorKind::Upstream, "expected int32"));
+    };
     if !(-2_147_483_648..=2_147_483_647).contains(&n) {
         return Err(client.error(ApiErrorKind::Upstream, "expected int32"));
     }
@@ -187,47 +187,41 @@ fn plain_decimal(client: &Client, raw: &RawValue) -> Result<Option<String>, ApiE
         return Ok(None);
     }
     let bad = || client.error(ApiErrorKind::Upstream, "invalid VALVALOR");
+    if !matches!(token.as_bytes().first(), Some(b'-' | b'0'..=b'9')) {
+        return Err(bad());
+    }
     let (sign, rest) = token.strip_prefix('-').map_or(("", token), |r| ("-", r));
     let (mantissa, exp_str) = rest.find(['e', 'E']).map_or((rest, None), |pos| {
         let (m, e) = rest.split_at(pos);
         (m, e.get(1..))
     });
     let (int_part, frac_part) = mantissa.split_once('.').unwrap_or((mantissa, ""));
-    if int_part.is_empty()
-        || !int_part.bytes().all(|b| b.is_ascii_digit())
-        || (mantissa.contains('.')
-            && (frac_part.is_empty() || !frac_part.bytes().all(|b| b.is_ascii_digit())))
-    {
-        return Err(bad());
-    }
-    let exp: i32 = match exp_str {
-        None => 0,
+    let (neg_exp, shift) = match exp_str {
+        None => (false, 0usize),
         Some(e) => {
-            let e_digits = e.strip_prefix(['+', '-']).unwrap_or(e);
-            if e_digits.is_empty() || !e_digits.bytes().all(|b| b.is_ascii_digit()) {
+            let (neg, digits) = e.strip_prefix('-').map_or_else(
+                || (false, e.strip_prefix('+').unwrap_or(e)),
+                |rest| (true, rest),
+            );
+            let Some(mag) = digits.parse::<u16>().ok().filter(|&m| m <= MAX_EXP) else {
                 return Err(bad());
-            }
-            e.parse::<i32>().map_err(|_| bad())?
+            };
+            (neg, usize::from(mag))
         }
     };
-    if !(-MAX_EXP..=MAX_EXP).contains(&exp) {
-        return Err(bad());
-    }
     let digits = format!("{int_part}{frac_part}");
-    let point = i32::try_from(int_part.len()).map_err(|_| bad())? + exp;
-    let mut out = if point <= 0 {
-        format!(
-            "0.{}{digits}",
-            "0".repeat(usize::try_from(-point).map_err(|_| bad())?)
-        )
-    } else {
-        let p = usize::try_from(point).map_err(|_| bad())?;
-        if p >= digits.len() {
-            format!("{digits}{}", "0".repeat(p - digits.len()))
+    let mut out = if neg_exp {
+        if shift >= int_part.len() {
+            format!("0.{}{digits}", "0".repeat(shift - int_part.len()))
         } else {
-            let (left, right) = digits.split_at(p);
+            let (left, right) = digits.split_at(int_part.len() - shift);
             format!("{left}.{right}")
         }
+    } else if shift >= frac_part.len() {
+        format!("{digits}{}", "0".repeat(shift - frac_part.len()))
+    } else {
+        let (left, right) = digits.split_at(int_part.len() + shift);
+        format!("{left}.{right}")
     };
     if let Some((head_raw, tail_raw)) = out.split_once('.') {
         let head = head_raw.trim_start_matches('0');
@@ -351,14 +345,20 @@ mod tests {
 
     use super::*;
 
+    const FULL_META: &str = r#"{"SERCODIGO":"S","SERNOME":"Name","SERCOMENTARIO":null,"SERATUALIZACAO":"2026-01-01T00:00:00Z","BASNOME":"Macro","FNTSIGLA":"IBGE","FNTNOME":"IBGE","FNTURL":"www.ibge.gov.br","PERNOME":"Mensal","UNINOME":"-","MULNOME":null,"SERSTATUS":"A","TEMCODIGO":9,"PAICODIGO":"BRA","SERNUMERICA":false}"#;
+
     #[test]
     fn encodes_quotes_and_expands_decimals() {
         assert_eq!(encode_literal("A'B*C"), "A%27%27B%2AC");
         let client = Client::new("ipeadata.getValues", BASE_URL, ClientOptions::default()).unwrap();
         let cases = [
             ("7.6183E-09", Some("0.0000000076183")),
+            ("12.3e-1", Some("1.23")),
+            ("1.23e+1", Some("12.3")),
             ("1.23e4", Some("12300")),
             ("-0.0", Some("0")),
+            ("0", Some("0")),
+            ("12.50", Some("12.5")),
             ("64360.0", Some("64360")),
             ("null", None),
         ];
@@ -366,12 +366,100 @@ mod tests {
             let rv: Box<RawValue> = from_str(raw).unwrap();
             assert_eq!(plain_decimal(&client, &rv).unwrap().as_deref(), want);
         }
-        for raw in ["1e325", "1e-2147483648"] {
+        for raw in ["1e325", "1e-325", "1e-2147483648", r#""1""#] {
             let bad: Box<RawValue> = from_str(raw).unwrap();
             assert_eq!(
                 plain_decimal(&client, &bad).unwrap_err().kind,
                 ApiErrorKind::Upstream
             );
         }
+    }
+
+    #[test]
+    fn checks_metadata_dates_ints_bools_and_wrappers() {
+        let client =
+            Client::new("ipeadata.getMetadata", BASE_URL, ClientOptions::default()).unwrap();
+        let bool_cases = [
+            ("null", Ok(None)),
+            ("true", Ok(Some(true))),
+            ("false", Ok(Some(false))),
+            (r#""yes""#, Err(ApiErrorKind::Upstream)),
+        ];
+        for (raw, want) in bool_cases {
+            let rv: Box<RawValue> = from_str(raw).unwrap();
+            assert_eq!(opt_bool(&client, &rv).map_err(|e| e.kind), want);
+        }
+        for raw in [
+            r#""abc""#,
+            "1.5",
+            "99999999999999999999",
+            "2147483648",
+            "-2147483649",
+        ] {
+            let rv: Box<RawValue> = from_str(raw).unwrap();
+            assert_eq!(
+                req_int32(&client, &rv).unwrap_err().kind,
+                ApiErrorKind::Upstream
+            );
+        }
+        for bad in ["bad", "2024-01-01\n", "2024-02-30T00:00:00Z"] {
+            assert_eq!(
+                iso_date_prefix(&client, bad).unwrap_err().kind,
+                ApiErrorKind::Upstream
+            );
+        }
+        let ok_meta: RawMeta = from_str(FULL_META).unwrap();
+        assert_eq!(convert_meta(&client, ok_meta).unwrap().numeric, Some(false));
+        let bad_fields = [
+            (r#""SERNOME":"Name""#, r#""SERNOME":1"#),
+            (r#""SERCOMENTARIO":null"#, r#""SERCOMENTARIO":1"#),
+            (
+                r#""SERATUALIZACAO":"2026-01-01T00:00:00Z""#,
+                r#""SERATUALIZACAO":1"#,
+            ),
+            (r#""BASNOME":"Macro""#, r#""BASNOME":1"#),
+            (r#""FNTSIGLA":"IBGE""#, r#""FNTSIGLA":1"#),
+            (r#""FNTNOME":"IBGE""#, r#""FNTNOME":1"#),
+            (r#""FNTURL":"www.ibge.gov.br""#, r#""FNTURL":1"#),
+            (r#""PERNOME":"Mensal""#, r#""PERNOME":1"#),
+            (r#""UNINOME":"-""#, r#""UNINOME":1"#),
+            (r#""MULNOME":null"#, r#""MULNOME":1"#),
+            (r#""SERSTATUS":"A""#, r#""SERSTATUS":1"#),
+            (r#""TEMCODIGO":9"#, r#""TEMCODIGO":1.5"#),
+            (r#""PAICODIGO":"BRA""#, r#""PAICODIGO":1"#),
+            (r#""SERNUMERICA":false"#, r#""SERNUMERICA":"yes""#),
+        ];
+        for (from, to) in bad_fields {
+            let broken: RawMeta = from_str(&FULL_META.replace(from, to)).unwrap();
+            assert_eq!(
+                convert_meta(&client, broken).unwrap_err().kind,
+                ApiErrorKind::Upstream
+            );
+        }
+        assert_eq!(
+            series_code_of("ipeadata.getValues", "").unwrap_err().kind,
+            ApiErrorKind::InvalidArgument
+        );
+        assert_eq!(
+            series_code_of("ipeadata.getValues", &"x".repeat(257))
+                .unwrap_err()
+                .kind,
+            ApiErrorKind::InvalidArgument
+        );
+        for row_json in [
+            r#"{"SERCODIGO":"S","VALDATA":"bad","VALVALOR":1,"NIVNOME":"","TERCODIGO":""}"#,
+            r#"{"SERCODIGO":"S","VALDATA":"2024-01-01","VALVALOR":"1","NIVNOME":"","TERCODIGO":""}"#,
+        ] {
+            let row: RawValueRow = from_str(row_json).unwrap();
+            assert_eq!(
+                convert_value(&client, row).unwrap_err().kind,
+                ApiErrorKind::Upstream
+            );
+        }
+        let ok_row: RawValueRow = from_str(
+            r#"{"SERCODIGO":"S","VALDATA":"2024-01-01","VALVALOR":1,"NIVNOME":"","TERCODIGO":""}"#,
+        )
+        .unwrap();
+        assert_eq!(convert_value(&client, ok_row).unwrap().date, "2024-01-01");
     }
 }
