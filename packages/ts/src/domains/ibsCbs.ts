@@ -50,7 +50,7 @@ export function effectiveRate(nominalRate: number, reductionRate: number): numbe
     throw new BrasilInterfaceError(
       "invalid_input",
       "ibsCbs.effectiveRate",
-      "rates must be integers between 0 and 1000000",
+      "ibsCbs.effectiveRate: rates must be integers between 0 and 1000000",
       { rule: "ibsCbs.R1" },
     );
   }
@@ -67,10 +67,7 @@ const REQUIRED_FIELDS = [
 const ALLOWED_FIELDS: ReadonlySet<string> = new Set(REQUIRED_FIELDS);
 
 function compareCodePoint(a: string, b: string): number {
-  if (a < b) {
-    return -1;
-  }
-  return a > b ? 1 : 0;
+  return a < b ? -1 : 1;
 }
 
 function readInput(raw: unknown): IbsCbsInput {
@@ -78,17 +75,22 @@ function readInput(raw: unknown): IbsCbsInput {
     throw new BrasilInterfaceError(
       "invalid_argument",
       "ibsCbs.calculate",
-      "fields must be an object",
+      "ibsCbs.calculate: fields must be an object",
       { field: "fields", rule: "ibsCbs.R1" },
     );
   }
   const obj = raw as Record<string, unknown>;
   for (const key of Object.keys(obj).sort(compareCodePoint)) {
     if (!ALLOWED_FIELDS.has(key)) {
-      throw new BrasilInterfaceError("invalid_argument", "ibsCbs.calculate", "unknown field", {
-        field: key,
-        rule: "C-OPT-1",
-      });
+      throw new BrasilInterfaceError(
+        "invalid_argument",
+        "ibsCbs.calculate",
+        "ibsCbs.calculate: unknown field",
+        {
+          field: key,
+          rule: "C-OPT-1",
+        },
+      );
     }
   }
   return obj as unknown as IbsCbsInput;
@@ -111,7 +113,7 @@ export function calculate(fields: IbsCbsInput): IbsCbsResult {
     throw new BrasilInterfaceError(
       "invalid_input",
       "ibsCbs.calculate",
-      "baseCents must be >= 0 and rates must be integers between 0 and 1000000",
+      "ibsCbs.calculate: baseCents must be >= 0 and rates must be integers between 0 and 1000000",
       { rule: "ibsCbs.R1" },
     );
   }

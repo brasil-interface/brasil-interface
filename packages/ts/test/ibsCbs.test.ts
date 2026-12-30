@@ -7,6 +7,7 @@ describe("ibsCbs", () => {
     expect(ibsCbs.effectiveRate(9000, 600_000)).toBe(3600);
     expect(ibsCbs.effectiveRate(3, 500_000)).toBe(2);
     expect(ibsCbs.effectiveRate(5, 500_000)).toBe(2);
+    expect(ibsCbs.effectiveRate(1, 300_000)).toBe(1);
     expect(() => ibsCbs.effectiveRate(-1, 0)).toThrow();
   });
 
@@ -41,14 +42,27 @@ describe("ibsCbs", () => {
       ibsTotalCents: 7080,
       totalCents: 10_600,
     });
-    expect(() =>
-      ibsCbs.calculate({
+    for (const bad of [
+      null,
+      [],
+      "bad",
+      {
+        baseCents: 100,
+        cbsRate: 0,
+        ibsUfRate: 0,
+        ibsMunRate: 0,
+        reductionRate: 0,
+        extra: 1,
+      },
+      {
         baseCents: -1,
         cbsRate: 9000,
         ibsUfRate: 1000,
         ibsMunRate: 0,
         reductionRate: 0,
-      }),
-    ).toThrow();
+      },
+    ]) {
+      expect(() => ibsCbs.calculate(bad as ibsCbs.IbsCbsInput)).toThrow();
+    }
   });
 });
