@@ -96,6 +96,11 @@ def test_validation_and_option_errors() -> None:
         ApiErrorKind.INVALID_ARGUMENT,
         "siconfi.R5",
     )
+    _expect(
+        lambda: siconfi.get_dca(siconfi.DcaQuery(0, 35, annex="   ")),
+        ApiErrorKind.INVALID_ARGUMENT,
+        "siconfi.R6",
+    )
 
 
 def test_pagination_and_annex_paths(offline: Callable[[str], list[Request]]) -> None:

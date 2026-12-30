@@ -442,9 +442,9 @@ def get_dca(
     fn = "siconfi.getDca"
     client = client_of(fn, _BASE_URL, base_url, timeout, user_agent)
     q = _check_query(fn, "siconfi.R6", DcaQuery, query)
+    y = _whole_arg(fn, "year", "siconfi.R6", q.year, _YEAR_MIN, _YEAR_MAX)
+    e = _whole_arg(fn, "entityCode", "siconfi.R6", q.entity_code, _ENTITY_MIN, _ENTITY_MAX)
     clean_annex = _annex_opt(fn, q.annex)
-    y = _whole_arg(fn, "year", "siconfi.R6", query.year, _YEAR_MIN, _YEAR_MAX)
-    e = _whole_arg(fn, "entityCode", "siconfi.R6", query.entity_code, _ENTITY_MIN, _ENTITY_MAX)
     path = f"{_PREFIX}/dca?an_exercicio={y}&id_ente={e}"
     if clean_annex is not None:
         path += f"&no_anexo={urllib.parse.quote(clean_annex, safe='-._~')}"

@@ -1,4 +1,6 @@
 using System.Net;
+using System.Text.Json.Nodes;
+using BrasilInterface.Apis.Eval;
 using Xunit;
 
 namespace BrasilInterface.Apis.Tests;
@@ -130,5 +132,23 @@ public class SiconfiTests
         Assert.Empty(await Siconfi.GetRgfAsync(new RgfQuery(2024, 1, 35, "E"), local, rgf.Http));
         using var dca = new Script(Script.Reply(200, "{\"items\":[],\"hasMore\":false}"));
         Assert.Empty(await Siconfi.GetDcaAsync(new DcaQuery(2023, 35), local, dca.Http));
+    }
+
+    [Fact]
+    public async Task EvalRecordRejectsIntegerEnumAndBadJsonWithoutCrashing()
+    {
+        JsonObject intEnum = await Program.RespondAsync(
+            """{"fn":"siconfi.getRreo","args":[{"year":2024,"period":1,"entityCode":35,"statementType":0}],"options":{}}""");
+        Assert.Null(intEnum["crash"]);
+        Assert.Equal("invalid_argument", intEnum["error"]?["kind"]?.GetValue<string>());
+        Assert.Equal("statementType", intEnum["error"]?["field"]?.GetValue<string>());
+        Assert.Equal("C-OPT-2", intEnum["error"]?["rule"]?.GetValue<string>());
+
+        JsonObject badYear = await Program.RespondAsync(
+            """{"fn":"siconfi.getDca","args":[{"year":"nope","entityCode":35}],"options":{}}""");
+        Assert.Null(badYear["crash"]);
+        Assert.Equal("invalid_argument", badYear["error"]?["kind"]?.GetValue<string>());
+        Assert.Equal("year", badYear["error"]?["field"]?.GetValue<string>());
+        Assert.Equal("C-OPT-2", badYear["error"]?["rule"]?.GetValue<string>());
     }
 }

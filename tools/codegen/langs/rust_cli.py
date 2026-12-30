@@ -292,27 +292,27 @@ def from_json_fn(d: Domain, record: str) -> list[str]:
         *rust.fit(head, ["fields: &Fields"], tail, rust.WIDTH - len(head) - len(tail)),
         *("    " + line for line in rust.fit("fields.only(&[", [f'"{n}"' for n in fields], "])?;", ARRAY_WIDTH)),
     ]
+    has_enum = any((opt := inner(t, "optional")) is not None and opt.startswith("enum<") for t in fields.values())
     rows: list[str] = []
     for name, t in fields.items():
         opt = inner(t, "optional")
         fname = rust.field(name)
-        if t == "int":
-            rows.append(f'        {fname}: fields.required_int("{name}")?,')
-        elif opt is not None and opt.startswith("enum<"):
-            enum_name = names.pascal(name)
-            enum_path = f"{rust.path_of(d)}::{enum_name}"
-            choices = opt[5:-1].split(",")
-            out.append(f'    let raw_{fname} = fields.optional("{name}")?;')
-            out.append(f"    let {fname} = match raw_{fname}.as_deref() {{")
-            out.append("        None => None,")
-            for c in choices:
-                out.append(f'        Some("{c}") => Some({enum_path}::{names.pascal(c)}),')
-            out.append(f'        Some(other) => return Err(fields.bad_choice("{name}", other)),')
-            out.append("    };")
+        if opt is not None and opt.startswith("enum<"):
+            enum_path, choices = f"{rust.path_of(d)}::{names.pascal(name)}", opt[5:-1].split(",")
+            out += [
+                f'    let raw_{fname} = fields.optional("{name}")?;',
+                f"    let {fname} = match raw_{fname}.as_deref() {{",
+                "        None => None,",
+                *(f'        Some("{c}") => Some({enum_path}::{names.pascal(c)}),' for c in choices),
+                f'        Some(other) => return Err(fields.bad_choice("{name}", other)),',
+                "    };",
+            ]
             rows.append(f"        {fname},")
-        else:
-            read = "optional" if opt is not None else "required"
-            rows.append(f'        {fname}: fields.{read}("{name}")?,')
+            continue
+        read = "required_int" if t == "int" else ("optional" if opt is not None else "required")
+        reader = f'fields.{read}("{name}")?'
+        out += [f"    let {fname} = {reader};"] if has_enum else []
+        rows.append(f"        {fname}," if has_enum else f"        {fname}: {reader},")
     return [*out, f"    Ok({rust.path_of(d)}::{record} {{", *rows, "    })", "}", ""]
 
 

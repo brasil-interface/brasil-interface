@@ -65,7 +65,7 @@ internal static class Args
     private static readonly JsonSerializerOptions RecordJson = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
     };
 
     /// <summary>Reads a record argument by spec field name, rejecting undeclared keys (C-OPT-1).</summary>
@@ -99,7 +99,15 @@ internal static class Args
             }
         }
 
-        return value.Deserialize<T>(RecordJson);
+        try
+        {
+            return value.Deserialize<T>(RecordJson);
+        }
+        catch (JsonException ex)
+        {
+            string field = ex.Path is { Length: > 2 } path && path.StartsWith("$.", StringComparison.Ordinal) ? path[2..] : "query";
+            throw BrasilInterfaceApiException.BadArgument(fn, field, "C-OPT-2", ex.Message);
+        }
     }
 
     private static string Function(JsonElement request) => request.GetProperty("fn").GetString() ?? "";

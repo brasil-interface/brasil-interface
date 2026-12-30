@@ -317,6 +317,9 @@ fn siconfi_dca_entry(item: &siconfi::DcaEntry) -> Value {
 
 fn siconfi_rreo_query(fields: &Fields) -> Result<siconfi::RreoQuery, Failure> {
     fields.only(&["year", "period", "entityCode", "statementType", "annex"])?;
+    let year = fields.required_int("year", "siconfi.R4")?;
+    let period = fields.required_int("period", "siconfi.R4")?;
+    let entity_code = fields.required_int("entityCode", "siconfi.R4")?;
     let raw_statement_type = fields.optional_rule("statementType", "siconfi.R4")?;
     let statement_type = match raw_statement_type.as_deref() {
         None => None,
@@ -324,12 +327,13 @@ fn siconfi_rreo_query(fields: &Fields) -> Result<siconfi::RreoQuery, Failure> {
         Some("simplified") => Some(siconfi::StatementType::Simplified),
         Some(other) => return Err(fields.bad_choice("statementType", "siconfi.R4", other)),
     };
+    let annex = fields.optional_rule("annex", "siconfi.R4")?;
     Ok(siconfi::RreoQuery {
-        year: fields.required_int("year", "siconfi.R4")?,
-        period: fields.required_int("period", "siconfi.R4")?,
-        entity_code: fields.required_int("entityCode", "siconfi.R4")?,
+        year,
+        period,
+        entity_code,
         statement_type,
-        annex: fields.optional_rule("annex", "siconfi.R4")?,
+        annex,
     })
 }
 
@@ -343,6 +347,10 @@ fn siconfi_rgf_query(fields: &Fields) -> Result<siconfi::RgfQuery, Failure> {
         "statementType",
         "annex",
     ])?;
+    let year = fields.required_int("year", "siconfi.R5")?;
+    let period = fields.required_int("period", "siconfi.R5")?;
+    let entity_code = fields.required_int("entityCode", "siconfi.R5")?;
+    let power = fields.required_rule("power", "siconfi.R5")?;
     let raw_periodicity = fields.optional_rule("periodicity", "siconfi.R5")?;
     let periodicity = match raw_periodicity.as_deref() {
         None => None,
@@ -357,14 +365,15 @@ fn siconfi_rgf_query(fields: &Fields) -> Result<siconfi::RgfQuery, Failure> {
         Some("simplified") => Some(siconfi::StatementType::Simplified),
         Some(other) => return Err(fields.bad_choice("statementType", "siconfi.R5", other)),
     };
+    let annex = fields.optional_rule("annex", "siconfi.R5")?;
     Ok(siconfi::RgfQuery {
-        year: fields.required_int("year", "siconfi.R5")?,
-        period: fields.required_int("period", "siconfi.R5")?,
-        entity_code: fields.required_int("entityCode", "siconfi.R5")?,
-        power: fields.required_rule("power", "siconfi.R5")?,
+        year,
+        period,
+        entity_code,
+        power,
         periodicity,
         statement_type,
-        annex: fields.optional_rule("annex", "siconfi.R5")?,
+        annex,
     })
 }
 

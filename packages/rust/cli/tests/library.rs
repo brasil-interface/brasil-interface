@@ -325,3 +325,39 @@ fn siconfi_rreo_accepts_simplified_statement_type() -> TestResult {
     ));
     Ok(())
 }
+
+#[test]
+fn siconfi_query_validates_fields_in_contract_order() -> TestResult {
+    let options = Map::new();
+    let rreo_args =
+        [json!({ "year": "bad", "period": 1, "entityCode": 35, "statementType": "nope" })];
+    let err = call::run(&Request {
+        id: "siconfi.getRreo",
+        args: &rreo_args,
+        options: &options,
+    });
+    assert!(matches!(
+        err,
+        Err(Failure::Request {
+            field: Some(ref f),
+            ..
+        }) if f == "year"
+    ));
+
+    let rgf_args = [
+        json!({ "year": "bad", "period": 1, "entityCode": 35, "power": "E", "periodicity": "nope" }),
+    ];
+    let err = call::run(&Request {
+        id: "siconfi.getRgf",
+        args: &rgf_args,
+        options: &options,
+    });
+    assert!(matches!(
+        err,
+        Err(Failure::Request {
+            field: Some(ref f),
+            ..
+        }) if f == "year"
+    ));
+    Ok(())
+}
