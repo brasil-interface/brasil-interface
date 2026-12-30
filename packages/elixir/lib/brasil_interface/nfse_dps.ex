@@ -92,13 +92,7 @@ defmodule BrasilInterface.NfseDps do
          {:ok, tp, padded_insc} <- validate_insc(fields.insc_type, fields.insc),
          {:ok, ser} <- check_pattern(fields.series, @series_pattern, "invalid series or number"),
          {:ok, num} <- check_pattern(fields.number, @number_pattern, "invalid series or number") do
-      {:ok,
-       "DPS" <>
-         mun <>
-         tp <>
-         padded_insc <>
-         String.pad_leading(ser, 5, "0") <>
-         String.pad_leading(num, 15, "0")}
+      {:ok, format_dps_id(mun, tp, padded_insc, ser, num)}
     end
   end
 
@@ -110,6 +104,15 @@ defmodule BrasilInterface.NfseDps do
        "C-OPT-1",
        "nfseDps.buildId: fields must be an object"
      )}
+  end
+
+  defp format_dps_id(mun, tp, padded_insc, ser, num) do
+    "DPS" <>
+      mun <>
+      tp <>
+      padded_insc <>
+      String.pad_leading(ser, 5, "0") <>
+      String.pad_leading(num, 15, "0")
   end
 
   @doc "Like `build_id/1`, raising on error."
