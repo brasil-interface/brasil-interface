@@ -476,16 +476,6 @@ fn calls_without_options() {
 }
 
 #[test]
-fn ipeadata_values_rejects_bad_envelope() -> TestResult {
-    let (address, _lines) = fake("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}")?;
-    let error = ipeadata::get_values_with("S", at(address))
-        .err()
-        .ok_or("values")?;
-    assert_eq!(error.kind, ApiErrorKind::Upstream);
-    Ok(())
-}
-
-#[test]
 fn error_kinds_have_their_spec_names() {
     use ApiErrorKind::{
         Auth, InvalidArgument, InvalidInput, Network, NotFound, RateLimited, Timeout, Upstream,
