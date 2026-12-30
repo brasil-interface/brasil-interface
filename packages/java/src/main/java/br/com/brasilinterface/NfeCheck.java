@@ -56,19 +56,13 @@ public final class NfeCheck {
    * fields, returning issue codes in fixed order (nfeCheck.R3).
    */
   public static List<String> check(NfeCheckInput fields) {
-    String accessKey = fields.accessKey();
-    String issuerCnpj = fields.issuerCnpj();
-    String recipientDocument = fields.recipientDocument();
-    long productsTotalCents = fields.productsTotalCents();
-    long discountCents = fields.discountCents();
-    long icmsDesonCents = fields.icmsDesonCents();
-    long additionsCents = fields.additionsCents();
-    long invoiceTotalCents = fields.invoiceTotalCents();
     List<String> issues = new ArrayList<>();
+    String accessKey = fields.accessKey();
     boolean keyValid = NfeKey.isValid(accessKey);
     if (!keyValid) {
       issues.add("invalid_access_key");
     }
+    String issuerCnpj = fields.issuerCnpj();
     boolean issuerValid = Cnpj.isValid(issuerCnpj);
     if (!issuerValid) {
       issues.add("invalid_issuer_cnpj");
@@ -80,12 +74,18 @@ public final class NfeCheck {
         issues.add("issuer_key_mismatch");
       }
     }
+    String recipientDocument = fields.recipientDocument();
     if (recipientDocument != null
         && !Normalise.trim(recipientDocument).isEmpty()
         && !Cpf.isValid(recipientDocument)
         && !Cnpj.isValid(recipientDocument)) {
       issues.add("invalid_recipient_document");
     }
+    long productsTotalCents = fields.productsTotalCents();
+    long discountCents = fields.discountCents();
+    long icmsDesonCents = fields.icmsDesonCents();
+    long additionsCents = fields.additionsCents();
+    long invoiceTotalCents = fields.invoiceTotalCents();
     boolean amountsOk =
         productsTotalCents >= 0
             && discountCents >= 0
@@ -109,28 +109,25 @@ public final class NfeCheck {
    * (nfeCheck.R4).
    */
   public static List<String> checkItem(NfeCheckItemInput fields) {
-    String ncmCode = fields.ncmCode();
-    String cfopCode = fields.cfopCode();
-    String taxSituation = fields.taxSituation();
-    String quantity = fields.quantity();
-    String unitPrice = fields.unitPrice();
-    long itemTotalCents = fields.itemTotalCents();
     List<String> issues = new ArrayList<>();
-    if (!Ncm.isValid(ncmCode)) {
+    if (!Ncm.isValid(fields.ncmCode())) {
       issues.add("invalid_ncm");
     }
-    if (!Cfop.isValid(cfopCode)) {
+    if (!Cfop.isValid(fields.cfopCode())) {
       issues.add("invalid_cfop");
     }
+    String taxSituation = fields.taxSituation();
     if (!Cst.isValid(taxSituation) && !Csosn.isValid(taxSituation)) {
       issues.add("invalid_tax_situation");
     }
-    BigInteger qScaled = parseDecimalScaled(quantity, 11, 4);
-    BigInteger uScaled = parseDecimalScaled(unitPrice, 11, 10);
-    if (qScaled == null || uScaled == null || itemTotalCents < 0) {
+    BigInteger quantityScaled = parseDecimalScaled(fields.quantity(), 11, 4);
+    BigInteger unitPriceScaled = parseDecimalScaled(fields.unitPrice(), 11, 10);
+    long itemTotalCents = fields.itemTotalCents();
+    if (quantityScaled == null || unitPriceScaled == null || itemTotalCents < 0) {
       issues.add("negative_amount");
     } else {
-      BigInteger expectedCents = roundHalfEvenDiv(qScaled.multiply(uScaled), ITEM_SCALE);
+      BigInteger expectedCents =
+          roundHalfEvenDiv(quantityScaled.multiply(unitPriceScaled), ITEM_SCALE);
       BigInteger diff = expectedCents.subtract(BigInteger.valueOf(itemTotalCents)).abs();
       if (diff.compareTo(BigInteger.ONE) > 0) {
         issues.add("item_total_mismatch");

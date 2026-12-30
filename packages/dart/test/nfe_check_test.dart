@@ -1,4 +1,5 @@
 import 'package:brasil_interface/nfe_check.dart' as nfe_check;
+import 'package:brasil_interface/src/respond.dart';
 import 'package:test/test.dart';
 
 const _validKey = '35260747300005000101550010000000011000000013';
@@ -208,10 +209,9 @@ void main() {
     expect(nfe_check.checkItem(_item(quantity: '-1', itemTotalCents: 1000)), [
       'negative_amount',
     ]);
-    expect(
-      nfe_check.checkItem(_item(unitPrice: '-10.00', itemTotalCents: 2000)),
-      ['negative_amount'],
-    );
+    expect(nfe_check.checkItem(_item(unitPrice: '-10.00')), [
+      'negative_amount',
+    ]);
     expect(nfe_check.checkItem(_item(itemTotalCents: -1)), ['negative_amount']);
     expect(
       nfe_check.checkItem(
@@ -243,6 +243,14 @@ void main() {
         ),
       ),
       ['item_total_mismatch'],
+    );
+    expect(
+      respond('{"fn":"nfeCheck.check","args":[{"extra":1}]}'),
+      contains('error'),
+    );
+    expect(
+      respond('{"fn":"nfeCheck.checkItem","args":[{"extra":1}]}'),
+      contains('error'),
     );
   });
 }

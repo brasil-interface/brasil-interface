@@ -49,7 +49,8 @@ final class NfeCheckInput {
   /// Total ICMS desoneration amount in cents (`vICMSDeson`).
   final int icmsDesonCents;
 
-  /// Sum of additions in cents (`vST + vFCPST + vFrete + vSeg + vOutro + vII + vIPI + vIPIDevol + vServ`).
+  /// Sum of additions in cents (`vST + vFCPST + vFrete + vSeg + vOutro`
+  /// `+ vII + vIPI + vIPIDevol + vServ`).
   final int additionsCents;
 
   /// Reported invoice total in cents (`vNF`).
