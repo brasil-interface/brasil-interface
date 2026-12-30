@@ -2,6 +2,9 @@ using System.Numerics;
 
 namespace BrasilInterface;
 
+/// <summary>Input fields for <see cref="IbsCbs.Calculate"/>: base amount in cents and rates in 1/10000 of a percent (ibsCbs.R1).</summary>
+public sealed record IbsCbsInput(long BaseCents, long CbsRate, long IbsUfRate, long IbsMunRate, long ReductionRate);
+
 /// <summary>Result of <see cref="IbsCbs.Calculate"/>: CBS, state IBS, municipal IBS, and totals in cents (ibsCbs.R3).</summary>
 public sealed record IbsCbsResult(long CbsCents, long IbsUfCents, long IbsMunCents, long IbsTotalCents, long TotalCents);
 
@@ -28,8 +31,23 @@ public static class IbsCbs
     }
 
     /// <summary>Computes regular-regime CBS and IBS (UF + municipal) amounts in cents with HALF_EVEN rounding (ibsCbs.R1 to R3).</summary>
-    public static IbsCbsResult Calculate(long baseCents, long cbsRate, long ibsUfRate, long ibsMunRate, long reductionRate)
+    public static IbsCbsResult Calculate(IbsCbsInput? fields)
     {
+        if (fields is null)
+        {
+            throw new BrasilInterfaceException(
+                ErrorKind.InvalidArgument,
+                "ibsCbs.calculate",
+                "ibsCbs.R1",
+                "ibsCbs.calculate: fields is required",
+                "fields");
+        }
+
+        long baseCents = fields.BaseCents;
+        long cbsRate = fields.CbsRate;
+        long ibsUfRate = fields.IbsUfRate;
+        long ibsMunRate = fields.IbsMunRate;
+        long reductionRate = fields.ReductionRate;
         if (baseCents < 0
             || !IsValidRate(cbsRate)
             || !IsValidRate(ibsUfRate)

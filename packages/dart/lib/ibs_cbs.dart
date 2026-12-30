@@ -14,6 +14,33 @@ const int _scale = 1000000;
 final BigInt _scaleBig = BigInt.from(_scale);
 final BigInt _two = BigInt.from(2);
 
+/// Input fields for [calculate] (`ibsCbs.R1`).
+final class IbsCbsInput {
+  /// Creates calculation input fields.
+  const new({
+    required this.baseCents,
+    required this.cbsRate,
+    required this.ibsUfRate,
+    required this.ibsMunRate,
+    required this.reductionRate,
+  });
+
+  /// Tax base in cents (`>= 0`).
+  final int baseCents;
+
+  /// Nominal CBS rate in 1/10000 of a percent (`0..1000000`).
+  final int cbsRate;
+
+  /// Nominal state IBS (UF) rate in 1/10000 of a percent (`0..1000000`).
+  final int ibsUfRate;
+
+  /// Nominal municipal IBS rate in 1/10000 of a percent (`0..1000000`).
+  final int ibsMunRate;
+
+  /// Reduction rate in 1/10000 of a percent (`0..1000000`).
+  final int reductionRate;
+}
+
 /// Result of [calculate] (`ibsCbs.R3`).
 final class IbsCbsResult {
   /// Creates a calculation result in cents.
@@ -70,18 +97,12 @@ int effectiveRate(int nominalRate, int reductionRate) {
 
 /// Computes regular-regime CBS and IBS (UF + Municipal) amounts in cents with
 /// HALF_EVEN rounding (`ibsCbs.R1` to `ibsCbs.R3`).
-IbsCbsResult calculate(
-  int baseCents,
-  int cbsRate,
-  int ibsUfRate,
-  int ibsMunRate,
-  int reductionRate,
-) {
-  if (baseCents < 0 ||
-      !_isValidRate(cbsRate) ||
-      !_isValidRate(ibsUfRate) ||
-      !_isValidRate(ibsMunRate) ||
-      !_isValidRate(reductionRate)) {
+IbsCbsResult calculate(IbsCbsInput fields) {
+  if (fields.baseCents < 0 ||
+      !_isValidRate(fields.cbsRate) ||
+      !_isValidRate(fields.ibsUfRate) ||
+      !_isValidRate(fields.ibsMunRate) ||
+      !_isValidRate(fields.reductionRate)) {
     throw const BrasilInterfaceException(
       ErrorKind.invalidInput,
       'ibsCbs.calculate',
@@ -89,13 +110,13 @@ IbsCbsResult calculate(
       rule: 'ibsCbs.R1',
     );
   }
-  final cbsEff = effectiveRate(cbsRate, reductionRate);
-  final ibsUfEff = effectiveRate(ibsUfRate, reductionRate);
-  final ibsMunEff = effectiveRate(ibsMunRate, reductionRate);
+  final cbsEff = effectiveRate(fields.cbsRate, fields.reductionRate);
+  final ibsUfEff = effectiveRate(fields.ibsUfRate, fields.reductionRate);
+  final ibsMunEff = effectiveRate(fields.ibsMunRate, fields.reductionRate);
 
-  final cbsCents = _mulDivHalfEven(baseCents, cbsEff);
-  final ibsUfCents = _mulDivHalfEven(baseCents, ibsUfEff);
-  final ibsMunCents = _mulDivHalfEven(baseCents, ibsMunEff);
+  final cbsCents = _mulDivHalfEven(fields.baseCents, cbsEff);
+  final ibsUfCents = _mulDivHalfEven(fields.baseCents, ibsUfEff);
+  final ibsMunCents = _mulDivHalfEven(fields.baseCents, ibsMunEff);
   final ibsTotalCents = ibsUfCents + ibsMunCents;
   final totalCents = cbsCents + ibsTotalCents;
 

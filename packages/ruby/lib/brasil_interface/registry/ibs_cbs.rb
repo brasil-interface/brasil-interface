@@ -5,6 +5,6 @@
 module BrasilInterface
   REGISTRY.merge!({
     "ibsCbs.effectiveRate" => [->(args, _opts) { IbsCbs.public_send(:effective_rate, *args) }, 2, %w[]],
-    "ibsCbs.calculate" => [->(args, _opts) { IbsCbs.public_send(:calculate, *args) }, 5, %w[]]
+    "ibsCbs.calculate" => [->(args, _opts) { IbsCbs.public_send(:calculate, Wire.record("ibsCbs.calculate", IbsCbs::IbsCbsInput, args[0])) }, 1, %w[]]
   })
 end

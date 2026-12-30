@@ -9,8 +9,22 @@ defmodule BrasilInterface.IbsCbs do
   @scale 1_000_000
   @max_rate 1_000_000
 
+  defmodule Input do
+    @moduledoc "Input fields for `BrasilInterface.IbsCbs.calculate/1` (ibsCbs.R1)."
+    @enforce_keys [:base_cents, :cbs_rate, :ibs_uf_rate, :ibs_mun_rate, :reduction_rate]
+    defstruct [:base_cents, :cbs_rate, :ibs_uf_rate, :ibs_mun_rate, :reduction_rate]
+
+    @type t :: %__MODULE__{
+            base_cents: integer() | nil,
+            cbs_rate: integer() | nil,
+            ibs_uf_rate: integer() | nil,
+            ibs_mun_rate: integer() | nil,
+            reduction_rate: integer() | nil
+          }
+  end
+
   defmodule Result do
-    @moduledoc "Result of `BrasilInterface.IbsCbs.calculate/5` (ibsCbs.R3)."
+    @moduledoc "Result of `BrasilInterface.IbsCbs.calculate/1` (ibsCbs.R3)."
     @enforce_keys [:cbs_cents, :ibs_uf_cents, :ibs_mun_cents, :ibs_total_cents, :total_cents]
     defstruct [:cbs_cents, :ibs_uf_cents, :ibs_mun_cents, :ibs_total_cents, :total_cents]
 
@@ -54,9 +68,14 @@ defmodule BrasilInterface.IbsCbs do
   Computes regular-regime CBS and IBS (UF + Municipal) amounts in cents with HALF_EVEN rounding
   (ibsCbs.R1 to ibsCbs.R3).
   """
-  @spec calculate(term(), term(), term(), term(), term()) ::
-          {:ok, Result.t()} | {:error, Error.t()}
-  def calculate(base_cents, cbs_rate, ibs_uf_rate, ibs_mun_rate, reduction_rate) do
+  @spec calculate(term()) :: {:ok, Result.t()} | {:error, Error.t()}
+  def calculate(%Input{
+        base_cents: base_cents,
+        cbs_rate: cbs_rate,
+        ibs_uf_rate: ibs_uf_rate,
+        ibs_mun_rate: ibs_mun_rate,
+        reduction_rate: reduction_rate
+      }) do
     valid =
       valid_base?(base_cents) and
         valid_rate?(cbs_rate) and
@@ -94,11 +113,21 @@ defmodule BrasilInterface.IbsCbs do
     end
   end
 
-  @doc "Like `calculate/5`, raising on error."
-  @spec calculate!(term(), term(), term(), term(), term()) :: Result.t()
-  def calculate!(base_cents, cbs_rate, ibs_uf_rate, ibs_mun_rate, reduction_rate) do
-    base_cents
-    |> calculate(cbs_rate, ibs_uf_rate, ibs_mun_rate, reduction_rate)
+  def calculate(_other) do
+    {:error,
+     Error.bad_argument(
+       "ibsCbs.calculate",
+       "fields",
+       "C-OPT-1",
+       "fields must be an IbsCbs.Input"
+     )}
+  end
+
+  @doc "Like `calculate/1`, raising on error."
+  @spec calculate!(term()) :: Result.t()
+  def calculate!(fields) do
+    fields
+    |> calculate()
     |> Error.unwrap!()
   end
 

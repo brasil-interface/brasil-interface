@@ -3,11 +3,5 @@ import * as ibsCbs from "../../domains/ibsCbs.js";
 
 type PinIbsCbsEffectiveRate = (nominalRate: number, reductionRate: number) => number;
 export const pinIbsCbsEffectiveRate: PinIbsCbsEffectiveRate = ibsCbs.effectiveRate;
-type PinIbsCbsCalculate = (
-  baseCents: number,
-  cbsRate: number,
-  ibsUfRate: number,
-  ibsMunRate: number,
-  reductionRate: number,
-) => ibsCbs.IbsCbsResult;
+type PinIbsCbsCalculate = (fields: ibsCbs.IbsCbsInput) => ibsCbs.IbsCbsResult;
 export const pinIbsCbsCalculate: PinIbsCbsCalculate = ibsCbs.calculate;

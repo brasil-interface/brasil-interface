@@ -9,15 +9,8 @@ export const entries: Readonly<Record<string, Entry>> = {
     call: (a) => ibsCbs.effectiveRate(a[0] as number, a[1] as number),
   },
   "ibsCbs.calculate": {
-    params: 5,
+    params: 1,
     options: [],
-    call: (a) =>
-      ibsCbs.calculate(
-        a[0] as number,
-        a[1] as number,
-        a[2] as number,
-        a[3] as number,
-        a[4] as number,
-      ),
+    call: (a) => ibsCbs.calculate(a[0] as ibsCbs.IbsCbsInput),
   },
 };

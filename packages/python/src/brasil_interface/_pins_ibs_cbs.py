@@ -21,15 +21,7 @@ pin_ibs_cbs_effective_rate: PinIbsCbsEffectiveRate = ibs_cbs.effective_rate
 class PinIbsCbsCalculate(Protocol):
     """Signature of ibsCbs.calculate. pyright checks the library against it."""
 
-    def __call__(
-        self,
-        base_cents: int,
-        cbs_rate: int,
-        ibs_uf_rate: int,
-        ibs_mun_rate: int,
-        reduction_rate: int,
-        /,
-    ) -> ibs_cbs.IbsCbsResult:
+    def __call__(self, fields: ibs_cbs.IbsCbsInput, /) -> ibs_cbs.IbsCbsResult:
         """Call the function."""
         ...
 

@@ -57,19 +57,35 @@ func TestEffectiveRateInvalid(t *testing.T) {
 
 func TestCalculate(t *testing.T) {
 	t.Parallel()
-	got, err := ibscbs.Calculate(100_000, 9_000, 1_000, 0, 0)
+	got, err := ibscbs.Calculate(ibscbs.Input{
+		BaseCents: 100_000, CbsRate: 9_000, IbsUfRate: 1_000,
+	})
 	want := ibscbs.Result{CbsCents: 900, IbsUfCents: 100, IbsMunCents: 0, IbsTotalCents: 100, TotalCents: 1_000}
 	if err != nil || got != want {
 		t.Fatalf("Calculate case 1 = (%+v, %v), want (%+v, nil)", got, err, want)
 	}
 
-	got, err = ibscbs.Calculate(100_000, 88_000, 110_000, 67_000, 600_000)
-	want = ibscbs.Result{CbsCents: 3_520, IbsUfCents: 4_400, IbsMunCents: 2_680, IbsTotalCents: 7_080, TotalCents: 10_600}
+	got, err = ibscbs.Calculate(ibscbs.Input{
+		BaseCents:     100_000,
+		CbsRate:       88_000,
+		IbsUfRate:     110_000,
+		IbsMunRate:    67_000,
+		ReductionRate: 600_000,
+	})
+	want = ibscbs.Result{
+		CbsCents:      3_520,
+		IbsUfCents:    4_400,
+		IbsMunCents:   2_680,
+		IbsTotalCents: 7_080,
+		TotalCents:    10_600,
+	}
 	if err != nil || got != want {
 		t.Fatalf("Calculate case 2 = (%+v, %v), want (%+v, nil)", got, err, want)
 	}
 
-	got, err = ibscbs.Calculate(math.MaxInt64/4, 1_000_000, 1_000_000, 0, 0)
+	got, err = ibscbs.Calculate(ibscbs.Input{
+		BaseCents: math.MaxInt64 / 4, CbsRate: 1_000_000, IbsUfRate: 1_000_000,
+	})
 	want = ibscbs.Result{
 		CbsCents:      math.MaxInt64 / 4,
 		IbsUfCents:    math.MaxInt64 / 4,
@@ -84,21 +100,21 @@ func TestCalculate(t *testing.T) {
 
 func TestCalculateInvalid(t *testing.T) {
 	t.Parallel()
-	for _, tc := range [][5]int64{
-		{-1, 9_000, 1_000, 0, 0},
-		{100, -1, 0, 0, 0},
-		{100, 1_000_001, 0, 0, 0},
-		{100, 0, -1, 0, 0},
-		{100, 0, 1_000_001, 0, 0},
-		{100, 0, 0, -1, 0},
-		{100, 0, 0, 1_000_001, 0},
-		{100, 0, 0, 0, -1},
-		{100, 0, 0, 0, 1_000_001},
+	for _, tc := range []ibscbs.Input{
+		{BaseCents: -1, CbsRate: 9_000, IbsUfRate: 1_000},
+		{BaseCents: 100, CbsRate: -1},
+		{BaseCents: 100, CbsRate: 1_000_001},
+		{BaseCents: 100, IbsUfRate: -1},
+		{BaseCents: 100, IbsUfRate: 1_000_001},
+		{BaseCents: 100, IbsMunRate: -1},
+		{BaseCents: 100, IbsMunRate: 1_000_001},
+		{BaseCents: 100, ReductionRate: -1},
+		{BaseCents: 100, ReductionRate: 1_000_001},
 	} {
-		_, err := ibscbs.Calculate(tc[0], tc[1], tc[2], tc[3], tc[4])
+		_, err := ibscbs.Calculate(tc)
 		var lib *brasilinterface.Error
 		if !errors.As(err, &lib) || lib.Kind != brasilinterface.KindInvalidInput || lib.Rule != "ibsCbs.R1" {
-			t.Errorf("Calculate(%v) err = %v, want invalid_input ibsCbs.R1", tc, err)
+			t.Errorf("Calculate(%+v) err = %v, want invalid_input ibsCbs.R1", tc, err)
 		}
 	}
 }

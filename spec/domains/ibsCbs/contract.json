@@ -17,6 +17,13 @@
     "case": "none"
   },
   "types": {
+    "IbsCbsInput": {
+      "baseCents": "int",
+      "cbsRate": "int",
+      "ibsUfRate": "int",
+      "ibsMunRate": "int",
+      "reductionRate": "int"
+    },
     "IbsCbsResult": {
       "cbsCents": "int",
       "ibsUfCents": "int",
@@ -90,17 +97,13 @@
         "en": "Computes CBS, state IBS, municipal IBS, and totals in cents with HALF_EVEN rounding."
       },
       "params": [
-        { "name": "baseCents", "type": "int" },
-        { "name": "cbsRate", "type": "int" },
-        { "name": "ibsUfRate", "type": "int" },
-        { "name": "ibsMunRate", "type": "int" },
-        { "name": "reductionRate", "type": "int" }
+        { "name": "fields", "type": "record<IbsCbsInput>" }
       ],
       "returns": {
         "type": "record<IbsCbsResult>"
       },
       "rules": ["ibsCbs.R1", "ibsCbs.R2", "ibsCbs.R3"],
-      "errors": ["invalid_input"]
+      "errors": ["invalid_input", "invalid_argument"]
     }
   },
   "cases": [
@@ -147,7 +150,15 @@
     {
       "id": "ibsCbs.calculate.0001",
       "fn": "ibsCbs.calculate",
-      "args": [100000, 9000, 1000, 0, 0],
+      "args": [
+        {
+          "baseCents": 100000,
+          "cbsRate": 9000,
+          "ibsUfRate": 1000,
+          "ibsMunRate": 0,
+          "reductionRate": 0
+        }
+      ],
       "expect": {
         "returns": {
           "cbsCents": 900,
@@ -163,7 +174,15 @@
     {
       "id": "ibsCbs.calculate.0002",
       "fn": "ibsCbs.calculate",
-      "args": [100000, 88000, 110000, 67000, 600000],
+      "args": [
+        {
+          "baseCents": 100000,
+          "cbsRate": 88000,
+          "ibsUfRate": 110000,
+          "ibsMunRate": 67000,
+          "reductionRate": 600000
+        }
+      ],
       "expect": {
         "returns": {
           "cbsCents": 3520,
@@ -179,7 +198,15 @@
     {
       "id": "ibsCbs.calculate.0003",
       "fn": "ibsCbs.calculate",
-      "args": [-1, 9000, 1000, 0, 0],
+      "args": [
+        {
+          "baseCents": -1,
+          "cbsRate": 9000,
+          "ibsUfRate": 1000,
+          "ibsMunRate": 0,
+          "reductionRate": 0
+        }
+      ],
       "expect": { "error": { "kind": "invalid_input", "rule": "ibsCbs.R1" } },
       "rules": ["ibsCbs.R1"],
       "source": { "kind": "convention", "rule": "ibsCbs.R1" }

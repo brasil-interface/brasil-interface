@@ -15,7 +15,7 @@ final class IbsCbsPins
     {
         /** @var \Closure(mixed, mixed): (int) $ibsCbsEffectiveRate */
         $ibsCbsEffectiveRate = IbsCbs::effectiveRate(...);
-        /** @var \Closure(mixed, mixed, mixed, mixed, mixed): (\BrasilInterface\IbsCbsResult) $ibsCbsCalculate */
+        /** @var \Closure(\BrasilInterface\IbsCbsInput): (\BrasilInterface\IbsCbsResult) $ibsCbsCalculate */
         $ibsCbsCalculate = IbsCbs::calculate(...);
         return [
             $ibsCbsEffectiveRate,

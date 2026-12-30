@@ -3,13 +3,24 @@
 
 from dataclasses import dataclass
 
-from brasil_interface.errors import BrasilInterfaceError, ErrorKind
+from brasil_interface.errors import BrasilInterfaceError, ErrorKind, bad_argument
 
-__all__ = ["IbsCbsResult", "calculate", "effective_rate"]
+__all__ = ["IbsCbsInput", "IbsCbsResult", "calculate", "effective_rate"]
 
 _SCALE = 1_000_000
 _MAX_RATE = 1_000_000
 _RULE_R1 = "ibsCbs.R1"
+
+
+@dataclass(frozen=True, slots=True)
+class IbsCbsInput:
+    """Input fields for `calculate` (ibsCbs.R1 to R3)."""
+
+    base_cents: int
+    cbs_rate: int
+    ibs_uf_rate: int
+    ibs_mun_rate: int
+    reduction_rate: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,20 +62,17 @@ def effective_rate(nominal_rate: int, reduction_rate: int) -> int:
     return _mul_div_half_even(nominal_rate, _SCALE - reduction_rate)
 
 
-def calculate(
-    base_cents: int,
-    cbs_rate: int,
-    ibs_uf_rate: int,
-    ibs_mun_rate: int,
-    reduction_rate: int,
-) -> IbsCbsResult:
+def calculate(fields: IbsCbsInput) -> IbsCbsResult:
     """Compute CBS and IBS (UF + municipal) amounts in cents with HALF_EVEN rounding (R1 to R3)."""
+    if not isinstance(fields, IbsCbsInput):
+        fn = "ibsCbs.calculate"
+        raise bad_argument(fn, "fields", _RULE_R1, "fields must be an IbsCbsInput")
     if (
-        not _is_valid_base(base_cents)
-        or not _is_valid_rate(cbs_rate)
-        or not _is_valid_rate(ibs_uf_rate)
-        or not _is_valid_rate(ibs_mun_rate)
-        or not _is_valid_rate(reduction_rate)
+        not _is_valid_base(fields.base_cents)
+        or not _is_valid_rate(fields.cbs_rate)
+        or not _is_valid_rate(fields.ibs_uf_rate)
+        or not _is_valid_rate(fields.ibs_mun_rate)
+        or not _is_valid_rate(fields.reduction_rate)
     ):
         raise BrasilInterfaceError(
             ErrorKind.INVALID_INPUT,
@@ -73,14 +81,14 @@ def calculate(
             rule=_RULE_R1,
         )
 
-    factor = _SCALE - reduction_rate
-    cbs_eff = _mul_div_half_even(cbs_rate, factor)
-    ibs_uf_eff = _mul_div_half_even(ibs_uf_rate, factor)
-    ibs_mun_eff = _mul_div_half_even(ibs_mun_rate, factor)
+    factor = _SCALE - fields.reduction_rate
+    cbs_eff = _mul_div_half_even(fields.cbs_rate, factor)
+    ibs_uf_eff = _mul_div_half_even(fields.ibs_uf_rate, factor)
+    ibs_mun_eff = _mul_div_half_even(fields.ibs_mun_rate, factor)
 
-    cbs_cents = _mul_div_half_even(base_cents, cbs_eff)
-    ibs_uf_cents = _mul_div_half_even(base_cents, ibs_uf_eff)
-    ibs_mun_cents = _mul_div_half_even(base_cents, ibs_mun_eff)
+    cbs_cents = _mul_div_half_even(fields.base_cents, cbs_eff)
+    ibs_uf_cents = _mul_div_half_even(fields.base_cents, ibs_uf_eff)
+    ibs_mun_cents = _mul_div_half_even(fields.base_cents, ibs_mun_eff)
     ibs_total_cents = ibs_uf_cents + ibs_mun_cents
     total_cents = cbs_cents + ibs_total_cents
 

@@ -31,21 +31,45 @@ void main() {
   });
 
   test('calculate computes taxes and totals without overflow', () {
-    final a = ibs_cbs.calculate(100000, 9000, 1000, 0, 0);
+    final a = ibs_cbs.calculate(
+      const ibs_cbs.IbsCbsInput(
+        baseCents: 100000,
+        cbsRate: 9000,
+        ibsUfRate: 1000,
+        ibsMunRate: 0,
+        reductionRate: 0,
+      ),
+    );
     expect(a.cbsCents, 900);
     expect(a.ibsUfCents, 100);
     expect(a.ibsMunCents, 0);
     expect(a.ibsTotalCents, 100);
     expect(a.totalCents, 1000);
 
-    final b = ibs_cbs.calculate(100000, 88000, 110000, 67000, 600000);
+    final b = ibs_cbs.calculate(
+      const ibs_cbs.IbsCbsInput(
+        baseCents: 100000,
+        cbsRate: 88000,
+        ibsUfRate: 110000,
+        ibsMunRate: 67000,
+        reductionRate: 600000,
+      ),
+    );
     expect(b.cbsCents, 3520);
     expect(b.ibsUfCents, 4400);
     expect(b.ibsMunCents, 2680);
     expect(b.ibsTotalCents, 7080);
     expect(b.totalCents, 10600);
 
-    final large = ibs_cbs.calculate(10000000000000, 9000, 1000, 0, 0);
+    final large = ibs_cbs.calculate(
+      const ibs_cbs.IbsCbsInput(
+        baseCents: 10000000000000,
+        cbsRate: 9000,
+        ibsUfRate: 1000,
+        ibsMunRate: 0,
+        reductionRate: 0,
+      ),
+    );
     expect(large.cbsCents, 90000000000);
     expect(large.ibsUfCents, 10000000000);
     expect(large.ibsMunCents, 0);
@@ -62,7 +86,15 @@ void main() {
       (100000, 9000, 1000, 0, 1000001),
     ]) {
       expect(
-        () => ibs_cbs.calculate(base, cbs, uf, mun, red),
+        () => ibs_cbs.calculate(
+          ibs_cbs.IbsCbsInput(
+            baseCents: base,
+            cbsRate: cbs,
+            ibsUfRate: uf,
+            ibsMunRate: mun,
+            reductionRate: red,
+          ),
+        ),
         throwsA(_isInvalidInput('ibsCbs.calculate')),
       );
     }

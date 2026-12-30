@@ -15,7 +15,7 @@ final class IbsCbsRegistry
     {
         return [
             'ibsCbs.effectiveRate' => static fn(array $args, array $options): mixed => IbsCbs::effectiveRate(reductionRate: $args[1], nominalRate: $args[0]),
-            'ibsCbs.calculate' => static fn(array $args, array $options): mixed => IbsCbs::calculate(cbsRate: $args[1], ibsUfRate: $args[2], ibsMunRate: $args[3], reductionRate: $args[4], baseCents: $args[0]),
+            'ibsCbs.calculate' => static fn(array $args, array $options): mixed => IbsCbs::calculate(fields: self::ibsCbsInput('ibsCbs.calculate', 'fields', $args[0])),
         ];
     }
 
@@ -32,8 +32,29 @@ final class IbsCbsRegistry
     public static function params(): array
     {
         return [
-            'ibsCbs.calculate' => ['baseCents', 'cbsRate', 'ibsUfRate', 'ibsMunRate', 'reductionRate'],
+            'ibsCbs.calculate' => ['fields'],
             'ibsCbs.effectiveRate' => ['nominalRate', 'reductionRate'],
         ];
+    }
+
+    private static function ibsCbsInput(string $fn, string $arg, mixed $json): \BrasilInterface\IbsCbsInput
+    {
+        if (!$json instanceof \stdClass) {
+            throw \BrasilInterface\BrasilInterfaceException::badArgument($fn, $arg, "C-OPT-1", "{$arg} must be an object");
+        }
+        $given = get_object_vars($json);
+        $unknown = array_diff_key($given, array_flip(['baseCents', 'cbsRate', 'ibsMunRate', 'ibsUfRate', 'reductionRate']));
+        if ($unknown !== []) {
+            $key = (string) array_key_first($unknown);
+            throw \BrasilInterface\BrasilInterfaceException::badArgument($fn, $key, "C-OPT-1", "unknown field {$key}");
+        }
+
+        return new \BrasilInterface\IbsCbsInput(
+            baseCents: \BrasilInterface\Generated\Readers::intField($fn, $given, 'baseCents', 'C-OPT-2'),
+            cbsRate: \BrasilInterface\Generated\Readers::intField($fn, $given, 'cbsRate', 'C-OPT-2'),
+            ibsUfRate: \BrasilInterface\Generated\Readers::intField($fn, $given, 'ibsUfRate', 'C-OPT-2'),
+            ibsMunRate: \BrasilInterface\Generated\Readers::intField($fn, $given, 'ibsMunRate', 'C-OPT-2'),
+            reductionRate: \BrasilInterface\Generated\Readers::intField($fn, $given, 'reductionRate', 'C-OPT-2'),
+        );
     }
 }

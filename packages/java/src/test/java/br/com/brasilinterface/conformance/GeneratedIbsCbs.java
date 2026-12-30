@@ -21,9 +21,7 @@ final class GeneratedIbsCbs {
   /** The arguments of each function, in order. */
   static final Map<String, List<String>> PARAMS =
       Map.ofEntries(
-          Map.entry(
-              "ibsCbs.calculate",
-              List.of("baseCents", "cbsRate", "ibsUfRate", "ibsMunRate", "reductionRate")),
+          Map.entry("ibsCbs.calculate", List.of("fields")),
           Map.entry("ibsCbs.effectiveRate", List.of("nominalRate", "reductionRate")));
 
   static @Nullable Object dispatch(String fn, List<?> args, Map<?, ?> o) {
@@ -41,13 +39,19 @@ final class GeneratedIbsCbs {
   }
 
   private static @Nullable Object ibsCbsCalculate(List<?> args) {
-    var baseCents = Adapter.number(args, 0);
-    var cbsRate = Adapter.number(args, 1);
-    var ibsUfRate = Adapter.number(args, 2);
-    var ibsMunRate = Adapter.number(args, 3);
-    var reductionRate = Adapter.number(args, 4);
-    var result = IbsCbs.calculate(baseCents, cbsRate, ibsUfRate, ibsMunRate, reductionRate);
+    var fields = ibsCbsInput("ibsCbs.calculate", args, 0);
+    var result = IbsCbs.calculate(fields);
     return ibsCbsResultJson(result);
+  }
+
+  private static IbsCbs.IbsCbsInput ibsCbsInput(String fn, List<?> args, int index) {
+    var json = Adapter.object(fn, args, index, IbsCbs.IbsCbsInput.class);
+    return new IbsCbs.IbsCbsInput(
+        Adapter.whole(json, fn, "baseCents"),
+        Adapter.whole(json, fn, "cbsRate"),
+        Adapter.whole(json, fn, "ibsUfRate"),
+        Adapter.whole(json, fn, "ibsMunRate"),
+        Adapter.whole(json, fn, "reductionRate"));
   }
 
   private static Object ibsCbsResultJson(IbsCbs.IbsCbsResult i) {

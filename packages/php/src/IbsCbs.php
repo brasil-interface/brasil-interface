@@ -36,19 +36,18 @@ final class IbsCbs
      *
      * @throws BrasilInterfaceException invalid_input when baseCents < 0 or any rate is not an integer in 0..1000000
      */
-    public static function calculate(
-        mixed $baseCents,
-        mixed $cbsRate,
-        mixed $ibsUfRate,
-        mixed $ibsMunRate,
-        mixed $reductionRate,
-    ): IbsCbsResult {
+    public static function calculate(IbsCbsInput $fields): IbsCbsResult
+    {
         if (
-            !self::isValidBase($baseCents)
-            || !self::isValidRate($cbsRate)
-            || !self::isValidRate($ibsUfRate)
-            || !self::isValidRate($ibsMunRate)
-            || !self::isValidRate($reductionRate)
+            $fields->baseCents < 0
+            || $fields->cbsRate < 0
+            || $fields->cbsRate > self::MAX_RATE
+            || $fields->ibsUfRate < 0
+            || $fields->ibsUfRate > self::MAX_RATE
+            || $fields->ibsMunRate < 0
+            || $fields->ibsMunRate > self::MAX_RATE
+            || $fields->reductionRate < 0
+            || $fields->reductionRate > self::MAX_RATE
         ) {
             throw new BrasilInterfaceException(
                 ErrorKind::InvalidInput,
@@ -58,13 +57,13 @@ final class IbsCbs
             );
         }
 
-        $cbsEff = self::mulDivHalfEven($cbsRate, self::SCALE - $reductionRate);
-        $ibsUfEff = self::mulDivHalfEven($ibsUfRate, self::SCALE - $reductionRate);
-        $ibsMunEff = self::mulDivHalfEven($ibsMunRate, self::SCALE - $reductionRate);
+        $cbsEff = self::mulDivHalfEven($fields->cbsRate, self::SCALE - $fields->reductionRate);
+        $ibsUfEff = self::mulDivHalfEven($fields->ibsUfRate, self::SCALE - $fields->reductionRate);
+        $ibsMunEff = self::mulDivHalfEven($fields->ibsMunRate, self::SCALE - $fields->reductionRate);
 
-        $cbsCents = self::mulDivHalfEven($baseCents, $cbsEff);
-        $ibsUfCents = self::mulDivHalfEven($baseCents, $ibsUfEff);
-        $ibsMunCents = self::mulDivHalfEven($baseCents, $ibsMunEff);
+        $cbsCents = self::mulDivHalfEven($fields->baseCents, $cbsEff);
+        $ibsUfCents = self::mulDivHalfEven($fields->baseCents, $ibsUfEff);
+        $ibsMunCents = self::mulDivHalfEven($fields->baseCents, $ibsMunEff);
         $ibsTotalCents = $ibsUfCents + $ibsMunCents;
         $totalCents = $cbsCents + $ibsTotalCents;
 
@@ -75,12 +74,6 @@ final class IbsCbs
     private static function isValidRate(mixed $value): bool
     {
         return \is_int($value) && $value >= 0 && $value <= self::MAX_RATE;
-    }
-
-    /** @phpstan-assert-if-true int $value */
-    private static function isValidBase(mixed $value): bool
-    {
-        return \is_int($value) && $value >= 0;
     }
 
     private static function mulDivHalfEven(int $a, int $b): int

@@ -4,6 +4,7 @@ defmodule BrasilInterface.Registry.IbsCbs do
   @moduledoc false
 
   alias BrasilInterface.IbsCbs
+  alias BrasilInterface.Wire
 
   @spec fetch(String.t()) :: BrasilInterface.Registry.entry()
   def fetch("ibsCbs.effectiveRate") do
@@ -15,11 +16,12 @@ defmodule BrasilInterface.Registry.IbsCbs do
   end
 
   def fetch("ibsCbs.calculate") do
-    call = fn [base_cents, cbs_rate, ibs_uf_rate, ibs_mun_rate, reduction_rate], _o ->
-      IbsCbs.calculate(base_cents, cbs_rate, ibs_uf_rate, ibs_mun_rate, reduction_rate)
+    call = fn [fields], _o ->
+      fields = Wire.record("ibsCbs.calculate", IbsCbs.Input, fields)
+      IbsCbs.calculate(fields)
     end
 
-    {:ok, {call, 5, []}}
+    {:ok, {call, 1, []}}
   end
 
   def fetch(_id), do: :error

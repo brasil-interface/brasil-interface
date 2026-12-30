@@ -9,6 +9,6 @@ import (
 
 // Signature pins: each fails to build when a public function drifts from the spec.
 var (
-	_ func(int64, int64) (int64, error)                              = ibscbs.EffectiveRate
-	_ func(int64, int64, int64, int64, int64) (ibscbs.Result, error) = ibscbs.Calculate
+	_ func(int64, int64) (int64, error)         = ibscbs.EffectiveRate
+	_ func(ibscbs.Input) (ibscbs.Result, error) = ibscbs.Calculate
 )

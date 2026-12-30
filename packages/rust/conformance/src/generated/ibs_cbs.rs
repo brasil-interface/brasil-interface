@@ -4,4 +4,4 @@
 use brasil_interface::{Error, ibs_cbs};
 
 const _: fn(i64, i64) -> Result<i64, Error> = ibs_cbs::effective_rate;
-const _: fn(i64, i64, i64, i64, i64) -> Result<ibs_cbs::IbsCbsResult, Error> = ibs_cbs::calculate;
+const _: fn(&ibs_cbs::IbsCbsInput) -> Result<ibs_cbs::IbsCbsResult, Error> = ibs_cbs::calculate;

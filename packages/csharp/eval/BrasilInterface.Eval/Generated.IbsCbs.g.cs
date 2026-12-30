@@ -23,7 +23,7 @@ internal static class IbsCbsRegistry
     internal static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> Params =
         new Dictionary<string, IReadOnlyList<string>>
         {
-            ["ibsCbs.calculate"] = ["baseCents", "cbsRate", "ibsUfRate", "ibsMunRate", "reductionRate"],
+            ["ibsCbs.calculate"] = ["fields"],
             ["ibsCbs.effectiveRate"] = ["nominalRate", "reductionRate"],
         };
 
@@ -31,6 +31,6 @@ internal static class IbsCbsRegistry
         new Dictionary<string, Func<JsonElement, object?>>
         {
             ["ibsCbs.effectiveRate"] = r => IbsCbs.EffectiveRate(Args.Whole(r, 0), Args.Whole(r, 1)),
-            ["ibsCbs.calculate"] = r => IbsCbs.Calculate(Args.Whole(r, 0), Args.Whole(r, 1), Args.Whole(r, 2), Args.Whole(r, 3), Args.Whole(r, 4)),
+            ["ibsCbs.calculate"] = r => IbsCbs.Calculate(Args.Record<IbsCbsInput>(r, 0)),
         };
 }

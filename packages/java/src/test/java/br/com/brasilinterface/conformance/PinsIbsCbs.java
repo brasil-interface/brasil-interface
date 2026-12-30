@@ -4,12 +4,13 @@ package br.com.brasilinterface.conformance;
 
 import br.com.brasilinterface.IbsCbs;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 
 /** Signature pins: each public overload must match its spec signature. */
 final class PinsIbsCbs {
   private PinsIbsCbs() {}
 
   static final BiFunction<Long, Long, Long> IBS_CBS_EFFECTIVE_RATE = IbsCbs::effectiveRate;
-  static final Function5<Long, Long, Long, Long, Long, IbsCbs.IbsCbsResult> IBS_CBS_CALCULATE =
+  static final Function<IbsCbs.IbsCbsInput, IbsCbs.IbsCbsResult> IBS_CBS_CALCULATE =
       IbsCbs::calculate;
 }

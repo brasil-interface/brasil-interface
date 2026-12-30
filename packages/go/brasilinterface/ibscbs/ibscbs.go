@@ -3,6 +3,7 @@
 package ibscbs
 
 import (
+	"math"
 	"math/bits"
 
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface"
@@ -14,6 +15,15 @@ const (
 	maxRate = 1_000_000
 	ruleR1  = "ibsCbs.R1"
 )
+
+// Input holds the fields for Calculate (ibsCbs.R1-ibsCbs.R3).
+type Input struct {
+	BaseCents     int64 `json:"baseCents"`
+	CbsRate       int64 `json:"cbsRate"`
+	IbsUfRate     int64 `json:"ibsUfRate"`
+	IbsMunRate    int64 `json:"ibsMunRate"`
+	ReductionRate int64 `json:"reductionRate"`
+}
 
 // Result holds the CBS and IBS (state and municipal) tax amounts in cents (ibsCbs.R3).
 type Result struct {
@@ -31,11 +41,17 @@ func isValidRate(v int64) bool {
 // mulDivHalfEven computes roundHalfEven(a * b, 1_000_000) for a >= 0 and 0 <= b <= 1_000_000.
 // Because b <= scale, hi < scale and the rounded quotient is always in 0..a.
 func mulDivHalfEven(a, b int64) int64 {
+	if a <= 0 || b <= 0 {
+		return 0
+	}
 	hi, lo := bits.Mul64(uint64(a), uint64(b))
 	q, r := bits.Div64(hi, lo, scale)
 	twice := r * 2
 	if twice > scale || (twice == scale && q%2 != 0) {
 		q++
+	}
+	if q > math.MaxInt64 {
+		return a
 	}
 	return int64(q)
 }
@@ -57,12 +73,12 @@ func EffectiveRate(nominalRate, reductionRate int64) (int64, error) {
 
 // Calculate computes regular-regime CBS and IBS (state and municipal) amounts in cents with HALF_EVEN rounding
 // (ibsCbs.R1-ibsCbs.R3).
-func Calculate(baseCents, cbsRate, ibsUfRate, ibsMunRate, reductionRate int64) (Result, error) {
-	if baseCents < 0 ||
-		!isValidRate(cbsRate) ||
-		!isValidRate(ibsUfRate) ||
-		!isValidRate(ibsMunRate) ||
-		!isValidRate(reductionRate) {
+func Calculate(in Input) (Result, error) {
+	if in.BaseCents < 0 ||
+		!isValidRate(in.CbsRate) ||
+		!isValidRate(in.IbsUfRate) ||
+		!isValidRate(in.IbsMunRate) ||
+		!isValidRate(in.ReductionRate) {
 		return Result{}, norm.Fail(
 			brasilinterface.KindInvalidInput,
 			"ibsCbs.calculate",
@@ -72,14 +88,14 @@ func Calculate(baseCents, cbsRate, ibsUfRate, ibsMunRate, reductionRate int64) (
 		)
 	}
 
-	factor := maxRate - reductionRate
-	cbsEff := mulDivHalfEven(cbsRate, factor)
-	ibsUfEff := mulDivHalfEven(ibsUfRate, factor)
-	ibsMunEff := mulDivHalfEven(ibsMunRate, factor)
+	factor := maxRate - in.ReductionRate
+	cbsEff := mulDivHalfEven(in.CbsRate, factor)
+	ibsUfEff := mulDivHalfEven(in.IbsUfRate, factor)
+	ibsMunEff := mulDivHalfEven(in.IbsMunRate, factor)
 
-	cbsCents := mulDivHalfEven(baseCents, cbsEff)
-	ibsUfCents := mulDivHalfEven(baseCents, ibsUfEff)
-	ibsMunCents := mulDivHalfEven(baseCents, ibsMunEff)
+	cbsCents := mulDivHalfEven(in.BaseCents, cbsEff)
+	ibsUfCents := mulDivHalfEven(in.BaseCents, ibsUfEff)
+	ibsMunCents := mulDivHalfEven(in.BaseCents, ibsMunEff)
 	ibsTotalCents := ibsUfCents + ibsMunCents
 	totalCents := cbsCents + ibsTotalCents
 

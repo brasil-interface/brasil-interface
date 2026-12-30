@@ -6,7 +6,7 @@ from typing import cast
 import pytest
 
 from brasil_interface import BrasilInterfaceError, ErrorKind, ibs_cbs
-from brasil_interface.ibs_cbs import IbsCbsResult
+from brasil_interface.ibs_cbs import IbsCbsInput, IbsCbsResult
 
 
 @pytest.mark.parametrize(
@@ -51,14 +51,16 @@ def test_effective_rate_rejects_out_of_range(nominal: int, reduction: int) -> No
 
 def test_calculate_computes_taxes_and_totals() -> None:
     """Calculate matches the spec cases and handles large arbitrary-precision bases (R2, R3)."""
-    assert ibs_cbs.calculate(100_000, 9_000, 1_000, 0, 0) == IbsCbsResult(
+    assert ibs_cbs.calculate(IbsCbsInput(100_000, 9_000, 1_000, 0, 0)) == IbsCbsResult(
         cbs_cents=900,
         ibs_uf_cents=100,
         ibs_mun_cents=0,
         ibs_total_cents=100,
         total_cents=1_000,
     )
-    assert ibs_cbs.calculate(100_000, 88_000, 110_000, 67_000, 600_000) == IbsCbsResult(
+    assert ibs_cbs.calculate(
+        IbsCbsInput(100_000, 88_000, 110_000, 67_000, 600_000),
+    ) == IbsCbsResult(
         cbs_cents=3_520,
         ibs_uf_cents=4_400,
         ibs_mun_cents=2_680,
@@ -66,7 +68,7 @@ def test_calculate_computes_taxes_and_totals() -> None:
         total_cents=10_600,
     )
     big_base = 10**30
-    big_result = ibs_cbs.calculate(big_base, 9_000, 1_000, 2_000, 0)
+    big_result = ibs_cbs.calculate(IbsCbsInput(big_base, 9_000, 1_000, 2_000, 0))
     assert big_result == IbsCbsResult(
         cbs_cents=big_base * 9_000 // 1_000_000,
         ibs_uf_cents=big_base * 1_000 // 1_000_000,
@@ -93,11 +95,24 @@ def test_calculate_computes_taxes_and_totals() -> None:
     ],
 )
 def test_calculate_rejects_out_of_range(
-    base: int, cbs: int, uf: int, mun: int, reduction: int,
+    base: int,
+    cbs: int,
+    uf: int,
+    mun: int,
+    reduction: int,
 ) -> None:
     """Negative base or out-of-range rates raise invalid_input (R1)."""
     with pytest.raises(BrasilInterfaceError) as exc_info:
-        ibs_cbs.calculate(base, cbs, uf, mun, reduction)
+        ibs_cbs.calculate(IbsCbsInput(base, cbs, uf, mun, reduction))
     assert exc_info.value.kind is ErrorKind.INVALID_INPUT
+    assert exc_info.value.rule == "ibsCbs.R1"
+    assert exc_info.value.function == "ibsCbs.calculate"
+
+
+def test_calculate_rejects_non_record_input() -> None:
+    """Non-IbsCbsInput argument raises invalid_argument (R1)."""
+    with pytest.raises(BrasilInterfaceError) as exc_info:
+        ibs_cbs.calculate(cast("IbsCbsInput", "invalid"))
+    assert exc_info.value.kind is ErrorKind.INVALID_ARGUMENT
     assert exc_info.value.rule == "ibsCbs.R1"
     assert exc_info.value.function == "ibsCbs.calculate"

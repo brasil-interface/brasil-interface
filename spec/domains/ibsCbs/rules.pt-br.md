@@ -19,7 +19,7 @@ Cálculo de CBS (federal) e IBS (estadual e municipal) no regime regular da Refo
 | Spec id | Kind | Signature (canonical) | Options | Errors |
 |---|---|---|---|---|
 | `ibsCbs.effectiveRate` | convert | `(nominalRate: int, reductionRate: int) -> int` | nenhuma | `invalid_input` |
-| `ibsCbs.calculate` | convert | `(baseCents: int, cbsRate: int, ibsUfRate: int, ibsMunRate: int, reductionRate: int) -> record<IbsCbsResult>` | nenhuma | `invalid_input` |
+| `ibsCbs.calculate` | convert | `(fields: record<IbsCbsInput>) -> record<IbsCbsResult>` | nenhuma | `invalid_input`, `invalid_argument` |
 
 ## Regras
 

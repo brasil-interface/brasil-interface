@@ -9,7 +9,7 @@ namespace BrasilInterface.Eval;
 // Signature pins: each delegate matches one public method of the library, so a drift in the
 // library fails to compile here.
 internal delegate long PinIbsCbsEffectiveRate(long nominalRate, long reductionRate);
-internal delegate IbsCbsResult PinIbsCbsCalculate(long baseCents, long cbsRate, long ibsUfRate, long ibsMunRate, long reductionRate);
+internal delegate IbsCbsResult PinIbsCbsCalculate(IbsCbsInput? fields);
 
 internal static partial class Pins
 {

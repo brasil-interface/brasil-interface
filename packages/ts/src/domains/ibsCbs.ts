@@ -3,6 +3,15 @@ import { BrasilInterfaceError } from "../errors.js";
 const SCALE = 1_000_000n;
 const MAX_RATE = 1_000_000;
 
+/** Input fields for {@link calculate} (`ibsCbs.R1`-`ibsCbs.R3`). */
+export interface IbsCbsInput {
+  readonly baseCents: number;
+  readonly cbsRate: number;
+  readonly ibsUfRate: number;
+  readonly ibsMunRate: number;
+  readonly reductionRate: number;
+}
+
 /** Result of {@link calculate} (`ibsCbs.R3`). */
 export interface IbsCbsResult {
   readonly cbsCents: number;
@@ -37,7 +46,7 @@ function mulDivHalfEven(a: bigint, b: bigint): number {
  * Computes the effective rate after reduction in 1/10000 of a percent with HALF_EVEN rounding (`ibsCbs.R1`, `ibsCbs.R2`).
  */
 export function effectiveRate(nominalRate: number, reductionRate: number): number {
-  if (!isValidRate(nominalRate) || !isValidRate(reductionRate)) {
+  if (!(isValidRate(nominalRate) && isValidRate(reductionRate))) {
     throw new BrasilInterfaceError(
       "invalid_input",
       "ibsCbs.effectiveRate",
@@ -48,22 +57,56 @@ export function effectiveRate(nominalRate: number, reductionRate: number): numbe
   return mulDivHalfEven(BigInt(nominalRate), SCALE - BigInt(reductionRate));
 }
 
+const REQUIRED_FIELDS = [
+  "baseCents",
+  "cbsRate",
+  "ibsUfRate",
+  "ibsMunRate",
+  "reductionRate",
+] as const;
+const ALLOWED_FIELDS: ReadonlySet<string> = new Set(REQUIRED_FIELDS);
+
+function compareCodePoint(a: string, b: string): number {
+  if (a < b) {
+    return -1;
+  }
+  return a > b ? 1 : 0;
+}
+
+function readInput(raw: unknown): IbsCbsInput {
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
+    throw new BrasilInterfaceError(
+      "invalid_argument",
+      "ibsCbs.calculate",
+      "fields must be an object",
+      { field: "fields", rule: "ibsCbs.R1" },
+    );
+  }
+  const obj = raw as Record<string, unknown>;
+  for (const key of Object.keys(obj).sort(compareCodePoint)) {
+    if (!ALLOWED_FIELDS.has(key)) {
+      throw new BrasilInterfaceError("invalid_argument", "ibsCbs.calculate", "unknown field", {
+        field: key,
+        rule: "C-OPT-1",
+      });
+    }
+  }
+  return obj as unknown as IbsCbsInput;
+}
+
 /**
  * Computes regular-regime CBS and IBS (UF + Municipal) amounts in cents with HALF_EVEN rounding (`ibsCbs.R1`-`ibsCbs.R3`).
  */
-export function calculate(
-  baseCents: number,
-  cbsRate: number,
-  ibsUfRate: number,
-  ibsMunRate: number,
-  reductionRate: number,
-): IbsCbsResult {
+export function calculate(fields: IbsCbsInput): IbsCbsResult {
+  const { baseCents, cbsRate, ibsUfRate, ibsMunRate, reductionRate } = readInput(fields);
   if (
-    !isValidBase(baseCents) ||
-    !isValidRate(cbsRate) ||
-    !isValidRate(ibsUfRate) ||
-    !isValidRate(ibsMunRate) ||
-    !isValidRate(reductionRate)
+    !(
+      isValidBase(baseCents) &&
+      isValidRate(cbsRate) &&
+      isValidRate(ibsUfRate) &&
+      isValidRate(ibsMunRate) &&
+      isValidRate(reductionRate)
+    )
   ) {
     throw new BrasilInterfaceError(
       "invalid_input",

@@ -6,6 +6,7 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Final
 
 from brasil_interface import ibs_cbs
+from brasil_interface._json import record
 
 ENTRIES: Final[
     Mapping[str, tuple[Callable[[Sequence[Any], Mapping[str, Any]], object], int, tuple[str, ...]]]
@@ -16,8 +17,8 @@ ENTRIES: Final[
         (),
     ),
     "ibsCbs.calculate": (
-        lambda a, _o: ibs_cbs.calculate(a[0], a[1], a[2], a[3], a[4]),
-        5,
+        lambda a, _o: ibs_cbs.calculate(record("ibsCbs.calculate", ibs_cbs.IbsCbsInput, a[0])),
+        1,
         (),
     ),
 }

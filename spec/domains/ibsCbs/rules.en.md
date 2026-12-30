@@ -19,7 +19,7 @@ Regular-regime CBS (federal) and IBS (state and municipal) calculation under Bra
 | Spec id | Kind | Signature (canonical) | Options | Errors |
 |---|---|---|---|---|
 | `ibsCbs.effectiveRate` | convert | `(nominalRate: int, reductionRate: int) -> int` | none | `invalid_input` |
-| `ibsCbs.calculate` | convert | `(baseCents: int, cbsRate: int, ibsUfRate: int, ibsMunRate: int, reductionRate: int) -> record<IbsCbsResult>` | none | `invalid_input` |
+| `ibsCbs.calculate` | convert | `(fields: record<IbsCbsInput>) -> record<IbsCbsResult>` | none | `invalid_input`, `invalid_argument` |
 
 ## Rules
 

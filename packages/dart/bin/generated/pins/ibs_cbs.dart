@@ -7,10 +7,6 @@ typedef PinIbsCbsEffectiveRate = int Function(
 );
 const PinIbsCbsEffectiveRate pinIbsCbsEffectiveRate = ibs_cbs.effectiveRate;
 typedef PinIbsCbsCalculate = ibs_cbs.IbsCbsResult Function(
-  int baseCents,
-  int cbsRate,
-  int ibsUfRate,
-  int ibsMunRate,
-  int reductionRate,
+  ibs_cbs.IbsCbsInput fields,
 );
 const PinIbsCbsCalculate pinIbsCbsCalculate = ibs_cbs.calculate;

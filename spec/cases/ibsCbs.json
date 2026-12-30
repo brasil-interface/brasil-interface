@@ -7,11 +7,13 @@
    "id": "ibsCbs.calculate.0001",
    "fn": "ibsCbs.calculate",
    "args": [
-    100000,
-    9000,
-    1000,
-    0,
-    0
+    {
+     "baseCents": 100000,
+     "cbsRate": 9000,
+     "ibsUfRate": 1000,
+     "ibsMunRate": 0,
+     "reductionRate": 0
+    }
    ],
    "expect": {
     "returns": {
@@ -36,11 +38,13 @@
    "id": "ibsCbs.calculate.0002",
    "fn": "ibsCbs.calculate",
    "args": [
-    100000,
-    88000,
-    110000,
-    67000,
-    600000
+    {
+     "baseCents": 100000,
+     "cbsRate": 88000,
+     "ibsUfRate": 110000,
+     "ibsMunRate": 67000,
+     "reductionRate": 600000
+    }
    ],
    "expect": {
     "returns": {
@@ -65,11 +69,13 @@
    "id": "ibsCbs.calculate.0003",
    "fn": "ibsCbs.calculate",
    "args": [
-    -1,
-    9000,
-    1000,
-    0,
-    0
+    {
+     "baseCents": -1,
+     "cbsRate": 9000,
+     "ibsUfRate": 1000,
+     "ibsMunRate": 0,
+     "reductionRate": 0
+    }
    ],
    "expect": {
     "error": {

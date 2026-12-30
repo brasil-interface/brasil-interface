@@ -4,9 +4,16 @@
 //! (ABNT NBR 5891, DEC-452).
 //!
 //! ```
-//! use brasil_interface::ibs_cbs;
+//! use brasil_interface::ibs_cbs::{self, IbsCbsInput};
 //! assert_eq!(ibs_cbs::effective_rate(9_000, 600_000).unwrap(), 3_600);
-//! let res = ibs_cbs::calculate(100_000, 88_000, 110_000, 67_000, 600_000).unwrap();
+//! let res = ibs_cbs::calculate(&IbsCbsInput {
+//!     base_cents: 100_000,
+//!     cbs_rate: 88_000,
+//!     ibs_uf_rate: 110_000,
+//!     ibs_mun_rate: 67_000,
+//!     reduction_rate: 600_000,
+//! })
+//! .unwrap();
 //! assert_eq!(res.total_cents, 10_600);
 //! ```
 
@@ -15,6 +22,21 @@ use crate::error::{self, Error};
 const SCALE: i128 = 1_000_000;
 const MAX_RATE: i64 = 1_000_000;
 const RULE_R1: &str = "ibsCbs.R1";
+
+/// Input fields for [`calculate`] (`ibsCbs.R1`-`ibsCbs.R3`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct IbsCbsInput {
+    /// Tax base in cents (`>= 0`).
+    pub base_cents: i64,
+    /// Nominal CBS rate in 1/10000 of a percent (`0..=1_000_000`).
+    pub cbs_rate: i64,
+    /// Nominal state IBS rate in 1/10000 of a percent (`0..=1_000_000`).
+    pub ibs_uf_rate: i64,
+    /// Nominal municipal IBS rate in 1/10000 of a percent (`0..=1_000_000`).
+    pub ibs_mun_rate: i64,
+    /// Rate reduction in 1/10000 of a percent (`0..=1_000_000`).
+    pub reduction_rate: i64,
+}
 
 /// Result of [`calculate`] (`ibsCbs.R3`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -69,30 +91,24 @@ pub fn effective_rate(nominal_rate: i64, reduction_rate: i64) -> Result<i64, Err
 ///
 /// Returns [`Error`] with kind [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) and rule
 /// `ibsCbs.R1` when `base_cents < 0` or any rate is outside `0..=1_000_000`.
-pub fn calculate(
-    base_cents: i64,
-    cbs_rate: i64,
-    ibs_uf_rate: i64,
-    ibs_mun_rate: i64,
-    reduction_rate: i64,
-) -> Result<IbsCbsResult, Error> {
-    if base_cents < 0
-        || !is_valid_rate(cbs_rate)
-        || !is_valid_rate(ibs_uf_rate)
-        || !is_valid_rate(ibs_mun_rate)
-        || !is_valid_rate(reduction_rate)
+pub fn calculate(fields: &IbsCbsInput) -> Result<IbsCbsResult, Error> {
+    if fields.base_cents < 0
+        || !is_valid_rate(fields.cbs_rate)
+        || !is_valid_rate(fields.ibs_uf_rate)
+        || !is_valid_rate(fields.ibs_mun_rate)
+        || !is_valid_rate(fields.reduction_rate)
     {
         return Err(error::invalid_input("ibsCbs.calculate", RULE_R1));
     }
 
-    let factor = MAX_RATE - reduction_rate;
-    let cbs_eff = mul_div_half_even(cbs_rate, factor);
-    let ibs_uf_eff = mul_div_half_even(ibs_uf_rate, factor);
-    let ibs_mun_eff = mul_div_half_even(ibs_mun_rate, factor);
+    let factor = MAX_RATE - fields.reduction_rate;
+    let cbs_eff = mul_div_half_even(fields.cbs_rate, factor);
+    let ibs_uf_eff = mul_div_half_even(fields.ibs_uf_rate, factor);
+    let ibs_mun_eff = mul_div_half_even(fields.ibs_mun_rate, factor);
 
-    let cbs_cents = mul_div_half_even(base_cents, cbs_eff);
-    let ibs_uf_cents = mul_div_half_even(base_cents, ibs_uf_eff);
-    let ibs_mun_cents = mul_div_half_even(base_cents, ibs_mun_eff);
+    let cbs_cents = mul_div_half_even(fields.base_cents, cbs_eff);
+    let ibs_uf_cents = mul_div_half_even(fields.base_cents, ibs_uf_eff);
+    let ibs_mun_cents = mul_div_half_even(fields.base_cents, ibs_mun_eff);
     let ibs_total_cents = ibs_uf_cents + ibs_mun_cents;
     let total_cents = cbs_cents + ibs_total_cents;
 
@@ -143,7 +159,13 @@ mod tests {
     #[test]
     fn calculate_matches_spec_and_handles_large_bases() {
         assert_eq!(
-            calculate(100_000, 9_000, 1_000, 0, 0),
+            calculate(&IbsCbsInput {
+                base_cents: 100_000,
+                cbs_rate: 9_000,
+                ibs_uf_rate: 1_000,
+                ibs_mun_rate: 0,
+                reduction_rate: 0,
+            }),
             Ok(IbsCbsResult {
                 cbs_cents: 900,
                 ibs_uf_cents: 100,
@@ -153,7 +175,13 @@ mod tests {
             })
         );
         assert_eq!(
-            calculate(100_000, 88_000, 110_000, 67_000, 600_000),
+            calculate(&IbsCbsInput {
+                base_cents: 100_000,
+                cbs_rate: 88_000,
+                ibs_uf_rate: 110_000,
+                ibs_mun_rate: 67_000,
+                reduction_rate: 600_000,
+            }),
             Ok(IbsCbsResult {
                 cbs_cents: 3_520,
                 ibs_uf_cents: 4_400,
@@ -163,7 +191,13 @@ mod tests {
             })
         );
         assert_eq!(
-            calculate(0, 9_000, 1_000, 500, 0),
+            calculate(&IbsCbsInput {
+                base_cents: 0,
+                cbs_rate: 9_000,
+                ibs_uf_rate: 1_000,
+                ibs_mun_rate: 500,
+                reduction_rate: 0,
+            }),
             Ok(IbsCbsResult {
                 cbs_cents: 0,
                 ibs_uf_cents: 0,
@@ -172,7 +206,14 @@ mod tests {
                 total_cents: 0,
             })
         );
-        let large = calculate(i64::MAX / 4, 1_000_000, 1_000_000, 0, 0).unwrap();
+        let large = calculate(&IbsCbsInput {
+            base_cents: i64::MAX / 4,
+            cbs_rate: 1_000_000,
+            ibs_uf_rate: 1_000_000,
+            ibs_mun_rate: 0,
+            reduction_rate: 0,
+        })
+        .unwrap();
         assert_eq!(large.cbs_cents, i64::MAX / 4);
         assert_eq!(large.ibs_total_cents, i64::MAX / 4);
         assert_eq!(large.total_cents, (i64::MAX / 4) * 2);
@@ -180,7 +221,7 @@ mod tests {
 
     #[test]
     fn calculate_rejects_out_of_range() {
-        for (base, cbs, uf, mun, red) in [
+        for (base_cents, cbs_rate, ibs_uf_rate, ibs_mun_rate, reduction_rate) in [
             (-1, 9_000, 1_000, 0, 0),
             (100, -1, 0, 0, 0),
             (100, 1_000_001, 0, 0, 0),
@@ -191,7 +232,14 @@ mod tests {
             (100, 0, 0, 0, -1),
             (100, 0, 0, 0, 1_000_001),
         ] {
-            let err = calculate(base, cbs, uf, mun, red).unwrap_err();
+            let err = calculate(&IbsCbsInput {
+                base_cents,
+                cbs_rate,
+                ibs_uf_rate,
+                ibs_mun_rate,
+                reduction_rate,
+            })
+            .unwrap_err();
             assert_eq!(err.kind, ErrorKind::InvalidInput);
             assert_eq!(err.rule, "ibsCbs.R1");
             assert_eq!(err.function, "ibsCbs.calculate");

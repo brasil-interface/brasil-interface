@@ -1,6 +1,7 @@
 package br.com.brasilinterface;
 
 import java.math.BigInteger;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Regular-regime CBS and IBS calculation per LC 214/2025 with HALF_EVEN rounding (ibsCbs.R1-R3).
@@ -11,6 +12,13 @@ public final class IbsCbs {
   private static final long MAX_RATE = 1_000_000L;
 
   private IbsCbs() {}
+
+  /**
+   * Input fields for {@link #calculate}: base amount in cents and rates in 1/10000 of a percent
+   * (R1).
+   */
+  public record IbsCbsInput(
+      long baseCents, long cbsRate, long ibsUfRate, long ibsMunRate, long reductionRate) {}
 
   /** Result of {@link #calculate}: CBS, state IBS, municipal IBS, and totals in cents (R3). */
   public record IbsCbsResult(
@@ -36,8 +44,16 @@ public final class IbsCbs {
    * Computes regular-regime CBS and IBS (UF + municipal) amounts in cents with HALF_EVEN rounding
    * (ibsCbs.R1-R3).
    */
-  public static IbsCbsResult calculate(
-      long baseCents, long cbsRate, long ibsUfRate, long ibsMunRate, long reductionRate) {
+  public static IbsCbsResult calculate(@Nullable IbsCbsInput fields) {
+    if (fields == null) {
+      throw BrasilInterfaceException.badArgument(
+          "ibsCbs.calculate", "fields", "ibsCbs.R1", "ibsCbs.calculate: fields is required");
+    }
+    long baseCents = fields.baseCents();
+    long cbsRate = fields.cbsRate();
+    long ibsUfRate = fields.ibsUfRate();
+    long ibsMunRate = fields.ibsMunRate();
+    long reductionRate = fields.reductionRate();
     if (baseCents < 0
         || !isValidRate(cbsRate)
         || !isValidRate(ibsUfRate)

@@ -33,7 +33,15 @@ defmodule BrasilInterface.IbsCbsTest do
   end
 
   test "calculate computes taxes and totals without overflow" do
-    assert IbsCbs.calculate(100_000, 9000, 1000, 0, 0) ==
+    input_a = %IbsCbs.Input{
+      base_cents: 100_000,
+      cbs_rate: 9000,
+      ibs_uf_rate: 1000,
+      ibs_mun_rate: 0,
+      reduction_rate: 0
+    }
+
+    assert IbsCbs.calculate(input_a) ==
              {:ok,
               %IbsCbs.Result{
                 cbs_cents: 900,
@@ -43,7 +51,15 @@ defmodule BrasilInterface.IbsCbsTest do
                 total_cents: 1000
               }}
 
-    assert IbsCbs.calculate!(100_000, 88_000, 110_000, 67_000, 600_000) ==
+    input_b = %IbsCbs.Input{
+      base_cents: 100_000,
+      cbs_rate: 88_000,
+      ibs_uf_rate: 110_000,
+      ibs_mun_rate: 67_000,
+      reduction_rate: 600_000
+    }
+
+    assert IbsCbs.calculate!(input_b) ==
              %IbsCbs.Result{
                cbs_cents: 3520,
                ibs_uf_cents: 4400,
@@ -52,7 +68,15 @@ defmodule BrasilInterface.IbsCbsTest do
                total_cents: 10_600
              }
 
-    assert IbsCbs.calculate(10_000_000_000_000, 9000, 1000, 0, 0) ==
+    input_large = %IbsCbs.Input{
+      base_cents: 10_000_000_000_000,
+      cbs_rate: 9000,
+      ibs_uf_rate: 1000,
+      ibs_mun_rate: 0,
+      reduction_rate: 0
+    }
+
+    assert IbsCbs.calculate(input_large) ==
              {:ok,
               %IbsCbs.Result{
                 cbs_cents: 90_000_000_000,
@@ -72,21 +96,62 @@ defmodule BrasilInterface.IbsCbsTest do
           {100_000, 9000, 1000, 0, 1_000_001},
           {100_000.0, 9000, 1000, 0, 0}
         ] do
+      input = %IbsCbs.Input{
+        base_cents: base,
+        cbs_rate: cbs,
+        ibs_uf_rate: uf,
+        ibs_mun_rate: mun,
+        reduction_rate: red
+      }
+
       assert {:error,
               %Error{kind: :invalid_input, function: "ibsCbs.calculate", rule: "ibsCbs.R1"}} =
-               IbsCbs.calculate(base, cbs, uf, mun, red)
+               IbsCbs.calculate(input)
     end
 
-    assert_raise Error, fn -> IbsCbs.calculate!(-1, 9000, 1000, 0, 0) end
+    assert_raise Error, fn ->
+      IbsCbs.calculate!(%IbsCbs.Input{
+        base_cents: -1,
+        cbs_rate: 9000,
+        ibs_uf_rate: 1000,
+        ibs_mun_rate: 0,
+        reduction_rate: 0
+      })
+    end
+
+    assert {:error,
+            %Error{
+              kind: :invalid_argument,
+              function: "ibsCbs.calculate",
+              rule: "C-OPT-1",
+              field: "fields"
+            }} = IbsCbs.calculate("bad")
   end
 
   test "registry dispatches ibsCbs functions" do
     assert {:ok, {eff_call, 2, []}} = Registry.fetch("ibsCbs.effectiveRate")
     assert eff_call.([9000, 600_000], []) == IbsCbs.effective_rate(9000, 600_000)
 
-    assert {:ok, {calc_call, 5, []}} = Registry.fetch("ibsCbs.calculate")
+    assert {:ok, {calc_call, 1, []}} = Registry.fetch("ibsCbs.calculate")
 
-    assert calc_call.([100_000, 9000, 1000, 0, 0], []) ==
-             IbsCbs.calculate(100_000, 9000, 1000, 0, 0)
+    assert calc_call.(
+             [
+               %{
+                 "baseCents" => 100_000,
+                 "cbsRate" => 9000,
+                 "ibsUfRate" => 1000,
+                 "ibsMunRate" => 0,
+                 "reductionRate" => 0
+               }
+             ],
+             []
+           ) ==
+             IbsCbs.calculate(%IbsCbs.Input{
+               base_cents: 100_000,
+               cbs_rate: 9000,
+               ibs_uf_rate: 1000,
+               ibs_mun_rate: 0,
+               reduction_rate: 0
+             })
   end
 end

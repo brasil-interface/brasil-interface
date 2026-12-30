@@ -23,27 +23,11 @@ func init() {
 			return ibscbs.EffectiveRate(v0, v1)
 		},
 		"ibsCbs.calculate": func(a []any, _ map[string]any) (any, error) {
-			v0, err := argInt(a, 0)
+			v0, err := argIbsCbsInput(a, 0)
 			if err != nil {
 				return nil, err
 			}
-			v1, err := argInt(a, 1)
-			if err != nil {
-				return nil, err
-			}
-			v2, err := argInt(a, 2)
-			if err != nil {
-				return nil, err
-			}
-			v3, err := argInt(a, 3)
-			if err != nil {
-				return nil, err
-			}
-			v4, err := argInt(a, 4)
-			if err != nil {
-				return nil, err
-			}
-			return ibscbs.Calculate(v0, v1, v2, v3, v4)
+			return ibscbs.Calculate(v0)
 		},
 	})
 	maps.Copy(optionKeys, map[string][]string{
@@ -51,7 +35,7 @@ func init() {
 		"ibsCbs.effectiveRate": {},
 	})
 	maps.Copy(paramNames, map[string][]string{
-		"ibsCbs.calculate":     {"baseCents", "cbsRate", "ibsUfRate", "ibsMunRate", "reductionRate"},
+		"ibsCbs.calculate":     {"fields"},
 		"ibsCbs.effectiveRate": {"nominalRate", "reductionRate"},
 	})
 }
