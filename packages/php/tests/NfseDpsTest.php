@@ -138,4 +138,17 @@ final class NfseDpsTest extends TestCase
             self::assertNull($e->field);
         }
     }
+
+    public function testRegistryRejectsBadInput(): void
+    {
+        $call = \BrasilInterface\Generated\NfseDpsRegistry::calls()['nfseDps.buildId'];
+        foreach (['bad', (object) ['extra' => '1']] as $arg) {
+            try {
+                $call([$arg], []);
+                self::fail('expected BrasilInterfaceException');
+            } catch (BrasilInterfaceException $e) {
+                self::assertSame(ErrorKind::InvalidArgument, $e->kind);
+            }
+        }
+    }
 }
