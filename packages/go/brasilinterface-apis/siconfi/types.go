@@ -11,7 +11,9 @@ import (
 type StatementType string
 
 const (
-	StatementStandard   StatementType = "standard"
+	// StatementStandard selects the standard RREO or RGF statement.
+	StatementStandard StatementType = "standard"
+	// StatementSimplified selects the simplified RREO or RGF statement.
 	StatementSimplified StatementType = "simplified"
 )
 
@@ -19,8 +21,10 @@ const (
 type Periodicity string
 
 const (
+	// PeriodicityQuadrimestral reports every four months (Q).
 	PeriodicityQuadrimestral Periodicity = "quadrimestral"
-	PeriodicitySemestral     Periodicity = "semestral"
+	// PeriodicitySemestral reports every six months (S).
+	PeriodicitySemestral Periodicity = "semestral"
 )
 
 // GetRreoOption is an option of GetRreo (C-NET-5).
@@ -32,12 +36,14 @@ type GetRgfOption interface{ Apply(*apis.Config) }
 // GetDcaOption is an option of GetDca (C-NET-5).
 type GetDcaOption interface{ Apply(*apis.Config) }
 
-type rreoStatementOpt struct{ v StatementType }
-type rreoAnnexOpt struct{ v string }
-type rgfPeriodicityOpt struct{ v Periodicity }
-type rgfStatementOpt struct{ v StatementType }
-type rgfAnnexOpt struct{ v string }
-type dcaAnnexOpt struct{ v string }
+type (
+	rreoStatementOpt  struct{ v StatementType }
+	rreoAnnexOpt      struct{ v string }
+	rgfPeriodicityOpt struct{ v Periodicity }
+	rgfStatementOpt   struct{ v StatementType }
+	rgfAnnexOpt       struct{ v string }
+	dcaAnnexOpt       struct{ v string }
+)
 
 func (rreoStatementOpt) Apply(*apis.Config)  {}
 func (rreoAnnexOpt) Apply(*apis.Config)      {}
@@ -130,93 +136,44 @@ type DcaEntry struct {
 	Population  int64  `json:"population"`
 }
 
-type rawEntity struct {
-	IbgeCode   json.RawMessage `json:"cod_ibge"`
-	Name       json.RawMessage `json:"ente"`
-	Capital    json.RawMessage `json:"capital"`
-	Region     json.RawMessage `json:"regiao"`
-	UF         json.RawMessage `json:"uf"`
-	Sphere     json.RawMessage `json:"esfera"`
-	Year       json.RawMessage `json:"exercicio"`
-	Population json.RawMessage `json:"populacao"`
-	CNPJ       json.RawMessage `json:"cnpj"`
+type reader struct {
+	fields map[string]json.RawMessage
+	ok     bool
 }
 
-type rawRreo struct {
-	Year          json.RawMessage `json:"exercicio"`
-	StatementType json.RawMessage `json:"demonstrativo"`
-	Period        json.RawMessage `json:"periodo"`
-	Periodicity   json.RawMessage `json:"periodicidade"`
-	Institution   json.RawMessage `json:"instituicao"`
-	IbgeCode      json.RawMessage `json:"cod_ibge"`
-	UF            json.RawMessage `json:"uf"`
-	Population    json.RawMessage `json:"populacao"`
-	Annex         json.RawMessage `json:"anexo"`
-	Sphere        json.RawMessage `json:"esfera"`
-	Label         json.RawMessage `json:"rotulo"`
-	Column        json.RawMessage `json:"coluna"`
-	AccountCode   json.RawMessage `json:"cod_conta"`
-	Account       json.RawMessage `json:"conta"`
-	Value         json.RawMessage `json:"valor"`
+func (r *reader) raw(key string) json.RawMessage {
+	v, exists := r.fields[key]
+	r.ok = r.ok && exists
+	return v
 }
 
-type rawRgf struct {
-	Year        json.RawMessage `json:"exercicio"`
-	Period      json.RawMessage `json:"periodo"`
-	Periodicity json.RawMessage `json:"periodicidade"`
-	Institution json.RawMessage `json:"instituicao"`
-	IbgeCode    json.RawMessage `json:"cod_ibge"`
-	UF          json.RawMessage `json:"uf"`
-	Power       json.RawMessage `json:"co_poder"`
-	Population  json.RawMessage `json:"populacao"`
-	Annex       json.RawMessage `json:"anexo"`
-	Sphere      json.RawMessage `json:"esfera"`
-	Label       json.RawMessage `json:"rotulo"`
-	Column      json.RawMessage `json:"coluna"`
-	AccountCode json.RawMessage `json:"cod_conta"`
-	Account     json.RawMessage `json:"conta"`
-	Value       json.RawMessage `json:"valor"`
-}
-
-type rawDca struct {
-	Year        json.RawMessage `json:"exercicio"`
-	Institution json.RawMessage `json:"instituicao"`
-	IbgeCode    json.RawMessage `json:"cod_ibge"`
-	UF          json.RawMessage `json:"uf"`
-	Annex       json.RawMessage `json:"anexo"`
-	Label       json.RawMessage `json:"rotulo"`
-	Column      json.RawMessage `json:"coluna"`
-	AccountCode json.RawMessage `json:"cod_conta"`
-	Account     json.RawMessage `json:"conta"`
-	Value       json.RawMessage `json:"valor"`
-	Population  json.RawMessage `json:"populacao"`
-}
-
-type reader struct{ ok bool }
-
-func (r *reader) text(raw json.RawMessage) string {
+func (r *reader) text(key string) string {
+	raw := r.raw(key)
 	var s string
 	ok := len(raw) > 0 && raw[0] == '"' && json.Unmarshal(raw, &s) == nil
 	r.ok = r.ok && ok
 	return s
 }
 
-func (r *reader) optText(raw json.RawMessage) *string {
+func (r *reader) optText(key string) *string {
+	raw := r.raw(key)
 	if string(raw) == jsonNull {
 		return nil
 	}
-	s := r.text(raw)
+	var s string
+	ok := len(raw) > 0 && raw[0] == '"' && json.Unmarshal(raw, &s) == nil
+	r.ok = r.ok && ok
 	return &s
 }
 
-func (r *reader) count(raw json.RawMessage) int64 {
-	n, ok := jsonnum.Count(raw)
+func (r *reader) count(key string) int64 {
+	n, ok := jsonnum.Count(r.raw(key))
 	r.ok = r.ok && ok
 	return n
 }
 
-func (r *reader) decimal(raw json.RawMessage) string {
-	s, ok := jsonnum.Short(raw)
+func (r *reader) decimal(key string) string {
+	s, ok := jsonnum.Short(r.raw(key))
 	r.ok = r.ok && ok
 	return s
 }

@@ -9,8 +9,8 @@ pub use types::{
 
 use std::fmt::Write as _;
 
-use serde::Deserialize;
 use serde_json::value::RawValue;
+use types::{Page, RawDca, RawEntity, RawRgf, RawRreo};
 
 use crate::http::Client;
 use crate::{ApiError, ApiErrorKind, ClientOptions, text};
@@ -30,79 +30,6 @@ const FN_ENTITIES: &str = "siconfi.listEntities";
 const FN_RREO: &str = "siconfi.getRreo";
 const FN_RGF: &str = "siconfi.getRgf";
 const FN_DCA: &str = "siconfi.getDca";
-
-#[derive(Deserialize)]
-struct Page {
-    items: Vec<Box<RawValue>>,
-    #[serde(rename = "hasMore")]
-    has_more: bool,
-}
-
-#[derive(Deserialize)]
-struct RawEntity {
-    cod_ibge: Box<RawValue>,
-    ente: String,
-    capital: String,
-    regiao: String,
-    uf: Box<RawValue>,
-    esfera: String,
-    exercicio: Box<RawValue>,
-    populacao: Box<RawValue>,
-    cnpj: String,
-}
-
-#[derive(Deserialize)]
-struct RawRreo {
-    exercicio: Box<RawValue>,
-    demonstrativo: String,
-    periodo: Box<RawValue>,
-    periodicidade: String,
-    instituicao: String,
-    cod_ibge: Box<RawValue>,
-    uf: String,
-    populacao: Box<RawValue>,
-    anexo: String,
-    esfera: String,
-    rotulo: String,
-    coluna: String,
-    cod_conta: String,
-    conta: String,
-    valor: Box<RawValue>,
-}
-
-#[derive(Deserialize)]
-struct RawRgf {
-    exercicio: Box<RawValue>,
-    periodo: Box<RawValue>,
-    periodicidade: String,
-    instituicao: String,
-    cod_ibge: Box<RawValue>,
-    uf: String,
-    co_poder: String,
-    populacao: Box<RawValue>,
-    anexo: String,
-    esfera: String,
-    rotulo: String,
-    coluna: String,
-    cod_conta: String,
-    conta: String,
-    valor: Box<RawValue>,
-}
-
-#[derive(Deserialize)]
-struct RawDca {
-    exercicio: Box<RawValue>,
-    instituicao: String,
-    cod_ibge: Box<RawValue>,
-    uf: String,
-    anexo: String,
-    rotulo: String,
-    coluna: String,
-    cod_conta: String,
-    conta: String,
-    valor: Box<RawValue>,
-    populacao: Box<RawValue>,
-}
 
 fn encode_value(value: &str) -> String {
     let mut out = String::new();
@@ -317,7 +244,14 @@ pub fn get_rreo_with(
     let annex = annex_opt(FN_RREO, options.annex)?;
     let y = whole_arg(FN_RREO, "year", "siconfi.R4", year, YEAR_MIN, YEAR_MAX)?;
     let p = whole_arg(FN_RREO, "period", "siconfi.R4", period, 1, RREO_MAX)?;
-    let e = whole_arg(FN_RREO, "entityCode", "siconfi.R4", entity_code, ENTITY_MIN, ENTITY_MAX)?;
+    let e = whole_arg(
+        FN_RREO,
+        "entityCode",
+        "siconfi.R4",
+        entity_code,
+        ENTITY_MIN,
+        ENTITY_MAX,
+    )?;
     let stmt = match options.statement_type {
         StatementType::Standard => "RREO",
         StatementType::Simplified => "RREO Simplificado",
@@ -400,7 +334,14 @@ pub fn get_rgf_with(
     };
     let y = whole_arg(FN_RGF, "year", "siconfi.R5", year, YEAR_MIN, YEAR_MAX)?;
     let p = whole_arg(FN_RGF, "period", "siconfi.R5", period, 1, p_max)?;
-    let e = whole_arg(FN_RGF, "entityCode", "siconfi.R5", entity_code, ENTITY_MIN, ENTITY_MAX)?;
+    let e = whole_arg(
+        FN_RGF,
+        "entityCode",
+        "siconfi.R5",
+        entity_code,
+        ENTITY_MIN,
+        ENTITY_MAX,
+    )?;
     let pw = power_arg(power)?;
     let mut path = format!(
         "{PREFIX}/rgf?an_exercicio={y}&in_periodicidade={per}&nr_periodo={p}&co_tipo_demonstrativo={}&co_poder={pw}&id_ente={e}",
@@ -464,7 +405,14 @@ pub fn get_dca_with(
     )?;
     let annex = annex_opt(FN_DCA, options.annex)?;
     let y = whole_arg(FN_DCA, "year", "siconfi.R6", year, YEAR_MIN, YEAR_MAX)?;
-    let e = whole_arg(FN_DCA, "entityCode", "siconfi.R6", entity_code, ENTITY_MIN, ENTITY_MAX)?;
+    let e = whole_arg(
+        FN_DCA,
+        "entityCode",
+        "siconfi.R6",
+        entity_code,
+        ENTITY_MIN,
+        ENTITY_MAX,
+    )?;
     let mut path = format!("{PREFIX}/dca?an_exercicio={y}&id_ente={e}");
     if let Some(a) = annex {
         let _ = write!(path, "&no_anexo={}", encode_value(&a));

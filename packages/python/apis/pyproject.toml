@@ -55,8 +55,8 @@ select = ["ALL"]
 "tests/**" = ["S101"]
 
 [tool.ruff.lint.pylint]
-# get_series: 3 arguments of its own plus the 3 client options, passed by name (C-NET-5).
-max-args = 6
+# siconfi.get_rgf: 4 arguments of its own plus 3 report options and 3 client options, passed by name (C-NET-5).
+max-args = 10
 
 [tool.pyright]
 typeCheckingMode = "strict"

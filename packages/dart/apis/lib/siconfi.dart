@@ -7,144 +7,12 @@ import 'dart:convert';
 import 'package:brasil_interface_apis/src/errors.dart';
 import 'package:brasil_interface_apis/src/http.dart';
 import 'package:brasil_interface_apis/src/reply.dart';
+import 'package:brasil_interface_apis/src/siconfi_types.dart';
 import 'package:brasil_interface_apis/src/text.dart';
 
 export 'package:brasil_interface_apis/src/errors.dart'
     show BrasilInterfaceApiException, ErrorKind;
-
-/// Statement type for RREO and RGF queries (DEC-523).
-enum StatementType { standard, simplified }
-
-/// Periodicity for RGF queries (DEC-523).
-enum Periodicity { quadrimestral, semestral }
-
-/// One federative entity from `/entes` (siconfi.R3).
-final class SiconfiEntity {
-  const new({
-    required this.ibgeCode,
-    required this.name,
-    required this.isCapital,
-    required this.region,
-    required this.uf,
-    required this.sphere,
-    required this.year,
-    required this.population,
-    required this.cnpj,
-  });
-
-  final int ibgeCode;
-  final String name;
-  final bool isCapital;
-  final String region;
-  final String? uf;
-  final String sphere;
-  final int year;
-  final int population;
-  final String cnpj;
-}
-
-/// One row from `/rreo` (siconfi.R4).
-final class RreoEntry {
-  const new({
-    required this.year,
-    required this.statementType,
-    required this.period,
-    required this.periodicity,
-    required this.institution,
-    required this.ibgeCode,
-    required this.uf,
-    required this.population,
-    required this.annex,
-    required this.sphere,
-    required this.label,
-    required this.column,
-    required this.accountCode,
-    required this.account,
-    required this.value,
-  });
-
-  final int year;
-  final String statementType;
-  final int period;
-  final String periodicity;
-  final String institution;
-  final int ibgeCode;
-  final String uf;
-  final int population;
-  final String annex;
-  final String sphere;
-  final String label;
-  final String column;
-  final String accountCode;
-  final String account;
-  final String value;
-}
-
-/// One row from `/rgf` (siconfi.R5).
-final class RgfEntry {
-  const new({
-    required this.year,
-    required this.period,
-    required this.periodicity,
-    required this.institution,
-    required this.ibgeCode,
-    required this.uf,
-    required this.power,
-    required this.population,
-    required this.annex,
-    required this.sphere,
-    required this.label,
-    required this.column,
-    required this.accountCode,
-    required this.account,
-    required this.value,
-  });
-
-  final int year;
-  final int period;
-  final String periodicity;
-  final String institution;
-  final int ibgeCode;
-  final String uf;
-  final String power;
-  final int population;
-  final String annex;
-  final String sphere;
-  final String label;
-  final String column;
-  final String accountCode;
-  final String account;
-  final String value;
-}
-
-/// One row from `/dca` (siconfi.R6).
-final class DcaEntry {
-  const new({
-    required this.year,
-    required this.institution,
-    required this.ibgeCode,
-    required this.uf,
-    required this.annex,
-    required this.label,
-    required this.column,
-    required this.accountCode,
-    required this.account,
-    required this.value,
-    required this.population,
-  });
-
-  final int year;
-  final String institution;
-  final int ibgeCode;
-  final String uf;
-  final String annex;
-  final String label;
-  final String column;
-  final String accountCode;
-  final String account;
-  final String value;
-  final int population;
-}
+export 'package:brasil_interface_apis/src/siconfi_types.dart';
 
 const String _baseUrl = 'https://apidatalake.tesouro.gov.br';
 const String _prefix = '/ords/siconfi/tt';
@@ -180,7 +48,12 @@ int _wholeArg(String fn, String field, String rule, int value, int lo, int hi) {
 String? _annexOpt(String fn, String? value) {
   if (value == null) return null;
   if (value.runes.length > 256) {
-    throw badArgument(fn, 'annex', 'siconfi.R7', 'annex is over 256 code points');
+    throw badArgument(
+      fn,
+      'annex',
+      'siconfi.R7',
+      'annex is over 256 code points',
+    );
   }
   final text = trim(value);
   if (text.isEmpty) {
@@ -191,17 +64,32 @@ String? _annexOpt(String fn, String? value) {
 
 String _powerArg(String fn, String value) {
   if (value.runes.length > 256) {
-    throw badArgument(fn, 'power', 'siconfi.R5', 'power is over 256 code points');
+    throw badArgument(
+      fn,
+      'power',
+      'siconfi.R5',
+      'power is over 256 code points',
+    );
   }
   final text = trim(value).toUpperCase();
   if (!_powers.contains(text)) {
-    throw badArgument(fn, 'power', 'siconfi.R5', 'power must be E, L, J, M or D');
+    throw badArgument(
+      fn,
+      'power',
+      'siconfi.R5',
+      'power must be E, L, J, M or D',
+    );
   }
   return text;
 }
 
 BrasilInterfaceApiException _upstream(String fn, String rule, String message) =>
-    BrasilInterfaceApiException(ErrorKind.upstream, fn, '$fn: $message', rule: rule);
+    BrasilInterfaceApiException(
+      ErrorKind.upstream,
+      fn,
+      '$fn: $message',
+      rule: rule,
+    );
 
 Future<List<Object?>> _fetchAll(Client client, String fn, String path) async {
   final out = <Object?>[];
@@ -321,7 +209,13 @@ Future<List<SiconfiEntity>> listEntities({
   String? userAgent,
 }) async {
   const fn = 'siconfi.listEntities';
-  final client = clientOf(fn, _baseUrl, baseUrl: baseUrl, timeout: timeout, userAgent: userAgent);
+  final client = clientOf(
+    fn,
+    _baseUrl,
+    baseUrl: baseUrl,
+    timeout: timeout,
+    userAgent: userAgent,
+  );
   final rows = await _fetchAll(client, fn, '$_prefix/entes');
   return [for (final r in rows) _entityOf(fn, r, client.numberKey)];
 }
@@ -338,12 +232,27 @@ Future<List<RreoEntry>> getRreo(
   String? userAgent,
 }) async {
   const fn = 'siconfi.getRreo';
-  final client = clientOf(fn, _baseUrl, baseUrl: baseUrl, timeout: timeout, userAgent: userAgent);
+  final client = clientOf(
+    fn,
+    _baseUrl,
+    baseUrl: baseUrl,
+    timeout: timeout,
+    userAgent: userAgent,
+  );
   final cleanAnnex = _annexOpt(fn, annex);
   final y = _wholeArg(fn, 'year', 'siconfi.R4', year, _yearMin, _yearMax);
   final p = _wholeArg(fn, 'period', 'siconfi.R4', period, 1, 6);
-  final e = _wholeArg(fn, 'entityCode', 'siconfi.R4', entityCode, _entityMin, _entityMax);
-  final stmt = statementType == StatementType.simplified ? 'RREO Simplificado' : 'RREO';
+  final e = _wholeArg(
+    fn,
+    'entityCode',
+    'siconfi.R4',
+    entityCode,
+    _entityMin,
+    _entityMax,
+  );
+  final stmt = statementType == StatementType.simplified
+      ? 'RREO Simplificado'
+      : 'RREO';
   var path =
       '$_prefix/rreo?an_exercicio=$y&nr_periodo=$p&co_tipo_demonstrativo=${_encodeValue(stmt)}&id_ente=$e';
   if (cleanAnnex != null) path += '&no_anexo=${_encodeValue(cleanAnnex)}';
@@ -365,15 +274,30 @@ Future<List<RgfEntry>> getRgf(
   String? userAgent,
 }) async {
   const fn = 'siconfi.getRgf';
-  final client = clientOf(fn, _baseUrl, baseUrl: baseUrl, timeout: timeout, userAgent: userAgent);
+  final client = clientOf(
+    fn,
+    _baseUrl,
+    baseUrl: baseUrl,
+    timeout: timeout,
+    userAgent: userAgent,
+  );
   final cleanAnnex = _annexOpt(fn, annex);
   final semestral = periodicity == Periodicity.semestral;
   final per = semestral ? 'S' : 'Q';
   final pMax = semestral ? 2 : 3;
-  final stmt = statementType == StatementType.simplified ? 'RGF Simplificado' : 'RGF';
+  final stmt = statementType == StatementType.simplified
+      ? 'RGF Simplificado'
+      : 'RGF';
   final y = _wholeArg(fn, 'year', 'siconfi.R5', year, _yearMin, _yearMax);
   final p = _wholeArg(fn, 'period', 'siconfi.R5', period, 1, pMax);
-  final e = _wholeArg(fn, 'entityCode', 'siconfi.R5', entityCode, _entityMin, _entityMax);
+  final e = _wholeArg(
+    fn,
+    'entityCode',
+    'siconfi.R5',
+    entityCode,
+    _entityMin,
+    _entityMax,
+  );
   final pw = _powerArg(fn, power);
   var path =
       '$_prefix/rgf?an_exercicio=$y&in_periodicidade=$per&nr_periodo=$p'
@@ -393,10 +317,23 @@ Future<List<DcaEntry>> getDca(
   String? userAgent,
 }) async {
   const fn = 'siconfi.getDca';
-  final client = clientOf(fn, _baseUrl, baseUrl: baseUrl, timeout: timeout, userAgent: userAgent);
+  final client = clientOf(
+    fn,
+    _baseUrl,
+    baseUrl: baseUrl,
+    timeout: timeout,
+    userAgent: userAgent,
+  );
   final cleanAnnex = _annexOpt(fn, annex);
   final y = _wholeArg(fn, 'year', 'siconfi.R6', year, _yearMin, _yearMax);
-  final e = _wholeArg(fn, 'entityCode', 'siconfi.R6', entityCode, _entityMin, _entityMax);
+  final e = _wholeArg(
+    fn,
+    'entityCode',
+    'siconfi.R6',
+    entityCode,
+    _entityMin,
+    _entityMax,
+  );
   var path = '$_prefix/dca?an_exercicio=$y&id_ente=$e';
   if (cleanAnnex != null) path += '&no_anexo=${_encodeValue(cleanAnnex)}';
   final rows = await _fetchAll(client, fn, path);

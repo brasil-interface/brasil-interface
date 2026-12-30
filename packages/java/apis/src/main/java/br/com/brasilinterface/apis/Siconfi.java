@@ -33,6 +33,7 @@ public final class Siconfi {
 
   private Siconfi() {}
 
+  /** One federative entity from {@code /entes} (siconfi.R3). */
   public record SiconfiEntity(
       long ibgeCode,
       String name,
@@ -44,6 +45,7 @@ public final class Siconfi {
       long population,
       String cnpj) {}
 
+  /** One row from {@code /rreo} (siconfi.R4). */
   public record RreoEntry(
       long year,
       String statementType,
@@ -61,6 +63,7 @@ public final class Siconfi {
       String account,
       String value) {}
 
+  /** One row from {@code /rgf} (siconfi.R5). */
   public record RgfEntry(
       long year,
       long period,
@@ -78,6 +81,7 @@ public final class Siconfi {
       String account,
       String value) {}
 
+  /** One row from {@code /dca} (siconfi.R6). */
   public record DcaEntry(
       long year,
       String institution,
@@ -91,19 +95,25 @@ public final class Siconfi {
       String value,
       long population) {}
 
+  /** Lists all federative entities registered in SICONFI ({@code /entes}). */
   public static List<SiconfiEntity> listEntities() {
     return listEntities(ClientOptions.builder().build());
   }
 
+  /** Lists all federative entities registered in SICONFI with client options. */
   public static List<SiconfiEntity> listEntities(ClientOptions options) {
     Http.Client client = Http.clientOf(FN_ENTITIES, BASE, options);
-    return fetchAll(client, FN_ENTITIES, PREFIX + "/entes").stream().map(Siconfi::entityOf).toList();
+    return fetchAll(client, FN_ENTITIES, PREFIX + "/entes").stream()
+        .map(Siconfi::entityOf)
+        .toList();
   }
 
+  /** Queries rows from the Summary Budget Execution Report ({@code /rreo}). */
   public static List<RreoEntry> getRreo(long year, long period, long entityCode) {
     return getRreo(year, period, entityCode, GetRreoOptions.builder().build());
   }
 
+  /** Queries rows from the Summary Budget Execution Report ({@code /rreo}) with options. */
   public static List<RreoEntry> getRreo(
       long year, long period, long entityCode, GetRreoOptions options) {
     Http.Client client = Http.clientOf(FN_RREO, BASE, options.clientOptions());
@@ -129,21 +139,23 @@ public final class Siconfi {
     return fetchAll(client, FN_RREO, path).stream().map(Siconfi::rreoOf).toList();
   }
 
+  /** Queries rows from the Fiscal Management Report ({@code /rgf}). */
   public static List<RgfEntry> getRgf(
       long year, long period, long entityCode, @Nullable String power) {
     return getRgf(year, period, entityCode, power, GetRgfOptions.builder().build());
   }
 
+  /** Queries rows from the Fiscal Management Report ({@code /rgf}) with options. */
   public static List<RgfEntry> getRgf(
       long year, long period, long entityCode, @Nullable String power, GetRgfOptions options) {
     Http.Client client = Http.clientOf(FN_RGF, BASE, options.clientOptions());
     String annex = annexOpt(FN_RGF, options.annex());
     boolean semestral = options.periodicity() == Periodicity.SEMESTRAL;
     String per = semestral ? "S" : "Q";
-    long pMax = semestral ? RGF_S_MAX : RGF_Q_MAX;
+    long periodMax = semestral ? RGF_S_MAX : RGF_Q_MAX;
     String stmt = options.statementType() == StatementType.SIMPLIFIED ? "RGF Simplificado" : "RGF";
     long y = wholeArg(FN_RGF, "year", "siconfi.R5", year, YEAR_MIN, YEAR_MAX);
-    long p = wholeArg(FN_RGF, "period", "siconfi.R5", period, 1, pMax);
+    long p = wholeArg(FN_RGF, "period", "siconfi.R5", period, 1, periodMax);
     long e = wholeArg(FN_RGF, "entityCode", "siconfi.R5", entityCode, ENTITY_MIN, ENTITY_MAX);
     String pw = powerArg(power);
     String path =
@@ -166,10 +178,12 @@ public final class Siconfi {
     return fetchAll(client, FN_RGF, path).stream().map(Siconfi::rgfOf).toList();
   }
 
+  /** Queries rows from the Annual Accounts Statement ({@code /dca}). */
   public static List<DcaEntry> getDca(long year, long entityCode) {
     return getDca(year, entityCode, GetDcaOptions.builder().build());
   }
 
+  /** Queries rows from the Annual Accounts Statement ({@code /dca}) with options. */
   public static List<DcaEntry> getDca(long year, long entityCode, GetDcaOptions options) {
     Http.Client client = Http.clientOf(FN_DCA, BASE, options.clientOptions());
     String annex = annexOpt(FN_DCA, options.annex());
@@ -214,8 +228,7 @@ public final class Siconfi {
     throw upstream(fn, "siconfi.R2", "too many pages");
   }
 
-  private static long wholeArg(
-      String fn, String field, String rule, long value, long lo, long hi) {
+  private static long wholeArg(String fn, String field, String rule, long value, long lo, long hi) {
     if (value < lo || value > hi) {
       throw Http.invalidArgument(
           fn, field, rule, fn + ": " + field + " must be between " + lo + " and " + hi);
@@ -246,8 +259,7 @@ public final class Siconfi {
           FN_RGF, "power", "siconfi.R5", FN_RGF + ": power is over 256 code points");
     }
     if (value == null || !Text.wellFormed(value)) {
-      throw Http.invalidInput(
-          FN_RGF, "power", "siconfi.R5", FN_RGF + ": power is not valid text");
+      throw Http.invalidInput(FN_RGF, "power", "siconfi.R5", FN_RGF + ": power is not valid text");
     }
     String text = Text.trimmed(value).toUpperCase(Locale.ROOT);
     if (text.length() != 1 || !POWERS.contains(text)) {

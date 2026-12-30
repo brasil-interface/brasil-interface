@@ -2,7 +2,83 @@
 
 use std::time::Duration;
 
+use serde::Deserialize;
+use serde_json::value::RawValue;
+
 use crate::ClientOptions;
+
+#[derive(Deserialize)]
+pub(super) struct Page {
+    pub(super) items: Vec<Box<RawValue>>,
+    #[serde(rename = "hasMore")]
+    pub(super) has_more: bool,
+}
+
+#[derive(Deserialize)]
+pub(super) struct RawEntity {
+    pub(super) cod_ibge: Box<RawValue>,
+    pub(super) ente: String,
+    pub(super) capital: String,
+    pub(super) regiao: String,
+    pub(super) uf: Box<RawValue>,
+    pub(super) esfera: String,
+    pub(super) exercicio: Box<RawValue>,
+    pub(super) populacao: Box<RawValue>,
+    pub(super) cnpj: String,
+}
+
+#[derive(Deserialize)]
+pub(super) struct RawRreo {
+    pub(super) exercicio: Box<RawValue>,
+    pub(super) demonstrativo: String,
+    pub(super) periodo: Box<RawValue>,
+    pub(super) periodicidade: String,
+    pub(super) instituicao: String,
+    pub(super) cod_ibge: Box<RawValue>,
+    pub(super) uf: String,
+    pub(super) populacao: Box<RawValue>,
+    pub(super) anexo: String,
+    pub(super) esfera: String,
+    pub(super) rotulo: String,
+    pub(super) coluna: String,
+    pub(super) cod_conta: String,
+    pub(super) conta: String,
+    pub(super) valor: Box<RawValue>,
+}
+
+#[derive(Deserialize)]
+pub(super) struct RawRgf {
+    pub(super) exercicio: Box<RawValue>,
+    pub(super) periodo: Box<RawValue>,
+    pub(super) periodicidade: String,
+    pub(super) instituicao: String,
+    pub(super) cod_ibge: Box<RawValue>,
+    pub(super) uf: String,
+    pub(super) co_poder: String,
+    pub(super) populacao: Box<RawValue>,
+    pub(super) anexo: String,
+    pub(super) esfera: String,
+    pub(super) rotulo: String,
+    pub(super) coluna: String,
+    pub(super) cod_conta: String,
+    pub(super) conta: String,
+    pub(super) valor: Box<RawValue>,
+}
+
+#[derive(Deserialize)]
+pub(super) struct RawDca {
+    pub(super) exercicio: Box<RawValue>,
+    pub(super) instituicao: String,
+    pub(super) cod_ibge: Box<RawValue>,
+    pub(super) uf: String,
+    pub(super) anexo: String,
+    pub(super) rotulo: String,
+    pub(super) coluna: String,
+    pub(super) cod_conta: String,
+    pub(super) conta: String,
+    pub(super) valor: Box<RawValue>,
+    pub(super) populacao: Box<RawValue>,
+}
 
 /// Statement type for RREO and RGF queries (DEC-523).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -24,7 +100,7 @@ pub enum Periodicity {
     Semestral,
 }
 
-/// Options for [`get_rreo_with`].
+/// Options for [`super::get_rreo_with`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct GetRreoOptions {
     /// Statement type (`Standard` or `Simplified`).
@@ -51,7 +127,7 @@ impl From<ClientOptions> for GetRreoOptions {
     }
 }
 
-/// Options for [`get_rgf_with`].
+/// Options for [`super::get_rgf_with`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct GetRgfOptions {
     /// Reporting periodicity (`Quadrimestral` or `Semestral`).
@@ -81,7 +157,7 @@ impl From<ClientOptions> for GetRgfOptions {
     }
 }
 
-/// Options for [`get_dca_with`].
+/// Options for [`super::get_dca_with`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct GetDcaOptions {
     /// Optional annex filter (`no_anexo`).
@@ -224,4 +300,3 @@ pub struct DcaEntry {
     /// Estimated population.
     pub population: i64,
 }
-

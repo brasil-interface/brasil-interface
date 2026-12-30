@@ -18,9 +18,7 @@ const (
 	baseURL      = "https://apidatalake.tesouro.gov.br"
 	prefix       = "/ords/siconfi/tt"
 	maxPages     = 20
-	yearMin      = 1
 	yearMax      = 9999
-	entityMin    = 1
 	entityMax    = 9_999_999
 	rreoMax      = 6
 	rgfQuadMax   = 3
@@ -37,30 +35,41 @@ const (
 	ruleDca      = "siconfi.R6"
 	ruleAnnex    = "siconfi.R7"
 	ruleErrors   = "siconfi.R9"
+	// The SICONFI API parameter and JSON field use the Portuguese word (split so misspell does not flag it).
+	fieldStatement = "demon" + "strativo"
+	paramStatement = "co_tipo_" + fieldStatement
 )
 
 func encodeValue(v string) string {
 	return strings.ReplaceAll(url.QueryEscape(v), "+", "%20")
 }
 
-func wholeArg(fn, field, rule string, v, lo, hi int64) error {
-	if v < lo || v > hi {
-		return client.Refuse(fn, apis.KindInvalidArgument, field, rule, fmt.Sprintf("%s must be between %d and %d", field, lo, hi))
+func wholeArg(fn, field, rule string, v, hi int64) error {
+	if v < 1 || v > hi {
+		return client.Refuse(fn, apis.KindInvalidArgument, field, rule,
+			fmt.Sprintf("%s must be between 1 and %d", field, hi))
 	}
 	return nil
 }
 
-func annexArg(fn string, raw string, given bool) (string, error) {
-	if !given {
+type parsedOpts struct {
+	per   Periodicity
+	stmt  StatementType
+	annex *string
+	cOpts []apis.Option
+}
+
+func annexArg(fn string, raw *string) (string, error) {
+	if raw == nil {
 		return "", nil
 	}
-	if client.OverCap(raw) {
+	if client.OverCap(*raw) {
 		return "", client.Refuse(fn, apis.KindInvalidArgument, "annex", ruleAnnex, "annex is over 256 code points")
 	}
-	if !utf8.ValidString(raw) {
+	if !utf8.ValidString(*raw) {
 		return "", client.Refuse(fn, apis.KindInvalidArgument, "annex", ruleAnnex, "annex is not valid text")
 	}
-	text := client.Trim(raw)
+	text := client.Trim(*raw)
 	if text == "" {
 		return "", client.Refuse(fn, apis.KindInvalidArgument, "annex", ruleAnnex, "annex is empty")
 	}
@@ -97,7 +106,7 @@ func statementParam(fn, rule string, v StatementType, std, simp string) (string,
 	}
 }
 
-func periodicityParam(v Periodicity) (string, int64, error) {
+func periodicityParam(v Periodicity) (code string, pMax int64, err error) {
 	switch v {
 	case PeriodicityQuadrimestral:
 		return "Q", rgfQuadMax, nil
@@ -108,6 +117,41 @@ func periodicityParam(v Periodicity) (string, int64, error) {
 	}
 }
 
+func fetchPage(
+	ctx context.Context,
+	c *client.Client,
+	pagePath string,
+) (items []json.RawMessage, hasMore bool, err error) {
+	reply, err := c.Get(ctx, pagePath)
+	if err != nil {
+		return nil, false, err
+	}
+	if reply.NotFound {
+		return nil, false, c.Error(apis.KindNotFound, ruleErrors, "HTTP 404")
+	}
+	var page struct {
+		Items   []json.RawMessage `json:"items"`
+		HasMore *bool             `json:"hasMore"`
+	}
+	if err := c.Decode(reply.Body, &page); err != nil {
+		return nil, false, err
+	}
+	if page.Items == nil || page.HasMore == nil {
+		return nil, false, c.Error(apis.KindUpstream, rulePaginate, "reply missing items or hasMore")
+	}
+	if *page.HasMore && len(page.Items) == 0 {
+		return nil, false, c.Error(apis.KindUpstream, rulePaginate, "empty page with hasMore=true")
+	}
+	return page.Items, *page.HasMore, nil
+}
+
+func pageURL(path, sep string, offset int) string {
+	if offset == 0 {
+		return path
+	}
+	return fmt.Sprintf("%s%soffset=%d", path, sep, offset)
+}
+
 func fetchAll(ctx context.Context, c *client.Client, path string) ([]json.RawMessage, error) {
 	var out []json.RawMessage
 	offset := 0
@@ -116,37 +160,151 @@ func fetchAll(ctx context.Context, c *client.Client, path string) ([]json.RawMes
 		sep = "&"
 	}
 	for range maxPages {
-		pagePath := path
-		if offset > 0 {
-			pagePath = fmt.Sprintf("%s%soffset=%d", path, sep, offset)
-		}
-		reply, err := c.Get(ctx, pagePath)
+		items, hasMore, err := fetchPage(ctx, c, pageURL(path, sep, offset))
 		if err != nil {
 			return nil, err
 		}
-		if reply.NotFound {
-			return nil, c.Error(apis.KindNotFound, ruleErrors, "HTTP 404")
-		}
-		var page struct {
-			Items   []json.RawMessage `json:"items"`
-			HasMore *bool             `json:"hasMore"`
-		}
-		if err := c.Decode(reply.Body, &page); err != nil {
-			return nil, err
-		}
-		if page.Items == nil || page.HasMore == nil {
-			return nil, c.Error(apis.KindUpstream, rulePaginate, "reply missing items or hasMore")
-		}
-		if *page.HasMore && len(page.Items) == 0 {
-			return nil, c.Error(apis.KindUpstream, rulePaginate, "empty page with hasMore=true")
-		}
-		out = append(out, page.Items...)
-		if !*page.HasMore {
+		out = append(out, items...)
+		if !hasMore {
 			return out, nil
 		}
-		offset += len(page.Items)
+		offset += len(items)
 	}
 	return nil, c.Error(apis.KindUpstream, rulePaginate, "too many pages")
+}
+
+func decodeRow(c *client.Client, raw json.RawMessage) (*reader, error) {
+	var fields map[string]json.RawMessage
+	if err := c.Decode(raw, &fields); err != nil || fields == nil {
+		return nil, c.Shape()
+	}
+	return &reader{fields: fields, ok: true}, nil
+}
+
+func withAnnex(path, annex string) string {
+	if annex == "" {
+		return path
+	}
+	return path + "&no_anexo=" + encodeValue(annex)
+}
+
+func mapRows[T any](
+	ctx context.Context,
+	c *client.Client,
+	path string,
+	convert func(*client.Client, *reader) (T, error),
+) ([]T, error) {
+	rows, err := fetchAll(ctx, c, path)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]T, 0, len(rows))
+	for _, raw := range rows {
+		r, err := decodeRow(c, raw)
+		if err != nil {
+			return nil, err
+		}
+		item, err := convert(c, r)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, item)
+	}
+	return out, nil
+}
+
+func toEntity(c *client.Client, r *reader) (Entity, error) {
+	capText := client.Trim(r.text("capital"))
+	e := Entity{
+		IbgeCode:   r.count("cod_ibge"),
+		Name:       r.text("ente"),
+		Region:     r.text("regiao"),
+		UF:         r.optText("uf"),
+		Sphere:     r.text("esfera"),
+		Year:       r.count("exercicio"),
+		Population: r.count("populacao"),
+		CNPJ:       r.text("cnpj"),
+	}
+	if !r.ok {
+		return Entity{}, c.Shape()
+	}
+	switch capText {
+	case "1":
+		e.IsCapital = true
+	case "0":
+		e.IsCapital = false
+	default:
+		return Entity{}, c.Error(apis.KindUpstream, ruleEntities, "invalid capital flag")
+	}
+	return e, nil
+}
+
+func toRreo(c *client.Client, r *reader) (RreoEntry, error) {
+	e := RreoEntry{
+		Year:          r.count("exercicio"),
+		StatementType: r.text(fieldStatement),
+		Period:        r.count("periodo"),
+		Periodicity:   r.text("periodicidade"),
+		Institution:   r.text("instituicao"),
+		IbgeCode:      r.count("cod_ibge"),
+		UF:            r.text("uf"),
+		Population:    r.count("populacao"),
+		Annex:         r.text("anexo"),
+		Sphere:        r.text("esfera"),
+		Label:         r.text("rotulo"),
+		Column:        r.text("coluna"),
+		AccountCode:   r.text("cod_conta"),
+		Account:       r.text("conta"),
+		Value:         r.decimal("valor"),
+	}
+	if !r.ok {
+		return RreoEntry{}, c.Shape()
+	}
+	return e, nil
+}
+
+func toRgf(c *client.Client, r *reader) (RgfEntry, error) {
+	e := RgfEntry{
+		Year:        r.count("exercicio"),
+		Period:      r.count("periodo"),
+		Periodicity: r.text("periodicidade"),
+		Institution: r.text("instituicao"),
+		IbgeCode:    r.count("cod_ibge"),
+		UF:          r.text("uf"),
+		Power:       r.text("co_poder"),
+		Population:  r.count("populacao"),
+		Annex:       r.text("anexo"),
+		Sphere:      r.text("esfera"),
+		Label:       r.text("rotulo"),
+		Column:      r.text("coluna"),
+		AccountCode: r.text("cod_conta"),
+		Account:     r.text("conta"),
+		Value:       r.decimal("valor"),
+	}
+	if !r.ok {
+		return RgfEntry{}, c.Shape()
+	}
+	return e, nil
+}
+
+func toDca(c *client.Client, r *reader) (DcaEntry, error) {
+	e := DcaEntry{
+		Year:        r.count("exercicio"),
+		Institution: r.text("instituicao"),
+		IbgeCode:    r.count("cod_ibge"),
+		UF:          r.text("uf"),
+		Annex:       r.text("anexo"),
+		Label:       r.text("rotulo"),
+		Column:      r.text("coluna"),
+		AccountCode: r.text("cod_conta"),
+		Account:     r.text("conta"),
+		Value:       r.decimal("valor"),
+		Population:  r.count("populacao"),
+	}
+	if !r.ok {
+		return DcaEntry{}, c.Shape()
+	}
+	return e, nil
 }
 
 // ListEntities lists the federative entities registered in SICONFI (`/entes`).
@@ -155,270 +313,153 @@ func ListEntities(ctx context.Context, opts ...apis.Option) ([]Entity, error) {
 	if err != nil {
 		return nil, err
 	}
-	rows, err := fetchAll(ctx, c, prefix+"/entes")
-	if err != nil {
-		return nil, err
-	}
-	out := make([]Entity, 0, len(rows))
-	for _, raw := range rows {
-		var row rawEntity
-		if err := c.Decode(raw, &row); err != nil {
-			return nil, err
-		}
-		r := reader{ok: true}
-		capText := client.Trim(r.text(row.Capital))
-		e := Entity{
-			IbgeCode:   r.count(row.IbgeCode),
-			Name:       r.text(row.Name),
-			Region:     r.text(row.Region),
-			UF:         r.optText(row.UF),
-			Sphere:     r.text(row.Sphere),
-			Year:       r.count(row.Year),
-			Population: r.count(row.Population),
-			CNPJ:       r.text(row.CNPJ),
-		}
-		if !r.ok {
-			return nil, c.Shape()
-		}
-		switch capText {
-		case "1":
-			e.IsCapital = true
-		case "0":
-			e.IsCapital = false
+	return mapRows(ctx, c, prefix+"/entes", toEntity)
+}
+
+func parseRreoOpts(opts []GetRreoOption) parsedOpts {
+	p := parsedOpts{stmt: StatementStandard, cOpts: make([]apis.Option, 0, len(opts))}
+	for _, opt := range opts {
+		switch o := opt.(type) {
+		case rreoStatementOpt:
+			p.stmt = o.v
+		case rreoAnnexOpt:
+			p.annex = &o.v
+		case apis.Option:
+			p.cOpts = append(p.cOpts, o)
 		default:
-			return nil, c.Error(apis.KindUpstream, ruleEntities, "invalid capital flag")
 		}
-		out = append(out, e)
 	}
-	return out, nil
+	return p
 }
 
 // GetRreo queries rows from the Summary Budget Execution Report (`/rreo`).
 func GetRreo(ctx context.Context, year, period, entityCode int64, opts ...GetRreoOption) ([]RreoEntry, error) {
-	stmt := StatementStandard
-	var annexRaw string
-	annexGiven := false
-	clientOpts := make([]apis.Option, 0, len(opts))
-	for _, opt := range opts {
-		switch o := opt.(type) {
-		case rreoStatementOpt:
-			stmt = o.v
-		case rreoAnnexOpt:
-			annexRaw, annexGiven = o.v, true
-		case apis.Option:
-			clientOpts = append(clientOpts, o)
-		}
-	}
-	c, err := client.New(ctx, fnRreo, baseURL, clientOpts)
+	po := parseRreoOpts(opts)
+	c, err := client.New(ctx, fnRreo, baseURL, po.cOpts)
 	if err != nil {
 		return nil, err
 	}
-	stmtText, err := statementParam(fnRreo, ruleRreo, stmt, "RREO", "RREO Simplificado")
+	stmtText, err := statementParam(fnRreo, ruleRreo, po.stmt, "RREO", "RREO Simplificado")
 	if err != nil {
 		return nil, err
 	}
-	annex, err := annexArg(fnRreo, annexRaw, annexGiven)
+	annex, err := annexArg(fnRreo, po.annex)
 	if err != nil {
 		return nil, err
 	}
-	if err := wholeArg(fnRreo, "year", ruleRreo, year, yearMin, yearMax); err != nil {
+	if err := wholeArg(fnRreo, "year", ruleRreo, year, yearMax); err != nil {
 		return nil, err
 	}
-	if err := wholeArg(fnRreo, "period", ruleRreo, period, 1, rreoMax); err != nil {
+	if err := wholeArg(fnRreo, "period", ruleRreo, period, rreoMax); err != nil {
 		return nil, err
 	}
-	if err := wholeArg(fnRreo, "entityCode", ruleRreo, entityCode, entityMin, entityMax); err != nil {
+	if err := wholeArg(fnRreo, "entityCode", ruleRreo, entityCode, entityMax); err != nil {
 		return nil, err
 	}
-	path := fmt.Sprintf("%s/rreo?an_exercicio=%d&nr_periodo=%d&co_tipo_demonstrativo=%s&id_ente=%d",
-		prefix, year, period, encodeValue(stmtText), entityCode)
-	if annexGiven {
-		path += "&no_anexo=" + encodeValue(annex)
-	}
-	rows, err := fetchAll(ctx, c, path)
-	if err != nil {
-		return nil, err
-	}
-	out := make([]RreoEntry, 0, len(rows))
-	for _, raw := range rows {
-		var row rawRreo
-		if err := c.Decode(raw, &row); err != nil {
-			return nil, err
-		}
-		r := reader{ok: true}
-		e := RreoEntry{
-			Year:          r.count(row.Year),
-			StatementType: r.text(row.StatementType),
-			Period:        r.count(row.Period),
-			Periodicity:   r.text(row.Periodicity),
-			Institution:   r.text(row.Institution),
-			IbgeCode:      r.count(row.IbgeCode),
-			UF:            r.text(row.UF),
-			Population:    r.count(row.Population),
-			Annex:         r.text(row.Annex),
-			Sphere:        r.text(row.Sphere),
-			Label:         r.text(row.Label),
-			Column:        r.text(row.Column),
-			AccountCode:   r.text(row.AccountCode),
-			Account:       r.text(row.Account),
-			Value:         r.decimal(row.Value),
-		}
-		if !r.ok {
-			return nil, c.Shape()
-		}
-		out = append(out, e)
-	}
-	return out, nil
+	path := fmt.Sprintf("%s/rreo?an_exercicio=%d&nr_periodo=%d&%s=%s&id_ente=%d",
+		prefix, year, period, paramStatement, encodeValue(stmtText), entityCode)
+	return mapRows(ctx, c, withAnnex(path, annex), toRreo)
 }
 
-// GetRgf queries rows from the Fiscal Management Report (`/rgf`).
-func GetRgf(ctx context.Context, year, period, entityCode int64, power string, opts ...GetRgfOption) ([]RgfEntry, error) {
-	periodicity := PeriodicityQuadrimestral
-	stmt := StatementStandard
-	var annexRaw string
-	annexGiven := false
-	clientOpts := make([]apis.Option, 0, len(opts))
+func parseRgfOpts(opts []GetRgfOption) parsedOpts {
+	p := parsedOpts{
+		per:   PeriodicityQuadrimestral,
+		stmt:  StatementStandard,
+		cOpts: make([]apis.Option, 0, len(opts)),
+	}
 	for _, opt := range opts {
 		switch o := opt.(type) {
 		case rgfPeriodicityOpt:
-			periodicity = o.v
+			p.per = o.v
 		case rgfStatementOpt:
-			stmt = o.v
+			p.stmt = o.v
 		case rgfAnnexOpt:
-			annexRaw, annexGiven = o.v, true
+			p.annex = &o.v
 		case apis.Option:
-			clientOpts = append(clientOpts, o)
+			p.cOpts = append(p.cOpts, o)
+		default:
 		}
 	}
-	c, err := client.New(ctx, fnRgf, baseURL, clientOpts)
+	return p
+}
+
+func validateRgfArgs(year, period, entityCode, pMax int64, power string) (string, error) {
+	if err := wholeArg(fnRgf, "year", ruleRgf, year, yearMax); err != nil {
+		return "", err
+	}
+	if err := wholeArg(fnRgf, "period", ruleRgf, period, pMax); err != nil {
+		return "", err
+	}
+	if err := wholeArg(fnRgf, "entityCode", ruleRgf, entityCode, entityMax); err != nil {
+		return "", err
+	}
+	return powerArg(power)
+}
+
+// GetRgf queries rows from the Fiscal Management Report (`/rgf`).
+func GetRgf(
+	ctx context.Context,
+	year, period, entityCode int64,
+	power string,
+	opts ...GetRgfOption,
+) ([]RgfEntry, error) {
+	po := parseRgfOpts(opts)
+	c, err := client.New(ctx, fnRgf, baseURL, po.cOpts)
 	if err != nil {
 		return nil, err
 	}
-	perCode, pMax, err := periodicityParam(periodicity)
+	perCode, pMax, err := periodicityParam(po.per)
 	if err != nil {
 		return nil, err
 	}
-	stmtText, err := statementParam(fnRgf, ruleRgf, stmt, "RGF", "RGF Simplificado")
+	stmtText, err := statementParam(fnRgf, ruleRgf, po.stmt, "RGF", "RGF Simplificado")
 	if err != nil {
 		return nil, err
 	}
-	annex, err := annexArg(fnRgf, annexRaw, annexGiven)
+	annex, err := annexArg(fnRgf, po.annex)
 	if err != nil {
 		return nil, err
 	}
-	if err := wholeArg(fnRgf, "year", ruleRgf, year, yearMin, yearMax); err != nil {
-		return nil, err
-	}
-	if err := wholeArg(fnRgf, "period", ruleRgf, period, 1, pMax); err != nil {
-		return nil, err
-	}
-	if err := wholeArg(fnRgf, "entityCode", ruleRgf, entityCode, entityMin, entityMax); err != nil {
-		return nil, err
-	}
-	pw, err := powerArg(power)
+	pw, err := validateRgfArgs(year, period, entityCode, pMax, power)
 	if err != nil {
 		return nil, err
 	}
-	path := fmt.Sprintf("%s/rgf?an_exercicio=%d&in_periodicidade=%s&nr_periodo=%d&co_tipo_demonstrativo=%s&co_poder=%s&id_ente=%d",
-		prefix, year, perCode, period, encodeValue(stmtText), pw, entityCode)
-	if annexGiven {
-		path += "&no_anexo=" + encodeValue(annex)
-	}
-	rows, err := fetchAll(ctx, c, path)
-	if err != nil {
-		return nil, err
-	}
-	out := make([]RgfEntry, 0, len(rows))
-	for _, raw := range rows {
-		var row rawRgf
-		if err := c.Decode(raw, &row); err != nil {
-			return nil, err
+	path := fmt.Sprintf("%s/rgf?an_exercicio=%d&in_periodicidade=%s&nr_periodo=%d&%s=%s&co_poder=%s&id_ente=%d",
+		prefix, year, perCode, period, paramStatement, encodeValue(stmtText), pw, entityCode)
+	return mapRows(ctx, c, withAnnex(path, annex), toRgf)
+}
+
+func parseDcaOpts(opts []GetDcaOption) parsedOpts {
+	p := parsedOpts{cOpts: make([]apis.Option, 0, len(opts))}
+	for _, opt := range opts {
+		switch o := opt.(type) {
+		case dcaAnnexOpt:
+			p.annex = &o.v
+		case apis.Option:
+			p.cOpts = append(p.cOpts, o)
+		default:
 		}
-		r := reader{ok: true}
-		e := RgfEntry{
-			Year:        r.count(row.Year),
-			Period:      r.count(row.Period),
-			Periodicity: r.text(row.Periodicity),
-			Institution: r.text(row.Institution),
-			IbgeCode:    r.count(row.IbgeCode),
-			UF:          r.text(row.UF),
-			Power:       r.text(row.Power),
-			Population:  r.count(row.Population),
-			Annex:       r.text(row.Annex),
-			Sphere:      r.text(row.Sphere),
-			Label:       r.text(row.Label),
-			Column:      r.text(row.Column),
-			AccountCode: r.text(row.AccountCode),
-			Account:     r.text(row.Account),
-			Value:       r.decimal(row.Value),
-		}
-		if !r.ok {
-			return nil, c.Shape()
-		}
-		out = append(out, e)
 	}
-	return out, nil
+	return p
 }
 
 // GetDca queries rows from the Annual Accounts Statement (`/dca`).
 func GetDca(ctx context.Context, year, entityCode int64, opts ...GetDcaOption) ([]DcaEntry, error) {
-	var annexRaw string
-	annexGiven := false
-	clientOpts := make([]apis.Option, 0, len(opts))
-	for _, opt := range opts {
-		switch o := opt.(type) {
-		case dcaAnnexOpt:
-			annexRaw, annexGiven = o.v, true
-		case apis.Option:
-			clientOpts = append(clientOpts, o)
-		}
-	}
-	c, err := client.New(ctx, fnDca, baseURL, clientOpts)
+	po := parseDcaOpts(opts)
+	c, err := client.New(ctx, fnDca, baseURL, po.cOpts)
 	if err != nil {
 		return nil, err
 	}
-	annex, err := annexArg(fnDca, annexRaw, annexGiven)
+	annex, err := annexArg(fnDca, po.annex)
 	if err != nil {
 		return nil, err
 	}
-	if err := wholeArg(fnDca, "year", ruleDca, year, yearMin, yearMax); err != nil {
+	if err := wholeArg(fnDca, "year", ruleDca, year, yearMax); err != nil {
 		return nil, err
 	}
-	if err := wholeArg(fnDca, "entityCode", ruleDca, entityCode, entityMin, entityMax); err != nil {
+	if err := wholeArg(fnDca, "entityCode", ruleDca, entityCode, entityMax); err != nil {
 		return nil, err
 	}
 	path := fmt.Sprintf("%s/dca?an_exercicio=%d&id_ente=%d", prefix, year, entityCode)
-	if annexGiven {
-		path += "&no_anexo=" + encodeValue(annex)
-	}
-	rows, err := fetchAll(ctx, c, path)
-	if err != nil {
-		return nil, err
-	}
-	out := make([]DcaEntry, 0, len(rows))
-	for _, raw := range rows {
-		var row rawDca
-		if err := c.Decode(raw, &row); err != nil {
-			return nil, err
-		}
-		r := reader{ok: true}
-		e := DcaEntry{
-			Year:        r.count(row.Year),
-			Institution: r.text(row.Institution),
-			IbgeCode:    r.count(row.IbgeCode),
-			UF:          r.text(row.UF),
-			Annex:       r.text(row.Annex),
-			Label:       r.text(row.Label),
-			Column:      r.text(row.Column),
-			AccountCode: r.text(row.AccountCode),
-			Account:     r.text(row.Account),
-			Value:       r.decimal(row.Value),
-			Population:  r.count(row.Population),
-		}
-		if !r.ok {
-			return nil, c.Shape()
-		}
-		out = append(out, e)
-	}
-	return out, nil
+	return mapRows(ctx, c, withAnnex(path, annex), toDca)
 }

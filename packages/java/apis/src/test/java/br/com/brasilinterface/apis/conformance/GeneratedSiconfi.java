@@ -22,8 +22,12 @@ final class GeneratedSiconfi {
   static final Map<String, Set<String>> OPTION_KEYS =
       Map.ofEntries(
           Map.entry("siconfi.getDca", Set.of("annex", "baseUrl", "timeout", "userAgent")),
-          Map.entry("siconfi.getRgf", Set.of("annex", "baseUrl", "periodicity", "statementType", "timeout", "userAgent")),
-          Map.entry("siconfi.getRreo", Set.of("annex", "baseUrl", "statementType", "timeout", "userAgent")),
+          Map.entry(
+              "siconfi.getRgf",
+              Set.of("annex", "baseUrl", "periodicity", "statementType", "timeout", "userAgent")),
+          Map.entry(
+              "siconfi.getRreo",
+              Set.of("annex", "baseUrl", "statementType", "timeout", "userAgent")),
           Map.entry("siconfi.listEntities", Set.of("baseUrl", "timeout", "userAgent")));
 
   /** The arguments of each function, in order. */

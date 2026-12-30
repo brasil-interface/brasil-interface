@@ -78,7 +78,9 @@ final class Adapter {
     return builder.build();
   }
 
-  /** A string option, or empty when left out or null. Any other type is {@code invalid_argument}. */
+  /**
+   * A string option, or empty when left out or null. Any other type is {@code invalid_argument}.
+   */
   static Optional<String> string(String fn, Map<?, ?> options, String key) {
     return option(fn, options, key, String.class);
   }

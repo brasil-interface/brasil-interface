@@ -39,14 +39,34 @@ defmodule BrasilInterface.Siconfi do
   def get_rreo(year, period, entity_code, opts \\ []) do
     fun = "siconfi.getRreo"
 
-    with {:ok, client, rest} <- split_client(fun, opts, [:statement_type, :annex]),
-         {:ok, stmt} <- choice_opt(fun, "statementType", "siconfi.R4", Keyword.get(rest, :statement_type, :standard), @rreo_statements),
-         {:ok, annex} <- annex_opt(fun, Keyword.get(rest, :annex)),
-         {:ok, y} <- whole_arg(fun, "year", "siconfi.R4", year, @year_min, @year_max),
-         {:ok, p} <- whole_arg(fun, "period", "siconfi.R4", period, 1, 6),
-         {:ok, e} <- whole_arg(fun, "entityCode", "siconfi.R4", entity_code, @entity_min, @entity_max),
+    with {:ok, client, stmt, annex} <- rreo_opts(fun, opts),
+         {:ok, y, p, e} <- rreo_args(fun, year, period, entity_code),
          {:ok, rows} <- fetch_all(client, fun, rreo_path(y, p, stmt, e, annex)) do
       Http.shaped(fun, fn -> Enum.map(rows, &rreo_of(fun, &1)) end)
+    end
+  end
+
+  defp rreo_opts(fun, opts) do
+    with {:ok, client, rest} <- split_client(fun, opts, [:statement_type, :annex]),
+         {:ok, stmt} <-
+           choice_opt(
+             fun,
+             "statementType",
+             "siconfi.R4",
+             Keyword.get(rest, :statement_type, :standard),
+             @rreo_statements
+           ),
+         {:ok, annex} <- annex_opt(fun, Keyword.get(rest, :annex)) do
+      {:ok, client, stmt, annex}
+    end
+  end
+
+  defp rreo_args(fun, year, period, entity_code) do
+    with {:ok, y} <- whole_arg(fun, "year", "siconfi.R4", year, @year_min, @year_max),
+         {:ok, p} <- whole_arg(fun, "period", "siconfi.R4", period, 1, 6),
+         {:ok, e} <-
+           whole_arg(fun, "entityCode", "siconfi.R4", entity_code, @entity_min, @entity_max) do
+      {:ok, y, p, e}
     end
   end
 
@@ -55,17 +75,45 @@ defmodule BrasilInterface.Siconfi do
   def get_rgf(year, period, entity_code, power, opts \\ []) do
     fun = "siconfi.getRgf"
 
-    with {:ok, client, rest} <- split_client(fun, opts, [:periodicity, :statement_type, :annex]),
-         {:ok, per} <- choice_opt(fun, "periodicity", "siconfi.R5", Keyword.get(rest, :periodicity, :quadrimestral), @periodicities),
-         {:ok, stmt} <- choice_opt(fun, "statementType", "siconfi.R5", Keyword.get(rest, :statement_type, :standard), @rgf_statements),
-         {:ok, annex} <- annex_opt(fun, Keyword.get(rest, :annex)),
-         {:ok, y} <- whole_arg(fun, "year", "siconfi.R5", year, @year_min, @year_max),
-         p_max = if(per == "Q", do: 3, else: 2),
-         {:ok, p} <- whole_arg(fun, "period", "siconfi.R5", period, 1, p_max),
-         {:ok, e} <- whole_arg(fun, "entityCode", "siconfi.R5", entity_code, @entity_min, @entity_max),
-         {:ok, pw} <- power_arg(fun, power),
-         {:ok, rows} <- fetch_all(client, fun, rgf_path(y, per, p, stmt, pw, e, annex)) do
+    with {:ok, client, per, stmt, annex} <- rgf_opts(fun, opts),
+         {:ok, args} <- rgf_args(fun, year, period, entity_code, power, per),
+         {:ok, rows} <- fetch_all(client, fun, rgf_path(args, per, stmt, annex)) do
       Http.shaped(fun, fn -> Enum.map(rows, &rgf_of(fun, &1)) end)
+    end
+  end
+
+  defp rgf_opts(fun, opts) do
+    with {:ok, client, rest} <- split_client(fun, opts, [:periodicity, :statement_type, :annex]),
+         {:ok, per} <-
+           choice_opt(
+             fun,
+             "periodicity",
+             "siconfi.R5",
+             Keyword.get(rest, :periodicity, :quadrimestral),
+             @periodicities
+           ),
+         {:ok, stmt} <-
+           choice_opt(
+             fun,
+             "statementType",
+             "siconfi.R5",
+             Keyword.get(rest, :statement_type, :standard),
+             @rgf_statements
+           ),
+         {:ok, annex} <- annex_opt(fun, Keyword.get(rest, :annex)) do
+      {:ok, client, per, stmt, annex}
+    end
+  end
+
+  defp rgf_args(fun, year, period, entity_code, power, per) do
+    p_max = if per == "Q", do: 3, else: 2
+
+    with {:ok, y} <- whole_arg(fun, "year", "siconfi.R5", year, @year_min, @year_max),
+         {:ok, p} <- whole_arg(fun, "period", "siconfi.R5", period, 1, p_max),
+         {:ok, e} <-
+           whole_arg(fun, "entityCode", "siconfi.R5", entity_code, @entity_min, @entity_max),
+         {:ok, pw} <- power_arg(fun, power) do
+      {:ok, {y, p, e, pw}}
     end
   end
 
@@ -76,10 +124,17 @@ defmodule BrasilInterface.Siconfi do
 
     with {:ok, client, rest} <- split_client(fun, opts, [:annex]),
          {:ok, annex} <- annex_opt(fun, Keyword.get(rest, :annex)),
-         {:ok, y} <- whole_arg(fun, "year", "siconfi.R6", year, @year_min, @year_max),
-         {:ok, e} <- whole_arg(fun, "entityCode", "siconfi.R6", entity_code, @entity_min, @entity_max),
+         {:ok, y, e} <- dca_args(fun, year, entity_code),
          {:ok, rows} <- fetch_all(client, fun, dca_path(y, e, annex)) do
       Http.shaped(fun, fn -> Enum.map(rows, &dca_of(fun, &1)) end)
+    end
+  end
+
+  defp dca_args(fun, year, entity_code) do
+    with {:ok, y} <- whole_arg(fun, "year", "siconfi.R6", year, @year_min, @year_max),
+         {:ok, e} <-
+           whole_arg(fun, "entityCode", "siconfi.R6", entity_code, @entity_min, @entity_max) do
+      {:ok, y, e}
     end
   end
 
@@ -93,21 +148,25 @@ defmodule BrasilInterface.Siconfi do
   end
 
   defp split_client(fun, _opts, _own_keys),
-    do: {:error, Error.bad_argument(fun, "options", "C-OPT-1", "#{fun}: options must be a keyword list")}
+    do:
+      {:error,
+       Error.bad_argument(fun, "options", "C-OPT-1", "#{fun}: options must be a keyword list")}
 
   defp encode(value), do: URI.encode(value, &URI.char_unreserved?/1)
 
   defp rreo_path(y, p, stmt, e, nil),
-    do: "#{@prefix}/rreo?an_exercicio=#{y}&nr_periodo=#{p}&co_tipo_demonstrativo=#{encode(stmt)}&id_ente=#{e}"
+    do:
+      "#{@prefix}/rreo?an_exercicio=#{y}&nr_periodo=#{p}&co_tipo_demonstrativo=#{encode(stmt)}&id_ente=#{e}"
 
   defp rreo_path(y, p, stmt, e, annex),
     do: "#{rreo_path(y, p, stmt, e, nil)}&no_anexo=#{encode(annex)}"
 
-  defp rgf_path(y, per, p, stmt, pw, e, nil),
-    do: "#{@prefix}/rgf?an_exercicio=#{y}&in_periodicidade=#{per}&nr_periodo=#{p}&co_tipo_demonstrativo=#{encode(stmt)}&co_poder=#{pw}&id_ente=#{e}"
+  defp rgf_path({y, p, e, pw}, per, stmt, nil),
+    do:
+      "#{@prefix}/rgf?an_exercicio=#{y}&in_periodicidade=#{per}&nr_periodo=#{p}&co_tipo_demonstrativo=#{encode(stmt)}&co_poder=#{pw}&id_ente=#{e}"
 
-  defp rgf_path(y, per, p, stmt, pw, e, annex),
-    do: "#{rgf_path(y, per, p, stmt, pw, e, nil)}&no_anexo=#{encode(annex)}"
+  defp rgf_path(args, per, stmt, annex),
+    do: "#{rgf_path(args, per, stmt, nil)}&no_anexo=#{encode(annex)}"
 
   defp dca_path(y, e, nil), do: "#{@prefix}/dca?an_exercicio=#{y}&id_ente=#{e}"
   defp dca_path(y, e, annex), do: "#{dca_path(y, e, nil)}&no_anexo=#{encode(annex)}"
@@ -119,8 +178,9 @@ defmodule BrasilInterface.Siconfi do
     end
   end
 
-  defp whole_arg(_fun, _field, _rule, value, lo, hi) when is_integer(value) and value >= lo and value <= hi,
-    do: {:ok, value}
+  defp whole_arg(_fun, _field, _rule, value, lo, hi)
+       when is_integer(value) and value >= lo and value <= hi,
+       do: {:ok, value}
 
   defp whole_arg(fun, field, rule, value, _lo, _hi) when is_integer(value),
     do: {:error, Error.bad_argument(fun, field, rule, "#{fun}: #{field} out of range")}
@@ -131,16 +191,26 @@ defmodule BrasilInterface.Siconfi do
   defp power_arg(fun, value) do
     cond do
       Text.over_cap?(value) ->
-        {:error, Error.bad_argument(fun, "power", "siconfi.R5", "#{fun}: power is over 256 code points")}
+        {:error,
+         Error.bad_argument(fun, "power", "siconfi.R5", "#{fun}: power is over 256 code points")}
 
       not is_binary(value) or not String.valid?(value) ->
         {:error, Error.bad_input(fun, "power", "siconfi.R5", "#{fun}: power is not valid text")}
 
       true ->
-        up = value |> Text.trim() |> String.upcase(:ascii)
+        trimmed = Text.trim(value)
+        up = String.upcase(trimmed, :ascii)
+
         if up in @powers,
           do: {:ok, up},
-          else: {:error, Error.bad_argument(fun, "power", "siconfi.R5", "#{fun}: power must be E, L, J, M or D")}
+          else:
+            {:error,
+             Error.bad_argument(
+               fun,
+               "power",
+               "siconfi.R5",
+               "#{fun}: power must be E, L, J, M or D"
+             )}
     end
   end
 
@@ -149,10 +219,12 @@ defmodule BrasilInterface.Siconfi do
   defp annex_opt(fun, value) do
     cond do
       Text.over_cap?(value) ->
-        {:error, Error.bad_argument(fun, "annex", "siconfi.R7", "#{fun}: annex is over 256 code points")}
+        {:error,
+         Error.bad_argument(fun, "annex", "siconfi.R7", "#{fun}: annex is over 256 code points")}
 
       not is_binary(value) or not String.valid?(value) ->
-        {:error, Error.bad_argument(fun, "annex", "siconfi.R7", "#{fun}: annex must be valid text")}
+        {:error,
+         Error.bad_argument(fun, "annex", "siconfi.R7", "#{fun}: annex must be valid text")}
 
       true ->
         case Text.trim(value) do
@@ -185,15 +257,20 @@ defmodule BrasilInterface.Siconfi do
     with {:ok, items} when is_list(items) <- Map.fetch(body, "items"),
          {:ok, has_more} when is_boolean(has_more) <- Map.fetch(body, "hasMore") do
       if has_more and items == [],
-        do: {:error, Error.new(:upstream, fun, "#{fun}: empty page with hasMore=true", "siconfi.R2")},
+        do:
+          {:error,
+           Error.new(:upstream, fun, "#{fun}: empty page with hasMore=true", "siconfi.R2")},
         else: {:ok, items, has_more}
     else
-      _ -> {:error, Error.new(:upstream, fun, "#{fun}: reply missing items or hasMore", "siconfi.R2")}
+      _other ->
+        {:error,
+         Error.new(:upstream, fun, "#{fun}: reply missing items or hasMore", "siconfi.R2")}
     end
   end
 
   defp unwrap_page(fun, _body),
-    do: {:error, Error.new(:upstream, fun, "#{fun}: reply missing items or hasMore", "siconfi.R2")}
+    do:
+      {:error, Error.new(:upstream, fun, "#{fun}: reply missing items or hasMore", "siconfi.R2")}
 
   defp whole(fun, raw, key) do
     text = Shape.decimal(fun, raw, key)
@@ -207,7 +284,7 @@ defmodule BrasilInterface.Siconfi do
     case Text.trim(value) do
       "1" -> true
       "0" -> false
-      _ -> raise Error.new(:upstream, fun, "#{fun}: invalid capital flag", "siconfi.R3")
+      _other -> raise Error.new(:upstream, fun, "#{fun}: invalid capital flag", "siconfi.R3")
     end
   end
 

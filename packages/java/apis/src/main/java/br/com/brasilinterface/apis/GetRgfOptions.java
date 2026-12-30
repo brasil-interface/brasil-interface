@@ -32,10 +32,12 @@ public final class GetRgfOptions {
     return client;
   }
 
+  /** A builder with every option at its default. */
   public static Builder builder() {
     return new Builder();
   }
 
+  /** Builds a {@link GetRgfOptions}. */
   public static final class Builder {
     private Periodicity periodicity = Periodicity.QUADRIMESTRAL;
     private StatementType statementType = StatementType.STANDARD;
@@ -44,26 +46,31 @@ public final class GetRgfOptions {
 
     private Builder() {}
 
+    /** Sets the periodicity ({@code QUADRIMESTRAL} or {@code SEMESTRAL}). */
     public Builder periodicity(Periodicity value) {
       this.periodicity = value;
       return this;
     }
 
+    /** Sets the statement type ({@code STANDARD} or {@code SIMPLIFIED}). */
     public Builder statementType(StatementType value) {
       this.statementType = value;
       return this;
     }
 
+    /** Sets the optional annex filter ({@code no_anexo}). */
     public Builder annex(@Nullable String value) {
       this.annex = value;
       return this;
     }
 
+    /** Sets the client options. */
     public Builder clientOptions(ClientOptions value) {
       this.client = value;
       return this;
     }
 
+    /** Builds the options. */
     public GetRgfOptions build() {
       return new GetRgfOptions(this);
     }

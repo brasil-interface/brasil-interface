@@ -20,9 +20,9 @@ module BrasilInterface
     ENTITY_MIN = 1
     ENTITY_MAX = 9_999_999
     POWERS = %w[E L J M D].freeze
-    RREO_STATEMENTS = { standard: "RREO", simplified: "RREO Simplificado" }.freeze
-    RGF_STATEMENTS = { standard: "RGF", simplified: "RGF Simplificado" }.freeze
-    PERIODICITIES = { quadrimestral: "Q", semestral: "S" }.freeze
+    RREO_STATEMENTS = {standard: "RREO", simplified: "RREO Simplificado"}.freeze
+    RGF_STATEMENTS = {standard: "RGF", simplified: "RGF Simplificado"}.freeze
+    PERIODICITIES = {quadrimestral: "Q", semestral: "S"}.freeze
 
     ENTITY_FIELDS = %w[cod_ibge ente capital regiao uf esfera exercicio populacao cnpj].freeze
     RREO_FIELDS = %w[exercicio demonstrativo periodo periodicidade instituicao cod_ibge uf populacao anexo esfera rotulo coluna cod_conta conta valor].freeze
@@ -123,7 +123,7 @@ module BrasilInterface
     end
 
     def fetch_all(fn, client, path)
-      out = []
+      out = [] #: Array[untyped]
       offset = 0
       sep = path.include?("?") ? "&" : "?"
       MAX_PAGES.times do

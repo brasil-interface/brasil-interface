@@ -2,96 +2,29 @@ import { badArgument, badInput, BrasilInterfaceApiError } from "../errors.js";
 import { type Client, type ClientOptions, clientOf, get, jsonOf } from "../http.js";
 import { Item, mismatch } from "../reply.js";
 import { trimmed, withinCap, wellFormed } from "../text.js";
+import type {
+  DcaEntry,
+  GetDcaOptions,
+  GetRgfOptions,
+  GetRreoOptions,
+  Periodicity,
+  RgfEntry,
+  RreoEntry,
+  SiconfiEntity,
+  StatementType,
+} from "./siconfiTypes.js";
 
-/** Report type for RREO and RGF queries (DEC-523). */
-export type StatementType = "standard" | "simplified";
-
-/** Periodicity for RGF queries (DEC-523). */
-export type Periodicity = "quadrimestral" | "semestral";
-
-/** Options of {@link getRreo} (siconfi.R4, siconfi.R7, siconfi.R9). */
-export interface GetRreoOptions extends ClientOptions {
-  readonly statementType?: StatementType;
-  readonly annex?: string;
-}
-
-/** Options of {@link getRgf} (siconfi.R5, siconfi.R7, siconfi.R9). */
-export interface GetRgfOptions extends ClientOptions {
-  readonly periodicity?: Periodicity;
-  readonly statementType?: StatementType;
-  readonly annex?: string;
-}
-
-/** Options of {@link getDca} (siconfi.R6, siconfi.R7, siconfi.R9). */
-export interface GetDcaOptions extends ClientOptions {
-  readonly annex?: string;
-}
-
-/** One federative entity from SICONFI `/entes` (siconfi.R3). */
-export interface SiconfiEntity {
-  readonly ibgeCode: number;
-  readonly name: string;
-  readonly isCapital: boolean;
-  readonly region: string;
-  readonly uf: string | null;
-  readonly sphere: string;
-  readonly year: number;
-  readonly population: number;
-  readonly cnpj: string;
-}
-
-/** One row from SICONFI `/rreo` (siconfi.R4). */
-export interface RreoEntry {
-  readonly year: number;
-  readonly statementType: string;
-  readonly period: number;
-  readonly periodicity: string;
-  readonly institution: string;
-  readonly ibgeCode: number;
-  readonly uf: string;
-  readonly population: number;
-  readonly annex: string;
-  readonly sphere: string;
-  readonly label: string;
-  readonly column: string;
-  readonly accountCode: string;
-  readonly account: string;
-  readonly value: string;
-}
-
-/** One row from SICONFI `/rgf` (siconfi.R5). */
-export interface RgfEntry {
-  readonly year: number;
-  readonly period: number;
-  readonly periodicity: string;
-  readonly institution: string;
-  readonly ibgeCode: number;
-  readonly uf: string;
-  readonly power: string;
-  readonly population: number;
-  readonly annex: string;
-  readonly sphere: string;
-  readonly label: string;
-  readonly column: string;
-  readonly accountCode: string;
-  readonly account: string;
-  readonly value: string;
-}
-
-/** One row from SICONFI `/dca` (siconfi.R6). */
-export interface DcaEntry {
-  readonly year: number;
-  readonly institution: string;
-  readonly ibgeCode: number;
-  readonly uf: string;
-  readonly annex: string;
-  readonly label: string;
-  readonly column: string;
-  readonly accountCode: string;
-  readonly account: string;
-  readonly value: string;
-  readonly population: number;
-}
+export type {
+  DcaEntry,
+  GetDcaOptions,
+  GetRgfOptions,
+  GetRreoOptions,
+  Periodicity,
+  RgfEntry,
+  RreoEntry,
+  SiconfiEntity,
+  StatementType,
+} from "./siconfiTypes.js";
 
 const BASE_URL = "https://apidatalake.tesouro.gov.br";
 const PREFIX = "/ords/siconfi/tt";
@@ -115,6 +48,22 @@ const PERIODICITIES: Record<Periodicity, string> = {
   semestral: "S",
 };
 
+interface WholeSpec {
+  readonly fn: string;
+  readonly field: string;
+  readonly rule: string;
+  readonly min: number;
+  readonly max: number;
+}
+
+interface ChoiceSpec<T extends string> {
+  readonly fn: string;
+  readonly field: string;
+  readonly rule: string;
+  readonly fallback: T;
+  readonly allowed: Record<T, string>;
+}
+
 function encodeValue(text: string): string {
   return encodeURIComponent(text).replace(
     /[!'()*]/gu,
@@ -126,19 +75,17 @@ function upstream(fn: string, rule: string, message: string): BrasilInterfaceApi
   return new BrasilInterfaceApiError("upstream", fn, `${fn}: ${message}`, { rule });
 }
 
-function wholeArg(
-  fn: string,
-  field: string,
-  rule: string,
-  value: unknown,
-  min: number,
-  max: number,
-): number {
+function wholeArg(spec: WholeSpec, value: unknown): number {
   if (typeof value !== "number" || !Number.isInteger(value)) {
-    throw badInput(fn, field, rule, `${field} must be an integer`);
+    throw badInput(spec.fn, spec.field, spec.rule, `${spec.field} must be an integer`);
   }
-  if (value < min || value > max) {
-    throw badArgument(fn, field, rule, `${field} must be between ${min} and ${max}`);
+  if (value < spec.min || value > spec.max) {
+    throw badArgument(
+      spec.fn,
+      spec.field,
+      spec.rule,
+      `${spec.field} must be between ${spec.min} and ${spec.max}`,
+    );
   }
   return value;
 }
@@ -151,11 +98,8 @@ function powerArg(fn: string, value: unknown): string {
     throw badInput(fn, "power", "siconfi.R5", "power is not valid text");
   }
   const text = trimmed(value);
-  if (text.length !== 1) {
-    throw badArgument(fn, "power", "siconfi.R5", "power must be E, L, J, M or D");
-  }
   const upper = text.toUpperCase();
-  if (!POWERS.has(upper)) {
+  if (text.length !== 1 || !POWERS.has(upper)) {
     throw badArgument(fn, "power", "siconfi.R5", "power must be E, L, J, M or D");
   }
   return upper;
@@ -178,19 +122,12 @@ function annexOpt(fn: string, value: unknown): string | undefined {
   return text;
 }
 
-function choiceOpt<T extends string>(
-  fn: string,
-  field: string,
-  rule: string,
-  value: unknown,
-  fallback: T,
-  allowed: Record<T, string>,
-): T {
+function choiceOpt<T extends string>(spec: ChoiceSpec<T>, value: unknown): T {
   if (value === undefined || value === null) {
-    return fallback;
+    return spec.fallback;
   }
-  if (typeof value !== "string" || !Object.hasOwn(allowed, value)) {
-    throw badArgument(fn, field, rule, `invalid ${field}`);
+  if (typeof value !== "string" || !Object.hasOwn(spec.allowed, value)) {
+    throw badArgument(spec.fn, spec.field, spec.rule, `invalid ${spec.field}`);
   }
   return value as T;
 }
@@ -288,44 +225,49 @@ function dcaOf(fn: string, row: unknown): DcaEntry {
   };
 }
 
-async function fetchAll(fn: string, client: Client, path: string): Promise<unknown[]> {
-  const out: unknown[] = [];
-  let offset = 0;
-  const sep = path.includes("?") ? "&" : "?";
-  for (let page = 0; page < MAX_PAGES; page += 1) {
-    const pagePath = offset === 0 ? path : `${path}${sep}offset=${offset}`;
-    const reply = await get(client, pagePath);
-    if (reply.status === 404) {
-      throw new BrasilInterfaceApiError("not_found", fn, `${fn}: HTTP 404`, { rule: "siconfi.R9" });
-    }
-    const parsed = jsonOf(reply.text, true);
-    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-      throw upstream(fn, "siconfi.R2", "reply is not an object");
-    }
-    const { items, hasMore } = parsed as { items?: unknown; hasMore?: unknown };
-    if (!Array.isArray(items) || typeof hasMore !== "boolean") {
-      throw upstream(fn, "siconfi.R2", "reply missing items or hasMore");
-    }
-    if (hasMore && items.length === 0) {
-      throw upstream(fn, "siconfi.R2", "empty page with hasMore=true");
-    }
-    for (const row of items) {
-      out.push(row);
-    }
-    if (!hasMore) {
-      return out;
-    }
-    offset += items.length;
+async function fetchPage(
+  fn: string,
+  client: Client,
+  pagePath: string,
+): Promise<{ items: unknown[]; hasMore: boolean }> {
+  const reply = await get(client, pagePath);
+  if (reply.status === 404) {
+    throw new BrasilInterfaceApiError("not_found", fn, `${fn}: HTTP 404`, { rule: "siconfi.R9" });
   }
-  throw upstream(fn, "siconfi.R2", "too many pages");
+  const parsed = jsonOf(reply.text, true);
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    throw upstream(fn, "siconfi.R2", "reply is not an object");
+  }
+  const { items, hasMore } = parsed as { items?: unknown; hasMore?: unknown };
+  if (!Array.isArray(items) || typeof hasMore !== "boolean") {
+    throw upstream(fn, "siconfi.R2", "reply missing items or hasMore");
+  }
+  if (hasMore && items.length === 0) {
+    throw upstream(fn, "siconfi.R2", "empty page with hasMore=true");
+  }
+  return { items, hasMore };
 }
 
-/** Lists all federative entities registered in SICONFI (`/entes`). */
-export async function listEntities(options?: ClientOptions): Promise<readonly SiconfiEntity[]> {
-  const fn = "siconfi.listEntities";
-  const client = clientOf(fn, BASE_URL, options);
-  const rows = await fetchAll(fn, client, `${PREFIX}/entes`);
-  return rows.map((row) => entityOf(fn, row));
+async function fetchPages(
+  state: { fn: string; client: Client; path: string; sep: string },
+  offset: number,
+  page: number,
+  acc: unknown[],
+): Promise<unknown[]> {
+  if (page >= MAX_PAGES) {
+    throw upstream(state.fn, "siconfi.R2", "too many pages");
+  }
+  const pagePath = offset === 0 ? state.path : `${state.path}${state.sep}offset=${offset}`;
+  const { items, hasMore } = await fetchPage(state.fn, state.client, pagePath);
+  acc.push(...items);
+  if (!hasMore) {
+    return acc;
+  }
+  return fetchPages(state, offset + items.length, page + 1, acc);
+}
+
+function fetchAll(fn: string, client: Client, path: string): Promise<unknown[]> {
+  return fetchPages({ fn, client, path, sep: path.includes("?") ? "&" : "?" }, 0, 0, []);
 }
 
 function splitOptions(fn: string, options: unknown): Record<string, unknown> {
@@ -334,6 +276,14 @@ function splitOptions(fn: string, options: unknown): Record<string, unknown> {
     throw badArgument(fn, "options", "C-OPT-1", "options must be an object");
   }
   return given as Record<string, unknown>;
+}
+
+/** Lists all federative entities registered in SICONFI (`/entes`). */
+export async function listEntities(options?: ClientOptions): Promise<readonly SiconfiEntity[]> {
+  const fn = "siconfi.listEntities";
+  const client = clientOf(fn, BASE_URL, options);
+  const rows = await fetchAll(fn, client, `${PREFIX}/entes`);
+  return rows.map((row) => entityOf(fn, row));
 }
 
 /** Queries rows from the Summary Budget Execution Report (`/rreo`). */
@@ -346,11 +296,23 @@ export async function getRreo(
   const fn = "siconfi.getRreo";
   const { statementType: rawStmt, annex: rawAnnex, ...rest } = splitOptions(fn, options);
   const client = clientOf(fn, BASE_URL, rest);
-  const stmt = choiceOpt(fn, "statementType", "siconfi.R4", rawStmt, "standard", RREO_STATEMENTS);
+  const stmt = choiceOpt(
+    {
+      fn,
+      field: "statementType",
+      rule: "siconfi.R4",
+      fallback: "standard",
+      allowed: RREO_STATEMENTS,
+    },
+    rawStmt,
+  );
   const annex = annexOpt(fn, rawAnnex);
-  const y = wholeArg(fn, "year", "siconfi.R4", year, YEAR_MIN, YEAR_MAX);
-  const p = wholeArg(fn, "period", "siconfi.R4", period, 1, 6);
-  const e = wholeArg(fn, "entityCode", "siconfi.R4", entityCode, ENTITY_MIN, ENTITY_MAX);
+  const y = wholeArg({ fn, field: "year", rule: "siconfi.R4", min: YEAR_MIN, max: YEAR_MAX }, year);
+  const p = wholeArg({ fn, field: "period", rule: "siconfi.R4", min: 1, max: 6 }, period);
+  const e = wholeArg(
+    { fn, field: "entityCode", rule: "siconfi.R4", min: ENTITY_MIN, max: ENTITY_MAX },
+    entityCode,
+  );
   let path = `${PREFIX}/rreo?an_exercicio=${y}&nr_periodo=${p}&co_tipo_demonstrativo=${encodeValue(RREO_STATEMENTS[stmt])}&id_ente=${e}`;
   if (annex !== undefined) {
     path += `&no_anexo=${encodeValue(annex)}`;
@@ -376,19 +338,33 @@ export async function getRgf(
   } = splitOptions(fn, options);
   const client = clientOf(fn, BASE_URL, rest);
   const periodicity = choiceOpt(
-    fn,
-    "periodicity",
-    "siconfi.R5",
+    {
+      fn,
+      field: "periodicity",
+      rule: "siconfi.R5",
+      fallback: "quadrimestral",
+      allowed: PERIODICITIES,
+    },
     rawPeriodicity,
-    "quadrimestral",
-    PERIODICITIES,
   );
-  const stmt = choiceOpt(fn, "statementType", "siconfi.R5", rawStmt, "standard", RGF_STATEMENTS);
+  const stmt = choiceOpt(
+    {
+      fn,
+      field: "statementType",
+      rule: "siconfi.R5",
+      fallback: "standard",
+      allowed: RGF_STATEMENTS,
+    },
+    rawStmt,
+  );
   const annex = annexOpt(fn, rawAnnex);
-  const y = wholeArg(fn, "year", "siconfi.R5", year, YEAR_MIN, YEAR_MAX);
-  const periodMax = periodicity === "quadrimestral" ? 3 : 2;
-  const p = wholeArg(fn, "period", "siconfi.R5", period, 1, periodMax);
-  const e = wholeArg(fn, "entityCode", "siconfi.R5", entityCode, ENTITY_MIN, ENTITY_MAX);
+  const y = wholeArg({ fn, field: "year", rule: "siconfi.R5", min: YEAR_MIN, max: YEAR_MAX }, year);
+  const max = periodicity === "quadrimestral" ? 3 : 2;
+  const p = wholeArg({ fn, field: "period", rule: "siconfi.R5", min: 1, max }, period);
+  const e = wholeArg(
+    { fn, field: "entityCode", rule: "siconfi.R5", min: ENTITY_MIN, max: ENTITY_MAX },
+    entityCode,
+  );
   const pw = powerArg(fn, power);
   let path = `${PREFIX}/rgf?an_exercicio=${y}&in_periodicidade=${PERIODICITIES[periodicity]}&nr_periodo=${p}&co_tipo_demonstrativo=${encodeValue(RGF_STATEMENTS[stmt])}&co_poder=${pw}&id_ente=${e}`;
   if (annex !== undefined) {
@@ -408,8 +384,11 @@ export async function getDca(
   const { annex: rawAnnex, ...rest } = splitOptions(fn, options);
   const client = clientOf(fn, BASE_URL, rest);
   const annex = annexOpt(fn, rawAnnex);
-  const y = wholeArg(fn, "year", "siconfi.R6", year, YEAR_MIN, YEAR_MAX);
-  const e = wholeArg(fn, "entityCode", "siconfi.R6", entityCode, ENTITY_MIN, ENTITY_MAX);
+  const y = wholeArg({ fn, field: "year", rule: "siconfi.R6", min: YEAR_MIN, max: YEAR_MAX }, year);
+  const e = wholeArg(
+    { fn, field: "entityCode", rule: "siconfi.R6", min: ENTITY_MIN, max: ENTITY_MAX },
+    entityCode,
+  );
   let path = `${PREFIX}/dca?an_exercicio=${y}&id_ente=${e}`;
   if (annex !== undefined) {
     path += `&no_anexo=${encodeValue(annex)}`;
