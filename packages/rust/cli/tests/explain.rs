@@ -16,13 +16,14 @@ use explained::{cli_name, library_accepts, list, spec, text, values};
 type TestResult = Result<(), Box<dyn Error>>;
 
 fn contracts() -> Result<Vec<Value>, Box<dyn Error>> {
-    fs::read_dir(spec().join("domains"))?
-        .map(|dir| {
-            Ok(serde_json::from_str(&fs::read_to_string(
-                dir?.path().join("contract.json"),
-            )?)?)
-        })
-        .collect()
+    let mut out = Vec::new();
+    for dir in fs::read_dir(spec().join("domains"))? {
+        let path = dir?.path().join("contract.json");
+        if path.is_file() {
+            out.push(serde_json::from_str(&fs::read_to_string(path)?)?);
+        }
+    }
+    Ok(out)
 }
 
 fn report(domain: &str, args: &[String]) -> Option<Value> {
