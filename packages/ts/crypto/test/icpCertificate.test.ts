@@ -22,27 +22,70 @@ function makeChain(
     const leafCrt = join(dir, "leaf.crt");
     const extCfg = join(dir, "ext.cnf");
 
-    execFileSync("openssl", [
-      "req", "-x509", "-newkey", "rsa:2048", "-nodes",
-      "-keyout", caKey, "-out", caCrt,
-      "-subj", "/CN=TEST-ONLY ICP-Brasil Root", "-days", "3650",
-    ], { stdio: "ignore" });
-    execFileSync("openssl", [
-      "req", "-newkey", "rsa:2048", "-nodes",
-      "-keyout", leafKey, "-out", leafCsr,
-      "-subj", "/CN=TEST-ONLY Holder",
-    ], { stdio: "ignore" });
+    execFileSync(
+      "openssl",
+      [
+        "req",
+        "-x509",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-keyout",
+        caKey,
+        "-out",
+        caCrt,
+        "-subj",
+        "/CN=TEST-ONLY ICP-Brasil Root",
+        "-days",
+        "3650",
+      ],
+      { stdio: "ignore" },
+    );
+    execFileSync(
+      "openssl",
+      [
+        "req",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-keyout",
+        leafKey,
+        "-out",
+        leafCsr,
+        "-subj",
+        "/CN=TEST-ONLY Holder",
+      ],
+      { stdio: "ignore" },
+    );
 
     const lines = [`keyUsage = critical, ${ku}`];
     if (eku) lines.push(`extendedKeyUsage = ${eku}`);
     if (icpOid && icpVal) lines.push(`subjectAltName = otherName:${icpOid};UTF8:${icpVal}`);
     writeFileSync(extCfg, `${lines.join("\n")}\n`);
 
-    execFileSync("openssl", [
-      "x509", "-req", "-in", leafCsr, "-CA", caCrt, "-CAkey", caKey,
-      "-CAcreateserial", "-out", leafCrt, "-extfile", extCfg,
-      "-not_before", notBefore, "-not_after", notAfter,
-    ], { stdio: "ignore" });
+    execFileSync(
+      "openssl",
+      [
+        "x509",
+        "-req",
+        "-in",
+        leafCsr,
+        "-CA",
+        caCrt,
+        "-CAkey",
+        caKey,
+        "-CAcreateserial",
+        "-out",
+        leafCrt,
+        "-extfile",
+        extCfg,
+        "-not_before",
+        notBefore,
+        "-not_after",
+        notAfter,
+      ],
+      { stdio: "ignore" },
+    );
 
     return [readFileSync(caCrt, "utf8"), readFileSync(leafCrt, "utf8")];
   } finally {
@@ -60,7 +103,11 @@ describe("icpCertificate.inspect", () => {
       "2.16.76.1.3.1",
       "010119901234567890900000000000",
     );
-    const info = await inspect(leafPem, { rootsPem: [caPem], now: "2027-06-01", purpose: "signing" });
+    const info = await inspect(leafPem, {
+      rootsPem: [caPem],
+      now: "2027-06-01",
+      purpose: "signing",
+    });
     expect(info.kind).toBe("eCPF");
     expect(info.cpf).toBe("12345678909");
     expect(info.chainValid).toBe(true);
@@ -86,7 +133,11 @@ describe("icpCertificate.inspect", () => {
     expect(unknown.chainValid).toBe(false);
     expect(unknown.failureReason).toBe("unknown_root");
 
-    const wrong = await inspect(leafPem, { rootsPem: [caPem], now: "2025-06-01", purpose: "clientAuth" });
+    const wrong = await inspect(leafPem, {
+      rootsPem: [caPem],
+      now: "2025-06-01",
+      purpose: "clientAuth",
+    });
     expect(wrong.chainValid).toBe(false);
     expect(wrong.failureReason).toBe("wrong_purpose");
 

@@ -74,7 +74,10 @@ const WEAK_SIG_OIDS = new Set([
   "1.2.840.10045.4.1",
 ]);
 
-export async function inspect(certPem: string, options: IcpCertificateOptions = {}): Promise<IcpCertificateInfo> {
+export async function inspect(
+  certPem: string,
+  options: IcpCertificateOptions = {},
+): Promise<IcpCertificateInfo> {
   const purpose = options.purpose ?? "any";
   if (purpose !== "any" && purpose !== "signing" && purpose !== "clientAuth") {
     throw new BrasilInterfaceCryptoError(
@@ -143,12 +146,22 @@ function parseNow(now?: string): Date {
 
 function parseCert(certPem: string): X509Certificate {
   if (typeof certPem !== "string" || !certPem.includes("BEGIN CERTIFICATE")) {
-    throw new BrasilInterfaceCryptoError("invalid_input", "icpCertificate.inspect", "invalid PEM certificate", "icpCertificate.R1");
+    throw new BrasilInterfaceCryptoError(
+      "invalid_input",
+      "icpCertificate.inspect",
+      "invalid PEM certificate",
+      "icpCertificate.R1",
+    );
   }
   try {
     return new X509Certificate(certPem);
   } catch {
-    throw new BrasilInterfaceCryptoError("invalid_input", "icpCertificate.inspect", "invalid PEM certificate", "icpCertificate.R1");
+    throw new BrasilInterfaceCryptoError(
+      "invalid_input",
+      "icpCertificate.inspect",
+      "invalid PEM certificate",
+      "icpCertificate.R1",
+    );
   }
 }
 
@@ -193,7 +206,8 @@ async function verifyChain(
     const res = await engine.verify();
     if (!res.result) {
       const msg = (res.resultMessage ?? "").toLowerCase();
-      if (msg.includes("expired") || msg.includes("validity")) return { chainValid: false, failureReason: "expired" };
+      if (msg.includes("expired") || msg.includes("validity"))
+        return { chainValid: false, failureReason: "expired" };
       if (
         msg.includes("trust") ||
         msg.includes("root") ||
@@ -215,7 +229,11 @@ async function verifyChain(
       }
       const nodeCert = new X509Certificate(new Uint8Array(c.toSchema().toBER(false)));
       const modLen = nodeCert.publicKey.asymmetricKeyDetails?.modulusLength;
-      if (nodeCert.publicKey.asymmetricKeyType === "rsa" && typeof modLen === "number" && modLen < 2048) {
+      if (
+        nodeCert.publicKey.asymmetricKeyType === "rsa" &&
+        typeof modLen === "number" &&
+        modLen < 2048
+      ) {
         return { chainValid: false, failureReason: "weak_algorithm" };
       }
     }
@@ -246,7 +264,10 @@ function extractPurposes(pkiCert: pkijs.Certificate): string[] {
     if ((byte0 & 0x40) !== 0) out.push("contentCommitment");
   }
   const ekuExt = pkiCert.extensions?.find((e) => e.extnID === OID_EKU);
-  if (ekuExt?.parsedValue instanceof pkijs.ExtKeyUsage && ekuExt.parsedValue.keyPurposes.includes(OID_CLIENT_AUTH)) {
+  if (
+    ekuExt?.parsedValue instanceof pkijs.ExtKeyUsage &&
+    ekuExt.parsedValue.keyPurposes.includes(OID_CLIENT_AUTH)
+  ) {
     out.push("clientAuth");
   }
   return out;
@@ -264,7 +285,11 @@ function extractIcpHolder(pkiCert: pkijs.Certificate): {
     const parsed = asn1js.fromBER(sanExt.extnValue.valueBlock.valueHexView);
     if (parsed.offset !== -1 && parsed.result instanceof asn1js.Sequence) {
       for (const item of parsed.result.valueBlock.value) {
-        if (item.idBlock.tagClass === 3 && item.idBlock.tagNumber === 0 && "value" in item.valueBlock) {
+        if (
+          item.idBlock.tagClass === 3 &&
+          item.idBlock.tagNumber === 0 &&
+          "value" in item.valueBlock
+        ) {
           const vals = (item.valueBlock as { value: asn1js.AsnType[] }).value;
           if (vals.length >= 2 && vals[0] instanceof asn1js.ObjectIdentifier) {
             const oid = vals[0].valueBlock.toString();
@@ -287,10 +312,15 @@ function extractIcpHolder(pkiCert: pkijs.Certificate): {
 }
 
 function decodeAsn1String(node: asn1js.AsnType): string {
-  if ("value" in node.valueBlock && Array.isArray((node.valueBlock as { value: asn1js.AsnType[] }).value)) {
+  if (
+    "value" in node.valueBlock &&
+    Array.isArray((node.valueBlock as { value: asn1js.AsnType[] }).value)
+  ) {
     const inner = (node.valueBlock as { value: asn1js.AsnType[] }).value[0];
     if (inner && "valueHexView" in inner.valueBlock) {
-      return new TextDecoder().decode((inner.valueBlock as { valueHexView: Uint8Array }).valueHexView).trim();
+      return new TextDecoder()
+        .decode((inner.valueBlock as { valueHexView: Uint8Array }).valueHexView)
+        .trim();
     }
   }
   return "";

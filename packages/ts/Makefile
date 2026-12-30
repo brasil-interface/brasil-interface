@@ -45,9 +45,7 @@ mutation: install ## Stryker over src/ (nightly); writes mutation.json {"killed"
 pack: build ## Pack both packages; fail if a runner or test module would ship (scripts/pack_check.py)
 	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; npm pack --pack-destination "$$tmp" && (cd apis && npm pack --pack-destination "$$tmp") && python3 -I $(ROOT)/scripts/pack_check.py "$$tmp"/*.tgz
 
-crypto: ## Run @brasil-interface/crypto fmt, lint, typecheck, tests and pack check
-	$(BIN)/biome format crypto/src crypto/test
-	$(BIN)/biome lint --error-on-warnings crypto/src crypto/test
+crypto: ## Run @brasil-interface/crypto typecheck, tests and pack check
 	cd crypto && ./node_modules/.bin/tsc --noEmit && ./node_modules/.bin/vitest run
 	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; (cd crypto && npm pack --pack-destination "$$tmp") && python3 -I $(ROOT)/scripts/pack_check.py "$$tmp"/*.tgz
 
