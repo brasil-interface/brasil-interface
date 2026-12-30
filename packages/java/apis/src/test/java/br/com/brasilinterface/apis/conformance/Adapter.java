@@ -88,8 +88,12 @@ final class Adapter {
   }
 
   /** An optional string field of a record argument (matching core Adapter.string order). */
-  static Optional<String> string(Map<?, ?> json, String fn, String key) {
-    return option(fn, json, key, String.class);
+  static Optional<String> string(Map<?, ?> json, String fn, String key, String rule) {
+    Object value = json.get(key);
+    if (value != null && !(value instanceof String)) {
+      throw Boundary.invalid(fn, key, rule, key + " has the wrong type");
+    }
+    return Optional.ofNullable((String) value);
   }
 
   /**
@@ -133,10 +137,10 @@ final class Adapter {
   }
 
   /** The JSON object of a record argument, rejecting any undeclared key (C-OPT-1). */
-  static Map<?, ?> object(String fn, List<?> args, int index, Class<?> type) {
+  static Map<?, ?> object(String fn, List<?> args, int index, Class<?> type, String rule) {
     Object value = args.get(index);
     if (!(value instanceof Map<?, ?> map)) {
-      throw Boundary.invalid(fn, "query", "C-OPT-1", "query must be an object");
+      throw Boundary.invalid(fn, "query", rule, "query must be an object");
     }
     Set<String> allowed =
         Arrays.stream(type.getRecordComponents())
@@ -163,12 +167,12 @@ final class Adapter {
   }
 
   /** A required string field of a record argument. */
-  static String field(Map<?, ?> json, String fn, String key) {
+  static String field(Map<?, ?> json, String fn, String key, String rule) {
     Object value = json.get(key);
     if (value instanceof String s) {
       return s;
     }
-    throw Boundary.invalid(fn, key, "C-OPT-2", key + " must be a string");
+    throw Boundary.invalid(fn, key, rule, key + " must be a string");
   }
 
   /** An optional enum field of a record argument. */

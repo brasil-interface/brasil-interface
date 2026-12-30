@@ -14,6 +14,6 @@ import (
 var (
 	_ func(context.Context, ...apis.Option) ([]siconfi.Entity, error)                       = siconfi.ListEntities
 	_ func(context.Context, siconfi.RreoQuery, ...apis.Option) ([]siconfi.RreoEntry, error) = siconfi.GetRreo
-	_ func(context.Context, *siconfi.RgfQuery, ...apis.Option) ([]siconfi.RgfEntry, error)  = siconfi.GetRgf
+	_ func(context.Context, siconfi.RgfQuery, ...apis.Option) ([]siconfi.RgfEntry, error)   = siconfi.GetRgf
 	_ func(context.Context, siconfi.DcaQuery, ...apis.Option) ([]siconfi.DcaEntry, error)   = siconfi.GetDca
 )

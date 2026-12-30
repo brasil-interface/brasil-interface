@@ -31,7 +31,7 @@ func init() {
 			if err != nil {
 				return nil, err
 			}
-			v0, err := argUF(a, 0, "C-NORM-9")
+			v0, err := argString(a, 0)
 			if err != nil {
 				return nil, err
 			}

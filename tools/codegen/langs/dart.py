@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 from tools.codegen import model, names
 from tools.codegen.langs._dart_layout import WIDTH, fit, literal
-from tools.codegen.langs._dart_records import RECORD_RULES, has_enum_record, record_helpers
+from tools.codegen.langs._dart_records import has_enum_record, record_helpers
 from tools.codegen.langs._dart_tables import table_lines
 
 
@@ -314,12 +314,12 @@ def record_helper(d: model.Domain, record: str) -> list[str]:
         if opt is not None and opt.startswith("enum<"):
             values = f"{alias(d)}.{names.pascal(k)}.values"
             fields.append(
-                f"{names.camel(k)}: readEnum(\n      r,\n      '{k}',\n      fn,\n      {values},\n      '{rule}',\n    )"
+                f"{names.camel(k)}: readEnum(\n      r,\n      '{k}',\n      fn,\n      {values},\n      '{rule}',\n"
+                "    )"
             )
         else:
-            fields.append(
-                "\n".join(fit(f"    {names.camel(k)}: readField(", ["r", f"'{k}'", "fn", f"'{rule}'"], ")", WIDTH - 1)).lstrip()
-            )
+            args = ["r", f"'{k}'", "fn", f"'{rule}'"]
+            fields.append("\n".join(fit(f"    {names.camel(k)}: readField(", args, ")", WIDTH - 1)).lstrip())
     typ = f"{alias(d)}.{record}"
     return [
         *fit(f"{typ} _{names.camel(record)}(", ["Object? value", "String fn"], ") {"),

@@ -2,12 +2,6 @@
 
 from tools.codegen import model
 
-RECORD_RULES = {
-    "RreoQuery": "siconfi.R4",
-    "RgfQuery": "siconfi.R5",
-    "DcaQuery": "siconfi.R6",
-}
-
 
 def record_helpers(*, with_enum: bool = False) -> list[str]:
     """Return the readers of a record argument and its fields."""

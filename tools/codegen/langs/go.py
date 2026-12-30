@@ -97,7 +97,10 @@ def by_pointer(d: model.Domain, t: str) -> bool:
     name = model.record_name(t)
     if name is None:
         return False
-    return sum(8 if model.inner(f, "optional") is not None else 16 for f in d.types[name].values()) > MAX_VALUE_BYTES
+    return (
+        sum(8 if f == "int" or model.inner(f, "optional") is not None else 16 for f in d.types[name].values())
+        > MAX_VALUE_BYTES
+    )
 
 
 def param_type(d: model.Domain, t: str) -> str:
@@ -179,7 +182,9 @@ def adapter(d: model.Domain, f: model.Function) -> list[str]:
         go = go_type(d, p["type"])
         uf = p["name"] == "uf"
         record = model.record_name(p["type"])
-        if record is not None:
+        if go in READERS:
+            read = f"{READERS[go]}(a, {i})"
+        elif record is not None:
             read = f"{record_var(record)}.arg(a, {i})"
         elif (rule := model.list_rule(p)) is not None:
             read = f'argStrings(a, {i}, "{p["name"]}", "{rule}")'
@@ -385,7 +390,12 @@ def registry_file(package: str, d: model.Domain) -> str:
     """Return <domain>_registry.go: one domain's adapters and option keys, copied into the shared maps at init."""
     body = [line for f in d.functions for line in adapter(d, f)]
     takes = [(f, model.record_name(p["type"])) for f in d.functions for p in f.params]
-    records = [line for f, record in takes if record is not None for line in record_arg(d, f, record)]
+    records = [
+        line
+        for f, record in takes
+        if record is not None and go_type(d, f"record<{record}>") not in READERS
+        for line in record_arg(d, f, record)
+    ]
     std = ["maps", *(["context"] if package == "apis" else [])]
     lines = [
         GENERATED,
