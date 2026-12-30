@@ -56,7 +56,7 @@ Dates are not trimmed (C-SIG-10, DEC-262).
 ## Edge cases
 
 - Publication in the electronic court gazette: the publication date is the first business day after the text is made available (CPC, art. 224 § 2). The caller passes the publication date.
-- A day with short hours or with the system down: it counts in the middle of a civil deadline, but it moves the start and the due day (CPC, art. 224 § 1). It goes in `closedDays` only when it falls on the start or on the due day.
+- A day with short hours or with the system down: it counts in the middle of a civil deadline, but it moves the start and the due day (CPC, art. 224 § 1). Because the function does not move `date` (R4), the caller defers `date` before calling when it falls on the start, and puts the day in `closedDays` when it falls on the due day.
 - A doubled deadline: the caller doubles `days`.
 - A deadline in hours, months or years: out.
 - A deadline of substantive law, such as limitation: out. CPC, art. 219, sole paragraph, covers procedural deadlines only.

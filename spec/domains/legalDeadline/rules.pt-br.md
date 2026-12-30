@@ -56,7 +56,7 @@ Datas não são aparadas (C-SIG-10, DEC-262).
 ## Casos de borda
 
 - Publicação no Diário da Justiça eletrônico: a data de publicação é o primeiro dia útil depois da disponibilização (CPC, art. 224 § 2º). Quem chama passa a data de publicação.
-- Dia com expediente menor ou sistema fora do ar: conta no meio do prazo cível, mas adia o começo e o vencimento (CPC, art. 224 § 1º). Ele só entra em `closedDays` se cair no começo ou no vencimento.
+- Dia com expediente menor ou sistema fora do ar: conta no meio do prazo cível, mas adia o começo e o vencimento (CPC, art. 224 § 1º). Como a função não muda `date` (R4), quem chama adia `date` antes de chamar quando cai no começo, e põe o dia em `closedDays` quando cai no vencimento.
 - Prazo em dobro: quem chama dobra `days`.
 - Prazo em horas, meses ou anos: fora.
 - Prazo material, como prescrição e decadência: fora. O CPC, art. 219, parágrafo único, só vale para prazo processual.
