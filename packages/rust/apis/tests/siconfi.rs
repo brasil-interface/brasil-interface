@@ -43,7 +43,7 @@ fn opts(url: &str) -> ClientOptions {
     }
 }
 
-fn rreo_q(year: i64, period: i64, entity_code: i64) -> RreoQuery {
+const fn rreo_q(year: i64, period: i64, entity_code: i64) -> RreoQuery {
     RreoQuery {
         year,
         period,
@@ -65,7 +65,7 @@ fn rgf_q(year: i64, period: i64, entity_code: i64, power: &str) -> RgfQuery {
     }
 }
 
-fn dca_q(year: i64, entity_code: i64) -> DcaQuery {
+const fn dca_q(year: i64, entity_code: i64) -> DcaQuery {
     DcaQuery {
         year,
         entity_code,

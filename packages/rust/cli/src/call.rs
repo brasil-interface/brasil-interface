@@ -390,12 +390,14 @@ impl Fields<'_> {
 
     /// An integer field, naming `self.rule` when missing or not an integer.
     pub fn required_int(&self, name: &str) -> Result<i64, Failure> {
-        match self.values.get(name) {
-            Some(value) => whole(value).ok_or_else(|| {
-                self.refuse(name, self.rule, format!("field {name} is not an integer"))
-            }),
-            None => Err(self.refuse(name, self.rule, format!("missing field {name}"))),
-        }
+        self.values.get(name).map_or_else(
+            || Err(self.refuse(name, self.rule, format!("missing field {name}"))),
+            |value| {
+                whole(value).ok_or_else(|| {
+                    self.refuse(name, self.rule, format!("field {name} is not an integer"))
+                })
+            },
+        )
     }
 
     /// An enum field whose value is not one of its choices.
