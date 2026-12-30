@@ -24,7 +24,7 @@ Map<String, Object?> _jsonIbsCbsResult(ibs_cbs.IbsCbsResult r) => {
 };
 
 ibs_cbs.IbsCbsInput _ibsCbsInput(Object? value, String fn) {
-  final r = readRecord(value, fn);
+  final r = readRecord(value, fn, 'ibsCbs.R1');
   const keys = [
     'baseCents',
     'cbsRate',
@@ -38,11 +38,11 @@ ibs_cbs.IbsCbsInput _ibsCbsInput(Object? value, String fn) {
     }
   }
   return ibs_cbs.IbsCbsInput(
-    baseCents: readField(r, 'baseCents', fn),
-    cbsRate: readField(r, 'cbsRate', fn),
-    ibsUfRate: readField(r, 'ibsUfRate', fn),
-    ibsMunRate: readField(r, 'ibsMunRate', fn),
-    reductionRate: readField(r, 'reductionRate', fn),
+    baseCents: readField(r, 'baseCents', fn, 'ibsCbs.R1'),
+    cbsRate: readField(r, 'cbsRate', fn, 'ibsCbs.R1'),
+    ibsUfRate: readField(r, 'ibsUfRate', fn, 'ibsCbs.R1'),
+    ibsMunRate: readField(r, 'ibsMunRate', fn, 'ibsCbs.R1'),
+    reductionRate: readField(r, 'reductionRate', fn, 'ibsCbs.R1'),
   );
 }
 

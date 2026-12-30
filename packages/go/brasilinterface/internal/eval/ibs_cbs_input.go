@@ -22,12 +22,12 @@ func argIbsCbsInput(a []any, i int) (ibscbs.Input, error) {
 		return ibscbs.Input{}, invalidArgError{
 			field:   fieldFields,
 			rule:    ruleIbsCbsField,
-			message: "fields is not an object",
+			message: msgFieldsNotObject,
 		}
 	}
 	for _, key := range slices.Sorted(maps.Keys(rec)) {
 		if !slices.Contains(ibsCbsFields, key) {
-			return ibscbs.Input{}, invalidArgError{field: key, rule: ruleUnknownOption, message: "unknown field"}
+			return ibscbs.Input{}, invalidArgError{field: key, rule: ruleUnknownOption, message: msgUnknownField}
 		}
 	}
 	vals, err := readIbsCbsInts(rec)

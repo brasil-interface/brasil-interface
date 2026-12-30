@@ -379,18 +379,6 @@ impl Fields<'_> {
         text.ok_or_else(|| self.refuse(name, self.rule, format!("missing field {name}")))
     }
 
-    /// A required integer field.
-    pub fn required_int(&self, name: &str) -> Result<i64, Failure> {
-        match self.fields.get(name) {
-            None | Some(Value::Null) => {
-                Err(self.refuse(name, "C-OPT-1", format!("missing field {name}")))
-            }
-            Some(value) => whole(value).ok_or_else(|| {
-                self.refuse(name, "C-OPT-1", format!("field {name} is not an integer"))
-            }),
-        }
-    }
-
     /// A string field, `None` when it is absent or null.
     pub fn optional(&self, name: &str) -> Result<Option<String>, Failure> {
         match self.values.get(name) {

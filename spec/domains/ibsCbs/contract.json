@@ -97,7 +97,7 @@
         "en": "Computes CBS, state IBS, municipal IBS, and totals in cents with HALF_EVEN rounding."
       },
       "params": [
-        { "name": "fields", "type": "record<IbsCbsInput>" }
+        { "name": "fields", "type": "record<IbsCbsInput>", "rule": "ibsCbs.R1" }
       ],
       "returns": {
         "type": "record<IbsCbsResult>"

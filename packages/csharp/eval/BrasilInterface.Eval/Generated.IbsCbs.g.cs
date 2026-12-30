@@ -31,6 +31,6 @@ internal static class IbsCbsRegistry
         new Dictionary<string, Func<JsonElement, object?>>
         {
             ["ibsCbs.effectiveRate"] = r => IbsCbs.EffectiveRate(Args.Whole(r, 0), Args.Whole(r, 1)),
-            ["ibsCbs.calculate"] = r => IbsCbs.Calculate(Args.Record<IbsCbsInput>(r, 0)),
+            ["ibsCbs.calculate"] = r => IbsCbs.Calculate(Args.Record<IbsCbsInput>(r, 0, "ibsCbs.R1")),
         };
 }

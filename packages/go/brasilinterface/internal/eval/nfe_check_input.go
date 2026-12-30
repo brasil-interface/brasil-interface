@@ -20,7 +20,6 @@ var (
 )
 
 const (
-	fieldFields       = "fields"
 	ruleNfeCheckField = "nfeCheck.R3"
 	ruleNfeItemField  = "nfeCheck.R4"
 )
@@ -31,11 +30,11 @@ func readRecordMap(a []any, i int, allowed []string, rule string) (map[string]an
 	}
 	rec, ok := a[i].(map[string]any)
 	if !ok {
-		return nil, invalidArgError{field: fieldFields, rule: rule, message: "fields is not an object"}
+		return nil, invalidArgError{field: fieldFields, rule: rule, message: msgFieldsNotObject}
 	}
 	for _, key := range slices.Sorted(maps.Keys(rec)) {
 		if !slices.Contains(allowed, key) {
-			return nil, invalidArgError{field: key, rule: ruleUnknownOption, message: "unknown field"}
+			return nil, invalidArgError{field: key, rule: ruleUnknownOption, message: msgUnknownField}
 		}
 	}
 	return rec, nil

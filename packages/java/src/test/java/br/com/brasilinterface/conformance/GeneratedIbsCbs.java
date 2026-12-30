@@ -45,13 +45,13 @@ final class GeneratedIbsCbs {
   }
 
   private static IbsCbs.IbsCbsInput ibsCbsInput(String fn, List<?> args, int index) {
-    var json = Adapter.object(fn, args, index, IbsCbs.IbsCbsInput.class);
+    var json = Adapter.object(fn, args, index, IbsCbs.IbsCbsInput.class, "ibsCbs.R1");
     return new IbsCbs.IbsCbsInput(
-        Adapter.whole(json, fn, "baseCents"),
-        Adapter.whole(json, fn, "cbsRate"),
-        Adapter.whole(json, fn, "ibsUfRate"),
-        Adapter.whole(json, fn, "ibsMunRate"),
-        Adapter.whole(json, fn, "reductionRate"));
+        Adapter.intField(json, fn, "baseCents"),
+        Adapter.intField(json, fn, "cbsRate"),
+        Adapter.intField(json, fn, "ibsUfRate"),
+        Adapter.intField(json, fn, "ibsMunRate"),
+        Adapter.intField(json, fn, "reductionRate"));
   }
 
   private static Object ibsCbsResultJson(IbsCbs.IbsCbsResult i) {

@@ -214,13 +214,16 @@ def test_record_input_reads_an_optional_field_as_text_and_the_rest_as_fields() -
 
 
 def test_record_input_reads_an_int_field_as_whole() -> None:
-    d = make_domain(types={"Nums": {"a": "int", "b": "int"}})
+    d = make_domain(
+        [make_fn(params=[{"name": "nums", "type": "record<Nums>", "rule": "demo.R1"}])],
+        types={"Nums": {"a": "int", "b": "int"}},
+    )
     assert java.record_input(d, "Nums") == [
         "  private static Demo.Nums nums(String fn, List<?> args, int index) {",
-        "    var json = Adapter.object(fn, args, index, Demo.Nums.class);",
+        '    var json = Adapter.object(fn, args, index, Demo.Nums.class, "demo.R1");',
         "    return new Demo.Nums(",
-        '        Adapter.whole(json, fn, "a"),',
-        '        Adapter.whole(json, fn, "b"));',
+        '        Adapter.intField(json, fn, "a"),',
+        '        Adapter.intField(json, fn, "b"));',
         "  }",
         "",
     ]

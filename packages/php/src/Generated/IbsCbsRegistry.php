@@ -40,7 +40,7 @@ final class IbsCbsRegistry
     private static function ibsCbsInput(string $fn, string $arg, mixed $json): \BrasilInterface\IbsCbsInput
     {
         if (!$json instanceof \stdClass) {
-            throw \BrasilInterface\BrasilInterfaceException::badArgument($fn, $arg, "C-OPT-1", "{$arg} must be an object");
+            throw \BrasilInterface\BrasilInterfaceException::badArgument($fn, $arg, "ibsCbs.R1", "{$arg} must be an object");
         }
         $given = get_object_vars($json);
         $unknown = array_diff_key($given, array_flip(['baseCents', 'cbsRate', 'ibsMunRate', 'ibsUfRate', 'reductionRate']));
@@ -50,11 +50,11 @@ final class IbsCbsRegistry
         }
 
         return new \BrasilInterface\IbsCbsInput(
-            baseCents: \BrasilInterface\Generated\Readers::intField($fn, $given, 'baseCents', 'C-OPT-2'),
-            cbsRate: \BrasilInterface\Generated\Readers::intField($fn, $given, 'cbsRate', 'C-OPT-2'),
-            ibsUfRate: \BrasilInterface\Generated\Readers::intField($fn, $given, 'ibsUfRate', 'C-OPT-2'),
-            ibsMunRate: \BrasilInterface\Generated\Readers::intField($fn, $given, 'ibsMunRate', 'C-OPT-2'),
-            reductionRate: \BrasilInterface\Generated\Readers::intField($fn, $given, 'reductionRate', 'C-OPT-2'),
+            baseCents: \BrasilInterface\Generated\Readers::requiredIntField($fn, $given, 'baseCents', 'ibsCbs.R1'),
+            cbsRate: \BrasilInterface\Generated\Readers::requiredIntField($fn, $given, 'cbsRate', 'ibsCbs.R1'),
+            ibsUfRate: \BrasilInterface\Generated\Readers::requiredIntField($fn, $given, 'ibsUfRate', 'ibsCbs.R1'),
+            ibsMunRate: \BrasilInterface\Generated\Readers::requiredIntField($fn, $given, 'ibsMunRate', 'ibsCbs.R1'),
+            reductionRate: \BrasilInterface\Generated\Readers::requiredIntField($fn, $given, 'reductionRate', 'ibsCbs.R1'),
         );
     }
 }
