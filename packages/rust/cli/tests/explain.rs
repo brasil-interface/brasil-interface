@@ -68,6 +68,7 @@ fn every_domain_with_a_check_digit_is_explained() -> TestResult {
         "licensePlate",
         "nbs",
         "ncm",
+        "nfeRejection",
         "passport",
         "phone",
         "serviceItem",

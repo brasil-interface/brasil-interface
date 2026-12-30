@@ -208,6 +208,8 @@ def cell_lines(value: str | list[str] | None, *, none: bool) -> list[str]:
     text = rust_value(value)
     if isinstance(value, list) and len(value) > 1 and len(text) > ARRAY_WIDTH and not none:
         return ["&[", *(f"            {json.dumps(x, ensure_ascii=False)}," for x in value), "        ]"]
+    if none and len(f"        Some({text}),") > WIDTH:
+        return ["Some(", f"            {text},", "        )"]
     return [f"Some({text})" if none else text]
 
 

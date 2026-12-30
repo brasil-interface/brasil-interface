@@ -1,0 +1,349 @@
+{
+  "$schema": "../../../spec/schema/contract.schema.json",
+  "domain": "nfeRejection",
+  "status": "draft",
+  "specVersion": "0.1.0",
+  "$comment": "Contract of the NF-e/NFC-e SEFAZ status and rejection codes (cStat) from MOC 7.0 Anexo I §4.4.",
+  "title": {
+    "pt-BR": "Rejeições da NF-e (cStat)",
+    "en": "NF-e rejections (cStat)"
+  },
+  "summary": {
+    "pt-BR": "Códigos de status e rejeição (cStat) da NF-e e NFC-e: 3 ou 4 dígitos, 1.122 códigos do MOC 7.0 Anexo I e NTs vigentes até 2026-12-24 (incluindo NT 2025.002 v1.62).",
+    "en": "NF-e and NFC-e SEFAZ status and rejection codes (cStat): 3 or 4 digits, 1,122 codes from MOC 7.0 Anexo I and in-force NTs through 2026-12-24 (including NT 2025.002 v1.62)."
+  },
+  "normalisation": {
+    "separators": [
+      " "
+    ],
+    "alphabet": "digits",
+    "case": "none",
+    "length": [
+      3,
+      4
+    ],
+    "padding": null,
+    "mask": null
+  },
+  "types": {
+    "NfeRejectionInfo": {
+      "code": "string",
+      "category": "string",
+      "message": "string",
+      "fix": "optional<string>"
+    }
+  },
+  "data": {
+    "nfeRejection": {
+      "table": "data.nfeRejection",
+      "rule": "nfeRejection.R2"
+    }
+  },
+  "rules": [
+    {
+      "id": "nfeRejection.R1",
+      "text": {
+        "pt-BR": "Um código cStat tem três ou quatro dígitos ASCII",
+        "en": "A cStat code has three or four ASCII digits"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "nfe-moc-7-0-anexo-i",
+          "locator": "§4.4.1-4.4.3 (tabelas cStat)",
+          "status": "read"
+        },
+        {
+          "id": "nfe-nt-2025-002-v162",
+          "locator": "Regras de validação IBS/CBS/IS e NTs vigentes (códigos 1000..1405)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "nfeRejection.R2",
+      "text": {
+        "pt-BR": "Um valor é válido quando, depois de R1, é um dos 1.122 códigos únicos das tabelas §4.4.1-4.4.3 do MOC 7.0 Anexo I e NTs vigentes até 2026-12-24 (incluindo NT 2025.002 v1.62; DEC-450)",
+        "en": "A value is valid when, after R1, it is one of the 1,122 unique codes in MOC 7.0 Anexo I §4.4.1-4.4.3 and in-force NTs through 2026-12-24 (including NT 2025.002 v1.62; DEC-450)"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "nfe-moc-7-0-anexo-i",
+          "locator": "§4.4.1-4.4.3 (pp. 143-153)",
+          "status": "read"
+        },
+        {
+          "id": "nfe-nt-2025-002-v162",
+          "locator": "NT 2025.002 v1.62 e NTs vigentes (2014.001..2026.012)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "nfeRejection.R3",
+      "text": {
+        "pt-BR": "`get` devolve `code`, `category` (`processing`, `rejected` ou `denied`), `message` (descrição oficial do MOC 7.0 Anexo I ou NT vigente) e `fix` (orientação derivada da regra oficial do MOC 7.0 para os códigos mais comuns, ou `none` para os demais). Devolve `none` quando R1 ou R2 não valem (C-NULL-1)",
+        "en": "`get` returns `code`, `category` (`processing`, `rejected`, or `denied`), `message` (official description from MOC 7.0 Anexo I or an in-force NT), and `fix` (actionable guidance derived from the official MOC 7.0 rule for common codes, or `none` for the rest). It returns `none` when R1 or R2 does not hold (C-NULL-1)"
+      },
+      "provenance": "convention",
+      "sources": []
+    }
+  ],
+  "functions": {
+    "get": {
+      "kind": "lookup",
+      "summary": {
+        "pt-BR": "Registro do código cStat da NF-e (MOC 7.0 Anexo I + NTs vigentes até 2026-12-24): código, categoria, mensagem oficial e dica `fix`. `none` se inválido ou código mais novo não incluído.",
+        "en": "NF-e cStat record (MOC 7.0 Anexo I + in-force NTs through 2026-12-24): code, category, official message, and optional `fix` hint. `none` if invalid or a newer code not yet bundled."
+      },
+      "params": [
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "optional<record<NfeRejectionInfo>>"
+      },
+      "rules": [
+        "nfeRejection.R1",
+        "nfeRejection.R2",
+        "nfeRejection.R3"
+      ],
+      "errors": [],
+      "tableLookup": {
+        "table": "nfeRejection",
+        "match": [
+          {
+            "param": "value",
+            "column": "code",
+            "fold": null
+          }
+        ],
+        "returns": "record<NfeRejectionInfo>"
+      }
+    },
+    "isValid": {
+      "kind": "predicate",
+      "summary": {
+        "pt-BR": "Diz se o valor é um código cStat conhecido (3 ou 4 dígitos, MOC 7.0 Anexo I + NTs vigentes até 2026-12-24). `false` também pode indicar um código SEFAZ mais recente ainda não incluído.",
+        "en": "Tells whether the value is a known 3- or 4-digit cStat code (MOC 7.0 Anexo I + in-force NTs through 2026-12-24). `false` can also mean a newer SEFAZ code not yet bundled."
+      },
+      "params": [
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "bool"
+      },
+      "rules": [
+        "nfeRejection.R1",
+        "nfeRejection.R2"
+      ],
+      "errors": []
+    }
+  },
+  "cases": [
+    {
+      "id": "nfeRejection.isValid.0001",
+      "fn": "nfeRejection.isValid",
+      "args": ["100"],
+      "expect": { "returns": true },
+      "rules": ["nfeRejection.R1", "nfeRejection.R2"],
+      "source": { "kind": "official", "id": "nfe-moc-7-0-anexo-i", "locator": "§4.4.1, 100" }
+    },
+    {
+      "id": "nfeRejection.isValid.0002",
+      "fn": "nfeRejection.isValid",
+      "args": ["204"],
+      "expect": { "returns": true },
+      "rules": ["nfeRejection.R1", "nfeRejection.R2"],
+      "source": { "kind": "official", "id": "nfe-moc-7-0-anexo-i", "locator": "§4.4.2, 204" }
+    },
+    {
+      "id": "nfeRejection.isValid.0003",
+      "fn": "nfeRejection.isValid",
+      "args": ["301"],
+      "expect": { "returns": true },
+      "rules": ["nfeRejection.R1", "nfeRejection.R2"],
+      "source": { "kind": "official", "id": "nfe-moc-7-0-anexo-i", "locator": "§4.4.3, 301" }
+    },
+    {
+      "id": "nfeRejection.isValid.0004",
+      "fn": "nfeRejection.isValid",
+      "args": [" 204 "],
+      "expect": { "returns": true },
+      "rules": ["nfeRejection.R1", "nfeRejection.R2"],
+      "source": { "kind": "convention", "rule": "C-NORM-2" }
+    },
+    {
+      "id": "nfeRejection.isValid.0005",
+      "fn": "nfeRejection.isValid",
+      "args": ["2 04"],
+      "expect": { "returns": true },
+      "rules": ["nfeRejection.R1", "nfeRejection.R2"],
+      "source": { "kind": "convention", "rule": "C-NORM-3" }
+    },
+    {
+      "id": "nfeRejection.isValid.0006",
+      "fn": "nfeRejection.isValid",
+      "args": ["000"],
+      "expect": { "returns": false },
+      "rules": ["nfeRejection.R2"],
+      "source": { "kind": "derived", "rule": "nfeRejection.R2" }
+    },
+    {
+      "id": "nfeRejection.isValid.0007",
+      "fn": "nfeRejection.isValid",
+      "args": ["20"],
+      "expect": { "returns": false },
+      "rules": ["nfeRejection.R1"],
+      "source": { "kind": "convention", "rule": "C-NORM-7" }
+    },
+    {
+      "id": "nfeRejection.isValid.0008",
+      "fn": "nfeRejection.isValid",
+      "args": ["2040"],
+      "expect": { "returns": false },
+      "rules": ["nfeRejection.R1"],
+      "source": { "kind": "derived", "rule": "nfeRejection.R1" }
+    },
+    {
+      "id": "nfeRejection.isValid.0009",
+      "fn": "nfeRejection.isValid",
+      "args": ["20A"],
+      "expect": { "returns": false },
+      "rules": ["nfeRejection.R1"],
+      "source": { "kind": "derived", "rule": "nfeRejection.R1" }
+    },
+    {
+      "id": "nfeRejection.isValid.0010",
+      "fn": "nfeRejection.isValid",
+      "args": [""],
+      "expect": { "returns": false },
+      "rules": ["nfeRejection.R1"],
+      "source": { "kind": "convention", "rule": "C-NORM-7" }
+    },
+    {
+      "id": "nfeRejection.isValid.0011",
+      "fn": "nfeRejection.isValid",
+      "args": ["２０４"],
+      "expect": { "returns": false },
+      "rules": ["nfeRejection.R1"],
+      "source": { "kind": "convention", "rule": "C-NORM-4" }
+    },
+    {
+      "id": "nfeRejection.isValid.0012",
+      "fn": "nfeRejection.isValid",
+      "args": [null],
+      "expect": { "returns": false },
+      "rules": [],
+      "source": { "kind": "convention", "rule": "C-NORM-1" },
+      "tags": ["dynamic-only"]
+    },
+    {
+      "id": "nfeRejection.isValid.0013",
+      "fn": "nfeRejection.isValid",
+      "args": ["204                                                                                                                                                                                                                                                             "],
+      "expect": { "returns": true },
+      "rules": ["nfeRejection.R1", "nfeRejection.R2"],
+      "source": { "kind": "convention", "rule": "C-NORM-8" }
+    },
+    {
+      "id": "nfeRejection.isValid.0014",
+      "fn": "nfeRejection.isValid",
+      "args": ["204                                                                                                                                                                                                                                                              "],
+      "expect": { "returns": false },
+      "rules": [],
+      "source": { "kind": "convention", "rule": "C-NORM-8" }
+    },
+    {
+      "id": "nfeRejection.get.0001",
+      "fn": "nfeRejection.get",
+      "args": ["100"],
+      "expect": {
+        "returns": {
+          "code": "100",
+          "category": "processing",
+          "message": "Autorizado o uso da NF-e",
+          "fix": null
+        }
+      },
+      "rules": ["nfeRejection.R1", "nfeRejection.R2", "nfeRejection.R3"],
+      "source": { "kind": "official", "id": "nfe-moc-7-0-anexo-i", "locator": "§4.4.1, 100" }
+    },
+    {
+      "id": "nfeRejection.get.0002",
+      "fn": "nfeRejection.get",
+      "args": ["204"],
+      "expect": {
+        "returns": {
+          "code": "204",
+          "category": "rejected",
+          "message": "Rejeição: Duplicidade de NF-e [nRec:999999999999999]",
+          "fix": "Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente."
+        }
+      },
+      "rules": ["nfeRejection.R1", "nfeRejection.R2", "nfeRejection.R3"],
+      "source": { "kind": "official", "id": "nfe-moc-7-0-anexo-i", "locator": "§4.4.2, 204" }
+    },
+    {
+      "id": "nfeRejection.get.0003",
+      "fn": "nfeRejection.get",
+      "args": ["301"],
+      "expect": {
+        "returns": {
+          "code": "301",
+          "category": "denied",
+          "message": "Uso Denegado: Irregularidade fiscal do emitente",
+          "fix": "Regularize a situação cadastral do emitente junto à SEFAZ da UF antes de emitir novas notas."
+        }
+      },
+      "rules": ["nfeRejection.R1", "nfeRejection.R2", "nfeRejection.R3"],
+      "source": { "kind": "official", "id": "nfe-moc-7-0-anexo-i", "locator": "§4.4.3, 301" }
+    },
+    {
+      "id": "nfeRejection.get.0004",
+      "fn": "nfeRejection.get",
+      "args": [" 204 "],
+      "expect": {
+        "returns": {
+          "code": "204",
+          "category": "rejected",
+          "message": "Rejeição: Duplicidade de NF-e [nRec:999999999999999]",
+          "fix": "Consulte a chave de acesso na SEFAZ; esta numeração e série já foi autorizada anteriormente."
+        }
+      },
+      "rules": ["nfeRejection.R1", "nfeRejection.R2", "nfeRejection.R3"],
+      "source": { "kind": "convention", "rule": "C-NORM-2" }
+    },
+    {
+      "id": "nfeRejection.get.0005",
+      "fn": "nfeRejection.get",
+      "args": ["000"],
+      "expect": { "returns": null },
+      "rules": ["nfeRejection.R2"],
+      "source": { "kind": "derived", "rule": "nfeRejection.R2" }
+    },
+    {
+      "id": "nfeRejection.get.0006",
+      "fn": "nfeRejection.get",
+      "args": [""],
+      "expect": { "returns": null },
+      "rules": [],
+      "source": { "kind": "convention", "rule": "C-NULL-1" }
+    },
+    {
+      "id": "nfeRejection.get.0007",
+      "fn": "nfeRejection.get",
+      "args": [null],
+      "expect": { "returns": null },
+      "rules": [],
+      "source": { "kind": "convention", "rule": "C-NULL-1" },
+      "tags": ["dynamic-only"]
+    }
+  ]
+}

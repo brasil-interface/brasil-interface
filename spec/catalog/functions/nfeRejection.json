@@ -1,0 +1,40 @@
+[
+  {
+    "id": "nfeRejection.get",
+    "domain": "nfeRejection",
+    "op": "get",
+    "family": "tax-and-classification-tables",
+    "kind": "lookup",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "official",
+    "sourceStatus": "read",
+    "sources": [
+      "nfe-moc-7-0-anexo-i"
+    ],
+    "note": "MOC 7.0 Anexo I (§4.4.1-4.4.3, Portal Nacional da NF-e), 612 unique 3-digit cStat codes (DEC-450)."
+  },
+  {
+    "id": "nfeRejection.isValid",
+    "domain": "nfeRejection",
+    "op": "isValid",
+    "family": "tax-and-classification-tables",
+    "kind": "predicate",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "official",
+    "sourceStatus": "read",
+    "sources": [
+      "nfe-moc-7-0-anexo-i"
+    ],
+    "note": "MOC 7.0 Anexo I (§4.4.1-4.4.3, Portal Nacional da NF-e), 612 unique 3-digit cStat codes (DEC-450)."
+  }
+]

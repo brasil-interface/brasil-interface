@@ -141,6 +141,15 @@ pub static DATA_TABLES: &[DataTable] = &[
         rows: ncm_rows,
     },
     DataTable {
+        name: "nfe-rejection",
+        data_version: "2026-12-30",
+        licence: "Public government technical manual (ENCAT / Portal Nacional da NF-e, MOC 7.0 Anexo I). No restrictive licence stated.",
+        sources: &[("nfe-moc-7-0-anexo-i", "§4.4.1-4.4.3 (Tabelas de cStat, Rejeição e Denegação, pp. 143-153, DEC-450)"), ("nfe-nt-2025-002-v162", "NT 2025.002 v1.62 (2026-12-24) and 22 other in-force post-MOC-7.0 NTs (2014.001..2026.012); 510 new 3- and 4-digit rejection codes (DEC-450)")],
+        notice: None,
+        columns: &["code", "category", "message", "fix"],
+        rows: nfe_rejection_rows,
+    },
+    DataTable {
         name: "pix-key-area-codes",
         data_version: "2026-12-20",
         licence: "Anatel open data",
@@ -310,6 +319,11 @@ fn nbs_rows() -> Vec<Vec<Cell>> {
 #[rustfmt::skip]
 fn ncm_rows() -> Vec<Vec<Cell>> {
     brasil_interface::generated_ncm_ncm::NCM_NCM.iter().map(|r| vec![Cell::from(*r)]).collect()
+}
+
+#[rustfmt::skip]
+fn nfe_rejection_rows() -> Vec<Vec<Cell>> {
+    brasil_interface::generated_nfe_rejection_nfe_rejection::NFE_REJECTION_NFE_REJECTION.iter().map(|r| vec![Cell::from(r.0), Cell::from(r.1), Cell::from(r.2), Cell::from(r.3)]).collect()
 }
 
 #[rustfmt::skip]

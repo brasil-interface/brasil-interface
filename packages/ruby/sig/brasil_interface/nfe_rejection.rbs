@@ -1,0 +1,22 @@
+module BrasilInterface
+  module Tables
+    NFE_REJECTION_NFE_REJECTION: Array[[String, String, String, String?]]
+  end
+
+  module NfeRejection
+    SHAPE: Normalise::Shape
+    BY_CODE: Hash[String, NfeRejectionInfo]
+
+    class NfeRejectionInfo < Data
+      attr_reader code: String
+      attr_reader category: String
+      attr_reader message: String
+      attr_reader fix: String?
+
+      def self.new: (code: String, category: String, message: String, fix: String?) -> instance
+    end
+
+    def self?.valid?: (value) -> bool
+    def self?.get: (value) -> NfeRejectionInfo?
+  end
+end
