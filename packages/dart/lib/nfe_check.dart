@@ -34,7 +34,8 @@ int expectedTotal(
     throw const BrasilInterfaceException(
       ErrorKind.invalidInput,
       'nfeCheck.expectedTotal',
-      'nfeCheck.expectedTotal: all monetary amounts must be non-negative integers in cents',
+      'nfeCheck.expectedTotal: all monetary amounts must be non-negative '
+      'integers in cents',
       rule: 'nfeCheck.R1',
     );
   }
