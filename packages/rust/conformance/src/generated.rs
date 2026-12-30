@@ -50,6 +50,7 @@ mod ncm;
 mod nfe_check;
 mod nfe_key;
 mod nfe_rejection;
+mod nfse_dps;
 mod nfse_key;
 mod number;
 mod passport;

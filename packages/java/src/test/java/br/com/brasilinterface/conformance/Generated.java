@@ -57,6 +57,7 @@ final class Generated {
       case "nfeCheck" -> GeneratedNfeCheck.dispatch(fn, args, o);
       case "nfeKey" -> GeneratedNfeKey.dispatch(fn, args, o);
       case "nfeRejection" -> GeneratedNfeRejection.dispatch(fn, args, o);
+      case "nfseDps" -> GeneratedNfseDps.dispatch(fn, args, o);
       case "nfseKey" -> GeneratedNfseKey.dispatch(fn, args, o);
       case "number" -> GeneratedBrNumber.dispatch(fn, args, o);
       case "passport" -> GeneratedPassport.dispatch(fn, args, o);
@@ -127,6 +128,7 @@ final class Generated {
       case "nfeCheck" -> GeneratedNfeCheck.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "nfeKey" -> GeneratedNfeKey.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "nfeRejection" -> GeneratedNfeRejection.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "nfseDps" -> GeneratedNfseDps.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "nfseKey" -> GeneratedNfseKey.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "number" -> GeneratedBrNumber.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "passport" -> GeneratedPassport.OPTION_KEYS.getOrDefault(fn, Set.of());
@@ -197,6 +199,7 @@ final class Generated {
       case "nfeCheck" -> Optional.ofNullable(GeneratedNfeCheck.PARAMS.get(fn));
       case "nfeKey" -> Optional.ofNullable(GeneratedNfeKey.PARAMS.get(fn));
       case "nfeRejection" -> Optional.ofNullable(GeneratedNfeRejection.PARAMS.get(fn));
+      case "nfseDps" -> Optional.ofNullable(GeneratedNfseDps.PARAMS.get(fn));
       case "nfseKey" -> Optional.ofNullable(GeneratedNfseKey.PARAMS.get(fn));
       case "number" -> Optional.ofNullable(GeneratedBrNumber.PARAMS.get(fn));
       case "passport" -> Optional.ofNullable(GeneratedPassport.PARAMS.get(fn));

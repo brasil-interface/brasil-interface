@@ -57,6 +57,7 @@ pub mod ncm;
 pub mod nfe_check;
 pub mod nfe_key;
 pub mod nfe_rejection;
+pub mod nfse_dps;
 pub mod nfse_key;
 pub mod number;
 pub mod passport;

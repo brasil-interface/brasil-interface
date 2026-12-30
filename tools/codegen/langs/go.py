@@ -28,6 +28,7 @@ READERS = {
     "*nfecheck.Input": "argNfeCheckInput",
     "*nfecheck.ItemInput": "argNfeCheckItemInput",
     "ibscbs.Input": "argIbsCbsInput",
+    "*nfsedps.IdInput": "argNfseDpsIdInput",
 }
 # The rule of a uf argument that is not text: C-NORM-9, except where a domain names its own (state.R5).
 UF_RULES = {"state": "state.R5"}
@@ -102,7 +103,7 @@ def by_pointer(d: model.Domain, t: str) -> bool:
         return False
     return (
         sum(8 if f == "int" or model.inner(f, "optional") is not None else 16 for f in d.types[name].values())
-        > MAX_VALUE_BYTES
+        >= MAX_VALUE_BYTES
     )
 
 

@@ -56,6 +56,7 @@ final class Pins
             ...NfeCheckPins::check(),
             ...NfeKeyPins::check(),
             ...NfeRejectionPins::check(),
+            ...NfseDpsPins::check(),
             ...NfseKeyPins::check(),
             ...NumberPins::check(),
             ...PassportPins::check(),

@@ -811,6 +811,24 @@
    "note": "Official MIT-licensed RTC tax reform calculator. ArredondamentoUtils.java fixes HALF_EVEN rounding, 2 decimal places for monetary values, and up to 4 decimal places for rates (DEC-452)."
   },
   {
+   "id": "nfse-xsd-v1-01",
+   "title": "Portal Nacional NFS-e — Esquemas XSD v1.01 (TSIdDPS)",
+   "issuer": "CGNFS-e / Receita Federal",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/esquemas-xsd-v1.01-20260209.zip/@@download/file",
+   "note": "Official NFS-e Nacional production XSD v1.01 (numeric TSIdDPS: DPS[0-9]{42}; DEC-453)."
+  },
+  {
+   "id": "nfse-xsd-v1-02",
+   "title": "Portal Nacional NFS-e — Esquemas XSD v1.02 (TSIdDPS)",
+   "issuer": "CGNFS-e / Receita Federal",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/esquemas-xsd-v1.02-20261208.zip/@@download/file",
+   "note": "Official NFS-e Nacional production XSD v1.02 (alphanumeric CNPJ TSIdDPS: DPS[0-9]{7}(1[0-9]{14}|2[0-9A-Z]{14})[0-9]{20}; strict superset of v1.01; DEC-453)."
+  },
+  {
    "id": "nfe-nt-2025-002",
    "title": "NF-e NT 2025.002 v1.61",
    "issuer": "ENCAT/Receita",
