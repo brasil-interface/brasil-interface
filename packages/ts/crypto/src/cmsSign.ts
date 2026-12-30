@@ -265,8 +265,26 @@ export async function signCms(input: CmsSignInput): Promise<CmsSignature> {
 		);
 	}
 
+	const oidNames: Record<string, string> = {
+		"2.5.4.3": "CN",
+		"2.5.4.6": "C",
+		"2.5.4.7": "L",
+		"2.5.4.8": "ST",
+		"2.5.4.10": "O",
+		"2.5.4.11": "OU",
+	};
+	const escapeRfc4514 = (val: string): string => {
+		let s = val.replace(/([\\,+"<>;])/g, "\\$1");
+		if (s.startsWith(" ") || s.startsWith("#")) s = `\\${s}`;
+		if (s.endsWith(" ") && !s.endsWith("\\ ")) s = `${s.slice(0, -1)}\\ `;
+		return s;
+	};
+	const subject = [...signerCert.subject.typesAndValues]
+		.reverse()
+		.map((tv) => `${oidNames[tv.type] ?? tv.type}=${escapeRfc4514(tv.value.valueBlock.value)}`)
+		.join(",");
+
 	const serial = nodeCert.serialNumber.toLowerCase().replace(/^0+/, "") || "0";
-	const subject = nodeCert.subject.split("\n").reverse().join(",");
 
 	return {
 		signature: der,

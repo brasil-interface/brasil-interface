@@ -187,7 +187,7 @@ pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignature, Error> {
         .filter_map(|e| {
             let k = e.object().nid().short_name().ok()?;
             let v = e.data().to_string().ok()?;
-            Some(format!("{k}={v}"))
+            Some(format!("{k}={}", escape_rfc4514(&v)))
         })
         .collect::<Vec<_>>()
         .into_iter()
@@ -214,4 +214,19 @@ pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignature, Error> {
             serial
         },
     })
+}
+
+fn escape_rfc4514(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+    let chars: Vec<char> = value.chars().collect();
+    for (idx, &ch) in chars.iter().enumerate() {
+        let needs_escape = matches!(ch, '\\' | ',' | '+' | '"' | '<' | '>' | ';')
+            || (idx == 0 && (ch == ' ' || ch == '#'))
+            || (idx + 1 == chars.len() && ch == ' ');
+        if needs_escape {
+            out.push('\\');
+        }
+        out.push(ch);
+    }
+    out
 }

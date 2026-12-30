@@ -72,8 +72,16 @@ module BrasilInterface
       end
       private_class_method :check_key_strength!
 
+      def self.escape_rfc4514(value)
+        s = value.to_s.gsub(/([\\,+"<>;])/, '\\\\\1')
+        s = "\\#{s}" if s.start_with?(" ", "#")
+        s = "#{s[0..-2]}\\ " if s.end_with?(" ") && !s.end_with?("\\ ")
+        s
+      end
+      private_class_method :escape_rfc4514
+
       def self.format_name(name)
-        name.to_a.reverse.map { |k, v, _| "#{k}=#{v}" }.join(",")
+        name.to_a.reverse.map { |k, v, _| "#{k}=#{escape_rfc4514(v)}" }.join(",")
       end
       private_class_method :format_name
     end
