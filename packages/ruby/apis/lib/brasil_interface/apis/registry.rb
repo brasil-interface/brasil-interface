@@ -14,8 +14,8 @@ require_relative "registry/bcb_sgs"
 require_relative "registry/brasil_api"
 require_relative "registry/cep"
 require_relative "registry/ibge"
-require_relative "registry/siconfi"
 require_relative "registry/ipeadata"
+require_relative "registry/siconfi"
 
 module BrasilInterface
   module Apis
