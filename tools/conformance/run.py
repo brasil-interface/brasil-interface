@@ -220,9 +220,7 @@ def main() -> None:
     if not na_tags <= NA_TAGS:
         sys.exit(f"{a.package}: na_tags that are not reserved: {sorted(na_tags - NA_TAGS)}")
     base_lang = (
-        pkg.parent.name
-        if pkg.name in ("apis", "crypto") or pkg.name.endswith(("-apis", "-crypto"))
-        else pkg.name
+        pkg.parent.name if pkg.name in ("apis", "crypto") or pkg.name.endswith(("-apis", "-crypto")) else pkg.name
     )
     unsupported_by_fn = load_unsupported()
     files = [f for d in CASE_DIRS for f in sorted((ROOT / d).glob("*.json"))]

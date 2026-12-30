@@ -2,13 +2,16 @@ package br.com.brasilinterface.crypto;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
-import java.security.cert.CertPath;
-import java.security.cert.CertPathValidator;
-import java.security.cert.CertPathValidatorException;
+import java.security.cert.CertPathBuilder;
+import java.security.cert.CertPathBuilderException;
+import java.security.cert.CertStore;
 import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
-import java.security.cert.PKIXParameters;
+import java.security.cert.CollectionCertStoreParameters;
+import java.security.cert.PKIXBuilderParameters;
+import java.security.cert.PKIXCertPathBuilderResult;
 import java.security.cert.TrustAnchor;
+import java.security.cert.X509CertSelector;
 import java.security.cert.X509Certificate;
 import java.security.interfaces.RSAPublicKey;
 import java.time.Instant;
@@ -31,6 +34,7 @@ public final class IcpCertificate {
   private static final String OID_SAN = "2.5.29.17";
   private static final String OID_ICP_CPF = "2.16.76.1.3.1";
   private static final String OID_ICP_CNPJ = "2.16.76.1.3.3";
+  private static final String OID_ICP_CPF_RESP = "2.16.76.1.3.4";
   private static final String OID_CLIENT_AUTH = "1.3.6.1.5.5.7.3.2";
   private static final Set<String> WEAK_SIG_OIDS = Set.of(
       "1.2.840.113549.1.1.2",
@@ -101,19 +105,34 @@ public final class IcpCertificate {
     try {
       return LocalDate.parse(now).atStartOfDay(ZoneOffset.UTC).toInstant();
     } catch (DateTimeParseException ex) {
-      throw new IllegalArgumentException("now must be YYYY-MM-DD", ex);
+      throw new BrasilInterfaceCryptoException(
+          BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT,
+          "icpCertificate.inspect",
+          "now must be YYYY-MM-DD",
+          "C-SIG-10",
+          "now");
     }
   }
 
   private static X509Certificate parseCert(String pem) {
     if (pem == null || !pem.contains("BEGIN CERTIFICATE")) {
-      throw new IllegalArgumentException("invalid PEM certificate");
+      throw new BrasilInterfaceCryptoException(
+          BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT,
+          "icpCertificate.inspect",
+          "invalid PEM certificate",
+          "icpCertificate.R1",
+          null);
     }
     try {
       CertificateFactory cf = CertificateFactory.getInstance("X.509");
       return (X509Certificate) cf.generateCertificate(new ByteArrayInputStream(pem.getBytes(StandardCharsets.UTF_8)));
     } catch (CertificateException ex) {
-      throw new IllegalArgumentException("invalid PEM certificate", ex);
+      throw new BrasilInterfaceCryptoException(
+          BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT,
+          "icpCertificate.inspect",
+          "invalid PEM certificate",
+          "icpCertificate.R1",
+          null);
     }
   }
 
@@ -141,22 +160,36 @@ public final class IcpCertificate {
       for (String r : rootList) {
         anchors.add(new TrustAnchor(parseCert(r), null));
       }
-      List<X509Certificate> pathList = new ArrayList<>();
-      pathList.add(cert);
+      List<X509Certificate> storeCerts = new ArrayList<>();
+      storeCerts.add(cert);
       for (String im : intermediatesPem) {
-        pathList.add(parseCert(im));
+        storeCerts.add(parseCert(im));
       }
-      CertificateFactory cf = CertificateFactory.getInstance("X.509");
-      CertPath path = cf.generateCertPath(pathList);
-      PKIXParameters params = new PKIXParameters(anchors);
+      X509CertSelector target = new X509CertSelector();
+      target.setCertificate(cert);
+      PKIXBuilderParameters params = new PKIXBuilderParameters(anchors, target);
+      params.addCertStore(CertStore.getInstance("Collection", new CollectionCertStoreParameters(storeCerts)));
       params.setRevocationEnabled(false);
       params.setDate(Date.from(now));
-      CertPathValidator.getInstance("PKIX").validate(path, params);
+      PKIXCertPathBuilderResult res = (PKIXCertPathBuilderResult) CertPathBuilder.getInstance("PKIX").build(params);
+      for (var cObj : res.getCertPath().getCertificates()) {
+        X509Certificate c = (X509Certificate) cObj;
+        if (WEAK_SIG_OIDS.contains(c.getSigAlgOID())) return "weak_algorithm";
+        if (c.getPublicKey() instanceof RSAPublicKey rsa && rsa.getModulus().bitLength() < 2048) {
+          return "weak_algorithm";
+        }
+      }
+      X509Certificate root = res.getTrustAnchor().getTrustedCert();
+      if (root != null && root.getPublicKey() instanceof RSAPublicKey rsa && rsa.getModulus().bitLength() < 2048) {
+        return "weak_algorithm";
+      }
       return null;
-    } catch (CertPathValidatorException ex) {
+    } catch (CertPathBuilderException ex) {
       String msg = ex.getMessage() == null ? "" : ex.getMessage().toLowerCase();
       if (msg.contains("timestamp") || msg.contains("expired")) return "expired";
-      if (msg.contains("trust anchor") || msg.contains("issuer")) return "unknown_root";
+      if (msg.contains("trust anchor") || msg.contains("issuer") || msg.contains("unable to find valid certification path")) {
+        return "unknown_root";
+      }
       return "invalid_chain";
     } catch (Exception ex) {
       return "invalid_chain";
@@ -216,11 +249,12 @@ public final class IcpCertificate {
             String raw = inner instanceof ASN1OctetString os
                 ? new String(os.getOctets(), StandardCharsets.UTF_8).trim()
                 : inner instanceof ASN1String s ? s.getString().trim() : "";
-            if (OID_ICP_CPF.equals(oid) && raw.length() >= 19) {
+            if ((OID_ICP_CPF.equals(oid) || OID_ICP_CPF_RESP.equals(oid)) && raw.length() >= 19) {
               String cand = raw.substring(8, 19);
               if (cand.matches("\\d{11}")) cpf = cand;
-            } else if (OID_ICP_CNPJ.equals(oid) && raw.matches("\\d{14}")) {
-              cnpj = raw;
+            } else if (OID_ICP_CNPJ.equals(oid)) {
+              String up = raw.toUpperCase();
+              if (up.matches("[0-9A-Z]{12}\\d{2}")) cnpj = up;
             }
           }
         }

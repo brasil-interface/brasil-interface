@@ -68,9 +68,10 @@ type Options struct {
 }
 
 var (
-	oidSAN       = asn1.ObjectIdentifier{2, 5, 29, 17}
-	oidIcpCpf    = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 1}
-	oidIcpCnpj   = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 3}
+	oidSAN        = asn1.ObjectIdentifier{2, 5, 29, 17}
+	oidIcpCpf     = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 1}
+	oidIcpCnpj    = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 3}
+	oidIcpCpfResp = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 4}
 	weakSigAlgos = map[x509.SignatureAlgorithm]bool{
 		x509.MD2WithRSA:  true,
 		x509.MD5WithRSA:  true,
@@ -215,8 +216,9 @@ func verifyChain(cert *x509.Certificate, intermediatesPem, rootsPem []string, no
 		return false, "invalid_chain"
 	}
 	for _, chain := range chains {
-		for _, c := range chain {
-			if weakSigAlgos[c.SignatureAlgorithm] {
+		for i, c := range chain {
+			isRoot := i == len(chain)-1
+			if !isRoot && weakSigAlgos[c.SignatureAlgorithm] {
 				return false, "weak_algorithm"
 			}
 			if rsaPub, ok := c.PublicKey.(*rsa.PublicKey); ok && rsaPub.N.BitLen() < 2048 {
@@ -295,13 +297,16 @@ func extractIcpHolder(cert *x509.Certificate) (string, string, string) {
 				continue
 			}
 			val := decodeAsn1String(on.Value.Bytes)
-			if on.TypeID.Equal(oidIcpCpf) && len(val) >= 19 {
+			if (on.TypeID.Equal(oidIcpCpf) || on.TypeID.Equal(oidIcpCpfResp)) && len(val) >= 19 {
 				cand := val[8:19]
 				if isDigits(cand, 11) {
 					cpf = cand
 				}
-			} else if on.TypeID.Equal(oidIcpCnpj) && isDigits(val, 14) {
-				cnpj = val
+			} else if on.TypeID.Equal(oidIcpCnpj) {
+				up := strings.ToUpper(val)
+				if isAlnumCnpj(up) {
+					cnpj = up
+				}
 			}
 		}
 	}
@@ -332,4 +337,17 @@ func isDigits(s string, n int) bool {
 		}
 	}
 	return true
+}
+
+func isAlnumCnpj(s string) bool {
+	if len(s) != 14 {
+		return false
+	}
+	for i := 0; i < 12; i++ {
+		c := s[i]
+		if !((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z')) {
+			return false
+		}
+	}
+	return s[12] >= '0' && s[12] <= '9' && s[13] >= '0' && s[13] <= '9'
 }

@@ -44,7 +44,7 @@ module BrasilInterface
           0gv8bn5NdUX8UMNX1sHhU3H1UpoW
           -----END CERTIFICATE-----
         PEM
-        <<~PEM,
+        <<~PEM
           -----BEGIN CERTIFICATE-----
           MIIGrDCCBJSgAwIBAgIJAOGP9LYdB70PMA0GCSqGSIb3DQEBDQUAMIGYMQswCQYD
           VQQGEwJCUjETMBEGA1UECgwKSUNQLUJyYXNpbDE9MDsGA1UECww0SW5zdGl0dXRv

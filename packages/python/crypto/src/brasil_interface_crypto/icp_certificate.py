@@ -18,6 +18,7 @@ from brasil_interface_crypto.roots import DEFAULT_ROOTS_PEM
 
 OID_ICP_CPF = ObjectIdentifier("2.16.76.1.3.1")
 OID_ICP_CNPJ = ObjectIdentifier("2.16.76.1.3.3")
+OID_ICP_CPF_RESP = ObjectIdentifier("2.16.76.1.3.4")
 WEAK_HASHES = {"md2", "md5", "sha1"}
 VALID_PURPOSES = {"any", "signing", "clientAuth"}
 
@@ -165,15 +166,23 @@ def _verify_chain(
 
     try:
         roots = [
-            asn1_x509.Certificate.load(x509.load_pem_x509_certificate(r.encode("utf-8")).public_bytes(
-                encoding=__import__("cryptography.hazmat.primitives.serialization", fromlist=["Encoding"]).Encoding.DER
-            ))
+            asn1_x509.Certificate.load(
+                x509.load_pem_x509_certificate(r.encode("utf-8")).public_bytes(
+                    encoding=__import__(
+                        "cryptography.hazmat.primitives.serialization", fromlist=["Encoding"]
+                    ).Encoding.DER
+                )
+            )
             for r in (roots_pem if roots_pem else DEFAULT_ROOTS_PEM)
         ]
         inters = [
-            asn1_x509.Certificate.load(x509.load_pem_x509_certificate(im.encode("utf-8")).public_bytes(
-                encoding=__import__("cryptography.hazmat.primitives.serialization", fromlist=["Encoding"]).Encoding.DER
-            ))
+            asn1_x509.Certificate.load(
+                x509.load_pem_x509_certificate(im.encode("utf-8")).public_bytes(
+                    encoding=__import__(
+                        "cryptography.hazmat.primitives.serialization", fromlist=["Encoding"]
+                    ).Encoding.DER
+                )
+            )
             for im in intermediates_pem
         ]
         from cryptography.hazmat.primitives.serialization import Encoding
@@ -185,8 +194,22 @@ def _verify_chain(
             allow_fetching=False,
             revocation_mode="soft-fail",
         )
-        validator = CertificateValidator(leaf_asn1, intermediate_certs=inters, validation_context=ctx)
-        asyncio.run(validator.async_validate_usage(key_usage=set()))
+        validator = CertificateValidator(
+            leaf_asn1, intermediate_certs=inters, validation_context=ctx
+        )
+        path = asyncio.run(validator.async_validate_usage(key_usage=set()))
+        for idx, c_asn1 in enumerate(path):
+            c_crypto = x509.load_der_x509_certificate(c_asn1.dump())
+            is_root = idx == 0
+            if (
+                not is_root
+                and c_crypto.signature_hash_algorithm
+                and c_crypto.signature_hash_algorithm.name.lower() in WEAK_HASHES
+            ):
+                return False, "weak_algorithm"
+            c_pub = c_crypto.public_key()
+            if isinstance(c_pub, rsa.RSAPublicKey) and c_pub.key_size < 2048:
+                return False, "weak_algorithm"
     except PathBuildingError:
         return False, "unknown_root"
     except PathValidationError as exc:
@@ -247,12 +270,18 @@ def _extract_icp_holder(cert: x509.Certificate) -> tuple[str, str | None, str | 
         san = cert.extensions.get_extension_for_oid(ExtensionOID.SUBJECT_ALTERNATIVE_NAME).value
         for other in san.get_values_for_type(x509.OtherName):
             raw = _decode_asn1_str(other.value)
-            if other.type_id == OID_ICP_CPF and len(raw) >= 19:
+            if other.type_id in (OID_ICP_CPF, OID_ICP_CPF_RESP) and len(raw) >= 19:
                 cand = raw[8:19]
                 if len(cand) == 11 and cand.isdigit():
                     cpf = cand
-            elif other.type_id == OID_ICP_CNPJ and len(raw) == 14 and raw.isdigit():
-                cnpj = raw
+            elif other.type_id == OID_ICP_CNPJ:
+                up = raw.upper()
+                if (
+                    len(up) == 14
+                    and all(ch.isdigit() or ("A" <= ch <= "Z") for ch in up[:12])
+                    and up[12:].isdigit()
+                ):
+                    cnpj = up
     except x509.ExtensionNotFound:
         pass
     if cnpj is not None:

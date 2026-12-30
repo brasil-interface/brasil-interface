@@ -13,7 +13,7 @@
 | Id | Regra | Aplica-se a | Fonte (id + local) | Proveniência | Status |
 |---|---|---|---|---|---|
 | `icpCertificate.R1` | A entrada deve ser um certificado X.509 codificado em PEM válido; entradas malformadas levantam `invalid_input`. | inspect | RFC 5280 | official | cited |
-| `icpCertificate.R2` | CPF e CNPJ são lidos exclusivamente dos OIDs `otherName` da extensão SAN (`2.16.76.1.3.1` posições 8..19 para CPF; `2.16.76.1.3.3` para CNPJ), nunca do `CN` do Subject. | inspect | DOC-ICP-04 / DOC-ICP-04.01 | official | cited |
+| `icpCertificate.R2` | CPF e CNPJ são lidos exclusivamente dos OIDs `otherName` da extensão SAN (`2.16.76.1.3.1` ou `2.16.76.1.3.4` posições 8..19 para CPF; `2.16.76.1.3.3` para CNPJ numérico ou alfanumérico de 14 caracteres), nunca do `CN` do Subject. | inspect | DOC-ICP-04 / DOC-ICP-04.01 | official | cited |
 | `icpCertificate.R3` | A validação de cadeia usa RFC 5280 contra as raízes ICP-Brasil v5 e v12 (`DEC-600`), rejeitando algoritmos fracos (MD2/MD5/SHA-1, RSA < 2048) e certificados fora da janela de validade. | inspect | DOC-ICP-04 / DEC-600 | official | cited |
 | `icpCertificate.R4` | A verificação offline nunca faz chamadas de rede e nunca retorna `status: "valid"`: quando a cadeia passa sem revogação, retorna `status: "chain_ok_revocation_unchecked"` e `revocation: "not_checked"`. | inspect | DEC-600 | convention | n/a |
 | `icpCertificate.R5` | A opção `purpose` aceita `"any"`, `"signing"` (`digitalSignature` ou `contentCommitment`) ou `"clientAuth"` (`digitalSignature` + EKU `clientAuth`); qualquer outro valor levanta `invalid_argument`. | inspect | RFC 5280 / DEC-600 | official | cited |

@@ -83,6 +83,6 @@ final class IcpCertificateTest {
     assertFalse(wrong.chainValid());
     assertEquals("wrong_purpose", wrong.failureReason());
 
-    assertThrows(IllegalArgumentException.class, () -> IcpCertificate.inspect("not-a-pem", null));
+    assertThrows(BrasilInterfaceCryptoException.class, () -> IcpCertificate.inspect("not-a-pem", null));
   }
 }

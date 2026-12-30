@@ -17,6 +17,7 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
   @oid_client_auth {1, 3, 6, 1, 5, 5, 7, 3, 2}
   @oid_icp_cpf {2, 16, 76, 1, 3, 1}
   @oid_icp_cnpj {2, 16, 76, 1, 3, 3}
+  @oid_icp_cpf_resp {2, 16, 76, 1, 3, 4}
   @weak_sig_oids [
     {1, 2, 840, 113_549, 1, 1, 2},
     {1, 2, 840, 113_549, 1, 1, 4},
@@ -203,7 +204,7 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
 
     {cpf, cnpj} =
       Enum.reduce(san, {nil, nil}, fn
-        {:otherName, {_tag, @oid_icp_cpf, raw}}, {c, j} ->
+        {:otherName, {_tag, oid, raw}}, {c, j} when oid in [@oid_icp_cpf, @oid_icp_cpf_resp] ->
           text = decode_asn1_str(raw)
 
           if byte_size(text) >= 19 do
@@ -214,8 +215,8 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
           end
 
         {:otherName, {_tag, @oid_icp_cnpj, raw}}, {c, j} ->
-          text = decode_asn1_str(raw)
-          if Regex.match?(~r/^\d{14}$/, text), do: {c, text}, else: {c, j}
+          text = String.upcase(decode_asn1_str(raw))
+          if Regex.match?(~r/^[0-9A-Z]{12}\d{2}$/, text), do: {c, text}, else: {c, j}
 
         _, acc ->
           acc

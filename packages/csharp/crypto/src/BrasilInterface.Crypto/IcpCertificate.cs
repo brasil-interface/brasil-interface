@@ -83,6 +83,7 @@ public static class IcpCertificate
     private const string OidSan = "2.5.29.17";
     private const string OidIcpCpf = "2.16.76.1.3.1";
     private const string OidIcpCnpj = "2.16.76.1.3.3";
+    private const string OidIcpCpfResp = "2.16.76.1.3.4";
     private const string OidClientAuth = "1.3.6.1.5.5.7.3.2";
 
     private static readonly HashSet<string> WeakSigOids = new(StringComparer.Ordinal)
@@ -227,9 +228,16 @@ public static class IcpCertificate
             return (false, "invalid_chain");
         }
 
-        foreach (var elem in chain.ChainElements)
+        for (int i = 0; i < chain.ChainElements.Count; i++)
         {
-            if (WeakSigOids.Contains(elem.Certificate.SignatureAlgorithm.Value ?? ""))
+            var c = chain.ChainElements[i].Certificate;
+            bool isRoot = i == chain.ChainElements.Count - 1;
+            if (!isRoot && WeakSigOids.Contains(c.SignatureAlgorithm.Value ?? ""))
+            {
+                return (false, "weak_algorithm");
+            }
+            using var rsa = c.GetRSAPublicKey();
+            if (rsa is not null && rsa.KeySize < 2048)
             {
                 return (false, "weak_algorithm");
             }
@@ -301,14 +309,15 @@ public static class IcpCertificate
                         string text = valTag.TagValue == (int)UniversalTagNumber.OctetString
                             ? Encoding.UTF8.GetString(valReader.ReadOctetString()).Trim()
                             : Encoding.UTF8.GetString(valReader.ReadEncodedValue().Span).Trim();
-                        if (oid == OidIcpCpf && text.Length >= 19)
+                        if ((oid == OidIcpCpf || oid == OidIcpCpfResp) && text.Length >= 19)
                         {
                             var cand = text.Substring(8, 11);
                             if (IsDigits(cand, 11)) cpf = cand;
                         }
-                        else if (oid == OidIcpCnpj && IsDigits(text, 14))
+                        else if (oid == OidIcpCnpj)
                         {
-                            cnpj = text;
+                            var up = text.ToUpperInvariant();
+                            if (IsAlnumCnpj(up)) cnpj = up;
                         }
                     }
                     else
@@ -329,4 +338,15 @@ public static class IcpCertificate
 
     private static bool IsDigits(string s, int len) =>
         s.Length == len && s.All(c => c >= '0' && c <= '9');
+
+    private static bool IsAlnumCnpj(string s)
+    {
+        if (s.Length != 14) return false;
+        for (int i = 0; i < 12; i++)
+        {
+            char c = s[i];
+            if (!((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z'))) return false;
+        }
+        return s[12] >= '0' && s[12] <= '9' && s[13] >= '0' && s[13] <= '9';
+    }
 }

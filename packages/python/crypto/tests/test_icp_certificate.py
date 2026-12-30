@@ -78,7 +78,9 @@ def _make_chain(
         )
     )
     if client_auth:
-        builder = builder.add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.CLIENT_AUTH]), critical=False)
+        builder = builder.add_extension(
+            x509.ExtendedKeyUsage([ExtendedKeyUsageOID.CLIENT_AUTH]), critical=False
+        )
     if icp_oid and icp_val:
         raw = icp_val.encode("utf-8")
         encoded = bytes([0x0C, len(raw)]) + raw
@@ -125,7 +127,9 @@ def test_bad_cases() -> None:
     assert unknown.chain_valid is False
     assert unknown.failure_reason == "unknown_root"
 
-    wrong = inspect_certificate(leaf_pem, roots_pem=[ca_pem], now="2025-06-01", purpose="clientAuth")
+    wrong = inspect_certificate(
+        leaf_pem, roots_pem=[ca_pem], now="2025-06-01", purpose="clientAuth"
+    )
     assert wrong.chain_valid is False
     assert wrong.failure_reason == "wrong_purpose"
 

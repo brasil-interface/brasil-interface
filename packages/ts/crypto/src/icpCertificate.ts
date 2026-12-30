@@ -65,6 +65,7 @@ const OID_EKU = "2.5.29.37";
 const OID_CLIENT_AUTH = "1.3.6.1.5.5.7.3.2";
 const OID_ICP_CPF = "2.16.76.1.3.1";
 const OID_ICP_CNPJ = "2.16.76.1.3.3";
+const OID_ICP_CPF_RESP = "2.16.76.1.3.4";
 const WEAK_SIG_OIDS = new Set([
   "1.2.840.113549.1.1.2",
   "1.2.840.113549.1.1.4",
@@ -198,6 +199,19 @@ async function verifyChain(
       }
       return { chainValid: false, failureReason: "invalid_chain" };
     }
+    const built = res.certificatePath ?? [];
+    for (let i = 0; i < built.length; i++) {
+      const c = built[i];
+      const isRoot = i === built.length - 1;
+      if (!isRoot && WEAK_SIG_OIDS.has(c.signatureAlgorithm.algorithmId)) {
+        return { chainValid: false, failureReason: "weak_algorithm" };
+      }
+      const nodeCert = new X509Certificate(new Uint8Array(c.toSchema().toBER(false)));
+      const modLen = nodeCert.publicKey.asymmetricKeyDetails?.modulusLength;
+      if (nodeCert.publicKey.asymmetricKeyType === "rsa" && typeof modLen === "number" && modLen < 2048) {
+        return { chainValid: false, failureReason: "weak_algorithm" };
+      }
+    }
     return { chainValid: true, failureReason: null };
   } catch {
     return { chainValid: false, failureReason: "invalid_chain" };
@@ -248,11 +262,12 @@ function extractIcpHolder(pkiCert: pkijs.Certificate): {
           if (vals.length >= 2 && vals[0] instanceof asn1js.ObjectIdentifier) {
             const oid = vals[0].valueBlock.toString();
             const raw = decodeAsn1String(vals[1]);
-            if (oid === OID_ICP_CPF && raw.length >= 19) {
+            if ((oid === OID_ICP_CPF || oid === OID_ICP_CPF_RESP) && raw.length >= 19) {
               const cand = raw.slice(8, 19);
               if (/^\d{11}$/.test(cand)) cpf = cand;
-            } else if (oid === OID_ICP_CNPJ && /^\d{14}$/.test(raw)) {
-              cnpj = raw;
+            } else if (oid === OID_ICP_CNPJ) {
+              const up = raw.toUpperCase();
+              if (/^[0-9A-Z]{12}\d{2}$/.test(up)) cnpj = up;
             }
           }
         }
