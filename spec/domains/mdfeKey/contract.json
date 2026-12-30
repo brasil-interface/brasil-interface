@@ -294,8 +294,8 @@
     {
       "id": "mdfeKey.R11",
       "text": {
-        "pt-BR": "`build` junta os campos na ordem de R7, preenche `issuer`, `series` e `number` com zeros à esquerda e calcula a posição 44 por R6. Verifica os campos nesta ordem: `uf`, `yearMonth`, `issuer`, `series`, `number`, `emissionType`, `numericCode`. Todos são texto e obrigatórios. Um campo ausente ou que não é texto gera `invalid_argument` com esta regra. Os campos não são aparados",
-        "en": "`build` joins the fields in the order of R7, pads `issuer`, `series` and `number` with zeros on the left and computes position 44 by R6. It checks the fields in this order: `uf`, `yearMonth`, `issuer`, `series`, `number`, `emissionType`, `numericCode`. All are text and required. A field that is missing or is not text raises `invalid_argument` with this rule. The fields are not trimmed"
+        "pt-BR": "`build` junta os campos na ordem de R7, preenche `issuer`, `series` e `number` com zeros à esquerda e calcula a posição 44 por R6. Verifica os campos nesta ordem: `uf`, `yearMonth`, `issuer`, `series`, `number`, `emissionType`, `numericCode`. Todos são texto e obrigatórios. Um campo ausente ou que não é texto gera `invalid_argument` com esta regra. Os campos não são aparados, exceto `issuer`, que segue a normalização de `cnpj`/`cpf`",
+        "en": "`build` joins the fields in the order of R7, pads `issuer`, `series` and `number` with zeros on the left and computes position 44 by R6. It checks the fields in this order: `uf`, `yearMonth`, `issuer`, `series`, `number`, `emissionType`, `numericCode`. All are text and required. A field that is missing or is not text raises `invalid_argument` with this rule. The fields are not trimmed, except `issuer`, which follows `cnpj`/`cpf` normalisation"
       },
       "provenance": "convention",
       "sources": []
