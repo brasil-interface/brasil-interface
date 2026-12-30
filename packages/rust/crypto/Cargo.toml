@@ -12,3 +12,4 @@ vendored = ["openssl/vendored"]
 
 [dependencies]
 openssl = "0.10.83"
+x509-cert = "0.2.5"

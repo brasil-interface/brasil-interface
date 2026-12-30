@@ -46,17 +46,17 @@ module BrasilInterface
       def build_info(cert, chain_valid, failure_reason)
         kind, cpf, cnpj = IcpAttributes.extract_holder(cert)
         Info.new(
-          kind: kind, cpf: cpf, cnpj: cnpj,
-          subject: cert.subject.to_s, issuer: cert.issuer.to_s, serial_number: cert.serial.to_s(16),
+          kind: kind, cpf: cpf, cnpj: cnpj, subject: cert.subject.to_s(OpenSSL::X509::Name::RFC2253),
+          issuer: cert.issuer.to_s(OpenSSL::X509::Name::RFC2253), serial_number: cert.serial.to_s(16),
           valid_from: cert.not_before.utc.strftime('%Y-%m-%d'), valid_until: cert.not_after.utc.strftime('%Y-%m-%d'),
-          purposes: IcpAttributes.extract_purposes(cert), chain_valid: chain_valid,
-          revocation: 'not_checked', status: chain_valid ? 'chain_ok_revocation_unchecked' : 'invalid',
-          failure_reason: failure_reason
+          purposes: IcpAttributes.extract_purposes(cert), chain_valid: chain_valid, revocation: 'not_checked',
+          status: chain_valid ? 'chain_ok_revocation_unchecked' : 'invalid', failure_reason: failure_reason
         )
       end
 
       def parse_now(now)
         return Time.now.utc if now.nil?
+        raise TypeError unless now.is_a?(String) && now.match?(/\A\d{4}-\d{2}-\d{2}\z/)
 
         d = Date.iso8601(now)
         Time.utc(d.year, d.month, d.day)

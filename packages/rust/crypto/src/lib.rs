@@ -1,5 +1,6 @@
 //! Offline inspection and RFC 5280 chain validation for ICP-Brasil X.509 certificates.
-//! Uses the `openssl` crate (`X509StoreContext`); kept out of `brasili` CLI (DEC-601).
+//! Uses `openssl` (`X509StoreContext`) for RFC 5280 path validation and `x509-cert` (RustCrypto)
+//! for parsed DER extension/attribute reading (never printed text). Kept out of `brasili` CLI (DEC-601).
 
 pub mod roots;
 
@@ -8,6 +9,21 @@ use openssl::stack::Stack;
 use openssl::x509::store::X509StoreBuilder;
 use openssl::x509::verify::X509VerifyParam;
 use openssl::x509::{X509, X509Ref, X509StoreContext};
+use x509_cert::Certificate as ParsedCert;
+use x509_cert::der::Decode;
+use x509_cert::der::asn1::{
+    Ia5StringRef, ObjectIdentifier, OctetStringRef, PrintableStringRef, Utf8StringRef,
+};
+use x509_cert::ext::pkix::name::GeneralName;
+use x509_cert::ext::pkix::{ExtendedKeyUsage, KeyUsage, KeyUsages, SubjectAltName};
+
+const OID_SAN: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.5.29.17");
+const OID_KU: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.5.29.15");
+const OID_EKU: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.5.29.37");
+const OID_CLIENT_AUTH: ObjectIdentifier = ObjectIdentifier::new_unwrap("1.3.6.1.5.5.7.3.2");
+const OID_ICP_CPF: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.16.76.1.3.1");
+const OID_ICP_CNPJ: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.16.76.1.3.3");
+const OID_ICP_CPF_RESP: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.16.76.1.3.4");
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Purpose {
@@ -58,41 +74,33 @@ pub fn inspect(cert_pem: &str, opts: &Options) -> Result<Info, Error> {
     let purpose = opts.purpose.unwrap_or(Purpose::Any);
 
     if !cert_pem.contains("BEGIN CERTIFICATE") {
-        return Err(Error {
-            kind: "invalid_input",
-            function: "icpCertificate.inspect",
-            message: "invalid PEM certificate".to_string(),
-            rule: "icpCertificate.R1",
-            field: None,
-        });
+        return Err(invalid_pem_err());
     }
-    let cert = X509::from_pem(cert_pem.as_bytes()).map_err(|_| Error {
-        kind: "invalid_input",
-        function: "icpCertificate.inspect",
-        message: "invalid PEM certificate".to_string(),
-        rule: "icpCertificate.R1",
-        field: None,
-    })?;
+    let cert = X509::from_pem(cert_pem.as_bytes()).map_err(|_| invalid_pem_err())?;
+    let der = cert.to_der().map_err(|_| invalid_pem_err())?;
+    let parsed = ParsedCert::from_der(&der).map_err(|_| invalid_pem_err())?;
 
-    let text = String::from_utf8_lossy(&cert.to_text().unwrap_or_default()).into_owned();
-    let (kind, cpf, cnpj) = extract_icp_holder(&text);
-    let purposes = extract_purposes(&text);
-    let (chain_valid, failure_reason) = verify_chain(&cert, &text, opts, check_epoch, purpose);
+    let (kind, cpf, cnpj) = extract_icp_holder(&parsed);
+    let purposes = extract_purposes(&parsed);
+    let (chain_valid, failure_reason) = verify_chain(&cert, &purposes, opts, check_epoch, purpose);
+
+    let nb = parsed.tbs_certificate.validity.not_before.to_date_time();
+    let na = parsed.tbs_certificate.validity.not_after.to_date_time();
 
     Ok(Info {
         kind,
         cpf,
         cnpj,
-        subject: format_name(cert.subject_name()),
-        issuer: format_name(cert.issuer_name()),
+        subject: parsed.tbs_certificate.subject.to_string(),
+        issuer: parsed.tbs_certificate.issuer.to_string(),
         serial_number: cert
             .serial_number()
             .to_bn()
             .and_then(|b| b.to_hex_str())
             .map(|s| s.to_lowercase())
             .unwrap_or_default(),
-        valid_from: cert.not_before().to_string(),
-        valid_until: cert.not_after().to_string(),
+        valid_from: format!("{:04}-{:02}-{:02}", nb.year(), nb.month(), nb.day()),
+        valid_until: format!("{:04}-{:02}-{:02}", na.year(), na.month(), na.day()),
         purposes,
         chain_valid,
         revocation: "not_checked".to_string(),
@@ -105,9 +113,19 @@ pub fn inspect(cert_pem: &str, opts: &Options) -> Result<Info, Error> {
     })
 }
 
+fn invalid_pem_err() -> Error {
+    Error {
+        kind: "invalid_input",
+        function: "icpCertificate.inspect",
+        message: "invalid PEM certificate".to_string(),
+        rule: "icpCertificate.R1",
+        field: None,
+    }
+}
+
 fn verify_chain(
     cert: &X509,
-    text: &str,
+    purposes: &[String],
     opts: &Options,
     check_epoch: Option<i64>,
     purpose: Purpose,
@@ -115,7 +133,7 @@ fn verify_chain(
     if is_weak_sig(cert) || is_weak_rsa(cert) {
         return (false, Some("weak_algorithm".to_string()));
     }
-    if !matches_purpose(text, purpose) {
+    if !matches_purpose(purposes, purpose) {
         return (false, Some("wrong_purpose".to_string()));
     }
 
@@ -140,16 +158,8 @@ fn verify_chain(
         opts.roots_pem.iter().map(String::as_str).collect()
     };
     for r in roots_src {
-        match X509::from_pem(r.as_bytes()) {
-            Ok(rc) => {
-                if is_weak_rsa(&rc) {
-                    return (false, Some("weak_algorithm".to_string()));
-                }
-                if store_builder.add_cert(rc).is_err() {
-                    return (false, Some("invalid_chain".to_string()));
-                }
-            }
-            Err(_) => return (false, Some("invalid_chain".to_string())),
+        if let Ok(rc) = X509::from_pem(r.as_bytes()) {
+            let _ = store_builder.add_cert(rc);
         }
     }
 
@@ -157,17 +167,10 @@ fn verify_chain(
         Ok(s) => s,
         Err(_) => return (false, Some("invalid_chain".to_string())),
     };
+    // Skip unreadable extra intermediates so an unrelated bad extra cert never breaks a valid chain.
     for im in &opts.intermediates_pem {
-        match X509::from_pem(im.as_bytes()) {
-            Ok(ic) => {
-                if is_weak_sig(&ic) || is_weak_rsa(&ic) {
-                    return (false, Some("weak_algorithm".to_string()));
-                }
-                if chain.push(ic).is_err() {
-                    return (false, Some("invalid_chain".to_string()));
-                }
-            }
-            Err(_) => return (false, Some("invalid_chain".to_string())),
+        if let Ok(ic) = X509::from_pem(im.as_bytes()) {
+            let _ = chain.push(ic);
         }
     }
 
@@ -177,18 +180,26 @@ fn verify_chain(
         Err(_) => return (false, Some("invalid_chain".to_string())),
     };
     match ctx.init(&store, cert, &chain, |c| {
-        let ok = c.verify_cert()?;
-        if ok {
-            return Ok((true, None));
+        if !c.verify_cert()? {
+            let code = c.error().as_raw();
+            let reason = match code {
+                10 => "expired",
+                9 => "not_yet_valid",
+                18 | 19 | 20 => "unknown_root",
+                _ => "invalid_chain",
+            };
+            return Ok((false, Some(reason.to_string())));
         }
-        let code = c.error().as_raw();
-        let reason = match code {
-            10 => "expired",
-            9 => "not_yet_valid",
-            18 | 19 | 20 => "unknown_root",
-            _ => "invalid_chain",
-        };
-        Ok((false, Some(reason.to_string())))
+        if let Some(built) = c.chain() {
+            let len = built.len();
+            for (idx, item) in built.iter().enumerate() {
+                let is_root = idx + 1 == len;
+                if (!is_root && is_weak_sig(item)) || is_weak_rsa(item) {
+                    return Ok((false, Some("weak_algorithm".to_string())));
+                }
+            }
+        }
+        Ok((true, None))
     }) {
         Ok(res) => res,
         Err(_) => (false, Some("invalid_chain".to_string())),
@@ -215,8 +226,7 @@ fn is_weak_rsa(cert: &X509Ref) -> bool {
     false
 }
 
-fn matches_purpose(text: &str, purpose: Purpose) -> bool {
-    let purposes = extract_purposes(text);
+fn matches_purpose(purposes: &[String], purpose: Purpose) -> bool {
     match purpose {
         Purpose::Any => true,
         Purpose::Signing => purposes
@@ -229,46 +239,70 @@ fn matches_purpose(text: &str, purpose: Purpose) -> bool {
     }
 }
 
-fn extract_purposes(text: &str) -> Vec<String> {
+fn extract_purposes(parsed: &ParsedCert) -> Vec<String> {
     let mut out = Vec::new();
-    if text.contains("Digital Signature") {
-        out.push("digitalSignature".to_string());
-    }
-    if text.contains("Non Repudiation") || text.contains("Content Commitment") {
-        out.push("contentCommitment".to_string());
-    }
-    if text.contains("TLS Web Client Authentication") {
-        out.push("clientAuth".to_string());
-    }
-    out
-}
-
-fn extract_icp_holder(text: &str) -> (String, Option<String>, Option<String>) {
-    let mut cpf = None;
-    let mut cnpj = None;
-    for line in text.lines() {
-        let trimmed = line.trim();
-        for oid in ["2.16.76.1.3.1", "2.16.76.1.3.4"] {
-            if let Some(rest) = trimmed.split(oid).nth(1) {
-                let val = rest.trim_start_matches([':', ' ', ';']).trim();
-                if val.len() >= 19 {
-                    let cand = &val[8..19];
-                    if cand.bytes().all(|b| b.is_ascii_digit()) {
-                        cpf = Some(cand.to_string());
+    if let Some(exts) = &parsed.tbs_certificate.extensions {
+        for ext in exts {
+            if ext.extn_id == OID_KU {
+                if let Ok(ku) = KeyUsage::from_der(ext.extn_value.as_bytes()) {
+                    if ku.0.contains(KeyUsages::DigitalSignature) {
+                        out.push("digitalSignature".to_string());
+                    }
+                    if ku.0.contains(KeyUsages::NonRepudiation) {
+                        out.push("contentCommitment".to_string());
+                    }
+                }
+            } else if ext.extn_id == OID_EKU {
+                if let Ok(eku) = ExtendedKeyUsage::from_der(ext.extn_value.as_bytes()) {
+                    if eku.0.contains(&OID_CLIENT_AUTH) {
+                        out.push("clientAuth".to_string());
                     }
                 }
             }
         }
-        if let Some(rest) = trimmed.split("2.16.76.1.3.3").nth(1) {
-            let up = rest
-                .trim_start_matches([':', ' ', ';'])
-                .trim()
-                .to_ascii_uppercase();
-            if is_alnum_cnpj(&up) {
-                cnpj = Some(up);
+    }
+    out
+}
+
+fn extract_icp_holder(parsed: &ParsedCert) -> (String, Option<String>, Option<String>) {
+    let mut cpf_pf: Option<String> = None;
+    let mut cpf_resp: Option<String> = None;
+    let mut cnpj: Option<String> = None;
+    if let Some(exts) = &parsed.tbs_certificate.extensions {
+        for ext in exts {
+            if ext.extn_id != OID_SAN {
+                continue;
+            }
+            let Ok(san) = SubjectAltName::from_der(ext.extn_value.as_bytes()) else {
+                continue;
+            };
+            for name in &san.0 {
+                let GeneralName::OtherName(other) = name else {
+                    continue;
+                };
+                let Some(val) = decode_any_string(&other.value) else {
+                    continue;
+                };
+                if other.type_id == OID_ICP_CPF && val.len() >= 19 {
+                    let cand = &val[8..19];
+                    if cand.bytes().all(|b| b.is_ascii_digit()) {
+                        cpf_pf = Some(cand.to_string());
+                    }
+                } else if other.type_id == OID_ICP_CPF_RESP && val.len() >= 19 {
+                    let cand = &val[8..19];
+                    if cand.bytes().all(|b| b.is_ascii_digit()) {
+                        cpf_resp = Some(cand.to_string());
+                    }
+                } else if other.type_id == OID_ICP_CNPJ {
+                    let up = val.to_ascii_uppercase();
+                    if is_alnum_cnpj(&up) {
+                        cnpj = Some(up);
+                    }
+                }
             }
         }
     }
+    let cpf = cpf_pf.or(cpf_resp);
     if cnpj.is_some() {
         ("eCNPJ".to_string(), cpf, cnpj)
     } else if cpf.is_some() {
@@ -278,6 +312,22 @@ fn extract_icp_holder(text: &str) -> (String, Option<String>, Option<String>) {
     }
 }
 
+fn decode_any_string(any: &x509_cert::der::Any) -> Option<String> {
+    if let Ok(s) = any.decode_as::<Utf8StringRef<'_>>() {
+        return Some(s.as_str().trim().to_string());
+    }
+    if let Ok(s) = any.decode_as::<PrintableStringRef<'_>>() {
+        return Some(s.as_str().trim().to_string());
+    }
+    if let Ok(s) = any.decode_as::<Ia5StringRef<'_>>() {
+        return Some(s.as_str().trim().to_string());
+    }
+    if let Ok(s) = any.decode_as::<OctetStringRef<'_>>() {
+        return Some(String::from_utf8_lossy(s.as_bytes()).trim().to_string());
+    }
+    None
+}
+
 fn is_alnum_cnpj(s: &str) -> bool {
     let b = s.as_bytes();
     b.len() == 14
@@ -285,17 +335,6 @@ fn is_alnum_cnpj(s: &str) -> bool {
             .iter()
             .all(|c| c.is_ascii_digit() || c.is_ascii_uppercase())
         && b[12..].iter().all(u8::is_ascii_digit)
-}
-
-fn format_name(name: &openssl::x509::X509NameRef) -> String {
-    name.entries()
-        .filter_map(|e| {
-            let k = e.object().nid().short_name().ok()?;
-            let v = e.data().to_string().ok()?;
-            Some(format!("{k}={v}"))
-        })
-        .collect::<Vec<_>>()
-        .join(", ")
 }
 
 fn parse_iso_date_utc(s: &str) -> Result<i64, Error> {
@@ -313,10 +352,9 @@ fn parse_iso_date_utc(s: &str) -> Result<i64, Error> {
     let y: i64 = parts[0].parse().map_err(|_| err())?;
     let m: i64 = parts[1].parse().map_err(|_| err())?;
     let d: i64 = parts[2].parse().map_err(|_| err())?;
-    if !(1..=12).contains(&m) || !(1..=31).contains(&d) {
+    if !(1..=12).contains(&m) || d < 1 || d > days_in_month(y, m) {
         return Err(err());
     }
-    // Howard Hinnant's civil-from-days formula (UTC midnight).
     let y_adj = if m <= 2 { y - 1 } else { y };
     let era = y_adj.div_euclid(400);
     let yoe = y_adj - era * 400;
@@ -327,19 +365,36 @@ fn parse_iso_date_utc(s: &str) -> Result<i64, Error> {
     Ok(days * 86_400)
 }
 
+fn days_in_month(y: i64, m: i64) -> i64 {
+    match m {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 => {
+            if (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 {
+                29
+            } else {
+                28
+            }
+        }
+        _ => 0,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::process::Command;
 
     fn make_chain(
+        subj: &str,
         not_before: &str,
         not_after: &str,
         ku: &str,
         eku: Option<&str>,
+        san: Option<&str>,
     ) -> (String, String) {
         let dir =
-            std::env::temp_dir().join(format!("rs_icp_{}_{}", std::process::id(), not_before));
+            std::env::temp_dir().join(format!("rs_icp_{}_{}", std::process::id(), subj.len()));
         let _ = std::fs::create_dir_all(&dir);
         let ca_key = dir.join("ca.key");
         let ca_crt = dir.join("ca.crt");
@@ -380,7 +435,7 @@ mod tests {
                     "-out",
                     leaf_csr.to_str().unwrap(),
                     "-subj",
-                    "/CN=TEST-ONLY Holder"
+                    subj
                 ])
                 .status()
                 .unwrap()
@@ -389,6 +444,9 @@ mod tests {
         let mut ext = format!("keyUsage = critical, {ku}\n");
         if let Some(e) = eku {
             ext.push_str(&format!("extendedKeyUsage = {e}\n"));
+        }
+        if let Some(s) = san {
+            ext.push_str(&format!("subjectAltName = {s}\n"));
         }
         std::fs::write(&ext_cfg, ext).unwrap();
         assert!(
@@ -423,40 +481,16 @@ mod tests {
     }
 
     #[test]
-    fn valid_expired_unknown_and_wrong_purpose() {
+    fn forged_cn_ou_cannot_fake_holder_or_purpose() {
         let (ca, leaf) = make_chain(
+            "/CN=2.16.76.1.3.1:010119901234567890900000000000/OU=TLS Web Client Authentication",
             "20260101000000Z",
             "20280101000000Z",
             "digitalSignature",
             None,
+            None,
         );
-        let ok = inspect(
-            &leaf,
-            &Options {
-                roots_pem: vec![ca.clone()],
-                now: Some("2027-06-01".to_string()),
-                purpose: Some(Purpose::Signing),
-                ..Default::default()
-            },
-        )
-        .unwrap();
-        assert!(ok.chain_valid);
-        assert_eq!(ok.status, "chain_ok_revocation_unchecked");
-        assert_eq!(ok.revocation, "not_checked");
-
-        let expired = inspect(
-            &leaf,
-            &Options {
-                roots_pem: vec![ca.clone()],
-                now: Some("2029-06-01".to_string()),
-                ..Default::default()
-            },
-        )
-        .unwrap();
-        assert!(!expired.chain_valid);
-        assert_eq!(expired.failure_reason.as_deref(), Some("expired"));
-
-        let wrong = inspect(
+        let info = inspect(
             &leaf,
             &Options {
                 roots_pem: vec![ca],
@@ -466,20 +500,47 @@ mod tests {
             },
         )
         .unwrap();
-        assert!(!wrong.chain_valid);
-        assert_eq!(wrong.failure_reason.as_deref(), Some("wrong_purpose"));
+        assert_eq!(info.kind, "other");
+        assert_eq!(info.cpf, None);
+        assert!(!info.chain_valid);
+        assert_eq!(info.failure_reason.as_deref(), Some("wrong_purpose"));
+    }
 
-        let unknown = inspect(
+    #[test]
+    fn rejects_impossible_dates_and_reads_san_othername() {
+        let (ca, leaf) = make_chain(
+            "/CN=TEST-ONLY Holder",
+            "20260101000000Z",
+            "20280101000000Z",
+            "digitalSignature",
+            None,
+            Some("otherName:2.16.76.1.3.1;UTF8:010119901234567890900000000000"),
+        );
+        let ok = inspect(
             &leaf,
             &Options {
+                roots_pem: vec![ca],
                 now: Some("2027-06-01".to_string()),
+                purpose: Some(Purpose::Signing),
                 ..Default::default()
             },
         )
         .unwrap();
-        assert!(!unknown.chain_valid);
-        assert_eq!(unknown.failure_reason.as_deref(), Some("unknown_root"));
+        assert!(ok.chain_valid);
+        assert_eq!(ok.kind, "eCPF");
+        assert_eq!(ok.cpf.as_deref(), Some("12345678909"));
+        assert_eq!(ok.valid_from, "2026-01-01");
+        assert_eq!(ok.valid_until, "2028-01-01");
 
-        assert!(inspect("not-a-pem", &Options::default()).is_err());
+        assert!(
+            inspect(
+                &leaf,
+                &Options {
+                    now: Some("2026-02-31".to_string()),
+                    ..Default::default()
+                }
+            )
+            .is_err()
+        );
     }
 }

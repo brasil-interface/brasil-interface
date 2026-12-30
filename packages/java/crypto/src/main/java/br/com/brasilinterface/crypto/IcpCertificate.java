@@ -185,8 +185,12 @@ public final class IcpCertificate {
       }
       return null;
     } catch (CertPathBuilderException ex) {
+      for (Throwable t = ex; t != null; t = t.getCause()) {
+        String msg = t.getMessage() == null ? "" : t.getMessage().toLowerCase();
+        if (msg.contains("expired") || msg.contains("timestamp") || msg.contains("notafter")) return "expired";
+        if (msg.contains("notbefore") || msg.contains("not yet valid")) return "not_yet_valid";
+      }
       String msg = ex.getMessage() == null ? "" : ex.getMessage().toLowerCase();
-      if (msg.contains("timestamp") || msg.contains("expired")) return "expired";
       if (msg.contains("trust anchor") || msg.contains("issuer") || msg.contains("unable to find valid certification path")) {
         return "unknown_root";
       }
