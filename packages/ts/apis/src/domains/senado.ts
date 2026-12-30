@@ -113,9 +113,8 @@ function matterOf(fn: string, raw: unknown): Matter {
 async function fetchJson(
   fn: string,
   path: string,
-  options: ClientOptions | undefined,
+  client: ReturnType<typeof clientOf>,
 ): Promise<Record<string, unknown>> {
-  const client = clientOf(fn, BASE_URL, options);
   const reply = await get(client, path);
   if (reply.status === 404) {
     throw new BrasilInterfaceApiError("not_found", fn, `${fn}: HTTP 404`, { rule: "senado.R8" });
@@ -129,7 +128,8 @@ async function fetchJson(
  */
 export async function listSenators(options?: ClientOptions): Promise<readonly Senator[]> {
   const fn = "senado.listSenators";
-  const body = await fetchJson(fn, "/dadosabertos/senador/lista/atual.json", options);
+  const client = clientOf(fn, BASE_URL, options);
+  const body = await fetchJson(fn, "/dadosabertos/senador/lista/atual.json", client);
   const root = recordOf(fn, body["ListaParlamentarEmExercicio"]);
   const ps = recordOf(fn, root["Parlamentares"]);
   return arrayOf(fn, ps["Parlamentar"]).map((item) => senatorOf(fn, item));
@@ -143,11 +143,7 @@ export async function getSenator(code: number, options?: ClientOptions): Promise
   const fn = "senado.getSenator";
   const client = clientOf(fn, BASE_URL, options);
   const id = codeOf(fn, code);
-  const reply = await get(client, `/dadosabertos/senador/${id}.json`);
-  if (reply.status === 404) {
-    throw new BrasilInterfaceApiError("not_found", fn, `${fn}: HTTP 404`, { rule: "senado.R8" });
-  }
-  const body = recordOf(fn, jsonOf(reply.text));
+  const body = await fetchJson(fn, `/dadosabertos/senador/${id}.json`, client);
   const det = recordOf(fn, body["DetalheParlamentar"]);
   const parl = det["Parlamentar"];
   if (parl === undefined || parl === null) {
@@ -164,11 +160,7 @@ export async function getMatter(code: number, options?: ClientOptions): Promise<
   const fn = "senado.getMatter";
   const client = clientOf(fn, BASE_URL, options);
   const id = codeOf(fn, code);
-  const reply = await get(client, `/dadosabertos/materia/${id}.json`);
-  if (reply.status === 404) {
-    throw new BrasilInterfaceApiError("not_found", fn, `${fn}: HTTP 404`, { rule: "senado.R8" });
-  }
-  const body = recordOf(fn, jsonOf(reply.text));
+  const body = await fetchJson(fn, `/dadosabertos/materia/${id}.json`, client);
   const det = recordOf(fn, body["DetalheMateria"]);
   const mat = det["Materia"];
   if (mat === undefined || mat === null) {

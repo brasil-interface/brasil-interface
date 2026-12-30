@@ -31,7 +31,7 @@ defmodule BrasilInterface.Senado.Matter do
           presented_on: String.t() | nil
         }
 
-  @spec read(String.t(), term()) :: t()
+  @spec read(String.t(), map()) :: t()
   def read(fun, raw) do
     m = Shape.object(fun, raw)
     im = Shape.object(fun, Map.get(m, "IdentificacaoMateria"))

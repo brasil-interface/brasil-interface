@@ -18,7 +18,7 @@ defmodule BrasilInterface.Senado.Senator do
           email: String.t() | nil
         }
 
-  @spec read(String.t(), term()) :: t()
+  @spec read(String.t(), map()) :: t()
   def read(fun, holder) do
     ip =
       fun
