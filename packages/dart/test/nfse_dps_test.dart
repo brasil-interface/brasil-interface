@@ -1,4 +1,5 @@
 import 'package:brasil_interface/nfse_dps.dart' as nfse_dps;
+import 'package:brasil_interface/src/respond.dart';
 import 'package:test/test.dart';
 
 const _cnpjId = 'DPS355030824730000500010100001000000000000001';
@@ -147,5 +148,19 @@ void main() {
         ),
       );
     }
+    expect(
+      const nfse_dps.NfseDpsIdInput(
+        municipalityCode: '3550308',
+        inscType: '2',
+        insc: '47300005000101',
+        series: '1',
+        number: '1',
+      ).toString(),
+      contains('NfseDpsIdInput'),
+    );
+    expect(
+      respond('{"fn":"nfseDps.buildId","args":[{"extra":"1"}]}'),
+      contains('error'),
+    );
   });
 }
