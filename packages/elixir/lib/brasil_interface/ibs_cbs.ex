@@ -69,39 +69,9 @@ defmodule BrasilInterface.IbsCbs do
   (ibsCbs.R1 to ibsCbs.R3).
   """
   @spec calculate(term()) :: {:ok, Result.t()} | {:error, Error.t()}
-  def calculate(%Input{
-        base_cents: base_cents,
-        cbs_rate: cbs_rate,
-        ibs_uf_rate: ibs_uf_rate,
-        ibs_mun_rate: ibs_mun_rate,
-        reduction_rate: reduction_rate
-      }) do
-    valid =
-      valid_base?(base_cents) and
-        valid_rate?(cbs_rate) and
-        valid_rate?(ibs_uf_rate) and
-        valid_rate?(ibs_mun_rate) and
-        valid_rate?(reduction_rate)
-
-    if valid do
-      cbs_eff = mul_div_half_even(cbs_rate, @scale - reduction_rate)
-      ibs_uf_eff = mul_div_half_even(ibs_uf_rate, @scale - reduction_rate)
-      ibs_mun_eff = mul_div_half_even(ibs_mun_rate, @scale - reduction_rate)
-
-      cbs_cents = mul_div_half_even(base_cents, cbs_eff)
-      ibs_uf_cents = mul_div_half_even(base_cents, ibs_uf_eff)
-      ibs_mun_cents = mul_div_half_even(base_cents, ibs_mun_eff)
-      ibs_total_cents = ibs_uf_cents + ibs_mun_cents
-      total_cents = cbs_cents + ibs_total_cents
-
-      {:ok,
-       %Result{
-         cbs_cents: cbs_cents,
-         ibs_uf_cents: ibs_uf_cents,
-         ibs_mun_cents: ibs_mun_cents,
-         ibs_total_cents: ibs_total_cents,
-         total_cents: total_cents
-       }}
+  def calculate(%Input{} = input) do
+    if valid_input?(input) do
+      {:ok, compute_result(input)}
     else
       {:error,
        Error.new(
@@ -111,6 +81,30 @@ defmodule BrasilInterface.IbsCbs do
          "ibsCbs.R1"
        )}
     end
+  end
+
+  defp valid_input?(%Input{} = i) do
+    valid_base?(i.base_cents) and
+      valid_rate?(i.cbs_rate) and
+      valid_rate?(i.ibs_uf_rate) and
+      valid_rate?(i.ibs_mun_rate) and
+      valid_rate?(i.reduction_rate)
+  end
+
+  defp compute_result(%Input{} = i) do
+    factor = @scale - i.reduction_rate
+    cbs_cents = mul_div_half_even(i.base_cents, mul_div_half_even(i.cbs_rate, factor))
+    ibs_uf_cents = mul_div_half_even(i.base_cents, mul_div_half_even(i.ibs_uf_rate, factor))
+    ibs_mun_cents = mul_div_half_even(i.base_cents, mul_div_half_even(i.ibs_mun_rate, factor))
+    ibs_total_cents = ibs_uf_cents + ibs_mun_cents
+
+    %Result{
+      cbs_cents: cbs_cents,
+      ibs_uf_cents: ibs_uf_cents,
+      ibs_mun_cents: ibs_mun_cents,
+      ibs_total_cents: ibs_total_cents,
+      total_cents: cbs_cents + ibs_total_cents
+    }
   end
 
   def calculate(_other) do
