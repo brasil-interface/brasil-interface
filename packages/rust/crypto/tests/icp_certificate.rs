@@ -1,0 +1,160 @@
+use brasil_interface_crypto::{Options, Purpose, inspect};
+use std::process::Command;
+
+fn make_chain(
+    subj: &str,
+    not_before: &str,
+    not_after: &str,
+    ku: &str,
+    eku: Option<&str>,
+    san: Option<&str>,
+) -> (String, String) {
+    let dir = std::env::temp_dir().join(format!("rs_icp_{}_{}", std::process::id(), subj.len()));
+    let _ = std::fs::create_dir_all(&dir);
+    let ca_key = dir.join("ca.key");
+    let ca_crt = dir.join("ca.crt");
+    let leaf_key = dir.join("leaf.key");
+    let leaf_csr = dir.join("leaf.csr");
+    let leaf_crt = dir.join("leaf.crt");
+    let ext_cfg = dir.join("ext.cnf");
+    assert!(
+        Command::new("openssl")
+            .args([
+                "req",
+                "-x509",
+                "-newkey",
+                "rsa:2048",
+                "-nodes",
+                "-keyout",
+                ca_key.to_str().unwrap(),
+                "-out",
+                ca_crt.to_str().unwrap(),
+                "-subj",
+                "/CN=TEST-ONLY ICP-Brasil Root",
+                "-days",
+                "3650",
+            ])
+            .status()
+            .unwrap()
+            .success()
+    );
+    assert!(
+        Command::new("openssl")
+            .args([
+                "req",
+                "-newkey",
+                "rsa:2048",
+                "-nodes",
+                "-keyout",
+                leaf_key.to_str().unwrap(),
+                "-out",
+                leaf_csr.to_str().unwrap(),
+                "-subj",
+                subj,
+            ])
+            .status()
+            .unwrap()
+            .success()
+    );
+    let mut ext = format!("keyUsage = critical, {ku}\n");
+    if let Some(e) = eku {
+        ext.push_str(&format!("extendedKeyUsage = {e}\n"));
+    }
+    if let Some(s) = san {
+        ext.push_str(&format!("subjectAltName = {s}\n"));
+    }
+    std::fs::write(&ext_cfg, ext).unwrap();
+    assert!(
+        Command::new("openssl")
+            .args([
+                "x509",
+                "-req",
+                "-in",
+                leaf_csr.to_str().unwrap(),
+                "-CA",
+                ca_crt.to_str().unwrap(),
+                "-CAkey",
+                ca_key.to_str().unwrap(),
+                "-CAcreateserial",
+                "-out",
+                leaf_crt.to_str().unwrap(),
+                "-extfile",
+                ext_cfg.to_str().unwrap(),
+                "-not_before",
+                not_before,
+                "-not_after",
+                not_after,
+            ])
+            .status()
+            .unwrap()
+            .success()
+    );
+    let ca = std::fs::read_to_string(&ca_crt).unwrap();
+    let leaf = std::fs::read_to_string(&leaf_crt).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    (ca, leaf)
+}
+
+#[test]
+fn forged_cn_ou_cannot_fake_holder_or_purpose() {
+    let (ca, leaf) = make_chain(
+        "/CN=2.16.76.1.3.1:010119901234567890900000000000/OU=TLS Web Client Authentication",
+        "20260101000000Z",
+        "20280101000000Z",
+        "digitalSignature",
+        None,
+        None,
+    );
+    let info = inspect(
+        &leaf,
+        &Options {
+            roots_pem: vec![ca],
+            now: Some("2027-06-01".to_string()),
+            purpose: Some(Purpose::ClientAuth),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(info.kind, "other");
+    assert_eq!(info.cpf, None);
+    assert!(!info.chain_valid);
+    assert_eq!(info.failure_reason.as_deref(), Some("wrong_purpose"));
+}
+
+#[test]
+fn rejects_impossible_dates_and_reads_san_othername() {
+    let (ca, leaf) = make_chain(
+        "/CN=TEST-ONLY Holder",
+        "20260101000000Z",
+        "20280101000000Z",
+        "digitalSignature",
+        None,
+        Some("otherName:2.16.76.1.3.1;UTF8:010119901234567890900000000000"),
+    );
+    let ok = inspect(
+        &leaf,
+        &Options {
+            roots_pem: vec![ca],
+            now: Some("2027-06-01".to_string()),
+            purpose: Some(Purpose::Signing),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(ok.chain_valid);
+    assert_eq!(ok.kind, "eCPF");
+    assert_eq!(ok.cpf.as_deref(), Some("12345678909"));
+    assert_eq!(ok.valid_from, "2026-01-01");
+    assert_eq!(ok.valid_until, "2028-01-01");
+
+    assert!(
+        inspect(
+            &leaf,
+            &Options {
+                now: Some("2026-02-31".to_string()),
+                ..Default::default()
+            },
+        )
+        .is_err()
+    );
+}
