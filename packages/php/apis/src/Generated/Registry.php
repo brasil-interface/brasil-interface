@@ -18,6 +18,7 @@ final class Registry
             ...BrasilApiRegistry::calls(),
             ...CepRegistry::calls(),
             ...IbgeRegistry::calls(),
+            ...IpeadataRegistry::calls(),
             ...SiconfiRegistry::calls(),
         ];
     }
@@ -32,6 +33,7 @@ final class Registry
             ...BrasilApiRegistry::options(),
             ...CepRegistry::options(),
             ...IbgeRegistry::options(),
+            ...IpeadataRegistry::options(),
             ...SiconfiRegistry::options(),
         ];
     }
@@ -63,6 +65,7 @@ final class Registry
             ...BrasilApiRegistry::params(),
             ...CepRegistry::params(),
             ...IbgeRegistry::params(),
+            ...IpeadataRegistry::params(),
             ...SiconfiRegistry::params(),
         ];
 

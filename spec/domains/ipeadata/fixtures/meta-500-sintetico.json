@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://www.ipeadata.gov.br/api/odata4/Metadados('PRECOS12_IPCA12')"
+    },
+    "response": {
+      "status": 500,
+      "headers": {
+        "content-type": "application/json; odata.metadata=minimal"
+      },
+      "body": {"error":{"code":"","message":"An error has occurred."}}
+    }
+  }
+]

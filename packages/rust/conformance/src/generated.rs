@@ -38,6 +38,7 @@ mod iban;
 mod ibge;
 mod ibs_cbs;
 mod ie;
+mod ipeadata;
 mod isbn;
 mod legal_deadline;
 mod legal_nature;

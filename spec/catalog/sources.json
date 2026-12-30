@@ -1653,6 +1653,15 @@
    "status": "cited",
    "url": "https://github.com/Mcp-Brasil/mcp-brasil",
    "note": "Used only to discover the SICONFI endpoint list. No code was copied; every URL, parameter, and JSON field was verified directly against the official SICONFI Swagger spec and live API."
+  },
+  {
+   "id": "ipeadata-odata4-metadata",
+   "title": "IPEADATA OData v4 service metadata ($metadata)",
+   "issuer": "Ipea",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.ipeadata.gov.br/api/odata4/$metadata",
+   "note": "Gives entity types Metadados and Valor and function imports Metadados(SERCODIGO) and ValoresSerie(SERCODIGO). Endpoint discovery referenced github.com/Mcp-Brasil/mcp-brasil (MIT); URLs and fields verified directly against the live API on 2026-12-29."
   }
  ]
 }
