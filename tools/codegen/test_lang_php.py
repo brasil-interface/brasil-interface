@@ -160,7 +160,8 @@ def test_record_field_readers_refuse_a_field_that_is_not_text_with_the_rule() ->
     text = "\n".join(php.record_field_readers(CORE))
     assert "public static function requiredField(string $fn, array $given, string $name, string $rule): string" in text
     assert "public static function optionalField(string $fn, array $given, string $name, string $rule): ?string" in text
-    assert text.count("throw \\BrasilInterface\\BrasilInterfaceException::badArgument($fn, $name, $rule, ") == 2
+    assert "public static function intField(string $fn, array $given, string $name, string $rule): int" in text
+    assert text.count("throw \\BrasilInterface\\BrasilInterfaceException::badArgument($fn, $name, $rule, ") == 3
 
 
 def test_record_lines_reads_each_field_and_defaults_an_absent_optional_to_null() -> None:
