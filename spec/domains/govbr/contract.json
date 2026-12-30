@@ -27,17 +27,7 @@
       "expiresAt": "int"
     }
   },
-  "rules": [
-    {
-      "id": "govbr.R1",
-      "text": {
-        "pt-BR": "Emissor deve usar HTTPS, exceto localhost/127.0.0.1 quando allowInsecureLocalhost é verdadeiro.",
-        "en": "Issuer must use HTTPS, except localhost/127.0.0.1 when allowInsecureLocalhost is true."
-      },
-      "provenance": "official",
-      "sources": []
-    }
-  ],
+  "rules": [],
   "functions": {},
   "cases": []
 }
