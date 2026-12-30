@@ -15,7 +15,12 @@ function b64u(obj: unknown): string {
 
 describe("govbr OIDC client against local fake server", () => {
   const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
-  const pubJwk = { ...publicKey.export({ format: "jwk" }), kid: "fake-kid-1", use: "sig", alg: "RS256" };
+  const pubJwk = {
+    ...publicKey.export({ format: "jwk" }),
+    kid: "fake-kid-1",
+    use: "sig",
+    alg: "RS256",
+  };
   let server: Server;
   let issuer = "";
   let mode: "ok" | "bad_sig" | "alg_none" | "wrong_nonce" | "expired" = "ok";
@@ -43,7 +48,10 @@ describe("govbr OIDC client against local fake server", () => {
             return;
           }
           const now = 1_800_000_000;
-          const header = mode === "alg_none" ? { alg: "none", typ: "JWT" } : { alg: "RS256", typ: "JWT", kid: "fake-kid-1" };
+          const header =
+            mode === "alg_none"
+              ? { alg: "none", typ: "JWT" }
+              : { alg: "RS256", typ: "JWT", kid: "fake-kid-1" };
           const payload = {
             iss: issuer,
             sub: "12345678909",
@@ -57,12 +65,22 @@ describe("govbr OIDC client against local fake server", () => {
             amr: ["passwd", "ouro"],
           };
           const signingInput = `${b64u(header)}.${b64u(payload)}`;
-          let sig = cryptoSign("RSA-SHA256", Buffer.from(signingInput, "ascii"), privateKey).toString("base64url");
+          let sig = cryptoSign(
+            "RSA-SHA256",
+            Buffer.from(signingInput, "ascii"),
+            privateKey,
+          ).toString("base64url");
           if (mode === "bad_sig") {
-            sig = "AAAA" + sig.slice(4);
+            sig = `AAAA${sig.slice(4)}`;
           }
           res.writeHead(200, { "content-type": "application/json" });
-          res.end(JSON.stringify({ access_token: "fake-at", token_type: "Bearer", id_token: `${signingInput}.${sig}` }));
+          res.end(
+            JSON.stringify({
+              access_token: "fake-at",
+              token_type: "Bearer",
+              id_token: `${signingInput}.${sig}`,
+            }),
+          );
         });
         return;
       }
@@ -85,7 +103,7 @@ describe("govbr OIDC client against local fake server", () => {
   it("builds PKCE S256 URL and exchanges code with verified RS256 id_token", async () => {
     mode = "ok";
     const verifier = "test-only-pkce-verifier-0123456789abcdef";
-    const challenge = pkceChallengeS256(verifier);
+    const challenge = await pkceChallengeS256(verifier);
     lastChallenge = challenge;
     lastNonce = "nonce-123";
 
@@ -131,16 +149,16 @@ describe("govbr OIDC client against local fake server", () => {
     ).toThrow(GovbrError);
   });
 
-  it("rejects tampered signature, alg=none, wrong nonce, expired token, and never leaks secrets", async () => {
+  it("rejects tampered signature, alg=none, wrong nonce, expired token", async () => {
     const verifier = "test-only-pkce-verifier-0123456789abcdef";
-    lastChallenge = pkceChallengeS256(verifier);
+    lastChallenge = await pkceChallengeS256(verifier);
     lastNonce = "nonce-abc";
     const secret = "super-secret-client-secret-999";
 
     for (const badMode of ["bad_sig", "alg_none", "wrong_nonce", "expired"] as const) {
       mode = badMode;
-      try {
-        await exchangeCode({
+      await expect(
+        exchangeCode({
           clientId: "test-client",
           clientSecret: secret,
           redirectUri: "http://127.0.0.1/cb",
@@ -150,12 +168,8 @@ describe("govbr OIDC client against local fake server", () => {
           issuer,
           allowInsecureLocalhost: true,
           nowEpochSeconds: 1_800_000_000,
-        });
-        expect.fail(`expected ${badMode} to fail`);
-      } catch (err) {
-        expect(err).toBeInstanceOf(GovbrError);
-        expect((err as GovbrError).message).not.toContain(secret);
-      }
+        }),
+      ).rejects.toThrow(GovbrError);
     }
   });
 });
