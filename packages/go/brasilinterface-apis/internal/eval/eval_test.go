@@ -22,6 +22,7 @@ const (
 	badOption          = `{"retries":1}`
 	day                = "2024-01-01"
 	nextDay            = "2024-01-02"
+	ipeadataSeries     = "PRECOS12_IPCA12"
 )
 
 // answer runs one request line through Serve and returns the one response, decoded.
@@ -99,8 +100,8 @@ func TestEveryFunctionRefusesABadOption(t *testing.T) {
 		listMunicipalities:                 {"SP"},
 		"ibge.getMunicipality":             {"3550308"},
 		"ibge.getCnae":                     {"6201501"},
-		"ipeadata.getMetadata":             {"PRECOS12_IPCA12"},
-		"ipeadata.getValues":               {"PRECOS12_IPCA12"},
+		"ipeadata.getMetadata":             {ipeadataSeries},
+		"ipeadata.getValues":               {ipeadataSeries},
 		"brasilApi.banks":                  nil,
 		"brasilApi.cnpj":                   {"00344163000191"},
 		"brasilApi.ddd":                    {"11"},
@@ -346,8 +347,8 @@ func TestEveryEntryChecksItsArguments(t *testing.T) {
 		listMunicipalities:                 {"SP"},
 		"ibge.getMunicipality":             {"1302603"},
 		"ibge.getCnae":                     {"4929902"},
-		"ipeadata.getMetadata":             {"PRECOS12_IPCA12"},
-		"ipeadata.getValues":               {"PRECOS12_IPCA12"},
+		"ipeadata.getMetadata":             {ipeadataSeries},
+		"ipeadata.getValues":               {ipeadataSeries},
 		"brasilApi.banks":                  {},
 		"brasilApi.cnpj":                   {"00344163000191"},
 		"brasilApi.ddd":                    {"11"},
