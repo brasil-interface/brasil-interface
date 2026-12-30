@@ -1,0 +1,21 @@
+{
+  "name": "@brasil-interface/crypto",
+  "version": "0.1.0",
+  "description": "ICP-Brasil certificate inspection and signing helpers.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "asn1js": "3.0.6",
+    "pkijs": "4.0.1"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "4.1.0"
+  },
+  "scripts": {
+    "test": "vitest run"
+  }
+}
