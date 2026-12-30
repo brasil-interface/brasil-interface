@@ -123,14 +123,15 @@ jobs:
         env:
           UNIT: ${{ matrix.unit }}
         run: nix develop ".#$UNIT" -c make ci UNIT="$UNIT"
+      # The sql unit has no eval program for the oracle: its test runs the shared cases inside PostgreSQL.
       - name: Lean oracle cache
-        if: startsWith(matrix.dir, 'packages/')
+        if: startsWith(matrix.dir, 'packages/') && matrix.unit != 'sql'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: proofs/.lake
           key: lean-oracle-${{ hashFiles('flake.lock', 'proofs/**/*.lean', 'proofs/lakefile.toml', 'proofs/lake-manifest.json') }}
       - name: Differential fuzz against the Lean oracle
-        if: startsWith(matrix.dir, 'packages/')
+        if: startsWith(matrix.dir, 'packages/') && matrix.unit != 'sql'
         env:
           UNIT: ${{ matrix.unit }}
         run: |

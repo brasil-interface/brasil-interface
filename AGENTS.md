@@ -6,7 +6,7 @@ What an agent cannot learn from the code. Keep it a map: rules that grow move in
 
 | Want | Use | Not |
 |---|---|---|
-| A toolchain | `nix develop .#<unit>` (`ts`, `rust`, `lean`, `python`, `java`, `php`, `csharp`, `go`, `ruby`, `dart`, `elixir`, `docs`, `tools`, `repo`) | Global installs |
+| A toolchain | `nix develop .#<unit>` (`ts`, `rust`, `lean`, `python`, `java`, `php`, `csharp`, `go`, `ruby`, `dart`, `elixir`, `docs`, `tools`, `sql`, `repo`) | Global installs |
 | Run a unit's gates | `nix develop .#<unit> -c make ci UNIT=<unit>` | Calling the linters by hand |
 | Repo-wide gates (spec, Python lint, architecture, commit lint, secrets, workflows, dependency audit, drift) | `nix develop .#repo -c make repo-check` | Calling the tools by hand |
 | Before a push to a pull request | `make pre-push` (see Order of checks); a push that only saves WIP may skip it | The full set locally; `make full` is for runs by hand |

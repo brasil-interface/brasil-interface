@@ -10,6 +10,7 @@ import {
   mcpGuideHref,
   mcpRefHref,
   playgroundHref,
+  sqlHref,
   type Locale,
 } from '../lib/catalog';
 
@@ -27,6 +28,7 @@ export const onRequest = defineRouteMiddleware((context) => {
   const cliRef = cliRefHref(locale);
   const mcpGuide = mcpGuideHref(locale);
   const mcpRef = mcpRefHref(locale);
+  const sql = sqlHref(locale);
 
   // A split domain (DEC-3) has one entry per package; a category names the package it lists.
   const domainsByKey = new Map(catalog.map((d) => [`${d.id}/${d.package}`, d]));
@@ -36,7 +38,7 @@ export const onRequest = defineRouteMiddleware((context) => {
       ? {
           overview: 'Overview',
           playground: 'Playground',
-          toolsGroup: 'CLI & MCP',
+          toolsGroup: 'CLI, MCP & SQL',
           cliGuide: 'CLI guide',
           cliRef: 'CLI commands',
           mcpGuide: 'MCP server guide',
@@ -47,7 +49,7 @@ export const onRequest = defineRouteMiddleware((context) => {
         ? {
             overview: 'Inicio',
             playground: 'Probar en vivo',
-            toolsGroup: 'CLI y MCP',
+            toolsGroup: 'CLI, MCP y SQL',
             cliGuide: 'Guía de la CLI',
             cliRef: 'Comandos de la CLI',
             mcpGuide: 'Guía del servidor MCP',
@@ -57,7 +59,7 @@ export const onRequest = defineRouteMiddleware((context) => {
         : {
             overview: 'Início',
             playground: 'Testar online',
-            toolsGroup: 'CLI e MCP',
+            toolsGroup: 'CLI, MCP e SQL',
             cliGuide: 'Guia da CLI',
             cliRef: 'Comandos da CLI',
             mcpGuide: 'Guia do servidor MCP',
@@ -120,13 +122,14 @@ export const onRequest = defineRouteMiddleware((context) => {
     {
       type: 'group',
       label: t.toolsGroup,
-      collapsed: ![cliGuide, cliRef, mcpGuide, mcpRef].includes(currentPath),
+      collapsed: ![cliGuide, cliRef, mcpGuide, mcpRef, sql].includes(currentPath),
       badge: undefined,
       entries: [
         { type: 'link', label: t.cliGuide, href: cliGuide, isCurrent: currentPath === cliGuide, badge: undefined, attrs: {} },
         { type: 'link', label: t.cliRef, href: cliRef, isCurrent: currentPath === cliRef, badge: undefined, attrs: {} },
         { type: 'link', label: t.mcpGuide, href: mcpGuide, isCurrent: currentPath === mcpGuide, badge: undefined, attrs: {} },
         { type: 'link', label: t.mcpRef, href: mcpRef, isCurrent: currentPath === mcpRef, badge: undefined, attrs: {} },
+        { type: 'link', label: 'PostgreSQL', href: sql, isCurrent: currentPath === sql, badge: undefined, attrs: {} },
       ],
     },
     ...groups,

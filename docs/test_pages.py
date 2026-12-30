@@ -29,6 +29,9 @@ STATIC_PAGES = (
     "mcp/ferramentas.mdx",
     "en/mcp/tools.mdx",
     "es/mcp/index.mdx",
+    "sql/index.mdx",
+    "en/sql/index.mdx",
+    "es/sql/index.mdx",
 )
 
 
