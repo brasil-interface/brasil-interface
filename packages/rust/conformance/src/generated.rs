@@ -55,6 +55,7 @@ mod pis;
 mod pix_code;
 mod pix_key;
 mod renavam;
+mod rent;
 mod rg;
 mod service_item;
 mod state;

@@ -1,0 +1,12 @@
+module BrasilInterface
+  module Rent
+    class RentAdjustment < Data
+      attr_reader amount: String
+      attr_reader factor: String
+
+      def self.new: (amount: String, factor: String) -> instance
+    end
+
+    def self?.adjust: (value, value) -> RentAdjustment
+  end
+end

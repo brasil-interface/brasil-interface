@@ -48,6 +48,7 @@ import 'package:brasil_interface/src/generated/registry/pis.dart';
 import 'package:brasil_interface/src/generated/registry/pix_code.dart';
 import 'package:brasil_interface/src/generated/registry/pix_key.dart';
 import 'package:brasil_interface/src/generated/registry/renavam.dart';
+import 'package:brasil_interface/src/generated/registry/rent.dart';
 import 'package:brasil_interface/src/generated/registry/rg.dart';
 import 'package:brasil_interface/src/generated/registry/service_item.dart';
 import 'package:brasil_interface/src/generated/registry/state.dart';
@@ -130,6 +131,7 @@ const Map<String, List<String>> declared = {
   ...pixCodeDeclared,
   ...pixKeyDeclared,
   ...renavamDeclared,
+  ...rentDeclared,
   ...rgDeclared,
   ...serviceItemDeclared,
   ...stateDeclared,
@@ -189,6 +191,7 @@ const Map<String, List<String>> params = {
   ...pixCodeParams,
   ...pixKeyParams,
   ...renavamParams,
+  ...rentParams,
   ...rgParams,
   ...serviceItemParams,
   ...stateParams,
@@ -304,6 +307,7 @@ final Map<String, Entry> registry = {
   ...pixCodeEntries,
   ...pixKeyEntries,
   ...renavamEntries,
+  ...rentEntries,
   ...rgEntries,
   ...serviceItemEntries,
   ...stateEntries,
