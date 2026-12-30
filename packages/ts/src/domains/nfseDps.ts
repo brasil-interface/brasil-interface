@@ -66,7 +66,7 @@ export function buildId(
   }
   const mun = trim(municipalityCode);
   const tp = trim(inscType);
-  const doc = trim(insc).toUpperCase();
+  const doc = trim(insc).replace(/[a-z]/gu, (c) => c.toUpperCase());
   const ser = trim(series);
   const num = trim(number);
 
