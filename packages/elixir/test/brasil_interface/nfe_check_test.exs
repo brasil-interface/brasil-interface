@@ -74,10 +74,10 @@ defmodule BrasilInterface.NfeCheckTest do
   end
 
   test "check returns an empty list for valid fields" do
-    assert NfeCheck.check(input(discount_cents: 500, additions_cents: 500)) == []
-    assert NfeCheck.check(input(recipient_document: "   ")) == []
-    assert NfeCheck.check(input(recipient_document: @valid_cpf)) == []
-    assert NfeCheck.check(input(recipient_document: @other_cnpj)) == []
+    assert input(discount_cents: 500, additions_cents: 500) |> NfeCheck.check() == []
+    assert input(recipient_document: "   ") |> NfeCheck.check() == []
+    assert input(recipient_document: @valid_cpf) |> NfeCheck.check() == []
+    assert input(recipient_document: @other_cnpj) |> NfeCheck.check() == []
   end
 
   test "check returns issues in fixed order" do
@@ -95,7 +95,7 @@ defmodule BrasilInterface.NfeCheckTest do
              "total_mismatch"
            ]
 
-    assert NfeCheck.check(input(issuer_cnpj: @other_cnpj)) == ["issuer_key_mismatch"]
+    assert input(issuer_cnpj: @other_cnpj) |> NfeCheck.check() == ["issuer_key_mismatch"]
 
     assert NfeCheck.check(
              input(
@@ -115,7 +115,7 @@ defmodule BrasilInterface.NfeCheckTest do
   end
 
   test "check_item returns an empty list for valid fields" do
-    assert NfeCheck.check_item(item(quantity: "2.5", item_total_cents: 2_500)) == []
+    assert item(quantity: "2.5", item_total_cents: 2_500) |> NfeCheck.check_item() == []
 
     assert NfeCheck.check_item(
              item(
@@ -126,20 +126,20 @@ defmodule BrasilInterface.NfeCheckTest do
              )
            ) == []
 
-    assert NfeCheck.check_item(item(tax_situation: "102", quantity: "0", item_total_cents: 0)) ==
+    assert item(tax_situation: "102", quantity: "0", item_total_cents: 0) |> NfeCheck.check_item() ==
              []
 
-    assert NfeCheck.check_item(item(item_total_cents: 2_001)) == []
-    assert NfeCheck.check_item(item(item_total_cents: 1_999)) == []
-    assert NfeCheck.check_item(item(quantity: " \u00A02.5\t", item_total_cents: 2_500)) == []
+    assert item(item_total_cents: 2_001) |> NfeCheck.check_item() == []
+    assert item(item_total_cents: 1_999) |> NfeCheck.check_item() == []
+    assert item(quantity: " \u00A02.5\t", item_total_cents: 2_500) |> NfeCheck.check_item() == []
     # HALF_EVEN tie checks: 0.5 -> 0, 1.5 -> 2, 2.5 -> 2, 0.50000001 -> 1.
-    assert NfeCheck.check_item(item(quantity: "1", unit_price: "0.005", item_total_cents: 0)) ==
+    assert item(quantity: "1", unit_price: "0.005", item_total_cents: 0) |> NfeCheck.check_item() ==
              []
 
-    assert NfeCheck.check_item(item(quantity: "1", unit_price: "0.015", item_total_cents: 2)) ==
+    assert item(quantity: "1", unit_price: "0.015", item_total_cents: 2) |> NfeCheck.check_item() ==
              []
 
-    assert NfeCheck.check_item(item(quantity: "1", unit_price: "0.025", item_total_cents: 2)) ==
+    assert item(quantity: "1", unit_price: "0.025", item_total_cents: 2) |> NfeCheck.check_item() ==
              []
 
     assert NfeCheck.check_item(
@@ -162,25 +162,26 @@ defmodule BrasilInterface.NfeCheckTest do
              "item_total_mismatch"
            ]
 
-    assert NfeCheck.check_item(item(item_total_cents: 2_002)) == ["item_total_mismatch"]
-    assert NfeCheck.check_item(item(item_total_cents: 1_998)) == ["item_total_mismatch"]
+    assert item(item_total_cents: 2_002) |> NfeCheck.check_item() == ["item_total_mismatch"]
+    assert item(item_total_cents: 1_998) |> NfeCheck.check_item() == ["item_total_mismatch"]
 
-    assert NfeCheck.check_item(item(quantity: "-1", item_total_cents: 1_000)) == [
+    assert item(quantity: "-1", item_total_cents: 1_000) |> NfeCheck.check_item() == [
              "invalid_amount"
            ]
 
-    assert NfeCheck.check_item(item(unit_price: "-10.00", item_total_cents: 2_000)) == [
+    assert item(unit_price: "-10.00", item_total_cents: 2_000) |> NfeCheck.check_item() == [
              "invalid_amount"
            ]
 
-    assert NfeCheck.check_item(item(item_total_cents: -1)) == ["invalid_amount"]
+    assert item(item_total_cents: -1) |> NfeCheck.check_item() == ["invalid_amount"]
 
     assert NfeCheck.check_item(
              item(quantity: "123456789012", unit_price: "1", item_total_cents: 0)
            ) ==
              ["invalid_amount"]
 
-    assert NfeCheck.check_item(item(quantity: "1.12345", unit_price: "1", item_total_cents: 0)) ==
+    assert item(quantity: "1.12345", unit_price: "1", item_total_cents: 0)
+           |> NfeCheck.check_item() ==
              ["invalid_amount"]
 
     assert NfeCheck.check_item(
@@ -188,15 +189,17 @@ defmodule BrasilInterface.NfeCheckTest do
            ) ==
              ["invalid_amount"]
 
-    assert NfeCheck.check_item(item(quantity: "1,5", item_total_cents: 1_500)) == [
+    assert item(quantity: "1,5", item_total_cents: 1_500) |> NfeCheck.check_item() == [
              "invalid_amount"
            ]
 
-    assert NfeCheck.check_item(item(quantity: <<0xFF>>, item_total_cents: 0)) == [
+    assert item(quantity: <<0xFF>>, item_total_cents: 0) |> NfeCheck.check_item() == [
              "invalid_amount"
            ]
 
-    assert NfeCheck.check_item(item(quantity: "1", item_total_cents: 1.5)) == ["invalid_amount"]
+    assert item(quantity: "1", item_total_cents: 1.5) |> NfeCheck.check_item() == [
+             "invalid_amount"
+           ]
 
     assert NfeCheck.check_item(
              item(
@@ -228,7 +231,8 @@ defmodule BrasilInterface.NfeCheckTest do
       }
     ]
 
-    assert check.(args, []) == NfeCheck.check(input(discount_cents: 500, additions_cents: 500))
+    assert check.(args, []) ==
+             input(discount_cents: 500, additions_cents: 500) |> NfeCheck.check()
 
     assert {:ok, {check_item, 1, []}} = Registry.fetch("nfeCheck.checkItem")
 
@@ -243,7 +247,7 @@ defmodule BrasilInterface.NfeCheckTest do
       }
     ]
 
-    assert check_item.(item_args, []) == NfeCheck.check_item(item())
+    assert check_item.(item_args, []) == item() |> NfeCheck.check_item()
     assert Registry.fetch("nfeCheck.nope") == :error
   end
 end
