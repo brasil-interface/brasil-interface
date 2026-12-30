@@ -62,6 +62,8 @@ def rule_text_problems() -> list[str]:
                 f"{rid}: row appears more than once in {name}" for rid in sorted({i for i in ids if ids.count(i) > 1})
             ]
             rows = {m.group(1): m.group(2) for m in matches}
+            if not (md.parent / "contract.json").is_file():
+                continue
             rules = {r["id"]: r.get("text", {}).get(lang) for r in interp.load(md.parent.name).get("rules", [])}
             for rid in sorted(rules):
                 if rid not in rows:

@@ -128,7 +128,7 @@ function parseNow(now?: string): Date {
     );
   }
   const d = new Date(`${now}T00:00:00.000Z`);
-  if (Number.isNaN(d.getTime())) {
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== now) {
     throw new BrasilInterfaceCryptoError(
       "invalid_argument",
       "icpCertificate.inspect",

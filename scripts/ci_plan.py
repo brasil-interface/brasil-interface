@@ -131,9 +131,9 @@ def pushed_base(root: Path = ROOT) -> str:
     return f"origin/{branch}" if pushed.returncode == 0 else "origin/main"
 
 
-def own_folders(unit_dir: str) -> tuple[str, str]:
-    """Return the folders a unit owns. The Go module of the network clients is the folder next to its unit."""
-    return f"{unit_dir}/", f"{unit_dir}-apis/"
+def own_folders(unit_dir: str) -> tuple[str, str, str]:
+    """Return the folders a unit owns. The Go modules of apis and crypto are next to its unit."""
+    return f"{unit_dir}/", f"{unit_dir}-apis/", f"{unit_dir}-crypto/"
 
 
 def touched(files: list[str], units: dict[str, str]) -> list[str]:

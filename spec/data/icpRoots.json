@@ -9,8 +9,8 @@
   ],
   "licence": "Public Brazilian government root certificates (MP 2.200-2/2001, ITI)",
   "copyDuty": {
-    "needs": "notice",
-    "reason": "The notice documenting included/excluded roots and SHA-256 verification lives in spec/data/icpRoots.NOTICE.md."
+    "needs": "none",
+    "reason": "Public Brazilian government root certificates (MP 2.200-2/2001, ITI) have no legal copy duty; verification details live in spec/data/icpRoots.NOTICE.md."
   },
   "rule": "icpCertificate.R3",
   "columns": [

@@ -74,6 +74,7 @@
       "description": "Languages that cannot safely implement this crypto function, each pointing to an existing DEC-<n>. Refused on core and apis.",
       "additionalProperties": false,
       "minProperties": 1,
+      "maxProperties": 9,
       "properties": {
        "ts": { "type": "string", "pattern": "^DEC-[0-9]+$" },
        "python": { "type": "string", "pattern": "^DEC-[0-9]+$" },

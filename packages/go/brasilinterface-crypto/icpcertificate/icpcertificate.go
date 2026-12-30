@@ -219,6 +219,9 @@ func verifyChain(cert *x509.Certificate, intermediatesPem, rootsPem []string, no
 			if weakSigAlgos[c.SignatureAlgorithm] {
 				return false, "weak_algorithm"
 			}
+			if rsaPub, ok := c.PublicKey.(*rsa.PublicKey); ok && rsaPub.N.BitLen() < 2048 {
+				return false, "weak_algorithm"
+			}
 		}
 	}
 	return true, ""
@@ -235,7 +238,7 @@ func matchesPurpose(cert *x509.Certificate, purpose Purpose) bool {
 			return false
 		}
 		for _, eku := range cert.ExtKeyUsage {
-			if eku == x509.ExtKeyUsageClientAuth || eku == x509.ExtKeyUsageAny {
+			if eku == x509.ExtKeyUsageClientAuth {
 				return true
 			}
 		}
