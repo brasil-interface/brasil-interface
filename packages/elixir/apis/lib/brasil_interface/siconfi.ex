@@ -246,9 +246,10 @@ defmodule BrasilInterface.Siconfi do
     with {:ok, body} <- Http.get_json(client, page_path, nil, true, "siconfi.R9"),
          {:ok, items, has_more} <- unwrap_page(fun, body) do
       if has_more do
-        do_fetch_all(client, fun, path, offset + length(items), page + 1, acc ++ items)
+        do_fetch_all(client, fun, path, offset + length(items), page + 1, [items | acc])
       else
-        {:ok, acc ++ items}
+        pages = Enum.reverse([items | acc])
+        {:ok, Enum.concat(pages)}
       end
     end
   end

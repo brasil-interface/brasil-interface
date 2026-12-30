@@ -55,6 +55,9 @@ String? _annexOpt(String fn, String? value) {
       'annex is over 256 code points',
     );
   }
+  if (!wellFormed(value)) {
+    throw badArgument(fn, 'annex', 'siconfi.R7', 'annex must be valid text');
+  }
   final text = trim(value);
   if (text.isEmpty) {
     throw badArgument(fn, 'annex', 'siconfi.R7', 'annex is empty');
@@ -63,15 +66,8 @@ String? _annexOpt(String fn, String? value) {
 }
 
 String _powerArg(String fn, String value) {
-  if (value.runes.length > 256) {
-    throw badArgument(
-      fn,
-      'power',
-      'siconfi.R5',
-      'power is over 256 code points',
-    );
-  }
-  final text = trim(value).toUpperCase();
+  final text = trim(underCap(fn, 'power', value, rule: 'siconfi.R5'))
+      .toUpperCase();
   if (!_powers.contains(text)) {
     throw badArgument(
       fn,

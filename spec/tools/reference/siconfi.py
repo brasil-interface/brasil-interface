@@ -210,6 +210,12 @@ def _dca_entry(item: object) -> dict[str, Any]:
     }
 
 
+def _choice(raw: object, allowed: dict[str, str]) -> str:
+    if not isinstance(raw, str) or raw not in allowed:
+        raise RefError(kind="invalid_argument")
+    return allowed[raw]
+
+
 def _enc(value: str) -> str:
     return quote(value, safe="-._~")
 
@@ -226,7 +232,7 @@ def answer(contract: dict[str, Any], case: dict[str, Any], http: Http) -> dict[s
         return {"returns": [_entity(x) for x in _fetch_all(http, f"{base}{PREFIX}/entes")]}
 
     if op == "getRreo":
-        stmt = RREO_STATEMENTS[opts.get("statementType", "standard")]
+        stmt = _choice(opts.get("statementType", "standard"), RREO_STATEMENTS)
         annex = _annex_opt(opts)
         year = _whole_arg(a[0], YEAR_MIN, YEAR_MAX)
         period = _whole_arg(a[1], 1, 6)
@@ -240,9 +246,8 @@ def answer(contract: dict[str, Any], case: dict[str, Any], http: Http) -> dict[s
         return {"returns": [_rreo_entry(x) for x in _fetch_all(http, url)]}
 
     if op == "getRgf":
-        periodicity_key = opts.get("periodicity", "quadrimestral")
-        periodicity = PERIODICITIES[periodicity_key]
-        stmt = RGF_STATEMENTS[opts.get("statementType", "standard")]
+        periodicity = _choice(opts.get("periodicity", "quadrimestral"), PERIODICITIES)
+        stmt = _choice(opts.get("statementType", "standard"), RGF_STATEMENTS)
         annex = _annex_opt(opts)
         year = _whole_arg(a[0], YEAR_MIN, YEAR_MAX)
         period_max = 3 if periodicity == "Q" else 2
