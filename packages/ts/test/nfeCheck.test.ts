@@ -95,5 +95,65 @@ describe("nfeCheck", () => {
         itemTotalCents: 2500,
       }),
     ).toEqual(["invalid_ncm", "invalid_cfop", "invalid_tax_situation", "item_total_mismatch"]);
+    for (const bad of [
+      { quantity: 1 as unknown as string, unitPrice: "10.00", itemTotalCents: 1000 },
+      { quantity: "1,5", unitPrice: "10.00", itemTotalCents: 1500 },
+      { quantity: "123456789012", unitPrice: "1", itemTotalCents: 0 },
+      { quantity: "1.12345", unitPrice: "1", itemTotalCents: 0 },
+      { quantity: "1", unitPrice: "1.00", itemTotalCents: -1 },
+    ]) {
+      expect(
+        nfeCheck.checkItem({
+          ncmCode: "01012100",
+          cfopCode: "5102",
+          taxSituation: "000",
+          ...bad,
+        }),
+      ).toEqual(["invalid_amount"]);
+    }
+    expect(
+      nfeCheck.checkItem({
+        ncmCode: "01012100",
+        cfopCode: "5102",
+        taxSituation: "000",
+        quantity: "1",
+        unitPrice: "0.005",
+        itemTotalCents: 0,
+      }),
+    ).toEqual([]);
+    expect(
+      nfeCheck.checkItem({
+        ncmCode: "01012100",
+        cfopCode: "5102",
+        taxSituation: "000",
+        quantity: "3",
+        unitPrice: "0.005",
+        itemTotalCents: 2,
+      }),
+    ).toEqual([]);
+    expect(
+      nfeCheck.check({
+        accessKey: "35260747300005000101550010000000011000000013",
+        issuerCnpj: "47.300.005/0001-01",
+        recipientDocument: "123",
+        productsTotalCents: -1,
+        discountCents: 0,
+        icmsDesonCents: 0,
+        additionsCents: 0,
+        invoiceTotalCents: 0,
+      }),
+    ).toEqual(["invalid_recipient_document", "negative_amount"]);
+    expect(
+      nfeCheck.check({
+        accessKey: "bad",
+        issuerCnpj: "bad",
+        recipientDocument: "",
+        productsTotalCents: 100,
+        discountCents: 0,
+        icmsDesonCents: 0,
+        additionsCents: 0,
+        invoiceTotalCents: 99,
+      }),
+    ).toEqual(["invalid_access_key", "invalid_issuer_cnpj", "total_mismatch"]);
   });
 });
