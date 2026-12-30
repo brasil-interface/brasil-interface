@@ -3,6 +3,12 @@ import type { AddressInfo } from "node:net";
 import { describe, expect, it } from "vitest";
 import * as ipeadata from "../src/domains/ipeadata.js";
 
+const FULL_META =
+  '{"SERCODIGO":"S","SERNOME":"Name","SERCOMENTARIO":null,' +
+  '"SERATUALIZACAO":"2026-01-01T00:00:00Z","BASNOME":"Macro","FNTSIGLA":"IBGE",' +
+  '"FNTNOME":"IBGE","FNTURL":"www.ibge.gov.br","PERNOME":"Mensal","UNINOME":"-",' +
+  '"MULNOME":null,"SERSTATUS":"A","TEMCODIGO":9,"PAICODIGO":"BRA","SERNUMERICA":false}';
+
 async function serve(
   body: string,
   status = 200,
@@ -27,7 +33,23 @@ async function serve(
   };
 }
 
-describe("ipeadata encoding and parsing", () => {
+async function fetchError(kind: "meta" | "vals", body: string): Promise<unknown> {
+  const srv = await serve(body);
+  try {
+    if (kind === "meta") {
+      await ipeadata.getMetadata("S", { baseUrl: srv.baseUrl });
+    } else {
+      await ipeadata.getValues("S", { baseUrl: srv.baseUrl });
+    }
+    return undefined;
+  } catch (error) {
+    return error;
+  } finally {
+    srv.close();
+  }
+}
+
+describe("ipeadata encoding and values", () => {
   it("encodes single quotes doubled and RFC 3986 punctuation", async () => {
     const { baseUrl, seen, close } = await serve('{"value":[]}');
     try {
@@ -42,36 +64,98 @@ describe("ipeadata encoding and parsing", () => {
     }
   });
 
-  it("expands scientific notation without float rounding", async () => {
+  it("expands scientific notation, integers, zeros, negatives, and nulls", async () => {
     const payload =
-      '{"value":[{"SERCODIGO":"S","VALDATA":"1979-12-01T00:00:00-02:00","VALVALOR":7.6183E-09,"NIVNOME":"","TERCODIGO":""},{"SERCODIGO":"S","VALDATA":"1980-01-01","VALVALOR":1.23e4,"NIVNOME":"","TERCODIGO":""},{"SERCODIGO":"S","VALDATA":"1980-02-01","VALVALOR":-0.0,"NIVNOME":"","TERCODIGO":""},{"SERCODIGO":"S","VALDATA":"1980-03-01","VALVALOR":null,"NIVNOME":"","TERCODIGO":""}]}';
+      '{"value":[' +
+      '{"SERCODIGO":"S","VALDATA":"1979-12-01T00:00:00-02:00","VALVALOR":7.6183E-09,"NIVNOME":"","TERCODIGO":""},' +
+      '{"SERCODIGO":"S","VALDATA":"1980-01-01","VALVALOR":1.23e4,"NIVNOME":"","TERCODIGO":""},' +
+      '{"SERCODIGO":"S","VALDATA":"1980-02-01","VALVALOR":-0.0,"NIVNOME":"","TERCODIGO":""},' +
+      '{"SERCODIGO":"S","VALDATA":"1980-03-01","VALVALOR":null,"NIVNOME":"","TERCODIGO":""},' +
+      '{"SERCODIGO":"S","VALDATA":"1980-04-01","VALVALOR":64360,"NIVNOME":"E","TERCODIGO":"1"},' +
+      '{"SERCODIGO":"S","VALDATA":"1980-05-01","VALVALOR":12.50,"NIVNOME":"","TERCODIGO":""},' +
+      '{"SERCODIGO":"S","VALDATA":"1980-06-01","VALVALOR":12.0,"NIVNOME":"","TERCODIGO":""},' +
+      '{"SERCODIGO":"S","VALDATA":"1980-07-01","VALVALOR":0,"NIVNOME":"","TERCODIGO":""},' +
+      '{"SERCODIGO":"S","VALDATA":"1980-08-01","VALVALOR":0.5,"NIVNOME":"","TERCODIGO":""}' +
+      "]}";
     const { baseUrl, close } = await serve(payload);
     try {
       const rows = await ipeadata.getValues("S", { baseUrl });
-      expect(rows.map((r) => r.value)).toEqual(["0.0000000076183", "12300", "0", null]);
+      expect(rows.map((r) => r.value)).toEqual([
+        "0.0000000076183",
+        "12300",
+        "0",
+        null,
+        "64360",
+        "12.5",
+        "12",
+        "0",
+        "0.5",
+      ]);
     } finally {
       close();
     }
   });
+});
 
-  it("rejects out-of-range exponents and missing keys as upstream", async () => {
-    const badExp = await serve(
-      '{"value":[{"SERCODIGO":"S","VALDATA":"2024-01-01","VALVALOR":1e325,"NIVNOME":"","TERCODIGO":""}]}',
-    );
+describe("ipeadata metadata and errors", () => {
+  it("handles lone surrogate, 404, and false/null numeric metadata", async () => {
+    await expect(ipeadata.getMetadata("\uD800")).rejects.toMatchObject({
+      kind: "invalid_input",
+      rule: "ipeadata.R1",
+    });
+    const notFound = await serve("{}", 404);
     try {
-      await expect(ipeadata.getValues("S", { baseUrl: badExp.baseUrl })).rejects.toMatchObject({
-        kind: "upstream",
+      await expect(ipeadata.getMetadata("S", { baseUrl: notFound.baseUrl })).rejects.toMatchObject({
+        kind: "not_found",
       });
     } finally {
-      badExp.close();
+      notFound.close();
     }
-    const missingKey = await serve('{"value":[{"SERCODIGO":"A"}]}');
+    const meta = await serve(`{"value":[${FULL_META}]}`);
     try {
-      await expect(
-        ipeadata.getMetadata("A", { baseUrl: missingKey.baseUrl }),
-      ).rejects.toMatchObject({ kind: "upstream" });
+      expect((await ipeadata.getMetadata("S", { baseUrl: meta.baseUrl }))?.numeric).toBe(false);
     } finally {
-      missingKey.close();
+      meta.close();
+    }
+    const metaNull = await serve(`{"value":[${FULL_META.replace("false", "null")}]}`);
+    try {
+      expect((await ipeadata.getMetadata("S", { baseUrl: metaNull.baseUrl }))?.numeric).toBeNull();
+    } finally {
+      metaNull.close();
+    }
+  });
+
+  it("rejects malformed envelopes, metadata fields, dates, and numeric tokens", async () => {
+    const cases: readonly (readonly ["meta" | "vals", string])[] = [
+      ["meta", "{}"],
+      ["meta", '{"value":[{"SERCODIGO":"A"}]}'],
+      ["meta", `{"value":[${FULL_META.replace("false", '"yes"')}]}`],
+      ["meta", `{"value":[${FULL_META.replace('"TEMCODIGO":9', '"TEMCODIGO":1.5')}]}`],
+      ["meta", `{"value":[${FULL_META.replace('"TEMCODIGO":9', '"TEMCODIGO":2147483648')}]}`],
+      [
+        "vals",
+        '{"value":[{"SERCODIGO":"S","VALDATA":123,"VALVALOR":1,"NIVNOME":"","TERCODIGO":""}]}',
+      ],
+      [
+        "vals",
+        '{"value":[{"SERCODIGO":"S","VALDATA":"bad","VALVALOR":1,"NIVNOME":"","TERCODIGO":""}]}',
+      ],
+      [
+        "vals",
+        '{"value":[{"SERCODIGO":"S","VALDATA":"2024-01-01","VALVALOR":"1","NIVNOME":"","TERCODIGO":""}]}',
+      ],
+      [
+        "vals",
+        '{"value":[{"SERCODIGO":"S","VALDATA":"2024-01-01","VALVALOR":{},"NIVNOME":"","TERCODIGO":""}]}',
+      ],
+      [
+        "vals",
+        '{"value":[{"SERCODIGO":"S","VALDATA":"2024-01-01","VALVALOR":1e325,"NIVNOME":"","TERCODIGO":""}]}',
+      ],
+    ];
+    const errors = await Promise.all(cases.map(([kind, body]) => fetchError(kind, body)));
+    for (const error of errors) {
+      expect(error).toMatchObject({ kind: "upstream" });
     }
   });
 });

@@ -10,6 +10,13 @@ import pytest
 
 from brasil_interface_apis import ApiErrorKind, BrasilInterfaceApiError, ipeadata
 
+_META = (
+    '{"SERCODIGO":"S","SERNOME":"Name","SERCOMENTARIO":null,'
+    '"SERATUALIZACAO":"2026-01-01T00:00:00Z","BASNOME":"Macro","FNTSIGLA":"IBGE",'
+    '"FNTNOME":"IBGE","FNTURL":"www.ibge.gov.br","PERNOME":"Mensal","UNINOME":"-",'
+    '"MULNOME":null,"SERSTATUS":"A","TEMCODIGO":9,"PAICODIGO":"BRA","SERNUMERICA":false}'
+)
+
 
 def _serve(body: str, status: int = 200) -> tuple[str, list[str], socket.socket, threading.Thread]:
     seen: list[str] = []
@@ -66,13 +73,24 @@ def test_expands_scientific_notation_and_null() -> None:
         '{"SERCODIGO":"S","VALDATA":"1979-12-01T00:00:00-02:00","VALVALOR":7.6183E-09,"NIVNOME":"","TERCODIGO":""},'
         '{"SERCODIGO":"S","VALDATA":"1980-01-01","VALVALOR":1.23e4,"NIVNOME":"","TERCODIGO":""},'
         '{"SERCODIGO":"S","VALDATA":"1980-02-01","VALVALOR":-0.0,"NIVNOME":"","TERCODIGO":""},'
-        '{"SERCODIGO":"S","VALDATA":"1980-03-01","VALVALOR":null,"NIVNOME":"","TERCODIGO":""}'
+        '{"SERCODIGO":"S","VALDATA":"1980-03-01","VALVALOR":null,"NIVNOME":"","TERCODIGO":""},'
+        '{"SERCODIGO":"S","VALDATA":"1980-04-01","VALVALOR":64360,"NIVNOME":"E","TERCODIGO":"1"},'
+        '{"SERCODIGO":"S","VALDATA":"1980-05-01","VALVALOR":12.50,"NIVNOME":"","TERCODIGO":""},'
+        '{"SERCODIGO":"S","VALDATA":"1980-06-01","VALVALOR":12.0,"NIVNOME":"","TERCODIGO":""}'
         "]}"
     )
     base, _seen, srv, thread = _serve(payload)
     try:
         rows = ipeadata.get_values("S", base_url=base)
-        assert [r.value for r in rows] == ["0.0000000076183", "12300", "0", None]
+        assert [r.value for r in rows] == [
+            "0.0000000076183",
+            "12300",
+            "0",
+            None,
+            "64360",
+            "12.5",
+            "12",
+        ]
     finally:
         srv.close()
         thread.join(timeout=1)
@@ -101,6 +119,43 @@ def test_rejects_trailing_newline_date_and_lone_surrogate_rule() -> None:
 
     base, _seen, srv, thread = _serve(
         '{"value":[{"SERCODIGO":"S","VALDATA":"2024-01-01\\n","VALVALOR":1.0,"NIVNOME":"","TERCODIGO":""}]}',
+    )
+    try:
+        with pytest.raises(BrasilInterfaceApiError) as err:
+            ipeadata.get_values("S", base_url=base)
+        assert err.value.kind == ApiErrorKind.UPSTREAM
+    finally:
+        srv.close()
+        thread.join(timeout=1)
+
+
+def test_metadata_and_value_edge_shapes() -> None:
+    """Verify null/bad bool, int32 bounds, and invalid numeric tokens."""
+    for body in [
+        '{"value":[' + _META.replace("false", '"yes"') + "]}",
+        '{"value":[' + _META.replace('"TEMCODIGO":9', '"TEMCODIGO":1.5') + "]}",
+        '{"value":[' + _META.replace('"TEMCODIGO":9', '"TEMCODIGO":2147483648') + "]}",
+    ]:
+        base, _seen, srv, thread = _serve(body)
+        try:
+            with pytest.raises(BrasilInterfaceApiError) as err:
+                ipeadata.get_metadata("S", base_url=base)
+            assert err.value.kind == ApiErrorKind.UPSTREAM
+        finally:
+            srv.close()
+            thread.join(timeout=1)
+
+    base, _seen, srv, thread = _serve('{"value":[' + _META.replace("false", "null") + "]}")
+    try:
+        got = ipeadata.get_metadata("S", base_url=base)
+        assert got is not None
+        assert got.numeric is None
+    finally:
+        srv.close()
+        thread.join(timeout=1)
+
+    base, _seen, srv, thread = _serve(
+        '{"value":[{"SERCODIGO":"S","VALDATA":"2024-01-01","VALVALOR":"1","NIVNOME":"","TERCODIGO":""}]}',
     )
     try:
         with pytest.raises(BrasilInterfaceApiError) as err:

@@ -50,6 +50,7 @@ class IpeadataTest < Minitest::Test
               "]}"
     serve(payload) do |base, _seen|
       rows = BrasilInterface::Ipeadata.get_values("S", base_url: base)
+
       assert_equal ["0.0000000076183", "12300", "0", nil], rows.map(&:value)
     end
   end

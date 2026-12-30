@@ -4,6 +4,30 @@ import 'dart:io';
 import 'package:brasil_interface_apis/ipeadata.dart' as ipeadata;
 import 'package:test/test.dart';
 
+Future<void> _expectUpstream(
+  String body,
+  Future<Object?> Function(String baseUrl) call,
+) async {
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  addTearDown(server.close);
+  server.listen((req) {
+    req.response.headers.contentType = ContentType.json;
+    req.response.write(body);
+    unawaited(req.response.close());
+  });
+  final base = 'http://127.0.0.1:${server.port}';
+  await expectLater(
+    () => call(base),
+    throwsA(
+      isA<ipeadata.BrasilInterfaceApiException>().having(
+        (e) => e.kind,
+        'kind',
+        ipeadata.ErrorKind.upstream,
+      ),
+    ),
+  );
+}
+
 void main() {
   test('encodes quotes and expands scientific notation', () async {
     final seen = <String>[];
@@ -51,27 +75,28 @@ void main() {
     );
   });
 
-  test('rejects signed minimum exponent as upstream', () async {
-    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    addTearDown(server.close);
-    server.listen((req) {
-      req.response.headers.contentType = ContentType.json;
-      req.response.write(
-        '{"value":[{"SERCODIGO":"S","VALDATA":"2024-01-01",'
-        '"VALVALOR":1e-9223372036854775808,"NIVNOME":"","TERCODIGO":""}]}',
-      );
-      unawaited(req.response.close());
-    });
-    final base = 'http://127.0.0.1:${server.port}';
-    await expectLater(
-      () => ipeadata.getValues('S', baseUrl: base),
-      throwsA(
-        isA<ipeadata.BrasilInterfaceApiException>().having(
-          (e) => e.kind,
-          'kind',
-          ipeadata.ErrorKind.upstream,
-        ),
-      ),
+  test('rejects invalid numeric, date, and boolean shapes', () async {
+    await _expectUpstream(
+      '{"value":[{"SERCODIGO":"S","VALDATA":"2024-01-01",'
+      '"VALVALOR":1e-9223372036854775808,"NIVNOME":"","TERCODIGO":""}]}',
+      (base) => ipeadata.getValues('S', baseUrl: base),
+    );
+    await _expectUpstream(
+      '{"value":[{"SERCODIGO":"S","VALDATA":"2024-01-01",'
+      '"VALVALOR":"1","NIVNOME":"","TERCODIGO":""}]}',
+      (base) => ipeadata.getValues('S', baseUrl: base),
+    );
+    await _expectUpstream(
+      '{"value":[{"SERCODIGO":"S","VALDATA":"bad",'
+      '"VALVALOR":1,"NIVNOME":"","TERCODIGO":""}]}',
+      (base) => ipeadata.getValues('S', baseUrl: base),
+    );
+    await _expectUpstream(
+      '{"value":[{"SERCODIGO":"S","SERNOME":null,"SERCOMENTARIO":null,'
+      '"SERATUALIZACAO":null,"BASNOME":null,"FNTSIGLA":null,"FNTNOME":null,'
+      '"FNTURL":null,"PERNOME":null,"UNINOME":null,"MULNOME":null,'
+      '"SERSTATUS":null,"TEMCODIGO":1,"PAICODIGO":null,"SERNUMERICA":"yes"}]}',
+      (base) => ipeadata.getMetadata('S', baseUrl: base),
     );
   });
 }

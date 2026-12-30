@@ -43,9 +43,17 @@ List<Map<String, Object?>> _loadCases() {
       'brasilApi',
       'cep.apis',
       'ibge',
+      'ipeadata',
       'siconfi',
     ],
-    'tools/replay/cases': ['bcbSgs', 'brasilApi', 'cep', 'ibge', 'siconfi'],
+    'tools/replay/cases': [
+      'bcbSgs',
+      'brasilApi',
+      'cep',
+      'ibge',
+      'ipeadata',
+      'siconfi',
+    ],
   };
   for (final dir in stems.keys) {
     for (final stem in stems[dir]!) {

@@ -198,8 +198,7 @@ String? _plainDecimal(
   if (value is! Map<String, Object?> || value.length != 1) throw mismatch(fn);
   final token = value[numberKey];
   if (token is! String) throw mismatch(fn);
-  final m = _decimalToken.firstMatch(token);
-  if (m == null) throw mismatch(fn);
+  final m = _decimalToken.firstMatch(token)!;
   final sign = m.group(1)!;
   final intPart = m.group(2)!;
   final fracPart = m.group(3) ?? '';

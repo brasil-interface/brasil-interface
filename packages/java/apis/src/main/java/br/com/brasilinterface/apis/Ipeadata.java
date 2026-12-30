@@ -1,5 +1,6 @@
 package br.com.brasilinterface.apis;
 
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HexFormat;
@@ -17,8 +18,6 @@ public final class Ipeadata {
   private static final int MAX_EXP = 324;
   private static final Pattern UNRESERVED = Pattern.compile("[A-Za-z0-9._~-]");
   private static final Pattern INT_TEXT = Pattern.compile("-?[0-9]+");
-  private static final Pattern DECIMAL_TOKEN =
-      Pattern.compile("(-?)([0-9]+)(?:\\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?");
   private static final Pattern DATE_PREFIX =
       Pattern.compile("^([0-9]{4}-[0-9]{2}-[0-9]{2})(?:\\z|T)");
   private static final String[] META_FIELDS = {
@@ -206,50 +205,22 @@ public final class Ipeadata {
     if (!(value instanceof Json.NumberText number)) {
       throw Http.mismatch(fn);
     }
-    Matcher m = DECIMAL_TOKEN.matcher(number.text());
-    if (!m.matches()) {
-      throw Http.mismatch(fn);
-    }
-    String intPart = m.group(2);
-    String fracPart = m.group(3) == null ? "" : m.group(3);
-    String expStr = m.group(4);
-    int exp = 0;
-    if (expStr != null) {
+    String text = number.text();
+    int expIndex = Math.max(text.indexOf('e'), text.indexOf('E'));
+    if (expIndex >= 0) {
+      String expStr = text.substring(expIndex + 1);
       String expDigits =
           expStr.startsWith("+") || expStr.startsWith("-") ? expStr.substring(1) : expStr;
       if (expDigits.replaceFirst("^0+", "").length() > 4) {
         throw Http.mismatch(fn);
       }
-      exp = Integer.parseInt(expStr);
-      if (Math.abs(exp) > MAX_EXP) {
+      int exp = Integer.parseInt(expStr);
+      if (exp < -MAX_EXP || exp > MAX_EXP) {
         throw Http.mismatch(fn);
       }
     }
-    String digits = intPart + fracPart;
-    int point = intPart.length() + exp;
-    String out;
-    if (point <= 0) {
-      out = "0." + "0".repeat(-point) + digits;
-    } else if (point >= digits.length()) {
-      out = digits + "0".repeat(point - digits.length());
-    } else {
-      out = digits.substring(0, point) + "." + digits.substring(point);
-    }
-    int dot = out.indexOf('.');
-    if (dot >= 0) {
-      String head = out.substring(0, dot).replaceFirst("^0+", "");
-      if (head.isEmpty()) {
-        head = "0";
-      }
-      String tail = out.substring(dot + 1).replaceFirst("0+$", "");
-      out = tail.isEmpty() ? head : head + "." + tail;
-    } else {
-      out = out.replaceFirst("^0+", "");
-      if (out.isEmpty()) {
-        out = "0";
-      }
-    }
-    return Optional.of("0".equals(out) ? "0" : m.group(1) + out);
+    BigDecimal bd = new BigDecimal(text).stripTrailingZeros();
+    return Optional.of(bd.signum() == 0 ? "0" : bd.toPlainString());
   }
 
   private static SeriesMetadata metadataOf(String fn, Object raw) {

@@ -1,8 +1,8 @@
-import { badArgument, badInput, BrasilInterfaceApiError } from "../errors.js";
+import { BrasilInterfaceApiError, badArgument, badInput } from "../errors.js";
 import { type ClientOptions, clientOf, get, jsonOf } from "../http.js";
 import { parseDay } from "../isoDate.js";
 import { Item, mismatch, NUMBER_KEY } from "../reply.js";
-import { trimmed, withinCap, wellFormed } from "../text.js";
+import { trimmed, wellFormed, withinCap } from "../text.js";
 
 /** Metadata of one IPEADATA series (ipeadata.R3). Missing keys raise `upstream`; `null` maps to `null`. */
 export interface SeriesMetadata {
@@ -132,12 +132,12 @@ function plainDecimal(fn: string, value: unknown): string | null {
   if (groups === undefined) {
     throw mismatch(fn);
   }
-  const sign = groups["sign"] ?? "";
-  const intPart = groups["int"] ?? "";
+  const sign = String(groups["sign"]);
+  const intPart = String(groups["int"]);
   const fracPart = groups["frac"] ?? "";
   const expStr = groups["exp"];
   const exp = expStr === undefined ? 0 : Number.parseInt(expStr, 10);
-  if (!Number.isFinite(exp) || Math.abs(exp) > MAX_EXP) {
+  if (exp < -MAX_EXP || exp > MAX_EXP) {
     throw mismatch(fn);
   }
   const digits = intPart + fracPart;
@@ -158,8 +158,8 @@ function isoDatePrefix(fn: string, value: unknown): string {
   if (typeof value !== "string") {
     throw mismatch(fn);
   }
-  const day = DATE_PREFIX.exec(value)?.groups?.["day"] ?? "";
-  if (day === "" || parseDay(day) === undefined) {
+  const day = DATE_PREFIX.exec(value)?.groups?.["day"];
+  if (day === undefined || parseDay(day) === undefined) {
     throw mismatch(fn);
   }
   return day;

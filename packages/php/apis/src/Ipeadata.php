@@ -73,11 +73,11 @@ final class Ipeadata
     {
         $body = Http::getJson($client, $path, null, true, 'ipeadata.R6');
         $value = $body instanceof \stdClass ? ($body->value ?? null) : null;
-        if (!\is_array($value) || !\array_is_list($value)) {
+        if (!\is_array($value)) {
             throw Http::upstream($fn, 'the reply has an unknown shape');
         }
 
-        return $value;
+        return \array_values($value);
     }
 
     private static function seriesCodeOf(string $fn, string $value): string

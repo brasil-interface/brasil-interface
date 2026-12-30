@@ -215,11 +215,6 @@ public static class Ipeadata
         }
 
         Match m = DecimalToken.Match(value.GetRawText());
-        if (!m.Success)
-        {
-            throw Item.Mismatch(fn);
-        }
-
         string sign = m.Groups[1].Value;
         string intPart = m.Groups[2].Value;
         string fracPart = m.Groups[3].Success ? m.Groups[3].Value : string.Empty;

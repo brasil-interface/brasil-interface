@@ -4,6 +4,7 @@
 import re
 import urllib.parse
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Final
 
 from brasil_interface_apis._decimal import decimal_of
@@ -42,7 +43,6 @@ _INT32_MIN: Final = -(2**31)
 _INT32_MAX: Final = 2**31 - 1
 _MAX_EXP: Final = 324
 _INT_RE: Final = re.compile(r"-?[0-9]+")
-_DECIMAL_TOKEN: Final = re.compile(r"^(-?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?$")
 _DATE_PREFIX: Final = re.compile(r"^([0-9]{4}-[0-9]{2}-[0-9]{2})(?:\Z|T)")
 
 
@@ -134,35 +134,18 @@ def _plain_decimal(fn: str, raw: dict[str, object], name: str) -> str | None:
     if value is None:
         return None
     if type(value) is int:
-        token = str(value)
-    elif isinstance(value, JsonNumber):
-        token = value.text
-    else:
+        return str(value)
+    if not isinstance(value, JsonNumber):
         raise mismatch(fn)
-    match = _DECIMAL_TOKEN.fullmatch(token)
-    if match is None:
+    token = value.text
+    exp_idx = max(token.find("e"), token.find("E"))
+    if exp_idx >= 0 and abs(int(token[exp_idx + 1 :])) > _MAX_EXP:
         raise mismatch(fn)
-    sign, int_part, frac_part, exp_str = match.groups()
-    frac = frac_part or ""
-    exp = int(exp_str) if exp_str is not None else 0
-    if abs(exp) > _MAX_EXP:
-        raise mismatch(fn)
-    digits = int_part + frac
-    point = len(int_part) + exp
-    if point <= 0:
-        out = "0." + ("0" * (-point)) + digits
-    elif point >= len(digits):
-        out = digits + ("0" * (point - len(digits)))
-    else:
-        out = digits[:point] + "." + digits[point:]
-    if "." in out:
-        head, tail = out.split(".", 1)
-        head = head.lstrip("0") or "0"
-        tail = tail.rstrip("0")
-        out = f"{head}.{tail}" if tail else head
-    else:
-        out = out.lstrip("0") or "0"
-    return "0" if out == "0" else f"{sign}{out}"
+    dec = Decimal(token)
+    if dec == 0:
+        return "0"
+    out = f"{dec:f}"
+    return out.rstrip("0").rstrip(".") if "." in out else out
 
 
 def _iso_date_prefix(fn: str, raw: dict[str, object], name: str) -> str:

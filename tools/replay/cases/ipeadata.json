@@ -194,17 +194,7 @@
      "headers": {
       "content-type": "application/json"
      },
-     "body": {
-      "value": [
-       {
-        "SERCODIGO": "S",
-        "VALDATA": "2024-01-01T00:00:00Z",
-        "VALVALOR": 1e325,
-        "NIVNOME": "",
-        "TERCODIGO": ""
-       }
-      ]
-     }
+     "body": "{\"value\":[{\"SERCODIGO\":\"S\",\"VALDATA\":\"2024-01-01T00:00:00Z\",\"VALVALOR\":1e325,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"}]}"
     }
    }
   ]
