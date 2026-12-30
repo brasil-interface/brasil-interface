@@ -283,15 +283,17 @@ fn extract_icp_holder(parsed: &ParsedCert) -> (String, Option<String>, Option<St
                 let Some(val) = decode_any_string(&other.value) else {
                     continue;
                 };
-                if other.type_id == OID_ICP_CPF && val.len() >= 19 {
-                    let cand = &val[8..19];
-                    if cand.bytes().all(|b| b.is_ascii_digit()) {
-                        cpf_pf = Some(cand.to_string());
+                if other.type_id == OID_ICP_CPF {
+                    if let Some(cand) = val.get(8..19) {
+                        if cand.bytes().all(|b| b.is_ascii_digit()) {
+                            cpf_pf = Some(cand.to_string());
+                        }
                     }
-                } else if other.type_id == OID_ICP_CPF_RESP && val.len() >= 19 {
-                    let cand = &val[8..19];
-                    if cand.bytes().all(|b| b.is_ascii_digit()) {
-                        cpf_resp = Some(cand.to_string());
+                } else if other.type_id == OID_ICP_CPF_RESP {
+                    if let Some(cand) = val.get(8..19) {
+                        if cand.bytes().all(|b| b.is_ascii_digit()) {
+                            cpf_resp = Some(cand.to_string());
+                        }
                     }
                 } else if other.type_id == OID_ICP_CNPJ {
                     let up = val.to_ascii_uppercase();

@@ -203,7 +203,14 @@ public static class IcpCertificate
             {
                 foreach (var im in intermediatesPem)
                 {
-                    chain.ChainPolicy.ExtraStore.Add(X509Certificate2.CreateFromPem(im));
+                    try
+                    {
+                        chain.ChainPolicy.ExtraStore.Add(X509Certificate2.CreateFromPem(im));
+                    }
+                    catch (CryptographicException)
+                    {
+                        // Ignore unreadable extra intermediates
+                    }
                 }
             }
         }
@@ -308,7 +315,7 @@ public static class IcpCertificate
                         var valTag = valReader.PeekTag();
                         string text = valTag.TagValue == (int)UniversalTagNumber.OctetString
                             ? Encoding.UTF8.GetString(valReader.ReadOctetString()).Trim()
-                            : Encoding.UTF8.GetString(valReader.ReadEncodedValue().Span).Trim();
+                            : valReader.ReadCharacterString((UniversalTagNumber)valTag.TagValue).Trim();
                         if ((oid == OidIcpCpf || oid == OidIcpCpfResp) && text.Length >= 19)
                         {
                             var cand = text.Substring(8, 11);

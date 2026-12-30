@@ -100,7 +100,7 @@ module BrasilInterface
         store = OpenSSL::X509::Store.new
         store.time = check_time
         (roots_pem || Roots::DEFAULT_PEM).each { |r| store.add_cert(OpenSSL::X509::Certificate.new(r)) }
-        intermediates = intermediates_pem.map { |im| OpenSSL::X509::Certificate.new(im) }
+        intermediates = IcpAttributes.parse_optional_certs(intermediates_pem)
         ctx = OpenSSL::X509::StoreContext.new(store, cert, intermediates)
         return [false, map_store_error(ctx.error)] unless ctx.verify
 

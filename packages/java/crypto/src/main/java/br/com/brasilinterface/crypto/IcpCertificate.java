@@ -17,7 +17,9 @@ import java.security.interfaces.RSAPublicKey;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
@@ -103,7 +105,8 @@ public final class IcpCertificate {
       return Instant.now();
     }
     try {
-      return LocalDate.parse(now).atStartOfDay(ZoneOffset.UTC).toInstant();
+      DateTimeFormatter fmt = DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
+      return LocalDate.parse(now, fmt).atStartOfDay(ZoneOffset.UTC).toInstant();
     } catch (DateTimeParseException ex) {
       throw new BrasilInterfaceCryptoException(
           BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT,
@@ -163,7 +166,11 @@ public final class IcpCertificate {
       List<X509Certificate> storeCerts = new ArrayList<>();
       storeCerts.add(cert);
       for (String im : intermediatesPem) {
-        storeCerts.add(parseCert(im));
+        try {
+          storeCerts.add(parseCert(im));
+        } catch (BrasilInterfaceCryptoException ignored) {
+          // Ignore unreadable extra intermediates
+        }
       }
       X509CertSelector target = new X509CertSelector();
       target.setCertificate(cert);

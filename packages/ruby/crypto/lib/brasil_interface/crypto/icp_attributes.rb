@@ -26,6 +26,14 @@ module BrasilInterface
 
       module_function
 
+      def parse_optional_certs(pems)
+        pems.filter_map do |pem|
+          OpenSSL::X509::Certificate.new(pem)
+        rescue OpenSSL::X509::CertificateError
+          nil
+        end
+      end
+
       def matches_purpose?(cert, purpose)
         return true if purpose == :any
 

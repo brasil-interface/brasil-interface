@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from enum import StrEnum
@@ -113,6 +114,14 @@ def inspect_certificate(
 def _parse_now(now: str | None) -> datetime:
     if now is None:
         return datetime.now(timezone.utc)
+    if not isinstance(now, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", now):
+        raise BrasilInterfaceCryptoError(
+            CryptoErrorKind.INVALID_ARGUMENT,
+            "icpCertificate.inspect",
+            "now must be YYYY-MM-DD",
+            "C-SIG-10",
+            field="now",
+        )
     try:
         d = date.fromisoformat(now)
     except (TypeError, ValueError) as exc:
