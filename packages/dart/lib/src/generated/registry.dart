@@ -25,6 +25,7 @@ import 'package:brasil_interface/src/generated/registry/cst_ibs_cbs.dart';
 import 'package:brasil_interface/src/generated/registry/cte_key.dart';
 import 'package:brasil_interface/src/generated/registry/currency.dart';
 import 'package:brasil_interface/src/generated/registry/date.dart';
+import 'package:brasil_interface/src/generated/registry/document_scan.dart';
 import 'package:brasil_interface/src/generated/registry/email.dart';
 import 'package:brasil_interface/src/generated/registry/gtin.dart';
 import 'package:brasil_interface/src/generated/registry/iban.dart';
@@ -105,6 +106,7 @@ const Map<String, List<String>> declared = {
   ...cteKeyDeclared,
   ...currencyDeclared,
   ...dateDeclared,
+  ...documentScanDeclared,
   ...emailDeclared,
   ...gtinDeclared,
   ...ibanDeclared,
@@ -162,6 +164,7 @@ const Map<String, List<String>> params = {
   ...cteKeyParams,
   ...currencyParams,
   ...dateParams,
+  ...documentScanParams,
   ...emailParams,
   ...gtinParams,
   ...ibanParams,
@@ -267,6 +270,7 @@ final Map<String, Entry> registry = {
   ...cteKeyEntries,
   ...currencyEntries,
   ...dateEntries,
+  ...documentScanEntries,
   ...emailEntries,
   ...gtinEntries,
   ...ibanEntries,

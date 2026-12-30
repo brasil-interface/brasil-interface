@@ -20,6 +20,8 @@ brasili mcp
 
 `brasili data list` names the bundled data tables. `brasili data export <table> --format csv|json` prints one table with its provenance: CSV on stdout and the provenance on stderr, or one JSON object. `data export` covers the 18 tables that have a file in `spec/data` (the names `data list` prints). A closed pipe, as in `| head`, ends the command quietly with exit 0.
 
+`brasili scan [FILE]...` finds the CPFs and CNPJs in files or stdin and prints `file:line:column` and the mask of each, never the number. `--json` prints one object per line, and `--mask` prints the text with each document covered. It exits 0 when nothing is found, 1 when something is, and 2 when an input cannot be read.
+
 `brasili mcp` serves the tools over stdio. The `api_call` tool, which makes network requests, is offered only with `--allow-network`.
 
 ## Data licences

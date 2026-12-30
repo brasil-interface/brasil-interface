@@ -31,6 +31,7 @@ mod cst_ibs_cbs;
 mod cte_key;
 mod currency;
 mod date;
+mod document_scan;
 mod email;
 mod gtin;
 mod iban;
