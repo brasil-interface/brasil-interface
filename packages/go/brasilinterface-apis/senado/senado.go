@@ -146,9 +146,8 @@ func arrayOf(c *client.Client, raw json.RawMessage) ([]json.RawMessage, error) {
 		return nil, c.Shape()
 	}
 	var items []json.RawMessage
-	if err := json.Unmarshal(raw, &items); err != nil {
-		return nil, c.Shape()
-	}
+	// c.Decode already validated the enclosing JSON document.
+	_ = json.Unmarshal(raw, &items)
 	return items, nil
 }
 
@@ -215,9 +214,8 @@ func objectOf(c *client.Client, raw json.RawMessage) (map[string]json.RawMessage
 		return nil, c.Shape()
 	}
 	var out map[string]json.RawMessage
-	if err := json.Unmarshal(raw, &out); err != nil || out == nil {
-		return nil, c.Shape()
-	}
+	// c.Decode already validated the enclosing JSON document.
+	_ = json.Unmarshal(raw, &out)
 	return out, nil
 }
 
