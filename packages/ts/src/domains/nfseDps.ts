@@ -48,17 +48,22 @@ function readFields(raw: unknown): NfseDpsIdInput {
     throw new BrasilInterfaceError(
       "invalid_argument",
       "nfseDps.buildId",
-      "fields must be an object",
+      "nfseDps.buildId: fields must be an object",
       { field: "fields", rule: "nfseDps.R3" },
     );
   }
   const obj = raw as Record<string, unknown>;
   for (const key of Object.keys(obj).sort(compareCodePoint)) {
     if (!ALLOWED_FIELDS.has(key)) {
-      throw new BrasilInterfaceError("invalid_argument", "nfseDps.buildId", "unknown field", {
-        field: key,
-        rule: "C-OPT-1",
-      });
+      throw new BrasilInterfaceError(
+        "invalid_argument",
+        "nfseDps.buildId",
+        "nfseDps.buildId: unknown field",
+        {
+          field: key,
+          rule: "C-OPT-1",
+        },
+      );
     }
   }
   for (const name of REQUIRED_FIELDS) {
@@ -66,7 +71,7 @@ function readFields(raw: unknown): NfseDpsIdInput {
       throw new BrasilInterfaceError(
         "invalid_argument",
         "nfseDps.buildId",
-        `${name} must be a string`,
+        `nfseDps.buildId: ${name} must be a string`,
         { field: name, rule: "nfseDps.R3" },
       );
     }
@@ -77,23 +82,38 @@ function readFields(raw: unknown): NfseDpsIdInput {
 function padInsc(tp: string, doc: string): string {
   if (tp === "1") {
     if (!CPF_RE.test(doc)) {
-      throw new BrasilInterfaceError("invalid_input", "nfseDps.buildId", "invalid CPF insc", {
-        rule: "nfseDps.R3",
-      });
+      throw new BrasilInterfaceError(
+        "invalid_input",
+        "nfseDps.buildId",
+        "nfseDps.buildId: invalid CPF insc",
+        {
+          rule: "nfseDps.R3",
+        },
+      );
     }
     return `000${doc}`;
   }
   if (tp === "2") {
     if (!CNPJ_RE.test(doc)) {
-      throw new BrasilInterfaceError("invalid_input", "nfseDps.buildId", "invalid CNPJ insc", {
-        rule: "nfseDps.R3",
-      });
+      throw new BrasilInterfaceError(
+        "invalid_input",
+        "nfseDps.buildId",
+        "nfseDps.buildId: invalid CNPJ insc",
+        {
+          rule: "nfseDps.R3",
+        },
+      );
     }
     return doc;
   }
-  throw new BrasilInterfaceError("invalid_input", "nfseDps.buildId", "invalid inscType", {
-    rule: "nfseDps.R3",
-  });
+  throw new BrasilInterfaceError(
+    "invalid_input",
+    "nfseDps.buildId",
+    "nfseDps.buildId: invalid inscType",
+    {
+      rule: "nfseDps.R3",
+    },
+  );
 }
 
 /** Whether `value` is a valid 45-char NFS-e Nacional DPS identifier (`nfseDps.R1`). */
@@ -108,7 +128,7 @@ export function parseId(value: string): NfseDpsIdInfo {
     throw new BrasilInterfaceError(
       "invalid_input",
       "nfseDps.parseId",
-      "invalid NFS-e DPS identifier",
+      "nfseDps.parseId: invalid NFS-e DPS identifier",
       { rule: "nfseDps.R1" },
     );
   }
@@ -131,15 +151,25 @@ export function buildId(fields: NfseDpsIdInput): string {
   const num = trim(checked.number);
 
   if (!MUN_RE.test(mun)) {
-    throw new BrasilInterfaceError("invalid_input", "nfseDps.buildId", "invalid municipalityCode", {
-      rule: "nfseDps.R3",
-    });
+    throw new BrasilInterfaceError(
+      "invalid_input",
+      "nfseDps.buildId",
+      "nfseDps.buildId: invalid municipalityCode",
+      {
+        rule: "nfseDps.R3",
+      },
+    );
   }
   const paddedInsc = padInsc(tp, doc);
   if (!(SERIES_RE.test(ser) && NUMBER_RE.test(num))) {
-    throw new BrasilInterfaceError("invalid_input", "nfseDps.buildId", "invalid series or number", {
-      rule: "nfseDps.R3",
-    });
+    throw new BrasilInterfaceError(
+      "invalid_input",
+      "nfseDps.buildId",
+      "nfseDps.buildId: invalid series or number",
+      {
+        rule: "nfseDps.R3",
+      },
+    );
   }
   return `DPS${mun}${tp}${paddedInsc}${ser.padStart(5, "0")}${num.padStart(15, "0")}`;
 }
