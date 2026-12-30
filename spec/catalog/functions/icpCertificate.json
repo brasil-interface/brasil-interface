@@ -1,0 +1,23 @@
+[
+  {
+    "id": "icpCertificate.inspect",
+    "domain": "icpCertificate",
+    "op": "inspect",
+    "family": "crypto",
+    "kind": "inspect",
+    "package": "crypto",
+    "unsupportedLanguages": {
+      "dart": "DEC-601",
+      "php": "DEC-601"
+    },
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "uncontracted",
+    "provenance": "consensus",
+    "sourceStatus": "cited",
+    "sources": [],
+    "note": "Offline ICP-Brasil X.509 certificate inspection and RFC 5280 chain validation against v5/v12 roots (DEC-600, DEC-601)."
+  }
+]

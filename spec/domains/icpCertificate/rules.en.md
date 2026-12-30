@@ -1,0 +1,19 @@
+# ICP-Brasil Certificate (`icpCertificate`)
+
+> Catalog (generated, do not edit): family `crypto` · `icpCertificate.inspect` (consensus, cited, no contract yet)
+
+## Functions
+
+| Function | Kind | Signature | Options | Errors | Summary |
+|---|---|---|---|---|---|
+| `icpCertificate.inspect` | `inspect` | `(certPem: string, options?) -> IcpCertificateInfo` | `intermediatesPem?`, `rootsPem?`, `now?`, `purpose?` | `invalid_input`, `invalid_argument` | Reads a PEM X.509 certificate, extracts CPF/CNPJ from ICP-Brasil OIDs and validates the chain offline against v5/v12 roots |
+
+## Rules
+
+| Rule id | Statement | Applies to | Source (id + locator) | Provenance | Status |
+|---|---|---|---|---|---|
+| `icpCertificate.R1` | Input must be a valid PEM-encoded X.509 certificate; malformed input raises `invalid_input`. | inspect | RFC 5280 | official | cited |
+| `icpCertificate.R2` | CPF and CNPJ are read exclusively from SAN `otherName` OIDs (`2.16.76.1.3.1` positions 8..19 for CPF; `2.16.76.1.3.3` for CNPJ), never from Subject `CN`. | inspect | DOC-ICP-04 / DOC-ICP-04.01 | official | cited |
+| `icpCertificate.R3` | Chain validation runs RFC 5280 against ICP-Brasil v5 and v12 roots (`DEC-600`), rejecting weak algorithms (MD2/MD5/SHA-1, RSA < 2048) and out-of-window certificates. | inspect | DOC-ICP-04 / DEC-600 | official | cited |
+| `icpCertificate.R4` | Offline checks never make network calls and never return `status: "valid"`: a passing chain returns `status: "chain_ok_revocation_unchecked"` and `revocation: "not_checked"`. | inspect | DEC-600 | convention | n/a |
+| `icpCertificate.R5` | `purpose` accepts `"any"`, `"signing"` (`digitalSignature` or `contentCommitment`), or `"clientAuth"` (`digitalSignature` + EKU `clientAuth`); any other value raises `invalid_argument`. | inspect | RFC 5280 / DEC-600 | official | cited |
