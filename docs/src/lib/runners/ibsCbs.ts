@@ -2,14 +2,9 @@ import { ibsCbs } from '@brasil-interface/core';
 import type { AreaRunners } from '../runner';
 
 export default {
-  'ibsCbs.effectiveRate': (i) =>
-    ibsCbs.effectiveRate(Number(i.nominalRate), Number(i.reductionRate)),
-  'ibsCbs.calculate': (i) =>
-    ibsCbs.calculate(
-      Number(i.baseCents),
-      Number(i.cbsRate),
-      Number(i.ibsUfRate),
-      Number(i.ibsMunRate),
-      Number(i.reductionRate),
-    ),
+  'ibsCbs.effectiveRate': (i) => {
+    const raw = JSON.parse(i.value) as { nominalRate: number; reductionRate: number };
+    return ibsCbs.effectiveRate(Number(raw.nominalRate), Number(raw.reductionRate));
+  },
+  'ibsCbs.calculate': (i) => ibsCbs.calculate(JSON.parse(i.value) as ibsCbs.IbsCbsInput),
 } satisfies AreaRunners;
