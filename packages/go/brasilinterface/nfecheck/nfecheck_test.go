@@ -20,6 +20,7 @@ const (
 	validCST     = "000"
 	defaultPrice = "10.00"
 	errNegative  = "negative_amount"
+	errInvalid   = "invalid_amount"
 	errItemTotal = "item_total_mismatch"
 )
 
@@ -117,16 +118,16 @@ func TestCheckItem(t *testing.T) {
 			nfecheck.ItemInput{"00000000", "9999", "99", "2", defaultPrice, 2500},
 			[]string{"invalid_ncm", "invalid_cfop", "invalid_tax_situation", errItemTotal},
 		},
-		{"negative qty", itemCase(validCST, "-1", defaultPrice, 1000), []string{errNegative}},
-		{"negative price", itemCase(validCST, "1", "-10.00", 1000), []string{errNegative}},
-		{"negative total", itemCase(validCST, "1", defaultPrice, -1), []string{errNegative}},
-		{"trailing dot", itemCase(validCST, "1.", defaultPrice, 1000), []string{errNegative}},
-		{"leading dot", itemCase(validCST, ".5", defaultPrice, 500), []string{errNegative}},
-		{"comma decimal", itemCase(validCST, "1,5", defaultPrice, 1500), []string{errNegative}},
-		{"qty frac too long", itemCase(validCST, "1.23456", "1.00", 123), []string{errNegative}},
-		{"price frac too long", itemCase(validCST, "1", "1.01234567890", 101), []string{errNegative}},
-		{"int too long", itemCase(validCST, "100000000000", "1.00", 100), []string{errNegative}},
-		{"bom kept by c-norm-2 trim", itemCase(validCST, "\ufeff1", defaultPrice, 1000), []string{errNegative}},
+		{"negative qty", itemCase(validCST, "-1", defaultPrice, 1000), []string{errInvalid}},
+		{"negative price", itemCase(validCST, "1", "-10.00", 1000), []string{errInvalid}},
+		{"negative total", itemCase(validCST, "1", defaultPrice, -1), []string{errInvalid}},
+		{"trailing dot", itemCase(validCST, "1.", defaultPrice, 1000), []string{errInvalid}},
+		{"leading dot", itemCase(validCST, ".5", defaultPrice, 500), []string{errInvalid}},
+		{"comma decimal", itemCase(validCST, "1,5", defaultPrice, 1500), []string{errInvalid}},
+		{"qty frac too long", itemCase(validCST, "1.23456", "1.00", 123), []string{errInvalid}},
+		{"price frac too long", itemCase(validCST, "1", "1.01234567890", 101), []string{errInvalid}},
+		{"int too long", itemCase(validCST, "100000000000", "1.00", 100), []string{errInvalid}},
+		{"bom kept by c-norm-2 trim", itemCase(validCST, "\ufeff1", defaultPrice, 1000), []string{errInvalid}},
 		{
 			"max decimal product",
 			itemCase(validCST, "99999999999.9999", "99999999999.9999999999", 0),

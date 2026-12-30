@@ -81,7 +81,12 @@ defmodule BrasilInterface.NfeCheck do
   @item_scale 1_000_000_000_000
   @decimal_pattern ~r/\A([0-9]+)(?:\.([0-9]+))?\z/
 
-  @doc "Computes the expected NF-e total (`vNF`, MOC 7.0 Anexo I W16-10) in cents (nfeCheck.R1, nfeCheck.R2)."
+  @doc """
+  Computes the expected NF-e total (`vNF`, MOC 7.0 Anexo I W16-10) in cents (nfeCheck.R1, nfeCheck.R2).
+
+  Does not apply the three official W16-10 exceptions (direct billing of new vehicles, imports with CFOP 3xxx,
+  NT 2013/005 for `vICMSDeson`) or NT 2025.002's `W60` (`vNFTot` with IBS/CBS/IS).
+  """
   @spec expected_total(term(), term(), term(), term()) :: {:ok, integer()} | {:error, Error.t()}
   def expected_total(products_total_cents, discount_cents, icms_deson_cents, additions_cents) do
     if Enum.all?(
@@ -108,7 +113,12 @@ defmodule BrasilInterface.NfeCheck do
     |> Error.unwrap!()
   end
 
-  @doc "Checks access key, issuer/recipient documents, and MOC 7.0 W16-10 total over already-read NF-e fields (nfeCheck.R3)."
+  @doc """
+  Checks access key, issuer/recipient documents, and MOC 7.0 W16-10 total over already-read NF-e fields (nfeCheck.R3).
+
+  Does not apply the three official W16-10 exceptions (direct billing of new vehicles, imports with CFOP 3xxx,
+  NT 2013/005 for `vICMSDeson`) or NT 2025.002's `W60` (`vNFTot` with IBS/CBS/IS).
+  """
   @spec check(Input.t()) :: [String.t()]
   def check(%Input{} = fields) do
     key_valid = NfeKey.valid?(fields.access_key)
@@ -206,7 +216,7 @@ defmodule BrasilInterface.NfeCheck do
     u_scaled = parse_decimal_scaled(unit_price, 11, 10)
 
     if is_nil(q_scaled) or is_nil(u_scaled) or not non_negative_int?(item_total) do
-      ["negative_amount" | issues]
+      ["invalid_amount" | issues]
     else
       expected_cents = round_half_even_div(q_scaled * u_scaled, @item_scale)
       add_if(issues, abs(expected_cents - item_total) > 1, "item_total_mismatch")

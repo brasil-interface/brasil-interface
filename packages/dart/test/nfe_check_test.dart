@@ -207,32 +207,30 @@ void main() {
       'item_total_mismatch',
     ]);
     expect(nfe_check.checkItem(_item(quantity: '-1', itemTotalCents: 1000)), [
-      'negative_amount',
+      'invalid_amount',
     ]);
-    expect(nfe_check.checkItem(_item(unitPrice: '-10.00')), [
-      'negative_amount',
-    ]);
-    expect(nfe_check.checkItem(_item(itemTotalCents: -1)), ['negative_amount']);
+    expect(nfe_check.checkItem(_item(unitPrice: '-10.00')), ['invalid_amount']);
+    expect(nfe_check.checkItem(_item(itemTotalCents: -1)), ['invalid_amount']);
     expect(
       nfe_check.checkItem(
         _item(quantity: '123456789012', unitPrice: '1', itemTotalCents: 0),
       ),
-      ['negative_amount'],
+      ['invalid_amount'],
     );
     expect(
       nfe_check.checkItem(
         _item(quantity: '1.12345', unitPrice: '1', itemTotalCents: 0),
       ),
-      ['negative_amount'],
+      ['invalid_amount'],
     );
     expect(
       nfe_check.checkItem(
         _item(quantity: '1', unitPrice: '1.12345678901', itemTotalCents: 0),
       ),
-      ['negative_amount'],
+      ['invalid_amount'],
     );
     expect(nfe_check.checkItem(_item(quantity: '1,5', itemTotalCents: 1500)), [
-      'negative_amount',
+      'invalid_amount',
     ]);
     expect(
       nfe_check.checkItem(

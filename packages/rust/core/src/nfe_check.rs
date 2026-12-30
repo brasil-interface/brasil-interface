@@ -59,6 +59,9 @@ pub struct NfeCheckItemInput {
 
 /// Computes the expected NF-e total (`vNF`, MOC 7.0 Anexo I W16-10) in cents (`nfeCheck.R1`, `nfeCheck.R2`).
 ///
+/// Does not apply the three official W16-10 exceptions (direct billing of new vehicles, imports with CFOP 3xxx,
+/// NT 2013/005 for `vICMSDeson`) or NT 2025.002's `W60` (`vNFTot` with IBS/CBS/IS).
+///
 /// # Errors
 ///
 /// [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) with rule `nfeCheck.R1` when any amount is negative.
@@ -76,6 +79,9 @@ pub const fn expected_total(
 }
 
 /// Checks access key, issuer/recipient documents, and MOC 7.0 W16-10 total over already-read NF-e fields (`nfeCheck.R3`).
+///
+/// Does not apply the three official W16-10 exceptions (direct billing of new vehicles, imports with CFOP 3xxx,
+/// NT 2013/005 for `vICMSDeson`) or NT 2025.002's `W60` (`vNFTot` with IBS/CBS/IS).
 #[must_use]
 pub fn check(fields: &NfeCheckInput) -> Vec<String> {
     let mut issues = Vec::new();
@@ -184,7 +190,7 @@ pub fn check_item(fields: &NfeCheckItemInput) -> Vec<String> {
             issues.push("item_total_mismatch".to_owned());
         }
     } else {
-        issues.push("negative_amount".to_owned());
+        issues.push("invalid_amount".to_owned());
     }
     issues
 }
@@ -387,8 +393,8 @@ mod tests {
         ] {
             assert_eq!(
                 check_item(&item_input("01012100", "5102", "000", qty, price, total)),
-                vec!["negative_amount"],
-                "expected negative_amount for ({qty:?}, {price:?}, {total})"
+                vec!["invalid_amount"],
+                "expected invalid_amount for ({qty:?}, {price:?}, {total})"
             );
         }
         assert_eq!(

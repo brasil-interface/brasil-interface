@@ -37,7 +37,9 @@ public final class NfeCheck {
 
   /**
    * Computes the expected NF-e total ({@code vNF}, MOC 7.0 Anexo I W16-10) in cents (nfeCheck.R1,
-   * nfeCheck.R2). Throws {@code invalid_input} if any amount is negative.
+   * nfeCheck.R2). Throws {@code invalid_input} if any amount is negative. Does not apply the three
+   * official W16-10 exceptions (direct billing of new vehicles, imports with CFOP 3xxx, NT 2013/005
+   * for {@code vICMSDeson}) or NT 2025.002's {@code W60} ({@code vNFTot} with IBS/CBS/IS).
    */
   public static long expectedTotal(
       long productsTotalCents, long discountCents, long icmsDesonCents, long additionsCents) {
@@ -53,7 +55,9 @@ public final class NfeCheck {
 
   /**
    * Checks access key, issuer/recipient documents, and MOC 7.0 W16-10 total over already-read NF-e
-   * fields, returning issue codes in fixed order (nfeCheck.R3).
+   * fields, returning issue codes in fixed order (nfeCheck.R3). Does not apply the three official
+   * W16-10 exceptions (direct billing of new vehicles, imports with CFOP 3xxx, NT 2013/005 for
+   * {@code vICMSDeson}) or NT 2025.002's {@code W60} ({@code vNFTot} with IBS/CBS/IS).
    */
   public static List<String> check(NfeCheckInput fields) {
     List<String> issues = new ArrayList<>();
@@ -124,7 +128,7 @@ public final class NfeCheck {
     BigInteger unitPriceScaled = parseDecimalScaled(fields.unitPrice(), 11, 10);
     long itemTotalCents = fields.itemTotalCents();
     if (quantityScaled == null || unitPriceScaled == null || itemTotalCents < 0) {
-      issues.add("negative_amount");
+      issues.add("invalid_amount");
     } else {
       BigInteger expectedCents =
           roundHalfEvenDiv(quantityScaled.multiply(unitPriceScaled), ITEM_SCALE);

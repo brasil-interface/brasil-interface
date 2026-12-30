@@ -38,6 +38,8 @@ function isNonNegativeInt(value: number): boolean {
 
 /**
  * Computes the expected NF-e total (`vNF`, MOC 7.0 Anexo I W16-10) in cents (`nfeCheck.R1`, `nfeCheck.R2`).
+ * Does not apply the three official W16-10 exceptions (direct billing of new vehicles, imports with CFOP 3xxx,
+ * NT 2013/005 for `vICMSDeson`) or NT 2025.002's `W60` (`vNFTot` with IBS/CBS/IS).
  */
 export function expectedTotal(
   productsTotalCents: number,
@@ -65,6 +67,8 @@ export function expectedTotal(
 
 /**
  * Checks access key, issuer/recipient documents, and MOC 7.0 W16-10 total over already-read NF-e fields (`nfeCheck.R3`).
+ * Does not apply the three official W16-10 exceptions (direct billing of new vehicles, imports with CFOP 3xxx,
+ * NT 2013/005 for `vICMSDeson`) or NT 2025.002's `W60` (`vNFTot` with IBS/CBS/IS).
  */
 export function check(fields: NfeCheckInput): string[] {
   const {
@@ -164,7 +168,7 @@ export function checkItem(fields: NfeCheckItemInput): string[] {
   const qScaled = parseDecimalScaled(quantity, 11, 4);
   const uScaled = parseDecimalScaled(unitPrice, 11, 10);
   if (qScaled === null || uScaled === null || !isNonNegativeInt(itemTotalCents)) {
-    issues.push("negative_amount");
+    issues.push("invalid_amount");
   } else {
     const expectedCents = roundHalfEvenDiv(qScaled * uScaled, ITEM_SCALE);
     const diff = expectedCents - BigInt(itemTotalCents);

@@ -106,6 +106,10 @@ final class NfeCheckItemInput {
 /// Computes the expected NF-e total (`vNF`, MOC 7.0 Anexo I W16-10) in cents
 /// (`nfeCheck.R1`, `nfeCheck.R2`).
 ///
+/// Does not apply the three official W16-10 exceptions (direct billing of new
+/// vehicles, imports with CFOP 3xxx, NT 2013/005 for `vICMSDeson`) or
+/// NT 2025.002's `W60` (`vNFTot` with IBS/CBS/IS).
+///
 /// Throws `invalid_input` (`nfeCheck.R1`) if any amount is negative.
 int expectedTotal(
   int productsTotalCents,
@@ -130,6 +134,10 @@ int expectedTotal(
 
 /// Checks access key, issuer/recipient documents, and MOC 7.0 W16-10 total over
 /// already-read NF-e fields (`nfeCheck.R3`).
+///
+/// Does not apply the three official W16-10 exceptions (direct billing of new
+/// vehicles, imports with CFOP 3xxx, NT 2013/005 for `vICMSDeson`) or
+/// NT 2025.002's `W60` (`vNFTot` with IBS/CBS/IS).
 List<String> check(NfeCheckInput fields) {
   final issues = <String>[];
   final keyValid = nfe_key.isValid(fields.accessKey);
@@ -213,7 +221,7 @@ List<String> checkItem(NfeCheckItemInput fields) {
   final qScaled = _parseDecimalScaled(fields.quantity, 11, 4);
   final uScaled = _parseDecimalScaled(fields.unitPrice, 11, 10);
   if (qScaled == null || uScaled == null || fields.itemTotalCents < 0) {
-    issues.add('negative_amount');
+    issues.add('invalid_amount');
   } else {
     final expectedCents = _roundHalfEvenDiv(qScaled * uScaled, _itemScale);
     final diff = expectedCents - BigInt.from(fields.itemTotalCents);

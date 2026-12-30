@@ -41,6 +41,8 @@ type ItemInput struct {
 
 // ExpectedTotal computes the expected NF-e total (vNF, MOC 7.0 Anexo I W16-10) in cents (nfeCheck.R1, R2).
 // Any negative amount returns invalid_input with rule nfeCheck.R1.
+// Does not apply the three official W16-10 exceptions (direct billing of new vehicles, imports with CFOP 3xxx,
+// NT 2013/005 for vICMSDeson) or NT 2025.002's W60 (vNFTot with IBS/CBS/IS).
 func ExpectedTotal(productsTotalCents, discountCents, icmsDesonCents, additionsCents int64) (int64, error) {
 	if productsTotalCents < 0 || discountCents < 0 || icmsDesonCents < 0 || additionsCents < 0 {
 		return 0, norm.Fail(
@@ -56,6 +58,8 @@ func ExpectedTotal(productsTotalCents, discountCents, icmsDesonCents, additionsC
 
 // Check validates access key, issuer/recipient documents, and MOC 7.0 W16-10 total over already-read NF-e fields,
 // returning issue codes in the fixed order of nfeCheck.R3.
+// Does not apply the three official W16-10 exceptions (direct billing of new vehicles, imports with CFOP 3xxx,
+// NT 2013/005 for vICMSDeson) or NT 2025.002's W60 (vNFTot with IBS/CBS/IS).
 func Check(in *Input) []string {
 	issues := []string{}
 	keyValid := nfekey.IsValid(in.AccessKey)
@@ -156,7 +160,7 @@ func checkItemTotal(quantity, unitPrice string, itemTotalCents int64) string {
 	qScaled, qOK := parseDecimalScaled(quantity, 11, 4)
 	uScaled, uOK := parseDecimalScaled(unitPrice, 11, 10)
 	if !qOK || !uOK || itemTotalCents < 0 {
-		return "negative_amount"
+		return "invalid_amount"
 	}
 	product := new(big.Int).Mul(qScaled, uScaled)
 	expectedCents := roundHalfEvenDiv(product, itemScale)

@@ -46,7 +46,9 @@ public static class NfeCheck
     private static readonly Regex DecimalForm = new(@"\A([0-9]+)(?:\.([0-9]+))?\z", RegexOptions.CultureInvariant);
     /// <summary>
     /// Computes the expected NF-e total (<c>vNF</c>, MOC 7.0 Anexo I W16-10) in cents (nfeCheck.R1, nfeCheck.R2).
-    /// Raises invalid_input if any amount is negative.
+    /// Raises invalid_input if any amount is negative. Does not apply the three official W16-10 exceptions
+    /// (direct billing of new vehicles, imports with CFOP 3xxx, NT 2013/005 for <c>vICMSDeson</c>) or
+    /// NT 2025.002's <c>W60</c> (<c>vNFTot</c> with IBS/CBS/IS).
     /// </summary>
     public static long ExpectedTotal(
         long productsTotalCents,
@@ -68,7 +70,9 @@ public static class NfeCheck
 
     /// <summary>
     /// Checks access key, issuer/recipient documents, and MOC 7.0 W16-10 total over already-read NF-e fields,
-    /// returning issue codes in fixed order (nfeCheck.R3).
+    /// returning issue codes in fixed order (nfeCheck.R3). Does not apply the three official W16-10 exceptions
+    /// (direct billing of new vehicles, imports with CFOP 3xxx, NT 2013/005 for <c>vICMSDeson</c>) or
+    /// NT 2025.002's <c>W60</c> (<c>vNFTot</c> with IBS/CBS/IS).
     /// </summary>
     public static IReadOnlyList<string> Check(NfeCheckInput? fields)
     {
@@ -166,7 +170,7 @@ public static class NfeCheck
         BigInteger? uScaled = ParseDecimalScaled(unitPrice, 11, 10);
         if (qScaled is null || uScaled is null || itemTotalCents < 0)
         {
-            issues.Add("negative_amount");
+            issues.Add("invalid_amount");
         }
         else
         {

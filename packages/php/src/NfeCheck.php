@@ -18,6 +18,9 @@ final class NfeCheck
     /**
      * Computes the expected NF-e total (`vNF`, MOC 7.0 Anexo I W16-10) in cents (nfeCheck.R1, nfeCheck.R2).
      *
+     * Does not apply the three official W16-10 exceptions (direct billing of new vehicles, imports with CFOP 3xxx,
+     * NT 2013/005 for `vICMSDeson`) or NT 2025.002's `W60` (`vNFTot` with IBS/CBS/IS).
+     *
      * @throws BrasilInterfaceException invalid_input when any monetary amount is not a non-negative integer
      */
     public static function expectedTotal(
@@ -45,6 +48,9 @@ final class NfeCheck
 
     /**
      * Checks access key, issuer/recipient documents, and MOC 7.0 W16-10 total over already-read NF-e fields (nfeCheck.R3).
+     *
+     * Does not apply the three official W16-10 exceptions (direct billing of new vehicles, imports with CFOP 3xxx,
+     * NT 2013/005 for `vICMSDeson`) or NT 2025.002's `W60` (`vNFTot` with IBS/CBS/IS).
      *
      * @return list<string>
      */
@@ -112,7 +118,7 @@ final class NfeCheck
         $qScaled = self::parseDecimalScaled($fields->quantity, 11, 4);
         $uScaled = self::parseDecimalScaled($fields->unitPrice, 11, 10);
         if ($qScaled === null || $uScaled === null || $fields->itemTotalCents < 0) {
-            $issues[] = 'negative_amount';
+            $issues[] = 'invalid_amount';
         } else {
             $expectedCents = self::roundHalfEvenScale12(self::mulDecimal($qScaled, $uScaled));
             if (!self::decimalWithinOne($expectedCents, (string) $fields->itemTotalCents)) {

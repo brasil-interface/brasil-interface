@@ -47,7 +47,7 @@ class NfeCheckItemInput:
     item_total_cents: int
 
 
-def _is_non_negative_int(value: int) -> bool:
+def _is_non_negative_int(value: object) -> bool:
     """Return whether `value` is a non-negative integer (excluding bool)."""
     return isinstance(value, int) and not isinstance(value, bool) and value >= 0
 
@@ -58,7 +58,12 @@ def expected_total(
     icms_deson_cents: int,
     additions_cents: int,
 ) -> int:
-    """Compute expected NF-e total (`vNF`, MOC 7.0 Anexo I W16-10) in cents (nfeCheck.R1, R2)."""
+    """Compute expected NF-e total (`vNF`, MOC 7.0 Anexo I W16-10) in cents (nfeCheck.R1, R2).
+
+    Does not apply the three official W16-10 exceptions (direct billing of new vehicles,
+    imports with CFOP 3xxx, NT 2013/005 for `vICMSDeson`) or NT 2025.002's `W60` (`vNFTot`
+    with IBS/CBS/IS).
+    """
     if (
         not _is_non_negative_int(products_total_cents)
         or not _is_non_negative_int(discount_cents)
@@ -75,7 +80,12 @@ def expected_total(
 
 
 def check(fields: NfeCheckInput) -> list[str]:
-    """Check access key, documents, and MOC 7.0 W16-10 total over NF-e fields (nfeCheck.R3)."""
+    """Check access key, documents, and MOC 7.0 W16-10 total over NF-e fields (nfeCheck.R3).
+
+    Does not apply the three official W16-10 exceptions (direct billing of new vehicles,
+    imports with CFOP 3xxx, NT 2013/005 for `vICMSDeson`) or NT 2025.002's `W60` (`vNFTot`
+    with IBS/CBS/IS).
+    """
     issues: list[str] = []
     key_valid = nfe_key.is_valid(fields.access_key)
     if not key_valid:
@@ -89,8 +99,7 @@ def check(fields: NfeCheckInput) -> list[str]:
         if key_issuer != canonical_issuer:
             issues.append("issuer_key_mismatch")
     if (
-        isinstance(fields.recipient_document, str)
-        and trim(fields.recipient_document) != ""
+        trim(fields.recipient_document) != ""
         and not cpf.is_valid(fields.recipient_document)
         and not cnpj.is_valid(fields.recipient_document)
     ):
@@ -118,8 +127,6 @@ def check(fields: NfeCheckInput) -> list[str]:
 
 def _parse_decimal_scaled(value: str, max_int: int, max_frac: int) -> int | None:
     """Parse non-negative ASCII decimal `value` scaled by `10**max_frac`, or None if invalid."""
-    if not isinstance(value, str):
-        return None
     s = trim(value)
     match = _DECIMAL_RE.fullmatch(s)
     if match is None:
@@ -152,7 +159,7 @@ def check_item(fields: NfeCheckItemInput) -> list[str]:
     q_scaled = _parse_decimal_scaled(fields.quantity, 11, 4)
     u_scaled = _parse_decimal_scaled(fields.unit_price, 11, 10)
     if q_scaled is None or u_scaled is None or not _is_non_negative_int(fields.item_total_cents):
-        issues.append("negative_amount")
+        issues.append("invalid_amount")
     else:
         expected_cents = _round_half_even_div(q_scaled * u_scaled, _ITEM_SCALE)
         diff = expected_cents - fields.item_total_cents

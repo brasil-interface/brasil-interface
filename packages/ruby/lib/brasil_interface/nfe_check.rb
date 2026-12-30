@@ -28,6 +28,8 @@ module BrasilInterface
     module_function
 
     # Compute the expected NF-e total (vNF, MOC 7.0 Anexo I W16-10) in cents (nfeCheck.R1, nfeCheck.R2).
+    # Does not apply the three official W16-10 exceptions (direct billing of new vehicles, imports with CFOP 3xxx,
+    # NT 2013/005 for vICMSDeson) or NT 2025.002's W60 (vNFTot with IBS/CBS/IS).
     def expected_total(products_total_cents, discount_cents, icms_deson_cents, additions_cents)
       products = non_negative_int(products_total_cents)
       discount = non_negative_int(discount_cents)
@@ -46,6 +48,8 @@ module BrasilInterface
     end
 
     # Check access key, issuer/recipient documents, and MOC 7.0 W16-10 total over already-read NF-e fields (nfeCheck.R3).
+    # Does not apply the three official W16-10 exceptions (direct billing of new vehicles, imports with CFOP 3xxx,
+    # NT 2013/005 for vICMSDeson) or NT 2025.002's W60 (vNFTot with IBS/CBS/IS).
     def check(fields)
       access_key = fields.access_key
       issuer_cnpj = fields.issuer_cnpj
@@ -104,7 +108,7 @@ module BrasilInterface
       u_scaled = parse_decimal_scaled(fields.unit_price, 11, 10)
       total = non_negative_int(fields.item_total_cents)
       if q_scaled.nil? || u_scaled.nil? || total.nil?
-        issues << "negative_amount"
+        issues << "invalid_amount"
       else
         expected_cents = round_half_even_div(q_scaled * u_scaled, ITEM_SCALE)
         diff = expected_cents - total

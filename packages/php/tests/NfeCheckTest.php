@@ -120,35 +120,35 @@ final class NfeCheckTest extends TestCase
             NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '0', '10.00', 2)),
         );
         self::assertSame(
-            ['negative_amount'],
+            ['invalid_amount'],
             NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '-1', '10.00', 1000)),
         );
         self::assertSame(
-            ['negative_amount'],
+            ['invalid_amount'],
             NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '2', '-10.00', 2000)),
         );
         self::assertSame(
-            ['negative_amount'],
+            ['invalid_amount'],
             NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '2', '10.00', -1)),
         );
         self::assertSame(
-            ['negative_amount'],
+            ['invalid_amount'],
             NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '123456789012', '1', 0)),
         );
         self::assertSame(
-            ['negative_amount'],
+            ['invalid_amount'],
             NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '1.12345', '1', 0)),
         );
         self::assertSame(
-            ['negative_amount'],
+            ['invalid_amount'],
             NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '1', '1.12345678901', 0)),
         );
         self::assertSame(
-            ['negative_amount'],
+            ['invalid_amount'],
             NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '1,5', '10.00', 1500)),
         );
         self::assertSame(
-            ['negative_amount'],
+            ['invalid_amount'],
             NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', "\xFF", '10.00', 0)),
         );
     }

@@ -142,21 +142,18 @@ class NfeCheckTest {
 
   @Test
   void checkItemReportsNegativeAmountWithoutTotalMismatch() {
+    assertEquals(List.of("invalid_amount"), checkItem("01012100", "5102", "000", "-1", "10.00", 0));
+    assertEquals(List.of("invalid_amount"), checkItem("01012100", "5102", "000", "2", "-1.00", 0));
+    assertEquals(List.of("invalid_amount"), checkItem("01012100", "5102", "000", "2", "10.00", -1));
     assertEquals(
-        List.of("negative_amount"), checkItem("01012100", "5102", "000", "-1", "10.00", 0));
-    assertEquals(List.of("negative_amount"), checkItem("01012100", "5102", "000", "2", "-1.00", 0));
+        List.of("invalid_amount"), checkItem("01012100", "5102", "000", "1.12345", "10.00", 0));
     assertEquals(
-        List.of("negative_amount"), checkItem("01012100", "5102", "000", "2", "10.00", -1));
+        List.of("invalid_amount"), checkItem("01012100", "5102", "000", "1", "1.12345678901", 0));
     assertEquals(
-        List.of("negative_amount"), checkItem("01012100", "5102", "000", "1.12345", "10.00", 0));
+        List.of("invalid_amount"), checkItem("01012100", "5102", "000", "100000000000", "1", 0));
     assertEquals(
-        List.of("negative_amount"), checkItem("01012100", "5102", "000", "1", "1.12345678901", 0));
-    assertEquals(
-        List.of("negative_amount"), checkItem("01012100", "5102", "000", "100000000000", "1", 0));
-    assertEquals(
-        List.of("negative_amount"), checkItem("01012100", "5102", "000", "1,5", "10.00", 0));
-    assertEquals(
-        List.of("negative_amount"), checkItem("01012100", "5102", "000", null, "10.00", 0));
+        List.of("invalid_amount"), checkItem("01012100", "5102", "000", "1,5", "10.00", 0));
+    assertEquals(List.of("invalid_amount"), checkItem("01012100", "5102", "000", null, "10.00", 0));
   }
 
   @Test

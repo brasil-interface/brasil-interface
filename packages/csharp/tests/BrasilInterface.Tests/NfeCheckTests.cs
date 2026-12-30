@@ -124,7 +124,7 @@ public class NfeCheckTests
     [InlineData("1,5", "10.00", 0)]
     [InlineData(null, "10.00", 0)]
     public void CheckItemReportsNegativeAmountWithoutTotalMismatch(string? quantity, string? unitPrice, long total) =>
-        Assert.Equal(["negative_amount"], CheckItem("01012100", "5102", "000", quantity, unitPrice, total));
+        Assert.Equal(["invalid_amount"], CheckItem("01012100", "5102", "000", quantity, unitPrice, total));
 
     [Fact]
     public void CheckItemRoundsHalfEvenAndDoesNotOverflow()

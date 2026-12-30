@@ -129,7 +129,7 @@ class NfeCheckTest < Minitest::Test
       {quantity: 2},
       {item_total_cents: 20.0}
     ].each do |overrides|
-      assert_equal ["negative_amount"], CHECK.check_item(item_input(**overrides))
+      assert_equal ["invalid_amount"], CHECK.check_item(item_input(**overrides))
     end
   end
 end

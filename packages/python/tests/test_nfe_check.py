@@ -117,7 +117,7 @@ def test_check_item_reports_issues_in_fixed_order() -> None:
         ("100000000000", "1.00", 100),
         ("\ufeff1", "10.00", 1000),
     ]:
-        assert _item(qty, price, total) == ["negative_amount"]
+        assert _item(qty, price, total) == ["invalid_amount"]
     assert _item("99999999999.9999", "99999999999.9999999999", 0) == [
         "item_total_mismatch",
     ]
