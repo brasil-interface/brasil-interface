@@ -18,6 +18,17 @@ func Day(year, month, day int64) int64 {
 	return 365*y + div(y, 4) - div(y, 100) + div(y, 400) + before + day - 719469
 }
 
+// Easter is the day of Easter Sunday of a year (date.R11, Meeus, Jones and Butcher).
+func Easter(year int64) int64 {
+	golden, century, rest := year%19, year/100, year%100
+	moonShift := (century - (century+8)/25 + 1) / 3
+	epact := (19*golden + century - century/4 - moonShift + 15) % 30
+	toSunday := (32 + 2*(century%4) + 2*(rest/4) - epact - rest%4) % 7
+	late := (golden + 11*epact + 22*toSunday) / 451
+	n := epact + toSunday - 7*late + 114
+	return Day(year, n/31, n%31+1)
+}
+
 // ISO is the ISO date of a day, or false outside years 0001 to 9999.
 func ISO(n int64) (string, bool) {
 	y, m, d := civil(n)

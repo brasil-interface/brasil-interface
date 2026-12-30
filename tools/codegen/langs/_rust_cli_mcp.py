@@ -158,6 +158,7 @@ def struct_lines() -> list[str]:
         "    Text,",
         "    Int,",
         "    Record,",
+        "    List,",
         "    Flag,",
         "    Unset,",
         "}",

@@ -21,6 +21,25 @@ func argString(a []any, i int) (string, error) {
 	return s, nil
 }
 
+// argStrings is argument i, a list of strings. Anything else breaks rule.
+func argStrings(a []any, i int, name, rule string) ([]string, error) {
+	if i >= len(a) {
+		return nil, errors.New("missing argument")
+	}
+	bad := invalidArgError{field: name, rule: rule, message: name + " is not a list of strings"}
+	items, ok := a[i].([]any)
+	if !ok {
+		return nil, bad
+	}
+	out := make([]string, len(items))
+	for n, item := range items {
+		if out[n], ok = item.(string); !ok {
+			return nil, bad
+		}
+	}
+	return out, nil
+}
+
 // argInt is argument i, an integer. JSON numbers arrive as float64. A whole number beyond the int64 range is saturated
 // to its end, and any other value is -1, which no function takes, so the library's own rule answers (DEC-336).
 func argInt(a []any, i int) (int64, error) {

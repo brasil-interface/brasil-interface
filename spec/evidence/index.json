@@ -2720,6 +2720,134 @@
      "original": "mdfe-moc-300b-anexo-i.pdf"
     }
    ]
+  },
+  {
+   "id": "lei-13105-2015",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13105.htm",
+     "sha256": "c0055bd7cfa4cdc7397ee2b016284a023feee3f7ee0eb963d7fdf705817feca9",
+     "format": "html",
+     "files": [
+      "lei-13105-2015.txt"
+     ],
+     "original": "lei-13105-2015.html"
+    }
+   ]
+  },
+  {
+   "id": "decreto-lei-3689-1941",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689compilado.htm",
+     "sha256": "67aed9cf586d3897754162d51eb0288f08a4dc7236dd8c60182a3896433c8ec9",
+     "format": "html",
+     "files": [
+      "decreto-lei-3689-1941.txt"
+     ],
+     "original": "decreto-lei-3689-1941.html"
+    }
+   ]
+  },
+  {
+   "id": "decreto-lei-5452-1943",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm",
+     "sha256": "911f3df9f8af9c13d10f3e33682be48a100ebb8052a302fb7ed24e88747a8922",
+     "format": "html",
+     "files": [
+      "decreto-lei-5452-1943.txt"
+     ],
+     "original": "decreto-lei-5452-1943.html"
+    }
+   ]
+  },
+  {
+   "id": "lei-1408-1951",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.planalto.gov.br/ccivil_03/leis/1950-1969/l1408.htm",
+     "sha256": "40a51362556e0dfcc791184df818e1ff37b9c199dcd1765412eb9491a0d8af85",
+     "format": "html",
+     "files": [
+      "lei-1408-1951.txt"
+     ],
+     "original": "lei-1408-1951.html"
+    }
+   ]
+  },
+  {
+   "id": "lei-5010-1966",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.planalto.gov.br/ccivil_03/leis/l5010.htm",
+     "sha256": "5fa3ed16a41c0f6a4ffa51e5302226187eb233e6d915f9da2ef19ca96fe50af1",
+     "format": "html",
+     "files": [
+      "lei-5010-1966.txt"
+     ],
+     "original": "lei-5010-1966.html"
+    }
+   ]
+  },
+  {
+   "id": "lei-9784-1999",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+     "sha256": "02954b43d37710e449f0215cafe6ced0f75b0acfc20b7197804cbc7cb7942ce5",
+     "format": "html",
+     "files": [
+      "lei-9784-1999.txt"
+     ],
+     "original": "lei-9784-1999.html"
+    }
+   ]
+  },
+  {
+   "id": "decreto-lei-8292-1945",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-8292-5-dezembro-1945-457483-publicacaooriginal-1-pe.html",
+     "sha256": "53ede16b80048cfc38d79a10fa8383e101a87c26d8c1e5230c48748caa2851b4",
+     "format": "html",
+     "files": [
+      "decreto-lei-8292-1945.txt"
+     ],
+     "original": "decreto-lei-8292-1945.html"
+    }
+   ]
+  },
+  {
+   "id": "stf-sumula-310",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://jurisway.org.br/explica/sumulas-stf/11610",
+     "sha256": "2c33a0d670e3f41aa63b38a70fe8b7001b4ebfa6b5193384800c4e46a6f2afdd",
+     "format": "html",
+     "files": [
+      "stf-sumula-310.txt"
+     ],
+     "original": "stf-sumula-310.html"
+    }
+   ]
   }
  ]
 }

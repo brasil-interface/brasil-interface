@@ -22,6 +22,8 @@ LANG_SPECS: list[tuple[str, str, str]] = [
 ]
 
 SEPARATOR = {"php": "::", "rust": "::"}
+# How a list of texts is written in the languages that do not use [ ].
+LIST_LITERAL = {"java": ("List.of(", ")"), "go": ("[]string{", "}"), "rust": ("&[", "]")}
 CLIP_AT = 80
 CURATED_TARGET = 8
 PREVIEW_KEYS = 2
@@ -105,6 +107,10 @@ def _fmt_arg(arg: object, lang: str) -> str:
             return "[" + pairs + ("..." if suffix else "") + "]"
         preview = ", ".join(f"{k}: {fmt_scalar(v, lang)}" for k, v in items)
         return "{ " + preview + suffix + " }"
+    if isinstance(arg, list):
+        items = ", ".join(fmt_scalar(v, lang) for v in cast("list[object]", arg))
+        opening, closing = LIST_LITERAL.get(lang, ("[", "]"))
+        return f"{opening}{items}{closing}"
     return fmt_scalar(arg, lang)
 
 
@@ -155,6 +161,8 @@ def _cli_snippet(fn: model.Function, cmd: str, sample: model.Case | None) -> str
     for a in raw_args:
         if isinstance(a, dict):
             parts.append("'" + json.dumps(a, ensure_ascii=False) + "'")
+        elif isinstance(a, list):
+            parts.append(",".join(cast("list[str]", a)) or '""')
         elif isinstance(a, str):
             parts.append(json.dumps(a, ensure_ascii=False) if (" " in a or not a) else a)
         else:

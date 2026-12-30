@@ -69,15 +69,15 @@ class DomainEdgesTest {
   void ruleOutsideItsValidityIsNoHoliday() {
     assertEquals(
         Optional.empty(),
-        BrDate.dateOf(
-            new BrDate.HolidayRow("BR", "01-01", "2026-06-01", "", "holiday", "x"), 2026));
+        Holidays.dateOf(
+            new Holidays.HolidayRow("BR", "01-01", "2026-06-01", "", "holiday", "x"), 2026));
     assertEquals(
         Optional.empty(),
-        BrDate.dateOf(
-            new BrDate.HolidayRow("BR", "01-01", "", "2000-01-01", "holiday", "x"), 2026));
+        Holidays.dateOf(
+            new Holidays.HolidayRow("BR", "01-01", "", "2000-01-01", "holiday", "x"), 2026));
     assertEquals(
         Optional.of("2026-01-01"),
-        BrDate.dateOf(new BrDate.HolidayRow("BR", "01-01", "", "", "holiday", "x"), 2026));
+        Holidays.dateOf(new Holidays.HolidayRow("BR", "01-01", "", "", "holiday", "x"), 2026));
   }
 
   @Test

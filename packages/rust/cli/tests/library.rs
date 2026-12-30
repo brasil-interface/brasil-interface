@@ -15,7 +15,17 @@ fn right(kind: Kind) -> Value {
         Kind::Text => json!("x"),
         Kind::Int => json!(1),
         Kind::Record => json!({ "pixKey": "k", "merchantName": "n", "merchantCity": "c" }),
+        Kind::List => json!(["x"]),
         Kind::Flag | Kind::Unset => json!(true),
+    }
+}
+
+/// A value of a kind that the dispatch refuses: text for a list, an empty list for the rest.
+fn wrong(kind: Kind) -> Value {
+    if kind == Kind::List {
+        json!("x")
+    } else {
+        json!([])
     }
 }
 
@@ -48,7 +58,7 @@ fn an_argument_of_the_wrong_type_is_refused() -> TestResult {
                 continue; // the library refuses it by its own rule (DEC-336)
             }
             let mut args = right_args(command);
-            args[i] = json!([]);
+            args[i] = wrong(command.params[i].1);
             let options = Map::new();
             let refused = generated::call(&Request {
                 id: command.id,

@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
 final class IsoDate {
   private static final Pattern ISO = Pattern.compile("[0-9]{4}-[0-9]{2}-[0-9]{2}");
   private static final long FIRST = LocalDate.of(1, 1, 1).toEpochDay();
-  private static final long LAST = LocalDate.of(9999, 12, 31).toEpochDay();
+  static final long LAST = LocalDate.of(9999, 12, 31).toEpochDay();
 
   private IsoDate() {}
 

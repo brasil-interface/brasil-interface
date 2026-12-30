@@ -172,9 +172,12 @@ def pin(d: model.Domain, f: model.Function) -> list[str]:
     assign = f"pin_{name}: Pin{stem} = {target}"
     # Too long for one line: wrap the value in parentheses, as ruff format does.
     assignment = [assign] if len(assign) <= LINE_LENGTH else [f"pin_{name}: Pin{stem} = (", f"    {target}", ")"]
+    doc = f'    """Signature of {f.id}. pyright checks the library against it."""'
+    if len(doc) > LINE_LENGTH:
+        doc = f'    """Signature of {f.id}."""'
     return [
         f"class Pin{stem}(Protocol):",
-        f'    """Signature of {f.id}. pyright checks the library against it."""',
+        doc,
         "",
         *fit("    def __call__(", head, f") -> {py_type(d, f.returns)}:"),
         '        """Call the function."""',

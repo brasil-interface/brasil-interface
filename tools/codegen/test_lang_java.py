@@ -177,6 +177,11 @@ def test_arm_passes_only_the_arguments_a_function_has() -> None:
     assert java.arm(d, both) == '      case "demo.check" -> demoCheck(args, o);'
 
 
+def test_arm_breaks_after_the_arrow_when_it_is_too_wide() -> None:
+    op = "o" * 40
+    assert java.arm(make_domain(), make_fn(op)) == f'      case "demo.{op}" ->\n          demoO{"o" * 39}(args);'
+
+
 def test_record_json_writes_each_field_with_its_json_form() -> None:
     assert java.record_json(make_domain(types={"Info": INFO}), "Info") == [
         "  private static Object infoJson(Demo.Info i) {",
@@ -266,10 +271,20 @@ def test_pin_field_breaks_after_the_equals_sign_when_only_the_target_does_not_fi
 
 
 def test_pin_field_breaks_after_the_type_when_the_head_does_not_fit() -> None:
-    typ = "Function<" + "B" * 90 + ">"
+    typ = "Function<" + "B" * 70 + ">"
     assert java.pin_field("DEMO", typ, "Demo::check") == [
         f"  static final {typ}",
         "      DEMO = Demo::check;",
+    ]
+
+
+def test_pin_field_breaks_a_type_and_a_target_that_do_not_fit() -> None:
+    name = "D" * 85
+    assert java.pin_field(name, "Function<" + "B" * 80 + ">", "Demo::check") == [
+        "  static final Function<",
+        "          " + "B" * 80 + ">",
+        f"      {name} =",
+        "          Demo::check;",
     ]
 
 

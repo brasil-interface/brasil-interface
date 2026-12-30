@@ -32,32 +32,38 @@ const RANGE: &str = "the result is outside 0001-01-01 to 9999-12-31";
 /// The business days of one scope (`date.R17`). The holidays of a year are read once per call,
 /// when the walk first reaches that year (DEC-261). A walk visits each year in one run, so the
 /// last year read is enough.
-struct Calendar {
+pub struct Calendar {
     rows: Vec<&'static DateHolidaysRow>,
+    /// The days that close in a year besides the rows, such as the court days of `legalDeadline`.
+    extra: Box<dyn Fn(i64) -> Vec<i64>>,
     /// The last year read, with the days of its holidays.
     year: Option<(i64, Vec<i64>)>,
 }
 
 impl Calendar {
-    fn new(function: &'static str, uf: Option<&str>) -> Result<Self, Error> {
+    /// The rows of the scope, with `rule` for a UF on hold, and the days `extra` gives per year.
+    pub fn new(
+        function: &'static str,
+        rule: &'static str,
+        uf: Option<&str>,
+        extra: impl Fn(i64) -> Vec<i64> + 'static,
+    ) -> Result<Self, Error> {
         Ok(Self {
-            rows: rows(function, uf)?.collect(),
+            rows: rows(function, uf, rule)?.collect(),
+            extra: Box::new(extra),
             year: None,
         })
     }
 
     /// Monday to Friday, and not a holiday of the scope.
-    fn business(&mut self, day: i64) -> bool {
+    pub fn business(&mut self, day: i64) -> bool {
         if matches!(weekday(day), 0 | 6) {
             return false;
         }
         let year = year_of(day);
         if self.year.as_ref().is_none_or(|(read, _)| *read != year) {
-            let holidays = self
-                .rows
-                .iter()
-                .filter_map(|row| day_of_row(row, year))
-                .collect();
+            let mut holidays = (self.extra)(year);
+            holidays.extend(self.rows.iter().filter_map(|row| day_of_row(row, year)));
             self.year = Some((year, holidays));
         }
         self.year
@@ -83,7 +89,9 @@ pub fn is_business_day(date: &str) -> Result<bool, Error> {
 /// As [`super::is_holiday_with`] for the UF.
 pub fn is_business_day_with(date: &str, options: IsBusinessDayOptions) -> Result<bool, Error> {
     let BusinessDayOptions { uf } = options;
-    let mut calendar = Calendar::new("date.isBusinessDay", uf.as_deref())?;
+    let mut calendar = Calendar::new("date.isBusinessDay", "date.R7", uf.as_deref(), |_| {
+        Vec::new()
+    })?;
     Ok(parse(date).is_some_and(|day| calendar.business(day)))
 }
 
@@ -98,7 +106,7 @@ fn walk(
     uf: Option<&str>,
     step: i64,
 ) -> Result<String, Error> {
-    let mut calendar = Calendar::new(function, uf)?;
+    let mut calendar = Calendar::new(function, "date.R7", uf, |_| Vec::new())?;
     if n < 0 {
         return Err(invalid_argument(
             function,
@@ -216,7 +224,7 @@ pub fn difference_in_business_days_with(
 ) -> Result<i64, Error> {
     const FUNCTION: &str = "date.differenceInBusinessDays";
     let BusinessDayOptions { uf } = options;
-    let mut calendar = Calendar::new(FUNCTION, uf.as_deref())?;
+    let mut calendar = Calendar::new(FUNCTION, "date.R7", uf.as_deref(), |_| Vec::new())?;
     let (Some(start), Some(end)) = (parse(start_date), parse(end_date)) else {
         return Err(invalid_input(FUNCTION, "date.R2"));
     };

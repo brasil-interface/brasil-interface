@@ -174,6 +174,8 @@ def adapter(d: model.Domain, f: model.Function) -> list[str]:
         record = model.record_name(p["type"])
         if record is not None:
             read = f"{record_var(record)}.arg(a, {i})"
+        elif (rule := model.list_rule(p)) is not None:
+            read = f'argStrings(a, {i}, "{p["name"]}", "{rule}")'
         elif uf:
             read = f'argUF(a, {i}, "{UF_RULES.get(d.id, "C-NORM-9")}")'
         else:
