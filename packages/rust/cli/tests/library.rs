@@ -302,3 +302,25 @@ fn a_whole_number_past_i64_and_minus_zero_are_judged_like_the_other_languages() 
     }
     Ok(())
 }
+
+#[test]
+fn siconfi_rreo_accepts_simplified_statement_type() -> TestResult {
+    let options = json!({ "statementType": "simplified", "baseUrl": "ftp://bad" })
+        .as_object()
+        .cloned()
+        .ok_or("options")?;
+    let args = [json!(2024), json!(1), json!(35)];
+    let err = call::run(&Request {
+        id: "siconfi.getRreo",
+        args: &args,
+        options: &options,
+    });
+    assert!(matches!(
+        err,
+        Err(Failure::Library {
+            kind: "invalid_argument",
+            ..
+        })
+    ));
+    Ok(())
+}
