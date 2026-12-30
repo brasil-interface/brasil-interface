@@ -39,6 +39,7 @@ class IcpCertificateSharedCasesTest < Minitest::Test
       want["kind"], want["cpf"], want["cnpj"], want["chainValid"],
       want["revocation"], want["status"], want["failureReason"]
     ]
+
     assert_equal expected, got
   end
 end
