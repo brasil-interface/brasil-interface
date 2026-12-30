@@ -80,7 +80,7 @@ defmodule BrasilInterface.Crypto.Roots do
       fryJ2NmkY2srZh/RHz+VG9Fxv4hLPdajws60RXU0Nipau8hCqDpS7mHP2IeujLbL
       6sxQa2iPlKWyI3ZsA+W5zVbDmNx5Lnh785pEVk8hhPg=
       -----END CERTIFICATE-----
-      """,
+      """
     ]
   end
 end

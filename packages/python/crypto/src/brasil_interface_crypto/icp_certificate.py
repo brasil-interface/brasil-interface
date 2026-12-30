@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import re
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from enum import StrEnum
 
 from asn1crypto import x509 as asn1_x509
@@ -113,7 +113,7 @@ def inspect_certificate(
 
 def _parse_now(now: str | None) -> datetime:
     if now is None:
-        return datetime.now(timezone.utc)
+        return datetime.now(UTC)
     if not isinstance(now, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", now):
         raise BrasilInterfaceCryptoError(
             CryptoErrorKind.INVALID_ARGUMENT,
@@ -132,7 +132,7 @@ def _parse_now(now: str | None) -> datetime:
             "C-SIG-10",
             field="now",
         ) from exc
-    return datetime(d.year, d.month, d.day, tzinfo=timezone.utc)
+    return datetime(d.year, d.month, d.day, tzinfo=UTC)
 
 
 def _parse_cert(cert_pem: str) -> x509.Certificate:
@@ -191,7 +191,8 @@ def _verify_chain(
                     asn1_x509.Certificate.load(
                         x509.load_pem_x509_certificate(im.encode("utf-8")).public_bytes(
                             encoding=__import__(
-                                "cryptography.hazmat.primitives.serialization", fromlist=["Encoding"]
+                                "cryptography.hazmat.primitives.serialization",
+                                fromlist=["Encoding"],
                             ).Encoding.DER
                         )
                     )

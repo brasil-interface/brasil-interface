@@ -42,8 +42,8 @@ conformance: ## Shared runner (every case of each package), then fresh-oracle fu
 pack: ## Build both Hex packages; fail if a runner or test module would ship (scripts/pack_check.py)
 	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; mix hex.build --output "$$tmp/core.tar" && (cd apis && mix hex.build --output "$$tmp/apis.tar") && python3 -I $(ROOT)/scripts/pack_check.py "$$tmp"/*.tar
 
-crypto: ## Run brasil_interface_crypto tests
-	cd crypto && mix test
+crypto: ## Run brasil_interface_crypto fmt, compile and tests
+	cd crypto && mix format --check-formatted && mix compile --force --warnings-as-errors && mix test
 
 ci: install fmt lint docs test crypto conformance pack ## Everything CI runs for this unit
 

@@ -11,6 +11,7 @@ defmodule BrasilInterface.Crypto.SharedCasesTest do
     @tc tc
     test tc["id"] do
       opts = @tc["options"] || %{}
+
       kw = [
         intermediates_pem: opts["intermediatesPem"] || [],
         roots_pem: opts["rootsPem"],

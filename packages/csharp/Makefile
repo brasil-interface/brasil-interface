@@ -49,8 +49,10 @@ conformance: ## Shared runner (every case) for core and apis, then fresh-oracle 
 pack: ## Pack the library as a nupkg; fail if it holds a table without its notice (scripts/pack_check.py)
 	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; dotnet pack src/BrasilInterface/BrasilInterface.csproj -c Release -o "$$tmp" && python3 -I $(ROOT)/scripts/pack_check.py "$$tmp"/*.nupkg
 
-crypto: ## Run BrasilInterface.Crypto tests
-	dotnet test crypto/tests/BrasilInterface.Crypto.Tests/BrasilInterface.Crypto.Tests.csproj
+crypto: ## Run BrasilInterface.Crypto build, tests and pack check
+	dotnet build crypto/src/BrasilInterface.Crypto/BrasilInterface.Crypto.csproj -c Release -warnaserror
+	dotnet test crypto/tests/BrasilInterface.Crypto.Tests/BrasilInterface.Crypto.Tests.csproj -c Release
+	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; dotnet pack crypto/src/BrasilInterface.Crypto/BrasilInterface.Crypto.csproj -c Release -o "$$tmp" && python3 -I $(ROOT)/scripts/pack_check.py "$$tmp"/*.nupkg
 
 ci: restore fmt lint test crypto conformance pack ## Everything CI runs for this unit
 

@@ -34,6 +34,12 @@ fn shared_cases_pass_in_rust() {
         if let Some(err_exp) = tc["expect"].get("error") {
             let err = inspect(pem, &opts).expect_err(id);
             assert_eq!(err.kind, err_exp["kind"].as_str().unwrap(), "{id}");
+            if let Some(rule) = err_exp.get("rule").and_then(Value::as_str) {
+                assert_eq!(err.rule, rule, "{id}");
+            }
+            if let Some(field) = err_exp.get("field").and_then(Value::as_str) {
+                assert_eq!(err.field, Some(field), "{id}");
+            }
             continue;
         }
         let info = inspect(pem, &opts).expect(id);

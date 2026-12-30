@@ -7,6 +7,7 @@ name = "brasil-interface-crypto"
 version = "0.1.0"
 description = "ICP-Brasil certificate inspection and signing helpers."
 license = "MIT"
+license-files = ["NOTICE"]
 requires-python = ">=3.12"
 dependencies = [
     "cryptography==51.0.1",
@@ -20,3 +21,14 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/brasil_interface_crypto"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]

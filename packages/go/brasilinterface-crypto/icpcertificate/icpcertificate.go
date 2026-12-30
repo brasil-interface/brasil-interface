@@ -72,11 +72,11 @@ var (
 	oidIcpCpf     = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 1}
 	oidIcpCnpj    = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 3}
 	oidIcpCpfResp = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 4}
-	weakSigAlgos = map[x509.SignatureAlgorithm]bool{
-		x509.MD2WithRSA:  true,
-		x509.MD5WithRSA:  true,
-		x509.SHA1WithRSA: true,
-		x509.DSAWithSHA1: true,
+	weakSigAlgos  = map[x509.SignatureAlgorithm]bool{
+		x509.MD2WithRSA:    true,
+		x509.MD5WithRSA:    true,
+		x509.SHA1WithRSA:   true,
+		x509.DSAWithSHA1:   true,
 		x509.ECDSAWithSHA1: true,
 	}
 )

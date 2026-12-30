@@ -35,7 +35,9 @@ conformance: ## Shared runner (core and apis cases), then fresh-oracle fuzz
 pack: ## Build both gems; fail if a runner or test module would ship (scripts/pack_check.py)
 	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; gem build brasil_interface.gemspec --output "$$tmp/core.gem" && (cd apis && gem build brasil_interface-apis.gemspec --output "$$tmp/apis.gem") && python3 -I $(ROOT)/scripts/pack_check.py "$$tmp"/*.gem
 
-crypto: ## Run brasil_interface-crypto tests
+crypto: ## Run brasil_interface-crypto fmt, lint and tests
+	bundle exec standardrb --only Layout crypto
+	bundle exec standardrb crypto
 	ruby crypto/test/icp_certificate_test.rb && ruby crypto/test/shared_cases_test.rb
 
 ci: install fmt lint test crypto conformance pack ## Everything CI runs for this unit

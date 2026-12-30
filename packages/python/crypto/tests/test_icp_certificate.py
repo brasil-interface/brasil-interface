@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from cryptography import x509
@@ -33,8 +33,8 @@ def _make_chain(
         .issuer_name(ca_name)
         .public_key(ca_key.public_key())
         .serial_number(1)
-        .not_valid_before(datetime(2020, 1, 1, tzinfo=timezone.utc))
-        .not_valid_after(datetime(2035, 1, 1, tzinfo=timezone.utc))
+        .not_valid_before(datetime(2020, 1, 1, tzinfo=UTC))
+        .not_valid_after(datetime(2035, 1, 1, tzinfo=UTC))
         .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
         .add_extension(
             x509.KeyUsage(
@@ -97,8 +97,8 @@ def _make_chain(
 
 def test_valid_ecpf() -> None:
     ca_pem, leaf_pem = _make_chain(
-        datetime(2025, 1, 1, tzinfo=timezone.utc),
-        datetime(2028, 1, 1, tzinfo=timezone.utc),
+        datetime(2025, 1, 1, tzinfo=UTC),
+        datetime(2028, 1, 1, tzinfo=UTC),
         client_auth=True,
         icp_oid="2.16.76.1.3.1",
         icp_val="010119901234567890900000000000",
@@ -113,8 +113,8 @@ def test_valid_ecpf() -> None:
 
 def test_bad_cases() -> None:
     ca_pem, leaf_pem = _make_chain(
-        datetime(2025, 1, 1, tzinfo=timezone.utc),
-        datetime(2026, 1, 1, tzinfo=timezone.utc),
+        datetime(2025, 1, 1, tzinfo=UTC),
+        datetime(2026, 1, 1, tzinfo=UTC),
         icp_oid="2.16.76.1.3.3",
         icp_val="12345678000195",
     )

@@ -18,19 +18,45 @@ defmodule BrasilInterface.Crypto.IcpCertificateTest do
       ext_cfg = Path.join(dir, "ext.cnf")
 
       {_, 0} =
-        System.cmd("openssl", [
-          "req", "-x509", "-newkey", "rsa:2048", "-nodes",
-          "-keyout", ca_key, "-out", ca_crt,
-          "-subj", "/CN=TEST-ONLY ICP-Brasil Root",
-          "-not_before", "20200101000000Z", "-not_after", "20350101000000Z"
-        ], stderr_to_stdout: true)
+        System.cmd(
+          "openssl",
+          [
+            "req",
+            "-x509",
+            "-newkey",
+            "rsa:2048",
+            "-nodes",
+            "-keyout",
+            ca_key,
+            "-out",
+            ca_crt,
+            "-subj",
+            "/CN=TEST-ONLY ICP-Brasil Root",
+            "-not_before",
+            "20200101000000Z",
+            "-not_after",
+            "20350101000000Z"
+          ],
+          stderr_to_stdout: true
+        )
 
       {_, 0} =
-        System.cmd("openssl", [
-          "req", "-newkey", "rsa:2048", "-nodes",
-          "-keyout", leaf_key, "-out", leaf_csr,
-          "-subj", "/CN=TEST-ONLY Holder"
-        ], stderr_to_stdout: true)
+        System.cmd(
+          "openssl",
+          [
+            "req",
+            "-newkey",
+            "rsa:2048",
+            "-nodes",
+            "-keyout",
+            leaf_key,
+            "-out",
+            leaf_csr,
+            "-subj",
+            "/CN=TEST-ONLY Holder"
+          ],
+          stderr_to_stdout: true
+        )
 
       ext_lines = [
         "keyUsage = critical, #{ku}",
@@ -44,11 +70,29 @@ defmodule BrasilInterface.Crypto.IcpCertificateTest do
       File.write!(ext_cfg, Enum.join(Enum.reject(ext_lines, &(&1 == "")), "\n") <> "\n")
 
       {_, 0} =
-        System.cmd("openssl", [
-          "x509", "-req", "-in", leaf_csr, "-CA", ca_crt, "-CAkey", ca_key,
-          "-CAcreateserial", "-out", leaf_crt, "-extfile", ext_cfg,
-          "-not_before", not_before, "-not_after", not_after
-        ], stderr_to_stdout: true)
+        System.cmd(
+          "openssl",
+          [
+            "x509",
+            "-req",
+            "-in",
+            leaf_csr,
+            "-CA",
+            ca_crt,
+            "-CAkey",
+            ca_key,
+            "-CAcreateserial",
+            "-out",
+            leaf_crt,
+            "-extfile",
+            ext_cfg,
+            "-not_before",
+            not_before,
+            "-not_after",
+            not_after
+          ],
+          stderr_to_stdout: true
+        )
 
       {File.read!(ca_crt), File.read!(leaf_crt)}
     after
@@ -58,7 +102,14 @@ defmodule BrasilInterface.Crypto.IcpCertificateTest do
 
   test "valid eCPF certificate" do
     {ca_pem, leaf_pem} =
-      make_chain("20250101000000Z", "20280101000000Z", "digitalSignature", "clientAuth", "2.16.76.1.3.1", "010119901234567890900000000000")
+      make_chain(
+        "20250101000000Z",
+        "20280101000000Z",
+        "digitalSignature",
+        "clientAuth",
+        "2.16.76.1.3.1",
+        "010119901234567890900000000000"
+      )
 
     assert {:ok, info} =
              IcpCertificate.inspect_certificate(leaf_pem,
@@ -76,9 +127,18 @@ defmodule BrasilInterface.Crypto.IcpCertificateTest do
 
   test "bad cases: expired, unknown root, wrong purpose, malformed" do
     {ca_pem, leaf_pem} =
-      make_chain("20250101000000Z", "20260101000000Z", "digitalSignature", nil, "2.16.76.1.3.3", "12345678000195")
+      make_chain(
+        "20250101000000Z",
+        "20260101000000Z",
+        "digitalSignature",
+        nil,
+        "2.16.76.1.3.3",
+        "12345678000195"
+      )
 
-    assert {:ok, expired} = IcpCertificate.inspect_certificate(leaf_pem, roots_pem: [ca_pem], now: "2026-06-01")
+    assert {:ok, expired} =
+             IcpCertificate.inspect_certificate(leaf_pem, roots_pem: [ca_pem], now: "2026-06-01")
+
     assert expired.chain_valid == false
     assert expired.status == "invalid"
     assert expired.failure_reason == "expired"
@@ -98,6 +158,8 @@ defmodule BrasilInterface.Crypto.IcpCertificateTest do
     assert wrong.failure_reason == "wrong_purpose"
 
     assert {:error, %{kind: :invalid_input}} = IcpCertificate.inspect_certificate("not-a-pem")
-    assert {:error, %{kind: :invalid_argument}} = IcpCertificate.inspect_certificate(leaf_pem, purpose: :bogus)
+
+    assert {:error, %{kind: :invalid_argument}} =
+             IcpCertificate.inspect_certificate(leaf_pem, purpose: :bogus)
   end
 end

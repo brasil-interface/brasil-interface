@@ -185,7 +185,7 @@ fn verify_chain(
             let reason = match code {
                 10 => "expired",
                 9 => "not_yet_valid",
-                18 | 19 | 20 => "unknown_root",
+                18..=20 => "unknown_root",
                 _ => "invalid_chain",
             };
             return Ok((false, Some(reason.to_string())));
@@ -253,12 +253,11 @@ fn extract_purposes(parsed: &ParsedCert) -> Vec<String> {
                         out.push("contentCommitment".to_string());
                     }
                 }
-            } else if ext.extn_id == OID_EKU {
-                if let Ok(eku) = ExtendedKeyUsage::from_der(ext.extn_value.as_bytes()) {
-                    if eku.0.contains(&OID_CLIENT_AUTH) {
-                        out.push("clientAuth".to_string());
-                    }
-                }
+            } else if ext.extn_id == OID_EKU
+                && let Ok(eku) = ExtendedKeyUsage::from_der(ext.extn_value.as_bytes())
+                && eku.0.contains(&OID_CLIENT_AUTH)
+            {
+                out.push("clientAuth".to_string());
             }
         }
     }
@@ -285,17 +284,16 @@ fn extract_icp_holder(parsed: &ParsedCert) -> (String, Option<String>, Option<St
                     continue;
                 };
                 if other.type_id == OID_ICP_CPF {
-                    if let Some(cand) = val.get(8..19) {
-                        if cand.bytes().all(|b| b.is_ascii_digit()) {
-                            cpf_pf = Some(cand.to_string());
-                        }
+                    if let Some(cand) = val.get(8..19)
+                        && cand.bytes().all(|b| b.is_ascii_digit())
+                    {
+                        cpf_pf = Some(cand.to_string());
                     }
-                } else if other.type_id == OID_ICP_CPF_RESP {
-                    if let Some(cand) = val.get(8..19) {
-                        if cand.bytes().all(|b| b.is_ascii_digit()) {
-                            cpf_resp = Some(cand.to_string());
-                        }
-                    }
+                } else if other.type_id == OID_ICP_CPF_RESP
+                    && let Some(cand) = val.get(8..19)
+                    && cand.bytes().all(|b| b.is_ascii_digit())
+                {
+                    cpf_resp = Some(cand.to_string());
                 } else if other.type_id == OID_ICP_CNPJ {
                     let up = val.to_ascii_uppercase();
                     if is_alnum_cnpj(&up) {

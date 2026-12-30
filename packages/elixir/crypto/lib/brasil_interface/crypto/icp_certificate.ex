@@ -148,8 +148,11 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     Enum.flat_map(pems, fn pem ->
       try do
         case :public_key.pem_decode(pem) do
-          [{:Certificate, der, :not_encrypted} | _] -> [{der, :public_key.pkix_decode_cert(der, :otp)}]
-          _ -> []
+          [{:Certificate, der, :not_encrypted} | _] ->
+            [{der, :public_key.pkix_decode_cert(der, :otp)}]
+
+          _ ->
+            []
         end
       rescue
         _ -> []
@@ -277,6 +280,7 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
   defp extract_purposes(otp_cert) do
     ku = get_ext(otp_cert, @oid_ku) || []
     eku = get_ext(otp_cert, @oid_eku) || []
+
     []
     |> then(&if(:digitalSignature in ku, do: &1 ++ ["digitalSignature"], else: &1))
     |> then(&if(:contentCommitment in ku, do: &1 ++ ["contentCommitment"], else: &1))
@@ -329,8 +333,11 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
   defp decode_asn1_str(bin) when is_binary(bin) do
     # Strip DER OCTET STRING / UTF8String / PrintableString tag + length if present
     case bin do
-      <<tag, len, rest::binary-size(len)>> when tag in [0x04, 0x0C, 0x13, 0x16] -> String.trim(rest)
-      _ -> String.trim(bin)
+      <<tag, len, rest::binary-size(len)>> when tag in [0x04, 0x0C, 0x13, 0x16] ->
+        String.trim(rest)
+
+      _ ->
+        String.trim(bin)
     end
   end
 
