@@ -1,0 +1,83 @@
+module BrasilInterface
+  module PixAutomatic
+    class RecurrenceIdInfo < Data
+      attr_reader allows_retry: bool
+      attr_reader ispb: String
+      attr_reader created_on: String
+
+      def self.new: (allows_retry: bool, ispb: String, created_on: String) -> instance
+    end
+
+    class RecurrenceInput < Data
+      attr_reader contract: String
+      attr_reader payer_tax_id: String
+      attr_reader payer_name: String
+      attr_reader start_date: String
+      attr_reader frequency: String
+      attr_reader retry_policy: String
+      attr_reader end_date: String?
+      attr_reader description: String?
+      attr_reader amount: String?
+      attr_reader minimum_amount: String?
+      attr_reader location: String?
+      attr_reader txid: String?
+
+      def self.new: (contract: String, payer_tax_id: String, payer_name: String, start_date: String, frequency: String, retry_policy: String, ?end_date: String?, ?description: String?, ?amount: String?, ?minimum_amount: String?, ?location: String?, ?txid: String?) -> instance
+      def initialize: (contract: String, payer_tax_id: String, payer_name: String, start_date: String, frequency: String, retry_policy: String, ?end_date: String?, ?description: String?, ?amount: String?, ?minimum_amount: String?, ?location: String?, ?txid: String?) -> void
+    end
+
+    class ConfirmationInput < Data
+      attr_reader recurrence_id: String
+      attr_reader expires_at: String
+      attr_reader payer_tax_id: String
+      attr_reader ispb: String
+      attr_reader account: String
+      attr_reader branch: String?
+
+      def self.new: (recurrence_id: String, expires_at: String, payer_tax_id: String, ispb: String, account: String, ?branch: String?) -> instance
+      def initialize: (recurrence_id: String, expires_at: String, payer_tax_id: String, ispb: String, account: String, ?branch: String?) -> void
+    end
+
+    class RecurringChargeInput < Data
+      attr_reader recurrence_id: String
+      attr_reader amount: String
+      attr_reader due_date: String
+      attr_reader account: String
+      attr_reader account_type: String
+      attr_reader branch: String?
+      attr_reader adjust_to_business_day: String?
+      attr_reader message: String?
+
+      def self.new: (recurrence_id: String, amount: String, due_date: String, account: String, account_type: String, ?branch: String?, ?adjust_to_business_day: String?, ?message: String?) -> instance
+      def initialize: (recurrence_id: String, amount: String, due_date: String, account: String, account_type: String, ?branch: String?, ?adjust_to_business_day: String?, ?message: String?) -> void
+    end
+
+    class RecurrenceNotice < Data
+      attr_reader recurrence_id: String
+      attr_reader status: String
+      attr_reader reason_code: String?
+      attr_reader reason: String?
+
+      def self.new: (recurrence_id: String, status: String, reason_code: String?, reason: String?) -> instance
+    end
+
+    class RecurringChargeNotice < Data
+      attr_reader recurrence_id: String
+      attr_reader status: String
+      attr_reader reason_code: String?
+      attr_reader reason: String?
+      attr_reader txid: String
+      attr_reader amount: String?
+
+      def self.new: (recurrence_id: String, status: String, reason_code: String?, reason: String?, txid: String, amount: String?) -> instance
+    end
+
+    def self?.valid_recurrence_id?: (value value) -> bool
+    def self?.get_recurrence_info: (value value) -> RecurrenceIdInfo
+    def self?.build_recurrence: (untyped fields) -> String
+    def self?.build_confirmation: (untyped fields) -> String
+    def self?.build_charge: (untyped fields) -> String
+    def self?.get_recurrences: (value body) -> Array[RecurrenceNotice]
+    def self?.get_charges: (value body) -> Array[RecurringChargeNotice]
+  end
+end

@@ -3,6 +3,7 @@ package br.com.brasilinterface;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
@@ -76,6 +77,11 @@ class PixFields {
       throw bad(field, control == null ? rule : control);
     }
     return quote(value);
+  }
+
+  /** The member {@code "json":"text",} when the field is there, or empty when it is not. */
+  String member(String json, String field, String rule, int max, Optional<String> given) {
+    return given.map(text -> "\"" + json + "\":" + text(field, rule, max, text) + ",").orElse("");
   }
 
   /** The {@code cpf} or {@code cnpj} member of the payer, without the mask. */

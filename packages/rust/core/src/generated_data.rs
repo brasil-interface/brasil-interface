@@ -575,6 +575,15 @@ pub const PHONE_AREA_CODES: &[(&str, &str)] = &[
     ("99", "MA"),
 ];
 
+/// pixAutomatic.R5.
+pub const PIX_AUTOMATIC_CHOICES: &[(&str, &[&str])] = &[
+    (
+        "frequency",
+        &["SEMANAL", "MENSAL", "TRIMESTRAL", "SEMESTRAL", "ANUAL"],
+    ),
+    ("retryPolicy", &["NAO_PERMITE", "PERMITE_3R_7D"]),
+];
+
 /// state.R3.
 pub const STATE_REGIONS: &[(&str, &str)] = &[
     ("CO", "Centro-Oeste"),

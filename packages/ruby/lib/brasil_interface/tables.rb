@@ -161,6 +161,12 @@ module BrasilInterface
       "99" => "MA"
     }
     PHONE_AREA_CODES.each_value(&:freeze).freeze
+    # pixAutomatic.R5
+    PIX_AUTOMATIC_CHOICES = {
+      "frequency" => ["SEMANAL", "MENSAL", "TRIMESTRAL", "SEMESTRAL", "ANUAL"],
+      "retryPolicy" => ["NAO_PERMITE", "PERMITE_3R_7D"]
+    }
+    PIX_AUTOMATIC_CHOICES.each_value(&:freeze).freeze
     # state.R3
     STATE_REGIONS = {
       "CO" => "Centro-Oeste",

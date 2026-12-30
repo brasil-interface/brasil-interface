@@ -59,6 +59,7 @@ pub mod number;
 pub mod passport;
 pub mod phone;
 pub mod pis;
+pub mod pix_automatic;
 pub mod pix_charge;
 pub mod pix_code;
 pub mod pix_key;

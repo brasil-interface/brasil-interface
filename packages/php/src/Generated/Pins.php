@@ -58,6 +58,7 @@ final class Pins
             ...PassportPins::check(),
             ...PhonePins::check(),
             ...PisPins::check(),
+            ...PixAutomaticPins::check(),
             ...PixChargePins::check(),
             ...PixCodePins::check(),
             ...PixKeyPins::check(),
