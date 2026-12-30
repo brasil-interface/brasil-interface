@@ -34,7 +34,18 @@ final class SharedCasesTest {
       IcpCertificate.Options opts = new IcpCertificate.Options(intermediates, roots, now, purpose);
       JsonObject exp = tc.getAsJsonObject("expect");
       if (exp.has("error")) {
-        assertThrows(BrasilInterfaceCryptoException.class, () -> IcpCertificate.inspect(pem, opts), id);
+        JsonObject errObj = exp.getAsJsonObject("error");
+        BrasilInterfaceCryptoException ex =
+            assertThrows(BrasilInterfaceCryptoException.class, () -> IcpCertificate.inspect(pem, opts), id);
+        BrasilInterfaceCryptoException.ErrorKind wantKind =
+            "invalid_argument".equals(errObj.get("kind").getAsString())
+                ? BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT
+                : BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT;
+        assertEquals(wantKind, ex.getKind(), id);
+        assertEquals(errObj.get("rule").getAsString(), ex.getRule(), id);
+        if (errObj.has("field")) {
+          assertEquals(errObj.get("field").getAsString(), ex.getField(), id);
+        }
         continue;
       }
       IcpCertificate.Info info = IcpCertificate.inspect(pem, opts);

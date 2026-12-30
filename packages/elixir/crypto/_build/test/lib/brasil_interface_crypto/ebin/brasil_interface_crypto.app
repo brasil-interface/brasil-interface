@@ -1,0 +1,9 @@
+{application,brasil_interface_crypto,
+             [{modules,['Elixir.BrasilInterface.Crypto.Error',
+                        'Elixir.BrasilInterface.Crypto.IcpCertificate',
+                        'Elixir.BrasilInterface.Crypto.Roots']},
+              {optional_applications,[]},
+              {applications,[kernel,stdlib,elixir,logger,public_key,crypto]},
+              {description,"brasil_interface_crypto"},
+              {registered,[]},
+              {vsn,"0.1.0"}]}.

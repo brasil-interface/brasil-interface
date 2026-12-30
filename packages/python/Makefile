@@ -51,6 +51,9 @@ ty: ## ty over core and apis, a quick check while editing, not the gate (pyright
 pack: ## Build wheel and sdist of both packages; fail if a runner or test module would ship (scripts/pack_check.py)
 	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; uv build --quiet --out-dir "$$tmp" && (cd apis && uv build --quiet --out-dir "$$tmp") && python3 -I $(ROOT)/scripts/pack_check.py "$$tmp"/*.whl "$$tmp"/*.tar.gz
 
-ci: install fmt lint test conformance pack ## Everything CI runs for this unit
+crypto: ## Run brasil-interface-crypto tests
+	cd crypto && uv run --with pytest pytest -v
+
+ci: install fmt lint test crypto conformance pack ## Everything CI runs for this unit
 
 .PHONY: help pack install fmt lint tls-cert test mutation conformance ty ci

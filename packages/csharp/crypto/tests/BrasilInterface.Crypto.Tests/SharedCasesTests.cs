@@ -55,8 +55,16 @@ public sealed class SharedCasesTests
         var exp = tc.GetProperty("expect");
         if (exp.TryGetProperty("error", out var errEl))
         {
-            Assert.Throws<BrasilInterfaceCryptoException>(() => IcpCertificate.Inspect(pem, opts));
-            _ = errEl;
+            var ex = Assert.Throws<BrasilInterfaceCryptoException>(() => IcpCertificate.Inspect(pem, opts));
+            var expectedKind = errEl.GetProperty("kind").GetString() == "invalid_argument"
+                ? CryptoErrorKind.InvalidArgument
+                : CryptoErrorKind.InvalidInput;
+            Assert.Equal(expectedKind, ex.Kind);
+            Assert.Equal(errEl.GetProperty("rule").GetString(), ex.Rule);
+            if (errEl.TryGetProperty("field", out var fieldEl))
+            {
+                Assert.Equal(fieldEl.GetString(), ex.Field);
+            }
             return;
         }
 

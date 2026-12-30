@@ -22,7 +22,7 @@ interface SharedCase {
       status: string;
       failureReason: string | null;
     };
-    error?: { kind: string; rule: string };
+    error?: { kind: string; rule: string; field?: string };
   };
 }
 
@@ -34,7 +34,18 @@ describe("icpCertificate shared cases", () => {
     it(tc.id, async () => {
       const opts = tc.options ?? {};
       if (tc.expect.error) {
-        await expect(inspect(tc.args[0], opts)).rejects.toThrow(BrasilInterfaceCryptoError);
+        try {
+          await inspect(tc.args[0], opts);
+          expect.fail("expected error");
+        } catch (err) {
+          expect(err).toBeInstanceOf(BrasilInterfaceCryptoError);
+          const ce = err as BrasilInterfaceCryptoError;
+          expect(ce.kind).toBe(tc.expect.error.kind);
+          expect(ce.rule).toBe(tc.expect.error.rule);
+          if ("field" in tc.expect.error && tc.expect.error.field) {
+            expect(ce.field).toBe(tc.expect.error.field);
+          }
+        }
         return;
       }
       const info = await inspect(tc.args[0], opts);

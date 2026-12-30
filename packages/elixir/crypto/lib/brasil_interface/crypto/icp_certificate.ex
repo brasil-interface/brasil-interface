@@ -137,8 +137,8 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
       true ->
         roots = parse_optional_ders(roots_pem || Roots.default_pem())
         inters = parse_optional_ders(intermediates_pem)
-        chain_ders = build_chain(leaf_der, otp_cert, inters, [])
-        validate_against_roots(roots, chain_ders, now)
+        chains = build_chains(leaf_der, otp_cert, inters, [])
+        validate_against_roots(roots, chains, now)
     end
   rescue
     _ -> {false, "invalid_chain"}
@@ -157,50 +157,70 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     end)
   end
 
-  defp build_chain(cur_der, cur_otp, inters, acc) do
+  defp build_chains(cur_der, cur_otp, inters, acc) do
     issuer = elem(elem(cur_otp, 1), 4)
     subject = elem(elem(cur_otp, 1), 6)
+    next_acc = [{cur_der, cur_otp} | acc]
 
     if issuer == subject do
-      [{cur_der, cur_otp} | acc]
+      [next_acc]
     else
-      case Enum.find(inters, fn {_d, o} -> elem(elem(o, 1), 6) == issuer end) do
-        nil -> [{cur_der, cur_otp} | acc]
-        {next_der, next_otp} -> build_chain(next_der, next_otp, List.delete(inters, {next_der, next_otp}), [{cur_der, cur_otp} | acc])
+      matches = Enum.filter(inters, fn {_d, o} -> elem(elem(o, 1), 6) == issuer end)
+
+      if matches == [] do
+        [next_acc]
+      else
+        Enum.flat_map(matches, fn {next_der, next_otp} = m ->
+          build_chains(next_der, next_otp, List.delete(inters, m), next_acc)
+        end)
       end
     end
   end
 
-  defp validate_against_roots(roots, chain_pairs, now) do
-    non_roots = chain_pairs
-    chain_ders = Enum.map(non_roots, &elem(&1, 0))
+  defp validate_against_roots(roots, chains, now) do
+    verify_fun =
+      {fn
+         _cert, {:bad_cert, :cert_expired}, state -> {:valid, state}
+         _cert, {:bad_cert, _} = reason, _state -> {:fail, reason}
+         _cert, {:extension, _}, state -> {:unknown, state}
+         _cert, :valid, state -> {:valid, state}
+         _cert, :valid_peer, state -> {:valid, state}
+       end, nil}
+
+    results =
+      for chain_pairs <- chains, {root_der, root_otp} <- roots do
+        chain_ders = Enum.map(chain_pairs, &elem(&1, 0))
+
+        case :public_key.pkix_path_validation(root_der, chain_ders, verify_fun: verify_fun) do
+          {:ok, _} ->
+            all_certs = [{root_der, root_otp} | chain_pairs]
+
+            cond do
+              Enum.any?(chain_pairs, fn {_d, o} -> weak_sig?(o) end) or
+                  Enum.any?(all_certs, fn {_d, o} -> weak_rsa?(o) end) ->
+                {:error, :weak}
+
+              Enum.any?(all_certs, fn {_d, o} -> Date.compare(now, elem(validity_dates(o), 1)) == :gt end) ->
+                {:error, :expired}
+
+              Enum.any?(all_certs, fn {_d, o} -> Date.compare(now, elem(validity_dates(o), 0)) == :lt end) ->
+                {:error, :not_yet_valid}
+
+              true ->
+                :ok
+            end
+
+          _ ->
+            {:error, :unknown}
+        end
+      end
 
     cond do
-      Enum.any?(non_roots, fn {_d, o} -> weak_sig?(o) or weak_rsa?(o) end) ->
-        {false, "weak_algorithm"}
-
-      Enum.any?(non_roots, fn {_d, o} -> Date.compare(now, elem(validity_dates(o), 1)) == :gt end) ->
-        {false, "expired"}
-
-      Enum.any?(non_roots, fn {_d, o} -> Date.compare(now, elem(validity_dates(o), 0)) == :lt end) ->
-        {false, "not_yet_valid"}
-
-      true ->
-        results =
-          Enum.map(roots, fn {root_der, root_otp} ->
-            case :public_key.pkix_path_validation(root_der, chain_ders, []) do
-              {:ok, _} -> if weak_rsa?(root_otp), do: {:error, :weak}, else: :ok
-              {:error, {:bad_cert, :cert_expired}} -> {:error, :expired}
-              _ -> {:error, :unknown}
-            end
-          end)
-
-        cond do
-          :ok in results -> {true, nil}
-          {:error, :weak} in results -> {false, "weak_algorithm"}
-          {:error, :expired} in results -> {false, "expired"}
-          true -> {false, "unknown_root"}
-        end
+      :ok in results -> {true, nil}
+      {:error, :weak} in results -> {false, "weak_algorithm"}
+      {:error, :expired} in results -> {false, "expired"}
+      {:error, :not_yet_valid} in results -> {false, "not_yet_valid"}
+      true -> {false, "unknown_root"}
     end
   end
 

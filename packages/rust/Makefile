@@ -59,6 +59,9 @@ conformance:
 pack: ## Package every published crate and compile each from its tarball alone; fail if a table ships without its notice (scripts/pack_check.py)
 	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; cargo package --locked -p brasil_interface -p brasil_interface_apis -p brasili --allow-dirty --target-dir "$$tmp" && python3 -I $(ROOT)/scripts/pack_check.py "$$tmp"/package/brasil_interface*.crate
 
-ci: fmt lint test conformance pack
+crypto: ## Run brasil_interface_crypto fmt and tests
+	cd crypto && cargo fmt --check && cargo test --features vendored
+
+ci: fmt lint test crypto conformance pack
 
 .PHONY: fmt lint test mutation conformance pack ci
