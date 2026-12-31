@@ -1,0 +1,16 @@
+{
+ "id": "data.freight",
+ "table": "ANTT minimum freight coefficients: Tables A–D by cargo, axle count and effective date (272 published coefficient pairs)",
+ "sources": [
+  "antt-portaria-suroc-22-2026"
+ ],
+ "licence": "Public normative text (ANTT), licence not stated in the file",
+ "usedBy": [
+  "freight.calculate"
+ ],
+ "partialHolds": [],
+ "status": "ship",
+ "hold": null,
+ "doc": "written",
+ "provenance": "official"
+}

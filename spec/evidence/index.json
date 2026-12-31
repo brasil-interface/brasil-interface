@@ -3578,6 +3578,86 @@
      "original": "ms-cnes-tipounidades.json"
     }
    ]
+  },
+  {
+   "id": "antt-portaria-suroc-22-2026",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://anttlegis.antt.gov.br/action/UrlPublicasAction.php?acao=abrirAtoPublico&num_ato=00000022&sgl_tipo=POR&sgl_orgao=SUROC/ANTT/MT&vlr_ano=2026&seq_ato=000&cod_modulo=623&cod_menu=9230",
+     "sha256": "597a1a242a33a1b9c4a5db6bfdc7cd79966e5627cd804695147388207312c82e",
+     "format": "html",
+     "files": [
+      "antt-portaria-suroc-22-2026.html"
+     ],
+     "original": "antt-portaria-suroc-22-2026.html"
+    }
+   ]
+  },
+  {
+   "id": "antt-res-5867-2020",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://anttlegis.antt.gov.br/action/UrlPublicasAction.php?acao=abrirAtoPublico&num_ato=00005867&sgl_tipo=RES&sgl_orgao=DG/ANTT/MI&vlr_ano=2020&seq_ato=000&cod_modulo=161&cod_menu=5408",
+     "sha256": "0877f2c6885744f5dd749c17ff65705e3fd39e90bb48c8d6b4bb3a41246e0fef",
+     "format": "html",
+     "files": [
+      "antt-res-5867-2020.html"
+     ],
+     "original": "antt-res-5867-2020.html"
+    }
+   ]
+  },
+  {
+   "id": "lei-13703-2018",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://normas.leg.br/api/public/normas?urn=urn:lex:br:federal:lei:2018-08-08;13703&tipo_documento=maior-detalhe",
+     "sha256": "381acbb7f5dbc514f7db81ae1bc271d040a089e0d17f14700cf7224d0dbbb17d",
+     "format": "json",
+     "files": [
+      "lei-13703-2018.json"
+     ],
+     "original": "lei-13703-2018.json"
+    }
+   ]
+  },
+  {
+   "id": "antt-como-calcular",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://www.gov.br/antt/pt-br/assuntos/cargas/politica-nacional-de-pisos-minimos-de-frete/como-calcular",
+     "sha256": "6c4f58766730325f034125b20f31e8560519d00f9d01ba50fe10aebbac8b90a4",
+     "format": "text",
+     "files": [
+      "antt-como-calcular.txt"
+     ],
+     "original": "antt-como-calcular.txt"
+    }
+   ]
+  },
+  {
+   "id": "antt-calculadora-frete",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://calculadorafrete.antt.gov.br/",
+     "sha256": "1a62cec08d6a25bfba5d2cf1ed40102536e02cf71b3fabd64f378c296d5aec37",
+     "format": "html",
+     "files": [
+      "antt-calculadora-frete.html"
+     ],
+     "original": "antt-calculadora-frete.html"
+    }
+   ]
   }
  ]
 }

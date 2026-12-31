@@ -37,6 +37,7 @@ mod currency;
 mod date;
 mod document_scan;
 mod email;
+mod freight;
 mod gtin;
 mod iban;
 mod ibge;

@@ -1,0 +1,29 @@
+module BrasilInterface
+  module Freight
+    class FreightInput < Data
+      attr_reader date: value
+      attr_reader table: value
+      attr_reader cargo: value
+      attr_reader axles: value
+      attr_reader distance_km: value
+      attr_reader empty_return_km: value
+
+      def self.new: (date: value, table: value, cargo: value, axles: value, distance_km: value, ?empty_return_km: value) -> instance
+      def initialize: (date: value, table: value, cargo: value, axles: value, distance_km: value, ?empty_return_km: value) -> void
+    end
+
+    class FreightResult < Data
+      attr_reader floor: String
+      attr_reader ccd: String
+      attr_reader cc: String
+      attr_reader axles: Integer
+      attr_reader act: String
+      attr_reader valid_from: String
+      attr_reader valid_until: String
+
+      def self.new: (floor: String, ccd: String, cc: String, axles: Integer, act: String, valid_from: String, valid_until: String) -> instance
+    end
+
+    def self?.calculate: (untyped fields) -> FreightResult
+  end
+end

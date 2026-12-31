@@ -36,6 +36,7 @@ READERS = {
     "*nfecheck.ItemInput": "argNfeCheckItemInput",
     "ibscbs.Input": "argIbsCbsInput",
     "*nfsedps.IdInput": "argNfseDpsIdInput",
+    "*freight.Input": "argFreightInput",
 }
 # The rule of a uf argument that is not text: C-NORM-9, except where a domain names its own (state.R5).
 UF_RULES = {"state": "state.R5"}

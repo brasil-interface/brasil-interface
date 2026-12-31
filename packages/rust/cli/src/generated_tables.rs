@@ -114,6 +114,15 @@ pub static DATA_TABLES: &[DataTable] = &[
         rows: cst_ibs_cbs_rows,
     },
     DataTable {
+        name: "freight",
+        data_version: "2026-09-30",
+        licence: "Public normative text (ANTT), licence not stated in the file",
+        sources: &[("antt-portaria-suroc-22-2026", "Anexo, Tabelas A–D")],
+        notice: None,
+        columns: &["validFrom", "validUntil", "act", "table", "cargo", "axles", "ccd", "cc"],
+        rows: freight_rows,
+    },
+    DataTable {
         name: "legal-nature",
         data_version: "2022-05-24",
         licence: "CONCLA TNJ 2021: no licence stated in the archived copy (DEC-133)",
@@ -313,6 +322,11 @@ fn cnes_type_rows() -> Vec<Vec<Cell>> {
 #[rustfmt::skip]
 fn cst_ibs_cbs_rows() -> Vec<Vec<Cell>> {
     brasil_interface::generated_cst_ibs_cbs_cst_ibs_cbs::CST_IBS_CBS_CST_IBS_CBS.iter().map(|r| vec![Cell::from(r.0), Cell::from(r.1), Cell::from(r.2), Cell::from(r.3)]).collect()
+}
+
+#[rustfmt::skip]
+fn freight_rows() -> Vec<Vec<Cell>> {
+    brasil_interface::generated_freight_freight::FREIGHT_FREIGHT.iter().map(|r| vec![Cell::from(r.0), Cell::from(r.1), Cell::from(r.2), Cell::from(r.3), Cell::from(r.4), Cell::from(r.5), Cell::from(r.6), Cell::from(r.7)]).collect()
 }
 
 #[rustfmt::skip]

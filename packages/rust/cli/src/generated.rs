@@ -40,6 +40,7 @@ mod currency;
 mod date;
 mod document_scan;
 mod email;
+mod freight;
 mod gtin;
 mod iban;
 mod ibge;
@@ -194,6 +195,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     date::DOMAINS,
     document_scan::DOMAINS,
     email::DOMAINS,
+    freight::DOMAINS,
     gtin::DOMAINS,
     iban::DOMAINS,
     ibge::DOMAINS,
@@ -281,6 +283,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     date::COMMANDS,
     document_scan::COMMANDS,
     email::COMMANDS,
+    freight::COMMANDS,
     gtin::COMMANDS,
     iban::COMMANDS,
     ibge::COMMANDS,
@@ -368,6 +371,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     date::MCP_MEMBERS,
     document_scan::MCP_MEMBERS,
     email::MCP_MEMBERS,
+    freight::MCP_MEMBERS,
     gtin::MCP_MEMBERS,
     iban::MCP_MEMBERS,
     ibge::MCP_MEMBERS,
@@ -556,6 +560,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "date" => date::call(op, request),
         "documentScan" => document_scan::call(op, request),
         "email" => email::call(op, request),
+        "freight" => freight::call(op, request),
         "gtin" => gtin::call(op, request),
         "iban" => iban::call(op, request),
         "ibge" => ibge::call(op, request),
