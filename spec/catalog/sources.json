@@ -1878,6 +1878,24 @@
    "status": "cited",
    "url": "https://github.com/Mcp-Brasil/mcp-brasil",
    "note": "Used only to discover the IBGE SIDRA endpoint. No code was copied; every URL, error body, special symbol, and value limit was verified directly against the live IBGE SIDRA API on 2026-12-30."
+  },
+  {
+   "id": "ato-cotepe-icms-44-2018",
+   "title": "Ato COTEPE/ICMS nº 44/2018 — Manual de Orientação do Leiaute da EFD-ICMS/IPI",
+   "issuer": "CONFAZ",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.confaz.fazenda.gov.br/legislacao/atos/2018/ato-cotepe-icms-44-18",
+   "note": "Enabling act fetched from CONFAZ; names Nota Técnica EFD ICMS IPI 2026.001 v1.0 and Guia Prático 3.2.5."
+  },
+  {
+   "id": "sped-guia-pratico-3-2-2",
+   "title": "Guia Prático EFD-ICMS/IPI — Versão 3.2.2 (seções de estrutura, 0000, 0990, 9900, 9990, 9999)",
+   "issuer": "RFB / SPED",
+   "tier": 1,
+   "status": "read",
+   "url": "http://sped.rfb.gov.br/arquivo/download/8112",
+   "note": "Newest Guia Prático PDF available on sped.rfb.gov.br/pasta/show/1573 (MD5 8dbecfa861114de61564d91e9709f09b); 3.2.5 (MD5 F89F107BB4B7E88C39BB0A0DCA9E5EBD) was not published there as of 2026-12-30. Text extract archived and verified for sped.R2 to R7."
   }
  ]
 }

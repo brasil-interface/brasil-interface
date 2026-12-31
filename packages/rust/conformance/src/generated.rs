@@ -73,6 +73,7 @@ mod rg;
 mod senado;
 mod service_item;
 mod siconfi;
+mod sped;
 mod state;
 mod suframa;
 mod tce_sp;

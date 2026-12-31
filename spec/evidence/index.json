@@ -3426,6 +3426,38 @@
    "url": "https://github.com/Mcp-Brasil/mcp-brasil",
    "checked": "2026-12-30",
    "reason": "External MIT repository cited for endpoint discovery only; no files copied into evidence."
+  },
+  {
+   "id": "ato-cotepe-icms-44-2018",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://www.confaz.fazenda.gov.br/legislacao/atos/2018/ato-cotepe-icms-44-18",
+     "sha256": "544843c037bf7ef085e34ca6c5d0baf53aa5bf0400b07275caa874c67891faad",
+     "format": "html",
+     "files": [
+      "ato-cotepe-icms-44-2018.html"
+     ],
+     "original": "ato-cotepe-icms-44-2018.html"
+    }
+   ]
+  },
+  {
+   "id": "sped-guia-pratico-3-2-2",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "http://sped.rfb.gov.br/arquivo/download/8112",
+     "sha256": "99addc52b920f8599f41469b622f169360f30d14ce182625355c4e4192384b8a",
+     "format": "txt",
+     "files": [
+      "sped-guia-pratico-3-2-2-extract.txt"
+     ],
+     "original": "sped-guia-pratico-3-2-2-extract.txt"
+    }
+   ]
   }
  ]
 }

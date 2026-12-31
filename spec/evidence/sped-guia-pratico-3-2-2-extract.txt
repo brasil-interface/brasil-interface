@@ -1,0 +1,545 @@
+Extract from Guia Prático EFD-ICMS/IPI — Versão 3.2.2
+Official URL: http://sped.rfb.gov.br/arquivo/download/8112 (listed at http://sped.rfb.gov.br/pasta/show/1573)
+PDF MD5: 8dbecfa861114de61564d91e9709f09b
+Note: Guia Prático 3.2.5 (MD5 F89F107BB4B7E88C39BB0A0DCA9E5EBD) was not published on sped.rfb.gov.br/pasta/show/1573 or /pasta/show/3035 as of 2026-12-30; 3.2.2 is the newest PDF available there.
+========================================================================
+
+--- REG_0000 ---
+1
+1
+1
+1
+1
+
+Seção 10 – Bloco 9
+Bloco
+9
+9
+9
+9
+
+Descrição
+Abertura do Bloco 9
+Registros do Arquivo
+Encerramento do Bloco 9
+Encerramento do Arquivo Digital
+
+BLOCO 0: ABERTURA, IDENTIFICAÇÃO E REFERÊNCIAS
+REGISTRO 0000: ABERTURA DO ARQUIVO DIGITAL E IDENTIFICAÇÃO DA ENTIDADE
+Este Registro é obrigatório e corresponde ao primeiro registro do arquivo.
+Nos casos de EFD-ICMS/IPI apresentadas por estabelecimentos situados em outra UF e que possuam Inscrição
+Estadual nos termos do Convênio ICMS nº 113/04 (serviços de comunicação definidos pela Anatel), bem como as distribuidoras
+que forneçam energia elétrica a consumidor localizado em UF diversa da sede do estabelecimento deverão observar o seguinte
+procedimento para preenchimento do registro 0000:
+1) Informar o campo UF da unidade federada do tomador de serviços/consumidor de energia elétrica;
+2) Informar no campo IE a inscrição estadual na unidade federada do tomador de serviços/consumidor de energia elétrica;
+3) Informar no campo COD_MUN o código de município correspondente à capital do estado do tomador de
+serviços/consumidor de energia elétrica.
+Nº Campo
+01 REG
+02 COD_VER
+
+Descrição
+Texto fixo contendo “0000”.
+Código da versão do leiaute conforme a tabela indicada no
+Ato COTEPE.
+Página 28 de 362
+
+Tipo
+C
+N
+
+Tam
+004
+003*
+
+Dec
+-
+
+Obrig
+O
+O
+
+Guia Prático EFD-ICMS/IPI – Versão 3.2.2
+Atualização: 11 de fevereiro de 2026
+03 COD_FIN
+04
+05
+06
+07
+08
+09
+10
+11
+
+DT_INI
+DT_FIN
+NOME
+CNPJ
+CPF
+UF
+IE
+COD_MUN
+
+12 IM
+13 SUFRAMA
+14 IND_PERFIL
+
+15 IND_ATIV
+
+Código da finalidade do arquivo:
+0 - Remessa do arquivo original;
+1 - Remessa do arquivo substituto.
+Data inicial das informações contidas no arquivo.
+Data final das informações contidas no arquivo.
+Nome empresarial da entidade.
+Número de inscrição da entidade no CNPJ.
+Número de inscrição da entidade no CPF.
+Sigla da unidade da federação da entidade.
+Inscrição Estadual da entidade.
+Código do município do
+domicílio fiscal da entidade,
+conforme a tabela IBGE
+Inscrição Municipal da entidade.
+Inscrição da entidade na SUFRAMA
+Perfil de apresentação do arquivo fiscal;
+A – Perfil A;
+B – Perfil B.;
+C – Perfil C.
+Indicador de tipo de atividade:
+0 – Industrial ou equiparado a industrial;
+1 – Outros.
+
+N
+
+001
+
+-
+
+O
+
+N
+N
+C
+N
+N
+C
+C
+N
+
+008*
+008*
+100
+014*
+011*
+002*
+014
+007*
+
+-
+
+O
+O
+O
+OC
+OC
+O
+O
+O
+
+C
+C
+C
+
+009*
+001
+
+-
+
+OC
+OC
+O
+
+N
+
+001
+
+-
+
+O
+
+Observações:
+Nível hierárquico - 0
+Ocorrência - um por arqui
+
+--- REG_0990 ---
+rea operacional;
+Código “2”: área administrativa;
+b) tratando-se de atividade econômica industrial:
+Código “3”: área produtiva;
+Código “4”: área de apoio à produção;
+Código “5”: área administrativa.
+
+REGISTRO 0990: ENCERRAMENTO DO BLOCO 0
+Este registro tem por objetivo identificar o encerramento do bloco 0 e informar a quantidade de linhas (registros)
+existentes no bloco.
+Nº Campo
+01 REG
+02 QTD_LIN_0
+Observações:
+Nível hierárquico - 1
+Ocorrência – um por arquivo
+
+Descrição
+Texto fixo contendo "0990"
+Quantidade total de linhas do Bloco 0
+
+Tipo
+C
+N
+
+Tam
+004
+-
+
+Dec
+-
+
+Obrig
+O
+O
+
+Campo 01 (REG) - Valor Válido: [0990]
+Campo 02 (QTD_LIN_0) - Preenchimento: a quantidade de linhas (registros) a ser informada deve considerar também os
+próprios registros de abertura e encerramento do bloco. Para este cálculo, o registro 0000, mesmo não pertencendo ao bloco 0,
+deve ser somado.
+Validação: o número de linhas (registros) existentes no bloco 0 é igual ao valor informado neste campo.
+
+BLOCO B: ESCRITURAÇÃO E APURAÇÃO DO ISS
+REGISTRO B001: ABERTURA DO BLOCO B
+
+Página 47 de 362
+
+Guia Prático EFD-ICMS/IPI – Versão 3.2.2
+Atualização: 11 de fevereiro de 2026
+Este registro tem por objetivo identificar a abertura do bloco B, indicando se há informações sobre documentos fiscais.
+Os estabelecimentos NÃO domiciliados no Distrito Federal deverão informar apenas os registros B001 e B990 (abertura – bloco
+sem dados informados e fechamento).
+
+Nº
+01
+02
+
+Campo
+REG
+IND_DAD
+
+Descrição
+Texto fixo contendo "B001"
+Indicador de movimento:
+0 - Bloco com dados informados
+1 - Bloco sem dados informados
+
+Tipo
+C
+C
+
+Tam
+004*
+001*
+
+Dec
+-
+
+Obrig
+O
+O
+
+Observações:
+Nível hierárquico - 1
+Ocorrência - um por arquivo
+Campo 01 (REG) - Valor válido: [B001]
+Campo 02 (IND_DAD) - Valores válidos: [0, 1]
+Validação: se o valor for igual a “1” (um), somente podem ser informados os registros de abertura e encerramento do bloco.
+Se o valor for igual a “0” (zero), deve ser informado pelo menos um registro além dos registros de abertura e encerramento
+do bloco.
+
+REGISTRO B020: NOTA FISCAL (CÓDIGO 01), NOTA FISCAL DE SERVIÇOS (CÓDIGO 03),
+NOTA FISCAL DE SERVIÇOS AVULSA (CÓDIGO 3B), NOTA FISCAL DE PRODUTOR
+(CÓDIGO 04), CONHECIMENTO DE TRANSPORTE RODOVIÁRIO DE CARGAS (CÓDIGO
+08), NF-e (CÓDIGO 55), NFC-e (CÓDIGO 65) e NF3-e (CÓDIGO 66).
+Este registro deve ser gerado para cada documento fiscal código 01, 03, 3B, 04, 08, 55,
+
+--- REG_9900 ---
+lor Válido: [9001]
+Campo 02 (IND_MOV) - Valor Válido: [0]
+
+Página 320 de 362
+
+Tipo
+C
+N
+
+Tam
+004
+001*
+
+Dec
+-
+
+Obrig
+O
+O
+
+Guia Prático EFD-ICMS/IPI – Versão 3.2.2
+Atualização: 11 de fevereiro de 2026
+
+REGISTRO 9900: REGISTROS DO ARQUIVO.
+Todos os registros referenciados neste arquivo, inclusive os posteriores a este registro, devem ter uma linha
+totalizadora do seu número de ocorrência.
+Nº Campo
+Descrição
+01 REG
+Texto fixo contendo “9900”.
+02 REG_BLC
+Registro que será totalizado no próximo campo.
+03 QTD_REG_BLC
+Total de registros do tipo informado no campo anterior.
+Observações:
+Nível hierárquico - 2
+Ocorrência – vários (por arquivo)
+
+Tipo
+C
+C
+N
+
+Tam
+004
+004
+-
+
+Dec
+-
+
+Obrig
+O
+O
+O
+
+Campo 01 (REG) - Valor Válido: [9900]
+Campo 02 (REG_BLC) - Preenchimento: informar cada um dos códigos de registros válidos deste arquivo, que será totalizado
+no próximo campo QTD_REG_BLC.
+Campo 03 (QTD_REG_BLC) - Validação: verifica se o número de linhas no arquivo do tipo informado no campo REG_BLC
+do registro 9900 é igual ao valor informado neste campo.
+
+REGISTRO 9990: ENCERRAMENTO DO BLOCO 9
+Este registro destina-se a identificar o encerramento do bloco 9 e a informar a quantidade de linhas (registros)
+existentes no bloco.
+Nº Campo
+Descrição
+01 REG
+Texto fixo contendo “9990”.
+02 QTD_LIN_9
+Quantidade total de linhas do Bloco 9.
+Observações:
+Nível hierárquico - 1
+Ocorrência – um por Arquivo
+
+Tipo
+C
+N
+
+Tam
+004
+-
+
+Dec
+-
+
+Obrig
+O
+O
+
+Campo 01 (REG) - Valor Válido: [9990]
+Campo 02 (QTD_LIN_9) - Preenchimento: a quantidade de linhas a ser informada deve considerar também os próprios
+registros de abertura e encerramento do bloco. Para este cálculo, o registro 9999, apesar de não pertencer ao Bloco 9, também
+deve ser contabilizado nesta soma.
+Validação: o número de linhas (registros) existentes no bloco 9 é igual ao valor informado no campo QTD_LIN_9.
+
+REGISTRO 9999: ENCERRAMENTO DO ARQUIVO DIGITAL.
+Este registro destina-se a identificar o encerramento do arquivo digital e a informar a quantidade de linhas (registros)
+existentes no arquivo.
+Nº Campo
+Descrição
+01 REG
+Texto fixo contendo “9999”.
+02 QTD_LIN
+Quantidade total de linhas do arquivo digital.
+Observações:
+Nível hierárquico - 0
+Ocorrência – um por Arquivo
+Campo 01 (REG) - Valor Válido: [9999]
+
+Página 321 de 362
+
+Tipo
+C
+N
+
+Tam
+004
+-
+
+Dec
+-
+
+Obrig
+O
+O
+
+Guia Prático EFD-ICMS/IPI – Versão 3.2.2
+Atualização: 11 de fevereiro de 2026
+Cam
+
+--- REG_9990 ---
+o próximo campo QTD_REG_BLC.
+Campo 03 (QTD_REG_BLC) - Validação: verifica se o número de linhas no arquivo do tipo informado no campo REG_BLC
+do registro 9900 é igual ao valor informado neste campo.
+
+REGISTRO 9990: ENCERRAMENTO DO BLOCO 9
+Este registro destina-se a identificar o encerramento do bloco 9 e a informar a quantidade de linhas (registros)
+existentes no bloco.
+Nº Campo
+Descrição
+01 REG
+Texto fixo contendo “9990”.
+02 QTD_LIN_9
+Quantidade total de linhas do Bloco 9.
+Observações:
+Nível hierárquico - 1
+Ocorrência – um por Arquivo
+
+Tipo
+C
+N
+
+Tam
+004
+-
+
+Dec
+-
+
+Obrig
+O
+O
+
+Campo 01 (REG) - Valor Válido: [9990]
+Campo 02 (QTD_LIN_9) - Preenchimento: a quantidade de linhas a ser informada deve considerar também os próprios
+registros de abertura e encerramento do bloco. Para este cálculo, o registro 9999, apesar de não pertencer ao Bloco 9, também
+deve ser contabilizado nesta soma.
+Validação: o número de linhas (registros) existentes no bloco 9 é igual ao valor informado no campo QTD_LIN_9.
+
+REGISTRO 9999: ENCERRAMENTO DO ARQUIVO DIGITAL.
+Este registro destina-se a identificar o encerramento do arquivo digital e a informar a quantidade de linhas (registros)
+existentes no arquivo.
+Nº Campo
+Descrição
+01 REG
+Texto fixo contendo “9999”.
+02 QTD_LIN
+Quantidade total de linhas do arquivo digital.
+Observações:
+Nível hierárquico - 0
+Ocorrência – um por Arquivo
+Campo 01 (REG) - Valor Válido: [9999]
+
+Página 321 de 362
+
+Tipo
+C
+N
+
+Tam
+004
+-
+
+Dec
+-
+
+Obrig
+O
+O
+
+Guia Prático EFD-ICMS/IPI – Versão 3.2.2
+Atualização: 11 de fevereiro de 2026
+Campo 02 (QTD_LIN) - Preenchimento: a quantidade de linhas a ser informada deve considerar também o próprio registro
+9999.
+Validação: o número de linhas (registros) existentes no arquivo inteiro é igual ao valor informado no campo QTD_LIN.
+Seção 5 – Obrigatoriedade dos Registros
+Os estabelecimentos obrigados à EFD-ICMS/IPI, mesmo com atividades paralisadas no período, ou seja, SEM
+MOVIMENTO, devem apresentar o arquivo informando, no mínimo, os registros obrigatórios. O histórico da obrigatoriedade
+dos registros consta nas tabelas do item 2.6.1 da Nota Técnica, instituída pelo Ato COTEPE/ICMS nº 44/2018 e suas alterações
+(http://www.fazenda.gov.br/confaz/).
+Os contribuintes do IPI situados em Pernambuco e no Distrito Federal (obrigados a enviar a EFD-ICMS/IPI, por força
+das Instruções Normativas RFB 1371/13 e 1685/17), até a definição de leg
+
+--- REG_9999 ---
+tro 9999, apesar de não pertencer ao Bloco 9, também
+deve ser contabilizado nesta soma.
+Validação: o número de linhas (registros) existentes no bloco 9 é igual ao valor informado no campo QTD_LIN_9.
+
+REGISTRO 9999: ENCERRAMENTO DO ARQUIVO DIGITAL.
+Este registro destina-se a identificar o encerramento do arquivo digital e a informar a quantidade de linhas (registros)
+existentes no arquivo.
+Nº Campo
+Descrição
+01 REG
+Texto fixo contendo “9999”.
+02 QTD_LIN
+Quantidade total de linhas do arquivo digital.
+Observações:
+Nível hierárquico - 0
+Ocorrência – um por Arquivo
+Campo 01 (REG) - Valor Válido: [9999]
+
+Página 321 de 362
+
+Tipo
+C
+N
+
+Tam
+004
+-
+
+Dec
+-
+
+Obrig
+O
+O
+
+Guia Prático EFD-ICMS/IPI – Versão 3.2.2
+Atualização: 11 de fevereiro de 2026
+Campo 02 (QTD_LIN) - Preenchimento: a quantidade de linhas a ser informada deve considerar também o próprio registro
+9999.
+Validação: o número de linhas (registros) existentes no arquivo inteiro é igual ao valor informado no campo QTD_LIN.
+Seção 5 – Obrigatoriedade dos Registros
+Os estabelecimentos obrigados à EFD-ICMS/IPI, mesmo com atividades paralisadas no período, ou seja, SEM
+MOVIMENTO, devem apresentar o arquivo informando, no mínimo, os registros obrigatórios. O histórico da obrigatoriedade
+dos registros consta nas tabelas do item 2.6.1 da Nota Técnica, instituída pelo Ato COTEPE/ICMS nº 44/2018 e suas alterações
+(http://www.fazenda.gov.br/confaz/).
+Os contribuintes do IPI situados em Pernambuco e no Distrito Federal (obrigados a enviar a EFD-ICMS/IPI, por força
+das Instruções Normativas RFB 1371/13 e 1685/17), até a definição de legislação específica quanto à obrigatoriedade da EFD
+com relação ao ICMS nestas UF's, deverão observar as orientações disponíveis no sítio do Sped
+(http://sped.rfb.gov.br/pasta/show/1575). Até o início da obrigatoriedade na legislação de PE e DF, o ICMS próprio informado
+não produz efeitos para as respectivas SEFAZ, mas o ICMS ST declarado produzirá efeitos para as demais UF nas operações
+interestaduais (OIE).
+Caso o contribuinte opte por preencher qualquer registro dispensado, este será validado conforme as regras de
+validação esclarecidas neste Guia, uma vez que o PVA-EFD-ICMS/IPI é único para todos os contribuintes obrigados à EFDICMS/IPI do país.
+Tabelas – Item 2.6.1 (Nota Técnica, instituída pelo Ato COTEPE/ICMS nº 44/2018 e alterações )
+
+2.6.1.1 – Abertura do arquivo digital e Bloco 0
+Bloco

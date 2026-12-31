@@ -76,6 +76,7 @@ mod rg;
 mod senado;
 mod service_item;
 mod siconfi;
+mod sped;
 mod state;
 mod suframa;
 mod tce_sp;
@@ -226,6 +227,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     senado::DOMAINS,
     service_item::DOMAINS,
     siconfi::DOMAINS,
+    sped::DOMAINS,
     state::DOMAINS,
     suframa::DOMAINS,
     tce_sp::DOMAINS,
@@ -309,6 +311,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     senado::COMMANDS,
     service_item::COMMANDS,
     siconfi::COMMANDS,
+    sped::COMMANDS,
     state::COMMANDS,
     suframa::COMMANDS,
     tce_sp::COMMANDS,
@@ -392,6 +395,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     senado::MCP_MEMBERS,
     service_item::MCP_MEMBERS,
     siconfi::MCP_MEMBERS,
+    sped::MCP_MEMBERS,
     state::MCP_MEMBERS,
     suframa::MCP_MEMBERS,
     tce_sp::MCP_MEMBERS,
@@ -576,6 +580,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "senado" => senado::call(op, request),
         "serviceItem" => service_item::call(op, request),
         "siconfi" => siconfi::call(op, request),
+        "sped" => sped::call(op, request),
         "state" => state::call(op, request),
         "suframa" => suframa::call(op, request),
         "tceSp" => tce_sp::call(op, request),

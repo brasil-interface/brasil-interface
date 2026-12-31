@@ -67,6 +67,7 @@ defmodule BrasilInterface.Registry do
     "rent" => "Rent",
     "rg" => "Rg",
     "serviceItem" => "ServiceItem",
+    "sped" => "Sped",
     "state" => "State",
     "suframa" => "Suframa",
     "testPerson" => "TestPerson",
