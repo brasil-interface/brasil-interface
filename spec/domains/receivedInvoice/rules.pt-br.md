@@ -2,13 +2,18 @@
 
 > Lê as notas (NF-e) e os eventos que o fisco guarda para uma empresa, pelo `NFeDistribuicaoDFe`. Exige o certificado ICP-Brasil da própria empresa.
 >
-> Para transformar um `.pfx` em PEM (com `-legacy` para um arquivo antigo):
+> As funções recebem o certificado e a chave como texto PEM, não um `.pfx` (DEC-603). Para transformar um `.pfx` em PEM:
 >
-> - `openssl pkcs12 -in a1.pfx -clcerts -nokeys -out cert.pem` (o certificado da empresa)
-> - `openssl pkcs12 -in a1.pfx -cacerts -nokeys >> cert.pem` (os intermediários, depois dele)
-> - `openssl pkcs12 -in a1.pfx -nocerts -nodes -out key.pem` (a chave)
+> ```sh
+> umask 077                                                            # só o seu usuário lê os arquivos
+> openssl pkcs12 -in a1.pfx -clcerts -nokeys -out cert.pem              # o certificado da empresa
+> openssl pkcs12 -in a1.pfx -cacerts -nokeys >> cert.pem                # os intermediários, depois dele
+> openssl pkcs12 -in a1.pfx -nocerts -nodes -out key.pem                # a chave
+> ```
 >
-> `key.pem` não tem cifra: guarde-o como se guarda uma senha.
+> Quando o OpenSSL 3 diz que RC2 ou o algoritmo não é suportado, o arquivo é antigo: ponha `-legacy` depois de `pkcs12` nos três comandos.
+>
+> **`key.pem` é um segredo e não é cifrado.** Quem o tem pode agir como a empresa. Deixe-o legível só para o usuário que roda o seu programa (`chmod 600 key.pem`) ou em um cofre de segredos, nunca o coloque em um repositório, e apague-o da máquina onde foi feito.
 
 ## Funções
 

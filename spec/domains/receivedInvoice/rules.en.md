@@ -2,13 +2,18 @@
 
 > Reads the invoices (NF-e) and events that the tax authority keeps for a company, from `NFeDistribuicaoDFe`. It needs the company's own ICP-Brasil certificate.
 >
-> To turn a `.pfx` into PEM (add `-legacy` for an old file):
+> The functions take the certificate and the key as PEM text, not a `.pfx` (DEC-603). To turn a `.pfx` into PEM:
 >
-> - `openssl pkcs12 -in a1.pfx -clcerts -nokeys -out cert.pem` (the company's certificate)
-> - `openssl pkcs12 -in a1.pfx -cacerts -nokeys >> cert.pem` (the intermediate ones, after it)
-> - `openssl pkcs12 -in a1.pfx -nocerts -nodes -out key.pem` (the key)
+> ```sh
+> umask 077                                                            # only your user can read the files
+> openssl pkcs12 -in a1.pfx -clcerts -nokeys -out cert.pem              # the company's certificate
+> openssl pkcs12 -in a1.pfx -cacerts -nokeys >> cert.pem                # the intermediate ones, after it
+> openssl pkcs12 -in a1.pfx -nocerts -nodes -out key.pem                # the key
+> ```
 >
-> `key.pem` is not encrypted: keep it as you keep a password.
+> When OpenSSL 3 says that RC2 or the algorithm is unsupported, the file is an old one: add `-legacy` after `pkcs12` in the three commands.
+>
+> **`key.pem` is a secret and is not encrypted.** Whoever has it can act as the company. Keep it readable only by the user that runs your program (`chmod 600 key.pem`) or in a secret store, never commit it to a repository, and delete it from the machine where you made it.
 
 ## Functions
 

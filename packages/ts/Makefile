@@ -22,6 +22,8 @@ fmt: ## Biome format check (writes nothing)
 #   noNamespaceImport, noReExportAll, noBarrelFile: the public API is `export * as cpf` namespaces.
 #   useExportsLast: exported types come first, and generated pins pair each type with its value.
 #   noTernary: style only.
+#   receivedInvoicePlatform.ts may import Node modules: only Node can send a client certificate over TLS
+#     (approved by Pietro on 2026-12-31, for this one file; DEC-603).
 #   The two eval.ts and tests may import Node modules; vitest.config.ts must default-export.
 lint: ## Biome lint, then tsc type check (no emit)
 	$(BIN)/biome lint --error-on-warnings .

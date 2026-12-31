@@ -77,6 +77,16 @@
       }
     },
     {
+      "includes": ["apis/src/domains/receivedInvoicePlatform.ts"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["vitest.config.ts"],
       "linter": {
         "rules": {
