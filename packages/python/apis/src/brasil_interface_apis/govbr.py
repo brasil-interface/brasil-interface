@@ -14,6 +14,7 @@ from typing import Final, cast
 
 import jwt
 
+from brasil_interface_apis._post import send_secret
 from brasil_interface_apis._text import trim
 from brasil_interface_apis.errors import (
     ApiErrorKind,
@@ -21,7 +22,7 @@ from brasil_interface_apis.errors import (
     bad_argument,
     bad_input,
 )
-from brasil_interface_apis.http import MEBIBYTE, Client, Reply, client_of, json_of, send
+from brasil_interface_apis.http import MEBIBYTE, Client, Reply, client_of, json_of
 
 __all__ = [
     "DEFAULT_SCOPE",
@@ -185,27 +186,11 @@ def exchange_code(
     if request.state != request.expected_state:
         raise bad_input(fn, "state", "govbr.R4", "state is not the one of this session")
     token = _token_of(client, request)
-    key_set = _object_of(fn, _ask(client, "/jwk"))
+    key_set = _object_of(fn, send_secret(client, "/jwk", max_body=MEBIBYTE))
     claims = _verified(token, key_set, root, request.client_id)
     if claims is None or not _ours(claims, request):
         raise _rejected(fn, "govbr.R6", "the id_token did not pass the checks")
     return _session_of(claims, root)
-
-
-def _ask(
-    client: Client,
-    path: str,
-    body: str | None = None,
-    headers: dict[str, str] | None = None,
-) -> Reply:
-    """Send one request, never again: a code works once (govbr.R5)."""
-    try:
-        return send(client, path, body, headers, MEBIBYTE)
-    except BrasilInterfaceApiError as error:
-        failure = error
-    # What it came from can hold part of the reply, and so the token (govbr.R8).
-    failure.__cause__ = failure.__context__ = None
-    raise failure
 
 
 def _token_of(client: Client, request: ExchangeRequest) -> str:
@@ -222,7 +207,8 @@ def _token_of(client: Client, request: ExchangeRequest) -> str:
         "authorization": f"Basic {basic}",
         "content-type": "application/x-www-form-urlencoded",
     }
-    reply = _ask(client, "/token", urllib.parse.urlencode(form), headers)
+    # Once, never again: a code works once (govbr.R5).
+    reply = send_secret(client, "/token", urllib.parse.urlencode(form), headers, MEBIBYTE)
     if reply.status == _BAD_REQUEST:
         raise bad_input(fn, "code", "govbr.R5", "gov.br refused the code")
     if reply.status in _REFUSED_CLIENT:

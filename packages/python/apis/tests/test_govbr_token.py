@@ -161,10 +161,10 @@ def test_refuses_a_key_of_2047_bits(fake: Fake, monkeypatch: pytest.MonkeyPatch)
     token = f"{header}.{b64(WEAK_PAYLOAD.encode())}.{WEAK_SIGNATURE}"
     replies = {"/token": {"id_token": token}, "/jwk": {"keys": [WEAK_JWK]}}
 
-    def ask(_client: object, path: str, *_form: object) -> Reply:
+    def ask(_client: object, path: str, *_form: object, **_limit: object) -> Reply:
         return Reply(200, json.dumps(replies[path]))
 
-    monkeypatch.setattr("brasil_interface_apis.govbr._ask", ask)
+    monkeypatch.setattr("brasil_interface_apis.govbr.send_secret", ask)
     assert refused(lambda: fake.exchange({"issuer": WEAK_ISSUER})) == ["upstream", "govbr.R6", None]
 
 
