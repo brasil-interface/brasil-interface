@@ -1,3 +1,4 @@
+using System.Formats.Asn1;
 using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
@@ -92,6 +93,76 @@ public sealed class CmsSignatureTests
         var two = new CmsFileBuilder { Certificates = [Person.RawData, Root.RawData] }.Build();
         var signer = AssertFails("certificate_not_accepted", CmsSignature.Inspect(Document, two, most));
         Assert.Equal("unknown_root", signer.CertificateFailure);
+        // The other certificate counts as a PEM file with a line break at its end, as in the other languages.
+        var left = 524_288 - Root.ExportCertificatePem().Length - 1;
+        CmsSignatureInfo With(int size) => CmsSignature.Inspect(Document, two, Options with { IntermediatesPem = [new string('x', size)] });
+        Assert.Equal(Passed, With(left).Status);
+        AssertFails("certificate_not_accepted", With(left + 1));
+    }
+
+    [Theory]
+    [InlineData("SignerInfo")]
+    [InlineData("SignedData")]
+    [InlineData("content")]
+    [InlineData("ContentInfo")]
+    [InlineData("file")]
+    public void RefusesMoreDataAfterAStructure(string place) =>
+        AssertInvalidFile(() => new CmsFileBuilder { ExtraIn = place }.Inspect());
+
+    [Fact]
+    public void RefusesMoreDataAfterTheParameters() =>
+        AssertInvalidFile(() => new CmsFileBuilder { Parameters = [5, 0, 5, 0] }.Inspect());
+
+    [Fact]
+    public void RefusesACertificateThatIsNotDer()
+    {
+        // The same certificate, with its length in one more byte: its bytes are not the ones that .NET would show.
+        byte[] longer = [0x30, 0x83, 0, .. Person.RawData[2..]];
+        AssertInvalidFile(() => new CmsFileBuilder { Certificates = [longer] }.Inspect());
+    }
+
+    [Fact]
+    public void TheIssuerAndTheSerialNumberAreBothCompared()
+    {
+        byte[] Named(string issuer, params byte[] end) => Encode(w =>
+        {
+            using (w.PushSequence())
+            {
+                w.WriteEncodedValue(new X500DistinguishedName(issuer).RawData);
+                w.WriteInteger(Person.SerialNumberBytes.Span);
+                if (end.Length > 0) w.WriteEncodedValue(end);
+            }
+        });
+        Assert.Equal(Passed, new CmsFileBuilder { Id = Named("CN=TEST-ONLY ROOT") }.Inspect().Status);
+        AssertFails("signer_certificate_missing", new CmsFileBuilder { Id = Named("CN=TEST-ONLY OTHER") }.Inspect());
+        AssertFails("signer_certificate_missing", new CmsFileBuilder { Id = Named("CN=TEST-ONLY ROOT", 5, 0) }.Inspect());
+    }
+
+    [Fact]
+    public void ASigningTimeOfAnotherTypeIsMalformed()
+    {
+        var text = Encode(w => w.WriteCharacterString(UniversalTagNumber.UTF8String, "20240510120000Z"));
+        AssertFails("malformed_signed_attributes",
+            new CmsFileBuilder { Attributes = [.. Required(), Attribute("1.2.840.113549.1.9.5", text)] }.Inspect());
+    }
+
+    [Fact]
+    public void ReadsTheWholeAlgorithmProtection()
+    {
+        CmsSignatureInfo With(params byte[] end) => new CmsFileBuilder
+        {
+            Attributes = [.. Required(), Attribute("1.2.840.113549.1.9.52", Encode(w =>
+            {
+                using (w.PushSequence())
+                {
+                    WriteAlgorithm(w, Sha256, [5, 0]);
+                    WriteAlgorithm(w, "1.2.840.113549.1.1.1", [5, 0], new Asn1Tag(TagClass.ContextSpecific, 1));
+                    if (end.Length > 0) w.WriteEncodedValue(end);
+                }
+            }))],
+        }.Inspect();
+        Assert.Equal(Passed, With().Status);
+        AssertFails("malformed_signed_attributes", With(5, 0));
     }
 
     [Fact]
@@ -99,7 +170,7 @@ public sealed class CmsSignatureTests
     {
         void Refuses(string rule, string field, CmsSignatureOptions options) =>
             AssertRefuses(CryptoErrorKind.InvalidArgument, rule, field, () => CmsSignature.Inspect(null, null, options));
-        Refuses("C-OPT-2", "rootsPem", new() { RootsPem = ["x", null!] });
+        Refuses("C-OPT-2", "rootsPem", new() { RootsPem = [Root.ExportCertificatePem(), null!] });
         Refuses("C-OPT-2", "intermediatesPem", new() { IntermediatesPem = ["x", null!] });
         Refuses("C-OPT-2", "rootsPem", new() { RootsPem = [Root.ExportCertificatePem(), "not-a-pem"] });
         Refuses("C-SIG-10", "now", new() { Now = "2026-2-3" });

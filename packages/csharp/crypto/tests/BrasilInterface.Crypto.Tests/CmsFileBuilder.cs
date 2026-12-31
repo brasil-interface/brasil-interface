@@ -25,6 +25,9 @@ internal sealed class CmsFileBuilder
     public byte[] Parameters { get; init; } = [5, 0];
     public byte[] SignatureParameters { get; init; } = [5, 0];
 
+    /// <summary>The structure that gets one more value at its end.</summary>
+    public string? ExtraIn { get; init; }
+
     public static List<byte[]> Required() =>
     [
         Attribute("1.2.840.113549.1.9.3", Encode(w => w.WriteObjectIdentifier("1.2.840.113549.1.7.1"))),
@@ -47,9 +50,9 @@ internal sealed class CmsFileBuilder
         return request.Create(Root, DateTimeOffset.UtcNow.AddDays(-8), DateTimeOffset.UtcNow.AddDays(8), RandomNumberGenerator.GetBytes(8));
     }
 
-    public static byte[] Encode(Action<AsnWriter> write)
+    public static byte[] Encode(Action<AsnWriter> write, AsnEncodingRules rules = AsnEncodingRules.DER)
     {
-        var writer = new AsnWriter(AsnEncodingRules.DER);
+        var writer = new AsnWriter(rules);
         write(writer);
         return writer.Encode();
     }
@@ -99,12 +102,18 @@ internal sealed class CmsFileBuilder
         foreach (var value in values) writer.WriteEncodedValue(value);
     }
 
-    private static void WriteAlgorithm(AsnWriter writer, string oid, byte[] parameters)
+    /// <summary>The parameters can be more than one value.</summary>
+    public static void WriteAlgorithm(AsnWriter writer, string oid, byte[] parameters, Asn1Tag? tag = null)
     {
-        using (writer.PushSequence())
+        using (writer.PushSequence(tag))
         {
             writer.WriteObjectIdentifier(oid);
-            writer.WriteEncodedValue(parameters);
+            for (ReadOnlySpan<byte> rest = parameters; !rest.IsEmpty;)
+            {
+                AsnDecoder.ReadEncodedValue(rest, AsnEncodingRules.BER, out _, out _, out var size);
+                writer.WriteEncodedValue(rest[..size]);
+                rest = rest[size..];
+            }
         }
     }
 
@@ -115,35 +124,48 @@ internal sealed class CmsFileBuilder
             using (w.PushSetOf()) WriteAll(w, Attributes);
         });
         var signature = Key.SignData(signedBytes, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        // BER, to take a certificate that is not DER.
         return Encode(w =>
         {
+            void End(string place)
+            {
+                if (ExtraIn == place) w.WriteNull();
+            }
+
             using (w.PushSequence())
             {
                 w.WriteObjectIdentifier("1.2.840.113549.1.7.2");
                 using (w.PushSequence(Tag0))
-                using (w.PushSequence())
                 {
-                    w.WriteInteger(1);
-                    using (w.PushSetOf()) WriteAlgorithm(w, Sha256, [5, 0]);
-                    using (w.PushSequence()) w.WriteObjectIdentifier("1.2.840.113549.1.7.1");
-                    using (w.PushSetOf(Tag0)) WriteAll(w, Certificates);
-                    using (w.PushSetOf())
                     using (w.PushSequence())
                     {
                         w.WriteInteger(1);
-                        w.WriteEncodedValue(Id ?? IssuerAndSerial(Person));
-                        WriteAlgorithm(w, Sha256, Parameters);
-                        using (w.PushSetOf(Tag0)) WriteAll(w, Attributes);
-                        WriteAlgorithm(w, "1.2.840.113549.1.1.1", SignatureParameters);
-                        w.WriteOctetString(signature);
-                        if (Unsigned.Count > 0)
+                        using (w.PushSetOf()) WriteAlgorithm(w, Sha256, [5, 0]);
+                        using (w.PushSequence()) w.WriteObjectIdentifier("1.2.840.113549.1.7.1");
+                        using (w.PushSetOf(Tag0)) WriteAll(w, Certificates);
+                        using (w.PushSetOf())
+                        using (w.PushSequence())
                         {
-                            using (w.PushSetOf(Tag1)) WriteAll(w, Unsigned);
+                            w.WriteInteger(1);
+                            w.WriteEncodedValue(Id ?? IssuerAndSerial(Person));
+                            WriteAlgorithm(w, Sha256, Parameters);
+                            using (w.PushSetOf(Tag0)) WriteAll(w, Attributes);
+                            WriteAlgorithm(w, "1.2.840.113549.1.1.1", SignatureParameters);
+                            w.WriteOctetString(signature);
+                            if (Unsigned.Count > 0)
+                            {
+                                using (w.PushSetOf(Tag1)) WriteAll(w, Unsigned);
+                            }
+                            End("SignerInfo");
                         }
+                        End("SignedData");
                     }
+                    End("content");
                 }
+                End("ContentInfo");
             }
-        });
+            End("file");
+        }, AsnEncodingRules.BER);
     }
 
     public CmsSignatureInfo Inspect() => CmsSignature.Inspect(Document, Build(), Options);

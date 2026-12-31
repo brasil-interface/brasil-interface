@@ -58,9 +58,9 @@ internal sealed class CmsSignatureCheck
     {
         var now = CheckOptions(options);
         if (content.IsEmpty) throw BadInput("content must not be empty", "content");
-        if (signature.Length is 0 or > CmsSignature.MaxSignatureBytes)
+        if (signature.Length > CmsSignature.MaxSignatureBytes)
         {
-            throw BadInput("signature must have 1 to 1,048,576 bytes", "signature");
+            throw BadInput("signature must have at most 1,048,576 bytes", "signature");
         }
 
         using var file = new CmsSignatureFile(signature);
