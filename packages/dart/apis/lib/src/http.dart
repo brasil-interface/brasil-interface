@@ -251,9 +251,9 @@ final class _NoOverrides extends HttpOverrides;
 
 /// One request, a GET or the given [post], with no retry and no redirect. A
 /// 2xx or 404 body has at most [maxBody] bytes. A 429 raises here; any other
-/// status comes back. One that [hasSecret] does not use the [HttpOverrides] of
-/// the program: one that takes every certificate is common, and would give the
-/// secret to anyone.
+/// status comes back. One that [hasSecret] does not use the HTTP client of the
+/// [HttpOverrides] of the program: one that takes every certificate is common,
+/// and would give the secret to anyone. A proxy set there is still used.
 /// The exchange runs in a guarded zone: bytes the server sends after a reply
 /// make the HTTP client fail outside this call, and that error must not end
 /// the process (DEC-340). The zone error waits one event turn, so a reply that
