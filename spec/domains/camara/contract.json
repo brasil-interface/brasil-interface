@@ -1073,6 +1073,67 @@
       ]
     },
     {
+      "id": "camara.getDeputy.0010",
+      "fn": "camara.getDeputy",
+      "args": [
+        204554
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "id": 204554,
+          "name": "Abílio Santana",
+          "civilName": "JOSE ABILIO SILVA DE SANTANA",
+          "party": "PSC",
+          "uf": "BA",
+          "legislature": 56,
+          "status": "Fim de Mandato",
+          "email": "nome@example.com",
+          "photo": "https://www.camara.leg.br/internet/deputado/bandep/204554.jpg",
+          "education": "Superior Incompleto",
+          "birthUf": "BA",
+          "birthCity": "Salvador",
+          "website": null
+        }
+      },
+      "rules": [
+        "camara.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "camara.R6"
+      },
+      "fixture": "deputy-empty-cabinet-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "camara.getDeputy.0011",
+      "fn": "camara.getDeputy",
+      "args": [
+        204554
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "camara.R6"
+      },
+      "fixture": "deputy-empty-cabinet-no-email-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
       "id": "camara.listBills.0001",
       "fn": "camara.listBills",
       "args": [

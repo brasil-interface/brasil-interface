@@ -1,6 +1,9 @@
 //! Câmara dos Deputados Dados Abertos API v2 client (`camara.R1`-`camara.R10`).
 
+use std::collections::HashMap;
+
 use serde::Deserialize;
+use serde::de::IgnoredAny;
 use serde_json::value::RawValue;
 
 use crate::http::Client;
@@ -288,15 +291,14 @@ fn deputy_summary(client: &Client, r: RawDeputySummary) -> Result<DeputySummary,
 fn deputy_detail(client: &Client, r: RawDeputy) -> Result<Deputy, ApiError> {
     let s = r.ultimo_status;
     let mut email = text::optional_text(client, &s.email)?;
-    let cabinet: Option<RawCabinet> = if s.gabinete.get() == "null" {
-        None
-    } else {
-        Some(client.read(s.gabinete.get())?)
-    };
-    if email.is_none()
-        && let Some(cab) = cabinet
-    {
-        email = text::optional_text(client, &cab.email)?;
+    if s.gabinete.get() != "null" {
+        // The e-mail of the cabinet is read only when the deputy has none, but the cabinet is an object either way.
+        if email.is_some() {
+            client.read::<HashMap<String, IgnoredAny>>(s.gabinete.get())?;
+        } else {
+            let cabinet: RawCabinet = client.read(s.gabinete.get())?;
+            email = text::optional_text(client, &cabinet.email)?;
+        }
     }
     Ok(Deputy {
         id: check_int_field(client, &r.id, 1)?,
