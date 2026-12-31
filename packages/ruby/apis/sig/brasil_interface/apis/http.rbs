@@ -17,6 +17,7 @@ module BrasilInterface
       CLOCK: String
       HTTP_DATES: Array[Regexp]
       JSON_TOKEN: Regexp
+      NUMBER_RUN: Regexp
 
       class Reply < Data
         attr_reader status: Integer
@@ -58,6 +59,7 @@ module BrasilInterface
       def self?.get_json: (Client client, String path, ?refusal: Refusal?, ?keep_numbers: bool) -> untyped
       def self?.record_or_404: [T] (Client client, String path, ?refusal: Refusal?) { (Apis::Item) -> T } -> T?
       def self?.numbers_as_text: (String body, String key) -> String
+      def self?.signed_json_of: (String body) -> untyped
       def self?.json_of: (String body, ?number_key: String?) -> untyped
       def self?.mismatch: (String fn) -> ApiError
       def self?.fetch: (Client client, String path, ?body: String?, ?headers: Hash[String, String], ?max_body: Integer, ?tls: Hash[Symbol, untyped]?, ?secret: bool) -> Reply

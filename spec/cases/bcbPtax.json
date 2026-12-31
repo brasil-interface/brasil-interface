@@ -647,6 +647,34 @@
    "tags": [
     "dynamic-only"
    ]
+  },
+  {
+   "id": "bcbPtax.getRate.0026",
+   "fn": "bcbPtax.getRate",
+   "args": [
+    "USD",
+    "2024-03-15"
+   ],
+   "options": {},
+   "expect": {
+    "returns": {
+     "date": "2024-03-15",
+     "currency": "USD",
+     "buy": "-0",
+     "sell": "4.9937"
+    }
+   },
+   "rules": [
+    "bcbPtax.R4"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "bcbPtax.R4"
+   },
+   "fixture": "negative-zero-buy-synthetic",
+   "tags": [
+    "network"
+   ]
   }
  ]
 }

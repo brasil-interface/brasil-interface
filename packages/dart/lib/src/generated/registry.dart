@@ -13,10 +13,12 @@ import 'package:brasil_interface/src/generated/registry/cfop.dart';
 import 'package:brasil_interface/src/generated/registry/cid10.dart';
 import 'package:brasil_interface/src/generated/registry/class_trib.dart';
 import 'package:brasil_interface/src/generated/registry/cnae.dart';
+import 'package:brasil_interface/src/generated/registry/cnes_type.dart';
 import 'package:brasil_interface/src/generated/registry/cnh.dart';
 import 'package:brasil_interface/src/generated/registry/cno.dart';
 import 'package:brasil_interface/src/generated/registry/cnpj.dart';
 import 'package:brasil_interface/src/generated/registry/cns.dart';
+import 'package:brasil_interface/src/generated/registry/court.dart';
 import 'package:brasil_interface/src/generated/registry/cpf.dart';
 import 'package:brasil_interface/src/generated/registry/credit_card.dart';
 import 'package:brasil_interface/src/generated/registry/csosn.dart';
@@ -27,6 +29,7 @@ import 'package:brasil_interface/src/generated/registry/currency.dart';
 import 'package:brasil_interface/src/generated/registry/date.dart';
 import 'package:brasil_interface/src/generated/registry/document_scan.dart';
 import 'package:brasil_interface/src/generated/registry/email.dart';
+import 'package:brasil_interface/src/generated/registry/freight.dart';
 import 'package:brasil_interface/src/generated/registry/gtin.dart';
 import 'package:brasil_interface/src/generated/registry/iban.dart';
 import 'package:brasil_interface/src/generated/registry/ibs_cbs.dart';
@@ -47,6 +50,7 @@ import 'package:brasil_interface/src/generated/registry/nfse_dps.dart';
 import 'package:brasil_interface/src/generated/registry/nfse_key.dart';
 import 'package:brasil_interface/src/generated/registry/number.dart';
 import 'package:brasil_interface/src/generated/registry/passport.dart';
+import 'package:brasil_interface/src/generated/registry/payroll.dart';
 import 'package:brasil_interface/src/generated/registry/phone.dart';
 import 'package:brasil_interface/src/generated/registry/pis.dart';
 import 'package:brasil_interface/src/generated/registry/pix_automatic.dart';
@@ -106,10 +110,12 @@ const Map<String, List<String>> declared = {
   ...cid10Declared,
   ...classTribDeclared,
   ...cnaeDeclared,
+  ...cnesTypeDeclared,
   ...cnhDeclared,
   ...cnoDeclared,
   ...cnpjDeclared,
   ...cnsDeclared,
+  ...courtDeclared,
   ...cpfDeclared,
   ...creditCardDeclared,
   ...csosnDeclared,
@@ -120,6 +126,7 @@ const Map<String, List<String>> declared = {
   ...dateDeclared,
   ...documentScanDeclared,
   ...emailDeclared,
+  ...freightDeclared,
   ...gtinDeclared,
   ...ibanDeclared,
   ...ibsCbsDeclared,
@@ -140,6 +147,7 @@ const Map<String, List<String>> declared = {
   ...nfseKeyDeclared,
   ...numberDeclared,
   ...passportDeclared,
+  ...payrollDeclared,
   ...phoneDeclared,
   ...pisDeclared,
   ...pixAutomaticDeclared,
@@ -176,10 +184,12 @@ const Map<String, List<String>> params = {
   ...cid10Params,
   ...classTribParams,
   ...cnaeParams,
+  ...cnesTypeParams,
   ...cnhParams,
   ...cnoParams,
   ...cnpjParams,
   ...cnsParams,
+  ...courtParams,
   ...cpfParams,
   ...creditCardParams,
   ...csosnParams,
@@ -190,6 +200,7 @@ const Map<String, List<String>> params = {
   ...dateParams,
   ...documentScanParams,
   ...emailParams,
+  ...freightParams,
   ...gtinParams,
   ...ibanParams,
   ...ibsCbsParams,
@@ -210,6 +221,7 @@ const Map<String, List<String>> params = {
   ...nfseKeyParams,
   ...numberParams,
   ...passportParams,
+  ...payrollParams,
   ...phoneParams,
   ...pisParams,
   ...pixAutomaticParams,
@@ -308,10 +320,12 @@ final Map<String, Entry> registry = {
   ...cid10Entries,
   ...classTribEntries,
   ...cnaeEntries,
+  ...cnesTypeEntries,
   ...cnhEntries,
   ...cnoEntries,
   ...cnpjEntries,
   ...cnsEntries,
+  ...courtEntries,
   ...cpfEntries,
   ...creditCardEntries,
   ...csosnEntries,
@@ -322,6 +336,7 @@ final Map<String, Entry> registry = {
   ...dateEntries,
   ...documentScanEntries,
   ...emailEntries,
+  ...freightEntries,
   ...gtinEntries,
   ...ibanEntries,
   ...ibsCbsEntries,
@@ -342,6 +357,7 @@ final Map<String, Entry> registry = {
   ...nfseKeyEntries,
   ...numberEntries,
   ...passportEntries,
+  ...payrollEntries,
   ...phoneEntries,
   ...pisEntries,
   ...pixAutomaticEntries,

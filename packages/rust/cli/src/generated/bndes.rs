@@ -110,14 +110,14 @@ fn call_bndes_search_datasets(request: &Request) -> Result<Value, Failure> {
     let base_url = request.option_text("baseUrl")?;
     let timeout = request.seconds("timeout")?;
     let user_agent = request.option_text("userAgent")?;
-    let query = &bndes_dataset_search_query(&request.record(0, "query", "bndes.R1")?)?;
+    let query = &bndes_bndes_dataset_search_query(&request.record(0, "query", "bndes.R1")?)?;
     let options = ClientOptions {
         base_url,
         timeout,
         user_agent,
     };
     let result = bndes::search_datasets_with(query, options)?;
-    Ok(bndes_dataset_page(&result))
+    Ok(bndes_bndes_dataset_page(&result))
 }
 
 fn call_bndes_get_dataset(request: &Request) -> Result<Value, Failure> {
@@ -131,10 +131,10 @@ fn call_bndes_get_dataset(request: &Request) -> Result<Value, Failure> {
         user_agent,
     };
     let result = bndes::get_dataset_with(name, options)?;
-    Ok(result.as_ref().map(bndes_dataset).into())
+    Ok(result.as_ref().map(bndes_bndes_dataset).into())
 }
 
-fn bndes_dataset_summary(item: &bndes::DatasetSummary) -> Value {
+fn bndes_bndes_dataset_summary(item: &bndes::BndesDatasetSummary) -> Value {
     json!({
         "id": item.id,
         "name": item.name,
@@ -147,14 +147,14 @@ fn bndes_dataset_summary(item: &bndes::DatasetSummary) -> Value {
     })
 }
 
-fn bndes_dataset_page(item: &bndes::DatasetPage) -> Value {
+fn bndes_bndes_dataset_page(item: &bndes::BndesDatasetPage) -> Value {
     json!({
-        "items": array(item.items.iter().map(bndes_dataset_summary)),
+        "items": array(item.items.iter().map(bndes_bndes_dataset_summary)),
         "hasMore": item.has_more,
     })
 }
 
-fn bndes_dataset_resource(item: &bndes::DatasetResource) -> Value {
+fn bndes_bndes_dataset_resource(item: &bndes::BndesDatasetResource) -> Value {
     json!({
         "id": item.id,
         "name": item.name,
@@ -166,7 +166,7 @@ fn bndes_dataset_resource(item: &bndes::DatasetResource) -> Value {
     })
 }
 
-fn bndes_dataset(item: &bndes::Dataset) -> Value {
+fn bndes_bndes_dataset(item: &bndes::BndesDataset) -> Value {
     json!({
         "id": item.id,
         "name": item.name,
@@ -177,13 +177,15 @@ fn bndes_dataset(item: &bndes::Dataset) -> Value {
         "licenseTitle": item.license_title,
         "modifiedAt": item.modified_at,
         "tags": item.tags,
-        "resources": array(item.resources.iter().map(bndes_dataset_resource)),
+        "resources": array(item.resources.iter().map(bndes_bndes_dataset_resource)),
     })
 }
 
-fn bndes_dataset_search_query(fields: &Fields) -> Result<bndes::DatasetSearchQuery, Failure> {
+fn bndes_bndes_dataset_search_query(
+    fields: &Fields,
+) -> Result<bndes::BndesDatasetSearchQuery, Failure> {
     fields.only(&["query", "page"])?;
-    Ok(bndes::DatasetSearchQuery {
+    Ok(bndes::BndesDatasetSearchQuery {
         query: fields.required("query")?,
         page: fields.optional_int("page")?,
     })

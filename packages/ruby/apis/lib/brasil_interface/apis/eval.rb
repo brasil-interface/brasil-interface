@@ -60,12 +60,9 @@ module BrasilInterface
         given.to_h { |k, v| [snake(k), v] }
       end
 
-      # The int64 range that a whole number is saturated to (DEC-336).
-      INT64 = (-(2**63))..(2**63 - 1) #: Range[Integer]
-
       # The arguments, with each whole Float (2.0, 1e20) read as an Integer, so the library's own range rule answers.
       def args(list)
-        list.map { |v| (v.is_a?(Float) && v.finite? && v.truncate == v) ? v.clamp(INT64.begin, INT64.end).to_i : v }
+        list.map { |v| Wire.whole(v) }
       end
 
       # Records become lowerCamel objects (C-NAME-5), also inside lists and other records.

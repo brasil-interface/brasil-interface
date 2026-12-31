@@ -1,0 +1,42 @@
+[
+  {
+    "id": "aneel.listTariffFlags",
+    "domain": "aneel",
+    "op": "listTariffFlags",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "aneel-ckan-api",
+      "mcp-brasil-aneel"
+    ],
+    "note": "DEC-580, DEC-581, DEC-583, DEC-584. CKAN v3 datastore_search for tariff flag activations (resource 0591b8f6-fe54-437b-b72b-1aa2efd46e42)."
+  },
+  {
+    "id": "aneel.searchDatasets",
+    "domain": "aneel",
+    "op": "searchDatasets",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "aneel-ckan-api",
+      "mcp-brasil-aneel"
+    ],
+    "note": "DEC-580, DEC-581, DEC-582, DEC-584. CKAN v3 package_search with AneelDatasetSearchQuery input record."
+  }
+]

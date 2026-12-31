@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/entes"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"items\": [{\"cod_ibge\": 1, \"ente\": \"União\", \"capital\": \"0  \", \"regiao\": \"BR\", \"uf\": null, \"esfera\": \"U\", \"exercicio\": 2027, \"populacao\": -0, \"cnpj\": \"00394411000109\"}, {\"cod_ibge\": 35, \"ente\": \"São Paulo\", \"capital\": \"0  \", \"regiao\": \"SE\", \"uf\": \"BR\", \"esfera\": \"E\", \"exercicio\": 2027, \"populacao\": 46024937, \"cnpj\": \"46379400000150\"}, {\"cod_ibge\": 3550308, \"ente\": \"São Paulo\", \"capital\": \"1  \", \"regiao\": \"SE\", \"uf\": \"SP\", \"esfera\": \"M\", \"exercicio\": 2027, \"populacao\": 11904961, \"cnpj\": \"46395000000139\"}, {\"cod_ibge\": 4305371, \"ente\": \"Charrua\", \"capital\": \"0  \", \"regiao\": \"SU\", \"uf\": \"RS\", \"esfera\": \"M\", \"exercicio\": 2027, \"populacao\": 2800, \"cnpj\": \"92450733000146\"}], \"hasMore\": false, \"limit\": 6000, \"offset\": 0, \"count\": 4, \"links\": []}"
+    }
+  }
+]

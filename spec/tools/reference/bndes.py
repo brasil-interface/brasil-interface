@@ -29,7 +29,7 @@ def _clean_text(raw: object, *, not_text_kind: str) -> str:
 
 
 def _search_query(raw: object) -> tuple[str, int]:
-    """bndes.R1: DatasetSearchQuery { query, page? }."""
+    """bndes.R1: BndesDatasetSearchQuery { query, page? }."""
     if not isinstance(raw, dict):
         raise RefError(kind="invalid_argument")
     obj = cast("dict[str, Any]", raw)

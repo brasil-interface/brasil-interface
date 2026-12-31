@@ -27,10 +27,12 @@ final class Generated {
       case "cid10" -> GeneratedCid10.dispatch(fn, args, o);
       case "classTrib" -> GeneratedClassTrib.dispatch(fn, args, o);
       case "cnae" -> GeneratedCnae.dispatch(fn, args, o);
+      case "cnesType" -> GeneratedCnesType.dispatch(fn, args, o);
       case "cnh" -> GeneratedCnh.dispatch(fn, args, o);
       case "cno" -> GeneratedCno.dispatch(fn, args, o);
       case "cnpj" -> GeneratedCnpj.dispatch(fn, args, o);
       case "cns" -> GeneratedCns.dispatch(fn, args, o);
+      case "court" -> GeneratedCourt.dispatch(fn, args, o);
       case "cpf" -> GeneratedCpf.dispatch(fn, args, o);
       case "creditCard" -> GeneratedCreditCard.dispatch(fn, args, o);
       case "csosn" -> GeneratedCsosn.dispatch(fn, args, o);
@@ -41,6 +43,7 @@ final class Generated {
       case "date" -> GeneratedBrDate.dispatch(fn, args, o);
       case "documentScan" -> GeneratedDocumentScan.dispatch(fn, args, o);
       case "email" -> GeneratedEmail.dispatch(fn, args, o);
+      case "freight" -> GeneratedFreight.dispatch(fn, args, o);
       case "gtin" -> GeneratedGtin.dispatch(fn, args, o);
       case "iban" -> GeneratedIban.dispatch(fn, args, o);
       case "ibsCbs" -> GeneratedIbsCbs.dispatch(fn, args, o);
@@ -61,6 +64,7 @@ final class Generated {
       case "nfseKey" -> GeneratedNfseKey.dispatch(fn, args, o);
       case "number" -> GeneratedBrNumber.dispatch(fn, args, o);
       case "passport" -> GeneratedPassport.dispatch(fn, args, o);
+      case "payroll" -> GeneratedPayroll.dispatch(fn, args, o);
       case "phone" -> GeneratedPhone.dispatch(fn, args, o);
       case "pis" -> GeneratedPis.dispatch(fn, args, o);
       case "pixAutomatic" -> GeneratedPixAutomatic.dispatch(fn, args, o);
@@ -100,10 +104,12 @@ final class Generated {
       case "cid10" -> GeneratedCid10.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "classTrib" -> GeneratedClassTrib.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "cnae" -> GeneratedCnae.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "cnesType" -> GeneratedCnesType.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "cnh" -> GeneratedCnh.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "cno" -> GeneratedCno.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "cnpj" -> GeneratedCnpj.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "cns" -> GeneratedCns.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "court" -> GeneratedCourt.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "cpf" -> GeneratedCpf.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "creditCard" -> GeneratedCreditCard.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "csosn" -> GeneratedCsosn.OPTION_KEYS.getOrDefault(fn, Set.of());
@@ -114,6 +120,7 @@ final class Generated {
       case "date" -> GeneratedBrDate.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "documentScan" -> GeneratedDocumentScan.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "email" -> GeneratedEmail.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "freight" -> GeneratedFreight.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "gtin" -> GeneratedGtin.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "iban" -> GeneratedIban.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "ibsCbs" -> GeneratedIbsCbs.OPTION_KEYS.getOrDefault(fn, Set.of());
@@ -134,6 +141,7 @@ final class Generated {
       case "nfseKey" -> GeneratedNfseKey.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "number" -> GeneratedBrNumber.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "passport" -> GeneratedPassport.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "payroll" -> GeneratedPayroll.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "phone" -> GeneratedPhone.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "pis" -> GeneratedPis.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "pixAutomatic" -> GeneratedPixAutomatic.OPTION_KEYS.getOrDefault(fn, Set.of());
@@ -173,10 +181,12 @@ final class Generated {
       case "cid10" -> Optional.ofNullable(GeneratedCid10.PARAMS.get(fn));
       case "classTrib" -> Optional.ofNullable(GeneratedClassTrib.PARAMS.get(fn));
       case "cnae" -> Optional.ofNullable(GeneratedCnae.PARAMS.get(fn));
+      case "cnesType" -> Optional.ofNullable(GeneratedCnesType.PARAMS.get(fn));
       case "cnh" -> Optional.ofNullable(GeneratedCnh.PARAMS.get(fn));
       case "cno" -> Optional.ofNullable(GeneratedCno.PARAMS.get(fn));
       case "cnpj" -> Optional.ofNullable(GeneratedCnpj.PARAMS.get(fn));
       case "cns" -> Optional.ofNullable(GeneratedCns.PARAMS.get(fn));
+      case "court" -> Optional.ofNullable(GeneratedCourt.PARAMS.get(fn));
       case "cpf" -> Optional.ofNullable(GeneratedCpf.PARAMS.get(fn));
       case "creditCard" -> Optional.ofNullable(GeneratedCreditCard.PARAMS.get(fn));
       case "csosn" -> Optional.ofNullable(GeneratedCsosn.PARAMS.get(fn));
@@ -187,6 +197,7 @@ final class Generated {
       case "date" -> Optional.ofNullable(GeneratedBrDate.PARAMS.get(fn));
       case "documentScan" -> Optional.ofNullable(GeneratedDocumentScan.PARAMS.get(fn));
       case "email" -> Optional.ofNullable(GeneratedEmail.PARAMS.get(fn));
+      case "freight" -> Optional.ofNullable(GeneratedFreight.PARAMS.get(fn));
       case "gtin" -> Optional.ofNullable(GeneratedGtin.PARAMS.get(fn));
       case "iban" -> Optional.ofNullable(GeneratedIban.PARAMS.get(fn));
       case "ibsCbs" -> Optional.ofNullable(GeneratedIbsCbs.PARAMS.get(fn));
@@ -207,6 +218,7 @@ final class Generated {
       case "nfseKey" -> Optional.ofNullable(GeneratedNfseKey.PARAMS.get(fn));
       case "number" -> Optional.ofNullable(GeneratedBrNumber.PARAMS.get(fn));
       case "passport" -> Optional.ofNullable(GeneratedPassport.PARAMS.get(fn));
+      case "payroll" -> Optional.ofNullable(GeneratedPayroll.PARAMS.get(fn));
       case "phone" -> Optional.ofNullable(GeneratedPhone.PARAMS.get(fn));
       case "pis" -> Optional.ofNullable(GeneratedPis.PARAMS.get(fn));
       case "pixAutomatic" -> Optional.ofNullable(GeneratedPixAutomatic.PARAMS.get(fn));

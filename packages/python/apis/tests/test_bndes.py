@@ -52,13 +52,13 @@ def test_validation_errors() -> None:
     """Reject bad query records, text values and page numbers before HTTP."""
     for bad, field, rule in [
         ("nope", "query", "bndes.R1"),
-        (bndes.DatasetSearchQuery(query=123), "query", "bndes.R1"),  # type: ignore[arg-type]
-        (bndes.DatasetSearchQuery(query="ok\ud800"), "query", "bndes.R1"),
-        (bndes.DatasetSearchQuery(query="", page=1), "query", "bndes.R1"),
-        (bndes.DatasetSearchQuery(query="x" * 257), "query", "bndes.R1"),
-        (bndes.DatasetSearchQuery(query="ok", page=True), "page", "bndes.R1"),
-        (bndes.DatasetSearchQuery(query="ok", page=0), "page", "bndes.R1"),
-        (bndes.DatasetSearchQuery(query="ok", page=450359962737050), "page", "bndes.R1"),
+        (bndes.BndesDatasetSearchQuery(query=123), "query", "bndes.R1"),  # type: ignore[arg-type]
+        (bndes.BndesDatasetSearchQuery(query="ok\ud800"), "query", "bndes.R1"),
+        (bndes.BndesDatasetSearchQuery(query="", page=1), "query", "bndes.R1"),
+        (bndes.BndesDatasetSearchQuery(query="x" * 257), "query", "bndes.R1"),
+        (bndes.BndesDatasetSearchQuery(query="ok", page=True), "page", "bndes.R1"),
+        (bndes.BndesDatasetSearchQuery(query="ok", page=0), "page", "bndes.R1"),
+        (bndes.BndesDatasetSearchQuery(query="ok", page=450359962737050), "page", "bndes.R1"),
     ]:
         with pytest.raises(BrasilInterfaceApiError) as exc:
             bndes.search_datasets(bad)  # type: ignore[arg-type]
@@ -97,5 +97,5 @@ def test_upstream_and_success_shapes(serve: Callable[[list[Answer]], tuple[str, 
     for body in bad_search:
         url, _rec = serve([Answer(200, body)])
         with pytest.raises(BrasilInterfaceApiError) as exc:
-            bndes.search_datasets(bndes.DatasetSearchQuery(query="x"), base_url=url)
+            bndes.search_datasets(bndes.BndesDatasetSearchQuery(query="x"), base_url=url)
         assert exc.value.kind is ApiErrorKind.UPSTREAM

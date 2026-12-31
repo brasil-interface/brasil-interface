@@ -43,13 +43,13 @@ public sealed class BndesTests
         using var searchHttp = Client(
             HttpStatusCode.OK,
             """{"success":true,"result":{"count":21,"results":[{"id":"1","name":"n","title":"t","notes":null,"url":"","organization":null,"metadata_modified":null,"num_resources":0}]}}""");
-        var page = await Bndes.SearchDatasetsAsync(new DatasetSearchQuery("a b"), opts, searchHttp.Client);
+        var page = await Bndes.SearchDatasetsAsync(new BndesDatasetSearchQuery("a b"), opts, searchHttp.Client);
         Assert.True(page.HasMore);
         Assert.Null(page.Items[0].Link);
 
         using var notFoundHttp = Client(HttpStatusCode.NotFound, "{}");
         var nf = await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-            Bndes.SearchDatasetsAsync(new DatasetSearchQuery("a"), opts, notFoundHttp.Client));
+            Bndes.SearchDatasetsAsync(new BndesDatasetSearchQuery("a"), opts, notFoundHttp.Client));
         Assert.Equal(ApiErrorKind.NotFound, nf.Kind);
         Assert.Null(await Bndes.GetDatasetAsync("missing", opts, notFoundHttp.Client));
 
@@ -65,7 +65,7 @@ public sealed class BndesTests
         {
             using var badHttp = Client(HttpStatusCode.OK, bad);
             var err = await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-                Bndes.SearchDatasetsAsync(new DatasetSearchQuery("a"), opts, badHttp.Client));
+                Bndes.SearchDatasetsAsync(new BndesDatasetSearchQuery("a"), opts, badHttp.Client));
             Assert.Equal(ApiErrorKind.Upstream, err.Kind);
         }
 
@@ -75,52 +75,52 @@ public sealed class BndesTests
         Assert.Equal(
             ApiErrorKind.Upstream,
             (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-                Bndes.SearchDatasetsAsync(new DatasetSearchQuery("a~-._é"), opts, badSizeHttp.Client))).Kind);
+                Bndes.SearchDatasetsAsync(new BndesDatasetSearchQuery("a~-._é"), opts, badSizeHttp.Client))).Kind);
 
         using var badJsonHttp = Client(HttpStatusCode.OK, "not json");
         Assert.Equal(
             ApiErrorKind.Upstream,
             (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-                Bndes.SearchDatasetsAsync(new DatasetSearchQuery("a"), opts, badJsonHttp.Client))).Kind);
+                Bndes.SearchDatasetsAsync(new BndesDatasetSearchQuery("a"), opts, badJsonHttp.Client))).Kind);
 
         using var badNoResultHttp = Client(HttpStatusCode.OK, """{"success":true}""");
         Assert.Equal(
             ApiErrorKind.Upstream,
             (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-                Bndes.SearchDatasetsAsync(new DatasetSearchQuery("a"), opts, badNoResultHttp.Client))).Kind);
+                Bndes.SearchDatasetsAsync(new BndesDatasetSearchQuery("a"), opts, badNoResultHttp.Client))).Kind);
 
         using var badEnvHttp = Client(HttpStatusCode.OK, """{"success":true,"result":[]}""");
         Assert.Equal(
             ApiErrorKind.Upstream,
             (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-                Bndes.SearchDatasetsAsync(new DatasetSearchQuery("a"), opts, badEnvHttp.Client))).Kind);
+                Bndes.SearchDatasetsAsync(new BndesDatasetSearchQuery("a"), opts, badEnvHttp.Client))).Kind);
 
         using var badSuccessHttp = Client(HttpStatusCode.OK, """{"no_success":true}""");
         Assert.Equal(
             ApiErrorKind.Upstream,
             (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-                Bndes.SearchDatasetsAsync(new DatasetSearchQuery("a"), opts, badSuccessHttp.Client))).Kind);
+                Bndes.SearchDatasetsAsync(new BndesDatasetSearchQuery("a"), opts, badSuccessHttp.Client))).Kind);
 
         using var badRootHttp = Client(HttpStatusCode.OK, "null");
         Assert.Equal(
             ApiErrorKind.Upstream,
             (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-                Bndes.SearchDatasetsAsync(new DatasetSearchQuery("a"), opts, badRootHttp.Client))).Kind);
+                Bndes.SearchDatasetsAsync(new BndesDatasetSearchQuery("a"), opts, badRootHttp.Client))).Kind);
 
         // Exercise public overloads without reaching the network (validation fails before HTTP).
-        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.SearchDatasetsAsync(new DatasetSearchQuery("")));
-        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.SearchDatasetsAsync(new DatasetSearchQuery(""), CancellationToken.None));
-        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.SearchDatasetsAsync(new DatasetSearchQuery(""), opts, CancellationToken.None));
+        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.SearchDatasetsAsync(new BndesDatasetSearchQuery("")));
+        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.SearchDatasetsAsync(new BndesDatasetSearchQuery(""), CancellationToken.None));
+        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.SearchDatasetsAsync(new BndesDatasetSearchQuery(""), opts, CancellationToken.None));
         await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.GetDatasetAsync(""));
         await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.GetDatasetAsync("", CancellationToken.None));
         await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.GetDatasetAsync("", opts, CancellationToken.None));
 
         await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.SearchDatasetsAsync(null, opts, searchHttp.Client));
-        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.SearchDatasetsAsync(new DatasetSearchQuery(""), opts, searchHttp.Client));
-        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.SearchDatasetsAsync(new DatasetSearchQuery("   "), opts, searchHttp.Client));
-        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.SearchDatasetsAsync(new DatasetSearchQuery("a", 0), opts, searchHttp.Client));
-        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.SearchDatasetsAsync(new DatasetSearchQuery("a", 450359962737050), opts, searchHttp.Client));
-        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.SearchDatasetsAsync(new DatasetSearchQuery("a\uD800"), opts, searchHttp.Client));
+        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.SearchDatasetsAsync(new BndesDatasetSearchQuery(""), opts, searchHttp.Client));
+        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.SearchDatasetsAsync(new BndesDatasetSearchQuery("   "), opts, searchHttp.Client));
+        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.SearchDatasetsAsync(new BndesDatasetSearchQuery("a", 0), opts, searchHttp.Client));
+        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.SearchDatasetsAsync(new BndesDatasetSearchQuery("a", 450359962737050), opts, searchHttp.Client));
+        await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.SearchDatasetsAsync(new BndesDatasetSearchQuery("a\uD800"), opts, searchHttp.Client));
         await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.GetDatasetAsync(null, opts, searchHttp.Client));
         await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.GetDatasetAsync("a\uD800", opts, searchHttp.Client));
         await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => Bndes.GetDatasetAsync(new string('x', 257), opts, searchHttp.Client));

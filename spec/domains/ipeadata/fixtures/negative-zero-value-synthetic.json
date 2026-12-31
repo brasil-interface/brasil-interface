@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='PRECOS12_IPCA12')"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; odata.metadata=minimal"
+      },
+      "body": "{\"@odata.context\": \"http://www.ipeadata.gov.br/api/odata4/$metadata#Collection(Ipeadata.OData4.Models.Valor)\", \"value\": [{\"SERCODIGO\": \"PRECOS12_IPCA12\", \"VALDATA\": \"1979-12-01T00:00:00-02:00\", \"VALVALOR\": -0, \"NIVNOME\": \"\", \"TERCODIGO\": \"\"}, {\"SERCODIGO\": \"PRECOS12_IPCA12\", \"VALDATA\": \"1980-01-01T00:00:00-02:00\", \"VALVALOR\": 8.1223e-09, \"NIVNOME\": \"\", \"TERCODIGO\": \"\"}, {\"SERCODIGO\": \"PRECOS12_IPCA12\", \"VALDATA\": \"1980-02-01T00:00:00-02:00\", \"VALVALOR\": 8.4973e-09, \"NIVNOME\": \"\", \"TERCODIGO\": \"\"}]}"
+    }
+  }
+]

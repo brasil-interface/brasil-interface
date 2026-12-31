@@ -96,6 +96,24 @@ pub static DATA_TABLES: &[DataTable] = &[
         rows: cnae_rows,
     },
     DataTable {
+        name: "cnes-type",
+        data_version: "2026-12-30",
+        licence: "No licence stated in the API response (DEC-133, DEC-750). Federal open public data (LAI Law 12.527/2011 / Decree 8.777/2016).",
+        sources: &[("ms-cnes-tipounidades", "tipos_unidade (39 rows: codigo_tipo_unidade zero-padded to 2 ASCII digits and descricao_tipo_unidade verbatim)")],
+        notice: None,
+        columns: &["code", "description"],
+        rows: cnes_type_rows,
+    },
+    DataTable {
+        name: "court",
+        data_version: "2022-10-10",
+        licence: "Official legal and administrative texts: Lei 9.610/1998, art. 8º, IV",
+        sources: &[("cnj-res-65-2008-compilada", "Anexos I a VII: o campo JTR do número de cada tribunal"), ("cnj-tribunais", "nome e sigla de cada tribunal")],
+        notice: None,
+        columns: &["code", "branch", "court", "acronym", "name"],
+        rows: court_rows,
+    },
+    DataTable {
         name: "cst-ibs-cbs",
         data_version: "2026-12-20",
         licence: "No licence stated on the page (DEC-133). Bundled as the code table of the page.",
@@ -103,6 +121,15 @@ pub static DATA_TABLES: &[DataTable] = &[
         notice: None,
         columns: &["code", "description", "validFrom", "validUntil"],
         rows: cst_ibs_cbs_rows,
+    },
+    DataTable {
+        name: "freight",
+        data_version: "2026-09-30",
+        licence: "Public normative text (ANTT), licence not stated in the file",
+        sources: &[("antt-portaria-suroc-22-2026", "Anexo, Tabelas A–D")],
+        notice: None,
+        columns: &["validFrom", "validUntil", "act", "table", "cargo", "axles", "ccd", "cc"],
+        rows: freight_rows,
     },
     DataTable {
         name: "legal-nature",
@@ -297,8 +324,23 @@ fn cnae_rows() -> Vec<Vec<Cell>> {
 }
 
 #[rustfmt::skip]
+fn cnes_type_rows() -> Vec<Vec<Cell>> {
+    brasil_interface::generated_cnes_type_cnes_type::CNES_TYPE_CNES_TYPE.iter().map(|r| vec![Cell::from(r.0), Cell::from(r.1)]).collect()
+}
+
+#[rustfmt::skip]
+fn court_rows() -> Vec<Vec<Cell>> {
+    brasil_interface::generated_court_court::COURT_COURT.iter().map(|r| vec![Cell::from(r.0), Cell::from(r.1), Cell::from(r.2), Cell::from(r.3), Cell::from(r.4)]).collect()
+}
+
+#[rustfmt::skip]
 fn cst_ibs_cbs_rows() -> Vec<Vec<Cell>> {
     brasil_interface::generated_cst_ibs_cbs_cst_ibs_cbs::CST_IBS_CBS_CST_IBS_CBS.iter().map(|r| vec![Cell::from(r.0), Cell::from(r.1), Cell::from(r.2), Cell::from(r.3)]).collect()
+}
+
+#[rustfmt::skip]
+fn freight_rows() -> Vec<Vec<Cell>> {
+    brasil_interface::generated_freight_freight::FREIGHT_FREIGHT.iter().map(|r| vec![Cell::from(r.0), Cell::from(r.1), Cell::from(r.2), Cell::from(r.3), Cell::from(r.4), Cell::from(r.5), Cell::from(r.6), Cell::from(r.7)]).collect()
 }
 
 #[rustfmt::skip]

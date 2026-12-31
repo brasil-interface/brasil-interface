@@ -3624,6 +3624,188 @@
      "original": "lei-8036-1990.html"
     }
    ]
+  },
+  {
+   "id": "esocial-mos",
+   "status": "missing",
+   "url": "https://www.gov.br/esocial/pt-br/documentacao-tecnica/manuais",
+   "checked": "2026-12-30",
+   "reason": "Large PDF manual not archived locally; marked cited in sources.json."
+  },
+  {
+   "id": "inss-tabela-2026",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal",
+     "sha256": "31794a81b54d537713b825ca0f4b28c09cbb3c5ec4d70fc361ab879c88e2fb09",
+     "format": "html",
+     "files": [
+      "inss-tabela-2026.txt"
+     ],
+     "original": "inss-tabela-2026.html"
+    }
+   ]
+  },
+  {
+   "id": "rfb-tabelas-irpf-2026",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026",
+     "sha256": "4785abdc3e3ec743750fdb599c91f4ad5752e7dfb5bf17b7b335ee3b5852b8d0",
+     "format": "html",
+     "files": [
+      "rfb-tabelas-irpf-2026.txt"
+     ],
+     "original": "rfb-tabelas-irpf-2026.html"
+    }
+   ]
+  },
+  {
+   "id": "ms-cnes-tipounidades",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://apidadosabertos.saude.gov.br/cnes/tipounidades",
+     "sha256": "7bc378ed7d877f7fb6d1e860c1ff79dfa76eb0b6b7aebcb783df5f2af0a4b381",
+     "format": "json",
+     "files": [
+      "ms-cnes-tipounidades.json"
+     ],
+     "note": "Ministério da Saúde Open Data API (LAI Law 12.527/2011 / Decree 8.777/2016). 39 facility type codes; zero personal data. Only /cnes/tipounidades is archived; /cnes/estabelecimentos is excluded (DEC-750).",
+     "original": "ms-cnes-tipounidades.json"
+    }
+   ]
+  },
+  {
+   "id": "antt-portaria-suroc-22-2026",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://anttlegis.antt.gov.br/action/UrlPublicasAction.php?acao=abrirAtoPublico&num_ato=00000022&sgl_tipo=POR&sgl_orgao=SUROC/ANTT/MT&vlr_ano=2026&seq_ato=000&cod_modulo=623&cod_menu=9230",
+     "sha256": "597a1a242a33a1b9c4a5db6bfdc7cd79966e5627cd804695147388207312c82e",
+     "format": "html",
+     "files": [
+      "antt-portaria-suroc-22-2026.html"
+     ],
+     "original": "antt-portaria-suroc-22-2026.html"
+    }
+   ]
+  },
+  {
+   "id": "antt-res-5867-2020",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://anttlegis.antt.gov.br/action/UrlPublicasAction.php?acao=abrirAtoPublico&num_ato=00005867&sgl_tipo=RES&sgl_orgao=DG/ANTT/MI&vlr_ano=2020&seq_ato=000&cod_modulo=161&cod_menu=5408",
+     "sha256": "0877f2c6885744f5dd749c17ff65705e3fd39e90bb48c8d6b4bb3a41246e0fef",
+     "format": "html",
+     "files": [
+      "antt-res-5867-2020.html"
+     ],
+     "original": "antt-res-5867-2020.html"
+    }
+   ]
+  },
+  {
+   "id": "lei-13703-2018",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://normas.leg.br/api/public/normas?urn=urn:lex:br:federal:lei:2018-08-08;13703&tipo_documento=maior-detalhe",
+     "sha256": "381acbb7f5dbc514f7db81ae1bc271d040a089e0d17f14700cf7224d0dbbb17d",
+     "format": "json",
+     "files": [
+      "lei-13703-2018.json"
+     ],
+     "original": "lei-13703-2018.json"
+    }
+   ]
+  },
+  {
+   "id": "antt-como-calcular",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://www.gov.br/antt/pt-br/assuntos/cargas/politica-nacional-de-pisos-minimos-de-frete/como-calcular",
+     "sha256": "6c4f58766730325f034125b20f31e8560519d00f9d01ba50fe10aebbac8b90a4",
+     "format": "text",
+     "files": [
+      "antt-como-calcular.txt"
+     ],
+     "original": "antt-como-calcular.txt"
+    }
+   ]
+  },
+  {
+   "id": "antt-calculadora-frete",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://calculadorafrete.antt.gov.br/",
+     "sha256": "1a62cec08d6a25bfba5d2cf1ed40102536e02cf71b3fabd64f378c296d5aec37",
+     "format": "html",
+     "files": [
+      "antt-calculadora-frete.html"
+     ],
+     "original": "antt-calculadora-frete.html"
+    }
+   ]
+  },
+  {
+   "id": "cnj-res-65-2008-compilada",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "note": "The .txt is the text layer of the PDF, by pdftotext -layout.",
+   "parts": [
+    {
+     "url": "https://atos.cnj.jus.br/files/compilado23285720221017634de539229ab.pdf",
+     "sha256": "f30e160f11293d3afe9d71415db9a07ea8ebc918ca9a61583ceaa3293deb5d13",
+     "format": "pdf",
+     "files": [
+      "cnj-res-65-2008-compilada.txt",
+      "cnj-res-65-2008-compilada.pdf"
+     ],
+     "original": "cnj-res-65-2008-compilada.pdf"
+    }
+   ]
+  },
+  {
+   "id": "cnj-tribunais",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://www.cnj.jus.br/poder-judiciario/tribunais/",
+     "sha256": "2200099468206711455db8f96912993496bd9443130818a5b004ccaa5f6a5375",
+     "format": "html",
+     "files": [
+      "cnj-tribunais.html"
+     ],
+     "original": "cnj-tribunais.html"
+    }
+   ]
+  },
+  {
+   "id": "aneel-ckan-api",
+   "status": "missing",
+   "checked": "2026-12-30",
+   "reason": "Live CKAN v3 API endpoint verified directly on 2026-12-30 (no static document archived)."
+  },
+  {
+   "id": "mcp-brasil-aneel",
+   "status": "missing",
+   "checked": "2026-12-30",
+   "reason": "Third-party MIT repository cited for endpoint discovery only; no source archived or code copied."
   }
  ]
 }

@@ -183,7 +183,7 @@ public final class Camara {
   }
 
   private static long reqInt(String fn, Item row, String name, long lo) {
-    long value = row.optLong(name).orElseThrow(() -> Http.mismatch(fn));
+    long value = row.unsignedLong(name);
     if (value < lo) {
       throw Http.mismatch(fn);
     }

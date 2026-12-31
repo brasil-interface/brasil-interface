@@ -7,7 +7,7 @@ namespace BrasilInterface\Apis\Tests;
 use BrasilInterface\Apis\ApiErrorKind;
 use BrasilInterface\Apis\Bndes;
 use BrasilInterface\Apis\BrasilInterfaceApiException;
-use BrasilInterface\Apis\DatasetSearchQuery;
+use BrasilInterface\Apis\BndesDatasetSearchQuery;
 use BrasilInterface\Apis\Generated\Registry;
 use BrasilInterface\Apis\Internal\Client;
 use BrasilInterface\Apis\Internal\Http;
@@ -24,11 +24,11 @@ final class BndesTest extends TestCase
     public function testValidationErrors(): void
     {
         $bad = [
-            [new DatasetSearchQuery(''), 'query', 'bndes.R1'],
-            [new DatasetSearchQuery(\str_repeat('x', 257)), 'query', 'bndes.R1'],
-            [new DatasetSearchQuery('a', 0), 'page', 'bndes.R1'],
-            [new DatasetSearchQuery('a', 450359962737050), 'page', 'bndes.R1'],
-            [new DatasetSearchQuery("a\xff"), 'query', 'bndes.R1'],
+            [new BndesDatasetSearchQuery(''), 'query', 'bndes.R1'],
+            [new BndesDatasetSearchQuery(\str_repeat('x', 257)), 'query', 'bndes.R1'],
+            [new BndesDatasetSearchQuery('a', 0), 'page', 'bndes.R1'],
+            [new BndesDatasetSearchQuery('a', 450359962737050), 'page', 'bndes.R1'],
+            [new BndesDatasetSearchQuery("a\xff"), 'query', 'bndes.R1'],
         ];
         foreach ($bad as [$query, $field, $rule]) {
             try {
@@ -118,7 +118,7 @@ final class BndesTest extends TestCase
         foreach ($badSearch as $body) {
             Http::$transport = static fn(string $url, Client $client): Reply => new Reply(200, (string) $body, null);
             try {
-                Bndes::searchDatasets(new DatasetSearchQuery('a'));
+                Bndes::searchDatasets(new BndesDatasetSearchQuery('a'));
                 self::fail('expected upstream error');
             } catch (BrasilInterfaceApiException $e) {
                 self::assertSame(ApiErrorKind::Upstream, $e->kind);

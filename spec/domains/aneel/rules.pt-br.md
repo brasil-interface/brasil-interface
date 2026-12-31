@@ -1,0 +1,43 @@
+# ANEEL (`aneel`)
+
+> Catálogo (gerado, não editar): família `apis` · `aneel.listTariffFlags` (consensus, unconfirmed), `aneel.searchDatasets` (consensus, unconfirmed)
+
+## O que é
+
+Bandeiras tarifárias acionadas e metadados de conjuntos de dados abertos da ANEEL (Agência Nacional de Energia Elétrica) via API CKAN v3. Cliente de rede (`apis`), sem chave e sem dados pessoais (DEC-580 a DEC-584). Descoberta de endpoints creditada a `github.com/Mcp-Brasil/mcp-brasil` (MIT); URLs e campos verificados ao vivo em `https://dadosabertos.aneel.gov.br/api/3/action/` em 2026-12-30.
+
+## Fontes
+
+| Id | Fonte | Nível | Localizador | Estado | Notas |
+|---|---|---|---|---|---|
+| `aneel-ckan-api` | API CKAN v3 do Dados Abertos da ANEEL | 1 | `https://dadosabertos.aneel.gov.br/api/3/action/` | read | Checagens ao vivo em 2026-12-30 para `datastore_search` (144 registros) e `package_search`. |
+| `mcp-brasil-aneel` | `github.com/Mcp-Brasil/mcp-brasil` (MIT) | 3 | descoberta de endpoints | cited | Creditado apenas pela descoberta dos endpoints; nenhum código copiado. |
+
+## Funções
+
+| Id spec | Tipo | Assinatura (canônica) | Opções | Erros |
+|---|---|---|---|---|
+| `aneel.listTariffFlags` | network (`apis`) | `(page: int, options?) -> record<TariffFlagPage>` | `baseUrl`, `timeout`, `userAgent` (C-NET-2) | `invalid_argument`, `network`, `timeout`, `not_found`, `rate_limited`, `upstream` |
+| `aneel.searchDatasets` | network (`apis`) | `(query: record<AneelDatasetSearchQuery>, options?) -> record<AneelDatasetPage>` | `baseUrl`, `timeout`, `userAgent` (C-NET-2) | `invalid_argument`, `invalid_input`, `network`, `timeout`, `not_found`, `rate_limited`, `upstream` |
+
+## Regras
+
+| Id regra | Enunciado | Aplica-se a | Fonte | Proveniência | Estado |
+|---|---|---|---|---|---|
+| `aneel.R1` | `page` é um inteiro de 1 a 1000000 (em linguagens dinâmicas, booleano, fração ou outro tipo não inteiro também falha). Qualquer valor fora desse intervalo gera `invalid_argument` (campo `page`) antes de qualquer requisição. | listTariffFlags, searchDatasets | DEC-581 | convention | n/a |
+| `aneel.R2` | `listTariffFlags` faz um GET a `{baseUrl}/api/3/action/datastore_search?resource_id=0591b8f6-fe54-437b-b72b-1aa2efd46e42&limit=50&offset={(page - 1) * 50}`. O `resource_id` é fixo no conjunto oficial de bandeiras tarifárias acionadas (checagem ao vivo em 2026-12-30: 144 registros). | listTariffFlags | `aneel-ckan-api`, `mcp-brasil-aneel` | consensus | unconfirmed |
+| `aneel.R3` | A resposta de sucesso de `datastore_search` é um objeto JSON com `success: true` e objeto `result` contendo `total` (inteiro >= 0, <= 2^53 - 1) e lista `records`. Cada item vira `TariffFlag`: `id` (`_id`, inteiro >= 0, <= 2^53 - 1), `generatedDate` (`DatGeracaoConjuntoDados`, data ISO `YYYY-MM-DD`), `competenceDate` (`DatCompetencia`, data ISO `YYYY-MM-DD`), `flagName` (`NomBandeiraAcionada`, texto) e `additionalValue` (`VlrAdicionalBandeira`, valor em R$/MWh conforme `VlrAdicionalBandeiraRSMWh` no recurso irmão `Bandeira Tarifária - Adicional` da ANEEL, texto bruto com vírgula decimal brasileira sem alteração, inclusive `",00"` para Verde). Os registros não vêm ordenados por mês; a ordem do servidor é mantida e `hasMore` é `offset + len(records) < total` usando o `offset` pedido (`(page - 1) * 50`). Campo ausente, `success` diferente de `true` ou tipo errado gera `upstream`. Um inteiro é lido do texto do número JSON, então `144.0` vale 144; fração (`144.5`), expoente, número negativo ou acima do limite gera `upstream` (DEC-585). Campo inteiro que chega como `-0` gera `upstream`. | listTariffFlags | `aneel-ckan-api`, DEC-583, DEC-584 | consensus | unconfirmed |
+| `aneel.R4` | Em `searchDatasets`, o argumento `query` é um registro `AneelDatasetSearchQuery` (`query` obrigatório e `page` opcional, padrão `1`). Se o argumento não for objeto/registro, gera `invalid_argument` (campo `query`). Chave desconhecida gera `invalid_argument` com o nome da chave (C-OPT-1). O campo `query` é um texto (C-NORM-1; outro valor ou surrogate isolado gera `invalid_input`, campo `query`). Mais de 256 pontos de código antes do corte (C-NORM-8) gera `invalid_argument` (campo `query`). Tira os espaços das pontas (C-NORM-2); vazio depois disso gera `invalid_argument` (campo `query`). O campo `page`, quando presente e não nulo, segue aneel.R1 (campo `page`). | searchDatasets | DEC-582, C-NORM-1/2/8 | convention | n/a |
+| `aneel.R5` | `searchDatasets` faz um GET a `{baseUrl}/api/3/action/package_search?q={texto}&rows=20&start={(page - 1) * 20}`. `{texto}` é o valor de `query` já sem espaços nas pontas, codificado como valor de query RFC 3986 (letras e dígitos ASCII e `-._~` ficam; outros bytes UTF-8 viram `%XX` em maiúsculas; espaço vira `%20`). | searchDatasets | `aneel-ckan-api`, `mcp-brasil-aneel` | consensus | unconfirmed |
+| `aneel.R6` | A resposta de sucesso de `package_search` é um objeto JSON com `success: true` e objeto `result` contendo `count` (inteiro >= 0, <= 2^53 - 1) e lista `results`. Cada item vira `AneelDatasetSummary`: `id` (texto), `name` (texto), `title` (texto), `notes` (texto ou none), `organization` (`organization.title` quando `organization` é objeto com `title` texto, ou none quando `organization` é `null` ou `title` é `null`; ausente gera `upstream`), `resourceCount` (`num_resources`, inteiro >= 0, <= 2^53 - 1), `modifiedAt` (`metadata_modified`, texto ou none) e `licenseTitle` (`license_title`, texto ou none; string vazia é mantida). A ordem do servidor é mantida e `hasMore` é `start + len(results) < count` usando o `start` pedido (`(page - 1) * 20`). Chave ausente, `success` diferente de `true` ou tipo errado gera `upstream`. Um inteiro é lido do texto do número JSON, então `144.0` vale 144; fração (`144.5`), expoente, número negativo ou acima do limite gera `upstream` (DEC-585). Campo inteiro que chega como `-0` gera `upstream`. | searchDatasets | `aneel-ckan-api`, DEC-584 | consensus | unconfirmed |
+| `aneel.R7` | Erros (C-ERR-2): falha de conexão ou DNS gera `network`; tempo esgotado gera `timeout`; 429 gera `rate_limited` com `retryAfter` do cabeçalho `Retry-After`; 404 gera `not_found`; 5xx, 409 (Validation Error CKAN), qualquer outro status (3xx incluído, C-NET-6) e corpo fora da forma de R3/R6 geram `upstream`. | ambas | C-ERR-2, C-NET-6, DEC-584 | convention | n/a |
+| `aneel.R8` | GET tenta de novo no máximo 2 vezes, só em `network`, `timeout`, 502, 503 e 504, esperando 1 s e depois 2 s (C-NET-3). Opções (C-NET-2, C-OPT-1): `baseUrl` (padrão `https://dadosabertos.aneel.gov.br`), `timeout` (padrão 10 s) e `userAgent` (padrão `brasil-interface/<version>`). Opção desconhecida ou valor ruim gera `invalid_argument` (campo com o nome da opção) antes de qualquer requisição. | ambas | C-NET-2, C-NET-3, C-OPT-1 | convention | n/a |
+| `aneel.R9` | Ordem de checagem (C-SIG-12): primeiro as opções; em `listTariffFlags`, depois `page`; em `searchDatasets`, depois o objeto `query` (forma e chaves desconhecidas), depois `query.query` e por fim `query.page`. A primeira falha decide o erro. | ambas | C-SIG-12 | convention | n/a |
+
+## Casos de borda
+
+- Unidade de `additionalValue` (`VlrAdicionalBandeira`): **R$/MWh** (divida por 10 para R$/100 kWh). O dicionário de `Acionamento` (`dm-bandeira-tarifaria-acionamento.pdf`, v1.0, 2023-03-01, https://dadosabertos.aneel.gov.br/dataset/7f43a020-6dc5-44b8-80b4-d97eaa94436c/resource/f6babd6e-c21f-4854-8288-d83ba4a08f1d/download/dm-bandeira-tarifaria-acionamento.pdf) descreve `VlrAdicionalBandeira` sem unidade; o recurso irmão `Bandeira Tarifária - Adicional` (`5879ca80-b3bd-45b1-a135-d9b77c1d5b36`, dicionário `dm-bandeira-tarifaria-adicional.pdf`, https://dadosabertos.aneel.gov.br/dataset/7f43a020-6dc5-44b8-80b4-d97eaa94436c/resource/1769e263-eb42-4f2e-b68f-e20c2250e6e5/download/dm-bandeira-tarifaria-adicional.pdf) nomeia a coluna correspondente como `VlrAdicionalBandeiraRSMWh` com valores idênticos (`REH nº 3.306/2024`: `18,85`, `44,63`, `78,77`; `RES CREG nº 3/2021`: `142,00`). A prosa desse PDF contém erro de digitação ao escrever "quilowatt-hora kWh" em vez de MWh (DEC-583).
+- `VlrAdicionalBandeira` mantém a vírgula decimal brasileira e para Bandeira Verde vem como `",00"` sem zero à esquerda (verificado em todos os 144 registros em 2026-12-30); mantido sem alteração (DEC-583).
+- `datastore_search` não devolve os registros ordenados por mês (`DatCompetencia`); a ordem do servidor é mantida (DEC-581).
+- `license_title` pode vir `""` (string vazia) na API ao vivo (3 de 50 conjuntos verificados); string vazia é mantida, enquanto `null` vira `none`.
+- Todas as fixtures usam dados sintéticos, sem PII.

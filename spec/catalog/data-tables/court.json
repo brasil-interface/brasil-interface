@@ -1,0 +1,17 @@
+{
+  "id": "data.court",
+  "table": "CNJ court codes, J.TR (107 codes)",
+  "sources": [
+    "cnj-res-65-2008-compilada",
+    "cnj-tribunais"
+  ],
+  "licence": "Official legal and administrative texts: Lei 9.610/1998, art. 8º, IV",
+  "usedBy": [
+    "court.*"
+  ],
+  "partialHolds": [],
+  "status": "ship",
+  "hold": null,
+  "doc": "written",
+  "provenance": "official"
+}

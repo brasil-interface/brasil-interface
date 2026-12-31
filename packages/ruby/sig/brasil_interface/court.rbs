@@ -1,0 +1,25 @@
+module BrasilInterface
+  module Tables
+    COURT_COURT: Array[[String, String, String, String, String]]
+  end
+
+  module Court
+    class CourtInfo < Data
+      attr_reader code: String
+      attr_reader branch: String
+      attr_reader court: String
+      attr_reader acronym: String
+      attr_reader name: String
+
+      def self.new: (code: String, branch: String, court: String, acronym: String, name: String) -> instance
+    end
+
+    SHAPE: Normalise::Shape
+
+    def self?.info: ([String, String, String, String, String]) -> CourtInfo
+
+    def self?.valid?: (value value) -> bool
+    def self?.get: (value value) -> CourtInfo?
+    def self?.list: () -> Array[CourtInfo]
+  end
+end

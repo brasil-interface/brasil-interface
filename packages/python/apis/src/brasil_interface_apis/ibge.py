@@ -5,6 +5,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Final
 
+from brasil_interface_apis._number import MINUS_ZERO
 from brasil_interface_apis._text import code_of, uf_of
 from brasil_interface_apis.http import client_of, get_json, items_of, mismatch, object_of
 
@@ -71,6 +72,8 @@ def _text(fn: str, value: object) -> str:
 def _id(fn: str, raw: dict[str, object]) -> str:
     """Return the `id` as text. The API writes it as a number or as text."""
     value = raw.get("id")
+    if value == MINUS_ZERO:
+        return "0"
     return _text(fn, str(value) if type(value) is int else value)
 
 

@@ -14,7 +14,8 @@ final class Normalise
 
     // Unicode White_Space (C-NORM-2), listed on purpose: PHP trim() keeps U+00A0 and strips NUL.
     private const WHITE_SPACE = '\x{9}-\x{d}\x{20}\x{85}\x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}';
-    private const TRIM = '/\A[' . self::WHITE_SPACE . ']+|[' . self::WHITE_SPACE . ']+\z/u';
+    // The end is tried once for each run of spaces, so many spaces inside a text take linear time.
+    private const TRIM = '/\A[' . self::WHITE_SPACE . ']+|(?<![' . self::WHITE_SPACE . '])[' . self::WHITE_SPACE . ']++\z/u';
     private const SPACES = '/[' . self::WHITE_SPACE . ']+/u';
 
     /** The C-NORM-2 trim of a string of valid UTF-8. Callers with any value use `trimmed`. */
