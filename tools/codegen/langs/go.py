@@ -29,6 +29,9 @@ READERS = {
     "bcbrates.DailyRatesQuery": "argDailyRatesQuery",
     "bndes.DatasetSearchQuery": "argDatasetSearchQuery",
     "pncp.TenderQuery": "argTenderQuery",
+    "*ibgesidra.SidraQuery": "argSidraQuery",
+    "tcesp.RevenueQuery": "argRevenueQuery",
+    "transferegov.ActionPlanQuery": "argActionPlanQuery",
     "*nfecheck.Input": "argNfeCheckInput",
     "*nfecheck.ItemInput": "argNfeCheckItemInput",
     "ibscbs.Input": "argIbsCbsInput",
@@ -233,19 +236,23 @@ def record_arg(d: model.Domain, f: model.Function, record: str) -> list[str]:
     go = go_type(d, f"record<{record}>")
     fields = d.types[record]
     optional = [k for k, t in fields.items() if model.inner(t, "optional") is not None]
+    ints = [k for k, t in fields.items() if model.inner(t, "optional") == "int"]
     keys = {k: f"{names.pascal(k)}:" for k in fields}
     width = max(len(key) for key in keys.values())
     values = [
-        f"{keys[k].ljust(width)} {f't[{i}]' if k in optional else f'orEmpty(t[{i}])'}," for i, k in enumerate(fields)
+        f"{keys[k].ljust(width)} {f'n[{i}]' if k in ints else f't[{i}]' if k in optional else f'orEmpty(t[{i}])'},"
+        for i, k in enumerate(fields)
     ]
     rows = [f"fields: []string{go_value(list(fields))},"]
     rows += [f"optional: []string{go_value(optional)},"] if optional else []
+    rows += [f"ints: []string{go_value(ints)},"] if ints else []
     rows += [f'rule: "{model.record_rule(d, record)}",']
+    read_head = f"readWithInts: func(t []*string, n []*int64) {go} {{" if ints else f"read: func(t []*string) {go} {{"
     return [
         f"// {record_var(record)} reads the record argument of {f.id}.",
         f"var {record_var(record)} = recordArg[{go}]{{",
         *aligned(rows),
-        f"read: func(t []*string) {go} {{",
+        read_head,
         f"return {go}{{",
         *values,
         "}",

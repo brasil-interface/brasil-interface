@@ -167,6 +167,54 @@ fn bad_bndes_query_fields_are_refused() -> TestResult {
 }
 
 #[test]
+fn ibge_sidra_record_refuses_bad_fields() -> TestResult {
+    let good = json!({
+        "table": "1612",
+        "territoryLevel": "1",
+        "territory": "all",
+        "variable": "214",
+        "period": "2023",
+    });
+    for (field, value, want) in [
+        ("table", json!(null), "missing field table"),
+        (
+            "territoryLevel",
+            json!(1),
+            "field territoryLevel is not a string",
+        ),
+        ("territory", json!(1), "field territory is not a string"),
+        ("variable", json!(1), "field variable is not a string"),
+        ("period", json!(1), "field period is not a string"),
+        (
+            "classifications",
+            json!("bad"),
+            "field classifications is not a list",
+        ),
+        (
+            "classifications",
+            json!(["bad"]),
+            "entry in classifications is not an object",
+        ),
+        (
+            "classifications",
+            json!([{"categories": "all"}]),
+            "missing field id",
+        ),
+        (
+            "classifications",
+            json!([{"id": "81", "categories": 1}]),
+            "field categories is not a string",
+        ),
+    ] {
+        let mut record = good.as_object().cloned().ok_or("record")?;
+        record.insert(field.to_owned(), value);
+        let message = refusal("ibgeSidra.query", &[json!(record)], &json!({}))?;
+        assert_eq!(message, want);
+    }
+    Ok(())
+}
+
+#[test]
 fn an_unknown_function_is_refused() -> TestResult {
     for id in ["", "cpf", "nope.isValid", "cpf.nope"] {
         assert_eq!(

@@ -90,7 +90,7 @@ bcb_rates.DailyRatesQuery _dailyRatesQuery(Object? value, String fn) {
 final Map<String, Entry> bcbRatesEntries = {
   'bcbRates.listHomeLoanRates': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = _homeLoanRatesQuery(a[0], 'bcbRates.listHomeLoanRates');
     final result = await bcb_rates.listHomeLoanRates(
@@ -103,7 +103,7 @@ final Map<String, Entry> bcbRatesEntries = {
   },
   'bcbRates.listDailyRates': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = _dailyRatesQuery(a[0], 'bcbRates.listDailyRates');
     final result = await bcb_rates.listDailyRates(
@@ -116,7 +116,7 @@ final Map<String, Entry> bcbRatesEntries = {
   },
   'bcbRates.listDailyPeriods': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final result = await bcb_rates.listDailyPeriods(
       baseUrl: baseUrl,

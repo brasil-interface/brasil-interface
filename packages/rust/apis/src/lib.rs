@@ -27,11 +27,14 @@ pub mod camara;
 pub mod cep;
 pub mod govbr;
 pub mod ibge;
+pub mod ibge_sidra;
 pub mod ipeadata;
 pub mod pncp;
 pub mod senado;
 pub mod siconfi;
+pub mod tce_sp;
 pub mod tcu;
+pub mod transferegov;
 
 mod calendar;
 mod http;

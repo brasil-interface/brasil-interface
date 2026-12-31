@@ -1,0 +1,22 @@
+[
+  {
+    "id": "ibgeSidra.query",
+    "domain": "ibgeSidra",
+    "op": "query",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "ibge-sidra-api-live",
+      "ibge-normas-tabulares"
+    ],
+    "note": "DEC-650, DEC-651, DEC-652, DEC-653, DEC-654. IBGE SIDRA aggregate tables (/values/...); header row skipped/validated, exact decimal text, official special marks mapped to null value + status, live limit 100,000 values."
+  }
+]

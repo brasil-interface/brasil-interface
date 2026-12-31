@@ -89,13 +89,27 @@ def argument_names(node: object) -> set[str]:
     return own.union(*(argument_names(v) for v in parts.values()))
 
 
+def given_keys(node: object) -> set[str]:
+    """Return every JSON object key present inside a case's arguments (including nested lists/objects)."""
+    if isinstance(node, dict):
+        d = cast("dict[str, object]", node)
+        return set(d).union(*(given_keys(v) for v in d.values()))
+    if isinstance(node, list):
+        return {key for item in cast("list[object]", node) for key in given_keys(item)}
+    return set()
+
+
 def field_names(case: Case) -> set[str]:
     """Return the names an error of a case may give as its `field` (C-ERR-4), an unknown key it passes included."""
     domain, op = case["fn"].split(".")
     contract = json.loads((ROOT / "spec/domains" / domain / "contract.json").read_text(encoding="utf-8"))
     record = {name for fields in contract.get("types", {}).values() for name in fields}
-    given = {key for arg in case["args"] if isinstance(arg, dict) for key in arg}
-    return argument_names(contract["functions"][op]) | record | given | {*(case.get("options") or {}), "options"}
+    return (
+        argument_names(contract["functions"][op])
+        | record
+        | given_keys(case["args"])
+        | {*(case.get("options") or {}), "options"}
+    )
 
 
 def misshapen(error: dict[str, JSON], allowed: set[str]) -> str | None:

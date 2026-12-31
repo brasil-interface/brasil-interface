@@ -11,5 +11,6 @@ module BrasilInterface
     def self?.options: (String fn, value given, Array[String] names) -> Hash[Symbol, value]
     def self?.to_wire: (value | Data value) -> value
     def self?.args: (Array[value] list) -> Array[value]
+    def self?.whole: (value value) -> value
   end
 end

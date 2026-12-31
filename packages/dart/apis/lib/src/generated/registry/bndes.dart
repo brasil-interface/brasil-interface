@@ -72,7 +72,7 @@ bndes.DatasetSearchQuery _datasetSearchQuery(Object? value, String fn) {
 final Map<String, Entry> bndesEntries = {
   'bndes.searchDatasets': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = _datasetSearchQuery(a[0], 'bndes.searchDatasets');
     final result = await bndes.searchDatasets(
@@ -85,7 +85,7 @@ final Map<String, Entry> bndesEntries = {
   },
   'bndes.getDataset': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = readText(a, 0);
     final result = await bndes.getDataset(

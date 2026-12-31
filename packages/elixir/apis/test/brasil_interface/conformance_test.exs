@@ -19,11 +19,14 @@ defmodule BrasilInterface.Apis.ConformanceTest do
       "camara",
       "cep.apis",
       "ibge",
+      "ibgeSidra",
       "ipeadata",
       "pncp",
       "senado",
       "siconfi",
-      "tcu"
+      "tceSp",
+      "tcu",
+      "transferegov"
     ],
     "tools/replay/cases" => [
       "bcbFocus",
@@ -37,7 +40,9 @@ defmodule BrasilInterface.Apis.ConformanceTest do
       "pncp",
       "senado",
       "siconfi",
-      "tcu"
+      "tceSp",
+      "tcu",
+      "transferegov"
     ]
   }
 

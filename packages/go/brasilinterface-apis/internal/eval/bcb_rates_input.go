@@ -41,14 +41,14 @@ func optString(raw map[string]any, key, rule string) (*string, error) {
 	return &s, nil
 }
 
-func optPage(raw map[string]any, rule string) (*int64, error) {
-	v, exists := raw[fieldPage]
+func optInt(raw map[string]any, key, rule string) (*int64, error) {
+	v, exists := raw[key]
 	if !exists || v == nil {
 		return nil, nil //nolint:nilnil // nil pointer means optional field omitted
 	}
 	f, ok := v.(float64)
 	if !ok || f != math.Trunc(f) || f < math.MinInt64 || f >= math.MaxInt64 {
-		return nil, invalidArgError{field: fieldPage, rule: rule, message: "page must be an integer"}
+		return nil, invalidArgError{field: key, rule: rule, message: key + " must be an integer"}
 	}
 	n := int64(f)
 	return &n, nil
@@ -78,7 +78,7 @@ func argHomeLoanRatesQuery(a []any, i int) (bcbrates.HomeLoanRatesQuery, error) 
 	if err != nil {
 		return bcbrates.HomeLoanRatesQuery{}, err
 	}
-	page, err := optPage(raw, ruleRatesR3)
+	page, err := optInt(raw, fieldPage, ruleRatesR3)
 	if err != nil {
 		return bcbrates.HomeLoanRatesQuery{}, err
 	}
@@ -113,7 +113,7 @@ func argDailyRatesQuery(a []any, i int) (bcbrates.DailyRatesQuery, error) {
 	if err != nil {
 		return bcbrates.DailyRatesQuery{}, err
 	}
-	page, err := optPage(raw, ruleRatesR3)
+	page, err := optInt(raw, fieldPage, ruleRatesR3)
 	if err != nil {
 		return bcbrates.DailyRatesQuery{}, err
 	}

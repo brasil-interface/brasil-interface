@@ -46,11 +46,14 @@ List<Map<String, Object?>> _loadCases() {
       'camara',
       'cep.apis',
       'ibge',
+      'ibgeSidra',
       'ipeadata',
       'pncp',
       'senado',
       'siconfi',
+      'tceSp',
       'tcu',
+      'transferegov',
     ],
     'tools/replay/cases': [
       'bcbSgs',
@@ -62,7 +65,9 @@ List<Map<String, Object?>> _loadCases() {
       'pncp',
       'senado',
       'siconfi',
+      'tceSp',
       'tcu',
+      'transferegov',
     ],
   };
   for (final dir in stems.keys) {

@@ -25,11 +25,14 @@ const FILES = [
     "camara",
     "cep.apis",
     "ibge",
+    "ibgeSidra",
     "ipeadata",
     "pncp",
     "senado",
     "siconfi",
+    "tceSp",
     "tcu",
+    "transferegov",
   ].map((stem) => `spec/cases/${stem}.json`),
   ...[
     "bcbFocus",
@@ -43,7 +46,9 @@ const FILES = [
     "pncp",
     "senado",
     "siconfi",
+    "tceSp",
     "tcu",
+    "transferegov",
   ].map((stem) => `tools/replay/cases/${stem}.json`),
 ];
 const cases = FILES.flatMap(

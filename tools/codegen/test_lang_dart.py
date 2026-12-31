@@ -149,7 +149,7 @@ def test_option_lines_read_a_bool_with_its_default() -> None:
 def test_option_lines_read_a_time_in_seconds_as_a_duration() -> None:
     opt = model.Option("timeout", "int", default=10)
     lines = dart.option_lines(make_domain([]), make_fn(options=[opt]), opt)
-    assert lines == ["final timeout = Duration(seconds: o.read('timeout', 10));"]
+    assert lines == ["final timeout = readSeconds(o, 'timeout', 10);"]
 
 
 def test_option_lines_read_any_other_option_as_a_nullable_string() -> None:

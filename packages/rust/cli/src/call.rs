@@ -10,6 +10,10 @@ use serde_json::{Map, Value, json};
 
 use crate::generated::{self, COMMANDS, Kind};
 
+mod fields;
+
+pub use fields::Fields;
+
 /// Why a call gave no result.
 #[derive(Debug)]
 pub enum Failure {
@@ -349,10 +353,12 @@ impl<'a> Request<'a> {
 
     /// A time in whole seconds, `None` when absent.
     pub fn seconds(&self, name: &str) -> Result<Option<Duration>, Failure> {
-        self.given(name).map_or(Ok(None), |value| {
-            let seconds = value.as_u64().map(|s| Some(Duration::from_secs(s)));
-            seconds.ok_or_else(|| self.refuse_option(name, "C-OPT-2", "is not a number of seconds"))
-        })
+        self.given(name)
+            .map_or(Ok(None), |value| match value.as_u64() {
+                None => Err(self.refuse_option(name, "C-OPT-2", "is not a number of seconds")),
+                Some(0) => Err(self.refuse_option(name, "C-NET-2", "must be above 0")),
+                Some(seconds) => Ok(Some(Duration::from_secs(seconds))),
+            })
     }
 }
 
@@ -371,76 +377,6 @@ fn whole(value: &Value) -> Option<i64> {
         i64::MAX
     };
     Some(format!("{float:.0}").parse().unwrap_or(saturated))
-}
-
-/// The fields of a record argument.
-pub struct Fields<'a> {
-    function: &'a str,
-    values: &'a Map<String, Value>,
-    rule: &'static str,
-}
-
-impl Fields<'_> {
-    /// The same fields, for one that breaks a rule of its own.
-    #[must_use]
-    pub const fn ruled(&self, rule: &'static str) -> Self {
-        Self { rule, ..*self }
-    }
-
-    /// Refuses a field the record does not have (C-OPT-1).
-    pub fn only(&self, names: &[&str]) -> Result<(), Failure> {
-        let unknown = self.values.keys().find(|k| !names.contains(&k.as_str()));
-        unknown.map_or(Ok(()), |name| {
-            Err(self.refuse(name, "C-OPT-1", format!("unknown field {name}")))
-        })
-    }
-
-    /// A string field.
-    pub fn required(&self, name: &str) -> Result<String, Failure> {
-        let text = self.optional(name)?;
-        text.ok_or_else(|| self.refuse(name, self.rule, format!("missing field {name}")))
-    }
-
-    /// A string field, `None` when it is absent or null.
-    pub fn optional(&self, name: &str) -> Result<Option<String>, Failure> {
-        match self.values.get(name) {
-            None | Some(Value::Null) => Ok(None),
-            Some(Value::String(text)) => Ok(Some(text.clone())),
-            Some(_) => Err(self.refuse(name, self.rule, format!("field {name} is not a string"))),
-        }
-    }
-
-    /// An integer field, `None` when it is absent or null.
-    pub fn optional_int(&self, name: &str) -> Result<Option<i64>, Failure> {
-        match self.values.get(name) {
-            None | Some(Value::Null) => Ok(None),
-            Some(value) => whole(value).map(Some).ok_or_else(|| {
-                self.refuse(name, self.rule, format!("field {name} {NOT_AN_INTEGER}"))
-            }),
-        }
-    }
-
-    /// An integer field, naming `self.rule` when missing or not an integer.
-    pub fn required_int(&self, name: &str) -> Result<i64, Failure> {
-        self.values.get(name).map_or_else(
-            || Err(self.refuse(name, self.rule, format!("missing field {name}"))),
-            |value| {
-                whole(value).ok_or_else(|| {
-                    self.refuse(name, self.rule, format!("field {name} {NOT_AN_INTEGER}"))
-                })
-            },
-        )
-    }
-
-    /// An enum field whose value is not one of its choices.
-    #[must_use]
-    pub fn bad_choice(&self, name: &str, value: &str) -> Failure {
-        self.refuse(name, self.rule, format!("field {name} cannot be {value}"))
-    }
-
-    fn refuse(&self, name: &str, rule: &'static str, message: String) -> Failure {
-        Failure::naming(self.function, name, rule, message)
-    }
 }
 
 /// A command-line word as the JSON value an argument or an option takes. Text that is not of that

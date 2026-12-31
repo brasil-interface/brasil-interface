@@ -42,6 +42,7 @@ mod email;
 mod gtin;
 mod iban;
 mod ibge;
+mod ibge_sidra;
 mod ibs_cbs;
 mod ie;
 mod ipeadata;
@@ -75,11 +76,15 @@ mod rg;
 mod senado;
 mod service_item;
 mod siconfi;
+mod sped;
 mod state;
 mod suframa;
+mod tce_sp;
 mod tcu;
+mod termination;
 mod test_person;
 mod text;
+mod transferegov;
 mod vin;
 mod voter_id;
 
@@ -189,6 +194,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     gtin::DOMAINS,
     iban::DOMAINS,
     ibge::DOMAINS,
+    ibge_sidra::DOMAINS,
     ibs_cbs::DOMAINS,
     ie::DOMAINS,
     ipeadata::DOMAINS,
@@ -222,11 +228,15 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     senado::DOMAINS,
     service_item::DOMAINS,
     siconfi::DOMAINS,
+    sped::DOMAINS,
     state::DOMAINS,
     suframa::DOMAINS,
+    tce_sp::DOMAINS,
     tcu::DOMAINS,
+    termination::DOMAINS,
     test_person::DOMAINS,
     text::DOMAINS,
+    transferegov::DOMAINS,
     vin::DOMAINS,
     voter_id::DOMAINS,
 ];
@@ -269,6 +279,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     gtin::COMMANDS,
     iban::COMMANDS,
     ibge::COMMANDS,
+    ibge_sidra::COMMANDS,
     ibs_cbs::COMMANDS,
     ie::COMMANDS,
     ipeadata::COMMANDS,
@@ -302,11 +313,15 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     senado::COMMANDS,
     service_item::COMMANDS,
     siconfi::COMMANDS,
+    sped::COMMANDS,
     state::COMMANDS,
     suframa::COMMANDS,
+    tce_sp::COMMANDS,
     tcu::COMMANDS,
+    termination::COMMANDS,
     test_person::COMMANDS,
     text::COMMANDS,
+    transferegov::COMMANDS,
     vin::COMMANDS,
     voter_id::COMMANDS,
 ];
@@ -349,6 +364,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     gtin::MCP_MEMBERS,
     iban::MCP_MEMBERS,
     ibge::MCP_MEMBERS,
+    ibge_sidra::MCP_MEMBERS,
     ibs_cbs::MCP_MEMBERS,
     ie::MCP_MEMBERS,
     ipeadata::MCP_MEMBERS,
@@ -382,11 +398,15 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     senado::MCP_MEMBERS,
     service_item::MCP_MEMBERS,
     siconfi::MCP_MEMBERS,
+    sped::MCP_MEMBERS,
     state::MCP_MEMBERS,
     suframa::MCP_MEMBERS,
+    tce_sp::MCP_MEMBERS,
     tcu::MCP_MEMBERS,
+    termination::MCP_MEMBERS,
     test_person::MCP_MEMBERS,
     text::MCP_MEMBERS,
+    transferegov::MCP_MEMBERS,
     vin::MCP_MEMBERS,
     voter_id::MCP_MEMBERS,
 ];
@@ -530,6 +550,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "gtin" => gtin::call(op, request),
         "iban" => iban::call(op, request),
         "ibge" => ibge::call(op, request),
+        "ibgeSidra" => ibge_sidra::call(op, request),
         "ibsCbs" => ibs_cbs::call(op, request),
         "ie" => ie::call(op, request),
         "ipeadata" => ipeadata::call(op, request),
@@ -563,11 +584,15 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "senado" => senado::call(op, request),
         "serviceItem" => service_item::call(op, request),
         "siconfi" => siconfi::call(op, request),
+        "sped" => sped::call(op, request),
         "state" => state::call(op, request),
         "suframa" => suframa::call(op, request),
+        "tceSp" => tce_sp::call(op, request),
         "tcu" => tcu::call(op, request),
+        "termination" => termination::call(op, request),
         "testPerson" => test_person::call(op, request),
         "text" => text::call(op, request),
+        "transferegov" => transferegov::call(op, request),
         "vin" => vin::call(op, request),
         "voterId" => voter_id::call(op, request),
         _ => Err(request.unknown()),
