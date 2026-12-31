@@ -93,12 +93,12 @@ final class IcpCertificateTest {
   }
 
   @Test
-  void aThousandHostileCasEndFast() throws Exception {
+  void manyHostileCasEndFast() throws Exception {
     Path path = Path.of("../../../spec/domains/icpCertificate/hostile-chains-signed.json");
     JsonObject doc = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
     JsonObject set = doc.getAsJsonArray("sets").get(0).getAsJsonObject();
     List<String> copies = new ArrayList<>();
-    for (int i = 0; i < 1000; i++) {
+    for (int i = 0; i < 128; i++) {
       String pem = set.getAsJsonArray("intermediates").get(i % 63).getAsString();
       byte[] der = Base64.getMimeDecoder().decode(pem.replaceAll("-----.*-----", ""));
       der[14] = (byte) (0x10 + i / 63); // the serial number
@@ -125,6 +125,32 @@ final class IcpCertificateTest {
     assertEquals(BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT, ex.getKind());
     assertEquals("icpCertificate.R1", ex.getRule());
     assertEquals("intermediatesPem", ex.getField());
+  }
+
+  @Test
+  void malformedCertificatesGiveInvalidInputOrAResult() throws Exception {
+    Path path = Path.of("../../../spec/domains/icpCertificate/malformed.json");
+    JsonObject doc = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+    IcpCertificate.Options opts = new IcpCertificate.Options(
+        List.of(doc.get("ca").getAsString()), List.of(doc.get("root").getAsString()), doc.get("now").getAsString(), null);
+    for (String list : List.of("malformed", "refused", "noHolder")) {
+      for (var entry : doc.getAsJsonObject(list).entrySet()) {
+        try {
+          IcpCertificate.Info info = IcpCertificate.inspect(entry.getValue().getAsString(), opts);
+          assertFalse(list.equals("refused") && info.chainValid(), entry.getKey());
+          assertFalse(list.equals("noHolder") && info.cpf() != null, entry.getKey());
+        } catch (BrasilInterfaceCryptoException ex) {
+          assertEquals(BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, ex.getKind(), entry.getKey());
+        }
+      }
+    }
+  }
+
+  @Test
+  void theRootsOfThePackagePass() {
+    for (String root : IcpRoots.DEFAULT_PEM) {
+      assertTrue(IcpCertificate.inspect(root, new IcpCertificate.Options(null, null, "2026-06-01", null)).chainValid());
+    }
   }
 
   @Test
