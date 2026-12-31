@@ -5,9 +5,11 @@ SHELL := bash
 
 ROOT := ../..
 BIN := ./vendor/bin
-# Address-space limit (KiB, ulimit -v) of each PHP process of the coverage and the mutant runs: 3 GiB. Set by the
-# recipes below, so a test that sets its own memory_limit still stops. A mutant that hits it fails its test (bin/mutant-limit.php).
+# Address-space limits (KiB, ulimit -v). Each process of the coverage run: 3 GiB. Infection itself: 8 GiB, because it needs
+# almost 6 GiB to load the coverage of every test. bin/mutant-limit.php lowers it to 2 GiB in each mutant's test process,
+# so four mutants that eat memory fit in a 16 GB runner beside Infection. A mutant that hits its limit fails its test.
 MEMORY_KIB := 3145728
+INFECTION_KIB := 8388608
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -43,7 +45,7 @@ test: ## Every test with no coverage driver, then the covered group under Xdebug
 mutation: install infection-coverage ## Infection over src/ and apis/src (infection.json5), writes mutation.json as {killed, total}, exit 0 on survivors
 	mkdir -p build build/mutant-ini && printf 'auto_prepend_file=%s\n' "$(CURDIR)/bin/mutant-limit.php" > build/mutant-ini/limit.ini
 	paths=""; if [ -n "$(SHARD)" ] && [ -z "$(DIFF_BASE)" ]; then paths="$$(python3 -I $(ROOT)/scripts/php_mutation_parts.py $(SHARD))"; fi; \
-	ulimit -v $(MEMORY_KIB); \
+	ulimit -v $(INFECTION_KIB); \
 	XDEBUG_MODE=off PHP_INI_SCAN_DIR="$$(php --ini | sed -n 's/^Scan for additional .ini files in: //p'):$(CURDIR)/build/mutant-ini" php -d auto_prepend_file= -d memory_limit=1G $(BIN)/infection --threads=max --no-progress --only-covering-test-cases --show-mutations=max --skip-initial-tests --coverage=build/infection-coverage --logger-summary-json=build/infection-summary.json --logger-json=build/infection.json $(if $(DIFF_BASE),--git-diff-lines --git-diff-base="$(DIFF_BASE)") -- $$paths
 	[ -n "$(DIFF_BASE)" ] || php -r '$$s = json_decode(file_get_contents("build/infection-summary.json"), true)["stats"]; $$total = $$s["totalMutantsCount"] - $$s["ignoredCount"] - $$s["syntaxErrorCount"]; if ($$total === 0) { fwrite(STDERR, "mutation: no mutant in this run\n"); exit(1); } file_put_contents("mutation.json", json_encode(["killed" => $$s["killedCount"] + $$s["timeOutCount"], "total" => $$total]) . "\n");'
 

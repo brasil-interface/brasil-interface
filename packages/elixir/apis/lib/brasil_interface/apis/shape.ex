@@ -100,6 +100,16 @@ defmodule BrasilInterface.Apis.Shape do
     end
   end
 
+  @doc "The whole number under `key`, from `min` to 2^53 - 1, from its decimal text, so `144.0` is 144 (DEC-585)."
+  @spec whole(String.t(), map(), String.t(), integer()) :: integer()
+  def whole(function, map, key, min) do
+    text = decimal(function, map, key)
+
+    if Regex.match?(~r/\A[0-9]+\z/, text) and String.to_integer(text) in min..@max_safe//1,
+      do: String.to_integer(text),
+      else: raise(mismatch(function))
+  end
+
   @doc "The texts of the list under `key`."
   @spec texts(String.t(), map(), String.t()) :: [String.t()]
   def texts(function, map, key) do

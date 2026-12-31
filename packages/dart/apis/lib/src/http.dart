@@ -386,27 +386,18 @@ final RegExp _jsonToken = RegExp(
   r'\\.|"|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?(?![0-9])',
 );
 
-// The text with [write] applied to each JSON number outside a string.
-String _mapNumbers(String text, String Function(String number) write) {
+/// The body with each JSON number written as `{"<key>": "<its text>"}`, so
+/// jsonDecode keeps the digits of `0.0000001` and of `1e-3` (brasilApi.R18).
+/// [key] is the call's own key, so a reply cannot send a number.
+String numbersAsText(String text, String key) {
   var inString = false;
   return text.replaceAllMapped(_jsonToken, (m) {
     final token = m[0]!;
     if (token == '"') inString = !inString;
     final isNumber = !inString && token != '"' && !token.startsWith(r'\');
-    return isNumber ? write(token) : token;
+    return isNumber ? '{"$key":"$token"}' : token;
   });
 }
-
-/// The body with each JSON number written as `{"<key>": "<its text>"}`, so
-/// jsonDecode keeps the digits of `0.0000001` and of `1e-3` (brasilApi.R18).
-/// [key] is the call's own key, so a reply cannot send a number.
-String numbersAsText(String text, String key) =>
-    _mapNumbers(text, (number) => '{"$key":"$number"}');
-
-/// The JSON of a reply body, where a whole `-0` is the double -0.0, so a reader
-/// of whole numbers refuses it (camara.R5). jsonDecode reads it as the int 0.
-Object? jsonOfSigned(String text) =>
-    jsonOf(_mapNumbers(text, (number) => number == '-0' ? '-0.0' : number));
 
 /// The JSON of a reply body, or null when it is not JSON or not readable. With
 /// [numberKey] each number is read as its text.
@@ -422,19 +413,17 @@ Object? jsonOf(String text, {String? numberKey}) {
 }
 
 /// The JSON of a 2xx reply. A 404 raises `not_found` under [notFoundRule].
-/// [keepNumbers] reads each number as its text. [signed] is jsonOfSigned.
+/// [keepNumbers] reads each number as its text.
 Future<Object?> getJson(
   Client c,
   String path, {
   Refusal? refusal,
   bool keepNumbers = false,
-  bool signed = false,
   String notFoundRule = 'C-ERR-2',
 }) async {
   final reply = await get(c, path, refusal: refusal);
   if (reply.status == 404) {
     throw _error(ErrorKind.notFound, c.fn, notFoundRule, 'HTTP 404');
   }
-  if (signed) return jsonOfSigned(reply.text);
   return jsonOf(reply.text, numberKey: keepNumbers ? c.numberKey : null);
 }

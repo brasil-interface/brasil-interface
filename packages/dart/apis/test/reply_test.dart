@@ -43,15 +43,9 @@ void main() {
     );
   });
 
-  test('jsonOfSigned keeps the sign of zero and leaves a string alone', () {
-    final escapes = r'\n' * 5000000;
-    final values =
-        jsonOfSigned('[-0,0,-5,-0.5," -0,","$escapes",-0]')! as List<Object?>;
-    expect(values.take(5), [-0.0, 0, -5, -0.5, ' -0,']);
-    expect([values.first, values.last], everyElement(isA<double>()));
-    expect(jsonOfSigned('[1e-0,1E-0]'), [1, 1]);
+  test('a bad number is no JSON when numbers keep their text', () {
     for (final bad in ['[1-0]', '[-01]', '[-00]', '[1-0']) {
-      expect(jsonOfSigned(bad), isNull);
+      expect(jsonOf(bad, numberKey: _key), isNull);
     }
   });
 

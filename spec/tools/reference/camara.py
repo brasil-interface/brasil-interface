@@ -2,6 +2,7 @@
 
 import re
 from collections.abc import Callable
+from decimal import Decimal
 from typing import Any, cast
 
 from network import NOT_FOUND, Http, base_url, get
@@ -61,7 +62,10 @@ def req_int(row: dict[str, Any], key: str, *, lo: int = 0) -> int:
     """Return a required integer field in [lo, 2^53 - 1], or raise upstream."""
     if key not in row:
         raise RefError(kind="upstream")
-    return whole(row[key], lo=lo, hi=MAX_ID, err_kind="upstream")
+    raw = row[key]
+    if isinstance(raw, Decimal) and re.fullmatch(r"[0-9]+\.0+", str(raw)):  # 144.0 is 144 (DEC-585)
+        raw = int(raw)
+    return whole(raw, lo=lo, hi=MAX_ID, err_kind="upstream")
 
 
 def req_obj(row: dict[str, Any], key: str) -> dict[str, Any]:
