@@ -1,0 +1,16 @@
+# The part of zlib that apis/received_documents.rb uses.
+module Zlib
+  MAX_WBITS: Integer
+
+  class Error < StandardError
+  end
+
+  class Inflate
+    def initialize: (Integer window_bits) -> void
+    def inflate: (String chunk) -> String
+    def finished?: () -> bool
+    def total_in: () -> Integer
+    def reset: () -> nil
+    def close: () -> nil
+  end
+end

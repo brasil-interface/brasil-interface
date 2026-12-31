@@ -17,7 +17,12 @@
     "require": {
         "php": "^8.4",
         "ext-curl": "*",
+        "ext-dom": "*",
         "ext-filter": "*",
+        "ext-libxml": "*",
+        "ext-openssl": "*",
+        "ext-xmlreader": "*",
+        "ext-zlib": "*",
         "firebase/php-jwt": "^7.3.1"
     },
     "autoload": {

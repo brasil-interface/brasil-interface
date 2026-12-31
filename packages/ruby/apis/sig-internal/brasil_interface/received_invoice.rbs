@@ -1,0 +1,46 @@
+module BrasilInterface
+  module ReceivedInvoice
+    private def self.options_of: (String fn, untyped base_url, untyped server_ca_pem, untyped timeout, untyped user_agent) -> [Apis::Http::Client, OpenSSL::X509::Store?]
+    private def options_of: (String fn, untyped base_url, untyped server_ca_pem, untyped timeout, untyped user_agent) -> [Apis::Http::Client, OpenSSL::X509::Store?]
+    private def self.ask: (Apis::Http::Client client, OpenSSL::X509::Store? store, String field, certificate_pem: untyped, private_key_pem: untyped, tax_id: untyped, environment: untyped, state_code: untyped) { () -> String } -> [Apis::Xml::Element, Array[Document]]
+    private def ask: (Apis::Http::Client client, OpenSSL::X509::Store? store, String field, certificate_pem: untyped, private_key_pem: untyped, tax_id: untyped, environment: untyped, state_code: untyped) { () -> String } -> [Apis::Xml::Element, Array[Document]]
+    private def self.send_once: (Apis::Http::Client client, String body, Hash[Symbol, untyped] tls) -> Apis::Http::Reply
+    private def send_once: (Apis::Http::Client client, String body, Hash[Symbol, untyped] tls) -> Apis::Http::Reply
+    private def self.read: (String fn, String field, String text) -> [Apis::Xml::Element, Array[Document]]
+    private def read: (String fn, String field, String text) -> [Apis::Xml::Element, Array[Document]]
+    private def self.refusal: (String fn, String field, String status, String? last) -> ApiError
+    private def refusal: (String fn, String field, String status, String? last) -> ApiError
+    private def self.bad_input: (String fn, String field, String rule, String what) -> ApiError
+    private def bad_input: (String fn, String field, String rule, String what) -> ApiError
+    private def self.upstream: (String fn, String what) -> ApiError
+    private def upstream: (String fn, String what) -> ApiError
+    private def self.bad_shape: (String fn) -> ApiError
+    private def bad_shape: (String fn) -> ApiError
+    private def self.tax_id_xml: (String fn, untyped tax_id) -> String
+    private def tax_id_xml: (String fn, untyped tax_id) -> String
+    private def self.state_xml: (String fn, untyped state_code) -> String
+    private def state_xml: (String fn, untyped state_code) -> String
+    private def self.nsu_of: (String fn, String field, untyped value) -> String
+    private def nsu_of: (String fn, String field, untyped value) -> String
+    private def self.key_of: (String fn, untyped value) -> String
+    private def key_of: (String fn, untyped value) -> String
+    private def self.position_at: (Apis::Xml::Element answer, String name) -> String?
+    private def position_at: (Apis::Xml::Element answer, String name) -> String?
+    ENVIRONMENTS: Hash[Symbol, Array[String]]
+    PATH: String
+    FAKE_SERVER: Regexp
+    SOAP: String
+    WSDL: String
+    NFE: String
+    HEADERS: Hash[String, String]
+    STATE: Regexp
+    NSU: Regexp
+    SENT_NSU: Regexp
+    PAGE_SIZE: Integer
+    MAX_REPLY: Integer
+    HOUR: Integer
+    AUTH: Regexp
+    BAD_KEY: Regexp
+    ONCE: Array[String]
+  end
+end

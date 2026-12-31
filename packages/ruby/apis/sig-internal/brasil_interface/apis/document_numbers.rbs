@@ -1,0 +1,15 @@
+module BrasilInterface
+  module Apis
+    module DocumentNumbers
+      CNPJ: Regexp
+      CPF: Regexp
+      NFE_KEY: Regexp
+
+      def self?.cnpj_of: (untyped value) -> String?
+      def self?.cpf_of: (untyped value) -> String?
+      def self?.nfe_key_of: (untyped value) -> String?
+      def self?.checked: (untyped value, String mask, Regexp shape, Integer digits, Integer cycle) -> String?
+      def self?.digit: (String body, Integer cycle) -> Integer
+    end
+  end
+end
