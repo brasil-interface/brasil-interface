@@ -1680,6 +1680,24 @@
    "status": "read",
    "url": "https://legis.senado.leg.br/dadosabertos/dados/DetalheParlamentarv6.xsd",
    "note": "Fetched 2026-12-29 (DetalheParlamentarv6.xsd and /v3/api-docs schema processo). Confirms element types and minOccurs=\"0\" for optional senator fields and the /dadosabertos/processo response shape."
+  },
+  {
+   "id": "camara-dados-abertos-api",
+   "title": "Câmara dos Deputados Dados Abertos API v2 (OpenAPI)",
+   "issuer": "Câmara dos Deputados",
+   "tier": 1,
+   "status": "read",
+   "url": "https://dadosabertos.camara.leg.br/api/v2/api-docs",
+   "note": "Official OpenAPI spec and live responses for /deputados, /deputados/{id}, /proposicoes and /proposicoes/{id}. Verified 2026-12-29."
+  },
+  {
+   "id": "mcp-brasil-camara",
+   "title": "Mcp-Brasil/mcp-brasil (MIT) endpoint discovery reference",
+   "issuer": "Mcp-Brasil (open source, MIT)",
+   "tier": 3,
+   "status": "cited",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "note": "Referenced for endpoint discovery only; all URLs and response fields verified directly against the official Câmara API v2. No code copied."
   }
  ]
 }

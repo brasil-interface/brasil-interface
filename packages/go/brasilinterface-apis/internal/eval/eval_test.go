@@ -17,6 +17,7 @@ import (
 const (
 	listStates         = "ibge.listStates"
 	listMunicipalities = "ibge.listMunicipalities"
+	listDeputies       = "camara.listDeputies"
 	getInfoByAddress   = "cep.getInfoByAddress"
 	bcbSgs             = "bcbSgs.getSeries"
 	badOption          = `{"retries":1}`
@@ -113,6 +114,10 @@ func TestEveryFunctionRefusesABadOption(t *testing.T) {
 		"brasilApi.registroBrAvailability": {"exemplo.com.br"},
 		"brasilApi.rates":                  nil,
 		"brasilApi.cptec":                  {244},
+		listDeputies:                       {"RR"},
+		"camara.getDeputy":                 {220538},
+		"camara.listBills":                 {"PEC", 2023, 1},
+		"camara.getBill":                   {2196833},
 		"cep.getAddressInfo":               {"01001000"},
 		getInfoByAddress:                   {"SP", "São Paulo", "Paulista"},
 		"siconfi.listEntities":             nil,
@@ -312,7 +317,7 @@ func TestSeriesCallUsesTheOptions(t *testing.T) {
 }
 
 // ufFirst are the functions whose first argument is a UF: a null UF is C-NORM-9, not a crash.
-var ufFirst = map[string]bool{listMunicipalities: true, getInfoByAddress: true}
+var ufFirst = map[string]bool{listMunicipalities: true, getInfoByAddress: true, listDeputies: true}
 
 // checkBrokenArg sets argument i of fn to null, which the library or the adapter refuses, and drops it with the ones
 // after it, which is a crash.
@@ -363,6 +368,10 @@ func TestEveryEntryChecksItsArguments(t *testing.T) {
 		"brasilApi.registroBrAvailability": {"exemplo.com.br"},
 		"brasilApi.rates":                  {},
 		"brasilApi.cptec":                  {244},
+		listDeputies:                       {"RR"},
+		"camara.getDeputy":                 {220538},
+		"camara.listBills":                 {"PEC", 2023, 1},
+		"camara.getBill":                   {2196833},
 		"cep.getAddressInfo":               {"01001000"},
 		getInfoByAddress:                   {"SP", "São Paulo", "Paulista"},
 		"siconfi.listEntities":             nil,

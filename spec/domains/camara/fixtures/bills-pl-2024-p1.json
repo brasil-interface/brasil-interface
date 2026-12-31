@@ -1,0 +1,1036 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PL&ano=2024&pagina=1&itens=100&ordem=ASC&ordenarPor=id"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "dados": [
+          {
+            "id": 253500,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/253500",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 2597,
+            "ano": 2024,
+            "ementa": "Estabelece normas gerais em contratos de seguro privado e revoga dispositivos do Código Civil, do Código Comercial Brasileiro e do Decreto-Lei nº 73 de 1966.",
+            "dataApresentacao": "2004-05-13T14:41"
+          },
+          {
+            "id": 380852,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/380852",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 411,
+            "ano": 2024,
+            "ementa": "Estabelece normas básicas para o funcionamento de estabelecimentos que prestam atendimento integral institucional a idosos como Asilos, Casas de Repouso, Clínicas Geriátricas e congêneres e dá outras providências.  NOVA EMENTA: Altera a Lei nº 10.741, de 1º de outubro de 2003 (Estatuto da Pessoa Idosa), a fim de dispor sobre as instituições de longa permanência para pessoas idosas; e revoga dispositivo da Lei nº 8.842, de 4 de janeiro de 1994.",
+            "dataApresentacao": "2007-12-12T16:23"
+          },
+          {
+            "id": 447519,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/447519",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 282,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 9.263, de 12 de janeiro de 1996, que regula o § 7º do art. 226 da Constituição Federal, que trata do planejamento familiar, estabelece penalidades e dá outras providências, para incluir o câncer de próstata entre as doenças cujo controle e prevenção devem integrar o programa de atenção integral à saúde masculina no âmbito do Sistema Único de Saúde e assegurar o oferecimento de aconselhamento genético nos casos em que haja indicação clínica.",
+            "dataApresentacao": "2009-08-28T11:24"
+          },
+          {
+            "id": 491998,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/491998",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 339,
+            "ano": 2024,
+            "ementa": "Proíbe a utilização de cerol ou produto industrializado nacional ou importado semelhante que possa ser aplicado nos fios ou linhas utilizados para manusear os brinquedos conhecidos como \"pipas ou papagaios\".   NOVA EMENTA: Regula a prática de pipa desportiva e proíbe a utilização de cerol ou produto industrializado nacional ou importado semelhante que possa ser aplicado nos fios ou linhas utilizados para manusear pipas ou balões, ou semelhantes; altera o Decreto-Lei nº 2.848, de 7 de dezembro de 1940 (Código Penal), para incluir hipótese de dano qualificado e tipificar os crimes de fabricação de cerol ou linha cortante e de utilização de linha com cerol ou produto cortante; e altera a Lei nº 8.069, de 13 de julho de 1990 (Estatuto da Criança e do Adolescente), para tipificar crime relacionado ao uso de cerol ou linha cortante.",
+            "dataApresentacao": "2011-02-15T19:51"
+          },
+          {
+            "id": 500375,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/500375",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 4015,
+            "ano": 2024,
+            "ementa": "Institui o Programa Pequenos Escritores e dá outras providências.",
+            "dataApresentacao": "2011-05-03T22:22"
+          },
+          {
+            "id": 510035,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/510035",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 934,
+            "ano": 2024,
+            "ementa": "Dispõe sobre a prioridade epidemiológica no tratamento de doenças neuromusculares com paralisia motora e dá outras providências.",
+            "dataApresentacao": "2011-06-22T12:12"
+          },
+          {
+            "id": 535373,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/535373",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 2765,
+            "ano": 2024,
+            "ementa": "Cria o Cadastro Nacional de Servidores Demitidos - CNSD e dá outras providências.",
+            "dataApresentacao": "2012-02-29T11:55"
+          },
+          {
+            "id": 582036,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/582036",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 429,
+            "ano": 2024,
+            "ementa": "Dispõe sobre as custas devidas à União, na Justiça Federal de primeiro e segundo graus, e dá outras providências.  NOVA EMENTA: Dispõe sobre as custas judiciais no âmbito da Justiça Federal; cria o Fundo Especial da Justiça Federal (Fejufe); e revoga a Lei nº 9.289, de 4 de julho de 1996.",
+            "dataApresentacao": "2013-06-25T17:54"
+          },
+          {
+            "id": 582466,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/582466",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 4817,
+            "ano": 2024,
+            "ementa": "Altera as Leis nº 6.766, de 19 de dezembro de 1979, que dispõe sobre o parcelamento do solo urbano, e nº 10.257, de 10 de julho de 2001 (Estatuto da Cidade), para dispor sobre a implantação de redes subterrâneas de infraestrutura básica previamente às obras de pavimentação e condicionar a concessão de financiamento federal para obras municipais ao cumprimento dessa disposição.",
+            "dataApresentacao": "2013-07-01T15:50"
+          },
+          {
+            "id": 586415,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/586415",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 1751,
+            "ano": 2024,
+            "ementa": "Acrescenta parágrafo único ao art. 106 da Lei nº 8.213, de 24 de julho de 1991, para permitir que a apresentação da Declaração de Aptidão ao Pronaf - DAP, emitida e registrada nos termos  estabelecidos pelos órgãos federais competentes, constitua instrumento hábil de identificação e dispensa o pescador artesanal da comprovação da arqueadura bruta da embarcação para efeito de enquadramento como segurado especial do Regime Geral de Previdência Social.",
+            "dataApresentacao": "2013-08-07T20:18"
+          },
+          {
+            "id": 606765,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/606765",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 1750,
+            "ano": 2024,
+            "ementa": "Isentam os Municípios da comprovação de adimplência nas liberações de verba nos estados de emergência.",
+            "dataApresentacao": "2014-02-25T14:40"
+          },
+          {
+            "id": 623793,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/623793",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 412,
+            "ano": 2024,
+            "ementa": "Acresce o Art. 73-A à Lei nº 8.069, de 13 de julho de 1990.  NOVA EMENTA: Acresce o art. 73-A à Lei nº 8.069, de 13 de julho de 1990 (Estatuto da Criança e do Adolescente), para prever a obrigatoriedade de apresentação de certidão negativa de antecedentes criminais pelos profissionais que trabalharem com crianças.",
+            "dataApresentacao": "2014-10-28T17:31"
+          },
+          {
+            "id": 946735,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/946735",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 4873,
+            "ano": 2024,
+            "ementa": "Acrescenta inciso V ao art. 302 do Decreto-Lei nº 3.689, de 3 de outubro de 1941, Código de Processo Penal, para tipificar mais uma hipótese de flagrante, o denominado \"flagrante provado\".",
+            "dataApresentacao": "2015-02-11T18:43"
+          },
+          {
+            "id": 1230251,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/1230251",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 2781,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 12.608, de 2012, que institui a Política Nacional de Proteção e Defesa Civil, para dispor sobre o Sistema Nacional de Informações e Monitoramento de Desastres.",
+            "dataApresentacao": "2015-05-07T16:07"
+          },
+          {
+            "id": 1548579,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/1548579",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 182,
+            "ano": 2024,
+            "ementa": "Estabelece redução de tributos para produtos adequados à economia verde de baixo carbono.  NOVA EMENTA: Institui o Sistema Brasileiro de Comércio de Emissões de Gases de Efeito Estufa (SBCE); e altera as Leis nºs 12.187, de 29 de dezembro de 2009, 12.651, de 25 de maio de 2012 (Código Florestal), 6.385, de 7 de dezembro de 1976, 11.033, de 21 de dezembro de 2004, e 6.015, de 31 de dezembro de 1973 (Lei de Registros Públicos).",
+            "dataApresentacao": "2015-06-30T21:58"
+          },
+          {
+            "id": 2092056,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2092056",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 4872,
+            "ano": 2024,
+            "ementa": "Altera os artigos 155, 157, 180 e 266 do Decreto-Lei nº 2.848, de 7 de dezembro de 1940 - Código Penal.",
+            "dataApresentacao": "2016-07-14T10:11"
+          },
+          {
+            "id": 2123646,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2123646",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 2761,
+            "ano": 2024,
+            "ementa": "Altera a Lei n° 8.171, de 17 de janeiro de 1991, e a Lei n° 12.787, de 11 de janeiro de 2013, para promover o uso sustentável dos equipamentos de irrigação na agricultura brasileira.",
+            "dataApresentacao": "2017-02-14T21:07"
+          },
+          {
+            "id": 2155387,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2155387",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 1739,
+            "ano": 2024,
+            "ementa": "Acrescenta § 8º ao art. 11 da Lei nº 9.532, de 10 de dezembro de 1997, que altera a legislação tributária federal e dá outras providências, para dispor que não se aplica o limite de dedução do imposto devido na declaração de rendimentos, na hipótese de contribuição adicional para equacionamento de resultado deficitário dos planos de benefícios de entidade fechada de previdência complementar.",
+            "dataApresentacao": "2017-10-09T19:36"
+          },
+          {
+            "id": 2163153,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2163153",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 3995,
+            "ano": 2024,
+            "ementa": "Dispõe sobre a política de governança da administração pública federal direta, autárquica e fundacional.",
+            "dataApresentacao": "2017-11-23T18:00"
+          },
+          {
+            "id": 2166878,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2166878",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 5029,
+            "ano": 2024,
+            "ementa": "Altera o art. 25 da Lei nº 10.826, de 22 de dezembro de 2003, para estabelecer que as armas apreendidas, quando não mais interessarem à persecução penal, serão doadas para utilização pelas Forças Armadas e pelos órgãos de segurança pública da União, dos Estados e do Distrito Federal.",
+            "dataApresentacao": "2017-12-19T21:02"
+          },
+          {
+            "id": 2167882,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2167882",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 795,
+            "ano": 2024,
+            "ementa": "Cria a Tarifa Social de Água e Esgoto.  NOVA EMENTA: Institui diretrizes para a Tarifa Social de Água e Esgoto em âmbito nacional.",
+            "dataApresentacao": "2018-02-07T16:33"
+          },
+          {
+            "id": 2173222,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2173222",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 418,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 8.080, de 19 de setembro de 1990, para dispor sobre a obrigatoriedade de publicação na internet de listas de pacientes que serão submetidos a procedimentos cirúrgicos eletivos no âmbito do Sistema Único de Saúde (SUS), e a Lei nº 8.429, de 2 de junho de 1992 (Lei de Improbidade Administrativa), para caracterizar o descumprimento dessa disposição como ato de improbidade administrativa.  NOVA EMENTA: Altera a Lei nº 8.080, de 19 de setembro de 1990 (Lei Orgânica da Saúde), para dispor sobre a obrigatoriedade de publicação na internet de informações aos usuários do Sistema Único de Saúde (SUS).",
+            "dataApresentacao": "2018-04-25T12:53"
+          },
+          {
+            "id": 2176184,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2176184",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 2760,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 10.741, de 1º de outubro de 2003 (Estatuto do Idoso), para prever a criação de programas de institucionalização-dia para pessoas idosas.",
+            "dataApresentacao": "2018-05-22T22:14"
+          },
+          {
+            "id": 2176186,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2176186",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 4489,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 11.126, de 27 de junho de 2005, para garantir às pessoas com deficiência o direito de se fazer acompanhar de cão de assistência em todos os meios de transporte e em locais públicos e privados abertos ao público ou de uso coletivo",
+            "dataApresentacao": "2018-05-22T22:23"
+          },
+          {
+            "id": 2187314,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2187314",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 3994,
+            "ano": 2024,
+            "ementa": "Institui o ''Projeto nasce uma criança, planta-se uma árvore'' que dispõe sobre medidas para a promoção, preservação do meio ambiente e educação ambiental por meio do plantio de uma muda de árvore, ornamental ou frutífera, a cada registro de nascimento de criança na Rede Pública de Saúde do Município.",
+            "dataApresentacao": "2018-11-27T10:21"
+          },
+          {
+            "id": 2416804,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416804",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 2,
+            "ano": 2024,
+            "ementa": "Autoriza a concessão de quotas diferenciadas de depreciação acelerada para máquinas, equipamentos, aparelhos e instrumentos novos destinados ao ativo imobilizado e empregados em determinadas atividades econômicas.",
+            "dataApresentacao": "2024-01-03T15:27"
+          },
+          {
+            "id": 2416826,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416826",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 3,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 11.101, de 9 de fevereiro de 2005, para aprimorar o instituto da falência do empresário e da sociedade empresária.",
+            "dataApresentacao": "2024-01-10T18:15"
+          },
+          {
+            "id": 2416830,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416830",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 4,
+            "ano": 2024,
+            "ementa": "Cria cargos efetivos, cargos em comissão e funções comissionadas no Quadro de Pessoal do Tribunal Superior Eleitoral e dos Tribunais Regionais Eleitorais.",
+            "dataApresentacao": "2024-01-11T15:24"
+          },
+          {
+            "id": 2416861,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416861",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 15,
+            "ano": 2024,
+            "ementa": "Institui programas de conformidade tributária e aduaneira no âmbito da Secretaria Especial da Receita Federal do Brasil do Ministério da Fazenda e dispõe sobre o devedor contumaz e as condições para fruição de benefícios fiscais.",
+            "dataApresentacao": "2024-02-02T14:51"
+          },
+          {
+            "id": 2416863,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416863",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 17,
+            "ano": 2024,
+            "ementa": "Acrescenta ao Decreto-Lei nº 2.848, de 7 de dezembro de 1940 - Código Penal dispositivo para punir quem induze o suicídio com a divulgação e disseminação de notícias falsas.",
+            "dataApresentacao": "2024-02-05T09:00"
+          },
+          {
+            "id": 2416865,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416865",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 18,
+            "ano": 2024,
+            "ementa": "Estabelece que a disseminação deliberada de informações falsas que causem danos à saúde mental ou à integridade física de outrem estará sujeita às medidas restritivas e punitivas previstas neste projeto de lei.",
+            "dataApresentacao": "2024-02-05T09:00"
+          },
+          {
+            "id": 2416868,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416868",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 19,
+            "ano": 2024,
+            "ementa": "Altera o Decreto-Lei nº 2.848, de 7 de dezembro de 1940 (Código Penal), para criar a agravante genérica para os delitos cometidos em desfavor de pessoa vulnerável, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:00"
+          },
+          {
+            "id": 2416869,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416869",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 20,
+            "ano": 2024,
+            "ementa": "Altera o Decreto-Lei nº 2.848, de 7 de dezembro de 1940 (Código Penal), para majorar a pena do crime de corrupção de menores, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:00"
+          },
+          {
+            "id": 2416871,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416871",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 21,
+            "ano": 2024,
+            "ementa": "Altera o Decreto-Lei nº 2.848, de 7 de dezembro de 1940 (Código Penal), para majorar a pena do crime de favorecimento da prostituição ou de outra forma de exploração sexual de criança ou adolescente ou de vulnerável, na hipótese de obtenção de vantagem econômica, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:00"
+          },
+          {
+            "id": 2416872,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416872",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 22,
+            "ano": 2024,
+            "ementa": "Altera o Decreto-Lei nº 2.848, de 7 de dezembro de 1940 (Código Penal), para majorar a pena do crime de furto, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:01"
+          },
+          {
+            "id": 2416873,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416873",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 23,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 12.850, de 2 de agosto de 2013, para majorar a pena prevista no art. 2º da referida Lei, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:01"
+          },
+          {
+            "id": 2416874,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416874",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 24,
+            "ano": 2024,
+            "ementa": "Altera o Decreto-Lei nº 2.848, de 7 de dezembro de 1940 (Código Penal), para majorar a pena do crime de roubo, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:01"
+          },
+          {
+            "id": 2416877,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416877",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 25,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 9.503, de 23 de setembro de 1997 - Código de Trânsito Brasileiro, para estabelecer a cassação do Documento de Habilitação do infrator que abandonar animal na rua, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:02"
+          },
+          {
+            "id": 2416879,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416879",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 26,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 8.069, de 13 de julho de 1990 (Estatuto da Criança e do Adolescente), para aumentar o período máximo de internação, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:02"
+          },
+          {
+            "id": 2416881,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416881",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 27,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 7.960, de 21 de dezembro de 1989, para incluir as organizações criminosas no rol dos delitos passíveis de prisão temporária, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:02"
+          },
+          {
+            "id": 2416884,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416884",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 28,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 7.960, de 21 de dezembro de 1989, para ampliar o rol dos delitos passíveis de prisão temporária, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:02"
+          },
+          {
+            "id": 2416885,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416885",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 29,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 8.072, de 25 de julho de 1990, para tornar hediondos todos os crimes sexuais contra vulnerável, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:02"
+          },
+          {
+            "id": 2416887,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416887",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 30,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 9.605, de 12 de fevereiro de 1998, para criminalizar a utilização de gaiolas e de sistemas de confinamento de animais, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:02"
+          },
+          {
+            "id": 2416890,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416890",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 31,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 12.850, de 2 de agosto de 2013, para majorar a pena prevista no art. 2º da referida Lei, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:02"
+          },
+          {
+            "id": 2416893,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416893",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 32,
+            "ano": 2024,
+            "ementa": "Altera o Decreto-Lei nº 2.848, de 7 de dezembro de 1940 (Código Penal), para criminalizar os crimes sexuais virtuais, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:02"
+          },
+          {
+            "id": 2416894,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416894",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 33,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 11.340, de 7 de agosto de 2006, para determinar a obrigatoriedade de comunicação da ocorrência de violência doméstica em condomínios residenciais, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:02"
+          },
+          {
+            "id": 2416896,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416896",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 34,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 11.340, de 7 de agosto de 2006, para proibir a nomeação de pessoas condenadas por crimes tipificados como de violência doméstica e familiar contra a mulher, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:02"
+          },
+          {
+            "id": 2416897,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416897",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 35,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 8.069, de 13 de julho de 1990 (Estatuto da Criança e do Adolescente), para aumentar pena prevista para o art. 244-B, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:02"
+          },
+          {
+            "id": 2416899,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416899",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 36,
+            "ano": 2024,
+            "ementa": "Altera o Decreto-Lei nº 2.848, de 7 de dezembro de 1940 (Código Penal), para proibir, temporariamente, o acesso à rede mundial de computadores por indivíduos condenados pela prática de crimes com a utilização dessa ferramenta, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:02"
+          },
+          {
+            "id": 2416901,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416901",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 37,
+            "ano": 2024,
+            "ementa": "Estabelece regras para o procedimento de autópsia em mulheres, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:02"
+          },
+          {
+            "id": 2416903,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416903",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 38,
+            "ano": 2024,
+            "ementa": "Determina o cumprimento das normas da Associação Brasileira de Normas Técnicas nas hipóteses de colocação de telas de proteção em janelas e varandas de apartamentos, nos quais residam animais domésticos, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:02"
+          },
+          {
+            "id": 2416905,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416905",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 39,
+            "ano": 2024,
+            "ementa": "Altera o Decreto-Lei nº 2.848, de 7 de dezembro de 1940 (Código Penal), para majorar a pena do crime descrito no art. 159, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:02"
+          },
+          {
+            "id": 2416906,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416906",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 40,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 9.605, de 12 de fevereiro de 1998, para prever a responsabilização pelo pagamento das despesas decorrentes do cuidado com o animal, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:02"
+          },
+          {
+            "id": 2416907,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416907",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 41,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 9.605, de 12 de fevereiro de 1998, para majorar a pena prevista para o art. 29 da referida Lei, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:02"
+          },
+          {
+            "id": 2416908,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416908",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 42,
+            "ano": 2024,
+            "ementa": "Aprimora a tipificação dos crimes de Intimidação Sistemática (bullying) e Intimidação Sistemática Virtual (cyberbullying) e inclui crimes de Induzimento, instigação ou auxílio a suicídio ou a automutilação e crimes previstos no Estatuto da Criança e do Adolescente na Lei nº 8.072, de 25 de julho de 1990.",
+            "dataApresentacao": "2024-02-05T09:02"
+          },
+          {
+            "id": 2416909,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416909",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 43,
+            "ano": 2024,
+            "ementa": "Denomina “Deputado João Bittar Júnior” o trecho da rodovia federal BR 365 localizado entre os municípios de Uberlândia e Ituiutaba, no Estado de Minas Gerais.",
+            "dataApresentacao": "2024-02-05T09:07"
+          },
+          {
+            "id": 2416910,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416910",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 44,
+            "ano": 2024,
+            "ementa": "Institui a “Política Nacional De Olho Nas Ruas” para os fins que especifica.",
+            "dataApresentacao": "2024-02-05T09:12"
+          },
+          {
+            "id": 2416914,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416914",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 45,
+            "ano": 2024,
+            "ementa": "Confere ao Município de Goiânia, Capital do Estado de Goiás, o título de Capital Nacional do Art Déco.",
+            "dataApresentacao": "2024-02-05T09:13"
+          },
+          {
+            "id": 2416919,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416919",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 46,
+            "ano": 2024,
+            "ementa": "Obriga as instituições financeiras e entidades congêneres a colher a assinatura física de pessoas com idade igual ou superior a sessenta anos para a contratação de operações de crédito.",
+            "dataApresentacao": "2024-02-05T09:13"
+          },
+          {
+            "id": 2416920,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416920",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 47,
+            "ano": 2024,
+            "ementa": "Declara o Jiu-Jitsu como manifestação da cultura brasileira e patrimônio cultural imaterial, e institui o Dia do Jiu-Jitsu.",
+            "dataApresentacao": "2024-02-05T09:14"
+          },
+          {
+            "id": 2416921,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416921",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 48,
+            "ano": 2024,
+            "ementa": "Denomina Trevo Joédis Marques Ferreira o entroncamento entre as BRs 153 e 365, localizado no Município de Monte Alegre de Minas, Estado de Minas Gerais.",
+            "dataApresentacao": "2024-02-05T09:21"
+          },
+          {
+            "id": 2416923,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416923",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 49,
+            "ano": 2024,
+            "ementa": "Disciplina a instalação de aparelho eliminador de ar em unidades servidas por ligação de água e esgoto.",
+            "dataApresentacao": "2024-02-05T09:23"
+          },
+          {
+            "id": 2416925,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416925",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 50,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 9.478, de 6 de agosto de 1997 (Lei do Petróleo).",
+            "dataApresentacao": "2024-02-05T09:24"
+          },
+          {
+            "id": 2416929,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416929",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 51,
+            "ano": 2024,
+            "ementa": "Acrescenta o art. 12-A à Lei nº 8.987, de 13 de fevereiro de 1995, para incluir os cartões de crédito e débito, e pagamento instantâneo (PIX) como meios de pagamentos de tarifas de pedágios em rodovias federais.",
+            "dataApresentacao": "2024-02-05T09:24"
+          },
+          {
+            "id": 2416937,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416937",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 52,
+            "ano": 2024,
+            "ementa": "Altera o parágrafo décimo do art. 73 da Lei nº 9.504, de 30 de setembro de 1997, para modificar o prazo para a distribuição de bens, valores e benefícios no período anterior à data de uma eleição.",
+            "dataApresentacao": "2024-02-05T09:29"
+          },
+          {
+            "id": 2416939,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416939",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 53,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 12.965, de 23 de abril de 2014, para dispor sobre fundamento da busca contínua da confiança na Internet e no seu uso, a vedação do anonimato e acréscimo dos princípios da rastreabilidade e da integridade, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:40"
+          },
+          {
+            "id": 2416941,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416941",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 54,
+            "ano": 2024,
+            "ementa": "Dispõe sobre a criação de juizados criminais específicos para o processo, o julgamento e a execução das causas decorrentes de ações policiais cujos agentes estejam no exercício de suas funções ou tenham agido em decorrência delas, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:40"
+          },
+          {
+            "id": 2416944,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416944",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 55,
+            "ano": 2024,
+            "ementa": "Acrescenta o artigo 23-A ao Decreto-Lei nº 2.848, de 07 de dezembro de 1940 - Código Penal Brasileiro, para dispor sobre o excesso escusável, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:40"
+          },
+          {
+            "id": 2416945,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416945",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 56,
+            "ano": 2024,
+            "ementa": "Dispõe sobre a dignidade póstuma de travestis e demais pessoas trans, altera a Lei nº 13.105, de 16 de março de 2015 (Código de Processo Civil), altera a Lei nº 6.075, de 31 de dezembro de 1973, altera o Decreto-Lei nº 2.848, de 7 de dezembro de 1940 (Código Penal) e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:42"
+          },
+          {
+            "id": 2416947,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416947",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 57,
+            "ano": 2024,
+            "ementa": "Altera as Leis nºs 8.078, de 11 de setembro de 1990 (Código de Defesa do Consumidor), 11.771, de 17 de setembro de 2008 (Política Nacional do Turismo) e 12.974, de 15 de maio de 2014 (Lei das Agências de Turismo) para criar mecanismos nas relações consumeristas e atribuir responsabilidades aos prestadores de serviços na forma que especifica.",
+            "dataApresentacao": "2024-02-05T09:43"
+          },
+          {
+            "id": 2416950,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416950",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 58,
+            "ano": 2024,
+            "ementa": "Disciplina a utilização, para fins de atividades de inteligência estatal, de investigação criminal, de controle ou de fiscalização fazendária federais, de programas informáticos de intrusão virtual remota ou ferramentas de monitoramento sigiloso de aparelhos digitais de comunicação pessoal, define crimes, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:48"
+          },
+          {
+            "id": 2416955,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416955",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 59,
+            "ano": 2024,
+            "ementa": "Altera dispositivos da Lei n° 4.117, de 27 de agosto de 1962 - Código Brasileiro de Telecomunicações, a fim de ampliar os requisitos a serem observados nas concessões, permissões ou autorizações para a exploração de serviços de radiodifusão, estender as hipóteses do que configura abuso no exercício da liberdade da radiodifusão, e alargar o espectro de casos sujeitos à pena de suspensão de serviço de radiodifusão no Brasil, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T09:51"
+          },
+          {
+            "id": 2416959,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416959",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 60,
+            "ano": 2024,
+            "ementa": "Altera o art. 323 da Lei n° 4.737, de 15 de julho de 1965 - Código Eleitoral, para acrescer qualificadora ao crime de divulgação de fatos sabidamente inverídicos em relação a partidos ou candidatos, ampliar as hipóteses de qualificadoras já previstas e suprimir limite temporal ao cometimento do crime.",
+            "dataApresentacao": "2024-02-05T09:51"
+          },
+          {
+            "id": 2416965,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416965",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 61,
+            "ano": 2024,
+            "ementa": "Altera o art. 22 da Lei nº 8.212, de 24 de julho de 1991, para declarar que o parágrafo 13, que concede isenção fiscal aos líderes religiosos, é de a aplicação imediata, independentemente de regulamentação, bem como para criar diretrizes para interpretação do dispositivo.",
+            "dataApresentacao": "2024-02-05T09:55"
+          },
+          {
+            "id": 2416975,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416975",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 62,
+            "ano": 2024,
+            "ementa": "Inclui o dia 02 de fevereiro entre as datas comemorativas do calendário de efemérides nacionais, alusivo ao Dia de Iemanjá.",
+            "dataApresentacao": "2024-02-05T10:08"
+          },
+          {
+            "id": 2416987,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416987",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 63,
+            "ano": 2024,
+            "ementa": "Acrescenta a alínea a, ao inciso IV do artigo 66 e altera o parágrafo 2º do artigo 122 da Lei 7210 de 11 de julho de 1984 (Lei de Execuções Penais) para determinar que não será concedido benefício de saída\ntemporária a presos condenados por crimes cometidos com violência ou grave ameaça.",
+            "dataApresentacao": "2024-02-05T10:11"
+          },
+          {
+            "id": 2416990,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416990",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 64,
+            "ano": 2024,
+            "ementa": "Dispõe sobre o fornecimento temporário de energia elétrica, de água potável e de outros serviços de saneamento básico aos circos e teatros de rua itinerantes e altera a Lei nº 11.445, de 5 de janeiro de 2007.",
+            "dataApresentacao": "2024-02-05T10:18"
+          },
+          {
+            "id": 2416993,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416993",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 65,
+            "ano": 2024,
+            "ementa": "Dispõe sobre a obrigatoriedade de disponibilização de informações alérgicas dos cidadãos no sistema conectsus",
+            "dataApresentacao": "2024-02-05T10:21"
+          },
+          {
+            "id": 2416994,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416994",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 66,
+            "ano": 2024,
+            "ementa": "Dispõe sobre o fornecimento, por parte do Sistema Único de Saúde (SUS), de óculos de grau aos alunos carentes matriculados na rede pública de ensino",
+            "dataApresentacao": "2024-02-05T10:23"
+          },
+          {
+            "id": 2416999,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2416999",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 67,
+            "ano": 2024,
+            "ementa": "Proíbe a divulgação de conversas não autorizadas por WhatsApp, Telegram e outros aplicativos sem autorização dos participantes, que seja denominada “Lei Jessica Vitória”.",
+            "dataApresentacao": "2024-02-05T10:24"
+          },
+          {
+            "id": 2417008,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2417008",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 68,
+            "ano": 2024,
+            "ementa": "Insere o §6º no art. 16 e o art.38-A na Lei nº 14.751, de 12 de dezembro de 2023, que Institui a Lei Orgânica Nacional das Polícias Militares e dos Corpos de Bombeiros Militares dos Estados, do Distrito Federal e dos Territórios.",
+            "dataApresentacao": "2024-02-05T10:26"
+          },
+          {
+            "id": 2417009,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2417009",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 69,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 7.210 de 11 de julho de 1984 - Lei de Execuções Penais para tornar mais rígidos os critérios de concessão da saída temporária.",
+            "dataApresentacao": "2024-02-05T10:28"
+          },
+          {
+            "id": 2417011,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2417011",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 70,
+            "ano": 2024,
+            "ementa": "Altera a redação do art. 93 da Lei nº 8.213, de 24 de julho de 1991, que dispõe sobre os Planos de Benefícios da Previdência Social e dá outras providências, para facultar o preenchimento de vagas por pessoa idosa na impossibilidade comprovada de preenchimento por pessoa com deficiência.",
+            "dataApresentacao": "2024-02-05T10:38"
+          },
+          {
+            "id": 2417012,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2417012",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 71,
+            "ano": 2024,
+            "ementa": "Inclui dispositivo ao Decreto-Lei nº 3.689, de 3 de outubro de 1941 (Código de Processo Penal), o qual prevê que não terá direito a audiência de custódia o agente recapturado pela prática de qualquer crime no lapso temporal de 6 (seis) meses a contar da primeira captura ou se o agente for reincidente pela prática de mesmo crime.",
+            "dataApresentacao": "2024-02-05T10:39"
+          },
+          {
+            "id": 2417013,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2417013",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 72,
+            "ano": 2024,
+            "ementa": "Altera o inciso §2º, do artigo 122, da Lei nº 7.210, de 11 de julho de 1984 (Lei de Execução Penal), para dispor sobre a extinção da saída temporária nos casos de condenado que cumpre pena por praticar crime hediondo com resultado morte, crime de grande violência, membro de organização criminosa, associação criminosa ou facção criminosa ou o agente recapturado pela prática de qualquer crime no lapso temporal de 6 (seis) meses a contar da primeira captura ou se o agente for reincidente pela prática de mesmo crime.",
+            "dataApresentacao": "2024-02-05T10:43"
+          },
+          {
+            "id": 2417014,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2417014",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 73,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 8.078, de 11 de setembro de 1990, para estabelecer mecanismos de proteção da criança e do adolescente nas relações de consumo realizadas pela internet.",
+            "dataApresentacao": "2024-02-05T10:47"
+          },
+          {
+            "id": 2417015,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2417015",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 74,
+            "ano": 2024,
+            "ementa": "Dispõe sobre a obrigatoriedade dos cartórios em todo País a disponibilizar certidões de óbito, nascimento, casamento em escrita braile.",
+            "dataApresentacao": "2024-02-05T10:49"
+          },
+          {
+            "id": 2417016,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2417016",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 75,
+            "ano": 2024,
+            "ementa": "Institui o mês de conscientização sobre a saúde mental a ser celebrado anualmente em dezembro.",
+            "dataApresentacao": "2024-02-05T10:51"
+          },
+          {
+            "id": 2417017,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2417017",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 76,
+            "ano": 2024,
+            "ementa": "Exige que as empresas aéreas plastifiquem as bagagens despachadas nos terminais de check-in e apliquem um rótulo ou etiqueta com lacre inviolável, contendo identificação única, conhecida apenas pelo dono da mala, de modo a evitar a troca de pertences e impedir o contrabando de produtos ilícitos.",
+            "dataApresentacao": "2024-02-05T10:54"
+          },
+          {
+            "id": 2417018,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2417018",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 77,
+            "ano": 2024,
+            "ementa": "Inscreve o nome de Oliveira Ferreira da Silveira no Livro dos Heróis e Heroínas da Pátria.",
+            "dataApresentacao": "2024-02-05T10:58"
+          },
+          {
+            "id": 2417019,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2417019",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 78,
+            "ano": 2024,
+            "ementa": "Permite a adoção de abatimentos legais na Declaração de Ajuste Anual do Imposto sobre a Renda das Pessoas Físicas (IRPF) até o limite de 20% da renda tributável dos gastos com produtos e serviços que garantam a melhoria da qualidade de vida do permanentemente incapacitado para o trabalho e/ou do idoso a partir dos 65 anos.",
+            "dataApresentacao": "2024-02-05T10:58"
+          },
+          {
+            "id": 2417020,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2417020",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 79,
+            "ano": 2024,
+            "ementa": "Proíbe que postos de combustíveis exponham ao consumidor valores promocionais vinculados aos aplicativos de fidelização em maior escala ou tamanho do que os valores reais ofertados, e dá outras providências.",
+            "dataApresentacao": "2024-02-05T10:59"
+          },
+          {
+            "id": 2417022,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2417022",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 80,
+            "ano": 2024,
+            "ementa": "Dispõe sobre a implantação de serviços de psicologia e assistente social nas escolas da Rede Pública de todo País.",
+            "dataApresentacao": "2024-02-05T11:01"
+          },
+          {
+            "id": 2417025,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2417025",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 81,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 11.482, de 31 de maio de 2007, a fim de assegurar a atualização automática da faixa de isenção do Imposto de de Renda das pessoas físicas (IRPF) ao valor de 2 (dois) salários mínimos.",
+            "dataApresentacao": "2024-02-05T11:20"
+          },
+          {
+            "id": 2417026,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2417026",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 82,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 14.601, de 19 de junho de 2023, para estabelecer o fim da fila de espera ao Programa Bolsa Família.",
+            "dataApresentacao": "2024-02-05T11:21"
+          },
+          {
+            "id": 2417028,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2417028",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 83,
+            "ano": 2024,
+            "ementa": "Acrescenta inciso ao art. 7º da Lei nº11.906 de 20 de janeiro de 2009 que “cria o Instituto Brasileiro de Museus - IBRAM, cria 425 (quatrocentos e vinte e cinco) cargos efetivos do Plano Especial de Cargos da Cultura, cria Cargos em Comissão do Grupo-Direção e Assessoramento Superiores - DAS e Funções Gratificadas, no âmbito do Poder Executivo Federal, e dá outras providências”.",
+            "dataApresentacao": "2024-02-05T11:32"
+          },
+          {
+            "id": 2417036,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2417036",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 84,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 8.742, de 19 de dezembro de 1993, para que inclua o direito ao décimo terceiro salário para as pessoas com deficiência beneficiárias do prestação continuada.",
+            "dataApresentacao": "2024-02-05T11:41"
+          },
+          {
+            "id": 2417038,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2417038",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 85,
+            "ano": 2024,
+            "ementa": "Dispõe sobre fornecimento gratuito da caneta de adrenalina auto injetável pelo Sistema Único de Saúde (SUS).",
+            "dataApresentacao": "2024-02-05T11:45"
+          },
+          {
+            "id": 2417039,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2417039",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 86,
+            "ano": 2024,
+            "ementa": "Dispõe sobre o aumento das penas dos crimes contra a honra,  calúnia, difamação e injúria, previstos nos arts. 138, 139 e 140 do Decreto-Lei nº 2.848, de 7 de dezembro de 1940 (Código Penal).",
+            "dataApresentacao": "2024-02-05T11:48"
+          },
+          {
+            "id": 2417040,
+            "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2417040",
+            "siglaTipo": "PL",
+            "codTipo": 139,
+            "numero": 87,
+            "ano": 2024,
+            "ementa": "Altera a Lei nº 9.503, de 23 de setembro de 1997 (Código de Trânsito Brasileiro), para definir prazo para recebimento de autuação pelo proprietário do veículo ou o infrator",
+            "dataApresentacao": "2024-02-05T11:53"
+          }
+        ],
+        "links": [
+          {
+            "rel": "self",
+            "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PL&ano=2024&itens=100&ordem=ASC&ordenarPor=id&pagina=1"
+          },
+          {
+            "rel": "next",
+            "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PL&ano=2024&ordem=ASC&ordenarPor=id&pagina=2&itens=100"
+          },
+          {
+            "rel": "first",
+            "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PL&ano=2024&ordem=ASC&ordenarPor=id&pagina=1&itens=100"
+          },
+          {
+            "rel": "last",
+            "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PL&ano=2024&ordem=ASC&ordenarPor=id&pagina=45&itens=100"
+          }
+        ]
+      }
+    }
+  }
+]

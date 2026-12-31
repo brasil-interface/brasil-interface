@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "reference"))  # -I lea
 import bcbsgs
 import boleto
 import brasilapi
+import camara
 import cep
 import currency
 import date
@@ -478,6 +479,7 @@ NETWORK: dict[str, Callable[[dict[str, Any], dict[str, Any], network.Http], obje
     "bcbPtax": ptax.answer,
     "bcbSgs": bcbsgs.answer,
     "brasilApi": brasilapi.answer,
+    "camara": camara.answer,
     "cep": cep.answer,
     "ibge": ibge.answer,
     "ipeadata": ipeadata.answer,
