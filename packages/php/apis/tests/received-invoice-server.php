@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
-// A tax authority on 127.0.0.1 for ReceivedInvoiceServer: `php received-invoice-server.php <folder>`. It takes only certificates of
+// A tax authority on 127.0.0.1 for ReceivedInvoiceServer: `php received-invoice-server.php <folder> <new|old>`. It takes only certificates of
 // root.pem, writes each request to requests.log, and answers as reply.json and reply.body say.
 
 $folder = $argv[1] ?? '';
+// TLS 1.1 is under the lowest security level that OpenSSL has by itself.
+$old = ($argv[2] ?? '') === 'old';
 $tls = stream_context_create(['ssl' => [
     'local_cert' => "{$folder}/own.pem",
     'cafile' => "{$folder}/root.pem",
@@ -14,8 +16,8 @@ $tls = stream_context_create(['ssl' => [
     'capture_peer_cert' => true,
     // It speaks only HTTP/1.1: a client that offers HTTP/2 gets no answer it can read.
     'alpn_protocols' => 'h2,http/1.1',
-    'crypto_method' => STREAM_CRYPTO_METHOD_TLSv1_2_SERVER | STREAM_CRYPTO_METHOD_TLSv1_3_SERVER,
-]]);
+    'crypto_method' => $old ? STREAM_CRYPTO_METHOD_TLSv1_1_SERVER : STREAM_CRYPTO_METHOD_TLSv1_2_SERVER | STREAM_CRYPTO_METHOD_TLSv1_3_SERVER,
+] + ($old ? ['security_level' => 0, 'ciphers' => 'ALL:@SECLEVEL=0'] : [])]);
 $server = stream_socket_server('tcp://127.0.0.1:0', $code, $message, STREAM_SERVER_BIND | STREAM_SERVER_LISTEN, $tls);
 if ($server === false) {
     exit(1);

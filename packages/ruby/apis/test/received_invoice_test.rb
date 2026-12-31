@@ -80,6 +80,28 @@ class ReceivedInvoiceTest < Minitest::Test
     end
   end
 
+  # A machine may allow an older TLS, and the call does not (receivedInvoice.R1).
+  def test_takes_no_tls_under_12
+    @server.stop
+    @server = ReceivedInvoiceSupport.server(old: true)
+    @server.reply(empty_page)
+    Dir.mktmpdir do |folder|
+      File.write("#{folder}/openssl.cnf", <<~CONF)
+        openssl_conf = a
+        [a]
+        ssl_conf = b
+        [b]
+        system_default = c
+        [c]
+        MinProtocol = TLSv1
+        CipherString = ALL:@SECLEVEL=0
+      CONF
+
+      assert_equal "network", in_another_process(PEMS["serverRoot"], {"OPENSSL_CONF" => "#{folder}/openssl.cnf"})
+      assert_empty @server.requests
+    end
+  end
+
   # No log, no file, and no secret of the TLS (receivedInvoice.R10).
   def test_writes_nothing
     Dir.mktmpdir do |folder|
@@ -94,7 +116,7 @@ class ReceivedInvoiceTest < Minitest::Test
 
   def test_refuses_a_certificate_that_cannot_be_read
     # The point of the key is not on the curve: its first byte says 04, and 09 is no form of a point.
-    refuses("certificatePem", InventedCertificates.damaged(PAIRS[:company].first, "03420004", "03420009"))
+    refuses("certificatePem", InventedCertificates.damaged(PAIRS[:company].first.to_der, "03420004", "03420009"))
     # OpenSSL would ask for its password on the terminal.
     refuses("certificatePem", PEMS["company"].sub("\n", "\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-256-CBC,00112233445566778899AABBCCDDEEFF\n\n"))
     refuses("certificatePem", PEMS["company"].encode("UTF-16LE"))
@@ -103,7 +125,7 @@ class ReceivedInvoiceTest < Minitest::Test
 
   # The one of the company is good (receivedInvoice.R2).
   def test_refuses_a_chain_with_a_weak_key
-    weak = InventedCertificates.issue("Invented Weak CA", PAIRS[:root], rsa_bits: 1024)
+    weak = InventedCertificates.issue("Invented Weak CA", PAIRS[:root], key: OpenSSL::PKey::RSA.new(1024))
     company, key = InventedCertificates.issue(COMPANY, weak)
     error = failure { call("request" => {"certificatePem" => company.to_pem + weak.first.to_pem, "privateKeyPem" => key.private_to_pem}) }
 
@@ -126,11 +148,12 @@ class ReceivedInvoiceTest < Minitest::Test
     assert_equal 1, @server.requests.length
   end
 
-  # Ed25519 has no class of its own in Ruby.
+  # Ed25519 signs with no digest of its own, and has no class in Ruby.
   def test_takes_another_kind_of_key
-    key = OpenSSL::PKey.generate_key("ED25519")
+    company, key = InventedCertificates.issue(COMPANY, PAIRS[:middle], key: OpenSSL::PKey.generate_key("ED25519"))
+    call("request" => {"certificatePem" => company.to_pem + PEMS["middle"], "privateKeyPem" => key.private_to_pem})
 
-    assert_equal key.private_to_der, BrasilInterface::Apis::ClientCertificate.key_of("fn", key.private_to_pem).private_to_der
+    assert_equal [COMPANY], @server.requests.map { |request| request["client"] }
   end
 
   # ---- the wire
@@ -244,15 +267,18 @@ class ReceivedInvoiceTest < Minitest::Test
     assert_operator time, :<, 1
   end
 
-  # In a square of the size these take minutes (receivedInvoice.R5).
-  def test_reads_hostile_xml_in_little_time
-    count = 20_000
-    deep = Array.new(count) { |i| "<a xmlns:n#{i}='u'>" }.join + "</a>" * count
-    references = "<a>é#{"&amp;" * count}</a>"
-    roots = []
-    time = seconds { roots = [deep, references, "<a " * count].map { |text| Xml.root_of(text) } }
+  # REXML has a limit of its own for the text of references, for a DOCTYPE.
+  def test_reads_many_references
+    assert_equal "é#{"&" * 20_000}", Xml.root_of("<a>é#{"&amp;" * 20_000}</a>").text
+  end
 
-    assert_equal ["", "é#{"&" * count}", nil], roots.map { |root| root&.text }
+  # The limits are counted before the parser (receivedInvoice.R5).
+  def test_refuses_hostile_text_in_little_time
+    size = 16 * MIB
+    texts = ["<", "xmlns ", "<a b='c'>", '"', "'"].map { |piece| "<a>#{piece * (size / piece.length)}" }
+    texts << "<#{'"' * 2000}#{" " * 14_700}" * 1000
+    time = seconds { assert_empty texts.filter_map { |text| Xml.root_of(text) } }
+
     assert_operator time, :<, 10
   end
 

@@ -71,9 +71,9 @@ final class ReceivedInvoiceTest extends TestCase
      * @param list<string>          $arguments
      * @param array<string, string> $environment
      */
-    private static function inAnotherProcess(string $root, array $arguments = [], array $environment = []): string
+    private static function inAnotherProcess(string $root, array $arguments = [], array $environment = [], ?string $baseUrl = null): string
     {
-        $command = [PHP_BINARY, ...$arguments, __DIR__ . '/received-invoice-call.php', ReceivedInvoiceCases::pem('company') . ReceivedInvoiceCases::pem('middle'), ReceivedInvoiceCases::pem('companyKey'), $root, self::$server->baseUrl];
+        $command = [PHP_BINARY, ...$arguments, __DIR__ . '/received-invoice-call.php', ReceivedInvoiceCases::pem('company') . ReceivedInvoiceCases::pem('middle'), ReceivedInvoiceCases::pem('companyKey'), $root, $baseUrl ?? self::$server->baseUrl];
         $process = proc_open($command, [['file', '/dev/null', 'r'], ['pipe', 'w']], $pipes, null, $environment + getenv());
         self::assertNotFalse($process);
         $printed = (string) stream_get_contents($pipes[1]);
@@ -96,29 +96,56 @@ final class ReceivedInvoiceTest extends TestCase
         }
     }
 
+    /** A machine may allow an older TLS, and the call does not (receivedInvoice.R1). */
+    public function testTakesNoTlsUnder12(): void
+    {
+        $settings = (string) tempnam(sys_get_temp_dir(), 'bi-conf');
+        file_put_contents($settings, "openssl_conf = a\n[a]\nssl_conf = b\n[b]\nsystem_default = c\n[c]\nMinProtocol = TLSv1\nCipherString = ALL:@SECLEVEL=0\n");
+        $old = new ReceivedInvoiceServer(ReceivedInvoiceCases::pem('server'), ReceivedInvoiceCases::pem('root'), old: true);
+        $old->reply(self::emptyPage());
+        try {
+            self::assertSame('network', self::inAnotherProcess(ReceivedInvoiceCases::pem('serverRoot'), environment: ['OPENSSL_CONF' => $settings], baseUrl: $old->baseUrl));
+            self::assertSame([], $old->requests());
+        } finally {
+            $old->stop();
+            unlink($settings);
+        }
+    }
+
     /** curl opens the file of SSLKEYLOGFILE when PHP starts, so a call would write the secrets of its TLS there (receivedInvoice.R10). */
     public function testWritesNoSecretOfTheTls(): void
     {
         $file = (string) tempnam(sys_get_temp_dir(), 'bi-log');
         try {
             self::assertSame('network', self::inAnotherProcess(ReceivedInvoiceCases::pem('serverRoot'), environment: ['SSLKEYLOGFILE' => $file]));
+            // putenv() takes the variable from getenv(), and not from curl.
+            file_put_contents("{$file}.php", "<?php putenv('SSLKEYLOGFILE');");
+            self::assertSame('network', self::inAnotherProcess(ReceivedInvoiceCases::pem('serverRoot'), ['-d', "auto_prepend_file={$file}.php"], ['SSLKEYLOGFILE' => $file]));
             self::assertSame('', file_get_contents($file));
             self::assertSame([], self::$server->requests());
             self::assertSame('000000000000007', self::inAnotherProcess(ReceivedInvoiceCases::pem('serverRoot'), environment: ['SSLKEYLOGFILE' => '']));
         } finally {
             unlink($file);
+            @unlink("{$file}.php");
         }
+    }
+
+    /** What the process began with counts, where the system keeps it (receivedInvoice.R10). */
+    public function testLooksForTheVariableThatCurlRead(): void
+    {
+        $logs = [[false, false], ['', ''], [false, "A=1\0SSLKEYLOGFILE=\0B=2"], [false, "XSSLKEYLOGFILE=/invented\0A=SSLKEYLOGFILE=/invented"],
+            ['/invented', false], [false, "SSLKEYLOGFILE=/invented\0B=2"], [false, "A=1\0SSLKEYLOGFILE=/invented"]];
+        self::assertSame([false, false, false, false, true, true, true], array_map(static fn(array $each): bool => ClientCertificate::logsSecrets(...$each), $logs));
     }
 
     // ---- the way of the key
 
-    /** @return array<string, array{array<mixed>|false, string|false, bool}> */
+    /** @return array<string, array{array<mixed>|false, bool, bool}> */
     public static function curls(): array
     {
         return [
             'OpenSSL' => [['version_number' => 0x074D00, 'ssl_version' => 'OpenSSL/3.0.2'], false, true],
-            'an empty SSLKEYLOGFILE' => [['version_number' => 0x074D00, 'ssl_version' => 'OpenSSL/3.0.2'], '', true],
-            'SSLKEYLOGFILE' => [['version_number' => 0x074D00, 'ssl_version' => 'OpenSSL/3.0.2'], '/invented', false],
+            'SSLKEYLOGFILE' => [['version_number' => 0x074D00, 'ssl_version' => 'OpenSSL/3.0.2'], true, false],
             'too old' => [['version_number' => 0x074CFF, 'ssl_version' => 'OpenSSL/3.0.2'], false, false],
             'GnuTLS' => [['version_number' => 0x080000, 'ssl_version' => 'GnuTLS/3.8.0'], false, false],
             'unknown' => [false, false, false],
@@ -131,15 +158,15 @@ final class ReceivedInvoiceTest extends TestCase
      * @param array<mixed>|false $curl
      */
     #[DataProvider('curls')]
-    public function testWantsACurlThatTakesTheKeyFromMemory(array|false $curl, string|false $keyLog, bool $good): void
+    public function testWantsACurlThatTakesTheKeyFromMemory(array|false $curl, bool $logsSecrets, bool $good): void
     {
         if ($good) {
-            ClientCertificate::requireMemory('fn', $curl, $keyLog);
+            ClientCertificate::requireMemory('fn', $curl, $logsSecrets);
             self::assertSame([], self::$server->requests());
 
             return;
         }
-        ReceivedInvoiceCases::assertUnanswered(ApiErrorKind::Network, ReceivedInvoiceCases::failure(static fn() => ClientCertificate::requireMemory('fn', $curl, $keyLog)));
+        ReceivedInvoiceCases::assertUnanswered(ApiErrorKind::Network, ReceivedInvoiceCases::failure(static fn() => ClientCertificate::requireMemory('fn', $curl, $logsSecrets)));
     }
 
     /** Nothing is sent without one of the options, as a certificate. */
@@ -183,6 +210,13 @@ final class ReceivedInvoiceTest extends TestCase
         $error = ReceivedInvoiceCases::failure(static fn() => ReceivedInvoiceCases::call(['request' => ['certificatePem' => $damaged]], self::$server->baseUrl));
         ReceivedInvoiceCases::assertError(['kind' => 'invalid_argument', 'rule' => 'receivedInvoice.R2', 'field' => 'certificatePem'], $error);
         self::assertSame([], self::$server->requests());
+    }
+
+    /** A key of Ed25519 signs with no digest of its own (receivedInvoice.R2). */
+    public function testTakesAnotherKindOfKey(): void
+    {
+        [$certificate, $key] = InventedCertificates::issue('INVENTADA', ed25519: true);
+        self::assertSame($key, ClientCertificate::curlOptions('fn', [$certificate], $key, null)[CURLOPT_SSLKEY_BLOB]);
     }
 
     /** OpenSSL would ask for its password on the terminal. */
@@ -299,10 +333,36 @@ final class ReceivedInvoiceTest extends TestCase
         self::assertLessThan(5, microtime(true) - $start);
     }
 
-    /** libxml stops at 256 levels unless it is told not to. */
-    public function testReadsADeepDocument(): void
+    /** The limits are counted before the parser, in little time and with no copy (receivedInvoice.R5). */
+    public function testRefusesHostileTextInLittleTime(): void
     {
-        self::assertNotNull(Xml::rootOf(str_repeat('<a>', 300) . str_repeat('</a>', 300)));
+        $times = 1 << 24;
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+        $start = microtime(true);
+        foreach (['<', 'xmlns ', "<a b='c'>", '"', "'"] as $piece) {
+            self::assertNull(Xml::rootOf('<a>' . str_repeat($piece, intdiv($times, strlen($piece)))));
+        }
+        self::assertNull(Xml::rootOf(str_repeat('<' . str_repeat('"', 2000) . str_repeat(' ', 14700), 1000)));
+        self::assertLessThan(5, microtime(true) - $start);
+        self::assertLessThan(3 * $times, memory_get_peak_usage() - $before);
+    }
+
+    /** 50 documents just under the limits, with the memory that PHP has by default (receivedInvoice.R5). */
+    public function testReadsAPageOfHostileDocumentsWithTheMemoryOfPhp(): void
+    {
+        $text = '<resNFe xmlns="http://www.portalfiscal.inf.br/nfe">' . str_repeat('<CPF/>', 149990) . '</resNFe>';
+        $document = ['text' => $text, 'padTo' => Http::MEBIBYTE];
+        self::$server->reply(ReceivedInvoiceCases::bodyOf(['text' => 'page', 'documents' => array_fill(0, 50, $document)]));
+        self::assertSame('000000000000007', self::inAnotherProcess(ReceivedInvoiceCases::pem('serverRoot'), ['-d', 'memory_limit=128M']));
+    }
+
+    /** All the children could fill the memory. */
+    public function testStopsAtTheChildrenItNeeds(): void
+    {
+        $root = Xml::rootOf('<a xmlns="u">' . str_repeat('<b/>', 60) . '</a>');
+        self::assertNotNull($root);
+        self::assertSame([2, 51], [count(Xml::childrenOf($root, 'u', 'b')), count(Xml::childrenOf($root, 'u', 'b', 51))]);
     }
 
     /** The errors of libxml are of the whole process. */
@@ -327,9 +387,19 @@ final class ReceivedInvoiceTest extends TestCase
             var_dump($request);
             $shown = ob_get_clean() . print_r($request, true);
             ReceivedInvoiceCases::assertHidden($shown);
+            $json = json_encode([$request], JSON_THROW_ON_ERROR);
+            ReceivedInvoiceCases::assertHidden($json);
+            self::assertStringContainsString("\"{$field}\":", $json);
             self::assertStringContainsString("[{$field}]", $shown);
             self::assertStringContainsString('[environment] => test', $shown);
         }
+    }
+
+    /** A session or a queue would keep the key (receivedInvoice.R10). */
+    public function testARequestIsNotSerialized(): void
+    {
+        $this->expectException(\LogicException::class);
+        serialize(ReceivedInvoiceCases::request('listSince'));
     }
 
     /** A taxId with a typing error is still of a person (receivedInvoice.R10). */

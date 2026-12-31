@@ -84,6 +84,9 @@ final class ReceivedInvoiceCases
             self::$pems = [
                 'openBlock' => self::text($given['openBlock']),
                 'bag' => self::text($given['bag']),
+                'mark' => self::text($given['mark']),
+                'damagedKey' => InventedCertificates::damagedKey($company[1]),
+                'badCurveKey' => InventedCertificates::damaged($company[1], '2a8648ce3d030107', '2a8648ce3d030109', label: 'PRIVATE KEY'),
                 'root' => $root[0],
                 'middle' => $middle[0],
                 'company' => $company[0],
@@ -248,7 +251,7 @@ final class ReceivedInvoiceCases
     /** Checks that a text has no secret of the cases, and no line of a key or of the company's certificate. */
     public static function assertHidden(string $shown): void
     {
-        $lines = array_map(static fn(string $name): string => explode("\n", self::pem($name))[1], ['company', 'companyKey', 'strangerKey', 'weakKey', 'rsaKey', 'companyKeyEncrypted']);
+        $lines = array_map(static fn(string $name): string => explode("\n", self::pem($name))[1], ['company', 'companyKey', 'damagedKey', 'strangerKey', 'weakKey', 'rsaKey', 'companyKeyEncrypted']);
         foreach ([...self::object(self::all()['secrets']), ...$lines] as $secret) {
             Assert::assertStringNotContainsString(self::text($secret), $shown);
         }

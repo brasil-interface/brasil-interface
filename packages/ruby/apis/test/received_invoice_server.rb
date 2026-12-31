@@ -7,9 +7,15 @@ require "socket"
 class ReceivedInvoiceServer
   attr_reader :base_url, :requests, :sent
 
-  # `own` is the certificate of the server and its key, both invented in this run.
-  def initialize(own, client_root)
+  # `own` is the certificate of the server and its key, both invented in this run. An `old` one speaks TLS 1.1
+  # alone, which is under the lowest security level that OpenSSL has by itself.
+  def initialize(own, client_root, old: false)
     context = OpenSSL::SSL::SSLContext.new
+    if old
+      context.security_level = 0
+      context.ciphers = "ALL:@SECLEVEL=0"
+      context.min_version = context.max_version = :TLS1_1
+    end
     context.cert, context.key = own
     context.cert_store = OpenSSL::X509::Store.new.add_cert(client_root)
     context.verify_mode = OpenSSL::SSL::VERIFY_PEER | OpenSSL::SSL::VERIFY_FAIL_IF_NO_PEER_CERT

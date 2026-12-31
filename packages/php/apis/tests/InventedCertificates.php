@@ -24,19 +24,21 @@ final class InventedCertificates
      * A certificate and its key in PEM, signed by an issuer, or by itself.
      *
      * @param array{string, string}|null $issuer
-     * @param ?int                       $rsaBits null for a P-256 key
+     * @param ?int                       $rsaBits null for a P-256 key, or an Ed25519 one
      * @return array{string, string}
      */
-    public static function issue(string $name, ?array $issuer = null, ?string $host = null, ?int $rsaBits = null): array
+    public static function issue(string $name, ?array $issuer = null, ?string $host = null, ?int $rsaBits = null, bool $ed25519 = false): array
     {
         $config = (string) tempnam(sys_get_temp_dir(), 'bi-cnf');
         file_put_contents($config, sprintf(self::CONFIG, $host ?? '127.0.0.1'));
         $kind = str_ends_with($name, 'CA') ? 'ca' : ($host === null ? 'client' : 'server');
-        $options = ['config' => $config, 'digest_alg' => 'sha256', 'x509_extensions' => $kind];
+        $options = ['config' => $config, 'digest_alg' => $ed25519 ? 'null' : 'sha256', 'x509_extensions' => $kind];
         try {
-            $key = openssl_pkey_new(['config' => $config] + ($rsaBits === null
-                ? ['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']
-                : ['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => $rsaBits]));
+            $key = openssl_pkey_new(['config' => $config] + match (true) {
+                $ed25519 => ['private_key_type' => OPENSSL_KEYTYPE_ED25519],
+                $rsaBits === null => ['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1'],
+                default => ['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => $rsaBits],
+            });
             if ($key === false) {
                 throw new \RuntimeException('no key');
             }
@@ -77,21 +79,36 @@ final class InventedCertificates
         return is_string($pem) ? $pem : throw new \RuntimeException('no key');
     }
 
-    /** The certificate with some bytes of its DER, in hex, changed: the first $old at or after $start. */
-    public static function damaged(string $pem, string $old, string $new, int $start = 0): string
+    private static function derOf(string $pem): string
     {
-        $der = (string) base64_decode((string) preg_replace('/-----[^-]+-----|\s/', '', $pem), true);
+        return (string) base64_decode((string) preg_replace('/-----[^-]+-----|\s/', '', $pem), true);
+    }
+
+    /** The P-256 key with the last bit of its private value changed, and its public value as it was. */
+    public static function damagedKey(string $pem): string
+    {
+        $der = self::derOf($pem);
+        $last = (int) strpos($der, "\x04\x20") + 33;
+        $der[$last] = $der[$last] ^ "\x01";
+
+        return self::pemOf('PRIVATE KEY', $der);
+    }
+
+    /** The certificate, or key, with some bytes of its DER, in hex, changed: the first $old at or after $start. */
+    public static function damaged(string $pem, string $old, string $new, int $start = 0, string $label = 'CERTIFICATE'): string
+    {
+        $der = self::derOf($pem);
         $at = strpos($der, (string) hex2bin($old), $start);
         if ($at === false) {
             throw new \RuntimeException('not there');
         }
 
-        return self::certificateOf(substr_replace($der, (string) hex2bin($new), $at, intdiv(strlen($old), 2)));
+        return self::pemOf($label, substr_replace($der, (string) hex2bin($new), $at, intdiv(strlen($old), 2)));
     }
 
     /** The PEM of a DER. */
-    public static function certificateOf(string $der): string
+    private static function pemOf(string $label, string $der): string
     {
-        return "-----BEGIN CERTIFICATE-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END CERTIFICATE-----\n";
+        return "-----BEGIN {$label}-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END {$label}-----\n";
     }
 }

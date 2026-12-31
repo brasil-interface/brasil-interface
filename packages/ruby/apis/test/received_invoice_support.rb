@@ -28,7 +28,7 @@ module ReceivedInvoiceSupport
       root:, middle:, server_root:,
       company: made.issue(COMPANY, middle),
       stranger: made.issue("OUTRA EMPRESA INVENTADA", middle),
-      weak: made.issue("EMPRESA FRACA INVENTADA", middle, rsa_bits: 1024), # too small on purpose: the TLS must refuse it
+      weak: made.issue("EMPRESA FRACA INVENTADA", middle, key: OpenSSL::PKey::RSA.new(1024)), # too small on purpose: the TLS must refuse it
       server: made.issue("127.0.0.1", server_root, host: "127.0.0.1"),
       server_of_another_host: made.issue("127.0.0.2", server_root, host: "127.0.0.2")
     }
@@ -40,23 +40,25 @@ module ReceivedInvoiceSupport
     "company" => PAIRS[:company].first.to_pem,
     "serverRoot" => PAIRS[:server_root].first.to_pem,
     "brokenMiddle" => PAIRS[:middle].first.to_pem.sub(/\n.{20}/, "\nAAAA"),
-    "damaged" => InventedCertificates.damaged(PAIRS[:company].first, "30", "31", 4),
+    "damaged" => InventedCertificates.damaged(PAIRS[:company].first.to_der, "30", "31", 4),
     "weak" => PAIRS[:weak].first.to_pem,
     "weakKey" => PAIRS[:weak].last.private_to_pem,
     "companyKey" => PAIRS[:company].last.private_to_pem,
+    "damagedKey" => InventedCertificates.damaged_key(PAIRS[:company].last),
+    "badCurveKey" => InventedCertificates.damaged(PAIRS[:company].last.private_to_der, "2a8648ce3d030107", "2a8648ce3d030109", label: "PRIVATE KEY"),
     "strangerKey" => PAIRS[:stranger].last.private_to_pem,
     "companyKeyEncrypted" => PAIRS[:company].last.private_to_pem("aes-256-cbc", "invented"),
     "rsaKey" => OpenSSL::PKey::RSA.new(2048).private_to_pem
   }.freeze
   # The secrets of the cases, and a line of each key and of the company's certificate.
-  HIDDEN = [*ALL["secrets"], *PEMS.values_at("company", "companyKey", "strangerKey", "weakKey", "rsaKey", "companyKeyEncrypted").map { |pem| pem.lines[1].chomp }].freeze
+  HIDDEN = [*ALL["secrets"], *PEMS.values_at("company", "companyKey", "damagedKey", "strangerKey", "weakKey", "rsaKey", "companyKeyEncrypted").map { |pem| pem.lines[1].chomp }].freeze
 
   def self.cases(list)
     ALL[list].select { |each| (each.fetch("needs", []) - NEEDS).empty? }
   end
 
-  def self.server(own = PAIRS[:server])
-    ReceivedInvoiceServer.new(own, PAIRS[:root].first)
+  def self.server(own = PAIRS[:server], old: false)
+    ReceivedInvoiceServer.new(own, PAIRS[:root].first, old:)
   end
 
   # The names of the rules as Ruby writes them, with each PEM in the place of its names.

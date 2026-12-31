@@ -67,11 +67,19 @@ module BrasilInterface
       def tls_options(fn, certificates, key, store)
         company = certificates.fetch(0)
         chain = certificates.drop(1)
-        raise ApiError.bad_argument(fn, "privateKeyPem", RULE, "privateKeyPem is not the key of certificatePem") unless company.check_private_key(key)
+        raise ApiError.bad_argument(fn, "privateKeyPem", RULE, "privateKeyPem is not the key of certificatePem") unless signs_for?(company, key)
         raise ApiError.bad_argument(fn, "certificatePem", RULE, "certificatePem is refused by OpenSSL") unless accepted?(company, key, chain)
 
         {cert: company, key:, extra_chain_cert: chain, cert_store: store, min_version: :TLS1_2,
          verify_mode: OpenSSL::SSL::VERIFY_PEER, verify_hostname: true}.compact
+      end
+
+      # Whether the key signs for the certificate. OpenSSL's own check compares the public parts alone.
+      def signs_for?(certificate, key)
+        # nil is the digest that OpenSSL has for the kind of key: Ed25519 and Ed448 have none.
+        certificate.public_key.verify(nil, key.sign(nil, RULE), RULE)
+      rescue OpenSSL::OpenSSLError
+        false
       end
 
       # Whether the TLS takes the certificates. It refuses one with a weak key, and one of the chain only this way.
