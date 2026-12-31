@@ -134,7 +134,9 @@ def test_check_item_reports_issues_in_fixed_order() -> None:
     ],
 )
 def test_a_missing_record_is_a_bad_argument(
-    call: Callable[[Any], list[str]], function: str, rule: str,
+    call: Callable[[Any], list[str]],
+    function: str,
+    rule: str,
 ) -> None:
     """Raises the library error, never another exception (C-ERR-6)."""
     with pytest.raises(BrasilInterfaceError) as caught:
