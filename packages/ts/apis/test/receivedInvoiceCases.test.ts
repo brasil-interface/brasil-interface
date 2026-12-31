@@ -43,14 +43,14 @@ describe("the shared arguments (R1 to R4)", () => {
 });
 
 describe("the shared replies (R4 to R10)", () => {
-  const calls = cases.replies.flatMap(({ id, reply, expect: expected }) =>
-    Object.entries(expected).map(([fn, wanted]) => ({ id, reply, fn: fn as Fn, wanted })),
+  const calls = cases.replies.flatMap(({ expect: expected, ...each }) =>
+    Object.entries(expected).map(([fn, wanted]) => ({ ...each, fn: fn as Fn, wanted })),
   );
 
-  it.each(calls)("$id in $fn", async ({ reply, fn, wanted }) => {
+  it.each(calls)("$id in $fn", async ({ request, reply, fn, wanted }) => {
     server.reply = replyOf(reply);
     const got = await outcome(
-      () => FUNCTIONS[fn](requestOf(fn), optionsOf(server.baseUrl)),
+      () => FUNCTIONS[fn](requestOf(fn, request), optionsOf(server.baseUrl)),
       wanted.error,
     );
     expect(got).toEqual(expectedOf(wanted, reply));

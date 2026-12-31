@@ -33,7 +33,7 @@ def _cases(name: str) -> list[Any]:
 
 
 REPLIES: Final = [
-    pytest.param(case["reply"], fn, expected, id=f"{case['id']}-{fn}")
+    pytest.param(case, fn, expected, id=f"{case['id']}-{fn}")
     for case in CASES["replies"]
     for fn, expected in case["expect"].items()
 ]
@@ -80,11 +80,12 @@ def test_addresses(monkeypatch: pytest.MonkeyPatch, case: Json) -> None:
     assert urls == ([expected["url"]] if "url" in expected else [])
 
 
-@pytest.mark.parametrize(("reply", "fn", "expected"), REPLIES)
-def test_replies(tax_authority: FakeServer, reply: Json, fn: str, expected: Json) -> None:
+@pytest.mark.parametrize(("case", "fn", "expected"), REPLIES)
+def test_replies(tax_authority: FakeServer, case: Json, fn: str, expected: Json) -> None:
     """Each reply gives this result or error, with one request (R4 to R10)."""
+    reply = case["reply"]
     tax_authority.reply = reply_of(reply)
-    case = {"fn": fn}
+    case = {"fn": fn, "request": case.get("request", {})}
     if "error" in expected:
         check_error(refused(lambda: call(case, tax_authority.base_url)), expected["error"])
     else:

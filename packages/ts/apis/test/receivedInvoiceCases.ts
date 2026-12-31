@@ -62,6 +62,7 @@ interface Expected {
 
 interface ReplyCase {
   readonly id: string;
+  readonly request?: Fields;
   readonly reply: ReplyText;
   readonly expect: { readonly [F in Fn]?: Expected };
 }
