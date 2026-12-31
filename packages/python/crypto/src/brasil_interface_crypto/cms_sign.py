@@ -17,6 +17,7 @@ from brasil_interface_crypto._pfx_limits import is_within_limits
 from brasil_interface_crypto.icp_certificate import (
     BrasilInterfaceCryptoError,
     CryptoErrorKind,
+    check_crl_names,
 )
 
 MAX_PFX_BYTES = 262_144
@@ -204,6 +205,8 @@ def sign_cms(data: CmsSignInput) -> CmsSignResult:
         private_key, cert, additional_certs = pkcs12.load_key_and_certificates(
             data.pfx, pw_bytes if pw_bytes else None
         )
+        for certificate in filter(None, [cert, *additional_certs]):
+            check_crl_names(certificate)
     except Exception:
         # Never include password, pfx bytes, or key material in the error message.
         raise BrasilInterfaceCryptoError(

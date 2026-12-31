@@ -76,6 +76,7 @@ final class PfxFile {
         } else if (value instanceof X509CertificateHolder certificate) {
           // BouncyCastle reads a certificate loosely; this throws when Java cannot read it.
           converter.getCertificate(certificate);
+          IcpCertificateCheck.checkCrlNames(certificate);
           certificates.add(certificate);
         } else if (bag.getType().equals(PKCSObjectIdentifiers.safeContentsBag)) {
           throw new IllegalArgumentException("nested safe contents");

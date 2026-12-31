@@ -25,6 +25,9 @@ internal sealed class CmsFileBuilder
     public byte[] Parameters { get; init; } = [5, 0];
     public byte[] SignatureParameters { get; init; } = [5, 0];
 
+    /// <summary>How many times the person signs, each with one more attribute, so that no signature is there twice.</summary>
+    public int Signers { get; init; } = 1;
+
     /// <summary>The structure that gets one more value at its end.</summary>
     public string? ExtraIn { get; init; }
 
@@ -120,13 +123,32 @@ internal sealed class CmsFileBuilder
         }
     }
 
-    public byte[] Build()
+    private void WriteSigner(AsnWriter w, int number, Action<string> end)
     {
-        var signedBytes = Encode(w =>
+        byte[][] attributes = number == 0 ? [.. Attributes] : [.. Attributes, Attribute($"1.2.3.{number}", [5, 0])];
+        var signedBytes = Encode(set =>
         {
-            using (w.PushSetOf()) WriteAll(w, Attributes);
+            using (set.PushSetOf()) WriteAll(set, attributes);
         });
         var signature = Key.SignData(signedBytes, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        using (w.PushSequence())
+        {
+            w.WriteInteger(1);
+            w.WriteEncodedValue(Id ?? IssuerAndSerial(Person));
+            WriteAlgorithm(w, Sha256, Parameters);
+            using (w.PushSetOf(Tag0)) WriteAll(w, attributes);
+            WriteAlgorithm(w, "1.2.840.113549.1.1.1", SignatureParameters);
+            w.WriteOctetString(signature);
+            if (Unsigned.Count > 0)
+            {
+                using (w.PushSetOf(Tag1)) WriteAll(w, Unsigned);
+            }
+            end("SignerInfo");
+        }
+    }
+
+    public byte[] Build()
+    {
         // BER, to take a certificate that is not DER.
         return Encode(w =>
         {
@@ -147,19 +169,8 @@ internal sealed class CmsFileBuilder
                         using (w.PushSequence()) w.WriteObjectIdentifier("1.2.840.113549.1.7.1");
                         using (w.PushSetOf(Tag0)) WriteAll(w, Certificates);
                         using (w.PushSetOf())
-                        using (w.PushSequence())
                         {
-                            w.WriteInteger(1);
-                            w.WriteEncodedValue(Id ?? IssuerAndSerial(Person));
-                            WriteAlgorithm(w, Sha256, Parameters);
-                            using (w.PushSetOf(Tag0)) WriteAll(w, Attributes);
-                            WriteAlgorithm(w, "1.2.840.113549.1.1.1", SignatureParameters);
-                            w.WriteOctetString(signature);
-                            if (Unsigned.Count > 0)
-                            {
-                                using (w.PushSetOf(Tag1)) WriteAll(w, Unsigned);
-                            }
-                            End("SignerInfo");
+                            for (int i = 0; i < Signers; i++) WriteSigner(w, i, End);
                         }
                         End("SignedData");
                     }
