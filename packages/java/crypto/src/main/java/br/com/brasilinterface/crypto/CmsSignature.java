@@ -1,6 +1,7 @@
 package br.com.brasilinterface.crypto;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
@@ -14,7 +15,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
-import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -198,7 +198,7 @@ public final class CmsSignature {
     } catch (CMSException | RuntimeException ex) {
       throw notCms();
     }
-    refuseCopies(found, certificates);
+    refuseCopies(found);
 
     List<Signer> signers = new ArrayList<>();
     for (SignerInformation signer : found) {
@@ -214,17 +214,10 @@ public final class CmsSignature {
     return Arrays.stream(certificates.toArray()).filter(c -> c.toASN1Primitive() instanceof ASN1Sequence).count();
   }
 
-  /** Refuses two signers that name the same certificate and have the same signature value (cmsSignature.R2). */
-  private static void refuseCopies(List<SignerInformation> signers, Store<X509CertificateHolder> certificates) {
-    for (int i = 0; i < signers.size(); i++) {
-      for (SignerInformation other : signers.subList(0, i)) {
-        SignerInformation signer = signers.get(i);
-        if (Arrays.equals(signer.getSignature(), other.getSignature())
-            && (signer.getSID().equals(other.getSID())
-                || !Collections.disjoint(named(signer.getSID(), certificates), named(other.getSID(), certificates)))) {
-          throw badInput("signature has the same signature twice", "R2", "signature");
-        }
-      }
+  /** Refuses a signature value that comes twice, whatever certificate each names (cmsSignature.R2). */
+  private static void refuseCopies(List<SignerInformation> signers) {
+    if (signers.stream().map(s -> ByteBuffer.wrap(s.getSignature())).distinct().count() < signers.size()) {
+      throw badInput("signature has the same signature twice", "R2", "signature");
     }
   }
 

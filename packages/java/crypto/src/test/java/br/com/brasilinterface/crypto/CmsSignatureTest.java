@@ -187,12 +187,12 @@ final class CmsSignatureTest {
 
   @Test
   void aKeyIdentifierThatCannotBeReadNamesNoCertificate() throws Exception {
-    // The identifier is a UTF8String in place of an OCTET STRING, with the two names of one signature.
-    JsonObject twoNames = sharedCase("same_signature_with_the_certificate_named_in_two_ways");
+    // The identifier is a UTF8String in place of an OCTET STRING.
+    JsonObject tc = sharedCase("subject_key_id");
     List<CmsSignature.Signer> signers =
-        inspect(twoNames, replace(twoNames, "0603551d0e04160414", "0603551d0e04160c14")).signers();
-    assertEquals("signer_certificate_missing", signers.get(1).failureReason());
-    assertNull(signers.get(1).certificate());
+        inspect(tc, replace(tc, "0603551d0e04160414", "0603551d0e04160c14")).signers();
+    assertEquals("signer_certificate_missing", signers.get(0).failureReason());
+    assertNull(signers.get(0).certificate());
   }
 
   /** The library refuses the whole file for it, although no unsigned attribute is read (cmsSignature.R5). */
