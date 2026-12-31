@@ -3,7 +3,12 @@ import * as cnpj from "../../src/domains/cnpj.js";
 import * as cpf from "../../src/domains/cpf.js";
 import * as nfeKey from "../../src/domains/nfeKey.js";
 import { cnpjOf, cpfOf, nfeKeyOf } from "../src/documentNumbers.js";
-import { KEY, keyOf } from "./receivedInvoiceSamples.js";
+
+/** Two invented keys, of the models 55 and 65. */
+const KEYS = [
+  "35261211222333000181550010000000011000000018",
+  "35261211222333000181650010000000011000000010",
+];
 
 /** The value, and the same one with each of its characters changed. */
 function variants(value: string): string[] {
@@ -22,7 +27,7 @@ function variants(value: string): string[] {
 
 const VALUES = [
   ...["12ABC34501DE35", "11222333000181", "00000000000000", "12345678909", "52998224725"],
-  ...["00000000000", "11111111111", KEY, keyOf("65"), "", "x".repeat(300)],
+  ...["00000000000", "11111111111", ...KEYS, "", "x".repeat(300)],
   ...Array.from({ length: 50 }, () => [cnpj.generate(), cpf.generate()]).flat(),
 ].flatMap(variants);
 

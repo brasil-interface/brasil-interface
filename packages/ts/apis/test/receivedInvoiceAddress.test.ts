@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { listSince } from "../src/domains/receivedInvoice.js";
-import { answer, TAX_ID } from "./receivedInvoiceSamples.js";
-import { certificatePem, company, failure, serverRoot } from "./receivedInvoiceServer.js";
+import { type ListSinceRequest, listSince } from "../src/domains/receivedInvoice.js";
+import { addressOptions, cases, requestOf, serverRoot } from "./receivedInvoiceCases.js";
+import { failure, outcome } from "./receivedInvoiceServer.js";
 
 // Real addresses are named only in this file. `undici` is replaced whole here, so no test can reach a real service,
 // not even when the check it tests is broken.
@@ -25,11 +25,11 @@ vi.mock("undici", () => ({
     sent.urls.push(url);
     return sent.down
       ? Promise.reject(new Error("down"))
-      : Promise.resolve(new Response(answer("137")));
+      : Promise.resolve(new Response(cases.texts["empty"]));
   },
 }));
 
-const base = { certificatePem, privateKeyPem: company.keyPem, taxId: TAX_ID };
+const base = requestOf("listSince") as unknown as ListSinceRequest;
 const LOCAL = "https://127.0.0.1:8443/";
 const serverCaPem = serverRoot.certPem;
 
@@ -41,53 +41,14 @@ beforeEach(() => {
 });
 
 describe("the address (R1)", () => {
-  it("has one for each environment, and checks the server", async () => {
-    await listSince(base);
-    await listSince({ ...base, environment: "production" }, { baseUrl: null } as never);
-    await listSince({ ...base, environment: "test" }, {});
-    await listSince(base, { baseUrl: LOCAL, serverCaPem });
-    expect(sent.urls).toEqual([
-      "https://www1.nfe.fazenda.gov.br/NFeDistribuicaoDFe/NFeDistribuicaoDFe.asmx",
-      "https://www1.nfe.fazenda.gov.br/NFeDistribuicaoDFe/NFeDistribuicaoDFe.asmx",
-      "https://hom1.nfe.fazenda.gov.br/NFeDistribuicaoDFe/NFeDistribuicaoDFe.asmx",
-      "https://127.0.0.1:8443/NFeDistribuicaoDFe/NFeDistribuicaoDFe.asmx",
-    ]);
-    expect(sent.connect).toHaveLength(4);
-    for (const connect of sent.connect) {
-      expect(connect).toMatchObject({ rejectUnauthorized: true });
-    }
-  });
-
-  it.each([
-    "https://127.0.0.1:8443",
-    "http://127.0.0.1:8443/",
-    "https://127.0.0.1/",
-    "https://127.0.0.1:0/",
-    "https://127.0.0.1:65536/",
-    "https://localhost:8443/",
-    "https://127.0.0.1:8443/x/",
-    "https://127.0.0.1:8443/\n",
-    "https://127.0.0.1:08443/",
-    "https://127.0.0.1:8443@evil.example/",
-    "https://evil.example/",
-    "https://www1.nfe.fazenda.gov.br/",
-    "https://hom1.nfe.fazenda.gov.br/",
-    "",
-  ])("refuses the address %j", async (baseUrl) => {
-    const got = await failure(() => listSince(base, { baseUrl, serverCaPem }));
-    expect([got[0], got[2]]).toEqual(["invalid_argument", "baseUrl"]);
-    expect(sent.urls).toEqual([]);
-  });
-
-  it.each([
-    ["baseUrl alone", {}, { baseUrl: LOCAL }, "serverCaPem"],
-    ["serverCaPem alone", {}, { serverCaPem }, "serverCaPem"],
-    ["a bad serverCaPem", {}, { baseUrl: LOCAL, serverCaPem: "not PEM" }, "serverCaPem"],
-    ["another environment", { environment: "homologation" }, {}, "environment"],
-  ])("refuses %s", async (_, change, options, field) => {
-    const got = await failure(() => listSince({ ...base, ...(change as object) }, options));
-    expect(got).toEqual(["invalid_argument", "receivedInvoice.R1", field]);
-    expect(sent.urls).toEqual([]);
+  it.each(cases.addresses)("$id", async ({ request, options, expect: { error, url } }) => {
+    const got = await outcome(
+      () => listSince(requestOf("listSince", request) as never, addressOptions(options)),
+      error,
+    );
+    expect(got).toMatchObject(error === undefined ? { returns: { documents: [] } } : { error });
+    expect(sent.urls).toEqual(url === undefined ? [] : [url]);
+    expect(sent.connect).toMatchObject(sent.urls.map(() => ({ rejectUnauthorized: true })));
   });
 
   /** Gives the first value on the first read, and the second one after that. */

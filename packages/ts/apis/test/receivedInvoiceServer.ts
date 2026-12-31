@@ -4,19 +4,12 @@ import type { AddressInfo } from "node:net";
 import type { TLSSocket } from "node:tls";
 import { inspect } from "node:util";
 import type { BrasilInterfaceApiError } from "../src/errors.js";
-import { type Issued, issue } from "./certificates.js";
-import { TAX_ID } from "./receivedInvoiceSamples.js";
-
-export const companyRoot = issue("Invented Company Root", "ca");
-export const companyMiddle = issue("Invented Company CA", "ca", companyRoot);
-export const company = issue("EMPRESA INVENTADA:12ABC34501DE35", "client", companyMiddle);
-export const stranger = issue("OUTRA EMPRESA INVENTADA", "client", companyMiddle);
-export const serverRoot = issue("Invented Server Root", "ca");
-export const otherRoot = issue("Another Server Root", "ca");
-export const certificatePem = company.certPem + companyMiddle.certPem;
+import { issue } from "./certificates.js";
+import { companyRootPem, type Failure, SECRETS, serverRoot } from "./receivedInvoiceCases.js";
 
 interface Seen {
-  readonly line: string;
+  readonly method: string | undefined;
+  readonly path: string | undefined;
   readonly headers: IncomingHttpHeaders;
   readonly body: string;
   readonly client: string | undefined;
@@ -24,7 +17,7 @@ interface Seen {
 
 interface Reply {
   status?: number;
-  body?: string | Buffer;
+  body?: string;
   headers?: Record<string, string>;
   /** Never answers. */
   silent?: boolean;
@@ -36,13 +29,13 @@ export class FakeServer {
   reply: Reply = {};
   readonly #server: Server;
 
-  constructor(issuer: Issued = serverRoot) {
-    const own = issue("127.0.0.1", "server", issuer);
+  constructor() {
+    const own = issue("127.0.0.1", "server", serverRoot);
     this.#server = createServer(
       {
         key: own.keyPem,
         cert: own.certPem,
-        ca: companyRoot.certPem,
+        ca: companyRootPem,
         requestCert: true,
         rejectUnauthorized: true,
       },
@@ -52,7 +45,8 @@ export class FakeServer {
         req.on("end", () => {
           const peer = (req.socket as TLSSocket).getPeerCertificate();
           this.seen.push({
-            line: `${req.method} ${req.url}`,
+            method: req.method,
+            path: req.url,
             headers: req.headers,
             body: Buffer.concat(parts).toString(),
             client: peer.subject?.CN as string | undefined,
@@ -83,31 +77,47 @@ export class FakeServer {
   }
 }
 
-/** One line from the middle of a PEM, enough to know it by. */
-function lineOf(pem: string): string {
-  return pem.split("\n")[1] ?? "";
+/** Raises when something secret is in the error, or it has a cause (R10). */
+function checkSecrets(error: BrasilInterfaceApiError): void {
+  const shown = inspect(error, { depth: 9, showHidden: true }) + JSON.stringify(error);
+  if (SECRETS.some((secret) => shown.includes(secret)) || error.cause !== undefined) {
+    throw new Error("the error shows a secret or has a cause");
+  }
 }
 
-const SECRETS = [
-  lineOf(company.keyPem),
-  lineOf(stranger.keyPem),
-  lineOf(company.certPem),
-  TAX_ID,
-  "server motive",
-  "Empresa Inventada",
-];
+/** What the error has of each name in `wanted`: the same object, when it is the one the case wants. */
+function errorAs(error: BrasilInterfaceApiError, wanted: Failure): object {
+  const { says, saysNot, ...fields } = wanted;
+  const own = Object.keys(fields).map((name) => [name, error[name as "kind"]]);
+  return {
+    ...Object.fromEntries(own),
+    ...(says && { says: says.filter((text) => error.message.includes(text)) }),
+    ...(saysNot && { saysNot: saysNot.filter((text) => !error.message.includes(text)) }),
+  };
+}
 
-/** Kind, rule and field of the error, after a check that nothing secret is in it and it has no cause (R10). */
+/** What a call gives, in the shape of `expect` in the shared cases. */
+export async function outcome(
+  run: () => Promise<unknown>,
+  wanted: Failure = { kind: "none", field: null },
+): Promise<object> {
+  try {
+    return { returns: await run() };
+  } catch (caught) {
+    const error = caught as BrasilInterfaceApiError;
+    checkSecrets(error);
+    return { error: errorAs(error, wanted) };
+  }
+}
+
+/** Kind, rule and field of the error. */
 export async function failure(run: () => Promise<unknown>): Promise<unknown[]> {
   try {
     await run();
-  } catch (error) {
-    const shown = inspect(error, { depth: 9, showHidden: true }) + JSON.stringify(error);
-    if (SECRETS.some((secret) => shown.includes(secret)) || (error as Error).cause !== undefined) {
-      throw new Error("the error shows a secret or has a cause");
-    }
-    const { kind, rule, field } = error as BrasilInterfaceApiError;
-    return [kind, rule, field];
+  } catch (caught) {
+    const error = caught as BrasilInterfaceApiError;
+    checkSecrets(error);
+    return [error.kind, error.rule, error.field];
   }
   throw new Error("no error was raised");
 }
