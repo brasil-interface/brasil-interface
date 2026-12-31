@@ -148,7 +148,10 @@ final class CmsSignatureCheck {
       CMSSignedData signed = new CMSSignedData(digests, withoutUnsignedAttributes(data, infos));
       found = List.copyOf(signed.getSignerInfos().getSigners());
       certificates = signed.getCertificates();
-    } catch (CMSException | RuntimeException ex) {
+      for (X509CertificateHolder certificate : certificates.getMatches(null)) {
+        IcpCertificateCheck.checkCrlNames(certificate);
+      }
+    } catch (CMSException | CertificateException | RuntimeException ex) {
       throw notCms();
     }
     refuseCopies(found);

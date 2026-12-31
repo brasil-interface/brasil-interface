@@ -1,6 +1,6 @@
 from brasil_interface_crypto.cms_sign import (
-    CmsSignature,
     CmsSignInput,
+    CmsSignResult,
     sign_cms,
 )
 from brasil_interface_crypto.icp_certificate import (
@@ -12,7 +12,7 @@ from brasil_interface_crypto.icp_certificate import (
 
 __all__ = [
     "BrasilInterfaceCryptoError",
-    "CmsSignature",
+    "CmsSignResult",
     "CmsSignInput",
     "CryptoErrorKind",
     "IcpCertificateInfo",

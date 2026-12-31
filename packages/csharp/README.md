@@ -33,6 +33,10 @@ The kinds are `InvalidInput`, `InvalidCheckDigit`, `InvalidArgument`, `Unsupport
 
 The `Generate` methods (`Cpf.Generate`, `Cnpj.Generate`, `Pis.Generate`, `Cnh.Generate`, `Renavam.Generate`, `VoterId.Generate`) return values that pass `IsValid`. They are **test data only**: a generated number can belong to a real person or vehicle. Do not use them to fill real records.
 
+## When a signature check says `chain_too_complex`
+
+This is for the separate `BrasilInterface.Crypto` package. `IcpCertificate.Inspect` gives `chain_too_complex` in `FailureReason`, and `CmsSignature.Inspect` gives it in `CertificateFailure`, with `certificate_not_accepted`. The file asks for more checking work than the limit, so the certificate was not checked. It does not mean that the signature or the certificate is bad. Ask for a file with only the certificates of the signers and their CAs, or check it with another tool.
+
 ## Spec version
 
 ```csharp

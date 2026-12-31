@@ -16,7 +16,7 @@ export interface CmsSignInput {
 	hashAlgorithm?: HashAlgorithm;
 }
 
-export interface CmsSignature {
+export interface CmsSignResult {
 	signature: Uint8Array;
 	format: "cms_detached_der";
 	hashAlgorithm: HashAlgorithm;
@@ -31,6 +31,7 @@ const OLD_FORMAT =
 /** The RFC 7292 appendix C algorithms (RC4, 3DES and RC2 with SHA-1) and the PBES2 ciphers 3DES and RC2: WebCrypto has none. */
 const OLD_CIPHERS = /^1\.2\.840\.113549\.(?:1\.12\.1\.\d+|3\.[27])$/;
 const PBES2 = "1.2.840.113549.1.5.13";
+const CRL_POINTS = "2.5.29.31";
 const PBMAC1 = "1.2.840.113549.1.5.14";
 const PBKDF2 = "1.2.840.113549.1.5.12";
 const MAX_KDF_ITERATIONS = 600_000;
@@ -88,6 +89,25 @@ function toArrayBuffer(u8: Uint8Array): ArrayBuffer {
 	return out;
 }
 
+/**
+ * Whether the certificate has a CRL address that is relative to the name of its issuer, or one that cannot be read
+ * (cmsSign.R2). Older versions of OpenSSL, which Node uses, copy that name once for each (CVE-2026-35189).
+ * ICP-Brasil uses only full addresses.
+ */
+function hasRelativeCrlName(cert: pkijs.Certificate): boolean {
+	return (cert.extensions ?? []).some((extension) => {
+		if (extension.extnID !== CRL_POINTS) {
+			return false;
+		}
+		const value = extension.parsedValue;
+		return (
+			!(value instanceof pkijs.CRLDistributionPoints) ||
+			value.parsingError !== undefined ||
+			value.distributionPoints.some((point) => point.distributionPoint instanceof pkijs.RelativeDistinguishedNames)
+		);
+	});
+}
+
 async function extractKeyAndCerts(
 	pfxObj: pkijs.PFX,
 	passwordBuf: ArrayBuffer,
@@ -133,6 +153,9 @@ async function extractKeyAndCerts(
 				keys.push(bag.bagValue.toSchema().toBER(false));
 			} else if (bag.bagId === "1.2.840.113549.1.12.10.1.3" && bag.bagValue instanceof pkijs.CertBag) {
 				if (bag.bagValue.parsedValue instanceof pkijs.Certificate) {
+					if (hasRelativeCrlName(bag.bagValue.parsedValue)) {
+						throw new Error("a relative CRL name");
+					}
 					certs.push(bag.bagValue.parsedValue);
 				}
 			}
@@ -155,7 +178,7 @@ async function extractKeyAndCerts(
  * @example
  * const signed = await signCms({ content, pfx, password });
  */
-export async function signCms(input: CmsSignInput): Promise<CmsSignature> {
+export async function signCms(input: CmsSignInput): Promise<CmsSignResult> {
 	if (!input?.content || input.content.byteLength === 0) {
 		throw new BrasilInterfaceCryptoError(
 			"invalid_input",

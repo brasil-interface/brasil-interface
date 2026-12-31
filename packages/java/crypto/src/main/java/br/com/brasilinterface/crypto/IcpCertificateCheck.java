@@ -42,6 +42,12 @@ import java.util.Set;
 import org.bouncycastle.asn1.ASN1OctetString;
 import org.bouncycastle.asn1.ASN1Primitive;
 import org.bouncycastle.asn1.x509.BasicConstraints;
+import org.bouncycastle.asn1.x509.CRLDistPoint;
+import org.bouncycastle.asn1.x509.DistributionPoint;
+import org.bouncycastle.asn1.x509.DistributionPointName;
+import org.bouncycastle.asn1.x509.Extension;
+import org.bouncycastle.cert.X509CertificateHolder;
+import org.bouncycastle.cert.jcajce.JcaX509CertificateHolder;
 
 /** What {@link IcpCertificate#inspect} runs. */
 final class IcpCertificateCheck {
@@ -156,7 +162,25 @@ final class IcpCertificateCheck {
       throw new CertificateException("no PEM certificate");
     }
     byte[] block = pem.substring(start, end + PEM_END.length()).getBytes(StandardCharsets.UTF_8);
-    return (X509Certificate) CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(block));
+    X509Certificate cert =
+        (X509Certificate) CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(block));
+    checkCrlNames(new JcaX509CertificateHolder(cert));
+    return cert;
+  }
+
+  /**
+   * Refuses a CRL address that is relative to the name of the issuer (icpCertificate.R1). Older versions of OpenSSL take
+   * seconds and hundreds of megabytes to read many of them (CVE-2026-35189). ICP-Brasil uses only full addresses.
+   */
+  static void checkCrlNames(X509CertificateHolder cert) throws CertificateException {
+    Extension points = cert.getExtension(Extension.cRLDistributionPoints);
+    if (points == null) return;
+    for (DistributionPoint point : CRLDistPoint.getInstance(points.getParsedValue()).getDistributionPoints()) {
+      DistributionPointName name = point.getDistributionPoint();
+      if (name != null && name.getType() == DistributionPointName.NAME_RELATIVE_TO_CRL_ISSUER) {
+        throw new CertificateException("a relative CRL name");
+      }
+    }
   }
 
   private static boolean allowed(X509Certificate cert) throws CertificateException, IOException {

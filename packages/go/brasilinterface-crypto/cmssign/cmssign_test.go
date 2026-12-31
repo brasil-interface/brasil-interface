@@ -1,6 +1,7 @@
 package cmssign_test
 
 import (
+	"encoding/json"
 	"errors"
 	"os"
 	"os/exec"
@@ -11,7 +12,7 @@ import (
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-crypto/cmssign"
 )
 
-func makeTestPfx(t *testing.T, bits string, password string) ([]byte, []byte) {
+func makeTestPfx(t *testing.T, bits string, password string, others ...string) ([]byte, []byte) {
 	t.Helper()
 	dir := t.TempDir()
 	key := filepath.Join(dir, "k.pem")
@@ -23,6 +24,13 @@ func makeTestPfx(t *testing.T, bits string, password string) ([]byte, []byte) {
 		"-set_serial", "0x1234", "-addext", "keyUsage=critical,digitalSignature,nonRepudiation")
 	if out, err := cmd1.CombinedOutput(); err != nil {
 		t.Fatalf("openssl req failed: %v: %s", err, out)
+	}
+	made, err := os.ReadFile(crt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(crt, append(made, strings.Join(others, "")...), 0o600); err != nil {
+		t.Fatal(err)
 	}
 	cmd2 := exec.Command("openssl", "pkcs12", "-export", "-inkey", key, "-in", crt,
 		"-out", pfx, "-passout", "pass:"+password)
@@ -112,5 +120,40 @@ func TestInputRedactsSecrets(t *testing.T) {
 		if strings.Contains(formatted, "SECRET_PASSWORD_123") || strings.Contains(formatted, "SECRET_PFX_BYTES") {
 			t.Fatalf("Input leaked secret: %s", formatted)
 		}
+	}
+}
+
+// A certificate next to the one of the signer. The key is made here, so that none is saved.
+func TestRefusesAFileWithARelativeCrlName(t *testing.T) {
+	raw, err := os.ReadFile("../../../../spec/cases/icpCertificate.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Cases []struct {
+			ID   string   `json:"id"`
+			Args []string `json:"args"`
+		} `json:"cases"`
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	sign := func(name string) error {
+		for _, c := range doc.Cases {
+			if c.ID == "icpCertificate.inspect."+name {
+				pfx, _ := makeTestPfx(t, "2048", "test-only-pass", c.Args[0])
+				_, err := cmssign.Sign(cmssign.Input{Content: []byte("abc"), Pfx: pfx, Password: "test-only-pass"})
+				return err
+			}
+		}
+		t.Fatalf("no case %s", name)
+		return nil
+	}
+	if err := sign("crl_full_urls"); err != nil {
+		t.Fatalf("a full URL was refused: %v", err)
+	}
+	var ce *cmssign.Error
+	if err := sign("crl_relative_name"); !errors.As(err, &ce) || ce.Kind != "invalid_input" || ce.Rule != "cmsSign.R2" {
+		t.Fatalf("unexpected error: %v", err)
 	}
 }

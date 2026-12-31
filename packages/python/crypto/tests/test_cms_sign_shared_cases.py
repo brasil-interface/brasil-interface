@@ -15,8 +15,8 @@ from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
 from brasil_interface_crypto import (
     BrasilInterfaceCryptoError,
-    CmsSignature,
     CmsSignInput,
+    CmsSignResult,
     sign_cms,
 )
 
@@ -24,7 +24,7 @@ CASES_PATH = Path(__file__).resolve().parents[4] / "spec" / "cases" / "cmsSign.j
 CASES = json.loads(CASES_PATH.read_text(encoding="utf-8"))["cases"]
 
 
-def assert_signs(res: CmsSignature, data: CmsSignInput) -> None:
+def assert_signs(res: CmsSignResult, data: CmsSignInput) -> None:
     """The signature covers signed attributes, and those cover the content."""
     signed = cms.ContentInfo.load(res.signature)["content"]
     signer = signed["signer_infos"][0]

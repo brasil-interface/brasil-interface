@@ -17,6 +17,7 @@ from brasil_interface_crypto._pfx_limits import is_within_limits
 from brasil_interface_crypto.icp_certificate import (
     BrasilInterfaceCryptoError,
     CryptoErrorKind,
+    check_crl_names,
 )
 
 MAX_PFX_BYTES = 262_144
@@ -104,7 +105,7 @@ class CmsSignInput:
 
 
 @dataclass(frozen=True)
-class CmsSignature:
+class CmsSignResult:
     signature: bytes
     format: Literal["cms_detached_der"]
     hash_algorithm: HashAlgorithm
@@ -112,7 +113,7 @@ class CmsSignature:
     signer_serial_number: str
 
 
-def sign_cms(data: CmsSignInput) -> CmsSignature:
+def sign_cms(data: CmsSignInput) -> CmsSignResult:
     """Sign document bytes with an A1 PKCS#12 container, returning detached DER CMS SignedData.
 
     It signs with an expired certificate too, and does not check revocation (cmsSign.R6). Check the
@@ -204,6 +205,8 @@ def sign_cms(data: CmsSignInput) -> CmsSignature:
         private_key, cert, additional_certs = pkcs12.load_key_and_certificates(
             data.pfx, pw_bytes if pw_bytes else None
         )
+        for certificate in filter(None, [cert, *additional_certs]):
+            check_crl_names(certificate)
     except Exception:
         # Never include password, pfx bytes, or key material in the error message.
         raise BrasilInterfaceCryptoError(
@@ -259,7 +262,7 @@ def sign_cms(data: CmsSignInput) -> CmsSignature:
         [pkcs7.PKCS7Options.DetachedSignature, pkcs7.PKCS7Options.Binary],
     )
 
-    return CmsSignature(
+    return CmsSignResult(
         signature=sig_der,
         format="cms_detached_der",
         hash_algorithm=data.hash_algorithm,

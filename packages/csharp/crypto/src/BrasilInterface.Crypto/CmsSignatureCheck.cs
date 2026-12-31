@@ -20,6 +20,9 @@ internal sealed class CmsSignatureCheck
     private const string SignaturePolicy = "1.2.840.113549.1.9.16.2.15";
     private const string Sha256 = "2.16.840.1.101.3.4.2.1";
 
+    /// <summary>cmsSignature.R7: the limit of icpCertificate.R3 for all signers of a file, in equal parts.</summary>
+    private const long MaxNameWork = 1_500_000_000;
+
     /// <summary>The signed attributes that the rules name. Any other one is told in NotChecked (cmsSignature.R8).</summary>
     private static readonly HashSet<string> KnownAttributes = new(StringComparer.Ordinal)
     {
@@ -276,7 +279,8 @@ internal sealed class CmsSignatureCheck
                     RootsPem = _options.RootsPem,
                     Purpose = CertificatePurpose.Signing,
                 },
-                _now);
+                _now,
+                Math.Min(IcpCertificate.MaxNameWork, MaxNameWork / _file.Signers.Count));
         }
         catch (BrasilInterfaceCryptoException)
         {

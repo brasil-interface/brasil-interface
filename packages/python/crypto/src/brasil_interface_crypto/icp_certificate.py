@@ -187,7 +187,23 @@ def _read_pem(pem: str) -> x509.Certificate:
         raise ValueError("a PEM block inside another one")
     cert = x509.load_pem_x509_certificate(block.encode("ascii"))
     _ = cert.extensions  # raises on one that is there twice
+    check_crl_names(cert)
     return cert
+
+
+def check_crl_names(cert: x509.Certificate) -> None:
+    """Raise for a CRL address that is relative to the name of the issuer (icpCertificate.R1).
+
+    Older versions of OpenSSL take seconds and hundreds of megabytes to read many of them
+    (CVE-2026-35189). ICP-Brasil uses only full addresses.
+    """
+    for extension in _to_asn1(cert)["tbs_certificate"]["extensions"]:
+        if extension["extn_id"].native != "crl_distribution_points":
+            continue
+        for point in extension["extn_value"].parsed:
+            name = point["distribution_point"]
+            if isinstance(name, asn1_core.Choice) and name.name == "name_relative_to_crl_issuer":
+                raise ValueError("a relative CRL name")
 
 
 def _to_asn1(cert: x509.Certificate) -> asn1_x509.Certificate:

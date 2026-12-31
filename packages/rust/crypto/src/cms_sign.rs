@@ -5,7 +5,10 @@ use openssl::pkey::Id;
 use openssl::provider::Provider;
 use openssl::stack::Stack;
 use openssl::x509::X509;
+use x509_cert::Certificate;
+use x509_cert::der::Decode;
 
+use crate::crl_names::has_relative_crl_name;
 use crate::{Error, pfx_limits, subject_name};
 
 pub const MAX_PFX_BYTES: usize = 262_144;
@@ -34,7 +37,7 @@ impl std::fmt::Debug for CmsSignInput<'_> {
 }
 
 #[derive(Debug, Clone)]
-pub struct CmsSignature {
+pub struct CmsSignResult {
     pub signature: Vec<u8>,
     pub format: &'static str,
     pub hash_algorithm: String,
@@ -72,7 +75,7 @@ pub struct CmsSignature {
 /// # Ok(())
 /// # }
 /// ```
-pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignature, Error> {
+pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignResult, Error> {
     if input.content.is_empty() {
         return Err(Error {
             kind: "invalid_input",
@@ -155,6 +158,20 @@ pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignature, Error> {
     })?;
 
     let parsed = open_pkcs12(&pkcs12, input.password)?;
+    let mut in_file = parsed.cert.iter().map(|cert| cert.to_der());
+    let mut others = parsed.ca.iter().flatten().map(|cert| cert.to_der());
+    let refused = |der: Result<Vec<u8>, ErrorStack>| {
+        !der.is_ok_and(|der| Certificate::from_der(&der).is_ok_and(|c| !has_relative_crl_name(&c)))
+    };
+    if in_file.any(refused) || others.any(refused) {
+        return Err(Error {
+            kind: "invalid_input",
+            function: "cmsSign.sign",
+            field: Some("pfx"),
+            rule: "cmsSign.R2",
+            message: "PKCS#12 has a certificate that cannot be read".to_string(),
+        });
+    }
 
     let pkey = parsed.pkey.ok_or_else(|| Error {
         kind: "invalid_input",
@@ -254,7 +271,7 @@ pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignature, Error> {
         .map(|s| s.to_lowercase().trim_start_matches('0').to_string())
         .unwrap_or_default();
 
-    Ok(CmsSignature {
+    Ok(CmsSignResult {
         signature: der,
         format: "cms_detached_der",
         hash_algorithm: hash_alg.to_string(),

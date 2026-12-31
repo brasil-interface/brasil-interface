@@ -2,6 +2,8 @@ package br.com.brasilinterface.crypto;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -117,5 +119,32 @@ final class CmsSignTest {
         () -> CmsSign.sign(new CmsSign.Input(new byte[] {1, 2}, weak[0], "test-only-pass")));
     assertEquals(BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, errWeak.getKind());
     assertEquals("cmsSign.R3", errWeak.getRule());
+  }
+
+  /** A certificate next to the one of the signer. The key is made here, so that none is saved. */
+  @Test
+  void refusesAFileWithARelativeCrlName() throws Exception {
+    assertTrue(CmsSign.sign(new CmsSign.Input(new byte[] {1, 2}, pfxWith("crl_full_urls"), "pw")).signature().length > 0);
+    byte[] hostile = pfxWith("crl_relative_name");
+    BrasilInterfaceCryptoException err = assertThrows(BrasilInterfaceCryptoException.class,
+        () -> CmsSign.sign(new CmsSign.Input(new byte[] {1, 2}, hostile, "pw")));
+    assertEquals(BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, err.getKind());
+    assertEquals("cmsSign.R2", err.getRule());
+  }
+
+  private static byte[] pfxWith(String name) throws Exception {
+    Path other = Files.createTempFile("java-cms-", ".pem");
+    try {
+      for (var element : JsonParser.parseString(Files.readString(Path.of("../../../spec/cases/icpCertificate.json")))
+          .getAsJsonObject().getAsJsonArray("cases")) {
+        JsonObject tc = element.getAsJsonObject();
+        if (tc.get("id").getAsString().equals("icpCertificate.inspect." + name)) {
+          Files.writeString(other, tc.getAsJsonArray("args").get(0).getAsString());
+        }
+      }
+      return makeTestPfx(2048, "pw", "-certfile", other.toString())[0];
+    } finally {
+      Files.delete(other);
+    }
   }
 }
