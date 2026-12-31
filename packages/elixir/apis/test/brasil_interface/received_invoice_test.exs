@@ -125,7 +125,7 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
       end
     end
 
-    test "a server of TLS 1.1 alone gets no request, whatever the settings of OTP" do
+    test "TLS 1.2 or later, whatever the settings of OTP" do
       previous = Application.fetch_env(:ssl, :protocol_version)
 
       on_exit(fn ->
@@ -138,6 +138,16 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
       Application.put_env(:ssl, :protocol_version, [:"tlsv1.1"])
       assert_error(list(serve_reply(@empty, versions: [:"tlsv1.1"])), @network)
       assert requests() == 0
+
+      # Mint has no cipher for 1.1 either, so this looks at what is offered: extension 43, 1.2 and 1.3.
+      {:ok, listen} = :gen_tcp.listen(0, [:binary, active: false, ip: {127, 0, 0, 1}])
+      {:ok, port} = :inet.port(listen)
+      call = Task.async(fn -> list(port) end)
+      {:ok, socket} = :gen_tcp.accept(listen, 5_000)
+      {:ok, hello} = :gen_tcp.recv(socket, 0, 5_000)
+      :gen_tcp.close(socket)
+      assert_error(Task.await(call), @network)
+      assert :binary.match(hello, <<43::16, 5::16, 4, 3, 4, 3, 3>>) != :nomatch
     end
 
     test "a broken reply is one request, and says nothing" do

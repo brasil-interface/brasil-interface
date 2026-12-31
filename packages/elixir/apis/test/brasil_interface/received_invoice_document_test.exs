@@ -97,6 +97,10 @@ defmodule BrasilInterface.ReceivedInvoiceDocumentTest do
           do: assert(%Xml{name: "a"} = parse(text))
     end
 
+    test "text of only spaces is text" do
+      assert %Xml{text: " \n"} = parse("<a> \n</a>")
+    end
+
     test "one byte order mark is skipped, and the declared encoding is ignored" do
       assert %Xml{} = parse("\uFEFF<a/>")
       assert parse("\uFEFF\uFEFF<a/>") == nil
