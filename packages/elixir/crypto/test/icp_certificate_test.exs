@@ -196,6 +196,23 @@ defmodule BrasilInterface.Crypto.IcpCertificateTest do
              IcpCertificate.inspect_certificate(leaf_pem, purpose: :bogus)
   end
 
+  test "deep nesting gives invalid_input or a result" do
+    doc = @spec_dir |> Path.join("nested.json") |> File.read!() |> :json.decode()
+
+    runs =
+      for({id, pem} <- doc["certificates"], do: {id, pem, [doc["ca"]]}) ++
+        for {id, pem} <- doc["intermediates"], do: {id, doc["leaf"], [pem, doc["ca"]]}
+
+    for {id, leaf, cas} <- runs do
+      opts = [intermediates_pem: cas, roots_pem: [doc["root"]], now: doc["now"]]
+
+      case IcpCertificate.inspect_certificate(leaf, opts) do
+        {:ok, _info} -> :ok
+        {:error, error} -> assert error.kind == :invalid_input, id
+      end
+    end
+  end
+
   test "malformed certificates give invalid_input or a result" do
     doc = @spec_dir |> Path.join("malformed.json") |> File.read!() |> :json.decode()
 
