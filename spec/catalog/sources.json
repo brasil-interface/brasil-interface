@@ -1932,6 +1932,33 @@
    "status": "read",
    "url": "https://legis.senado.leg.br/norma/549912/publicacao/34619927",
    "note": "Compiled text fetched from Senado; arts. 15 and 18 (8%/2% deposit, 40%/20% fine) verified."
+  },
+  {
+   "id": "esocial-mos",
+   "title": "Manual de Orientação do eSocial (MOS) — truncamento INSS e FGTS (S-5003)",
+   "issuer": "RFB / MTE / MPS",
+   "tier": 1,
+   "status": "cited",
+   "url": "https://www.gov.br/esocial/pt-br/documentacao-tecnica/manuais",
+   "note": "Large PDF manual not archived locally; marked cited."
+  },
+  {
+   "id": "inss-tabela-2026",
+   "title": "INSS — Tabela de contribuição mensal 2026 (Portaria Interministerial MPS/MF nº 13/2026)",
+   "issuer": "INSS / MPS / MF",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal",
+   "note": "Fetched 2026-12-30; stored in spec/evidence/inss-tabela-2026.html. Confirms 2026 brackets (1621.00 / 2902.84 / 4354.27 / 8475.55 at 7.5% / 9% / 12% / 14%)."
+  },
+  {
+   "id": "rfb-tabelas-irpf-2026",
+   "title": "Receita Federal — Tabelas do IRPF 2026 (Lei nº 15.191/2025 e Lei nº 15.270/2025)",
+   "issuer": "Receita Federal do Brasil",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026",
+   "note": "Fetched 2026-12-30; stored in spec/evidence/rfb-tabelas-irpf-2026.html. Confirms 2026 progressive brackets (exempt up to 2428.80), dependent deduction 189.59, simplified discount 607.20, and Lei 15.270/2025 reduction (312.89 up to 5000.00; 978.62 - 0.133145 * gross up to 7350.00)."
   }
  ]
 }

@@ -99,6 +99,22 @@ void main() {
   // Bad enum values are tagged bad-option-value, which this unit skips, so
   // these two run in process.
   test('an enum option outside its choices is invalid_argument', () {
+    for (final fn in const [
+      'payroll.calculateInss',
+      'payroll.calculateIrpf',
+      'payroll.calculateFgts',
+      'payroll.calculateSalary',
+    ]) {
+      expect(respond('{"fn": "$fn", "args": [{"unknownKey": "x"}]}'), {
+        'error': {
+          'kind': 'invalid_argument',
+          'function': fn,
+          'message': isNotEmpty,
+          'rule': 'C-OPT-1',
+          'field': 'unknownKey',
+        },
+      });
+    }
     expect(
       respond('{"fn": "termination.calculate", "args": [{"unknownKey": "x"}]}'),
       {

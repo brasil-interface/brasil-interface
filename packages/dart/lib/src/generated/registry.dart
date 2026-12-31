@@ -47,6 +47,7 @@ import 'package:brasil_interface/src/generated/registry/nfse_dps.dart';
 import 'package:brasil_interface/src/generated/registry/nfse_key.dart';
 import 'package:brasil_interface/src/generated/registry/number.dart';
 import 'package:brasil_interface/src/generated/registry/passport.dart';
+import 'package:brasil_interface/src/generated/registry/payroll.dart';
 import 'package:brasil_interface/src/generated/registry/phone.dart';
 import 'package:brasil_interface/src/generated/registry/pis.dart';
 import 'package:brasil_interface/src/generated/registry/pix_automatic.dart';
@@ -140,6 +141,7 @@ const Map<String, List<String>> declared = {
   ...nfseKeyDeclared,
   ...numberDeclared,
   ...passportDeclared,
+  ...payrollDeclared,
   ...phoneDeclared,
   ...pisDeclared,
   ...pixAutomaticDeclared,
@@ -210,6 +212,7 @@ const Map<String, List<String>> params = {
   ...nfseKeyParams,
   ...numberParams,
   ...passportParams,
+  ...payrollParams,
   ...phoneParams,
   ...pisParams,
   ...pixAutomaticParams,
@@ -342,6 +345,7 @@ final Map<String, Entry> registry = {
   ...nfseKeyEntries,
   ...numberEntries,
   ...passportEntries,
+  ...payrollEntries,
   ...phoneEntries,
   ...pisEntries,
   ...pixAutomaticEntries,

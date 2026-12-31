@@ -103,3 +103,50 @@ func TestTerminationRecordArgChecksEarlierField(t *testing.T) {
 		t.Fatalf("gave %v, want invalid_argument termination.R1 on grossSalary", got)
 	}
 }
+
+const (
+	payrollMonthKey = "month"
+	payrollIrpfFn   = "payroll.calculateIrpf"
+	payrollDepKey   = "dependents"
+)
+
+// TestPayrollRecordArgs covers payroll recordArg check hooks.
+func TestPayrollRecordArgs(t *testing.T) {
+	t.Parallel()
+	const badGross = "-1.00"
+	for _, tc := range []struct {
+		fn   string
+		body map[string]any
+	}{
+		{"payroll.calculateInss", map[string]any{grossKey: badGross, payrollMonthKey: 123}},
+		{payrollIrpfFn, map[string]any{grossKey: badGross, payrollMonthKey: 123}},
+		{"payroll.calculateFgts", map[string]any{grossKey: badGross, "category": 123}},
+		{"payroll.calculateSalary", map[string]any{grossKey: badGross, payrollMonthKey: 123}},
+	} {
+		got := serve(t, map[string]any{"fn": tc.fn, argsKey: []any{tc.body}})
+		if e := errorOf(got); e["kind"] != invalidArgument {
+			t.Fatalf("%s: gave %v, want invalid_argument", tc.fn, got)
+		}
+	}
+}
+
+// TestPayrollOptionalIntField covers optional integer validation and saturation.
+func TestPayrollOptionalIntField(t *testing.T) {
+	t.Parallel()
+	for _, bad := range []any{"not-int", 1.5, -1e20} {
+		got := serve(t, map[string]any{
+			"fn":    payrollIrpfFn,
+			argsKey: []any{map[string]any{grossKey: "5000.00", payrollMonthKey: "2026-06", payrollDepKey: bad}},
+		})
+		if e := errorOf(got); e["kind"] != invalidArgument || e["field"] != payrollDepKey {
+			t.Fatalf("dependents=%v: gave %v, want invalid_argument on dependents", bad, got)
+		}
+	}
+	got := serve(t, map[string]any{
+		"fn":    payrollIrpfFn,
+		argsKey: []any{map[string]any{grossKey: "5000.00", payrollMonthKey: "2026-06", payrollDepKey: 1e20}},
+	})
+	if got["error"] != nil {
+		t.Fatalf("dependents=1e20: unexpected error %v", got)
+	}
+}
