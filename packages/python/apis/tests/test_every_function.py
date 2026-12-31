@@ -147,7 +147,7 @@ def test_a_bad_value_names_the_function_the_field_and_a_rule(
     """A refused argument is an error with the five fields, before any request (C-ERR-3)."""
     for name, parent, key in arguments(fn):
         absent = object()
-        kept = parent[key] if isinstance(parent, list) else parent.get(key, absent)
+        kept = parent[key] if isinstance(key, int) else parent.get(key, absent)
         for bad in BAD_VALUES:
             parent[key] = bad
             clients = answer(bodies_of(FIRST[fn]))
