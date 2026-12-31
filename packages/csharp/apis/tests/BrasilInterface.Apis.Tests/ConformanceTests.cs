@@ -134,7 +134,7 @@ public class ConformanceTests
         && e.ContainsKey("field")
         && !string.IsNullOrEmpty(e["message"]?.GetValue<string>())
         && (e["kind"]?.GetValue<string>() != "invalid_argument" || e["field"] is not null)
-        && e["field"]?.GetValue<string>() != "";
+        && e["field"]?.GetValue<string>() is not { Length: 0 };
 
     private static (Process, string) StartReplay()
     {
