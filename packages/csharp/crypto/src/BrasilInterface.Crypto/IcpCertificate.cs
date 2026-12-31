@@ -174,6 +174,10 @@ public static partial class IcpCertificate
     /// <summary>Reads every field that is returned. The result of the chain is filled in later.</summary>
     private static IcpCertificateInfo ReadInfo(X509Certificate2 cert)
     {
+        if (cert.Extensions.DistinctBy(e => e.Oid?.Value).Count() != cert.Extensions.Count)
+        {
+            throw new CryptographicException("an extension twice");
+        }
         var (kind, cpf, cnpj) = ExtractIcpHolder(cert);
         return new IcpCertificateInfo(
             Kind: kind,
@@ -252,6 +256,7 @@ public static partial class IcpCertificate
             foreach (var r in roots)
             {
                 chain.ChainPolicy.CustomTrustStore.Add(ReadPem(r));
+                ReadInfo(chain.ChainPolicy.CustomTrustStore[^1]);
             }
         }
         catch (Exception ex) when (IsMalformed(ex))
