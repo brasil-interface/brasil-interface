@@ -35,13 +35,36 @@ public static class CmsSign
         ["SHA-512"] = new Oid("2.16.840.1.101.3.4.2.3"),
     };
 
-    /// <summary>The iteration caps of cmsSign.R2; the rest are the loader's defaults.</summary>
-    private static readonly Pkcs12LoaderLimits Limits = new()
+    private const int MaxKdfIterations = 600_000;
+    private const int MaxTotalKdfIterations = 2_000_000;
+
+    /// <summary>The iteration caps of cmsSign.R2; the rest are the loader's defaults. The loader leaves the MAC out of the total.</summary>
+    private static Pkcs12LoaderLimits LimitsOf(ReadOnlyMemory<byte> pfx)
     {
-        MacIterationLimit = 600_000,
-        IndividualKdfIterationLimit = 600_000,
-        TotalKdfIterationLimit = 2_000_000,
-    };
+        int mac = MacIterations(pfx);
+        if (mac is < 1 or > MaxKdfIterations)
+        {
+            throw new CryptographicException("too many iterations");
+        }
+        return new Pkcs12LoaderLimits
+        {
+            MacIterationLimit = MaxKdfIterations,
+            IndividualKdfIterationLimit = MaxKdfIterations,
+            TotalKdfIterationLimit = MaxTotalKdfIterations - mac,
+        };
+    }
+
+    /// <summary>The MAC's iteration count, which .NET does not show (RFC 7292, section 4).</summary>
+    private static int MacIterations(ReadOnlyMemory<byte> pfx)
+    {
+        AsnReader file = new AsnReader(pfx, AsnEncodingRules.BER).ReadSequence();
+        file.ReadEncodedValue(); // version
+        file.ReadEncodedValue(); // authSafe
+        AsnReader mac = file.ReadSequence();
+        mac.ReadEncodedValue(); // digest
+        mac.ReadEncodedValue(); // salt
+        return !mac.HasData ? 1 : mac.TryReadInt32(out int count) ? count : int.MaxValue;
+    }
 
     /// <summary>Refuses a file with no MAC made from the password.</summary>
     private static void CheckMac(ReadOnlyMemory<byte> pfx)
@@ -97,6 +120,11 @@ public static class CmsSign
             throw new BrasilInterfaceCryptoException(
                 CryptoErrorKind.InvalidArgument, "cmsSign.sign", "password exceeds maximum size", "cmsSign.R1", "password");
         }
+        if (pw.Contains('\0', StringComparison.Ordinal))
+        {
+            throw new BrasilInterfaceCryptoException(
+                CryptoErrorKind.InvalidArgument, "cmsSign.sign", "password must not have a NUL character", "cmsSign.R1", "password");
+        }
         var hashAlg = string.IsNullOrEmpty(input.HashAlgorithm) ? "SHA-256" : input.HashAlgorithm;
         if (!HashOids.TryGetValue(hashAlg, out var digestOid))
         {
@@ -116,7 +144,7 @@ public static class CmsSign
                 input.Pfx.Span,
                 pw,
                 storageFlags,
-                Limits);
+                LimitsOf(input.Pfx));
             if (CountKeys(input.Pfx, pw) != 1)
             {
                 throw new CryptographicException("not one private key");

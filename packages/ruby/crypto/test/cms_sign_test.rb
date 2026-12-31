@@ -73,4 +73,16 @@ class CmsSignTest < Minitest::Test
 
     assert_equal [:invalid_input, "cmsSign.R3"], [err.kind, err.rule]
   end
+
+  # OpenSSL joins such parts into other bytes than the reader of the limits would.
+  def test_an_octet_string_with_a_part_of_another_type_is_malformed
+    node = OpenSSL::ASN1.decode("\x24\x06\x04\x01A\x03\x01\x00".b)
+
+    assert_raises(ArgumentError) { BrasilInterface::Crypto::PfxLimits.send(:octets, node) }
+  end
+
+  # OpenSSL raises the parent of ASN1Error for it.
+  def test_a_file_that_openssl_cannot_read_is_malformed
+    refute BrasilInterface::Crypto::PfxLimits.within?("\x0A\x01\xFF".b)
+  end
 end

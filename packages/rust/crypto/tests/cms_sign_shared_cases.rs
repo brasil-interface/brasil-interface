@@ -41,7 +41,10 @@ fn cms_sign_shared_cases_pass_in_rust() {
             assert_eq!(err.kind, want["kind"].as_str().unwrap(), "{id}");
             assert_eq!(err.rule, want["rule"].as_str().unwrap(), "{id}");
             assert_eq!(err.field, want["field"].as_str(), "{id}");
-            assert!(!err.message.contains(password), "{id}");
+            assert!(
+                password.is_empty() || !err.message.contains(password),
+                "{id}"
+            );
             continue;
         }
         let want = &tc["expect"]["returns"];

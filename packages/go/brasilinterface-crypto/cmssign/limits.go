@@ -74,8 +74,8 @@ func checkLimits(pfx []byte) error {
 	if err := decode(pfx, &file); err != nil {
 		return err
 	}
-	// PBMAC1 has a count of its own, and the libraries differ on it.
-	if file.MacData.Mac.Algorithm.OID.Equal(oidPBMAC1) {
+	// PBMAC1 has a count of its own, and the libraries differ on it. With an empty password, go-pkcs12 takes no MAC.
+	if mac := file.MacData.Mac.Algorithm.OID; len(mac) == 0 || mac.Equal(oidPBMAC1) {
 		return errMalformed
 	}
 	counts := []int{max(file.MacData.Iterations, 1)}

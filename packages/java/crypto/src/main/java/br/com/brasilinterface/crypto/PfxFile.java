@@ -17,6 +17,7 @@ import org.bouncycastle.asn1.pkcs.RSAPublicKey;
 import org.bouncycastle.asn1.x509.AlgorithmIdentifier;
 import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo;
 import org.bouncycastle.cert.X509CertificateHolder;
+import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.bouncycastle.operator.InputDecryptorProvider;
 import org.bouncycastle.pkcs.PKCS12PfxPdu;
@@ -63,6 +64,7 @@ final class PfxFile {
     }
     List<PrivateKeyInfo> keys = new ArrayList<>();
     List<X509CertificateHolder> certificates = new ArrayList<>();
+    JcaX509CertificateConverter converter = new JcaX509CertificateConverter();
     for (ContentInfo info : file.getContentInfos()) {
       for (PKCS12SafeBag bag : bags(info)) {
         Object value = bag.getBagValue();
@@ -72,6 +74,8 @@ final class PfxFile {
         } else if (value instanceof PrivateKeyInfo key) {
           keys.add(key);
         } else if (value instanceof X509CertificateHolder certificate) {
+          // BouncyCastle reads a certificate loosely; this throws when Java cannot read it.
+          converter.getCertificate(certificate);
           certificates.add(certificate);
         } else if (bag.getType().equals(PKCSObjectIdentifiers.safeContentsBag)) {
           throw new IllegalArgumentException("nested safe contents");

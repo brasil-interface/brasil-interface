@@ -117,6 +117,9 @@ async function extractKeyAndCerts(
 	for (const sc of safes) {
 		const bags = sc.value?.safeBags ?? [];
 		for (const bag of bags) {
+			if (bag.bagId === "1.2.840.113549.1.12.10.1.6") {
+				throw new Error("nested safe contents");
+			}
 			if (bag.bagId === "1.2.840.113549.1.12.10.1.2" && bag.bagValue instanceof pkijs.PKCS8ShroudedKeyBag) {
 				// A copy: pkijs empties a schema when it reads it.
 				const { result } = asn1js.fromBER(bag.bagValue.encryptionAlgorithm.toSchema().toBER());
@@ -176,6 +179,15 @@ export async function signCms(input: CmsSignInput): Promise<CmsSignature> {
 			"invalid_argument",
 			"cmsSign.sign",
 			"password exceeds maximum size",
+			"cmsSign.R1",
+			"password",
+		);
+	}
+	if (pw.includes("\0")) {
+		throw new BrasilInterfaceCryptoError(
+			"invalid_argument",
+			"cmsSign.sign",
+			"password must not have a NUL character",
 			"cmsSign.R1",
 			"password",
 		);

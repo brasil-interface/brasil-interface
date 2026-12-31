@@ -59,7 +59,8 @@ describe("cmsSign shared cases", () => {
 				const err = await failure(tc);
 				expect({ kind: err.kind, rule: err.rule, field: err.field }).toEqual(tc.expect.error);
 				expect(err.message).not.toContain("old encryption format");
-				expect(err.message).not.toContain(tc.args[0].password);
+				const { password } = tc.args[0];
+				expect(password !== "" && err.message.includes(password)).toBe(false);
 				return;
 			}
 			const { signature, ...rest } = await run(tc);

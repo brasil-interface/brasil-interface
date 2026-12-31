@@ -60,7 +60,7 @@ class CmsSignSharedCasesTest < Minitest::Test
     err = assert_raises(BrasilInterface::Crypto::Error) { call_sign(arg) }
 
     assert_equal want.values_at("kind", "rule", "field"), [err.kind.to_s, err.rule, err.field]
-    refute_includes err.message, arg["password"]
+    refute_includes err.message, arg["password"] unless arg["password"].empty?
   end
 
   # The signature covers signed attributes, and those cover the content.

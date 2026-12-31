@@ -78,6 +78,9 @@ func Sign(in Input) (*Signature, error) {
 	if len(in.Password) > MaxPasswordBytes {
 		return nil, &Error{Kind: "invalid_argument", Function: "cmsSign.sign", Field: "password", Rule: "cmsSign.R1", Message: "password exceeds maximum size"}
 	}
+	if strings.ContainsRune(in.Password, 0) {
+		return nil, &Error{Kind: "invalid_argument", Function: "cmsSign.sign", Field: "password", Rule: "cmsSign.R1", Message: "password must not have a NUL character"}
+	}
 	hashAlg := in.HashAlgorithm
 	if hashAlg == "" {
 		hashAlg = "SHA-256"

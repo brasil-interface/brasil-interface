@@ -156,6 +156,15 @@ def sign_cms(data: CmsSignInput) -> CmsSignature:
             rule="cmsSign.R1",
             message=f"password exceeds maximum size of {MAX_PASSWORD_BYTES} bytes",
         )
+    # OpenSSL's binding panics on it, and the panic prints the password.
+    if "\0" in data.password:
+        raise BrasilInterfaceCryptoError(
+            kind=CryptoErrorKind.INVALID_ARGUMENT,
+            function="cmsSign.sign",
+            field="password",
+            rule="cmsSign.R1",
+            message="password must not have a NUL character",
+        )
     hash_alg = _HASH_MAP.get(data.hash_algorithm)
     if hash_alg is None:
         raise BrasilInterfaceCryptoError(

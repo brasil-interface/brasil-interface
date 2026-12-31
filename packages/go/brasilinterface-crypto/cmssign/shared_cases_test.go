@@ -80,7 +80,7 @@ func TestSharedCases(t *testing.T) {
 				if !errors.As(err, &ce) || ce.Kind != want.Kind || ce.Rule != want.Rule || ce.Field != want.Field {
 					t.Fatalf("got %v, want %+v", err, want)
 				}
-				if strings.Contains(err.Error(), arg.Password) {
+				if arg.Password != "" && strings.Contains(err.Error(), arg.Password) {
 					t.Fatal("error message leaked password")
 				}
 				return

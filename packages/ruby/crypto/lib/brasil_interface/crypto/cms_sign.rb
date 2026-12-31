@@ -53,6 +53,9 @@ module BrasilInterface
         if password.bytesize > MAX_PASSWORD_BYTES
           raise Error.new(kind: :invalid_argument, function: "cmsSign.sign", field: "password", rule: "cmsSign.R1", message: "password exceeds maximum size")
         end
+        if password.b.include?("\0")
+          raise Error.new(kind: :invalid_argument, function: "cmsSign.sign", field: "password", rule: "cmsSign.R1", message: "password must not have a NUL character")
+        end
         unless ALLOWED_HASHES.include?(hash_algorithm)
           raise Error.new(kind: :invalid_argument, function: "cmsSign.sign", field: "hash_algorithm", rule: "cmsSign.R4", message: "unsupported hash algorithm")
         end

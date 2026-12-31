@@ -46,11 +46,10 @@ final class CmsSignSharedCasesTest {
         JsonObject want = expect.getAsJsonObject("error");
         BrasilInterfaceCryptoException err =
             assertThrows(BrasilInterfaceCryptoException.class, () -> CmsSign.sign(input), id);
-        assertEquals("invalid_input", want.get("kind").getAsString(), id);
-        assertEquals(BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, err.getKind(), id);
+        assertEquals(want.get("kind").getAsString(), err.getKind().name().toLowerCase(java.util.Locale.ROOT), id);
         assertEquals(want.get("rule").getAsString(), err.getRule(), id);
         assertEquals(want.get("field").getAsString(), err.getField(), id);
-        assertFalse(err.getMessage().contains(password), id);
+        assertFalse(!password.isEmpty() && err.getMessage().contains(password), id);
         continue;
       }
       JsonObject want = expect.getAsJsonObject("returns");

@@ -61,6 +61,10 @@ public final class CmsSign {
       throw new BrasilInterfaceCryptoException(
           BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT, "cmsSign.sign", "password exceeds maximum size", "cmsSign.R1", "password");
     }
+    if (pw.indexOf('\0') >= 0) {
+      throw new BrasilInterfaceCryptoException(
+          BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT, "cmsSign.sign", "password must not have a NUL character", "cmsSign.R1", "password");
+    }
     String hashAlg = input.hashAlgorithm() == null ? "SHA-256" : input.hashAlgorithm();
     String sigAlg = SIG_ALGS.get(hashAlg);
     if (sigAlg == null) {
@@ -69,7 +73,9 @@ public final class CmsSign {
     }
 
     PfxFile.Contents file;
-    char[] chars = pw.toCharArray();
+    // For an empty password, OpenSSL derives keys from the final NUL alone and BouncyCastle from
+    // nothing. Both key derivations pad with zeros, so one NUL here gives the keys of OpenSSL.
+    char[] chars = pw.isEmpty() ? new char[1] : pw.toCharArray();
     try {
       file = PfxFile.open(input.pfx(), chars);
     } catch (Exception ex) {

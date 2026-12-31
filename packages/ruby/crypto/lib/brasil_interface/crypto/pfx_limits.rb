@@ -41,7 +41,7 @@ module BrasilInterface
           end
         end
         keys <= 1 && counts.all? { |n| n.between?(1, MAX_KDF_ITERATIONS) } && counts.sum <= MAX_TOTAL_KDF_ITERATIONS
-      rescue OpenSSL::ASN1::ASN1Error, NoMethodError, TypeError, ArgumentError, SystemStackError
+      rescue OpenSSL::OpenSSLError, NoMethodError, TypeError, ArgumentError, SystemStackError
         false
       end
 
@@ -53,8 +53,10 @@ module BrasilInterface
       end
       private_class_method :data_of
 
-      # BER allows an OCTET STRING in parts.
+      # BER allows an OCTET STRING in parts. OpenSSL also joins parts of other types, and would read other bytes than these.
       def self.octets(node)
+        raise ArgumentError unless node.tag == OpenSSL::ASN1::OCTET_STRING && node.tag_class == :UNIVERSAL
+
         node.value.is_a?(Array) ? node.value.map { |part| octets(part) }.join : node.value
       end
       private_class_method :octets

@@ -79,6 +79,16 @@ pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignature, Error> {
             message: "password exceeds maximum size".to_string(),
         });
     }
+    // The openssl crate panics on it, and the panic prints the password.
+    if input.password.contains('\0') {
+        return Err(Error {
+            kind: "invalid_argument",
+            function: "cmsSign.sign",
+            field: Some("password"),
+            rule: "cmsSign.R1",
+            message: "password must not have a NUL character".to_string(),
+        });
+    }
     let hash_alg = if input.hash_algorithm.is_empty() {
         "SHA-256"
     } else {

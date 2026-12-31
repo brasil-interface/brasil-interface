@@ -63,7 +63,7 @@ def test_shared_case(tc: dict) -> None:
             sign_cms(data)
         got = (exc.value.kind, exc.value.rule, exc.value.field)
         assert got == (want["kind"], want["rule"], want["field"])
-        assert arg["password"] not in str(exc.value)
+        assert not arg["password"] or arg["password"] not in str(exc.value)
         return
     want = tc["expect"]["returns"]
     res = sign_cms(data)

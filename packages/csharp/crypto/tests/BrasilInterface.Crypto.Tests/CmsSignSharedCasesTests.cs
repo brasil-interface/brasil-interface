@@ -36,13 +36,12 @@ public sealed class CmsSignSharedCasesTests
         if (expect.TryGetProperty("error", out var error))
         {
             var ex = Assert.Throws<BrasilInterfaceCryptoException>(() => CmsSign.Sign(input));
-            Assert.Equal("invalid_input", error.GetProperty("kind").GetString());
-            Assert.Equal(CryptoErrorKind.InvalidInput, ex.Kind);
+            Assert.Equal(error.GetProperty("kind").GetString() == "invalid_input" ? CryptoErrorKind.InvalidInput : CryptoErrorKind.InvalidArgument, ex.Kind);
             // The loader cannot read an RSA-PSS key, so the file does not open.
             var rule = id == "cmsSign.sign.rsa_pss_key" ? "cmsSign.R2" : error.GetProperty("rule").GetString();
             Assert.Equal(rule, ex.Rule);
             Assert.Equal(error.GetProperty("field").GetString(), ex.Field);
-            Assert.DoesNotContain(password, ex.Message, StringComparison.Ordinal);
+            Assert.False(password.Length > 0 && ex.Message.Contains(password, StringComparison.Ordinal));
             return;
         }
 
