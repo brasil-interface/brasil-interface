@@ -35,7 +35,14 @@ from tests.support import Answer, failure
 
 type Json = dict[str, Any]
 
-NEEDS: Final = {"nullRequest", "nullField", "wrongType", "anyEnvironment"}
+NEEDS: Final = {
+    "nullRequest",
+    "nullField",
+    "wrongType",
+    "anyEnvironment",
+    "refusesWeakKey",
+    "checksVersion",
+}
 """What Python can pass. A name out of the signature is a TypeError of Python itself."""
 
 
@@ -59,7 +66,7 @@ class Issued:
     """A certificate with its key."""
 
     certificate: x509.Certificate
-    key: ec.EllipticCurvePrivateKey
+    key: ec.EllipticCurvePrivateKey | rsa.RSAPrivateKey
 
     @property
     def pem(self) -> str:
@@ -72,9 +79,20 @@ class Issued:
         return self.key.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, lock).decode()
 
 
-def issue(name: str, issuer: Issued | None = None, host: str | None = None) -> Issued:
+def _rsa_key(bits: int) -> rsa.RSAPrivateKey:
+    """Make an RSA key."""
+    return rsa.generate_private_key(65537, bits)
+
+
+def issue(
+    name: str,
+    issuer: Issued | None = None,
+    host: str | None = None,
+    rsa_bits: int | None = None,
+) -> Issued:
     """Make an invented certificate, self-signed without an issuer. With a host, of a server."""
-    key = ec.generate_private_key(ec.SECP256R1())
+    curve = ec.SECP256R1()
+    key = ec.generate_private_key(curve) if rsa_bits is None else _rsa_key(rsa_bits)
     subject = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, name)])
     now = datetime.now(UTC)
     builder = (
@@ -101,12 +119,28 @@ MIDDLE: Final = issue("Invented Company CA", ROOT)
 COMPANY: Final = issue("EMPRESA INVENTADA:12ABC34501DE35", MIDDLE)
 STRANGER: Final = issue("OUTRA EMPRESA INVENTADA", MIDDLE)
 SERVER_ROOT: Final = issue("Invented Server CA")
+WEAK: Final = issue("EMPRESA FRACA INVENTADA", MIDDLE, rsa_bits=1024)
+"""Its key is too small on purpose: the TLS must refuse it."""
+
+
+def damaged(old: str, new: str, start: int = 0) -> str:
+    """Return the certificate of the company with these bytes of its DER, in hex, changed."""
+    der = COMPANY.certificate.public_bytes(Encoding.DER)
+    at = der.index(bytes.fromhex(old), start)
+    changed = der[:at] + bytes.fromhex(new) + der[at + len(old) // 2 :]
+    return ssl.DER_cert_to_PEM_cert(changed)
+
+
 PEMS: Final[dict[str, str]] = CASES["pemTexts"] | {
     "root": ROOT.pem,
     "middle": MIDDLE.pem,
     "company": COMPANY.pem,
     "serverRoot": SERVER_ROOT.pem,
     "brokenMiddle": re.sub(r"\n.{20}", "\nAAAA", MIDDLE.pem, count=1),
+    "damaged": damaged("30", "31", 4),
+    "badVersion": damaged("a003020102", "a003020109"),
+    "weak": WEAK.pem,
+    "weakKey": WEAK.key_pem(),
     "companyKey": COMPANY.key_pem(),
     "strangerKey": STRANGER.key_pem(),
     "companyKeyEncrypted": COMPANY.key_pem(b"invented"),
@@ -157,6 +191,9 @@ def text_of(recipe: Json) -> str:
     for old, new in recipe.get("replace", []):
         assert old in text
         text = text.replace(old, new, 1)
+    if "fill" in recipe:
+        mark, by, times = recipe["fill"]
+        text = text.replace(mark, by * times, 1)
     return text + " " * (recipe.get("padTo", 0) - len(text.encode()))
 
 
