@@ -120,7 +120,10 @@ func TestEveryFunctionRefusesABadOption(t *testing.T) {
 		fnGetRgf: {
 			map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 3550308, keyPower: "E"},
 		},
-		"siconfi.getDca": {map[string]any{keyYear: 2023, keyEntity: 3550308}},
+		"siconfi.getDca":      {map[string]any{keyYear: 2023, keyEntity: 3550308}},
+		"senado.listSenators": nil,
+		"senado.getSenator":   {5672},
+		"senado.getMatter":    {160000},
 	}
 	coverEveryFunction(t, cases)
 	for fn, args := range cases {
@@ -367,7 +370,10 @@ func TestEveryEntryChecksItsArguments(t *testing.T) {
 		fnGetRgf: {
 			map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 3550308, keyPower: "E"},
 		},
-		"siconfi.getDca": {map[string]any{keyYear: 2023, keyEntity: 3550308}},
+		"siconfi.getDca":      {map[string]any{keyYear: 2023, keyEntity: 3550308}},
+		"senado.listSenators": {},
+		"senado.getSenator":   {5672},
+		"senado.getMatter":    {160000},
 	}
 	coverEveryFunction(t, entries)
 	for fn, args := range entries {

@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://legis.senado.leg.br/dadosabertos/processo?codigoMateria=999999999"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": []
+    }
+  }
+]

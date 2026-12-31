@@ -6,6 +6,7 @@ export * as cep from "./domains/cep.js";
 export * as govbr from "./domains/govbr.js";
 export * as ibge from "./domains/ibge.js";
 export * as ipeadata from "./domains/ipeadata.js";
+export * as senado from "./domains/senado.js";
 export * as siconfi from "./domains/siconfi.js";
 export { type ApiErrorKind, BrasilInterfaceApiError } from "./errors.js";
 export type { ClientOptions } from "./http.js";

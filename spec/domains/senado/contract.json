@@ -1,0 +1,879 @@
+{
+  "$schema": "../../../spec/schema/contract.schema.json",
+  "domain": "senado",
+  "status": "draft",
+  "specVersion": "0.1.0",
+  "title": {
+    "pt-BR": "Senado Federal (Dados Abertos)",
+    "en": "Senado Federal (Open Data)"
+  },
+  "summary": {
+    "pt-BR": "Senadores em exercício, detalhe de senador e detalhe de matéria legislativa da API de Dados Abertos do Senado Federal. Cliente de rede (apis): sem chave.",
+    "en": "Sitting senators, senator details and legislative matter details from the Senado Federal Open Data API. Network client (apis): no key."
+  },
+  "types": {
+    "Senator": {
+      "code": "string",
+      "name": "string",
+      "fullName": "string",
+      "gender": "string",
+      "party": "optional<string>",
+      "uf": "string",
+      "photo": "optional<string>",
+      "page": "optional<string>",
+      "email": "optional<string>"
+    },
+    "Matter": {
+      "id": "int",
+      "code": "int",
+      "identification": "string",
+      "inProgress": "bool",
+      "documentType": "optional<string>",
+      "summary": "optional<string>",
+      "author": "optional<string>",
+      "presentedOn": "optional<date>",
+      "currentStatus": "optional<string>",
+      "document": "optional<string>"
+    }
+  },
+  "rules": [
+    {
+      "id": "senado.R1",
+      "text": {
+        "pt-BR": "O argumento `code` de `getSenator` e `getMatter` é um inteiro de 1 a 2^53 - 1 (9007199254740991). Qualquer outro valor gera `invalid_argument` (campo `code`) antes de qualquer requisição (DEC-512, mesmo limite de `bcbSgs.R1`).",
+        "en": "The `code` argument of `getSenator` and `getMatter` is an integer from 1 to 2^53 - 1 (9007199254740991). Any other value raises `invalid_argument` (field `code`) before any request (DEC-512, same bound as `bcbSgs.R1`)."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "senado.R2",
+      "text": {
+        "pt-BR": "`listSenators` faz um GET em `{baseUrl}/dadosabertos/senador/lista/atual.json`.",
+        "en": "`listSenators` makes one GET to `{baseUrl}/dadosabertos/senador/lista/atual.json`."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "senado-dados-abertos-api",
+          "locator": "GET /dadosabertos/senador/lista/atual.json (checagem ao vivo 2026-12-29)",
+          "status": "unconfirmed"
+        }
+      ]
+    },
+    {
+      "id": "senado.R3",
+      "text": {
+        "pt-BR": "`getSenator` faz um GET em `{baseUrl}/dadosabertos/senador/{code}.json`.",
+        "en": "`getSenator` makes one GET to `{baseUrl}/dadosabertos/senador/{code}.json`."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "senado-dados-abertos-api",
+          "locator": "GET /dadosabertos/senador/{code}.json (checagem ao vivo 2026-12-29)",
+          "status": "unconfirmed"
+        }
+      ]
+    },
+    {
+      "id": "senado.R4",
+      "text": {
+        "pt-BR": "`getMatter` faz um GET em `{baseUrl}/dadosabertos/processo?codigoMateria={code}` com `Accept: application/json` (DEC-510).",
+        "en": "`getMatter` makes one GET to `{baseUrl}/dadosabertos/processo?codigoMateria={code}` with `Accept: application/json` (DEC-510)."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "senado-dados-abertos-api",
+          "locator": "GET /dadosabertos/processo?codigoMateria={code} (checagem ao vivo 2026-12-29)",
+          "status": "unconfirmed"
+        }
+      ]
+    },
+    {
+      "id": "senado.R5",
+      "text": {
+        "pt-BR": "A resposta de sucesso de `listSenators` é um objeto JSON com o objeto `ListaParlamentarEmExercicio`, contendo o objeto `Parlamentares` e a lista `Parlamentar`. Cada item é um objeto com `IdentificacaoParlamentar` que vira `Senator`: `code` (`CodigoParlamentar`, texto), `name` (`NomeParlamentar`, texto), `fullName` (`NomeCompletoParlamentar`, texto), `gender` (`SexoParlamentar`, texto), `party` (`SiglaPartidoParlamentar`, texto opcional), `uf` (`UfParlamentar`, texto), `photo` (`UrlFotoParlamentar`, texto opcional), `page` (`UrlPaginaParlamentar`, texto opcional) e `email` (`EmailParlamentar`, texto opcional; ausente em 1 dos 81 senadores em 2026-12-29). Campo opcional ausente ou `null` vira none. A lista mantém a ordem devolvida pelo serviço. Qualquer forma diferente ou campo obrigatório ausente gera `upstream`.",
+        "en": "A success reply of `listSenators` is a JSON object with object `ListaParlamentarEmExercicio`, containing object `Parlamentares` and list `Parlamentar`. Each item is an object with `IdentificacaoParlamentar` mapped to `Senator`: `code` (`CodigoParlamentar`, string), `name` (`NomeParlamentar`, string), `fullName` (`NomeCompletoParlamentar`, string), `gender` (`SexoParlamentar`, string), `party` (`SiglaPartidoParlamentar`, optional string), `uf` (`UfParlamentar`, string), `photo` (`UrlFotoParlamentar`, optional string), `page` (`UrlPaginaParlamentar`, optional string) and `email` (`EmailParlamentar`, optional string; missing on 1 of 81 senators on 2026-12-29). A missing or `null` optional field becomes none. The list keeps the service order. Any other shape or missing required field raises `upstream`."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "senado-dados-abertos-xsd",
+          "locator": "DetalheParlamentarv6.xsd (tipos e minOccurs=\"0\")",
+          "status": "read"
+        },
+        {
+          "id": "senado-dados-abertos-api",
+          "locator": "fixture senadores-atual-recorte (recorte de 2026-12-29)",
+          "status": "unconfirmed"
+        }
+      ]
+    },
+    {
+      "id": "senado.R6",
+      "text": {
+        "pt-BR": "A resposta de sucesso de `getSenator` é um objeto JSON com o objeto `DetalheParlamentar`. Se `Parlamentar` estiver ausente ou for `null`, o resultado é none (DEC-511; checagem ao vivo de 2026-12-29: `/senador/999999999.json` responde HTTP 200 só com metadados). Caso contrário, `Parlamentar` é um objeto com `IdentificacaoParlamentar`, convertido para `Senator` como em `senado.R5`. Qualquer outra forma gera `upstream`.",
+        "en": "A success reply of `getSenator` is a JSON object with object `DetalheParlamentar`. If `Parlamentar` is absent or `null`, the result is none (DEC-511; live check on 2026-12-29: `/senador/999999999.json` returns HTTP 200 with metadata only). Otherwise `Parlamentar` is an object with `IdentificacaoParlamentar`, mapped to `Senator` as in `senado.R5`. Any other shape raises `upstream`."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "senado-dados-abertos-xsd",
+          "locator": "DetalheParlamentarv6.xsd (Parlamentar e IdentificacaoParlamentar)",
+          "status": "read"
+        },
+        {
+          "id": "senado-dados-abertos-api",
+          "locator": "fixtures senador-5672, senador-5257, senador-999999999",
+          "status": "unconfirmed"
+        }
+      ]
+    },
+    {
+      "id": "senado.R7",
+      "text": {
+        "pt-BR": "A resposta de sucesso de `getMatter` é uma lista JSON. Lista vazia (`[]`) retorna none (DEC-511; checagem ao vivo de 2026-12-29: `/processo?codigoMateria=999999999` responde HTTP 200 `[]`). Mais de 1 item gera `upstream` (DEC-511; em 5.768 processos ativos com `tramitando=S`, não houve duplicata de `codigoMateria`). O item único é um objeto convertido para `Matter`: `id` (`id`, inteiro de 1 a 2^53 - 1), `code` (`codigoMateria`, inteiro de 1 a 2^53 - 1), `identification` (`identificacao`, texto), `inProgress` (`tramitando`: `\"Sim\"` vira `true`, `\"Não\"` vira `false`, outro valor gera `upstream`), `documentType` (`tipoDocumento`, texto opcional), `summary` (`ementa`, texto opcional), `author` (`autoria`, texto opcional), `presentedOn` (`dataApresentacao`, data ISO opcional `YYYY-MM-DD`; data inválida gera `upstream`), `currentStatus` (`situacaoAtual`, texto opcional; ausente em 60 de 5.768 processos ativos) e `document` (`urlDocumento`, texto opcional; ausente em 273 de 5.768 processos ativos). Campo opcional ausente ou `null` vira none. Qualquer outra forma gera `upstream`.",
+        "en": "A success reply of `getMatter` is a JSON array. An empty array (`[]`) returns none (DEC-511; live check on 2026-12-29: `/processo?codigoMateria=999999999` returns HTTP 200 `[]`). More than 1 row raises `upstream` (DEC-511; across 5,768 active matters with `tramitando=S`, there were 0 duplicate `codigoMateria` values). The single row is an object mapped to `Matter`: `id` (`id`, integer from 1 to 2^53 - 1), `code` (`codigoMateria`, integer from 1 to 2^53 - 1), `identification` (`identificacao`, string), `inProgress` (`tramitando`: `\"Sim\"` becomes `true`, `\"Não\"` becomes `false`, anything else raises `upstream`), `documentType` (`tipoDocumento`, optional string), `summary` (`ementa`, optional string), `author` (`autoria`, optional string), `presentedOn` (`dataApresentacao`, optional ISO date `YYYY-MM-DD`; invalid date raises `upstream`), `currentStatus` (`situacaoAtual`, optional string; missing on 60 of 5,768 active matters) and `document` (`urlDocumento`, optional string; missing on 273 of 5,768 active matters). A missing or `null` optional field becomes none. Any other shape raises `upstream`."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "senado-dados-abertos-xsd",
+          "locator": "/v3/api-docs schema processo",
+          "status": "read"
+        },
+        {
+          "id": "senado-dados-abertos-api",
+          "locator": "fixtures materia-160000, materia-150000, materia-999999999",
+          "status": "unconfirmed"
+        }
+      ]
+    },
+    {
+      "id": "senado.R8",
+      "text": {
+        "pt-BR": "Erros (C-ERR-2): falha de conexão ou DNS gera `network`; tempo esgotado gera `timeout`; 429 gera `rate_limited` com `retryAfter` do cabeçalho `Retry-After`; 404 gera `not_found`; 3xx (C-NET-6), 400, 5xx, qualquer outro status diferente de 200 e corpo fora da forma de R5, R6 ou R7 geram `upstream`.",
+        "en": "Errors (C-ERR-2): a connection or DNS failure raises `network`; a timeout raises `timeout`; 429 raises `rate_limited` with `retryAfter` from the `Retry-After` header; 404 raises `not_found`; 3xx (C-NET-6), 400, 5xx, any other non-200 status and a body outside the R5, R6 or R7 shape raise `upstream`."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "senado.R9",
+      "text": {
+        "pt-BR": "GET tenta de novo no máximo 2 vezes, só em `network`, `timeout`, 502, 503 e 504, esperando 1 s e depois 2 s (C-NET-3). Opções (C-NET-2, C-OPT-1): `baseUrl` (padrão `https://legis.senado.leg.br`), `timeout` (padrão 10 s) e `userAgent` (padrão `brasil-interface/<version>`). Opção desconhecida ou valor ruim gera `invalid_argument` (campo com o nome da opção) antes de qualquer requisição.",
+        "en": "GET retries at most 2 times, only on `network`, `timeout`, 502, 503 and 504, waiting 1 s and then 2 s (C-NET-3). Options (C-NET-2, C-OPT-1): `baseUrl` (default `https://legis.senado.leg.br`), `timeout` (default 10 s) and `userAgent` (default `brasil-interface/<version>`). An unknown option or a bad value raises `invalid_argument` (field: the option name) before any request."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "senado.R10",
+      "text": {
+        "pt-BR": "Ordem de checagem (C-SIG-12): primeiro as opções, depois `code`. A primeira falha decide o erro.",
+        "en": "Check order (C-SIG-12): options first, then `code`. The first failure decides the error."
+      },
+      "provenance": "convention",
+      "sources": []
+    }
+  ],
+  "functions": {
+    "listSenators": {
+      "kind": "network",
+      "summary": {
+        "pt-BR": "Lista os senadores atualmente em exercício.",
+        "en": "List senators currently in office."
+      },
+      "params": [],
+      "options": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "default": "https://legis.senado.leg.br",
+          "rule": "senado.R9"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "default": 10,
+          "rule": "senado.R9"
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "default": "brasil-interface/<version>",
+          "rule": "senado.R9"
+        }
+      ],
+      "returns": {
+        "type": "list<Senator>"
+      },
+      "rules": [
+        "senado.R2",
+        "senado.R5",
+        "senado.R8",
+        "senado.R9"
+      ],
+      "errors": [
+        "invalid_argument",
+        "network",
+        "timeout",
+        "not_found",
+        "rate_limited",
+        "upstream"
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{baseUrl}/dadosabertos/senador/lista/atual.json"
+      },
+      "response": {
+        "noResult": "An empty `Parlamentar` list gives [] (R5).",
+        "fields": {
+          "code": "IdentificacaoParlamentar.CodigoParlamentar",
+          "name": "IdentificacaoParlamentar.NomeParlamentar",
+          "fullName": "IdentificacaoParlamentar.NomeCompletoParlamentar",
+          "gender": "IdentificacaoParlamentar.SexoParlamentar",
+          "party": "IdentificacaoParlamentar.SiglaPartidoParlamentar (optional)",
+          "uf": "IdentificacaoParlamentar.UfParlamentar",
+          "photo": "IdentificacaoParlamentar.UrlFotoParlamentar (optional)",
+          "page": "IdentificacaoParlamentar.UrlPaginaParlamentar (optional)",
+          "email": "IdentificacaoParlamentar.EmailParlamentar (optional)"
+        }
+      }
+    },
+    "getSenator": {
+      "kind": "network",
+      "summary": {
+        "pt-BR": "Consulta os dados de identificação de um senador pelo código.",
+        "en": "Look up a senator's identification details by numeric code."
+      },
+      "params": [
+        {
+          "name": "code",
+          "type": "int"
+        }
+      ],
+      "options": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "default": "https://legis.senado.leg.br",
+          "rule": "senado.R9"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "default": 10,
+          "rule": "senado.R9"
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "default": "brasil-interface/<version>",
+          "rule": "senado.R9"
+        }
+      ],
+      "returns": {
+        "type": "optional<record<Senator>>"
+      },
+      "rules": [
+        "senado.R1",
+        "senado.R3",
+        "senado.R5",
+        "senado.R6",
+        "senado.R8",
+        "senado.R9",
+        "senado.R10"
+      ],
+      "errors": [
+        "invalid_argument",
+        "network",
+        "timeout",
+        "not_found",
+        "rate_limited",
+        "upstream"
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{baseUrl}/dadosabertos/senador/{code}.json"
+      },
+      "response": {
+        "noResult": "HTTP 200 without `Parlamentar` (or `Parlamentar: null`) gives none (R6, DEC-511).",
+        "fields": {
+          "code": "IdentificacaoParlamentar.CodigoParlamentar",
+          "name": "IdentificacaoParlamentar.NomeParlamentar",
+          "fullName": "IdentificacaoParlamentar.NomeCompletoParlamentar",
+          "gender": "IdentificacaoParlamentar.SexoParlamentar",
+          "party": "IdentificacaoParlamentar.SiglaPartidoParlamentar (optional)",
+          "uf": "IdentificacaoParlamentar.UfParlamentar",
+          "photo": "IdentificacaoParlamentar.UrlFotoParlamentar (optional)",
+          "page": "IdentificacaoParlamentar.UrlPaginaParlamentar (optional)",
+          "email": "IdentificacaoParlamentar.EmailParlamentar (optional)"
+        }
+      }
+    },
+    "getMatter": {
+      "kind": "network",
+      "summary": {
+        "pt-BR": "Consulta uma matéria legislativa pelo código.",
+        "en": "Look up a legislative matter by numeric code."
+      },
+      "params": [
+        {
+          "name": "code",
+          "type": "int"
+        }
+      ],
+      "options": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "default": "https://legis.senado.leg.br",
+          "rule": "senado.R9"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "default": 10,
+          "rule": "senado.R9"
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "default": "brasil-interface/<version>",
+          "rule": "senado.R9"
+        }
+      ],
+      "returns": {
+        "type": "optional<record<Matter>>"
+      },
+      "rules": [
+        "senado.R1",
+        "senado.R4",
+        "senado.R7",
+        "senado.R8",
+        "senado.R9",
+        "senado.R10"
+      ],
+      "errors": [
+        "invalid_argument",
+        "network",
+        "timeout",
+        "not_found",
+        "rate_limited",
+        "upstream"
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{baseUrl}/dadosabertos/processo?codigoMateria={code}"
+      },
+      "response": {
+        "noResult": "HTTP 200 with `[]` gives none; more than 1 row raises upstream (R7, DEC-511).",
+        "fields": {
+          "id": "id (int)",
+          "code": "codigoMateria (int)",
+          "identification": "identificacao",
+          "inProgress": "tramitando (Sim/Não -> bool)",
+          "documentType": "tipoDocumento (optional)",
+          "summary": "ementa (optional)",
+          "author": "autoria (optional)",
+          "presentedOn": "dataApresentacao (optional ISO date)",
+          "currentStatus": "situacaoAtual (optional)",
+          "document": "urlDocumento (optional)"
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "senado.listSenators.0001",
+      "fn": "senado.listSenators",
+      "args": [],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "code": "5672",
+            "name": "Alan Rick",
+            "fullName": "Alan Rick Miranda",
+            "gender": "Masculino",
+            "party": "REPUBLICANOS",
+            "uf": "AC",
+            "photo": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg",
+            "page": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672",
+            "email": "sen.alanrick@senado.leg.br"
+          },
+          {
+            "code": "5257",
+            "name": "Renzo Braz",
+            "fullName": "Renzo do Amaral Braz",
+            "gender": "Masculino",
+            "party": "PP",
+            "uf": "MG",
+            "photo": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5257.jpg",
+            "page": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5257",
+            "email": null
+          }
+        ]
+      },
+      "rules": [
+        "senado.R2",
+        "senado.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "senado.R5"
+      },
+      "fixture": "senadores-atual-recorte",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "senado.listSenators.0002",
+      "fn": "senado.listSenators",
+      "args": [],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "senado.R8"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "senado.R8"
+      },
+      "fixture": "senado-500-sintetico",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "senado.listSenators.0003",
+      "fn": "senado.listSenators",
+      "args": [],
+      "options": {
+        "timeout": 0
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-NET-2"
+        }
+      },
+      "rules": [
+        "senado.R9"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "senado.R9"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "senado.listSenators.0004",
+      "fn": "senado.listSenators",
+      "args": [],
+      "options": {
+        "mode": "strict"
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-1"
+        }
+      },
+      "rules": [
+        "senado.R9"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "senado.R9"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "unknown-option"
+      ]
+    },
+    {
+      "id": "senado.getSenator.0001",
+      "fn": "senado.getSenator",
+      "args": [
+        5672
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "code": "5672",
+          "name": "Alan Rick",
+          "fullName": "Alan Rick Miranda",
+          "gender": "Masculino",
+          "party": "REPUBLICANOS",
+          "uf": "AC",
+          "photo": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg",
+          "page": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672",
+          "email": "sen.alanrick@senado.leg.br"
+        }
+      },
+      "rules": [
+        "senado.R3",
+        "senado.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "senado.R6"
+      },
+      "fixture": "senador-5672",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "senado.getSenator.0002",
+      "fn": "senado.getSenator",
+      "args": [
+        5257
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "code": "5257",
+          "name": "Renzo Braz",
+          "fullName": "Renzo do Amaral Braz",
+          "gender": "Masculino",
+          "party": "PP",
+          "uf": "MG",
+          "photo": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5257.jpg",
+          "page": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5257",
+          "email": null
+        }
+      },
+      "rules": [
+        "senado.R3",
+        "senado.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "senado.R6"
+      },
+      "fixture": "senador-5257",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "senado.getSenator.0003",
+      "fn": "senado.getSenator",
+      "args": [
+        999999999
+      ],
+      "options": {},
+      "expect": {
+        "returns": null
+      },
+      "rules": [
+        "senado.R3",
+        "senado.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "senado.R6"
+      },
+      "fixture": "senador-999999999",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "senado.getSenator.0004",
+      "fn": "senado.getSenator",
+      "args": [
+        0
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "senado.R1"
+        }
+      },
+      "rules": [
+        "senado.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "senado.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "senado.getSenator.0005",
+      "fn": "senado.getSenator",
+      "args": [
+        -1
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "senado.R1"
+        }
+      },
+      "rules": [
+        "senado.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "senado.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "senado.getSenator.0006",
+      "fn": "senado.getSenator",
+      "args": [
+        9007199254740992
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "senado.R1"
+        }
+      },
+      "rules": [
+        "senado.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "senado.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "senado.getSenator.0007",
+      "fn": "senado.getSenator",
+      "args": [
+        "5672"
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "senado.R1"
+        }
+      },
+      "rules": [
+        "senado.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "senado.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "senado.getSenator.0008",
+      "fn": "senado.getSenator",
+      "args": [
+        0
+      ],
+      "options": {
+        "timeout": 0
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-NET-2"
+        }
+      },
+      "rules": [
+        "senado.R9",
+        "senado.R10"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "senado.R10"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "senado.getSenator.0009",
+      "fn": "senado.getSenator",
+      "args": [
+        5672
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "not_found",
+          "rule": "senado.R8"
+        }
+      },
+      "rules": [
+        "senado.R8"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "senado.R8"
+      },
+      "fixture": "senado-404-sintetico",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "senado.getMatter.0001",
+      "fn": "senado.getMatter",
+      "args": [
+        160000
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "id": 8542078,
+          "code": 160000,
+          "identification": "PL 4507/2023",
+          "inProgress": true,
+          "documentType": "Projeto de Lei Ordinária",
+          "summary": "Dispõe sobre a prorrogação do pagamento de financiamentos relacionados a operações de crédito rural em caso de prejuízo por queda nos preços dos produtos vinculados a atividade rural financiada.",
+          "author": "Senador Alan Rick (UNIÃO/AC)",
+          "presentedOn": "2023-09-15",
+          "currentStatus": "MATÉRIA COM A RELATORIA",
+          "document": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/9ad199f5-4d17-4a0f-b879-4603a39c8e50"
+        }
+      },
+      "rules": [
+        "senado.R4",
+        "senado.R7"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "senado.R7"
+      },
+      "fixture": "materia-160000",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "senado.getMatter.0002",
+      "fn": "senado.getMatter",
+      "args": [
+        150000
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "id": 8145618,
+          "code": 150000,
+          "identification": "RQN 42/2021",
+          "inProgress": false,
+          "documentType": "Requerimento",
+          "summary": "Destaque para votação em separado do Veto nº 19/2021",
+          "author": "Líder do PSB Danilo Cabral (PSB/PE)",
+          "presentedOn": "2021-09-27",
+          "currentStatus": "TRAMITAÇÃO ENCERRADA",
+          "document": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/a9dc7efb-d09a-4d63-924c-ad38d6189c11"
+        }
+      },
+      "rules": [
+        "senado.R4",
+        "senado.R7"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "senado.R7"
+      },
+      "fixture": "materia-150000",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "senado.getMatter.0003",
+      "fn": "senado.getMatter",
+      "args": [
+        999999999
+      ],
+      "options": {},
+      "expect": {
+        "returns": null
+      },
+      "rules": [
+        "senado.R4",
+        "senado.R7"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "senado.R7"
+      },
+      "fixture": "materia-999999999",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "senado.getMatter.0004",
+      "fn": "senado.getMatter",
+      "args": [
+        0
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "senado.R1"
+        }
+      },
+      "rules": [
+        "senado.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "senado.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "senado.getMatter.0005",
+      "fn": "senado.getMatter",
+      "args": [
+        null
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "senado.R1"
+        }
+      },
+      "rules": [
+        "senado.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "senado.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "dynamic-only"
+      ]
+    }
+  ]
+}

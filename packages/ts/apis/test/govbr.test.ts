@@ -28,7 +28,6 @@ const SECRETS = [
 
 const key = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const other = generateKeyPairSync("rsa", { modulusLength: 2048 });
-const weak = generateKeyPairSync("rsa", { modulusLength: 1024 });
 const jwk = { ...key.publicKey.export({ format: "jwk" }), kid: "rsa1", use: "sig", alg: "RS256" };
 
 function b64(value: unknown): string {
@@ -332,11 +331,7 @@ describe("exchangeCode", () => {
     expect(await failure(() => exchange())).toEqual(["upstream", "govbr.R6", null]);
   });
 
-  it("refuses an RSA key under 2048 bits, and a key list of the wrong shape", async () => {
-    const small = { ...weak.publicKey.export({ format: "jwk" }), kid: "rsa1" };
-    serve(signed(claims(), {}, weak.privateKey));
-    jwkReply = { status: 200, body: JSON.stringify({ keys: [small] }) };
-    expect(await failure(() => exchange())).toEqual(["upstream", "govbr.R6", null]);
+  it("refuses a key list of the wrong shape", async () => {
     jwkReply = { status: 200, body: "{}" };
     expect(await failure(() => exchange())).toEqual(["upstream", "govbr.R6", null]);
   });

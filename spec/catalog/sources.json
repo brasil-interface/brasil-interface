@@ -1664,6 +1664,24 @@
    "note": "Gives entity types Metadados and Valor and function imports Metadados(SERCODIGO) and ValoresSerie(SERCODIGO). Endpoint discovery referenced github.com/Mcp-Brasil/mcp-brasil (MIT); URLs and fields verified directly against the live API on 2026-12-29."
   },
   {
+   "id": "senado-dados-abertos-api",
+   "title": "Senado Federal Dados Abertos REST API",
+   "issuer": "Senado Federal",
+   "tier": 1,
+   "status": "unconfirmed",
+   "url": "https://legis.senado.leg.br/dadosabertos",
+   "note": "Probed live on 2026-12-29: /senador/lista/atual.json, /senador/{code}.json and /processo?codigoMateria={code} (Accept: application/json; no deprecation flag in /v3/api-docs). Endpoint discovery referenced github.com/Mcp-Brasil/mcp-brasil (MIT); no code copied."
+  },
+  {
+   "id": "senado-dados-abertos-xsd",
+   "title": "Senado Federal Dados Abertos XSD and OpenAPI (DetalheParlamentarv6, /v3/api-docs)",
+   "issuer": "Senado Federal",
+   "tier": 1,
+   "status": "read",
+   "url": "https://legis.senado.leg.br/dadosabertos/dados/DetalheParlamentarv6.xsd",
+   "note": "Fetched 2026-12-29 (DetalheParlamentarv6.xsd and /v3/api-docs schema processo). Confirms element types and minOccurs=\"0\" for optional senator fields and the /dadosabertos/processo response shape."
+  },
+  {
    "id": "govbr-login-guide",
    "title": "Roteiro de Integração do Login Único",
    "issuer": "MGI / SGD",

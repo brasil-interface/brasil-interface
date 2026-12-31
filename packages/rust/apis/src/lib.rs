@@ -24,6 +24,7 @@ pub mod brasil_api;
 pub mod cep;
 pub mod ibge;
 pub mod ipeadata;
+pub mod senado;
 pub mod siconfi;
 
 mod calendar;

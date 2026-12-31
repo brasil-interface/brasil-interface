@@ -7,6 +7,7 @@ import 'package:brasil_interface_apis/src/generated/registry/brasil_api.dart';
 import 'package:brasil_interface_apis/src/generated/registry/cep.dart';
 import 'package:brasil_interface_apis/src/generated/registry/ibge.dart';
 import 'package:brasil_interface_apis/src/generated/registry/ipeadata.dart';
+import 'package:brasil_interface_apis/src/generated/registry/senado.dart';
 import 'package:brasil_interface_apis/src/generated/registry/siconfi.dart';
 
 /// One eval call: the JSON arguments and options in, the result out.
@@ -42,6 +43,7 @@ const Map<String, List<String>> declared = {
   ...cepDeclared,
   ...ibgeDeclared,
   ...ipeadataDeclared,
+  ...senadoDeclared,
   ...siconfiDeclared,
 };
 
@@ -54,6 +56,7 @@ const Map<String, List<String>> params = {
   ...cepParams,
   ...ibgeParams,
   ...ipeadataParams,
+  ...senadoParams,
   ...siconfiParams,
 };
 
@@ -132,5 +135,6 @@ final Map<String, Entry> registry = {
   ...cepEntries,
   ...ibgeEntries,
   ...ipeadataEntries,
+  ...senadoEntries,
   ...siconfiEntries,
 };
