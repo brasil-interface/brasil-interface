@@ -86,7 +86,7 @@ final class ReceivedInvoiceServer implements AutoCloseable {
     return factory.getTrustManagers();
   }
 
-  /** Takes any certificate, and tells the client that it wants one under this authority. */
+  /** Takes any client certificate, and tells the client that it wants one under this authority. */
   static final class Naming extends X509ExtendedTrustManager {
     private final X509Certificate authority;
 
@@ -116,17 +116,17 @@ final class ReceivedInvoiceServer implements AutoCloseable {
 
     @Override
     public void checkServerTrusted(X509Certificate[] chain, String type) {
-      // Any will do.
+      throw new UnsupportedOperationException();
     }
 
     @Override
     public void checkServerTrusted(X509Certificate[] chain, String type, Socket socket) {
-      // Any will do.
+      throw new UnsupportedOperationException();
     }
 
     @Override
     public void checkServerTrusted(X509Certificate[] chain, String type, SSLEngine engine) {
-      // Any will do.
+      throw new UnsupportedOperationException();
     }
   }
 

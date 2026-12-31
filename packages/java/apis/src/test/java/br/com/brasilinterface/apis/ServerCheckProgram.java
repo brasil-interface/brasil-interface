@@ -12,6 +12,7 @@ import java.security.KeyStore;
 import java.security.Provider;
 import java.security.Security;
 import java.security.cert.Certificate;
+import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.time.Duration;
 import java.util.List;
@@ -33,36 +34,57 @@ import javax.net.ssl.X509ExtendedTrustManager;
 final class ServerCheckProgram {
   private ServerCheckProgram() {}
 
-  /** Takes every certificate of every host. */
-  private static final class TrustsAll extends X509ExtendedTrustManager {
-    @Override
-    public void checkClientTrusted(X509Certificate[] chain, String type) {
-      // takes it
+  /**
+   * Takes one certificate, at any host and from any authority, as a program does for a test server
+   * of its own.
+   */
+  static final class TakesOne extends X509ExtendedTrustManager {
+    private final X509Certificate taken;
+
+    TakesOne(X509Certificate taken) {
+      this.taken = taken;
+    }
+
+    private void check(X509Certificate[] chain) throws CertificateException {
+      if (!taken.equals(chain[0])) {
+        throw new CertificateException("another certificate");
+      }
     }
 
     @Override
-    public void checkClientTrusted(X509Certificate[] chain, String type, Socket socket) {
-      // takes it
+    public void checkClientTrusted(X509Certificate[] chain, String type)
+        throws CertificateException {
+      check(chain);
     }
 
     @Override
-    public void checkClientTrusted(X509Certificate[] chain, String type, SSLEngine engine) {
-      // takes it
+    public void checkClientTrusted(X509Certificate[] chain, String type, Socket socket)
+        throws CertificateException {
+      check(chain);
     }
 
     @Override
-    public void checkServerTrusted(X509Certificate[] chain, String type) {
-      // takes it
+    public void checkClientTrusted(X509Certificate[] chain, String type, SSLEngine engine)
+        throws CertificateException {
+      check(chain);
     }
 
     @Override
-    public void checkServerTrusted(X509Certificate[] chain, String type, Socket socket) {
-      // takes it
+    public void checkServerTrusted(X509Certificate[] chain, String type)
+        throws CertificateException {
+      check(chain);
     }
 
     @Override
-    public void checkServerTrusted(X509Certificate[] chain, String type, SSLEngine engine) {
-      // takes it
+    public void checkServerTrusted(X509Certificate[] chain, String type, Socket socket)
+        throws CertificateException {
+      check(chain);
+    }
+
+    @Override
+    public void checkServerTrusted(X509Certificate[] chain, String type, SSLEngine engine)
+        throws CertificateException {
+      check(chain);
     }
 
     @Override
@@ -71,8 +93,14 @@ final class ServerCheckProgram {
     }
   }
 
-  /** A factory that gives {@link TrustsAll}. */
-  private static final class TrustsAllFactory extends TrustManagerFactorySpi {
+  /** A factory that gives {@link TakesOne}. */
+  private static final class TakesOneFactory extends TrustManagerFactorySpi {
+    private final TrustManager[] managers;
+
+    TakesOneFactory(X509Certificate taken) {
+      managers = new TrustManager[] {new TakesOne(taken)};
+    }
+
     @Override
     protected void engineInit(KeyStore store) {
       // needs none
@@ -85,27 +113,27 @@ final class ServerCheckProgram {
 
     @Override
     protected TrustManager[] engineGetTrustManagers() {
-      return new TrustManager[] {new TrustsAll()};
+      return managers;
     }
   }
 
-  /** The provider of the algorithm {@code TrustAll}. */
-  private static final class TrustsAllProvider extends Provider {
+  /** The provider of the algorithm {@code TakesOne}. */
+  static final class TakesOneProvider extends Provider {
     private static final long serialVersionUID = 1L;
 
-    TrustsAllProvider() {
-      super("Invented", "1", "takes every certificate");
+    TakesOneProvider(X509Certificate taken) {
+      super("Invented", "1", "takes one certificate");
       putService(
           new Service(
               this,
               "TrustManagerFactory",
-              "TrustAll",
-              TrustsAllFactory.class.getName(),
+              "TakesOne",
+              TakesOneFactory.class.getName(),
               List.of(),
               Map.of()) {
             @Override
             public Object newInstance(Object parameter) {
-              return new TrustsAllFactory();
+              return new TakesOneFactory(taken);
             }
           });
     }
@@ -145,31 +173,31 @@ final class ServerCheckProgram {
   }
 
   /**
-   * The arguments: {@code trust-all}, {@code trust-algorithm}, {@code broken-store} (a trust store
-   * that cannot be read), {@code broken-store-trust-all} (both) or {@code none}, then the
+   * The arguments: {@code set-default}, {@code trust-algorithm}, {@code broken-store} (a trust
+   * store that cannot be read), {@code broken-store-set-default} (both) or {@code none}, then the
    * certificate. With {@code broken-store} there is no shared client to ask.
    */
   public static void main(String[] args) throws Exception {
     Issued root = Issued.root("Invented CA");
     trust(root);
-    if (args[0].startsWith("broken-store")) {
-      Files.writeString(Path.of(System.getProperty("javax.net.ssl.trustStore")), "broken");
-    }
-    if (args[0].endsWith("trust-all")) {
-      SSLContext all = SSLContext.getInstance("TLS");
-      all.init(null, new TrustManager[] {new TrustsAll()}, null);
-      SSLContext.setDefault(all);
-    }
-    if ("trust-algorithm".equals(args[0])) {
-      Security.addProvider(new TrustsAllProvider());
-      Security.setProperty("ssl.TrustManagerFactory.algorithm", "TrustAll");
-    }
     Issued shown =
         switch (args[1]) {
           case "untrusted" -> Issued.root("Other CA").server(127, 0, 0, 1);
           case "other-host" -> root.server(127, 0, 0, 2);
           default -> root.server(127, 0, 0, 1);
         };
+    if (args[0].startsWith("broken-store")) {
+      Files.writeString(Path.of(System.getProperty("javax.net.ssl.trustStore")), "broken");
+    }
+    if (args[0].endsWith("set-default")) {
+      SSLContext all = SSLContext.getInstance("TLS");
+      all.init(null, new TrustManager[] {new TakesOne(shown.certificate())}, null);
+      SSLContext.setDefault(all);
+    }
+    if ("trust-algorithm".equals(args[0])) {
+      Security.addProvider(new TakesOneProvider(shown.certificate()));
+      Security.setProperty("ssl.TrustManagerFactory.algorithm", "TakesOne");
+    }
     AtomicInteger requests = new AtomicInteger();
     HttpsServer server =
         HttpsServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);

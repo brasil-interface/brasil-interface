@@ -23,8 +23,6 @@ Every function takes the named options `baseUrl`, `timeout` (a `Duration`, defau
 
 In `received_invoice`, `timeout` covers the request and its reply, not the reading of the documents: that blocks the isolate, for some seconds with many large invoices. In an app with a screen, call it in another isolate (`Isolate.run`).
 
-`govbr` does not use the HTTP client of the `HttpOverrides` of the program, so one that takes every certificate does not expose the client secret and the login; a proxy that the overrides set in `findProxyFromEnvironment` is still used. The other clients use all of the overrides.
-
 ## Errors
 
 Every error is a `BrasilInterfaceApiException` with a `kind` (`ErrorKind`): `invalidArgument` and `invalidInput` are checked before any request; `network`, `timeout`, `notFound`, `rateLimited` (with `retryAfter`, a `Duration`), `auth`, `upstream` are network errors. Clients never follow a redirect, and retry only on connection failures, timeouts, 502, 503 and 504, after 1 s and 2 s. `govbr` and `received_invoice` never retry.

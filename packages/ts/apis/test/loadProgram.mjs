@@ -5,7 +5,7 @@ import { createServer } from "node:http";
 import process from "node:process";
 
 const [entry, runtime] = process.argv.slice(2);
-const NODE_PART = /^node:|secretRequest/u;
+const NODE_PART = /^node:|^\.\/secretRequest\.js$/u;
 const loaded = [];
 registerHooks({
   resolve(specifier, context, next) {

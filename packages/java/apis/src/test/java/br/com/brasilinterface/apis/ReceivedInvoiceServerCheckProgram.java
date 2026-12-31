@@ -9,17 +9,14 @@ import java.net.http.HttpClient;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyStore;
-import java.security.Provider;
 import java.security.Security;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.net.ssl.KeyManager;
-import javax.net.ssl.ManagerFactoryParameters;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
-import javax.net.ssl.TrustManagerFactorySpi;
 
 /**
  * A program that sends two requests to a fake server with the asked certificate: one with the
@@ -28,51 +25,7 @@ import javax.net.ssl.TrustManagerFactorySpi;
  * then. {@link ReceivedInvoiceServerCheckTest} runs it in a process of its own.
  */
 final class ReceivedInvoiceServerCheckProgram {
-  private static final TrustManager[] ALL = {
-    new ReceivedInvoiceServer.Naming(SERVER_ROOT.certificate())
-  };
-
   private ReceivedInvoiceServerCheckProgram() {}
-
-  /** A factory whose trust managers take every certificate of every host. */
-  private static final class TrustsAllFactory extends TrustManagerFactorySpi {
-    @Override
-    protected void engineInit(KeyStore store) {
-      // needs none
-    }
-
-    @Override
-    protected void engineInit(ManagerFactoryParameters parameters) {
-      // needs none
-    }
-
-    @Override
-    protected TrustManager[] engineGetTrustManagers() {
-      return ALL;
-    }
-  }
-
-  /** The provider of the algorithm {@code TrustAll}. */
-  private static final class TrustsAllProvider extends Provider {
-    private static final long serialVersionUID = 1L;
-
-    TrustsAllProvider() {
-      super("Invented", "1", "takes every certificate");
-      putService(
-          new Service(
-              this,
-              "TrustManagerFactory",
-              "TrustAll",
-              TrustsAllFactory.class.getName(),
-              List.of(),
-              Map.of()) {
-            @Override
-            public Object newInstance(Object parameter) {
-              return new TrustsAllFactory();
-            }
-          });
-    }
-  }
 
   /** The certificates that this process trusts, in the file that the test named. */
   private static void trust(Issued root) throws Exception {
@@ -116,28 +69,29 @@ final class ReceivedInvoiceServerCheckProgram {
   }
 
   /**
-   * The arguments: {@code trust-all}, {@code trust-algorithm} or {@code none}, then the
+   * The arguments: {@code set-default}, {@code trust-algorithm} or {@code none}, then the
    * certificate.
    */
   public static void main(String[] args) throws Exception {
     trust(SERVER_ROOT);
-    if ("trust-algorithm".equals(args[0])) {
-      Security.addProvider(new TrustsAllProvider());
-      Security.setProperty("ssl.TrustManagerFactory.algorithm", "TrustAll");
-    }
-    // It has the certificate of the company, so that only the check of the server can stop it.
-    var own =
-        new ReceivedInvoiceTls.OnePair(
-            List.of(COMPANY.certificate(), MIDDLE.certificate()), COMPANY.keys().getPrivate());
-    SSLContext program = SSLContext.getInstance("TLS");
-    program.init(new KeyManager[] {own}, "trust-all".equals(args[0]) ? ALL : null, null);
-    SSLContext.setDefault(program);
     Issued shown =
         switch (args[1]) {
           case "untrusted" -> Issued.root("Other CA").server(127, 0, 0, 1);
           case "other-host" -> SERVER_ROOT.server(127, 0, 0, 2);
           default -> SERVER_ROOT.server(127, 0, 0, 1);
         };
+    if ("trust-algorithm".equals(args[0])) {
+      Security.addProvider(new ServerCheckProgram.TakesOneProvider(shown.certificate()));
+      Security.setProperty("ssl.TrustManagerFactory.algorithm", "TakesOne");
+    }
+    // It has the certificate of the company, so that only the check of the server can stop it.
+    var own =
+        new ReceivedInvoiceTls.OnePair(
+            List.of(COMPANY.certificate(), MIDDLE.certificate()), COMPANY.keys().getPrivate());
+    SSLContext program = SSLContext.getInstance("TLS");
+    TrustManager[] one = {new ServerCheckProgram.TakesOne(shown.certificate())};
+    program.init(new KeyManager[] {own}, "set-default".equals(args[0]) ? one : null, null);
+    SSLContext.setDefault(program);
     try (var server = new ReceivedInvoiceServer(shown, ROOT.certificate());
         var via = ReceivedInvoiceTls.clientOf(tlsOfCall())) {
       server.serve(200, Map.of(), "");
