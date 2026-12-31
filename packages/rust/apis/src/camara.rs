@@ -3,7 +3,6 @@
 use std::collections::HashMap;
 
 use serde::Deserialize;
-use serde::de::IgnoredAny;
 use serde_json::value::RawValue;
 
 use crate::http::Client;
@@ -294,7 +293,7 @@ fn deputy_detail(client: &Client, r: RawDeputy) -> Result<Deputy, ApiError> {
     if s.gabinete.get() != "null" {
         // The e-mail of the cabinet is read only when the deputy has none, but the cabinet is an object either way.
         if email.is_some() {
-            client.read::<HashMap<String, IgnoredAny>>(s.gabinete.get())?;
+            client.read::<HashMap<String, Box<RawValue>>>(s.gabinete.get())?;
         } else {
             let cabinet: RawCabinet = client.read(s.gabinete.get())?;
             email = text::optional_text(client, &cabinet.email)?;
