@@ -19,8 +19,6 @@ module BrasilInterface
     private def format_cents: (Integer cents) -> String
     private def self.completed_years: (untyped adm, untyped finish) -> Integer
     private def completed_years: (untyped adm, untyped finish) -> Integer
-    private def self.add_years_clamped: (untyped dt, Integer years) -> untyped
-    private def add_years_clamped: (untyped dt, Integer years) -> untyped
     private def self.compute_notice: (String ttype, String notice_mode, Integer gross, untyped adm, untyped term) -> [Integer, Integer, untyped]
     private def compute_notice: (String ttype, String notice_mode, Integer gross, untyped adm, untyped term) -> [Integer, Integer, untyped]
     private def self.compute_accruals: (String ttype, Integer gross, untyped adm, untyped term, untyped eff_end) -> [Integer, Integer]
