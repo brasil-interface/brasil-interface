@@ -1,6 +1,6 @@
 //! Clients for Brazilian public APIs and services: Banco Central time series ([`bcb_sgs`]), PTAX
 //! ([`bcb_ptax`]) and Focus ([`bcb_focus`]), IBGE localities and CNAE ([`ibge`]), `BrasilAPI`
-//! ([`brasil_api`]) and addresses by CEP ([`cep`]). Calls are blocking (`ureq`, C-NET-1).
+//! ([`brasil_api`]), addresses by CEP ([`cep`]) and the gov.br login ([`govbr`]). Calls are blocking (`ureq`, C-NET-1).
 //!
 //! Every function has a `_with` form that takes [`ClientOptions`]:
 //!
@@ -22,6 +22,7 @@ pub mod bcb_ptax;
 pub mod bcb_sgs;
 pub mod brasil_api;
 pub mod cep;
+pub mod govbr;
 pub mod ibge;
 pub mod ipeadata;
 pub mod senado;
@@ -58,13 +59,13 @@ pub enum ApiErrorKind {
     NotFound,
     /// HTTP 429.
     RateLimited,
-    /// A missing or rejected key. No API here uses one yet.
+    /// A missing or rejected credential.
     Auth,
     /// Any other HTTP error, or a reply whose body does not match.
     Upstream,
     /// A bad argument. No request was sent.
     InvalidArgument,
-    /// A date that does not exist. No request was sent.
+    /// A value that does not exist or that the service refused, such as a date or a login code.
     InvalidInput,
 }
 

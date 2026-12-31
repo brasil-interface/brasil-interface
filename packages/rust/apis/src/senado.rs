@@ -167,7 +167,7 @@ fn matter_of(client: &Client, value: &Value) -> Result<Matter, ApiError> {
 
 fn fetch_json(client: &Client, function: &'static str, path: &str) -> Result<Value, ApiError> {
     let reply = client.get(path, None)?;
-    if reply.not_found {
+    if reply.not_found() {
         return Err(ApiError::new(
             ApiErrorKind::NotFound,
             function,

@@ -1,5 +1,7 @@
 //! Text rules that more than one client uses.
 
+use std::fmt::Write as _;
+
 use serde_json::value::RawValue;
 
 use crate::http::Client;
@@ -13,6 +15,19 @@ const UFS: [&str; 27] = [
 /// Whether `text` is exactly `len` ASCII digits (C-NORM-4).
 pub fn is_digits(text: &str, len: usize) -> bool {
     text.len() == len && text.bytes().all(|b| b.is_ascii_digit())
+}
+
+/// `text` as one value of a query or a form: each byte but the unreserved ones of RFC 3986 as `%XX`.
+pub fn percent_encoded(text: &str) -> String {
+    let mut out = String::new();
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_' | b'~') {
+            out.push(char::from(byte));
+        } else {
+            let _ = write!(out, "%{byte:02X}");
+        }
+    }
+    out
 }
 
 /// Whether `text` has at most 256 code points, counted before trim (C-NORM-8).

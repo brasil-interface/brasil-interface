@@ -64,7 +64,7 @@ fn windows(mut start: i64, end: i64) -> Vec<(i64, i64)> {
 /// The points of one window. A 404 with an `erro` object means there are none (`bcbSgs.R6`, `R7`).
 fn window_points(client: &Client, path: &str) -> Result<Vec<SeriesPoint>, ApiError> {
     let reply = client.get(path, None)?;
-    if reply.not_found {
+    if reply.not_found() {
         let body: Value = serde_json::from_str(&reply.body).unwrap_or_default();
         return if body.get("erro").is_some_and(Value::is_object) {
             Ok(Vec::new())

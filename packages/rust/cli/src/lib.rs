@@ -14,6 +14,9 @@ pub mod generated;
 #[doc(hidden)]
 pub mod generated_tables;
 #[doc(hidden)]
+pub mod govbr_server;
+mod http;
+#[doc(hidden)]
 pub mod mcp;
 #[doc(hidden)]
 pub mod output;

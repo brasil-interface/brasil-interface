@@ -127,7 +127,7 @@ fn record_or_none<T: DeserializeOwned>(
     refusal: Option<Refusal>,
 ) -> Result<Option<T>, ApiError> {
     let reply = client.get(path, refusal)?;
-    if reply.not_found {
+    if reply.not_found() {
         return Ok(None);
     }
     client.read(&reply.body).map(Some)
