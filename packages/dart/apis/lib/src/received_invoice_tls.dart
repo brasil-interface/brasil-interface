@@ -75,7 +75,6 @@ bool _hasWholeBlocks(String pem) {
 /// Whether [load] works, on a new context. Its error is dropped: it may quote
 /// the text (receivedInvoice.R10).
 bool _loads(void Function(SecurityContext) load) {
-  _forgetErrors();
   try {
     load(SecurityContext());
     return true;
@@ -87,7 +86,7 @@ bool _loads(void Function(SecurityContext) load) {
 }
 
 /// When the SDK finds no key in a text it leaves the error of its TLS library
-/// behind, and the next good certificate of any context fails with it. This
+/// behind, and the next RSA certificate of any context fails with it. This
 /// call fails, and takes it away.
 void _forgetErrors() {
   try {

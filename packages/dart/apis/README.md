@@ -7,7 +7,7 @@ Network clients for Brazilian public APIs. It is a separate package: it does not
 - `brasil_api.dart`: `cnpj`, `banks`, `ddd`, `holidays`, `fipe`, `isbn`, `ncm`, `pixParticipants`, `registroBrAvailability`, `rates`, `cptec` (BrasilAPI, no key).
 - `cep.dart`: `getAddressInfo` (ViaCEP by default, or `provider: Provider.brasilApi`) and `getInfoByAddress` (ViaCEP search by UF, city and street).
 - `govbr.dart`: `authorizationUrl` and `exchangeCode`, the gov.br login, for public bodies only.
-- `received_invoice.dart`: `listSince`, `getByNsu` and `getByKey`, the invoices (NF-e) and events that the tax authority keeps for a company. It needs the company's own certificate and key, as PEM text.
+- `received_invoice.dart`: `listSince`, `getByNsu` and `getByKey`, the invoices (NF-e) and events that the tax authority keeps for a company. It needs the company's own certificate and key, as PEM text. `openssl pkcs12` makes both from a `.pfx`; the key is a secret and is not encrypted. When `hasMore` is false, wait one hour before the next call.
 
 ```dart
 import 'package:brasil_interface_apis/bcb_sgs.dart' as bcb_sgs;

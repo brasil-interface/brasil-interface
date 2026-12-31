@@ -95,6 +95,21 @@ void main() {
       }
     });
 
+    // The SDK follows this one, and no other, for a POST.
+    test('a 303 is not followed', () async {
+      final server = await serve(const {
+        'text': 'empty',
+        'status': 303,
+        'headers': {'location': '/other'},
+      });
+      await expectFailure(_list(server.port), const {
+        'kind': 'upstream',
+        'rule': 'receivedInvoice.R6',
+        'field': null,
+      });
+      expect(server.seen, hasLength(1));
+    });
+
     test('a reply with no end is read up to 16 MiB', () async {
       var sent = 0;
       var isOpen = true;
@@ -178,6 +193,23 @@ void main() {
         expect(server.requests(), wanted == 'done' ? 1 : 0);
       }
     });
+
+    test('a fake server is not trusted by a root of the platform', () async {
+      final folder = Directory.systemTemp.createTempSync();
+      addTearDown(() => folder.deleteSync(recursive: true));
+      final root = File('${folder.path}/root.pem')
+        ..writeAsStringSync(invented.serverRoot.pem);
+      final server = await serve(const {'text': 'empty'});
+      final child = await _child(
+        {
+          'baseUrl': 'https://127.0.0.1:${server.port}/',
+          'serverCaPem': invented.root.pem,
+        },
+        flags: ['--root-certs-file=${root.path}'],
+      );
+      expect(child, (out: 'network', err: ''));
+      expect(server.seen, isEmpty);
+    });
   });
 
   group('the certificate and the key', () {
@@ -221,8 +253,9 @@ void main() {
       );
     });
 
-    // The SDK would give the error of the key to the next call.
+    // The SDK would give the error of the key to the next RSA certificate.
     test('a bad key does not spoil the next call', () async {
+      final rsa = Issued(company, RsaKey(2048), issuer: invented.middle);
       for (final text in [
         'no key',
         invented.client.pem,
@@ -233,22 +266,26 @@ void main() {
         pemOf('PRIVATE KEY', randomBytes(64)),
         pemOf('RSA PRIVATE KEY', randomBytes(64)),
       ]) {
-        await expectFailure(
-          // In its turn: before the tax id (receivedInvoice.R3).
+        // In its turn: before the tax id (receivedInvoice.R3).
+        final run = expectFailure(
           _list(1, {'privateKeyPem': text, 'taxId': 'bad'}),
           _refused('privateKeyPem'),
         );
-        SecurityContext().useCertificateChainBytes(
-          utf8.encode(invented.client.pem),
-        );
+        // Before any await: the next one may be on another thread, which has
+        // other errors.
+        SecurityContext().useCertificateChainBytes(utf8.encode(rsa.pem));
+        await run;
       }
       // Nor does the error of a caller spoil this one.
+      final server = await serve(const {'text': 'empty'});
       expect(
         () => SecurityContext().usePrivateKeyBytes(const []),
         throwsArgumentError,
       );
-      final server = await serve(const {'text': 'empty'});
-      await _list(server.port);
+      await _list(server.port, {
+        'certificatePem': rsa.pem + invented.middle.pem,
+        'privateKeyPem': rsa.key.pem,
+      });
       expect(server.seen, hasLength(1));
     });
 
@@ -312,8 +349,17 @@ void main() {
     test('a gzip that is cut or has more after it is unreadable', () {
       final whole = _gzipped('<a/>');
       expect(_unzipped(whole).type, DocumentType.other);
-      for (var size = 0; size < whole.length; size++) {
-        expect(_unzipped(whole.sublist(0, size)).xml, isNull, reason: '$size');
+      // Each way to pack: a decoder that waits for more may say nothing.
+      final long = utf8.encode('<a>${base64.encode(randomBytes(150))}</a>');
+      for (final packed in [
+        whole,
+        gzip.encode(long),
+        GZipCodec(level: 0).encode(long),
+      ]) {
+        for (var size = 0; size < packed.length; size++) {
+          final cut = packed.sublist(0, size);
+          expect(_unzipped(cut).xml, isNull, reason: '$size');
+        }
       }
       for (final after in [
         [0],
