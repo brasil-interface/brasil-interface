@@ -52,11 +52,7 @@ pub struct Reply {
 
 /// What a POST sends.
 pub struct Form {
-    pub authorization: Option<String>,
-    pub content_type: &'static str,
-    pub accept: &'static str,
-    /// The `SOAPAction` header, with its quotes.
-    pub soap_action: Option<&'static str>,
+    pub headers: Vec<(&'static str, String)>,
     pub body: String,
 }
 
@@ -227,20 +223,14 @@ impl Client {
                 .header("accept", "application/json")
                 .call(),
             Some(form) => {
-                let post = self.agent.post(url).header("accept", form.accept);
-                let post = match &form.authorization {
-                    Some(value) => post.header("authorization", value),
-                    None => post,
-                };
-                let post = match form.soap_action {
-                    Some(value) => post.header("soapaction", value),
-                    None => post,
-                };
-                let post = match &self.tls {
-                    Some(tls) => post.config().tls_config(tls.clone()).proxy(None).build(),
-                    None => post,
-                };
-                post.content_type(form.content_type).send(&form.body)
+                let headers = form.headers.iter();
+                let post = headers.fold(self.agent.post(url), |post, (name, value)| {
+                    post.header(*name, value)
+                });
+                let post = self.tls.iter().fold(post, |post, tls| {
+                    post.config().tls_config(tls.clone()).proxy(None).build()
+                });
+                post.send(&form.body)
             }
         };
         let mut reply = sent.map_err(|e| self.transport(&e))?;
@@ -298,10 +288,10 @@ impl Client {
     /// POST JSON with no retry (C-NET-3).
     pub fn post(&self, path: &str, body: &str) -> Result<Reply, ApiError> {
         let form = Form {
-            authorization: None,
-            content_type: "application/json",
-            accept: "application/json",
-            soap_action: None,
+            headers: vec![
+                ("accept", "application/json".to_owned()),
+                ("content-type", "application/json".to_owned()),
+            ],
             body: body.to_owned(),
         };
         self.send(path, Some(&form), MAX_BODY)

@@ -26,8 +26,6 @@ const PRODUCTION: &str = "https://www1.nfe.fazenda.gov.br";
 const TEST: &str = "https://hom1.nfe.fazenda.gov.br";
 const PATH: &str = "/NFeDistribuicaoDFe/NFeDistribuicaoDFe.asmx";
 const WSDL: &str = "http://www.portalfiscal.inf.br/nfe/wsdl/NFeDistribuicaoDFe";
-const SOAP_ACTION: &str =
-    "\"http://www.portalfiscal.inf.br/nfe/wsdl/NFeDistribuicaoDFe/nfeDistDFeInteresse\"";
 const ADDRESS: &str = "receivedInvoice.R1";
 const CERTIFICATE: &str = "receivedInvoice.R2";
 const FIELDS: &str = "receivedInvoice.R3";
@@ -221,10 +219,11 @@ fn one(
 /// Sends one query and reads the reply, with the value asked for (`receivedInvoice.R4`, `receivedInvoice.R6`).
 fn ask(query: Query, call: Call) -> Result<(Answer, String), ApiError> {
     let form = Form {
-        authorization: None,
-        content_type: "text/xml; charset=utf-8",
-        accept: "text/xml",
-        soap_action: Some(SOAP_ACTION),
+        headers: vec![
+            ("accept", "text/xml".to_owned()),
+            ("content-type", "text/xml; charset=utf-8".to_owned()),
+            ("soapaction", format!("\"{WSDL}/nfeDistDFeInteresse\"")),
+        ],
         body: call.body,
     };
     let client = call.client.secured(call.base_url, call.tls);
@@ -336,11 +335,8 @@ fn server_of(
 fn fake_address(url: &str) -> Option<String> {
     let root = url.strip_suffix('/')?;
     let port = root.strip_prefix("https://127.0.0.1:")?;
-    // Written back, the number must be the same text: no sign and no leading zero.
-    let same = port
-        .parse::<u16>()
-        .is_ok_and(|number| number > 0 && number.to_string() == port);
-    same.then(|| root.to_owned())
+    // `Client::new` has refused a port of 0, and one with a sign or a leading zero.
+    port.parse::<u16>().ok().map(|_| root.to_owned())
 }
 
 /// The CNPJ or CPF element (`receivedInvoice.R3`).

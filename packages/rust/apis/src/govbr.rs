@@ -208,10 +208,17 @@ pub fn exchange_code_with(
     }
     let credential = format!("{}:{}", request.client_id, request.client_secret);
     let form = Form {
-        authorization: Some(format!("Basic {}", STANDARD.encode(credential))),
-        content_type: "application/x-www-form-urlencoded",
-        accept: "application/json",
-        soap_action: None,
+        headers: vec![
+            ("accept", "application/json".to_owned()),
+            (
+                "content-type",
+                "application/x-www-form-urlencoded".to_owned(),
+            ),
+            (
+                "authorization",
+                format!("Basic {}", STANDARD.encode(credential)),
+            ),
+        ],
         body: form_of(&[
             ("grant_type", "authorization_code"),
             ("code", &request.code),

@@ -259,6 +259,7 @@ pub struct Authority {
     pub root: Issued,
     pub middle: Issued,
     pub company: Issued,
+    pub weak: Issued,
     pub server_root: Issued,
     pub server: Issued,
     pub pems: HashMap<String, String>,
@@ -302,6 +303,7 @@ pub static INVENTED: LazyLock<Authority> = LazyLock::new(|| {
         root,
         middle,
         company,
+        weak,
         server_root,
         server,
     }

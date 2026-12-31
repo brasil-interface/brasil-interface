@@ -5,8 +5,7 @@ use crate::text::{is_digits, within_cap};
 /// The 14 characters of a valid CNPJ, letters included.
 pub fn cnpj_of(value: &str) -> Option<String> {
     let text = bare(value, " ./-")?;
-    let (body, digits) = text.split_at_checked(12)?;
-    (is_alphanumeric(body) && is_digits(digits, 2) && digits_match(&text, 2, 8)).then_some(text)
+    (text.len() == 14 && is_alphanumeric(&text) && digits_match(&text, 2, 8)).then_some(text)
 }
 
 /// The 11 digits of a valid CPF. Eleven equal digits are no CPF.

@@ -13,7 +13,7 @@ use super::server::{Fake, saying};
 use super::support::{
     compared, gzipped, list_request, no_secret, options_for, options_of, ruled, run,
 };
-use crate::received_invoice::document::document_of;
+use crate::received_invoice::document::{NFE, document_of};
 use crate::received_invoice::xml::parse;
 use crate::received_invoice::{
     GetByKeyRequest, GetByNsuRequest, Query, get_by_key, get_by_nsu, list_since, prepare,
@@ -167,6 +167,56 @@ fn an_empty_document_is_unreadable() {
     let unreadable = "Unreadable".to_owned();
     assert_eq!(unzipped(b""), (None, unreadable.clone()));
     assert_eq!(unzipped(&gzipped(b"")), (Some(0), unreadable));
+}
+
+/// The reader of XML would skip both (`receivedInvoice.R5`).
+#[test]
+fn one_byte_order_mark_is_skipped() {
+    assert!(parse("\u{feff}<a/>").is_some());
+    assert!(parse("\u{feff}\u{feff}<a/>").is_none());
+}
+
+/// A text of more than 256 characters is no number, whatever a trim would leave of it (C-NORM-8).
+#[test]
+fn a_long_value_is_refused() {
+    let tax_id = |size| format!("{:<size$}", "12ABC34501DE35");
+    assert_eq!(refused(&json!({ "taxId": tax_id(256) })), None);
+    let error = refused(&json!({ "taxId": tax_id(257) })).unwrap();
+    compared(
+        &error,
+        &ruled("invalid_input", "receivedInvoice.R3", Some("taxId")),
+    )
+    .unwrap();
+}
+
+#[test]
+fn a_tax_id_has_letters_and_digits_only() {
+    for digits in 0..100 {
+        let change = json!({ "taxId": format!("12ABC3450@DE{digits:02}") });
+        assert_eq!(refused(&change).unwrap().field, Some("taxId"));
+    }
+    // The spaces around it are those of C-NORM-2.
+    assert_eq!(refused(&json!({ "taxId": "\t12ABC34501DE35\u{a0}" })), None);
+}
+
+/// Both formats of an RSA key that is too small. The TLS says why only to who asks for the same format.
+#[test]
+fn a_weak_key_is_an_error_of_the_certificate() {
+    let certificate = &INVENTED.weak;
+    for key in [certificate.key.pem(), certificate.key.pkcs1_pem()] {
+        let change = json!({"certificatePem": certificate.pem(), "privateKeyPem": key});
+        is_refused(&change, "certificatePem");
+    }
+}
+
+/// A root of another namespace is another document (`receivedInvoice.R5`).
+#[test]
+fn a_document_is_of_the_namespace_of_the_invoices() {
+    for name in ["nfeProc", "resNFe", "procEventoNFe", "resEvento"] {
+        let kind = |text: String| unzipped(&gzipped(text.as_bytes())).1;
+        assert_eq!(kind(format!("<{name} xmlns='x'/>")), "Other");
+        assert_ne!(kind(format!("<{name} xmlns='{NFE}'/>")), "Other");
+    }
 }
 
 /// The parser does not take the stack: a reply can have as many elements in one another as fit.

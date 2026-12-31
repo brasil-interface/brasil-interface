@@ -169,6 +169,20 @@ func TestStopsAtAGzipBomb(t *testing.T) {
 	}
 }
 
+// A root of another namespace is another document (receivedInvoice.R5).
+func TestADocumentIsOfTheNamespaceOfTheInvoices(t *testing.T) {
+	t.Parallel()
+	for _, name := range []string{"nfeProc", "resNFe", "procEventoNFe", "resEvento"} {
+		content := gzipped("<" + name + ` xmlns="another"/>`)
+		f := start(t, saying(&replyRecipe{recipe: recipe{Text: "page"}, Documents: []document{{Content: &content}}}))
+		got, err := run(listSince, fields{}, f.options(nil)...)
+		page, ok := got.(*receivedinvoice.Page)
+		if err != nil || !ok || page.Documents[0].Type != receivedinvoice.TypeOther {
+			t.Errorf("%s = %+v, %v", name, page, err)
+		}
+	}
+}
+
 func TestSendsTheUserAgent(t *testing.T) {
 	t.Parallel()
 	f := start(t, empty())

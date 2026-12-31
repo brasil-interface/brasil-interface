@@ -63,13 +63,13 @@ pub fn key_of(text: &str) -> Option<Key> {
         _ => None,
     })?;
     // The same block and reader as `ureq`, in the type of `rustls`.
-    let der = PrivateKeyDer::from_pem_slice(text.as_bytes()).ok()?;
-    let is_weak = is_too_small(&der);
+    let der = PrivateKeyDer::from_pem_slice(text.as_bytes()).ok();
+    let is_weak = der.as_ref().is_some_and(is_too_small);
     // The provider that `ureq` takes.
     let provider = CryptoProvider::get_default()
         .cloned()
         .unwrap_or_else(|| Arc::new(aws_lc_rs::default_provider()));
-    let signer = provider.key_provider.load_private_key(der).ok();
+    let signer = der.and_then(|der| provider.key_provider.load_private_key(der).ok());
     (signer.is_some() || is_weak).then_some(Key { key, signer })
 }
 
