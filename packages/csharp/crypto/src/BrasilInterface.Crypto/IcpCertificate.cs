@@ -97,9 +97,16 @@ public static partial class IcpCertificate
     /// <summary>icpCertificate.R1: the most intermediates.</summary>
     private const int MaxIntermediates = 128;
 
+    /// <summary>
+    /// icpCertificate.R3: the most bytes of names times bytes of name constraints in one search. The library compares each
+    /// name with each constraint.
+    /// </summary>
+    internal const long MaxNameWork = 300_000_000;
+
     private const string PemBegin = "-----BEGIN CERTIFICATE-----";
     private const string PemEnd = "-----END CERTIFICATE-----";
     private const string OidPolicyConstraints = "2.5.29.36";
+    private const string OidNameConstraints = "2.5.29.30";
 
     /// <summary>icpCertificate.R1: the most characters all intermediates can have together.</summary>
     private const int MaxIntermediatesChars = 524_288;
@@ -111,7 +118,8 @@ public static partial class IcpCertificate
         Inspect(certPem, options, null);
 
     /// <summary>With an instant, the <c>Now</c> of the options is not read.</summary>
-    internal static IcpCertificateInfo Inspect(string certPem, IcpCertificateOptions? options, DateTimeOffset? instant)
+    internal static IcpCertificateInfo Inspect(
+        string certPem, IcpCertificateOptions? options, DateTimeOffset? instant, long maxNameWork = MaxNameWork)
     {
         var purpose = options?.Purpose ?? CertificatePurpose.Any;
         if (!Enum.IsDefined(purpose))
@@ -148,7 +156,7 @@ public static partial class IcpCertificate
                     CryptoErrorKind.InvalidInput, "icpCertificate.inspect", "invalid PEM certificate", "icpCertificate.R1");
             }
             var failureReason = Precheck(cert, allowed, fits, now)
-                ?? VerifyChain(cert, options?.IntermediatesPem, options?.RootsPem, now);
+                ?? VerifyChain(cert, options?.IntermediatesPem, options?.RootsPem, now, maxNameWork);
             return failureReason is null
                 ? info with { ChainValid = true, Status = "chain_ok_revocation_unchecked" }
                 : info with { FailureReason = failureReason };
@@ -256,9 +264,18 @@ public static partial class IcpCertificate
         }
     }
 
+    /// <summary>As if every CA were above every other certificate, so it is never less than the work of the library.</summary>
+    private static long NameWork(X509Certificate2 cert, X509Certificate2[] cas)
+    {
+        static long Size(X509Certificate2 c, string oid) => c.Extensions[oid]?.RawData.Length ?? 0;
+        return cas.Append(cert).Sum(c => c.SubjectName.RawData.Length + Size(c, OidSan))
+            * cas.Sum(c => Size(c, OidNameConstraints));
+    }
+
     /// <summary>The reason why the chain does not pass, or null.</summary>
     private static string? VerifyChain(
-        X509Certificate2 cert, IReadOnlyList<string>? intermediatesPem, IReadOnlyList<string>? rootsPem, DateTimeOffset now)
+        X509Certificate2 cert, IReadOnlyList<string>? intermediatesPem, IReadOnlyList<string>? rootsPem, DateTimeOffset now,
+        long maxNameWork)
     {
         using var chain = new X509Chain();
         chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
@@ -292,6 +309,11 @@ public static partial class IcpCertificate
                 continue;
             }
             if (!IsUsable(store[^1])) store.RemoveAt(store.Count - 1);
+        }
+
+        if (NameWork(cert, [.. chain.ChainPolicy.ExtraStore, .. chain.ChainPolicy.CustomTrustStore]) > maxNameWork)
+        {
+            return "unknown_root";
         }
 
         bool built;
