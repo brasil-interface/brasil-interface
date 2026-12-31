@@ -85,6 +85,7 @@ public static partial class IcpCertificate
     private const string OidIcpCpf = "2.16.76.1.3.1";
     private const string OidIcpCnpj = "2.16.76.1.3.3";
     private const string OidIcpCpfResp = "2.16.76.1.3.4";
+    private const string OidServerAuth = "1.3.6.1.5.5.7.3.1";
     private const string OidClientAuth = "1.3.6.1.5.5.7.3.2";
 
     /// <summary>icpCertificate.R3: the most CA certificates allowed between the certificate and the root.</summary>
@@ -136,18 +137,21 @@ public static partial class IcpCertificate
         {
             IcpCertificateInfo info;
             bool allowed;
+            bool fits;
             try
             {
                 cert = ReadPem(certPem ?? "");
                 info = ReadInfo(cert);
                 allowed = Allowed(cert);
+                fits = MatchesPurpose(info.Purposes, purpose)
+                    && (purpose != CertificatePurpose.Signing || !IsCaOrWebsite(cert));
             }
             catch (Exception ex) when (IsMalformed(ex))
             {
                 throw new BrasilInterfaceCryptoException(
                     CryptoErrorKind.InvalidInput, "icpCertificate.inspect", "invalid PEM certificate", "icpCertificate.R1");
             }
-            var failureReason = Precheck(cert, info, allowed, now, purpose)
+            var failureReason = Precheck(cert, allowed, fits, now)
                 ?? VerifyChain(cert, options?.IntermediatesPem, options?.RootsPem, now);
             return failureReason is null
                 ? info with { ChainValid = true, Status = "chain_ok_revocation_unchecked" }
@@ -189,10 +193,10 @@ public static partial class IcpCertificate
         Algorithms.SignatureAllowed(cert) && Algorithms.KeyAllowed(cert);
 
     private static string? Precheck(
-        X509Certificate2 cert, IcpCertificateInfo info, bool allowed, DateTimeOffset now, CertificatePurpose purpose)
+        X509Certificate2 cert, bool allowed, bool fits, DateTimeOffset now)
     {
         if (!allowed) return "weak_algorithm";
-        if (!MatchesPurpose(info.Purposes, purpose)) return "wrong_purpose";
+        if (!fits) return "wrong_purpose";
         if (now.UtcDateTime < cert.NotBefore.ToUniversalTime()) return "not_yet_valid";
         if (now.UtcDateTime > cert.NotAfter.ToUniversalTime()) return "expired";
         return null;
@@ -203,7 +207,8 @@ public static partial class IcpCertificate
     {
         var start = pem.Length > MaxPemChars ? -1 : pem.IndexOf("-----BEGIN ", StringComparison.Ordinal);
         var end = start < 0 ? -1 : pem.IndexOf(PemEnd, start, StringComparison.Ordinal);
-        if (end < 0 || string.CompareOrdinal(pem, start, PemBegin, 0, PemBegin.Length) != 0)
+        if (end < 0 || string.CompareOrdinal(pem, start, PemBegin, 0, PemBegin.Length) != 0
+            || pem.AsSpan(start, end - start).LastIndexOf("-----BEGIN ") != 0)
         {
             throw new CryptographicException("no PEM certificate");
         }
@@ -300,7 +305,12 @@ public static partial class IcpCertificate
         {
             return "unknown_root";
         }
-        // The other certificates were checked before the search. The signature of the root is not checked.
+        // .NET also takes CAs from the stores of the system, which the filter before the search does not see.
+        if (!chain.ChainElements.Skip(1).SkipLast(1).All(e => IsUsable(e.Certificate)))
+        {
+            return "weak_algorithm";
+        }
+        // The signature of the root is not checked.
         if (!Algorithms.KeyAllowed(chain.ChainElements[^1].Certificate))
         {
             return "weak_algorithm";
@@ -319,6 +329,12 @@ public static partial class IcpCertificate
         CertificatePurpose.ClientAuth => purposes.Contains("digitalSignature") && purposes.Contains("clientAuth"),
         _ => true,
     };
+
+    /// <summary>The certificates that icpCertificate.R5 keeps out of signing.</summary>
+    private static bool IsCaOrWebsite(X509Certificate2 cert) =>
+        cert.Extensions.OfType<X509BasicConstraintsExtension>().Any(bc => bc.CertificateAuthority)
+        || cert.Extensions.OfType<X509EnhancedKeyUsageExtension>()
+            .Any(eku => eku.EnhancedKeyUsages.Cast<Oid>().Any(oid => oid.Value == OidServerAuth));
 
     private static List<string> ExtractPurposes(X509Certificate2 cert)
     {

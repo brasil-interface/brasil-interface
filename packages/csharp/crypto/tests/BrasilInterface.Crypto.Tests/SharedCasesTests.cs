@@ -76,6 +76,10 @@ public sealed class SharedCasesTests
         Assert.Equal(want.GetProperty("chainValid").GetBoolean(), info.ChainValid);
         Assert.Equal(want.GetProperty("revocation").GetString(), info.Revocation);
         Assert.Equal(want.GetProperty("status").GetString(), info.Status);
+        if (want.TryGetProperty("purposes", out var purposes))
+        {
+            Assert.Equal(purposes.EnumerateArray().Select(x => x.GetString()), info.Purposes);
+        }
         var reason = want.GetProperty("failureReason");
         // A list holds the reasons the rule allows (icpCertificate.R3).
         var reasons = reason.ValueKind == JsonValueKind.Array ? reason.EnumerateArray().ToList() : [reason];

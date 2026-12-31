@@ -83,6 +83,61 @@ public sealed class MalformedCertificateTests
     }
 
     [Fact]
+    public void DeepNestingGivesInvalidInputOrAResultOnASmallStack()
+    {
+        var doc = Read("domains/icpCertificate/nested.json");
+        string Text(string key) => doc.GetProperty(key).GetString()!;
+        Exception? failure = null;
+        var thread = new Thread(
+            () =>
+            {
+                failure = Record.Exception(() =>
+                {
+                    foreach (var entry in doc.GetProperty("certificates").EnumerateObject())
+                    {
+                        InspectOrInvalidInput(entry.Value.GetString()!, Text("ca"), Text("root"), Text("now"));
+                    }
+                    foreach (var entry in doc.GetProperty("intermediates").EnumerateObject())
+                    {
+                        InspectOrInvalidInput(Text("leaf"), entry.Value.GetString()!, Text("root"), Text("now"));
+                    }
+                });
+            },
+            256 * 1024);
+        thread.Start();
+        thread.Join();
+        Assert.Null(failure);
+    }
+
+    /// <summary>.NET also takes CAs from the stores of the system, where the filter of the intermediates is not used.</summary>
+    [Fact]
+    public void ACaFromTheSystemStoreIsHeldToTheAlgorithmList()
+    {
+        if (OperatingSystem.IsMacOS()) return; // no CA can be added to its store from here
+        var weak = Read("cases/icpCertificate.json").GetProperty("cases").EnumerateArray()
+            .Single(c => c.GetProperty("id").GetString() == "icpCertificate.inspect.ca_key_rsa_1024");
+        var options = weak.GetProperty("options");
+        using var ca = X509Certificate2.CreateFromPem(options.GetProperty("intermediatesPem")[0].GetString()!);
+        using var store = new X509Store(StoreName.CertificateAuthority, StoreLocation.CurrentUser);
+        store.Open(OpenFlags.ReadWrite);
+        store.Add(ca);
+        try
+        {
+            var info = IcpCertificate.Inspect(weak.GetProperty("args")[0].GetString()!, new IcpCertificateOptions
+            {
+                RootsPem = [options.GetProperty("rootsPem")[0].GetString()!],
+                Now = options.GetProperty("now").GetString(),
+            });
+            Assert.False(info.ChainValid);
+            Assert.Equal("weak_algorithm", info.FailureReason);
+        }
+        finally
+        {
+            store.Remove(ca);
+        }
+    }
+
+    [Fact]
     public void RootsOfThePackagePass()
     {
         var field = typeof(IcpCertificate).Assembly.GetType("BrasilInterface.Crypto.IcpRoots", throwOnError: true)!
