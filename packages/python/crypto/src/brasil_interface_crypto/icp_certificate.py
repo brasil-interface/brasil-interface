@@ -37,7 +37,7 @@ VALID_PURPOSES = {"any", "signing", "clientAuth"}
 # icpCertificate.R3: the most CA certificates allowed between the certificate and the root.
 MAX_CHAIN_CAS = 3
 # pyhanko-certvalidator follows names without a limit, so its search stops after this many lookups.
-MAX_ISSUER_LOOKUPS = 100
+MAX_ISSUER_LOOKUPS = 30
 # icpCertificate.R1: the longest PEM text that is read.
 MAX_PEM_CHARS = 65_536
 # icpCertificate.R1: the most characters all intermediates can have together.
