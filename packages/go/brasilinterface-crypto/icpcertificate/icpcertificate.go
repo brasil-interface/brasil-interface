@@ -90,6 +90,9 @@ const maxChainCAs = 3
 // maxPemChars is the length of the longest PEM text that is read (icpCertificate.R1).
 const maxPemChars = 65_536
 
+// maxIntermediatesChars is the most characters all entries of IntermediatesPem can have together (icpCertificate.R1).
+const maxIntermediatesChars = 524_288
+
 // signatureLimitError is the text of the crypto/x509 error for its limit of 100 signature checks, which has no type of
 // its own. It is compared whole, because other errors can hold a name an attacker chose.
 const signatureLimitError = "x509: signature check attempts limit reached while verifying certificate chain"
@@ -131,6 +134,16 @@ func Inspect(certPem string, opts *Options) (*Info, error) {
 			now = parsed.UTC()
 		}
 		intermediatesPem = opts.IntermediatesPem
+		chars := 0
+		for _, pemText := range intermediatesPem {
+			chars += utf8.RuneCountInString(pemText)
+		}
+		if chars > maxIntermediatesChars {
+			return nil, &Error{
+				Kind: ErrInvalidArgument, Function: "icpCertificate.inspect",
+				Message: "intermediatesPem too long", Rule: "icpCertificate.R1", Field: "intermediatesPem",
+			}
+		}
 		rootsPem = opts.RootsPem
 	}
 
@@ -203,7 +216,7 @@ func verifyChain(cert *x509.Certificate, intermediatesPem, rootsPem []string, no
 		return false, "weak_algorithm"
 	}
 	if len(cert.UnhandledCriticalExtensions) > 0 {
-		return false, "unknown_critical_extension"
+		return false, "invalid_chain"
 	}
 	if !matchesPurpose(cert, purpose) {
 		return false, "wrong_purpose"

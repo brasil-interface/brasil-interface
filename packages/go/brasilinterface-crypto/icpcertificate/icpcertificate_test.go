@@ -8,9 +8,11 @@ import (
 	"encoding/asn1"
 	"encoding/json"
 	"encoding/pem"
+	"errors"
 	"math/big"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -154,6 +156,20 @@ func TestStringValueSkipsConstructed(t *testing.T) {
 	}
 	if got := stringValue([]byte("\x24\x1e" + digits)); got != "" {
 		t.Fatalf("got %q", got)
+	}
+}
+
+func TestInspectLimitsTheSizeOfAllIntermediates(t *testing.T) {
+	atTheLimit := slices.Repeat([]string{strings.Repeat("x", maxPemChars)}, 8)
+	_, err := Inspect("not-a-pem", &Options{IntermediatesPem: atTheLimit})
+	var got *Error
+	if !errors.As(err, &got) || got.Kind != ErrInvalidInput {
+		t.Fatalf("at the limit: expected invalid_input, got %v", err)
+	}
+	_, err = Inspect("not-a-pem", &Options{IntermediatesPem: append(atTheLimit, "x")})
+	if !errors.As(err, &got) || got.Kind != ErrInvalidArgument || got.Rule != "icpCertificate.R1" ||
+		got.Field != "intermediatesPem" {
+		t.Fatalf("over the limit: expected invalid_argument on intermediatesPem, got %+v", got)
 	}
 }
 
