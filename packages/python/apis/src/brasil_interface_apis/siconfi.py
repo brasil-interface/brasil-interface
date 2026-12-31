@@ -3,7 +3,7 @@
 
 import urllib.parse
 from dataclasses import dataclass
-from typing import Final, Literal
+from typing import Final, Literal, cast
 
 from brasil_interface_apis._decimal import count_of, decimal_of
 from brasil_interface_apis._text import check_text, trim, within_cap
@@ -250,9 +250,10 @@ def _fetch_all(fn: str, client: Client, path: str) -> list[object]:
                 f"{fn}: HTTP 404",
                 rule="siconfi.R9",
             )
-        raw = object_of(fn, json_of(reply.text))
-        if "items" not in raw or "hasMore" not in raw:
+        body = json_of(reply.text)
+        if not isinstance(body, dict) or not {"items", "hasMore"} <= body.keys():
             raise _upstream(fn, "siconfi.R2", "reply missing items or hasMore")
+        raw = object_of(fn, cast("object", body))
         has_more = raw["hasMore"]
         if not isinstance(has_more, bool):
             raise _upstream(fn, "siconfi.R2", "hasMore must be a boolean")

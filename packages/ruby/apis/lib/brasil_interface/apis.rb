@@ -4,6 +4,7 @@
 require_relative "api_error"
 require_relative "apis/version"
 require_relative "apis/iso_date"
+require_relative "apis/json_limits"
 require_relative "apis/http"
 require_relative "apis/item"
 require_relative "apis/text"

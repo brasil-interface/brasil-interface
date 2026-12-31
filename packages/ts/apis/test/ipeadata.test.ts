@@ -49,6 +49,10 @@ async function fetchError(kind: "meta" | "vals", body: string): Promise<unknown>
   }
 }
 
+function rowOf(value: string): string {
+  return `{"SERCODIGO":"S","VALDATA":"2024-01-01","VALVALOR":${value},"NIVNOME":"","TERCODIGO":""}`;
+}
+
 describe("ipeadata encoding and values", () => {
   it("encodes single quotes doubled and RFC 3986 punctuation", async () => {
     const { baseUrl, seen, close } = await serve('{"value":[]}');
@@ -159,14 +163,21 @@ describe("ipeadata metadata and errors", () => {
     }
   });
 
-  it("reads a value with a long run of zeros inside", async () => {
-    const value = `0.1${"0".repeat(200_000)}1`;
-    const row = `{"SERCODIGO":"S","VALDATA":"2024-01-01","VALVALOR":${value},"NIVNOME":"","TERCODIGO":""}`;
-    const server = await serve(`{"value":[${row}]}`);
+  it("reads many values with a long run of zeros inside", async () => {
+    const value = `0.1${"0".repeat(9996)}1`; // 10 000 characters, the most a number may have (DEC-800)
+    const server = await serve(`{"value":[${Array(400).fill(rowOf(value)).join()}]}`);
     const start = performance.now();
     const found = await ipeadata.getValues("S", { baseUrl: server.baseUrl });
     server.close();
-    expect(found).toMatchObject([{ value }]);
-    expect(performance.now() - start).toBeLessThan(1000);
+    expect(found.every((row) => row.value === value)).toBe(true);
+    expect(found).toHaveLength(400);
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+
+  it("refuses a value of 10 001 characters (DEC-800)", async () => {
+    const server = await serve(`{"value":[${rowOf(`0.1${"0".repeat(9997)}1`)}]}`);
+    const error = await ipeadata.getValues("S", { baseUrl: server.baseUrl }).catch((e) => e);
+    server.close();
+    expect(error).toMatchObject({ kind: "upstream" });
   });
 });
