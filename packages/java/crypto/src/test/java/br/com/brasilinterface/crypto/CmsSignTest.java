@@ -10,7 +10,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 final class CmsSignTest {
-  private static byte[][] makeTestPfx(int bits, String password, String... options) throws Exception {
+  static byte[][] makeTestPfx(int bits, String password, String... options) throws Exception {
     Path dir = Files.createTempDirectory("java-cms-");
     try {
       Path key = dir.resolve("k.pem");

@@ -1,0 +1,225 @@
+package br.com.brasilinterface.crypto;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.HexFormat;
+import java.util.List;
+import org.bouncycastle.asn1.ASN1Encodable;
+import org.bouncycastle.asn1.DEROctetString;
+import org.bouncycastle.asn1.DERSet;
+import org.bouncycastle.asn1.cms.Attribute;
+import org.bouncycastle.asn1.cms.AttributeTable;
+import org.bouncycastle.asn1.cms.ContentInfo;
+import org.bouncycastle.asn1.cms.SignedData;
+import org.bouncycastle.asn1.pkcs.PKCSObjectIdentifiers;
+import org.bouncycastle.cms.CMSSignedData;
+import org.bouncycastle.cms.SignerInformation;
+import org.bouncycastle.cms.SignerInformationStore;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
+
+final class CmsSignatureTest {
+  private static final String PASSED = "signatures_ok_revocation_unchecked";
+
+  private static JsonObject sharedCase(String name) throws Exception {
+    for (JsonElement el : CmsSignatureSharedCasesTest.cases()) {
+      if (el.getAsJsonObject().get("id").getAsString().equals("cmsSignature.inspect." + name)) return el.getAsJsonObject();
+    }
+    throw new IllegalArgumentException(name);
+  }
+
+  private static CmsSignature.Info inspect(JsonObject tc, byte[] signature) {
+    return CmsSignature.inspect(
+        CmsSignatureSharedCasesTest.bytes(tc, "contentBase64"), signature, CmsSignatureSharedCasesTest.options(tc));
+  }
+
+  private static void assertRefuses(
+      BrasilInterfaceCryptoException.ErrorKind kind, String rule, String field, Executable call) {
+    BrasilInterfaceCryptoException err = assertThrows(BrasilInterfaceCryptoException.class, call);
+    assertEquals(kind, err.getKind());
+    assertEquals(rule, err.getRule());
+    assertEquals(field, err.getField());
+    assertEquals("cmsSignature.inspect", err.getFunction());
+  }
+
+  private static void assertInvalidInput(String rule, String field, Executable call) {
+    assertRefuses(BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, rule, field, call);
+  }
+
+  @Test
+  void anOutputOfCmsSignPasses() throws Exception {
+    byte[][] pair = CmsSignTest.makeTestPfx(2048, "test-only-pass");
+    byte[] content = "TEST-ONLY document".getBytes(StandardCharsets.UTF_8);
+    for (String hash : List.of("SHA-256", "SHA-384", "SHA-512")) {
+      byte[] signature = CmsSign.sign(new CmsSign.Input(content, pair[0], "test-only-pass", hash)).signature();
+      String root = new String(pair[1], StandardCharsets.US_ASCII);
+      CmsSignature.Info info =
+          CmsSignature.inspect(content, signature, new CmsSignature.Options(null, List.of(root), null));
+      assertEquals(PASSED, info.status());
+      assertEquals(hash, info.signers().get(0).hashAlgorithm());
+      assertEquals("CN=TEST-ONLY A1 Signer", info.signers().get(0).certificate().subject());
+      // Without a now, the present time is the one that was used.
+      Duration age = Duration.between(Instant.parse(info.checkedAt()), Instant.now());
+      assertTrue(!age.isNegative() && age.toMinutes() < 5, info.checkedAt());
+      assertEquals(20, info.checkedAt().length());
+
+      // Without options the roots are those of ICP-Brasil.
+      CmsSignature.Signer other = CmsSignature.inspect(content, signature, null).signers().get(0);
+      assertEquals("unknown_root", other.certificateFailure());
+      assertNull(other.certificate());
+    }
+  }
+
+  @Test
+  void takesOneMebibyteAndNoMore() throws Exception {
+    JsonObject tc = sharedCase("sha256_bound");
+    byte[] file = CmsSignatureSharedCasesTest.bytes(tc, "signatureBase64");
+    int padding = 1_000_000;
+    padding += CmsSignature.MAX_SIGNATURE_BYTES - withUnsignedBytes(file, padding).length;
+    byte[] largest = withUnsignedBytes(file, padding);
+    assertEquals(1_048_576, largest.length);
+    assertEquals(PASSED, inspect(tc, largest).status());
+    byte[] tooLarge = withUnsignedBytes(file, padding + 1);
+    assertInvalidInput("cmsSignature.R1", "signature", () -> inspect(tc, tooLarge));
+  }
+
+  private static byte[] withUnsignedBytes(byte[] file, int size) throws Exception {
+    CMSSignedData signed = new CMSSignedData(file);
+    AttributeTable unsigned = new AttributeTable(new Attribute(
+        PKCSObjectIdentifiers.id_aa_signatureTimeStampToken, new DERSet(new DEROctetString(new byte[size]))));
+    SignerInformation signer = signed.getSignerInfos().iterator().next();
+    return CMSSignedData.replaceSigners(
+        signed, new SignerInformationStore(SignerInformation.replaceUnsignedAttributes(signer, unsigned))).getEncoded("DER");
+  }
+
+  @Test
+  void takesSixtyFourCertificatesAndNoMore() throws Exception {
+    JsonObject tc = sharedCase("sha256_bound");
+    byte[] file = CmsSignatureSharedCasesTest.bytes(tc, "signatureBase64");
+    assertEquals(PASSED, inspect(tc, withCertificates(file, 64)).status());
+    byte[] tooMany = withCertificates(file, 65);
+    assertInvalidInput("cmsSignature.R2", "signature", () -> inspect(tc, tooMany));
+  }
+
+  private static byte[] withCertificates(byte[] file, int count) throws Exception {
+    ContentInfo info = ContentInfo.getInstance(file);
+    SignedData data = SignedData.getInstance(info.getContent());
+    ASN1Encodable[] certificates = new ASN1Encodable[count];
+    Arrays.fill(certificates, data.getCertificates().getObjectAt(0));
+    certificates[count - 1] = data.getCertificates().getObjectAt(1);
+    return new ContentInfo(info.getContentType(), new SignedData(
+        data.getDigestAlgorithms(), data.getEncapContentInfo(), new DERSet(certificates), null, data.getSignerInfos()))
+        .getEncoded("DER");
+  }
+
+  @Test
+  void refusesNullArguments() throws Exception {
+    JsonObject tc = sharedCase("sha256_bound");
+    byte[] file = CmsSignatureSharedCasesTest.bytes(tc, "signatureBase64");
+    assertInvalidInput("cmsSignature.R1", "content", () -> CmsSignature.inspect(null, file, null));
+    assertInvalidInput("cmsSignature.R1", "signature", () -> CmsSignature.inspect(new byte[] {1}, null, null));
+  }
+
+  @Test
+  void refusesBadOptionsBeforeTheRequest() {
+    var argument = BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT;
+    List<String> withNull = Arrays.asList("x", null);
+    assertRefuses(argument, "C-OPT-2", "rootsPem", () -> new CmsSignature.Options(null, withNull, null));
+    assertRefuses(argument, "C-OPT-2", "intermediatesPem", () -> new CmsSignature.Options(withNull, null, null));
+    assertRefuses(argument, "C-OPT-2", "rootsPem",
+        () -> CmsSignature.inspect(null, null, new CmsSignature.Options(null, List.of("not-a-pem"), null)));
+    assertRefuses(argument, "C-SIG-10", "now",
+        () -> CmsSignature.inspect(null, null, new CmsSignature.Options(null, null, "2026-2-3")));
+  }
+
+  @Test
+  void refusesASigningTimeThatIsNotOne() throws Exception {
+    JsonObject tc = sharedCase("generalized_time");
+    String file = new String(CmsSignatureSharedCasesTest.bytes(tc, "signatureBase64"), StandardCharsets.ISO_8859_1);
+    assertTrue(file.contains("20240510120000Z"));
+    // A fraction of a second, or an offset: RFC 5652 11.3 allows neither.
+    for (String time : List.of("202405101200.5Z", "2024051012+0000", "2024051012-0300")) {
+      byte[] changed = file.replace("20240510120000Z", time).getBytes(StandardCharsets.ISO_8859_1);
+      CmsSignature.Signer signer = inspect(tc, changed).signers().get(0);
+      assertEquals("malformed_signed_attributes", signer.failureReason(), time);
+      assertNull(signer.claimedSigningTime(), time);
+    }
+    // The library does not read these at all.
+    for (String time : List.of("202405101200000", "20241310120000Z", "20240230120000Z")) {
+      byte[] changed = file.replace("20240510120000Z", time).getBytes(StandardCharsets.ISO_8859_1);
+      assertInvalidInput("cmsSignature.R1", "signature", () -> inspect(tc, changed));
+    }
+  }
+
+  /** Without signingCertificateV2 the bytes of the certificate can change and the signature still passes. */
+  @Test
+  void namesTheCheckThatCannotReadTheCertificate() throws Exception {
+    JsonObject tc = sharedCase("no_binding");
+    // The modulus is no longer an INTEGER.
+    CmsSignature.Signer key = inspect(tc, replace(tc, "3082010a02820101", "3082010a43820101")).signers().get(0);
+    assertEquals("unsupported_algorithm", key.failureReason());
+    // The value of basicConstraints is an OCTET STRING: BouncyCastle reads such a certificate, the JDK does not.
+    CmsSignature.Signer chain =
+        inspect(tc, replace(tc, "0603551d130101ff04023000", "0603551d130101ff04020400")).signers().get(0);
+    assertEquals("certificate_not_accepted", chain.failureReason());
+    assertEquals("invalid_chain", chain.certificateFailure());
+    assertNull(chain.certificate());
+  }
+
+  private static byte[] replace(JsonObject tc, String from, String to) {
+    String file = HexFormat.of().formatHex(CmsSignatureSharedCasesTest.bytes(tc, "signatureBase64"));
+    assertTrue(file.contains(from));
+    return HexFormat.of().parseHex(file.replace(from, to));
+  }
+
+  @Test
+  void refusesAVeryDeepFile() {
+    byte[] deep = new byte[CmsSignature.MAX_SIGNATURE_BYTES];
+    for (int i = 0; i < deep.length; i += 2) {
+      deep[i] = 0x30;
+      deep[i + 1] = (byte) 0x80;
+    }
+    assertInvalidInput("cmsSignature.R1", "signature", () -> CmsSignature.inspect(new byte[] {1}, deep, null));
+  }
+
+  /** Whatever byte is changed, only a documented error comes out, and never a pass with another person. */
+  @Test
+  void aChangedByteNeverEscapesAsAnotherException() throws Exception {
+    JsonObject tc = sharedCase("sha256_bound");
+    byte[] file = CmsSignatureSharedCasesTest.bytes(tc, "signatureBase64");
+    for (int i = 0; i < file.length; i++) {
+      byte[] changed = file.clone();
+      changed[i] ^= 0x41;
+      try {
+        CmsSignature.Info info = inspect(tc, changed);
+        for (CmsSignature.Signer signer : info.signers()) {
+          if (signer.certificate() != null) assertEquals("12345678909", signer.certificate().cpf(), "byte " + i);
+          assertEquals(signer.failureReason() == null, signer.certificate() != null, "byte " + i);
+        }
+      } catch (BrasilInterfaceCryptoException ex) {
+        assertEquals(BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, ex.getKind(), "byte " + i);
+      }
+    }
+  }
+
+  @Test
+  void noPartOfTheContentComesOut() throws Exception {
+    for (JsonElement el : CmsSignatureSharedCasesTest.cases()) {
+      JsonObject tc = el.getAsJsonObject();
+      String out;
+      try {
+        out = inspect(tc, CmsSignatureSharedCasesTest.bytes(tc, "signatureBase64")).toString();
+      } catch (BrasilInterfaceCryptoException ex) {
+        assertNull(ex.getCause());
+        out = ex.toString();
+      }
+      assertFalse(out.contains("contract") || out.contains("another document"), tc.get("id").getAsString());
+    }
+  }
+}

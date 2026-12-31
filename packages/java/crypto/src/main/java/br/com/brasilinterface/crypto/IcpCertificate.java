@@ -76,7 +76,11 @@ public final class IcpCertificate {
 
   public static Info inspect(String certPem, Options options) {
     Options opts = options == null ? new Options(List.of(), List.of(), null, Purpose.ANY) : options;
-    Instant checkTime = parseNow(opts.now());
+    return inspect(certPem, opts, parseNow(opts.now(), "icpCertificate.inspect"));
+  }
+
+  /** The same, at a time already read from the options. */
+  static Info inspect(String certPem, Options opts, Instant checkTime) {
     X509Certificate cert = parseCert(certPem);
     String[] holder = extractIcpHolder(cert);
     List<String> purposes = extractPurposes(cert);
@@ -100,7 +104,7 @@ public final class IcpCertificate {
     );
   }
 
-  private static Instant parseNow(String now) {
+  static Instant parseNow(String now, String function) {
     if (now == null || now.isEmpty()) {
       return Instant.now();
     }
@@ -110,14 +114,14 @@ public final class IcpCertificate {
     } catch (DateTimeParseException ex) {
       throw new BrasilInterfaceCryptoException(
           BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT,
-          "icpCertificate.inspect",
+          function,
           "now must be YYYY-MM-DD",
           "C-SIG-10",
           "now");
     }
   }
 
-  private static X509Certificate parseCert(String pem) {
+  static X509Certificate parseCert(String pem) {
     if (pem == null || !pem.contains("BEGIN CERTIFICATE")) {
       throw new BrasilInterfaceCryptoException(
           BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT,
