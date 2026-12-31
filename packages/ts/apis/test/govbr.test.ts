@@ -402,23 +402,15 @@ describe("exchangeCode", () => {
 
   it("refuses a base address, which would get the client secret", async () => {
     const shared: ClientOptions = { timeout: 3000, baseUrl: issuer };
-    expect(await failure(() => exchange({ issuer: STAGING_ISSUER }, shared))).toEqual([
-      "invalid_argument",
-      "govbr.R1",
-      "baseUrl",
-    ]);
-    let reads = 0;
-    const changing = {
-      get baseUrl() {
-        reads += 1;
-        return reads > 1 ? issuer : undefined;
-      },
-    };
-    expect(await failure(() => exchange({ issuer: STAGING_ISSUER }, changing))).toEqual([
-      "invalid_argument",
-      "govbr.R1",
-      "baseUrl",
-    ]);
+    const answers = [undefined, issuer];
+    const changing = Object.defineProperty({}, "baseUrl", { get: () => answers.shift() });
+    for (const options of [shared, changing]) {
+      expect(await failure(() => exchange({ issuer: STAGING_ISSUER }, options))).toEqual([
+        "invalid_argument",
+        "govbr.R1",
+        "baseUrl",
+      ]);
+    }
     expect(requests).toEqual([]);
   });
 
