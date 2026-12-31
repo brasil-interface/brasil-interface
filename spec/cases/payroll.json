@@ -812,8 +812,7 @@
    "args": [
     {
      "grossSalary": "5130.63",
-     "month": "2026-01",
-     "inss": "0.00"
+     "month": "2026-01"
     }
    ],
    "expect": {
