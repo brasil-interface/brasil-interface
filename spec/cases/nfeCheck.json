@@ -167,6 +167,7 @@
     ]
    },
    "rules": [
+    "nfeCheck.R1",
     "nfeCheck.R3"
    ],
    "source": {
@@ -195,6 +196,7 @@
     ]
    },
    "rules": [
+    "nfeCheck.R1",
     "nfeCheck.R3"
    ],
    "source": {
@@ -223,6 +225,7 @@
     ]
    },
    "rules": [
+    "nfeCheck.R1",
     "nfeCheck.R3"
    ],
    "source": {
@@ -251,6 +254,7 @@
     ]
    },
    "rules": [
+    "nfeCheck.R1",
     "nfeCheck.R3"
    ],
    "source": {

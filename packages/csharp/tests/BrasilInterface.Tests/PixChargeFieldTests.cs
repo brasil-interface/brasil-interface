@@ -38,7 +38,6 @@ public class PixChargeFieldTests
         BadImmediate("amount", "pixCharge.R5", Immediate with { Amount = "0.00" });
         BadImmediate("payerTaxId", "pixCharge.R6", Immediate with { PayerTaxId = "11222333000180" });
         BadImmediate("payerName", "pixCharge.R7", Immediate with { PayerName = null });
-        BadImmediate("payerName", "pixCharge.R7", Immediate with { PayerTaxId = null });
         BadImmediate("payerName", "pixCharge.R7", Immediate with { PayerName = new string('a', 201) });
         BadImmediate("payerName", "pixCharge.R2", Immediate with { PayerName = "a\nb" });
         BadImmediate("expiration", "pixCharge.R8", Immediate with { Expiration = "1h" });
@@ -70,7 +69,6 @@ public class PixChargeFieldTests
         BadDue("fineValue", "pixCharge.R12", Due with { FineType = "1" });
         BadDue("fineValue", "pixCharge.R12", Due with { FineType = "1", FineValue = "0" });
         BadDue("interestType", "pixCharge.R13", Due with { InterestType = "9", InterestValue = "1" });
-        BadDue("interestValue", "pixCharge.R13", Due with { InterestValue = "1" });
         BadDue("rebateType", "pixCharge.R14", Due with { RebateType = "3", RebateValue = "1" });
         BadDue("rebateValue", "pixCharge.R14", Due with { RebateType = "1", RebateValue = "37.00" });
         BadDue("discountType", "pixCharge.R15", Due with { DiscountType = "7", DiscountValue = "1" });

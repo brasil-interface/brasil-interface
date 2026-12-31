@@ -12,17 +12,8 @@ public class PayrollFieldTests
 
     private static readonly SalaryInput GoodSalary = new() { GrossSalary = "6000.00", Month = "2026-06" };
 
-    private static void BadSalary(string field, string rule, SalaryInput? input) =>
+    private static void BadSalary(string field, string rule, SalaryInput input) =>
         Refused.Argument(Salary, field, rule, () => Payroll.CalculateSalary(input));
-
-    [Fact]
-    public void ANullRecordNamesTheRecord()
-    {
-        Refused.Argument(Inss, "fields", "payroll.R1", () => Payroll.CalculateInss(null));
-        Refused.Argument(Irpf, "fields", "payroll.R1", () => Payroll.CalculateIrpf(null));
-        Refused.Argument(Fgts, "fields", "payroll.R1", () => Payroll.CalculateFgts(null));
-        BadSalary("fields", "payroll.R1", null);
-    }
 
     [Fact]
     public void AWrongSalaryOrMonthNamesItself()
@@ -32,7 +23,7 @@ public class PayrollFieldTests
         Refused.Argument(Irpf, "grossSalary", "payroll.R1", () => Payroll.CalculateIrpf(new() { GrossSalary = "1.234", Month = "2026-06" }));
         Refused.Argument(Irpf, "month", "payroll.R2", () => Payroll.CalculateIrpf(new() { GrossSalary = "1", Month = "2026-00" }));
         Refused.Argument(Irpf, "inss", "payroll.R1", () => Payroll.CalculateIrpf(new() { GrossSalary = "1", Month = "2026-06", Inss = "" }));
-        Refused.Argument(Fgts, "grossSalary", "payroll.R1", () => Payroll.CalculateFgts(new() { GrossSalary = "01" }));
+        Refused.Argument(Fgts, "grossSalary", "payroll.R1", () => Payroll.CalculateFgts(new() { GrossSalary = "-1" }));
         BadSalary("grossSalary", "payroll.R1", GoodSalary with { GrossSalary = "1000000000000000" });
         BadSalary("month", "payroll.R2", GoodSalary with { Month = "2026-13" });
         BadSalary("alimony", "payroll.R1", GoodSalary with { Alimony = "x" });

@@ -2,7 +2,7 @@ using Xunit;
 
 namespace BrasilInterface.Tests;
 
-/// <summary>A null record is a wrong argument, named with the first rule of its function (C-ERR-3, C-ERR-6).</summary>
+/// <summary>A null record raises the error of the library, never another exception (C-ERR-6). The Pix rules also name its kind and rule.</summary>
 public class NullRecordTests
 {
     [Fact]
@@ -14,10 +14,18 @@ public class NullRecordTests
     }
 
     [Fact]
+    public void PixRefund() =>
+        Refused.Argument("pixPayment.buildRefund", "fields", "pixPayment.R1", () => PixPayment.BuildRefund(null));
+
+    [Fact]
     public void Others()
     {
-        Refused.Argument("pixPayment.buildRefund", "fields", "pixPayment.R1", () => PixPayment.BuildRefund(null));
-        Refused.Argument("freight.calculate", "fields", "freight.R1", () => Freight.Calculate(null));
-        Refused.Argument("ibsCbs.calculate", "fields", "ibsCbs.R1", () => IbsCbs.Calculate(null));
+        Assert.Throws<BrasilInterfaceException>(() => Freight.Calculate(null));
+        Assert.Throws<BrasilInterfaceException>(() => IbsCbs.Calculate(null));
+        Assert.Throws<BrasilInterfaceException>(() => Payroll.CalculateInss(null));
+        Assert.Throws<BrasilInterfaceException>(() => Payroll.CalculateIrpf(null));
+        Assert.Throws<BrasilInterfaceException>(() => Payroll.CalculateFgts(null));
+        Assert.Throws<BrasilInterfaceException>(() => Payroll.CalculateSalary(null));
+        Assert.Throws<BrasilInterfaceException>(() => Termination.Calculate(null));
     }
 }

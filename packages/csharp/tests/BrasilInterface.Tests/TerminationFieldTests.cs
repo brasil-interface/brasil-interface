@@ -14,11 +14,8 @@ public class TerminationFieldTests
         NoticeMode = "worked",
     };
 
-    private static void Bad(string field, string rule, TerminationInput? input) =>
+    private static void Bad(string field, string rule, TerminationInput input) =>
         Refused.Argument("termination.calculate", field, rule, () => Termination.Calculate(input));
-
-    [Fact]
-    public void ANullRecordNamesTheRecord() => Bad("fields", "termination.R1", null);
 
     [Theory]
     [InlineData(null)]

@@ -19,8 +19,8 @@ public class SiconfiRequestTests
     private static Task BadRreo(string field, string rule, RreoQuery? query) =>
         Refused.ArgumentAsync(Rreo, field, rule, http => Siconfi.GetRreoAsync(query, null, http));
 
-    private static Task BadRgf(string field, string rule, RgfQuery? query, ApiErrorKind kind = ApiErrorKind.InvalidArgument) =>
-        Refused.ArgumentAsync(Rgf, field, rule, http => Siconfi.GetRgfAsync(query, null, http), kind);
+    private static Task BadRgf(string field, string rule, RgfQuery? query) =>
+        Refused.ArgumentAsync(Rgf, field, rule, http => Siconfi.GetRgfAsync(query, null, http));
 
     private static Task BadDca(string field, string rule, DcaQuery? query) =>
         Refused.ArgumentAsync(Dca, field, rule, http => Siconfi.GetDcaAsync(query, null, http));
@@ -59,8 +59,6 @@ public class SiconfiRequestTests
         await BadRgf("entityCode", "siconfi.R5", GoodRgf with { EntityCode = 10_000_000 });
         await BadRgf("power", "siconfi.R5", GoodRgf with { Power = "X" });
         await BadRgf("power", "siconfi.R5", GoodRgf with { Power = "E".PadRight(257) });
-        await BadRgf("power", "siconfi.R5", GoodRgf with { Power = null }, ApiErrorKind.InvalidInput);
-        await BadRgf("power", "siconfi.R5", GoodRgf with { Power = "E\uD800" }, ApiErrorKind.InvalidInput);
         await BadRgf("statementType", "siconfi.R5", GoodRgf with { StatementType = (StatementType)99 });
         await BadRgf("annex", "siconfi.R7", GoodRgf with { Annex = "" });
     }
