@@ -31,7 +31,10 @@ const List<int> _retryStatus = [502, 503, 504];
 final RegExp _seconds = RegExp(r'^[0-9]+$');
 const int _maxWait = 2147483647; // seconds: the cap of DEC-343
 // Bytes the HTTP library hands over, after any gzip it undoes itself (DEC-340).
-const int _maxBody = 33554432;
+const int _maxBody = 32 * mebibyte;
+
+/// The bytes of 1 MiB.
+const int mebibyte = 1024 * 1024;
 const List<String> _months = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', //
@@ -241,12 +244,22 @@ BrasilInterfaceApiException mismatch(String fn) {
 /// (brasilApi.R2).
 typedef Refusal = ({String field, String rule});
 
-/// One request, with no retry. A 429 raises here; any other status comes back.
+/// What a POST sends: its headers, and its body as text.
+typedef Post = ({Map<String, String> headers, String body});
+
+/// One request, a GET or the given [post], with no retry and no redirect. A
+/// 2xx or 404 body has at most [maxBody] bytes. A 429 raises here; any other
+/// status comes back.
 /// The exchange runs in a guarded zone: bytes the server sends after a reply
 /// make the HTTP client fail outside this call, and that error must not end
 /// the process (DEC-340). The zone error waits one event turn, so a reply that
 /// came in the same packet is delivered first. The first outcome wins.
-Future<Reply> _request(Client c, String path) {
+Future<Reply> request(
+  Client c,
+  String path, {
+  Post? post,
+  int maxBody = _maxBody,
+}) {
   final http = HttpClient();
   final done = Completer<Reply>();
   void abort(Object error) {
@@ -259,6 +272,8 @@ Future<Reply> _request(Client c, String path) {
         http,
         c,
         path,
+        post,
+        maxBody,
       ).timeout(c.timeout).then<void>(done.complete, onError: abort),
       (error, _) => Timer.run(() => abort(error)),
     ),
@@ -274,12 +289,26 @@ BrasilInterfaceApiException _failureOf(Client c, Object error) {
   return _error(ErrorKind.network, c.fn, 'C-ERR-2', 'network');
 }
 
-Future<Reply> _exchange(HttpClient http, Client c, String path) async {
-  final request = await http.getUrl(Uri.parse('${c.baseUrl}$path'));
+Future<Reply> _exchange(
+  HttpClient http,
+  Client c,
+  String path,
+  Post? post,
+  int maxBody,
+) async {
+  final url = Uri.parse('${c.baseUrl}$path');
+  final request = await (post == null ? http.getUrl(url) : http.postUrl(url));
   request.followRedirects = false;
   request.headers
     ..set(HttpHeaders.acceptHeader, 'application/json')
     ..set(HttpHeaders.userAgentHeader, c.userAgent);
+  if (post != null) {
+    final body = utf8.encode(post.body);
+    post.headers.forEach(request.headers.set);
+    request
+      ..contentLength = body.length
+      ..add(body);
+  }
   final response = await request.close();
   if (response.statusCode == 429) {
     final header =
@@ -300,12 +329,12 @@ Future<Reply> _exchange(HttpClient http, Client c, String path) async {
   final bytes = BytesBuilder(copy: false);
   await for (final chunk in response) {
     bytes.add(chunk);
-    if (bytes.length > _maxBody) {
+    if (bytes.length > maxBody) {
       throw _error(
         ErrorKind.upstream,
         c.fn,
         'C-ERR-2',
-        'the body is over 32 MiB',
+        'the body is over ${maxBody ~/ mebibyte} MiB',
       );
     }
   }
@@ -330,7 +359,7 @@ Future<Reply> get(Client c, String path, {Refusal? refusal}) async {
   while (true) {
     BrasilInterfaceApiException failure;
     try {
-      final reply = await _request(c, path);
+      final reply = await request(c, path);
       if ((reply.status >= 200 && reply.status < 300) || reply.status == 404) {
         return reply;
       }
