@@ -13,7 +13,7 @@
 | Field | Value |
 |---|---|
 | `status` | `signatures_ok_revocation_unchecked` when every signer passes, else `failed` |
-| `checkedAt` | The `now` that was used |
+| `checkedAt` | The `now` that was used, in UTC, `YYYY-MM-DDTHH:MM:SSZ` (a `now` given as `YYYY-MM-DD` is its first second) |
 | `signers` | One record for each signer, in the order of the file, at least one |
 
 | Field of a signer | Value |

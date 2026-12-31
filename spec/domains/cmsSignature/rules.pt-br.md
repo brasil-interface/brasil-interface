@@ -13,7 +13,7 @@
 | Campo | Valor |
 |---|---|
 | `status` | `signatures_ok_revocation_unchecked` quando todos os signatários passam; senão, `failed` |
-| `checkedAt` | O `now` que foi usado |
+| `checkedAt` | O `now` que foi usado, em UTC, `YYYY-MM-DDTHH:MM:SSZ` (um `now` dado como `YYYY-MM-DD` é o primeiro segundo do dia) |
 | `signers` | Um registro para cada signatário, na ordem do arquivo, pelo menos um |
 
 | Campo de um signatário | Valor |
