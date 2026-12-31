@@ -104,7 +104,7 @@ class CmsSignInput:
 
 
 @dataclass(frozen=True)
-class CmsSignature:
+class CmsSignResult:
     signature: bytes
     format: Literal["cms_detached_der"]
     hash_algorithm: HashAlgorithm
@@ -112,7 +112,7 @@ class CmsSignature:
     signer_serial_number: str
 
 
-def sign_cms(data: CmsSignInput) -> CmsSignature:
+def sign_cms(data: CmsSignInput) -> CmsSignResult:
     """Sign document bytes with an A1 PKCS#12 container, returning detached DER CMS SignedData.
 
     It signs with an expired certificate too, and does not check revocation (cmsSign.R6). Check the
@@ -259,7 +259,7 @@ def sign_cms(data: CmsSignInput) -> CmsSignature:
         [pkcs7.PKCS7Options.DetachedSignature, pkcs7.PKCS7Options.Binary],
     )
 
-    return CmsSignature(
+    return CmsSignResult(
         signature=sig_der,
         format="cms_detached_der",
         hash_algorithm=data.hash_algorithm,

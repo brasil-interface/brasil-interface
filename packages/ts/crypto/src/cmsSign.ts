@@ -16,7 +16,7 @@ export interface CmsSignInput {
 	hashAlgorithm?: HashAlgorithm;
 }
 
-export interface CmsSignature {
+export interface CmsSignResult {
 	signature: Uint8Array;
 	format: "cms_detached_der";
 	hashAlgorithm: HashAlgorithm;
@@ -155,7 +155,7 @@ async function extractKeyAndCerts(
  * @example
  * const signed = await signCms({ content, pfx, password });
  */
-export async function signCms(input: CmsSignInput): Promise<CmsSignature> {
+export async function signCms(input: CmsSignInput): Promise<CmsSignResult> {
 	if (!input?.content || input.content.byteLength === 0) {
 		throw new BrasilInterfaceCryptoError(
 			"invalid_input",

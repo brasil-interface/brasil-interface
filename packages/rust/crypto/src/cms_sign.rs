@@ -34,7 +34,7 @@ impl std::fmt::Debug for CmsSignInput<'_> {
 }
 
 #[derive(Debug, Clone)]
-pub struct CmsSignature {
+pub struct CmsSignResult {
     pub signature: Vec<u8>,
     pub format: &'static str,
     pub hash_algorithm: String,
@@ -72,7 +72,7 @@ pub struct CmsSignature {
 /// # Ok(())
 /// # }
 /// ```
-pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignature, Error> {
+pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignResult, Error> {
     if input.content.is_empty() {
         return Err(Error {
             kind: "invalid_input",
@@ -254,7 +254,7 @@ pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignature, Error> {
         .map(|s| s.to_lowercase().trim_start_matches('0').to_string())
         .unwrap_or_default();
 
-    Ok(CmsSignature {
+    Ok(CmsSignResult {
         signature: der,
         format: "cms_detached_der",
         hash_algorithm: hash_alg.to_string(),
