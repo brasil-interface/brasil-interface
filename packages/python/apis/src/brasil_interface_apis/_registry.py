@@ -9,7 +9,9 @@ from typing import Any, Final
 from brasil_interface_apis import (
     _registry_bcb_focus,
     _registry_bcb_ptax,
+    _registry_bcb_rates,
     _registry_bcb_sgs,
+    _registry_bndes,
     _registry_brasil_api,
     _registry_camara,
     _registry_cep,
@@ -33,7 +35,9 @@ class Entry:
 REGISTRY: Final[Mapping[str, Entry]] = {
     **{k: Entry(*v) for k, v in _registry_bcb_focus.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_bcb_ptax.ENTRIES.items()},
+    **{k: Entry(*v) for k, v in _registry_bcb_rates.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_bcb_sgs.ENTRIES.items()},
+    **{k: Entry(*v) for k, v in _registry_bndes.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_brasil_api.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_camara.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_cep.ENTRIES.items()},

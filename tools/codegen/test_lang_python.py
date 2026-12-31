@@ -95,10 +95,12 @@ def test_argument_reads_a_record_from_its_json_object() -> None:
     assert python.argument(domain, check, info, 1) == 'record("demo.check", demo.Info, a[1])'
 
 
+FLAG = model.Option("obfuscate", "bool", default=False)
+
+
 def test_entry_calls_the_function_with_its_params_and_options() -> None:
     domain = make_domain([])
-    flag = model.Option("obfuscate", "bool", default=False)
-    assert python.entry(domain, make_fn(options=[flag])) == [
+    assert python.entry(domain, make_fn(options=[FLAG])) == [
         '    "demo.check": (',
         "        lambda a, o: demo.check(a[0], **o),",
         "        1,",
@@ -112,6 +114,17 @@ def test_entry_calls_the_function_with_its_params_and_options() -> None:
         '        ("first", "second"),',
     ]
     assert python.entry(domain, make_fn(params=[]))[1] == "        lambda _a, _o: demo.check(),"
+
+
+def test_entry_too_long_for_one_line_gives_each_argument_its_own() -> None:
+    record = f"record<{'Long' * 15}>"
+    entry = python.entry(make_domain([]), make_fn(params=[{"name": "info", "type": record}], options=[FLAG]))
+    assert entry[1:5] == [
+        "        lambda a, o: demo.check(",
+        f'            record("demo.check", demo.{"Long" * 15}, a[0]),',
+        "            **o,",
+        "        ),",
+    ]
 
 
 def test_registry_area_imports_the_package_and_the_record_helper_when_needed() -> None:

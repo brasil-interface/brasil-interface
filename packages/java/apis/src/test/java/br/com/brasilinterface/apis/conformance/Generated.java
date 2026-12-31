@@ -16,7 +16,9 @@ final class Generated {
     return switch (area(fn)) {
       case "bcbFocus" -> GeneratedBcbFocus.dispatch(fn, args, o);
       case "bcbPtax" -> GeneratedBcbPtax.dispatch(fn, args, o);
+      case "bcbRates" -> GeneratedBcbRates.dispatch(fn, args, o);
       case "bcbSgs" -> GeneratedBcbSgs.dispatch(fn, args, o);
+      case "bndes" -> GeneratedBndes.dispatch(fn, args, o);
       case "brasilApi" -> GeneratedBrasilApi.dispatch(fn, args, o);
       case "camara" -> GeneratedCamara.dispatch(fn, args, o);
       case "cep" -> GeneratedCep.dispatch(fn, args, o);
@@ -34,7 +36,9 @@ final class Generated {
     return switch (area(fn)) {
       case "bcbFocus" -> GeneratedBcbFocus.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "bcbPtax" -> GeneratedBcbPtax.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "bcbRates" -> GeneratedBcbRates.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "bcbSgs" -> GeneratedBcbSgs.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "bndes" -> GeneratedBndes.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "brasilApi" -> GeneratedBrasilApi.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "camara" -> GeneratedCamara.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "cep" -> GeneratedCep.OPTION_KEYS.getOrDefault(fn, Set.of());
@@ -52,7 +56,9 @@ final class Generated {
     return switch (area(fn)) {
       case "bcbFocus" -> Optional.ofNullable(GeneratedBcbFocus.PARAMS.get(fn));
       case "bcbPtax" -> Optional.ofNullable(GeneratedBcbPtax.PARAMS.get(fn));
+      case "bcbRates" -> Optional.ofNullable(GeneratedBcbRates.PARAMS.get(fn));
       case "bcbSgs" -> Optional.ofNullable(GeneratedBcbSgs.PARAMS.get(fn));
+      case "bndes" -> Optional.ofNullable(GeneratedBndes.PARAMS.get(fn));
       case "brasilApi" -> Optional.ofNullable(GeneratedBrasilApi.PARAMS.get(fn));
       case "camara" -> Optional.ofNullable(GeneratedCamara.PARAMS.get(fn));
       case "cep" -> Optional.ofNullable(GeneratedCep.PARAMS.get(fn));

@@ -1761,6 +1761,51 @@
    "status": "read",
    "url": "https://github.com/Mcp-Brasil/mcp-brasil",
    "note": "Reference only for endpoint discovery; no code copied. Its ORDS inidoneos URL returned 404 on 2026-12-29, so the official certidoes POST endpoint is used."
+  },
+  {
+   "id": "bcb-olinda-taxajuros-metadata",
+   "title": "Olinda taxaJuros v2 service metadata (OData $metadata)",
+   "issuer": "BCB",
+   "tier": 1,
+   "status": "read",
+   "url": "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/$metadata",
+   "note": "Entity sets TaxasJurosMensalPorMes (anoMes lowercase, 6 home-loan modalities M), TaxasJurosDiariaPorInicioPeriodo (InicioPeriodo PascalCase, uppercase Segmento), ConsultaDatas (tipoModalidade lowercase, 3748 D periods), and ParametrosConsulta. Verified live on 2026-12-30."
+  },
+  {
+   "id": "bcb-txjuros-methodology",
+   "title": "BCB Taxas de juros de operações de crédito por instituição financeira (Dados Abertos)",
+   "issuer": "BCB",
+   "tier": 1,
+   "status": "read",
+   "url": "https://dadosabertos.bcb.gov.br/dataset/taxas-de-juros-de-operacoes-de-credito",
+   "note": "Also published at https://www.bcb.gov.br/estatisticas/txjuros. States that rates are weighted arithmetic averages of effective rates on operations executed over the reference period (including taxes and fees), varying per customer by risk, guarantees, down payment, history and term; historical averages per bank, not a credit offer."
+  },
+  {
+   "id": "mcp-brasil-endpoint-discovery",
+   "title": "mcp-brasil (endpoint discovery reference, MIT)",
+   "issuer": "Mcp-Brasil",
+   "tier": 2,
+   "status": "read",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "note": "Credited for taxaJuros v2 endpoint discovery only; no code copied."
+  },
+  {
+   "id": "bndes-ckan-api",
+   "title": "BNDES Dados Abertos CKAN v3 API",
+   "issuer": "BNDES",
+   "tier": 1,
+   "status": "read",
+   "url": "https://dadosabertos.bndes.gov.br/api/3/action/",
+   "note": "Live checked on 2026-12-30: package_search returned 47 datasets and 688 resources (1 resource had empty url, null size, null last_modified); package_show accepts slug or UUID and returns HTTP 404 JSON on unknown id."
+  },
+  {
+   "id": "mcp-brasil",
+   "title": "Mcp-Brasil/mcp-brasil (MIT)",
+   "issuer": "Mcp-Brasil",
+   "tier": 3,
+   "status": "cited",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "note": "Endpoint discovery only. No code copied; every URL and field verified live against official APIs."
   }
  ]
 }

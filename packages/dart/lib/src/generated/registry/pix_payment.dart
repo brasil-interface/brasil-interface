@@ -49,7 +49,7 @@ Map<String, Object?> _jsonPixChargeNotice(pix_payment.PixChargeNotice r) => {
 };
 
 pix_payment.RefundInput _refundInput(Object? value, String fn) {
-  final r = readRecord(value, fn, 'pixPayment.R1');
+  final r = readRecord(value, fn, 'fields', 'pixPayment.R1');
   const keys = ['amount', 'description', 'nature'];
   for (final key in r.keys) {
     if (!keys.contains(key)) {

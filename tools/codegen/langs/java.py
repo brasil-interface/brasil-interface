@@ -4,6 +4,7 @@ import json
 from dataclasses import dataclass
 
 from tools.codegen import model, names
+from tools.codegen.langs._java_records import record_input
 from tools.codegen.langs._java_tables import IND, WIDTH, key_table, row_table
 
 
@@ -192,39 +193,6 @@ def record_json(d: model.Domain, name: str) -> list[str]:
         f"{IND * 2}Map<String, @Nullable Object> json = new LinkedHashMap<>();",
         *(f"{IND * 2}{line}" for line in puts),
         f"{IND * 2}return json;",
-        f"{IND}}}",
-        "",
-    ]
-
-
-def wrapped(head: str, rest: str) -> list[str]:
-    """Return one line of code, cut after its head when it is over 100 columns, as google-java-format does."""
-    if len(head + rest) <= WIDTH:
-        return [head + rest]
-    indent = " " * (len(head) - len(head.lstrip()) + 4)
-    return [head, indent + rest.lstrip()]
-
-
-def record_input(d: model.Domain, name: str) -> list[str]:
-    """Return the method that builds one record from the JSON object of an argument."""
-    fields = d.types[name]
-    rule = model.record_rule(d, name)
-    args: list[str] = []
-    for k, t in fields.items():
-        opt = model.inner(t, "optional")
-        if t == "int":
-            args.append(f'Adapter.intField(json, fn, "{k}")')
-        elif opt is not None and opt.startswith("enum<"):
-            args.append(f'Adapter.optionalEnum(json, fn, "{k}", {names.pascal(k)}.class)')
-        elif opt is not None:
-            args.append(f'Adapter.string(json, fn, "{k}", "{rule}")')
-        else:
-            args.append(f'Adapter.field(json, fn, "{k}", "{rule}")')
-    return [
-        *wrapped(f"{IND}private static {cls(d)}.{name} {names.camel(name)}(", "String fn, List<?> args, int index) {"),
-        *wrapped(f"{IND * 2}var json =", f' Adapter.object(fn, args, index, {cls(d)}.{name}.class, "{rule}");'),
-        f"{IND * 2}return new {cls(d)}.{name}(",
-        *(f"{IND * 4}{a}{',' if i < len(args) - 1 else ');'}" for i, a in enumerate(args)),
         f"{IND}}}",
         "",
     ]

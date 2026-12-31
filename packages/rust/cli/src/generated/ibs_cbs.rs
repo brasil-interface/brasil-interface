@@ -70,7 +70,7 @@ fn call_ibs_cbs_effective_rate(request: &Request) -> Result<Value, Failure> {
 }
 
 fn call_ibs_cbs_calculate(request: &Request) -> Result<Value, Failure> {
-    let fields = &ibs_cbs_ibs_cbs_input(&request.record(0, "ibsCbs.R1")?)?;
+    let fields = &ibs_cbs_ibs_cbs_input(&request.record(0, "fields", "ibsCbs.R1")?)?;
     let result = ibs_cbs::calculate(fields)?;
     Ok(ibs_cbs_ibs_cbs_result(&result))
 }

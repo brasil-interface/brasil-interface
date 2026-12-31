@@ -1,0 +1,42 @@
+[
+  {
+    "id": "bndes.searchDatasets",
+    "domain": "bndes",
+    "op": "searchDatasets",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "bndes-ckan-api",
+      "mcp-brasil"
+    ],
+    "note": "DEC-570, DEC-571, DEC-572, DEC-573. CKAN v3 package_search; fixed rows=20, record query input, hasMore derived from start + len(results) < count."
+  },
+  {
+    "id": "bndes.getDataset",
+    "domain": "bndes",
+    "op": "getDataset",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "bndes-ckan-api",
+      "mcp-brasil"
+    ],
+    "note": "DEC-570, DEC-572, DEC-573. CKAN v3 package_show; returns none on HTTP 404."
+  }
+]

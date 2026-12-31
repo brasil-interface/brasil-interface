@@ -3317,6 +3317,59 @@
    "status": "elsewhere",
    "path": "spec/decisions/DEC-540.md",
    "note": "External MIT repository referenced for endpoint discovery only; no code copied."
+  },
+  {
+   "id": "bcb-olinda-taxajuros-metadata",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/$metadata",
+     "sha256": "258d031f3dee62c7c09b0b4fa874716254172c8aa2c81438df202129665629d2",
+     "format": "xml",
+     "files": [
+      "bcb-olinda-taxajuros-metadata.xml"
+     ],
+     "original": "bcb-olinda-taxajuros-metadata.xml"
+    }
+   ]
+  },
+  {
+   "id": "bcb-txjuros-methodology",
+   "status": "missing",
+   "url": "https://dadosabertos.bcb.gov.br/dataset/taxas-de-juros-de-operacoes-de-credito",
+   "checked": "2026-12-30",
+   "reason": "Official BCB Dados Abertos dataset page (HTTP 200) documenting that published interest rates are weighted averages of executed operations, not credit offers."
+  },
+  {
+   "id": "mcp-brasil-endpoint-discovery",
+   "status": "missing",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "checked": "2026-12-30",
+   "reason": "External MIT repository credited for taxaJuros v2 endpoint discovery only; no code copied or archived."
+  },
+  {
+   "id": "bndes-ckan-api",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://dadosabertos.bndes.gov.br/api/3/action/help_show?name=package_search",
+     "sha256": "b2a9709ab6858c1b18fa86f9eccbb49dcaee3dcbe801c783a11fb32e0fb31359",
+     "format": "json",
+     "files": [
+      "bndes-ckan-api.json"
+     ],
+     "original": "bndes-ckan-api.json"
+    }
+   ]
+  },
+  {
+   "id": "mcp-brasil",
+   "status": "missing",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "checked": "2026-12-30",
+   "reason": "Third-party MIT repository cited only for endpoint discovery; not archived in spec/evidence/. No code copied."
   }
  ]
 }

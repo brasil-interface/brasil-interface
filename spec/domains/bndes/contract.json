@@ -1,0 +1,1072 @@
+{
+  "$schema": "../../../spec/schema/contract.schema.json",
+  "domain": "bndes",
+  "status": "draft",
+  "specVersion": "0.1.0",
+  "title": {
+    "pt-BR": "BNDES Dados Abertos (catálogo CKAN)",
+    "en": "BNDES Open Data (CKAN catalog)"
+  },
+  "summary": {
+    "pt-BR": "Busca no catálogo CKAN v3 do BNDES e devolve descrições e links de arquivos dos conjuntos de dados públicos; não retorna empréstimos nem operações de financiamento. Cliente de rede (apis): sem chave.",
+    "en": "Searches the BNDES CKAN v3 catalog and returns dataset descriptions and file links; does not return loans or financing operations. Network client (apis): no key."
+  },
+  "types": {
+    "DatasetSearchQuery": {
+      "query": "string",
+      "page": "optional<int>"
+    },
+    "DatasetSummary": {
+      "id": "string",
+      "name": "string",
+      "title": "string",
+      "notes": "optional<string>",
+      "link": "optional<string>",
+      "organization": "optional<string>",
+      "modifiedAt": "optional<string>",
+      "resourceCount": "int"
+    },
+    "DatasetPage": {
+      "items": "list<DatasetSummary>",
+      "hasMore": "bool"
+    },
+    "DatasetResource": {
+      "id": "string",
+      "name": "string",
+      "format": "string",
+      "resourceLink": "optional<string>",
+      "description": "optional<string>",
+      "size": "optional<int>",
+      "lastModified": "optional<string>"
+    },
+    "Dataset": {
+      "id": "string",
+      "name": "string",
+      "title": "string",
+      "notes": "optional<string>",
+      "link": "optional<string>",
+      "organization": "optional<string>",
+      "licenseTitle": "optional<string>",
+      "modifiedAt": "optional<string>",
+      "tags": "list<string>",
+      "resources": "list<DatasetResource>"
+    }
+  },
+  "rules": [
+    {
+      "id": "bndes.R1",
+      "text": {
+        "pt-BR": "`searchDatasets` recebe um registro `DatasetSearchQuery` (`query` e `page` opcional). Se não for um objeto, gera `invalid_argument` (campo `query`). Chave desconhecida gera `invalid_argument` (campo com o nome da chave, C-OPT-1). `query` deve ser texto válido (C-NORM-1), com no máximo 256 pontos de código antes de aparar (C-NORM-8, DEC-345), aparado (C-NORM-2) e não vazio; qualquer violação gera `invalid_argument` (campo `query`). `page` ausente ou `null` vale `1`; se informado, deve ser um número inteiro (não booleano nem fracionário) de `1` a `450359962737049` (para que `(page - 1) * 20 <= 2^53 - 1`), senão gera `invalid_argument` (campo `page`).",
+        "en": "`searchDatasets` takes a `DatasetSearchQuery` record (`query` and optional `page`). If it is not an object, it raises `invalid_argument` (field `query`). An unknown key raises `invalid_argument` (field: that key, C-OPT-1). `query` must be valid text (C-NORM-1), at most 256 code points before trimming (C-NORM-8, DEC-345), trimmed (C-NORM-2) and non-empty; any violation raises `invalid_argument` (field `query`). Absent or `null` `page` defaults to `1`; when given, it must be a whole number (not boolean or fractional) from `1` to `450359962737049` (so `(page - 1) * 20 <= 2^53 - 1`), else `invalid_argument` (field `page`)."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "bndes.R2",
+      "text": {
+        "pt-BR": "`name` em `getDataset` é um texto (C-NORM-1; outro valor, ou texto com surrogate isolado, gera `invalid_input`, campo `name`). Mais de 256 pontos de código antes de aparar (C-NORM-8, DEC-345) gera `invalid_argument` (campo `name`). Aparado (C-NORM-2); vazio depois disso gera `invalid_argument` (campo `name`).",
+        "en": "`name` in `getDataset` is a string (C-NORM-1; any other value, or text with a lone surrogate, raises `invalid_input`, field `name`). More than 256 code points before trimming (C-NORM-8, DEC-345) raises `invalid_argument` (field `name`). Trimmed (C-NORM-2); empty after that raises `invalid_argument` (field `name`)."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "bndes.R3",
+      "text": {
+        "pt-BR": "`searchDatasets` faz um GET a `{baseUrl}/api/3/action/package_search?q={texto}&rows=20&start={(page-1)*20}`. `getDataset` faz um GET a `{baseUrl}/api/3/action/package_show?id={name}`. Os valores `q` e `id` são codificados como valor de query RFC 3986: letras e dígitos ASCII e `-._~` ficam; qualquer outro byte UTF-8 vira `%XX` em maiúsculas.",
+        "en": "`searchDatasets` makes one GET to `{baseUrl}/api/3/action/package_search?q={text}&rows=20&start={(page-1)*20}`. `getDataset` makes one GET to `{baseUrl}/api/3/action/package_show?id={name}`. Both `q` and `id` are percent-encoded as RFC 3986 query values: ASCII letters, ASCII digits and `-._~` stay; every other UTF-8 byte becomes uppercase `%XX`."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "bndes-ckan-api",
+          "locator": "GET /api/3/action/package_search and /api/3/action/package_show",
+          "status": "read"
+        },
+        {
+          "id": "mcp-brasil",
+          "locator": "endpoint discovery (MIT, no code copied)",
+          "status": "cited"
+        }
+      ]
+    },
+    {
+      "id": "bndes.R4",
+      "text": {
+        "pt-BR": "A resposta de sucesso de `package_search` é um objeto JSON com `success: true` e objeto `result` contendo `count` (inteiro de 0 a 2^53 - 1) e lista `results`. Cada item vira `DatasetSummary`: `id`, `name`, `title` (textos obrigatórios), `notes` (texto ou none), `link` (`url`, texto ou none; string vazia vira none), `organization` (`organization.title` quando `organization` é objeto com `title` texto, senão none quando `organization` é null), `modifiedAt` (`metadata_modified`, texto ou none) e `resourceCount` (`num_resources`, inteiro de 0 a 2^53 - 1). `hasMore` vale `start + len(results) < count`.",
+        "en": "A success reply from `package_search` is a JSON object with `success: true` and a `result` object holding `count` (whole number 0 to 2^53 - 1) and a `results` list. Each item becomes `DatasetSummary`: `id`, `name`, `title` (required strings), `notes` (string or none), `link` (`url`, string or none; empty string becomes none), `organization` (`organization.title` when `organization` is an object with string `title`, else none when `organization` is null), `modifiedAt` (`metadata_modified`, string or none) and `resourceCount` (`num_resources`, whole number 0 to 2^53 - 1). `hasMore` is `start + len(results) < count`."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "bndes-ckan-api",
+          "locator": "package_search result shape verified live on 2026-12-30 (47 datasets)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "bndes.R5",
+      "text": {
+        "pt-BR": "Em `getDataset`, HTTP 404 devolve `none` (C-NULL-1). Uma resposta de sucesso é um objeto JSON com `success: true` e objeto `result` que vira `Dataset`: `id`, `name`, `title`, `notes`, `link` (`url`, string vazia vira none), `organization` (`organization.title` ou none), `licenseTitle` (`license_title`, texto ou none), `modifiedAt` (`metadata_modified`, texto ou none), `tags` (lista dos textos `name` de cada item em `tags`) e `resources` (lista de `DatasetResource`). Cada recurso tem `id`, `name`, `format` (textos obrigatórios), `resourceLink` (`url`, texto ou none; string vazia vira none), `description` (texto ou none), `size` (inteiro 0 a 2^53 - 1 ou none) e `lastModified` (`last_modified`, texto ou none). Checagem ao vivo de 2026-12-30 (688 recursos): 1 recurso veio com `url: \"\"`, `size: null` e `last_modified: null`; maior `size` observado foi `1213482601`.",
+        "en": "In `getDataset`, HTTP 404 returns `none` (C-NULL-1). A success reply is a JSON object with `success: true` and a `result` object that becomes `Dataset`: `id`, `name`, `title`, `notes`, `link` (`url`, empty string becomes none), `organization` (`organization.title` or none), `licenseTitle` (`license_title`, string or none), `modifiedAt` (`metadata_modified`, string or none), `tags` (list of each element's string `name` from `tags`) and `resources` (list of `DatasetResource`). Each resource has `id`, `name`, `format` (required strings), `resourceLink` (`url`, string or none; empty string becomes none), `description` (string or none), `size` (whole number 0 to 2^53 - 1 or none) and `lastModified` (`last_modified`, string or none). Live check on 2026-12-30 (688 resources): 1 resource had `url: \"\"`, `size: null` and `last_modified: null`; largest `size` seen was `1213482601`."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "bndes-ckan-api",
+          "locator": "package_show result and 404 shape verified live on 2026-12-30",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "bndes.R6",
+      "text": {
+        "pt-BR": "Erros (C-ERR-2): falha de conexão ou DNS gera `network`; tempo esgotado gera `timeout`; 429 gera `rate_limited` com `retryAfter` do cabeçalho `Retry-After`; 404 gera `not_found` em `searchDatasets` e `none` em `getDataset`; 3xx (C-NET-6), 400, 5xx, `success != true`, campo obrigatório ausente ou corpo fora do formato de R4/R5 geram `upstream`.",
+        "en": "Errors (C-ERR-2): a connection or DNS failure raises `network`; a timeout raises `timeout`; 429 raises `rate_limited` with `retryAfter` from the `Retry-After` header; 404 raises `not_found` in `searchDatasets` and returns `none` in `getDataset`; 3xx (C-NET-6), 400, 5xx, `success != true`, a missing required field or a body outside the R4/R5 shape raises `upstream`."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "bndes.R7",
+      "text": {
+        "pt-BR": "GET tenta de novo no máximo 2 vezes, só em `network`, `timeout`, 502, 503 e 504, esperando 1 s e depois 2 s (C-NET-3). Opções (C-NET-2, C-OPT-1): `baseUrl` (padrão `https://dadosabertos.bndes.gov.br`), `timeout` (padrão 10 s) e `userAgent` (padrão `brasil-interface/<version>`). Opção desconhecida ou valor ruim gera `invalid_argument` (campo com o nome da opção) antes de qualquer requisição.",
+        "en": "GET retries at most 2 times, only on `network`, `timeout`, 502, 503 and 504, waiting 1 s and then 2 s (C-NET-3). Options (C-NET-2, C-OPT-1): `baseUrl` (default `https://dadosabertos.bndes.gov.br`), `timeout` (default 10 s) and `userAgent` (default `brasil-interface/<version>`). An unknown option or a bad value raises `invalid_argument` (field: the option name) before any request."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "bndes.R8",
+      "text": {
+        "pt-BR": "Ordem de checagem (C-SIG-12): primeiro as opções, depois o argumento (`query` ou `name`). Em `DatasetSearchQuery`, `query` é checado antes de `page`. A primeira falha decide o erro.",
+        "en": "Check order (C-SIG-12): options first, then the argument (`query` or `name`). Inside `DatasetSearchQuery`, `query` is checked before `page`. The first failure decides the error."
+      },
+      "provenance": "convention",
+      "sources": []
+    }
+  ],
+  "functions": {
+    "searchDatasets": {
+      "kind": "network",
+      "summary": {
+        "pt-BR": "Busca no catálogo CKAN do BNDES (20 por página) e devolve descrições e links de arquivos; não retorna empréstimos nem operações de financiamento.",
+        "en": "Searches the BNDES CKAN catalog (20 per page) and returns dataset descriptions and file links; does not return loans or financing operations."
+      },
+      "params": [
+        {
+          "name": "query",
+          "type": "record<DatasetSearchQuery>",
+          "rule": "bndes.R1"
+        }
+      ],
+      "options": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "default": "https://dadosabertos.bndes.gov.br",
+          "rule": "bndes.R7"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "default": 10,
+          "rule": "bndes.R7"
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "default": "brasil-interface/<version>",
+          "rule": "bndes.R7"
+        }
+      ],
+      "returns": {
+        "type": "record<DatasetPage>"
+      },
+      "rules": [
+        "bndes.R1",
+        "bndes.R3",
+        "bndes.R4",
+        "bndes.R6",
+        "bndes.R7",
+        "bndes.R8"
+      ],
+      "errors": [
+        "invalid_argument",
+        "network",
+        "timeout",
+        "not_found",
+        "rate_limited",
+        "upstream"
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{baseUrl}/api/3/action/package_search",
+        "query": {
+          "q": "{query.query, trimmed, RFC 3986 percent-encoded}",
+          "rows": "20",
+          "start": "{(page - 1) * 20}"
+        }
+      },
+      "response": {
+        "noResult": "An empty `result.results` list with `hasMore: false`.",
+        "fields": {
+          "items": "result.results mapped to DatasetSummary",
+          "hasMore": "start + len(result.results) < result.count"
+        }
+      }
+    },
+    "getDataset": {
+      "kind": "network",
+      "summary": {
+        "pt-BR": "Lê descrição, metadados e links de arquivos de um conjunto de dados do catálogo CKAN do BNDES pelo slug ou id; não retorna empréstimos nem operações de financiamento.",
+        "en": "Fetches description, metadata, and file links for a BNDES CKAN catalog dataset by slug or id; does not return loans or financing operations."
+      },
+      "params": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "options": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "default": "https://dadosabertos.bndes.gov.br",
+          "rule": "bndes.R7"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "default": 10,
+          "rule": "bndes.R7"
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "default": "brasil-interface/<version>",
+          "rule": "bndes.R7"
+        }
+      ],
+      "returns": {
+        "type": "optional<record<Dataset>>"
+      },
+      "rules": [
+        "bndes.R2",
+        "bndes.R3",
+        "bndes.R5",
+        "bndes.R6",
+        "bndes.R7",
+        "bndes.R8"
+      ],
+      "errors": [
+        "invalid_argument",
+        "invalid_input",
+        "network",
+        "timeout",
+        "rate_limited",
+        "upstream"
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{baseUrl}/api/3/action/package_show",
+        "query": {
+          "id": "{name, trimmed, RFC 3986 percent-encoded}"
+        }
+      },
+      "response": {
+        "noResult": "HTTP 404 returns none.",
+        "fields": {
+          "id": "result.id",
+          "name": "result.name",
+          "title": "result.title",
+          "notes": "result.notes (optional)",
+          "link": "result.url (optional, empty string is none)",
+          "organization": "result.organization.title (optional)",
+          "licenseTitle": "result.license_title (optional)",
+          "modifiedAt": "result.metadata_modified (optional)",
+          "tags": "result.tags[].name",
+          "resources": "result.resources mapped to DatasetResource"
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "bndes.searchDatasets.0001",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": "infraestrutura"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "items": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "exemplo-infraestrutura-sintetica",
+              "title": "Exemplo de Infraestrutura Sintetica",
+              "notes": "Conjunto sintetico para testes de catalogo.",
+              "link": "https://dadosabertos.bndes.gov.br/dataset/exemplo-infraestrutura-sintetica",
+              "organization": "BNDES",
+              "modifiedAt": "2026-12-01T12:00:00.000000",
+              "resourceCount": 2
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "name": "exemplo-sem-org",
+              "title": "Exemplo Sem Organizacao",
+              "notes": null,
+              "link": null,
+              "organization": null,
+              "modifiedAt": null,
+              "resourceCount": 0
+            }
+          ],
+          "hasMore": true
+        }
+      },
+      "rules": [
+        "bndes.R1",
+        "bndes.R3",
+        "bndes.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "bndes.R4"
+      },
+      "fixture": "search-page-1",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bndes.searchDatasets.0002",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": "infraestrutura",
+          "page": 2
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "items": [
+            {
+              "id": "00000000-0000-4000-8000-000000000003",
+              "name": "exemplo-pagina-dois",
+              "title": "Exemplo Pagina Dois",
+              "notes": "Ultimo item da segunda pagina.",
+              "link": "https://dadosabertos.bndes.gov.br/dataset/exemplo-pagina-dois",
+              "organization": "BNDES",
+              "modifiedAt": "2026-12-02T09:30:00.000000",
+              "resourceCount": 1
+            }
+          ],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "bndes.R1",
+        "bndes.R3",
+        "bndes.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "bndes.R4"
+      },
+      "fixture": "search-page-2",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bndes.searchDatasets.0003",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": "  termo inexistente  ",
+          "page": null
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "bndes.R1",
+        "bndes.R3",
+        "bndes.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "bndes.R4"
+      },
+      "fixture": "search-empty",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bndes.searchDatasets.0004",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": ""
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bndes.R1"
+        }
+      },
+      "rules": [
+        "bndes.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "bndes.searchDatasets.0005",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": "   \t\u00a0  "
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bndes.R1"
+        }
+      },
+      "rules": [
+        "bndes.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "bndes.searchDatasets.0006",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bndes.R1"
+        }
+      },
+      "rules": [
+        "bndes.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "bndes.searchDatasets.0007",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": "infraestrutura",
+          "page": 0
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bndes.R1"
+        }
+      },
+      "rules": [
+        "bndes.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "bndes.searchDatasets.0008",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": "infraestrutura",
+          "page": 450359962737050
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bndes.R1"
+        }
+      },
+      "rules": [
+        "bndes.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "bndes.searchDatasets.0009",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": "infraestrutura",
+          "rows": 5
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-1"
+        }
+      },
+      "rules": [
+        "bndes.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "unknown-option"
+      ]
+    },
+    {
+      "id": "bndes.searchDatasets.0010",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        null
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bndes.R1"
+        }
+      },
+      "rules": [
+        "bndes.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "bndes.searchDatasets.0011",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": "infraestrutura",
+          "page": "2"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bndes.R1"
+        }
+      },
+      "rules": [
+        "bndes.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "bndes.searchDatasets.0012",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": ""
+        }
+      ],
+      "options": {
+        "timeout": 0
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-NET-2"
+        }
+      },
+      "rules": [
+        "bndes.R7",
+        "bndes.R8"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R8"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "bndes.searchDatasets.0013",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": "infraestrutura"
+        }
+      ],
+      "options": {
+        "mode": "strict"
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-1"
+        }
+      },
+      "rules": [
+        "bndes.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R7"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "unknown-option"
+      ]
+    },
+    {
+      "id": "bndes.searchDatasets.0014",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": "infraestrutura"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "not_found",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "bndes.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R6"
+      },
+      "fixture": "search-404-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bndes.searchDatasets.0015",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": "infraestrutura"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "bndes.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R6"
+      },
+      "fixture": "search-500-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bndes.getDataset.0001",
+      "fn": "bndes.getDataset",
+      "args": [
+        "exemplo-infraestrutura-sintetica"
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "name": "exemplo-infraestrutura-sintetica",
+          "title": "Exemplo de Infraestrutura Sintetica",
+          "notes": "Conjunto sintetico para testes de catalogo.",
+          "link": "https://dadosabertos.bndes.gov.br/dataset/exemplo-infraestrutura-sintetica",
+          "organization": "BNDES",
+          "licenseTitle": "ODbL (exemplo)",
+          "modifiedAt": "2026-12-01T12:00:00.000000",
+          "tags": [
+            "Infraestrutura",
+            "Exemplo"
+          ],
+          "resources": [
+            {
+              "id": "00000000-0000-4000-8000-000000000101",
+              "name": "Arquivo CSV sintetico",
+              "format": "CSV",
+              "resourceLink": "https://dadosabertos.bndes.gov.br/dataset/exemplo/resource/r1/download/dados.csv",
+              "description": "Descricao sintetica do recurso.",
+              "size": 1024,
+              "lastModified": "2026-12-01T10:00:00.000000"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000102",
+              "name": "Arquivo sem link nem tamanho",
+              "format": "ZIP",
+              "resourceLink": null,
+              "description": null,
+              "size": null,
+              "lastModified": null
+            }
+          ]
+        }
+      },
+      "rules": [
+        "bndes.R3",
+        "bndes.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "bndes.R5"
+      },
+      "fixture": "dataset-show",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bndes.getDataset.0002",
+      "fn": "bndes.getDataset",
+      "args": [
+        "  exemplo-infraestrutura-sintetica\u00a0"
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "name": "exemplo-infraestrutura-sintetica",
+          "title": "Exemplo de Infraestrutura Sintetica",
+          "notes": "Conjunto sintetico para testes de catalogo.",
+          "link": "https://dadosabertos.bndes.gov.br/dataset/exemplo-infraestrutura-sintetica",
+          "organization": "BNDES",
+          "licenseTitle": "ODbL (exemplo)",
+          "modifiedAt": "2026-12-01T12:00:00.000000",
+          "tags": [
+            "Infraestrutura",
+            "Exemplo"
+          ],
+          "resources": [
+            {
+              "id": "00000000-0000-4000-8000-000000000101",
+              "name": "Arquivo CSV sintetico",
+              "format": "CSV",
+              "resourceLink": "https://dadosabertos.bndes.gov.br/dataset/exemplo/resource/r1/download/dados.csv",
+              "description": "Descricao sintetica do recurso.",
+              "size": 1024,
+              "lastModified": "2026-12-01T10:00:00.000000"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000102",
+              "name": "Arquivo sem link nem tamanho",
+              "format": "ZIP",
+              "resourceLink": null,
+              "description": null,
+              "size": null,
+              "lastModified": null
+            }
+          ]
+        }
+      },
+      "rules": [
+        "bndes.R2",
+        "bndes.R3",
+        "bndes.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "bndes.R2"
+      },
+      "fixture": "dataset-show",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bndes.getDataset.0003",
+      "fn": "bndes.getDataset",
+      "args": [
+        "nao-existe-sintetico"
+      ],
+      "options": {},
+      "expect": {
+        "returns": null
+      },
+      "rules": [
+        "bndes.R3",
+        "bndes.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "bndes.R5"
+      },
+      "fixture": "dataset-not-found",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bndes.getDataset.0004",
+      "fn": "bndes.getDataset",
+      "args": [
+        "exemplo-erro"
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "bndes.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R6"
+      },
+      "fixture": "dataset-success-false",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bndes.getDataset.0005",
+      "fn": "bndes.getDataset",
+      "args": [
+        ""
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bndes.R2"
+        }
+      },
+      "rules": [
+        "bndes.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R2"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "bndes.getDataset.0006",
+      "fn": "bndes.getDataset",
+      "args": [
+        "   \u00a0  "
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bndes.R2"
+        }
+      },
+      "rules": [
+        "bndes.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R2"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "bndes.getDataset.0007",
+      "fn": "bndes.getDataset",
+      "args": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bndes.R2"
+        }
+      },
+      "rules": [
+        "bndes.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R2"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "bndes.getDataset.0008",
+      "fn": "bndes.getDataset",
+      "args": [
+        null
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "bndes.R2"
+        }
+      },
+      "rules": [
+        "bndes.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R2"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "bndes.getDataset.0009",
+      "fn": "bndes.getDataset",
+      "args": [
+        42
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "bndes.R2"
+        }
+      },
+      "rules": [
+        "bndes.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R2"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "bndes.getDataset.0010",
+      "fn": "bndes.getDataset",
+      "args": [
+        null
+      ],
+      "options": {
+        "timeout": 0
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-NET-2"
+        }
+      },
+      "rules": [
+        "bndes.R7",
+        "bndes.R8"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R8"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "bndes.getDataset.0011",
+      "fn": "bndes.getDataset",
+      "args": [
+        "exemplo-infraestrutura-sintetica"
+      ],
+      "options": {
+        "mode": "strict"
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-1"
+        }
+      },
+      "rules": [
+        "bndes.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R7"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "unknown-option"
+      ]
+    }
+  ]
+}

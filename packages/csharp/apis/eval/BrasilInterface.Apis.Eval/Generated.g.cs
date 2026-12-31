@@ -17,7 +17,9 @@ internal static class Registry
         Merge<IReadOnlyList<string>>(
             BcbFocusRegistry.DeclaredOptions,
             BcbPtaxRegistry.DeclaredOptions,
+            BcbRatesRegistry.DeclaredOptions,
             BcbSgsRegistry.DeclaredOptions,
+            BndesRegistry.DeclaredOptions,
             BrasilApiRegistry.DeclaredOptions,
             CamaraRegistry.DeclaredOptions,
             CepRegistry.DeclaredOptions,
@@ -33,7 +35,9 @@ internal static class Registry
         Merge<IReadOnlyList<string>>(
             BcbFocusRegistry.Params,
             BcbPtaxRegistry.Params,
+            BcbRatesRegistry.Params,
             BcbSgsRegistry.Params,
+            BndesRegistry.Params,
             BrasilApiRegistry.Params,
             CamaraRegistry.Params,
             CepRegistry.Params,
@@ -48,7 +52,9 @@ internal static class Registry
         Merge<Func<JsonElement, Task<object?>>>(
             BcbFocusRegistry.Calls,
             BcbPtaxRegistry.Calls,
+            BcbRatesRegistry.Calls,
             BcbSgsRegistry.Calls,
+            BndesRegistry.Calls,
             BrasilApiRegistry.Calls,
             CamaraRegistry.Calls,
             CepRegistry.Calls,

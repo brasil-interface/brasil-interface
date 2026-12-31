@@ -21,7 +21,9 @@ from brasil_interface_apis._eval import respond
 SPEC_STEMS: tuple[str, ...] = (
     "bcbFocus",
     "bcbPtax",
+    "bcbRates",
     "bcbSgs",
+    "bndes",
     "brasilApi",
     "camara",
     "cep.apis",
