@@ -91,8 +91,8 @@ function toArrayBuffer(u8: Uint8Array): ArrayBuffer {
 
 /**
  * Whether the certificate has a CRL address that is relative to the name of its issuer, or one that cannot be read
- * (cmsSign.R2). Older versions of OpenSSL, which Node uses, take seconds and hundreds of megabytes to read many of
- * them (CVE-2026-35189). ICP-Brasil uses only full addresses.
+ * (cmsSign.R2). Older versions of OpenSSL, which Node uses, copy that name once for each (CVE-2026-35189).
+ * ICP-Brasil uses only full addresses.
  */
 function hasRelativeCrlName(cert: pkijs.Certificate): boolean {
 	return (cert.extensions ?? []).some((extension) => {

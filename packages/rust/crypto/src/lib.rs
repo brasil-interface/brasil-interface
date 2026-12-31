@@ -4,6 +4,7 @@
 
 mod algorithms;
 pub mod cms_sign;
+mod crl_names;
 mod pfx_limits;
 pub mod roots;
 mod subject_name;
@@ -17,16 +18,12 @@ use openssl::x509::{X509, X509Ref, X509StoreContext};
 use x509_cert::Certificate as ParsedCert;
 use x509_cert::der::asn1::{AnyRef, ObjectIdentifier};
 use x509_cert::der::{Decode, Header, Reader, SliceReader, Tag, TagNumber, Tagged};
-use x509_cert::ext::pkix::name::DistributionPointName;
-use x509_cert::ext::pkix::{
-    BasicConstraints, CrlDistributionPoints, ExtendedKeyUsage, KeyUsage, KeyUsages,
-};
+use x509_cert::ext::pkix::{BasicConstraints, ExtendedKeyUsage, KeyUsage, KeyUsages};
 
 const OID_SAN: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.5.29.17");
 const OID_KU: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.5.29.15");
 const OID_EKU: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.5.29.37");
 const OID_POLICIES: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.5.29.32");
-const OID_CRL_POINTS: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.5.29.31");
 const OID_BC: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.5.29.19");
 const OID_SERVER_AUTH: ObjectIdentifier = ObjectIdentifier::new_unwrap("1.3.6.1.5.5.7.3.1");
 const OID_CLIENT_AUTH: ObjectIdentifier = ObjectIdentifier::new_unwrap("1.3.6.1.5.5.7.3.2");
@@ -168,29 +165,11 @@ fn read_pem(pem: &str) -> Option<Vec<u8>> {
     openssl::base64::decode_block(&text).ok()
 }
 
-/// Whether the certificate has a CRL address that is relative to the name of its issuer, or one that cannot be read
-/// (icpCertificate.R1). Older versions of OpenSSL copy that name once for each, so 38 kB take seconds and hundreds of
-/// megabytes (CVE-2026-35189). ICP-Brasil uses only full addresses.
-fn has_relative_crl_name(cert: &ParsedCert) -> bool {
-    let mut extensions = cert.tbs_certificate.extensions.iter().flatten();
-    extensions.any(|ext| {
-        ext.extn_id == OID_CRL_POINTS
-            && !CrlDistributionPoints::from_der(ext.extn_value.as_bytes()).is_ok_and(|points| {
-                points.0.iter().all(|point| {
-                    !matches!(
-                        point.distribution_point,
-                        Some(DistributionPointName::NameRelativeToCRLIssuer(_))
-                    )
-                })
-            })
-    })
-}
-
 /// OpenSSL reads some fields only when they are used, and takes an extension it does not know twice.
 fn read_cert(pem: &str) -> Option<(X509, Vec<u8>, ParsedCert)> {
     let der = read_pem(pem)?;
     let parsed = ParsedCert::from_der(&der).ok()?;
-    if has_relative_crl_name(&parsed) {
+    if crl_names::has_relative_crl_name(&parsed) {
         return None;
     }
     let cert = X509::from_der(&der).ok()?;

@@ -8,7 +8,8 @@ use openssl::x509::X509;
 use x509_cert::Certificate;
 use x509_cert::der::Decode;
 
-use crate::{Error, has_relative_crl_name, pfx_limits, subject_name};
+use crate::crl_names::has_relative_crl_name;
+use crate::{Error, pfx_limits, subject_name};
 
 pub const MAX_PFX_BYTES: usize = 262_144;
 pub const MAX_PASSWORD_BYTES: usize = 1_024;
