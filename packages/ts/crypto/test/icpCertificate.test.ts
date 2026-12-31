@@ -183,6 +183,31 @@ describe("icpCertificate.inspect", () => {
     expect(info.failureReason).toBe("unknown_root");
   }, 2000);
 
+  it("answers invalid_input for a certificate that only node can read", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "ts-icp-"));
+    try {
+      const out = join(dir, "cert.pem");
+      // Over 10,000 ASN.1 nodes, where asn1js stops.
+      const subject = `/CN=TEST-ONLY${"/CN=a".repeat(1300)}`;
+      const req = [
+        "req",
+        "-x509",
+        "-newkey",
+        "ec",
+        "-pkeyopt",
+        "ec_paramgen_curve:P-256",
+        "-nodes",
+      ];
+      const args = [...req, "-keyout", join(dir, "key.pem"), "-out", out, "-subj", subject];
+      execFileSync("openssl", args, { stdio: "ignore" });
+      const pem = readFileSync(out, "utf8");
+      expect(pem.length).toBeLessThan(65_536);
+      await expect(inspect(pem)).rejects.toMatchObject({ kind: "invalid_input" });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("handles a root over the PEM limit as a malformed one", async () => {
     const [caPem, leafPem] = makeChain(
       "20260101000000Z",

@@ -190,8 +190,7 @@ export async function inspect(
   }
 
   const checkDate = parseNow(options.now);
-  const cert = parseCert(certPem);
-  const pkiCert = pkijs.Certificate.fromBER(toArrayBuffer(cert.raw));
+  const [cert, pkiCert] = parseCert(certPem);
   const { kind, cpf, cnpj } = extractIcpHolder(pkiCert);
   const purposes = extractPurposes(pkiCert);
   const { chainValid, failureReason } = await verifyChain(
@@ -249,7 +248,7 @@ function readPem(pem: string): X509Certificate {
   return new X509Certificate(pem);
 }
 
-function parseCert(certPem: string): X509Certificate {
+function parseCert(certPem: string): [X509Certificate, pkijs.Certificate] {
   if (typeof certPem !== "string" || !certPem.includes("BEGIN CERTIFICATE")) {
     throw new BrasilInterfaceCryptoError(
       "invalid_input",
@@ -259,7 +258,8 @@ function parseCert(certPem: string): X509Certificate {
     );
   }
   try {
-    return readPem(certPem);
+    const cert = readPem(certPem);
+    return [cert, pkijs.Certificate.fromBER(toArrayBuffer(cert.raw))];
   } catch {
     throw new BrasilInterfaceCryptoError(
       "invalid_input",
