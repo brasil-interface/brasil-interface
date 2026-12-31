@@ -30,6 +30,7 @@ pub mod cnh;
 pub mod cno;
 pub mod cnpj;
 pub mod cns;
+pub mod court;
 pub mod cpf;
 pub mod credit_card;
 pub mod csosn;
@@ -108,6 +109,8 @@ pub mod generated_class_trib_class_trib;
 pub mod generated_cnae_cnae;
 #[doc(hidden)]
 pub mod generated_cnes_type_cnes_type;
+#[doc(hidden)]
+pub mod generated_court_court;
 #[doc(hidden)]
 pub mod generated_cst_ibs_cbs_cst_ibs_cbs;
 mod generated_data;

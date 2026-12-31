@@ -18,6 +18,7 @@ import 'package:brasil_interface/src/generated/registry/cnh.dart';
 import 'package:brasil_interface/src/generated/registry/cno.dart';
 import 'package:brasil_interface/src/generated/registry/cnpj.dart';
 import 'package:brasil_interface/src/generated/registry/cns.dart';
+import 'package:brasil_interface/src/generated/registry/court.dart';
 import 'package:brasil_interface/src/generated/registry/cpf.dart';
 import 'package:brasil_interface/src/generated/registry/credit_card.dart';
 import 'package:brasil_interface/src/generated/registry/csosn.dart';
@@ -114,6 +115,7 @@ const Map<String, List<String>> declared = {
   ...cnoDeclared,
   ...cnpjDeclared,
   ...cnsDeclared,
+  ...courtDeclared,
   ...cpfDeclared,
   ...creditCardDeclared,
   ...csosnDeclared,
@@ -187,6 +189,7 @@ const Map<String, List<String>> params = {
   ...cnoParams,
   ...cnpjParams,
   ...cnsParams,
+  ...courtParams,
   ...cpfParams,
   ...creditCardParams,
   ...csosnParams,
@@ -322,6 +325,7 @@ final Map<String, Entry> registry = {
   ...cnoEntries,
   ...cnpjEntries,
   ...cnsEntries,
+  ...courtEntries,
   ...cpfEntries,
   ...creditCardEntries,
   ...csosnEntries,

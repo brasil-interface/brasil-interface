@@ -17,6 +17,7 @@ import { entries as cnh } from "./registry/cnh.js";
 import { entries as cno } from "./registry/cno.js";
 import { entries as cnpj } from "./registry/cnpj.js";
 import { entries as cns } from "./registry/cns.js";
+import { entries as court } from "./registry/court.js";
 import { entries as cpf } from "./registry/cpf.js";
 import { entries as creditCard } from "./registry/creditCard.js";
 import { entries as csosn } from "./registry/csosn.js";
@@ -95,6 +96,7 @@ export const registry: Readonly<Record<string, Entry>> = {
   ...cno,
   ...cnpj,
   ...cns,
+  ...court,
   ...cpf,
   ...creditCard,
   ...csosn,

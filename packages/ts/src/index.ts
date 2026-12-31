@@ -16,6 +16,7 @@ export * as cnh from "./domains/cnh.js";
 export * as cno from "./domains/cno.js";
 export * as cnpj from "./domains/cnpj.js";
 export * as cns from "./domains/cns.js";
+export * as court from "./domains/court.js";
 export * as cpf from "./domains/cpf.js";
 export * as creditCard from "./domains/creditCard.js";
 export * as csosn from "./domains/csosn.js";

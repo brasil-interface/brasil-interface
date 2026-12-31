@@ -30,6 +30,7 @@ mod cnh;
 mod cno;
 mod cnpj;
 mod cns;
+mod court;
 mod cpf;
 mod credit_card;
 mod csosn;
@@ -185,6 +186,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     cno::DOMAINS,
     cnpj::DOMAINS,
     cns::DOMAINS,
+    court::DOMAINS,
     cpf::DOMAINS,
     credit_card::DOMAINS,
     csosn::DOMAINS,
@@ -273,6 +275,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     cno::COMMANDS,
     cnpj::COMMANDS,
     cns::COMMANDS,
+    court::COMMANDS,
     cpf::COMMANDS,
     credit_card::COMMANDS,
     csosn::COMMANDS,
@@ -361,6 +364,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     cno::MCP_MEMBERS,
     cnpj::MCP_MEMBERS,
     cns::MCP_MEMBERS,
+    court::MCP_MEMBERS,
     cpf::MCP_MEMBERS,
     credit_card::MCP_MEMBERS,
     csosn::MCP_MEMBERS,
@@ -550,6 +554,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "cno" => cno::call(op, request),
         "cnpj" => cnpj::call(op, request),
         "cns" => cns::call(op, request),
+        "court" => court::call(op, request),
         "cpf" => cpf::call(op, request),
         "creditCard" => credit_card::call(op, request),
         "csosn" => csosn::call(op, request),

@@ -27,6 +27,7 @@ defmodule BrasilInterface.Registry do
     "cno" => "Cno",
     "cnpj" => "Cnpj",
     "cns" => "Cns",
+    "court" => "Court",
     "cpf" => "Cpf",
     "creditCard" => "CreditCard",
     "csosn" => "Csosn",
