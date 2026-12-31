@@ -176,7 +176,7 @@ record Issued(String name, KeyPair keys, X509Certificate certificate) {
 
   /** The key with a password. */
   String encryptedKeyPem() {
-    String algorithm = "PBEWithSHA1AndDESede";
+    String algorithm = "PBEWithHmacSHA256AndAES_256";
     try {
       Cipher cipher = Cipher.getInstance(algorithm);
       cipher.init(
