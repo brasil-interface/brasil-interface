@@ -28,6 +28,8 @@ class ServerCheckTest {
   @CsvSource({
     "trust-all, untrusted, false, NETWORK 0 200 1",
     "trust-all, other-host, false, NETWORK 0 200 1",
+    "trust-algorithm, untrusted, false, NETWORK 0 200 1",
+    "trust-algorithm, other-host, false, NETWORK 0 200 1",
     "none, other-host, true, NETWORK 0 200 1",
     "none, good, false, 200 1 200 2",
   })

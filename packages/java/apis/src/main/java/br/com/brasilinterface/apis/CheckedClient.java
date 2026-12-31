@@ -2,8 +2,10 @@ package br.com.brasilinterface.apis;
 
 import java.net.http.HttpClient;
 import java.security.GeneralSecurityException;
+import java.security.KeyStore;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLParameters;
+import javax.net.ssl.TrustManagerFactory;
 
 /**
  * The HTTP client of the requests that carry a secret. It always checks the certificate and the
@@ -22,8 +24,11 @@ final class CheckedClient {
     parameters.setEndpointIdentificationAlgorithm("HTTPS");
     try {
       SSLContext context = SSLContext.getInstance(protocol);
-      // Null takes the authorities of the platform, not the trust managers of the default context.
-      context.init(null, null, null);
+      // Named, because a program can change the default with ssl.TrustManagerFactory.algorithm.
+      TrustManagerFactory trust = TrustManagerFactory.getInstance("PKIX");
+      // Null takes the authorities of the platform.
+      trust.init((KeyStore) null);
+      context.init(null, trust.getTrustManagers(), null);
       return HttpClient.newBuilder()
           .version(HttpClient.Version.HTTP_1_1)
           .followRedirects(HttpClient.Redirect.NEVER)

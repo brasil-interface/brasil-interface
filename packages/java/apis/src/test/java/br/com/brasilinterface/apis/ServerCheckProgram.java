@@ -9,14 +9,20 @@ import java.net.http.HttpClient;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyStore;
+import java.security.Provider;
+import java.security.Security;
 import java.security.cert.Certificate;
 import java.security.cert.X509Certificate;
 import java.time.Duration;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.net.ssl.KeyManagerFactory;
+import javax.net.ssl.ManagerFactoryParameters;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLEngine;
 import javax.net.ssl.TrustManager;
+import javax.net.ssl.TrustManagerFactorySpi;
 import javax.net.ssl.X509ExtendedTrustManager;
 
 /**
@@ -65,6 +71,46 @@ final class ServerCheckProgram {
     }
   }
 
+  /** A factory that gives {@link TrustsAll}. */
+  private static final class TrustsAllFactory extends TrustManagerFactorySpi {
+    @Override
+    protected void engineInit(KeyStore store) {
+      // needs none
+    }
+
+    @Override
+    protected void engineInit(ManagerFactoryParameters parameters) {
+      // needs none
+    }
+
+    @Override
+    protected TrustManager[] engineGetTrustManagers() {
+      return new TrustManager[] {new TrustsAll()};
+    }
+  }
+
+  /** The provider of the algorithm {@code TrustAll}. */
+  private static final class TrustsAllProvider extends Provider {
+    private static final long serialVersionUID = 1L;
+
+    TrustsAllProvider() {
+      super("Invented", "1", "takes every certificate");
+      putService(
+          new Service(
+              this,
+              "TrustManagerFactory",
+              "TrustAll",
+              TrustsAllFactory.class.getName(),
+              List.of(),
+              Map.of()) {
+            @Override
+            public Object newInstance(Object parameter) {
+              return new TrustsAllFactory();
+            }
+          });
+    }
+  }
+
   /** The TLS of a server. Its key stays in memory. */
   private static SSLContext serverTls(Issued shown) throws Exception {
     KeyStore store = KeyStore.getInstance("PKCS12");
@@ -98,7 +144,10 @@ final class ServerCheckProgram {
     }
   }
 
-  /** The arguments: {@code trust-all} or {@code none}, then the certificate. */
+  /**
+   * The arguments: {@code trust-all}, {@code trust-algorithm} or {@code none}, then the
+   * certificate.
+   */
   public static void main(String[] args) throws Exception {
     Issued root = Issued.root("Invented CA");
     trust(root);
@@ -106,6 +155,10 @@ final class ServerCheckProgram {
       SSLContext all = SSLContext.getInstance("TLS");
       all.init(null, new TrustManager[] {new TrustsAll()}, null);
       SSLContext.setDefault(all);
+    }
+    if ("trust-algorithm".equals(args[0])) {
+      Security.addProvider(new TrustsAllProvider());
+      Security.setProperty("ssl.TrustManagerFactory.algorithm", "TrustAll");
     }
     Issued shown =
         switch (args[1]) {
