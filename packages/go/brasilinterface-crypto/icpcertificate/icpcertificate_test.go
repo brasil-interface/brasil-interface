@@ -329,3 +329,29 @@ func TestDeepNestingGivesInvalidInputOrAResult(t *testing.T) {
 		check(id, doc.Leaf, pemText, doc.Ca)
 	}
 }
+
+func TestAnExtensionThatCannotBeReadDoesNotPassSigning(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "spec", "domains", "icpCertificate", "signing.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Now, Ca, Root string
+		Refused       map[string]string
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	for id, pemText := range doc.Refused {
+		info, err := Inspect(pemText, &Options{
+			IntermediatesPem: []string{doc.Ca}, RootsPem: []string{doc.Root}, Now: doc.Now, Purpose: PurposeSigning,
+		})
+		var got *Error
+		if err != nil && (!errors.As(err, &got) || got.Kind != ErrInvalidInput) {
+			t.Errorf("%s: got %v", id, err)
+		}
+		if err == nil && info.ChainValid {
+			t.Errorf("%s: passed", id)
+		}
+	}
+}

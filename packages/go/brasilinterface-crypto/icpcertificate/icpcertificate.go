@@ -3,6 +3,7 @@ package icpcertificate
 
 import (
 	"crypto/x509"
+	"crypto/x509/pkix"
 	"encoding/asn1"
 	"encoding/pem"
 	"errors"
@@ -70,10 +71,13 @@ type Options struct {
 }
 
 var (
-	oidSAN        = asn1.ObjectIdentifier{2, 5, 29, 17}
-	oidIcpCpf     = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 1}
-	oidIcpCnpj    = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 3}
-	oidIcpCpfResp = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 4}
+	oidSAN              = asn1.ObjectIdentifier{2, 5, 29, 17}
+	oidKeyUsage         = asn1.ObjectIdentifier{2, 5, 29, 15}
+	oidBasicConstraints = asn1.ObjectIdentifier{2, 5, 29, 19}
+	oidExtKeyUsage      = asn1.ObjectIdentifier{2, 5, 29, 37}
+	oidIcpCpf           = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 1}
+	oidIcpCnpj          = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 3}
+	oidIcpCpfResp       = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 4}
 )
 
 // maxChainCAs is the most CA certificates allowed between the certificate and the root (icpCertificate.R3).
@@ -280,13 +284,31 @@ func verifyChain(cert *x509.Certificate, intermediatesPem, rootsPem []string, no
 	return true, ""
 }
 
+// hasDataAfter tells whether an extension that decides about signing has data the x509 package does not read.
+func hasDataAfter(ext pkix.Extension) bool {
+	if !ext.Id.Equal(oidBasicConstraints) {
+		var value asn1.RawValue
+		rest, err := asn1.Unmarshal(ext.Value, &value)
+		return (ext.Id.Equal(oidKeyUsage) || ext.Id.Equal(oidExtKeyUsage)) && (err != nil || len(rest) > 0)
+	}
+	var fields []asn1.RawValue
+	rest, err := asn1.Unmarshal(ext.Value, &fields)
+	for _, tag := range []int{asn1.TagBoolean, asn1.TagInteger} { // cA and pathLenConstraint, both optional
+		if len(fields) > 0 && fields[0].Tag == tag {
+			fields = fields[1:]
+		}
+	}
+	return err != nil || len(rest) > 0 || len(fields) > 0
+}
+
 func matchesPurpose(cert *x509.Certificate, purpose Purpose) bool {
 	switch purpose {
 	case PurposeAny:
 		return true
 	case PurposeSigning:
 		return cert.KeyUsage&(x509.KeyUsageDigitalSignature|x509.KeyUsageContentCommitment) != 0 &&
-			!cert.IsCA && !slices.Contains(cert.ExtKeyUsage, x509.ExtKeyUsageServerAuth)
+			!cert.IsCA && !slices.Contains(cert.ExtKeyUsage, x509.ExtKeyUsageServerAuth) &&
+			!slices.ContainsFunc(cert.Extensions, hasDataAfter)
 	case PurposeClientAuth:
 		if cert.KeyUsage&x509.KeyUsageDigitalSignature == 0 {
 			return false
