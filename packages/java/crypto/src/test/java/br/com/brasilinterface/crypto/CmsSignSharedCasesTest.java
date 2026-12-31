@@ -24,7 +24,9 @@ final class CmsSignSharedCasesTest {
     CMSSignedData signed = new CMSSignedData(new CMSProcessableByteArray(content), der);
     SignerInformation signer = signed.getSignerInfos().iterator().next();
     X509CertificateHolder cert = (X509CertificateHolder) signed.getCertificates().getMatches(signer.getSID()).iterator().next();
-    assertTrue(signer.verify(new JcaSimpleSignerInfoVerifierBuilder().build(new JcaX509CertificateConverter().getCertificate(cert))), id);
+    // By key: a verifier made from the certificate refuses an expired one (cmsSign.R6).
+    var key = new JcaX509CertificateConverter().getCertificate(cert).getPublicKey();
+    assertTrue(signer.verify(new JcaSimpleSignerInfoVerifierBuilder().build(key)), id);
     assertNotNull(signer.getSignedAttributes().get(CMSAttributes.messageDigest), id);
   }
 

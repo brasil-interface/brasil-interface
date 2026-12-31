@@ -65,6 +65,22 @@ var hashOIDs = map[string]asn1.ObjectIdentifier{
 }
 
 // Sign signs content using the A1 PKCS#12 container and returns a detached DER CMS SignedData.
+//
+// It signs with an expired certificate too, and does not check revocation (cmsSign.R6). Check the
+// certificate first with icpcertificate.Inspect. It takes the certificate as PEM:
+// `openssl pkcs12 -in a1.pfx -clcerts -nokeys -out cert.pem`
+//
+//	info, err := icpcertificate.Inspect(certPem, &icpcertificate.Options{
+//		IntermediatesPem: chain,
+//		Purpose:          "signing",
+//	})
+//	if err != nil {
+//		return err
+//	}
+//	if !info.ChainValid {
+//		return errors.New(info.FailureReason) // such as "expired"
+//	}
+//	signed, err := cmssign.Sign(cmssign.Input{Content: content, Pfx: pfx, Password: password})
 func Sign(in Input) (*Signature, error) {
 	if len(in.Content) == 0 {
 		return nil, &Error{Kind: "invalid_input", Function: "cmsSign.sign", Field: "content", Rule: "cmsSign.R1", Message: "content must not be empty"}

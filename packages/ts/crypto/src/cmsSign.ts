@@ -145,6 +145,18 @@ async function extractKeyAndCerts(
 	return { privateKeyDer, certs };
 }
 
+/**
+ * Signs the content with an A1 .pfx and returns a detached CMS signature in DER.
+ *
+ * It signs with an expired certificate too, and does not check revocation (cmsSign.R6). Check the
+ * certificate first with `inspect`. It takes the certificate as PEM:
+ * `openssl pkcs12 -in a1.pfx -clcerts -nokeys -out cert.pem`
+ *
+ * @example
+ * const info = await inspect(certPem, { intermediatesPem, purpose: "signing" });
+ * if (!info.chainValid) throw new Error(`do not sign: ${info.failureReason}`); // such as "expired"
+ * const signed = await signCms({ content, pfx, password });
+ */
 export async function signCms(input: CmsSignInput): Promise<CmsSignature> {
 	if (!input?.content || input.content.byteLength === 0) {
 		throw new BrasilInterfaceCryptoError(

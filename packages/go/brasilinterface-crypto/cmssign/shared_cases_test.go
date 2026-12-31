@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-crypto/cmssign"
 	"github.com/digitorus/pkcs7"
@@ -47,6 +48,9 @@ func assertSigns(t *testing.T, der, content []byte) {
 		t.Fatal(err)
 	}
 	p7.Content = content
+	// Verify refuses an expired certificate, and Sign does not (cmsSign.R6).
+	signer := p7.GetOnlySigner()
+	signer.NotBefore, signer.NotAfter = time.Time{}, time.Now().AddDate(1, 0, 0)
 	if err := p7.Verify(); err != nil {
 		t.Fatal(err)
 	}

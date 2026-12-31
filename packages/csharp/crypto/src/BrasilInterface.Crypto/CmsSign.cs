@@ -97,6 +97,17 @@ public static class CmsSign
         return keys;
     }
 
+    /// <summary>Signs the content with an A1 .pfx and returns a detached CMS signature in DER.</summary>
+    /// <remarks>
+    /// It signs with an expired certificate too, and does not check revocation (cmsSign.R6). Check the
+    /// certificate first with <see cref="IcpCertificate.Inspect"/>. It takes the certificate as PEM:
+    /// <c>openssl pkcs12 -in a1.pfx -clcerts -nokeys -out cert.pem</c>
+    /// </remarks>
+    /// <example><code>
+    /// var info = IcpCertificate.Inspect(certPem, new() { IntermediatesPem = chain, Purpose = CertificatePurpose.Signing });
+    /// if (!info.ChainValid) throw new InvalidOperationException(info.FailureReason); // such as "expired"
+    /// var signed = CmsSign.Sign(new CmsSignInput(content, pfx, password));
+    /// </code></example>
     public static CmsSignature Sign(CmsSignInput input)
     {
         if (input is null || input.Content.IsEmpty)

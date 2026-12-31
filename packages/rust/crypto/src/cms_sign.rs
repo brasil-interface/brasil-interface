@@ -42,6 +42,36 @@ pub struct CmsSignature {
     pub signer_serial_number: String,
 }
 
+/// Signs the content with an A1 .pfx and returns a detached CMS signature in DER.
+///
+/// It signs with an expired certificate too, and does not check revocation (cmsSign.R6). Check the
+/// certificate first with [`crate::inspect`]. It takes the certificate as PEM:
+/// `openssl pkcs12 -in a1.pfx -clcerts -nokeys -out cert.pem`
+///
+/// ```no_run
+/// use brasil_interface_crypto::{Options, Purpose, cms_sign, inspect};
+///
+/// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// # let (content, password) = (b"document", "password");
+/// let options = Options {
+///     intermediates_pem: vec![std::fs::read_to_string("intermediate.pem")?],
+///     purpose: Some(Purpose::Signing),
+///     ..Options::default()
+/// };
+/// let info = inspect(&std::fs::read_to_string("cert.pem")?, &options).map_err(|e| e.message)?;
+/// if !info.chain_valid {
+///     return Err(info.failure_reason.unwrap_or_default().into()); // such as "expired"
+/// }
+/// let signed = cms_sign::sign(&cms_sign::CmsSignInput {
+///     content,
+///     pfx: &std::fs::read("a1.pfx")?,
+///     password,
+///     hash_algorithm: "",
+/// })
+/// .map_err(|e| e.message)?;
+/// # Ok(())
+/// # }
+/// ```
 pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignature, Error> {
     if input.content.is_empty() {
         return Err(Error {

@@ -16,6 +16,15 @@ module BrasilInterface
 
       Signature = Data.define(:signature, :format, :hash_algorithm, :signer_subject, :signer_serial_number)
 
+      # Signs the content with an A1 .pfx and returns a detached CMS signature in DER.
+      #
+      # It signs with an expired certificate too, and does not check revocation (cmsSign.R6). Check the
+      # certificate first with IcpCertificate.inspect_certificate. It takes the certificate as PEM:
+      # `openssl pkcs12 -in a1.pfx -clcerts -nokeys -out cert.pem`
+      #
+      #   info = IcpCertificate.inspect_certificate(cert_pem, intermediates_pem: chain, purpose: :signing)
+      #   raise info.failure_reason unless info.chain_valid # such as "expired"
+      #   signed = CmsSign.sign(content: content, pfx: pfx, password: password)
       def self.sign(content:, pfx:, password:, hash_algorithm: "SHA-256")
         validate_inputs!(content, pfx, password, hash_algorithm)
         p12 = parse_pkcs12!(pfx, password)

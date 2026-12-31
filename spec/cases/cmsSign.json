@@ -1,7 +1,7 @@
 {
  "domain": "cmsSign",
  "package": "crypto",
- "note": "Invented TEST-ONLY certificates and keys, made for these tests. legacyPfx marks files in an old encryption format; cmsSign.R2 says which languages refuse them. Every file that must be refused for its iterations or keys has a right password. invalid_printable_string breaks X.680, so Python and Go refuse the certificate. ber_lengths has indefinite lengths, and the Go library takes only DER.",
+ "note": "Invented TEST-ONLY certificates and keys, made for these tests. legacyPfx marks files in an old encryption format; cmsSign.R2 says which languages refuse them. Every file that must be refused for its iterations or keys has a right password. invalid_printable_string breaks X.680, so Python and Go refuse the certificate. ber_lengths has indefinite lengths, and the Go library takes only DER. expired_certificate ended on 2021-01-01 and still signs (cmsSign.R6).",
  "cases": [
   {
    "id": "cmsSign.sign.subject_modern_pfx",
@@ -553,6 +553,25 @@
      "kind": "invalid_input",
      "rule": "cmsSign.R2",
      "field": "pfx"
+    }
+   }
+  },
+  {
+   "id": "cmsSign.sign.expired_certificate",
+   "fn": "cmsSign.sign",
+   "args": [
+    {
+     "contentUtf8": "TEST-ONLY document",
+     "pfxBase64": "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",
+     "password": "test-only-pass"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "format": "cms_detached_der",
+     "hashAlgorithm": "SHA-256",
+     "signerSubject": "CN=TEST-ONLY EXPIRED",
+     "signerSerialNumber": "2a"
     }
    }
   }

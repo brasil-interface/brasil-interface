@@ -113,7 +113,19 @@ class CmsSignature:
 
 
 def sign_cms(data: CmsSignInput) -> CmsSignature:
-    """Sign document bytes with an A1 PKCS#12 container, returning detached DER CMS SignedData."""
+    """Sign document bytes with an A1 PKCS#12 container, returning detached DER CMS SignedData.
+
+    It signs with an expired certificate too, and does not check revocation (cmsSign.R6). Check the
+    certificate first with `inspect_certificate`. It takes the certificate as PEM:
+    `openssl pkcs12 -in a1.pfx -clcerts -nokeys -out cert.pem`
+
+    Example:
+        info = inspect_certificate(cert_pem, intermediates_pem=chain, purpose="signing")
+        if not info.chain_valid:
+            raise ValueError(info.failure_reason)  # such as "expired"
+        signed = sign_cms(CmsSignInput(content=content, pfx=pfx, password=password))
+
+    """
     if not data.content:
         raise BrasilInterfaceCryptoError(
             kind=CryptoErrorKind.INVALID_INPUT,
