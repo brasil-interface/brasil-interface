@@ -23,11 +23,10 @@ defmodule BrasilInterface.Apis.Xml do
   def parse(text) do
     text = String.replace_prefix(text, @bom, "")
 
-    if not String.starts_with?(text, @bom) and not doctype?(text), do: read(text)
+    if not String.starts_with?(after_misc(text), [@bom, "<!DOCTYPE"]), do: read(text)
   end
 
-  # With a byte order mark the parser reads UTF-8, whatever encoding the text declares. What it leaves unread is
-  # text after the root.
+  # With a byte order mark the parser reads UTF-8, whatever encoding the text declares.
   defp read(text) do
     options = [
       :disallow_entities,
@@ -37,22 +36,22 @@ defmodule BrasilInterface.Apis.Xml do
     ]
 
     case :xmerl_sax_parser.stream(@bom <> text, options) do
-      {:ok, %__MODULE__{} = root, ""} -> root
+      {:ok, %__MODULE__{} = root, rest} -> if after_misc(rest) == "", do: root
       _not_well_formed -> nil
     end
   end
 
-  # The parser gives no event for a DOCTYPE with no content, so what is before the root is read here.
-  defp doctype?(<<space, rest::binary>>) when space in ~c" \t\r\n", do: doctype?(rest)
-  defp doctype?("<!DOCTYPE" <> _rest), do: true
-  defp doctype?("<?" <> rest), do: rest |> past("?>") |> doctype?()
-  defp doctype?("<!--" <> rest), do: rest |> past("-->") |> doctype?()
-  defp doctype?(_other), do: false
+  # What is left after spaces, comments and processing instructions. The parser gives no event for a DOCTYPE with
+  # no content, and may leave what comes after the root unread.
+  defp after_misc(<<space, rest::binary>>) when space in ~c" \t\r\n", do: after_misc(rest)
+  defp after_misc("<?" <> rest), do: past(rest, "?>")
+  defp after_misc("<!--" <> rest), do: past(rest, "-->")
+  defp after_misc(text), do: text
 
   defp past(text, mark) do
     case :binary.split(text, mark) do
-      [_before, rest] -> rest
-      [_open] -> ""
+      [_before, rest] -> after_misc(rest)
+      [_open] -> "open"
     end
   end
 

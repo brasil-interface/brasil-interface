@@ -7,6 +7,8 @@ defmodule BrasilInterface.ReceivedInvoice.Certificates do
 
   @rule "receivedInvoice.R2"
   @rsa {1, 2, 840, 113_549, 1, 1, 1}
+  @rsa_pss {1, 2, 840, 113_549, 1, 1, 10}
+  @ec {1, 2, 840, 10_045, 2, 1}
   @keys [:PrivateKeyInfo, :RSAPrivateKey, :ECPrivateKey]
   # Ed25519 and Ed448, which sign a text and not its hash (RFC 8410).
   @edwards [{1, 3, 101, 112}, {1, 3, 101, 113}]
@@ -66,18 +68,27 @@ defmodule BrasilInterface.ReceivedInvoice.Certificates do
   end
 
   # The public key of a certificate and the hash it signs with, or nil when TLS has no use for it.
-  defp public_key({:OTPCertificate, tbs, _algorithm, _signature}) do
-    case elem(tbs, 7) do
-      {:OTPSubjectPublicKeyInfo, {:PublicKeyAlgorithm, @rsa, _none}, key} ->
-        {key, :sha256}
+  defp public_key({:OTPCertificate, tbs, algorithm, _signature}) do
+    {:OTPSubjectPublicKeyInfo, {:PublicKeyAlgorithm, kind, parameters}, key} = elem(tbs, 7)
 
-      {:OTPSubjectPublicKeyInfo, {:PublicKeyAlgorithm, _ec, {:namedCurve, curve} = named}, point} ->
-        {{point, named}, if(curve in @edwards, do: :none, else: :sha256)}
-
-      _other ->
-        nil
+    cond do
+      attempt(fn -> signature(algorithm) end) == nil -> nil
+      kind == @rsa -> {key, :sha256}
+      kind == @ec -> {{key, parameters}, :sha256}
+      kind in @edwards -> {{key, {:namedCurve, kind}}, :none}
+      true -> nil
     end
   end
+
+  # :ssl reads how the certificate was signed, and one it does not know ends its process with a crash report.
+  defp signature({:SignatureAlgorithm, @rsa_pss, parameters}) do
+    {:"RSASSA-PSS-params", _hash, {:MaskGenAlgorithm, _mgf1, {:HashAlgorithm, hash, _none}},
+     _salt, _trailer} = parameters
+
+    :public_key.pkix_hash_type(hash)
+  end
+
+  defp signature({:SignatureAlgorithm, kind, _parameters}), do: :public_key.pkix_sign_types(kind)
 
   defp decoded(der), do: attempt(fn -> :public_key.pkix_decode_cert(der, :otp) end)
 
@@ -95,11 +106,11 @@ defmodule BrasilInterface.ReceivedInvoice.Certificates do
 
   defp count(text, mark), do: length(Regex.scan(mark, text))
 
-  # OTP raises on bad bytes, and its error quotes them: it is dropped (receivedInvoice.R10).
+  # OTP raises or exits on bad bytes, and its error may quote them: it is dropped (receivedInvoice.R10).
   defp attempt(run) do
     run.()
-  rescue
-    _error -> nil
+  catch
+    _kind, _reason -> nil
   end
 
   defp bad(fun, field, rule, what),
