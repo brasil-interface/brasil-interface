@@ -7,8 +7,16 @@ from tools.codegen import model
 
 # These read their area's tables, besides the functions that name the rule of the table.
 READING_KINDS = {"lookup", "list", "inspect"}
+# The five regions are a list of their own.
+NOT_READERS = {"state.getRegions"}
 # Functions that read a table neither their kind nor their rules point to.
-OTHER_READERS = {"cid10.isValid": "cid10", "municipality.listByAreaCode": "areaCodes"}
+OTHER_READERS = {
+    "cid10.isValid": {"cid10"},
+    "municipality.listByAreaCode": {"areaCodes"},
+    "nfeCheck.checkItem": {"cfop", "ncm"},
+    "pixCharge.buildDue": {"pixKeyAreaCodes"},
+    "pixCharge.buildImmediate": {"pixKeyAreaCodes"},
+}
 
 
 def tables(domains: list[model.Domain]) -> dict[str, list[dict[str, str | None]]]:
@@ -31,9 +39,10 @@ def tables(domains: list[model.Domain]) -> dict[str, list[dict[str, str | None]]
             for rule, entry in all_tables
             if rule in fn.rules
             or (fn.kind in READING_KINDS and rule.split(".")[0] == d.id)
-            or OTHER_READERS.get(fn.id) == entry["id"]
+            or entry["id"] in OTHER_READERS.get(fn.id, set[str]())
         ]
         for d in domains
         for fn in d.functions
+        if fn.id not in NOT_READERS
     }
     return {fn_id: entries for fn_id, entries in found.items() if entries}

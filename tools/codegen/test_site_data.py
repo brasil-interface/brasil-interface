@@ -36,5 +36,7 @@ def test_a_function_gets_the_date_of_the_tables_it_reads() -> None:
     assert [t["id"] for t in found["state.getCapital"]] == ["states"]
     assert [t["id"] for t in found["municipality.listByAreaCode"]] == ["areaCodes", "municipalities"]
     assert [t["id"] for t in found["cid10.isValid"]] == ["cid10"]
+    assert [t["id"] for t in found["nfeCheck.checkItem"]] == ["cfop", "ncm"]
+    assert "state.getRegions" not in found
     assert "cid10.format" not in found
     assert "cep.isValid" not in found
