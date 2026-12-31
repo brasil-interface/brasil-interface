@@ -1,5 +1,5 @@
 # Copyright 2023-2026 Pietro Bondioli
-"""The clients' HTTP: GET with C-NET-3 retries, the C-NET-2 timeout, no redirects (C-NET-6)."""
+"""The clients' HTTP: C-NET-3 retries of a GET, the C-NET-2 timeout, no redirects (C-NET-6)."""
 
 import contextlib
 import http.client
@@ -38,7 +38,8 @@ DIGITS: Final = re.compile(r"[0-9]+")
 MAX_WAIT: Final = 2_147_483_647  # the largest Retry-After wait, in seconds (DEC-343)
 DEADLINE_PASSED: Final = "the deadline has passed"
 # A 2xx or 404 body over 32 MiB is upstream (DEC-340), counted after any gzip the library undoes.
-MAX_BODY: Final = 33_554_432
+MEBIBYTE: Final = 1_048_576
+MAX_BODY: Final = 32 * MEBIBYTE
 MAX_SAFE_INTEGER: Final = 2**53 - 1  # the largest integer a reply may carry as a count (C-ERR-2)
 NOT_FOUND_OR_OK: Final = (*SUCCESS, NOT_FOUND_STATUS)
 MONTHS: Final = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
@@ -67,11 +68,10 @@ class Client:
 
 @dataclass(frozen=True, slots=True)
 class Reply:
-    """One reply: its status, its body text, and the Retry-After seconds it gives, if any."""
+    """One reply: its status and its body text."""
 
     status: int
     text: str
-    retry_after: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,12 +130,8 @@ def client_of(
     if not 0 < seconds < math.inf:
         raise bad_argument(fn, "timeout", "C-NET-2", "timeout must be a number of seconds above 0")
     if not _absolute_http(url):
-        raise bad_argument(
-            fn,
-            "baseUrl",
-            "C-NET-2",
-            "baseUrl must be an absolute http or https URL",
-        )
+        what = "baseUrl must be an absolute http or https URL"
+        raise bad_argument(fn, "baseUrl", "C-NET-2", what)
     if USER_AGENT.fullmatch(agent) is None:
         raise bad_argument(fn, "userAgent", "C-NET-2", "userAgent must be printable ASCII")
     return Client(fn, url.removesuffix("/"), min(float(seconds), MAX_TIMEOUT), agent)
@@ -274,10 +270,10 @@ def _interrupt(sock: socket.socket) -> None:
         sock.shutdown(socket.SHUT_RDWR)
 
 
-def _text(fn: str, body: bytes) -> str:
-    """Return a reply body as UTF-8, or raise upstream when it is over 32 MiB or not UTF-8."""
-    if len(body) > MAX_BODY:
-        msg = f"{fn}: the body is over 32 MiB"
+def _text(fn: str, body: bytes, max_body: int) -> str:
+    """Return a reply body as UTF-8, or raise upstream when it is over the cap or not UTF-8."""
+    if len(body) > max_body:
+        msg = f"{fn}: the body is over {max_body // MEBIBYTE} MiB"
         raise BrasilInterfaceApiError(ApiErrorKind.UPSTREAM, fn, msg, rule="C-ERR-2")
     try:
         return body.decode("utf-8")
@@ -286,8 +282,26 @@ def _text(fn: str, body: bytes) -> str:
         raise BrasilInterfaceApiError(ApiErrorKind.UPSTREAM, fn, msg, rule="C-ERR-2") from None
 
 
-def _send(client: Client, path: str) -> Reply:
-    """One request, no retry. Any status is a Reply; only a 2xx or 404 body is read (DEC-340)."""
+def _status_of(fn: str, response: http.client.HTTPResponse) -> int:
+    """Return the status of a reply, or raise rate_limited for a 429 (C-ERR-2)."""
+    if response.status == RATE_LIMIT_STATUS:
+        msg, wait = f"{fn}: HTTP 429", retry_after(response.getheader("retry-after"))
+        kind = ApiErrorKind.RATE_LIMITED
+        raise BrasilInterfaceApiError(kind, fn, msg, rule="C-ERR-2", retry_after=wait)
+    return response.status
+
+
+def send(
+    client: Client,
+    path: str,
+    body: str | None = None,
+    headers: dict[str, str] | None = None,
+    max_body: int = MAX_BODY,
+) -> Reply:
+    """One request, no retry: a POST when it has a body, else a GET.
+
+    A 429 raises, any other status is a Reply. Only a 2xx or 404 body is read (DEC-340).
+    """
     deadline = time.monotonic() + client.timeout
     url = urllib.parse.urlsplit(client.base_url + path)
     host, secure = url.hostname or "", url.scheme == "https"
@@ -312,30 +326,26 @@ def _send(client: Client, path: str) -> Reply:
         else:
             connection.sock = raw
         target = url.path + (f"?{url.query}" if url.query else "")
-        headers = {"accept": "application/json", "user-agent": client.user_agent}
-        connection.request("GET", target, headers=headers)
+        sent = {"accept": "application/json", "user-agent": client.user_agent, **(headers or {})}
+        connection.request("GET" if body is None else "POST", target, body, sent)
         # The `with` closes the response: closing only the connection leaves the socket open.
         with connection.getresponse() as response:
-            seconds = retry_after(response.getheader("retry-after"))
-            if response.status not in NOT_FOUND_OR_OK:
-                return Reply(response.status, "", seconds)
-            body = response.read(MAX_BODY + 1)  # read(n) ends quietly when the timer cuts it short
+            status = _status_of(client.fn, response)
+            if status not in NOT_FOUND_OR_OK:
+                return Reply(status, "")
+            data = response.read(max_body + 1)  # read(n) ends quietly when the timer cuts it short
             if time.monotonic() >= deadline:
                 raise TimeoutError(DEADLINE_PASSED)
             # fewer bytes than Content-Length: cut short
-            if len(body) <= MAX_BODY and response.length:
-                raise http.client.IncompleteRead(body)
-            return Reply(response.status, _text(client.fn, body), seconds)
+            if len(data) <= max_body and response.length:
+                raise http.client.IncompleteRead(data)
+            return Reply(status, _text(client.fn, data, max_body))
     except BrasilInterfaceApiError:
         raise
     except (OSError, http.client.HTTPException, ValueError) as error:
         kind = ApiErrorKind.TIMEOUT if time.monotonic() >= deadline else ApiErrorKind.NETWORK
-        raise BrasilInterfaceApiError(
-            kind,
-            client.fn,
-            f"{client.fn}: {kind}",
-            rule="C-ERR-2",
-        ) from error
+        msg = f"{client.fn}: {kind}"
+        raise BrasilInterfaceApiError(kind, client.fn, msg, rule="C-ERR-2") from error
     finally:
         if timer is not None:
             timer.cancel()
@@ -350,23 +360,14 @@ def get(client: Client, path: str, refusal: Refusal | None = None, attempt: int 
     A 400 with a `refusal` is the service refusing the caller's value: invalid_input (brasilApi.R2).
     """
     try:
-        reply = _send(client, path)
-    except BrasilInterfaceApiError as error:  # network or timeout, retried; upstream is not
-        if error.kind is ApiErrorKind.UPSTREAM:
+        reply = send(client, path)
+    except BrasilInterfaceApiError as error:  # network and timeout are retried
+        if error.kind not in (ApiErrorKind.NETWORK, ApiErrorKind.TIMEOUT):
             raise
         failure = error
     else:
         if reply.status in SUCCESS or reply.status == NOT_FOUND_STATUS:
             return reply
-        if reply.status == RATE_LIMIT_STATUS:
-            msg = f"{client.fn}: HTTP 429"
-            raise BrasilInterfaceApiError(
-                ApiErrorKind.RATE_LIMITED,
-                client.fn,
-                msg,
-                rule="C-ERR-2",
-                retry_after=reply.retry_after,
-            )
         if reply.status == BAD_REQUEST_STATUS and refusal is not None:
             failure = BrasilInterfaceApiError(
                 ApiErrorKind.INVALID_INPUT,
