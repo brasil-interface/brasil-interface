@@ -28,14 +28,14 @@ final readonly class Item
         return new self($this->fn, $this->field($name), $this->numberKey);
     }
 
-    /** The object of one field, or null when the reply sends null. A number that keeps its text is no object. */
+    /** The object of one field, or null when the reply sends null. */
     public function optItem(string $name): ?self
     {
         $value = $this->field($name);
         if ($value === null) {
             return null;
         }
-        if (!$value instanceof \stdClass || $this->numberText($value) !== null) {
+        if (!$value instanceof \stdClass) {
             throw Http::upstream($this->fn, 'the reply has an unknown shape');
         }
 

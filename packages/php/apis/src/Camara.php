@@ -33,7 +33,7 @@ final class Camara
         $path = "/api/v2/deputados?siglaUf={$code}&itens=100&ordem=ASC&ordenarPor=nome";
         $body = Http::getJson($client, $path, keepNumbers: true, notFoundRule: 'camara.R8');
 
-        return (new Item($fn, $body, $client->numberKey))->item('dados')->map(self::deputySummaryOf(...));
+        return (new Item($fn, $body, $client->numberKey))->item('dados')->map(static fn(Item $row): DeputySummary => self::deputySummaryOf($row));
     }
 
     /** Public details of one deputy by id, or null on HTTP 404. */
@@ -73,7 +73,9 @@ final class Camara
         $body = Http::getJson($client, $path, keepNumbers: true, notFoundRule: 'camara.R8');
         $root = new Item($fn, $body, $client->numberKey);
 
-        return new BillPage(items: $root->item('dados')->map(self::billSummaryOf(...)), hasMore: self::hasNextLink($root));
+        $items = $root->item('dados')->map(static fn(Item $row): BillSummary => self::billSummaryOf($row));
+
+        return new BillPage(items: $items, hasMore: self::hasNextLink($root));
     }
 
     /** Public details of one legislative bill by id, or null on HTTP 404. */
