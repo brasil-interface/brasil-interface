@@ -174,13 +174,15 @@ export interface RequestInitial {
   readonly headers?: Record<string, string>;
   readonly body?: string;
   readonly maxBody?: number;
+  /** The reply holds a secret: undici's errors quote it, so none goes on as the cause (govbr.R8). */
+  readonly secret?: boolean;
 }
 
 /** One request, with no retry and no redirect. A 429 raises here; any other status comes back. */
 export async function request(
   client: Client,
   path: string,
-  { headers, maxBody = MAX_BODY, ...init }: RequestInitial = {},
+  { headers, maxBody = MAX_BODY, secret = false, ...init }: RequestInitial = {},
 ): Promise<Reply> {
   const { fn, baseUrl, timeout, userAgent } = client;
   const signal = AbortSignal.timeout(Math.min(timeout, LONGEST_TIMER));
@@ -214,7 +216,7 @@ export async function request(
     const kind = signal.aborted ? "timeout" : "network";
     throw new BrasilInterfaceApiError(kind, fn, `${fn}: ${kind}`, {
       rule: "C-ERR-2",
-      cause: error,
+      ...(secret ? {} : { cause: error }),
     });
   }
 }

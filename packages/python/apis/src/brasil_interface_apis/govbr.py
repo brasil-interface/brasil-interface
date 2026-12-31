@@ -263,6 +263,7 @@ def _verified(
             and (key := cast("dict[str, object]", item)).get("kid") == kid
             and key.get("kty") == "RSA"
             and key.get("use", "sig") == "sig"
+            and key.get("alg", "RS256") == "RS256"
         ]
         if kid is None:
             return None

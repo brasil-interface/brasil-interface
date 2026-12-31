@@ -180,6 +180,7 @@ func TestTheKeyListIsRead(t *testing.T) { // govbr.R6
 		{jwkOf(good(), object{kidName: removed{}})},
 		{jwkOf(good(), object{"use": "enc"})},
 		{jwkOf(good(), object{algName: rs512})},
+		{jwkOf(good(), nil), jwkOf(good(), nil)},
 		{{ktyName: "oct", kidName: keyName, "k": b64([]byte(another))}},
 	} {
 		f.serveKeys(keys...)

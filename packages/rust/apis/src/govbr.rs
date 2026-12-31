@@ -6,7 +6,7 @@ use std::fmt;
 use aws_lc_rs::digest::{SHA256, digest};
 use base64::Engine as _;
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
-use jsonwebtoken::jwk::JwkSet;
+use jsonwebtoken::jwk::Jwk;
 use jsonwebtoken::{Algorithm, DecodingKey, Validation, decode, decode_header};
 use serde_json::{Map, Value};
 
@@ -233,7 +233,7 @@ pub fn exchange_code_with(
     let keys = client.send("/jwk", None, MEBIBYTE);
     let keys = object_of(&keys.map_err(|(error, _)| error)?)?;
     // The errors of the library can carry claims, so none goes on (govbr.R8).
-    session_of(token, keys, issuer, request)
+    session_of(token, &keys, issuer, request)
         .ok_or_else(|| rejected("govbr.R6", "the id_token did not pass the checks"))
 }
 
@@ -325,17 +325,31 @@ fn object_of(reply: &Reply) -> Result<Map<String, Value>, ApiError> {
         .map_err(|_| rejected("govbr.R5", "the reply is not a JSON object"))
 }
 
+/// The one RSA key for RS256 signatures with this name. The library's own search takes the first key
+/// of the name, whatever it is for.
+fn key_of(keys: &Map<String, Value>, key_id: &str) -> Option<Jwk> {
+    let fits = |key: &&Value| {
+        let absent_or = |name, wanted| key.get(name).is_none_or(|value| value == wanted);
+        key.get("kid").is_some_and(|kid| kid == key_id)
+            && key.get("kty").is_some_and(|kty| kty == "RSA")
+            && absent_or("use", "sig")
+            && absent_or("alg", "RS256")
+    };
+    let mut found = keys.get("keys")?.as_array()?.iter().filter(fits);
+    let key = found.next().filter(|_| found.next().is_none())?;
+    serde_json::from_value(key.clone()).ok()
+}
+
 /// Who logged in, when the token passes every check of `govbr.R6`. The library checks the signature,
 /// the size of the key (2,048 bits or more), the algorithm, `exp`, `nbf`, `iss` and `aud`.
 fn session_of(
     token: &str,
-    keys: Map<String, Value>,
+    keys: &Map<String, Value>,
     issuer: String,
     request: &ExchangeRequest,
 ) -> Option<GovbrSession> {
     let key_id = decode_header(token).ok()?.kid?;
-    let keys: JwkSet = serde_json::from_value(Value::Object(keys)).ok()?;
-    let key = DecodingKey::from_jwk(keys.find(&key_id)?).ok()?;
+    let key = DecodingKey::from_jwk(&key_of(keys, &key_id)?).ok()?;
     let mut checks = Validation::new(Algorithm::RS256);
     checks.set_required_spec_claims(&["exp", "iss", "aud"]);
     checks.set_issuer(&[&issuer]);

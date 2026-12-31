@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"reflect"
@@ -140,6 +141,10 @@ func TestARequestPrintsNoSecret(t *testing.T) { // govbr.R8
 		}
 	}
 	wantNoSecret(t, fmt.Sprintln(*r, r, *e, e))
+	var log strings.Builder
+	slog.New(slog.NewJSONHandler(&log, nil)).Info("login", codeName, e.Code)
+	slog.New(slog.NewTextHandler(&log, nil)).Info("login", codeName, e.Code, "request", e)
+	wantNoSecret(t, log.String())
 }
 
 func TestExchangeCodeSendsTheCodeOnce(t *testing.T) {

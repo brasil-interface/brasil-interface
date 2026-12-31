@@ -56,8 +56,8 @@ func valid(claims *jwt.Claims, all map[string]any, want expected) bool {
 		all["nonce"] == want.nonce && client.Trim(claims.Subject) != ""
 }
 
-// keyOf is the RSA key for RS256 signatures that kid names in a key list, or nil. The keys are read one by one,
-// because go-jose refuses a whole list for one key of a type it does not know.
+// keyOf is the one RSA key for RS256 signatures that kid names in a key list, when it has at least 2048 bits, or nil.
+// The keys are read one by one, because go-jose refuses a whole list for one key of a type it does not know.
 func keyOf(keySet []byte, kid string) *rsa.PublicKey {
 	var list struct {
 		Keys []json.RawMessage `json:"keys"`
@@ -65,15 +65,19 @@ func keyOf(keySet []byte, kid string) *rsa.PublicKey {
 	if kid == "" || json.Unmarshal(keySet, &list) != nil {
 		return nil
 	}
+	var found []*rsa.PublicKey
 	for _, raw := range list.Keys {
 		if key := signingKey(raw, kid); key != nil {
-			return key
+			found = append(found, key)
 		}
 	}
-	return nil
+	if len(found) != 1 || found[0].N.BitLen() < minKeyBits {
+		return nil
+	}
+	return found[0]
 }
 
-// signingKey is the key in raw when it is named kid, is for RS256 signatures and has at least 2048 bits, or nil.
+// signingKey is the key in raw when it is named kid and is for RS256 signatures, or nil.
 func signingKey(raw []byte, kid string) *rsa.PublicKey {
 	var key jose.JSONWebKey
 	if key.UnmarshalJSON(raw) != nil || key.KeyID != kid || !slices.Contains([]string{"", "sig"}, key.Use) ||
@@ -81,7 +85,7 @@ func signingKey(raw []byte, kid string) *rsa.PublicKey {
 		return nil
 	}
 	public, ok := key.Key.(*rsa.PublicKey)
-	if !ok || public.N.BitLen() < minKeyBits {
+	if !ok {
 		return nil
 	}
 	return public

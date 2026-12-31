@@ -5,20 +5,21 @@ import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.crypto.RSASSAVerifier;
 import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKMatcher;
-import com.nimbusds.jose.jwk.JWKSelector;
-import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.KeyType;
 import com.nimbusds.jose.jwk.KeyUse;
 import com.nimbusds.jose.proc.BadJOSEException;
+import com.nimbusds.jose.util.JSONObjectUtils;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.proc.DefaultJWTClaimsVerifier;
 import java.security.interfaces.RSAPublicKey;
 import java.text.ParseException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /** The checks of an ID token (govbr.R6) and what it says (govbr.R7). */
@@ -63,7 +64,7 @@ final class GovbrToken {
               claims.get("reliability_info") instanceof Map<?, ?> info
                   ? text(info.get("level"))
                   : Optional.empty()));
-    } catch (ParseException | JOSEException | BadJOSEException e) {
+    } catch (ParseException | JOSEException | BadJOSEException | RuntimeException e) {
       return Optional.empty();
     }
   }
@@ -85,7 +86,10 @@ final class GovbrToken {
     return verifier;
   }
 
-  /** The RSA key for RS256 signatures that the token names, from the key list only. */
+  /**
+   * The one RSA key for RS256 signatures that the token names, from the key list only. The keys are
+   * read one by one, because the library refuses a whole list for one key it cannot read.
+   */
   private static Optional<RSAPublicKey> keyOf(SignedJWT jwt, String keySet)
       throws ParseException, JOSEException {
     String kid = jwt.getHeader().getKeyID();
@@ -99,14 +103,34 @@ final class GovbrToken {
             .keyUses(KeyUse.SIGNATURE, null)
             .algorithms(JWSAlgorithm.RS256, null)
             .build();
-    for (JWK key : new JWKSelector(matcher).select(JWKSet.parse(keySet))) {
-      RSAPublicKey rsa = key.toRSAKey().toRSAPublicKey();
-      // The library's own size counts whole bytes, zeros at the start included.
-      if (rsa.getModulus().bitLength() >= MIN_KEY_BITS) {
-        return Optional.of(rsa);
-      }
+    List<JWK> found =
+        keysOf(JSONObjectUtils.parse(keySet).get("keys")).filter(matcher::matches).toList();
+    if (found.size() != 1) {
+      return Optional.empty();
     }
-    return Optional.empty();
+    RSAPublicKey rsa = found.get(0).toRSAKey().toRSAPublicKey();
+    // The library's own size counts whole bytes, zeros at the start included.
+    return rsa.getModulus().bitLength() < MIN_KEY_BITS ? Optional.empty() : Optional.of(rsa);
+  }
+
+  /** The keys of the list that the library can read. */
+  private static Stream<JWK> keysOf(@Nullable Object list) {
+    return list instanceof List<?> items
+        ? items.stream().flatMap(item -> parsed(item).stream())
+        : Stream.empty();
+  }
+
+  private static Optional<JWK> parsed(@Nullable Object item) {
+    if (!(item instanceof Map<?, ?> members)) {
+      return Optional.empty();
+    }
+    Map<String, Object> key = new HashMap<>();
+    members.forEach((name, value) -> key.put(String.valueOf(name), value));
+    try {
+      return Optional.of(JWK.parse(key));
+    } catch (ParseException | RuntimeException e) {
+      return Optional.empty();
+    }
   }
 
   private static Optional<String> text(@Nullable Object claim) {

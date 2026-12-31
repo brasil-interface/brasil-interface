@@ -150,7 +150,7 @@ internal static class Http
     internal static bool ReadsBody(int status) => status is (>= 200 and < 300) or 404;
 
     /// <summary>The text of a read body: at most maxBody bytes and valid UTF-8, else upstream (DEC-340, DEC-341). A byte order mark is kept: it is not JSON.</summary>
-    private static string TextOf(string fn, byte[] body, int maxBody)
+    private static string TextOf(string fn, byte[] body, int maxBody, bool secret)
     {
         if (body.Length > maxBody)
         {
@@ -163,7 +163,7 @@ internal static class Http
         }
         catch (DecoderFallbackException e)
         {
-            throw new BrasilInterfaceApiException(ApiErrorKind.Upstream, fn, "C-ERR-2", $"{fn}: reply body is not UTF-8", inner: e);
+            throw new BrasilInterfaceApiException(ApiErrorKind.Upstream, fn, "C-ERR-2", $"{fn}: reply body is not UTF-8", inner: secret ? null : e);
         }
     }
 
@@ -187,8 +187,8 @@ internal static class Http
         return buffer.ToArray();
     }
 
-    /// <summary>One request, with no retry: a POST when there is a form, else a GET. A 429 raises here; any other status comes back.</summary>
-    internal static async Task<Reply> SendAsync(HttpClient http, Client client, string path, CancellationToken cancellationToken, int maxBody = MaxBody, FormUrlEncodedContent? form = null, AuthenticationHeaderValue? authorization = null)
+    /// <summary>One request, with no retry: a POST when there is a form, else a GET. A 429 raises here; any other status comes back. .NET quotes a bad reply line in its error, so for a secret reply no inner exception goes on (govbr.R8).</summary>
+    internal static async Task<Reply> SendAsync(HttpClient http, Client client, string path, CancellationToken cancellationToken, int maxBody = MaxBody, FormUrlEncodedContent? form = null, AuthenticationHeaderValue? authorization = null, bool secret = false)
     {
         TimeSpan deadline = client.Timeout < LongestTimer ? client.Timeout : LongestTimer;
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -217,14 +217,14 @@ internal static class Http
             }
 
             byte[] body = await ReadCappedAsync(response.Content, maxBody, cancel.Token).ConfigureAwait(false);
-            return new Reply(status, TextOf(client.Fn, body, maxBody));
+            return new Reply(status, TextOf(client.Fn, body, maxBody, secret));
         }
         catch (Exception e) when (e is HttpRequestException or IOException or OperationCanceledException)
         {
             // The caller's own cancellation is not a timeout: it surfaces as OperationCanceledException.
             cancellationToken.ThrowIfCancellationRequested();
             ApiErrorKind kind = cancel.IsCancellationRequested ? ApiErrorKind.Timeout : ApiErrorKind.Network;
-            throw new BrasilInterfaceApiException(kind, client.Fn, "C-ERR-2", $"{client.Fn}: {kind}", inner: e);
+            throw new BrasilInterfaceApiException(kind, client.Fn, "C-ERR-2", $"{client.Fn}: {kind}", inner: secret ? null : e);
         }
     }
 

@@ -1,8 +1,8 @@
-import { createHash, createHmac, generateKeyPairSync, sign } from "node:crypto";
+import { constants, createHash, createHmac, generateKeyPairSync, sign, verify } from "node:crypto";
 import { createServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
+import { type AddressInfo, createServer as createTcpServer } from "node:net";
 import { inspect } from "node:util";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   type AuthorizationRequest,
   authorizationUrl,
@@ -11,6 +11,7 @@ import {
   STAGING_ISSUER,
 } from "../src/domains/govbr.js";
 import type { BrasilInterfaceApiError } from "../src/errors.js";
+import type { ClientOptions } from "../src/http.js";
 
 // Every person, client, code and key here is invented, and the keys are new in each run.
 const VERIFIER = "invented-verifier-0123456789-0123456789-abcdef";
@@ -29,6 +30,22 @@ const SECRETS = [
 const key = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const other = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const jwk = { ...key.publicKey.export({ format: "jwk" }), kid: "rsa1", use: "sig", alg: "RS256" };
+
+// An invented RSA key of 2,047 bits, public part only, and its signature of a token that is good but for the key.
+const WEAK_MODULUS = [
+  "W4lr1GTCRD6_HhIH57neSHq3yKhsN_ZeVQHjBQh6i-iE4CsUU9710dhdY1Bw4RdH_UA7NCohxstqvPukUiHJDjo6nA",
+  "vOJfU6OoWh2_B2FttddBXp7ImiGxd0mszcFrmX-yOj31EvAjzLkKlxzXvohzywsrN8seu_HtCrWjw3AQWPZcZ_XZS-",
+  "doNyakVATAnQZgGkzSB7gclSCS0lfR4mRExX9i-BX9nqHJG3zcJdCo-7KDSEZQKdm_tJVov5EEybRhW2YCmOZ-PbeK",
+  "qOfTiY6OhNPMIFV3ISG44XyVRKwVOThvxglMyP3wl67NXoqaLoUDkfXapZ1-AkILLOFTmOIQ",
+].join("");
+const WEAK_SIGNATURE = [
+  "SUSQ03FcZWA8PmfFJPfVdM_DZ4v4hRzMXypjs1BInTsn8RWRu0b9OEWBfTrpL0v4zSjizWgxe2IBRefkIjC3RnYG-h",
+  "GSYjBkAwGOY5dhMjYEoYfoxMl9qdOSKegHIIxqrHACDNMGLwd43gkkuDw34qd5k7dKSX6NnbwowuqUVZ3P2XEt0IeH",
+  "K07ULxt9LSf-EOF9GdEcLsRVzo2Ma-foOeCIxC3Cm5R7OseHxYuXuzpCGcNOmo51yLfl6pgTHfACkadiTz--IYzyau",
+  "Z1Yov9J3D2RllyYF59obWYdaxOGSr8ARzpfYHAip82oEsw-lX-_0mIwcRRUUG0zPsDXmJZJQ",
+].join("");
+const WEAK_CLAIMS =
+  '{"iss":"http://127.0.0.1:9/","aud":"test-client.example","sub":"00000000191","nonce":"nonce-1","exp":4102444800}';
 
 function b64(value: unknown): string {
   return Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -130,6 +147,10 @@ beforeAll(async () => {
 
 afterAll(() => {
   server.close();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 beforeEach(() => {
@@ -266,6 +287,8 @@ describe("exchangeCode", () => {
     [{}, null, null],
     [{ email_verified: false }, false, null],
     [{ email_verified: true }, true, null],
+    [{ email_verified: ["true"] }, null, null],
+    [{ email_verified: null }, null, null],
     [{ email_verified: 1, name: 1, amr: [1], reliability_info: null }, null, null],
     [{ amr: "passwd", reliability_info: { level: "silver" } }, null, "silver"],
   ])("reads the optional claims of %j", async (change, emailVerified, level) => {
@@ -313,6 +336,7 @@ describe("exchangeCode", () => {
       () => signedWithSecret(key.publicKey.export({ format: "pem", type: "spki" }) as string),
     ],
     ["RS512", () => signed(claims(), { alg: "RS512" })],
+    ["an unknown crit", () => signed(claims(), { crit: ["exp"] })],
     ["unknown kid", () => signed(claims(), { kid: "rsa2" })],
     ["no kid", () => signed(claims(), { kid: undefined })],
     ["another key", () => signed(claims(), {}, other.privateKey)],
@@ -329,6 +353,85 @@ describe("exchangeCode", () => {
   it.each(bad)("refuses a token with %s", async (_name, token) => {
     serve(token());
     expect(await failure(() => exchange())).toEqual(["upstream", "govbr.R6", null]);
+  });
+
+  // The key names no algorithm, so only the list of the call refuses these.
+  it.each(["RS384", "PS256"])("refuses %s with a key that names no algorithm", async (alg) => {
+    jwkReply.body = JSON.stringify({ keys: [{ ...jwk, alg: undefined }] });
+    expect(await exchange()).toMatchObject({ sub: ID_CLAIM });
+    const input = `${b64({ alg, kid: "rsa1" })}.${b64(claims())}`;
+    const [hash, padding] =
+      alg === "PS256"
+        ? ["sha256", constants.RSA_PKCS1_PSS_PADDING]
+        : ["sha384", constants.RSA_PKCS1_PADDING];
+    const signer = { key: key.privateKey, padding, saltLength: 32 };
+    serve(`${input}.${sign(hash, Buffer.from(input), signer).toString("base64url")}`);
+    expect(await failure(() => exchange())).toEqual(["upstream", "govbr.R6", null]);
+  });
+
+  it.each([
+    ["a key to encrypt", [{ ...jwk, use: "enc" }]],
+    ["a key for RS384", [{ ...jwk, alg: "RS384" }]],
+    ["a key for RSA-OAEP", [{ ...jwk, alg: "RSA-OAEP" }]],
+    ["two keys of one name", [jwk, jwk]],
+  ])("refuses %s", async (_name, keys) => {
+    jwkReply.body = JSON.stringify({ keys });
+    expect(await failure(() => exchange())).toEqual(["upstream", "govbr.R6", null]);
+  });
+
+  it("refuses a key of 2,047 bits, whose signature is good", async () => {
+    const weak = { kty: "RSA", kid: "rsa1", e: "AQAB", n: WEAK_MODULUS };
+    const input = `${b64({ alg: "RS256", kid: "rsa1" })}.${Buffer.from(WEAK_CLAIMS).toString("base64url")}`;
+    const signature = Buffer.from(WEAK_SIGNATURE, "base64url");
+    expect(verify("sha256", Buffer.from(input), { key: weak, format: "jwk" }, signature)).toBe(
+      true,
+    );
+    vi.stubGlobal("fetch", (url: string) =>
+      Promise.resolve(
+        Response.json(
+          url.endsWith("/jwk") ? { keys: [weak] } : { id_token: `${input}.${WEAK_SIGNATURE}` },
+        ),
+      ),
+    );
+    expect(await failure(() => exchange({ issuer: "http://127.0.0.1:9/" }))).toEqual([
+      "upstream",
+      "govbr.R6",
+      null,
+    ]);
+  });
+
+  it("refuses a base address, which would get the client secret", async () => {
+    const shared: ClientOptions = { timeout: 3000, baseUrl: issuer };
+    expect(await failure(() => exchange({ issuer: STAGING_ISSUER }, shared))).toEqual([
+      "invalid_argument",
+      "govbr.R1",
+      "baseUrl",
+    ]);
+    expect(requests).toEqual([]);
+  });
+
+  // undici keeps the raw reply in its own error.
+  it.each([
+    "eyJ invented-code\r\n\r\n",
+    "HTTP/1.1 200 OK\r\neyJ invented-code\r\n\r\n",
+    'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n{"id_token":"eyJ"}\r\n',
+  ])("hides the malformed reply %j", async (raw) => {
+    const broken = createTcpServer((socket) => {
+      socket.once("data", () => socket.end(raw));
+    });
+    await new Promise<void>((resolve) => {
+      broken.listen(0, "127.0.0.1", resolve);
+    });
+    const { port } = broken.address() as AddressInfo;
+    try {
+      expect(await failure(() => exchange({ issuer: `http://127.0.0.1:${port}/` }))).toEqual([
+        "network",
+        "C-ERR-2",
+        null,
+      ]);
+    } finally {
+      broken.close();
+    }
   });
 
   it("refuses a key list of the wrong shape", async () => {
@@ -364,6 +467,11 @@ describe("exchangeCode", () => {
   );
 
   it("refuses a reply over 1 MiB", async () => {
+    const good = jwkReply.body;
+    jwkReply.body = good.padEnd(1024 * 1024);
+    expect(await exchange()).toMatchObject({ sub: ID_CLAIM });
+    jwkReply.body = good.padEnd(1024 * 1024 + 1);
+    expect(await failure(() => exchange())).toEqual(["upstream", "C-ERR-2", null]);
     tokenReply = { status: 200, body: " ".repeat(1024 * 1024 + 1) };
     expect(await failure(() => exchange())).toEqual(["upstream", "C-ERR-2", null]);
   });

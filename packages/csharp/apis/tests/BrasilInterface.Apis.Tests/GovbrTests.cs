@@ -396,6 +396,16 @@ public sealed class GovbrTests : IDisposable
             await FailureAsync(() => Govbr.ExchangeCodeAsync(Exchange() with { Issuer = "http://127.0.0.1:1/" })));
     }
 
+    /// <summary>.NET quotes a bad reply line in its own error (govbr.R8).</summary>
+    [Theory]
+    [InlineData("invented-code eyJ\r\n\r\n")]
+    [InlineData("HTTP/1.1 200 OK\r\ninvented-code eyJ\r\n\r\n")]
+    public async Task AMalformedReplyIsNotInTheError(string raw)
+    {
+        _server.Raw = raw;
+        Assert.Equal((ApiErrorKind.Network, "C-ERR-2", null), await ExchangeFailureAsync());
+    }
+
     /// <summary>With every log of the library on, no token, claim or secret is in them (govbr.R8).</summary>
     [Fact]
     public async Task TheLogsOfTheLibraryShowNoTokenAndNoClaim()

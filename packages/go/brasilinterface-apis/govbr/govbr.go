@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -38,13 +39,20 @@ var (
 	verifierPattern = regexp.MustCompile(`^[A-Za-z0-9\-._~]{43,128}$`)
 )
 
-// Secret is a text that no fmt verb prints, on its own or in a request (govbr.R8). Convert with Secret(text) and
-// string(secret).
+// Secret is a text that fmt and slog hide, on its own or in a request (govbr.R8). Convert with Secret(text) and
+// string(secret). encoding/json does write it, so that a program can keep a request in the user's session: do not
+// log that JSON, nor give a whole request to slog's JSON handler. The verbs %p and %w, which do not fit a text, show
+// it too.
 type Secret string
 
 // Format prints a fixed text for every verb.
 func (Secret) Format(f fmt.State, _ rune) {
 	_, _ = f.Write([]byte("[hidden]"))
+}
+
+// LogValue is a fixed text for slog, whose JSON handler does not use fmt.
+func (Secret) LogValue() slog.Value {
+	return slog.StringValue("[hidden]")
 }
 
 // AuthorizationRequest is the input of AuthorizationUrl. State, Nonce and CodeVerifier are new and random for each

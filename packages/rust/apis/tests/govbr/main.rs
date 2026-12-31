@@ -321,6 +321,7 @@ fn a_token_with_a_wrong_header_or_signature_is_refused() -> TestResult {
             signed_by(&KEY, &RSA_PKCS1_SHA512, &json!({ "alg": "RS512" }), &claims),
         ),
         ("unknown kid", rs256(&KEY, json!({ "kid": "rsa2" }))),
+        ("an unknown crit", rs256(&KEY, json!({ "crit": ["exp"] }))),
         ("no kid", rs256(&KEY, json!({ "kid": null }))),
         ("kid that is not text", rs256(&KEY, json!({ "kid": 1 }))),
         ("another key", rs256(&OTHER, json!({}))),
@@ -346,6 +347,10 @@ fn a_key_list_that_does_not_fit_is_refused() -> TestResult {
     for keys in [
         json!({ "keys": [with(jwk(&KEY), &json!({ "n": b64(short) }))] }),
         json!({ "keys": [with(jwk(&KEY), &json!({ "n": "*" }))] }),
+        json!({ "keys": [with(jwk(&KEY), &json!({ "use": "enc" }))] }),
+        json!({ "keys": [with(jwk(&KEY), &json!({ "alg": "RS384" }))] }),
+        json!({ "keys": [with(jwk(&KEY), &json!({ "alg": "RSA-OAEP" }))] }),
+        json!({ "keys": [jwk(&KEY), jwk(&KEY)] }),
         json!({ "keys": [] }),
         json!({}),
     ] {
@@ -354,6 +359,17 @@ fn a_key_list_that_does_not_fit_is_refused() -> TestResult {
     }
     server.jwk_reply(500, "");
     assert_eq!(failure(server.exchange()), R5);
+    Ok(())
+}
+
+#[test]
+fn a_key_for_signatures_is_taken_among_others() -> TestResult {
+    let server = Server::start()?;
+    let to_encrypt = with(jwk(&OTHER), &json!({ "use": "enc" }));
+    let bare = with(jwk(&KEY), &json!({ "use": null, "alg": null }));
+    let keys = json!({ "keys": [1, to_encrypt, bare] });
+    server.jwk_reply(200, &keys.to_string());
+    assert_eq!(server.exchange()?.sub, ID_CLAIM);
     Ok(())
 }
 

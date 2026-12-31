@@ -211,6 +211,15 @@ class GovbrTokenTest {
             jwkOf(OTHER, members("kid", "rsa0")),
             jwkOf(KEY, NONE)));
     assertEquals(GovbrServer.PERSON, exchange().sub());
+    String key = GovbrServer.json(jwkOf(KEY, NONE));
+    server.jwk.set(
+        new GovbrServer.Canned(
+            200, "{\"keys\":[null,5,{\"kty\":\"RSA\",\"kid\":\"rsa1\",\"use\":1}," + key + "]}"));
+    assertEquals(GovbrServer.PERSON, exchange().sub());
+    server.serveKeys(List.of(jwkOf(OTHER, members("use", "enc")), jwkOf(KEY, NONE)));
+    assertEquals(GovbrServer.PERSON, exchange().sub());
+    server.serveKeys(List.of(jwkOf(KEY, NONE), jwkOf(KEY, NONE)));
+    refused("two keys of one name");
     server.serveKeys(List.of());
     refused("no keys");
     server.serveKeys(List.of(jwkOf(KEY, members("kid", REMOVED))));

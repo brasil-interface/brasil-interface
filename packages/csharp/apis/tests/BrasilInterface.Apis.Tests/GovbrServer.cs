@@ -37,6 +37,9 @@ internal sealed class GovbrServer : IDisposable
 
     internal (int Status, string Body, string Headers) JwkReply { get; set; }
 
+    /// <summary>When set, the whole reply as it goes on the wire.</summary>
+    internal string? Raw { get; set; }
+
     internal static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
     public void Dispose() => _listener.Dispose();
@@ -111,7 +114,7 @@ internal sealed class GovbrServer : IDisposable
             string request = await ReadAsync(stream).ConfigureAwait(false);
             Requests.Enqueue(request);
             (int status, string body, string headers) = request.StartsWith("GET /jwk ", StringComparison.Ordinal) ? JwkReply : TokenReply;
-            string reply = $"HTTP/1.1 {status} X\r\nContent-Length: {Encoding.UTF8.GetByteCount(body)}\r\nConnection: close\r\n{headers}\r\n{body}";
+            string reply = Raw ?? $"HTTP/1.1 {status} X\r\nContent-Length: {Encoding.UTF8.GetByteCount(body)}\r\nConnection: close\r\n{headers}\r\n{body}";
             await stream.WriteAsync(Encoding.UTF8.GetBytes(reply)).ConfigureAwait(false);
         }
         catch (IOException)

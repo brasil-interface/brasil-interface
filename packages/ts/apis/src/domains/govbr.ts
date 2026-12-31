@@ -165,6 +165,10 @@ export async function exchangeCode(
     expectedNonce,
   });
   requireVerifier(fn, codeVerifier);
+  // The type stops only an object literal, and the client secret goes to this address (govbr.R1).
+  if (((options as ClientOptions | null)?.baseUrl ?? null) !== null) {
+    throw badArgument(fn, "baseUrl", "govbr.R1", "baseUrl is not an option here: use issuer");
+  }
   const client = clientOf(fn, root, options);
   if (state !== expectedState) {
     throw badInput(fn, "state", "govbr.R4", "state is not the one of this session");
@@ -182,6 +186,7 @@ export async function exchangeCode(
       code_verifier: codeVerifier,
     }).toString(),
     maxBody: MEBIBYTE,
+    secret: true,
   });
   if (reply.status === 400) {
     throw badInput(fn, "code", "govbr.R5", "gov.br refused the code");
@@ -222,7 +227,7 @@ async function claimsOf(
   { issuer, clientId, nonce }: { issuer: string; clientId: string; nonce: string },
 ): Promise<Claims> {
   const { fn } = client;
-  const keys = await request(client, "/jwk", { maxBody: MEBIBYTE });
+  const keys = await request(client, "/jwk", { maxBody: MEBIBYTE, secret: true });
   const keySet = objectOf(fn, keys.status, keys.text);
   let claims: Record<string, unknown>;
   try {
@@ -258,7 +263,9 @@ function textOrNull(value: unknown): string | null {
 
 function sessionOf(claims: Claims, issuer: string): GovbrSession {
   const { amr } = claims;
-  const verified = String(claims["email_verified"]);
+  const flag = claims["email_verified"];
+  // String() turns the list ["true"] into "true".
+  const verified = typeof flag === "object" ? null : String(flag);
   const reliability = claims["reliability_info"] as { level?: unknown } | null | undefined;
   return {
     sub: claims.sub,
@@ -267,7 +274,7 @@ function sessionOf(claims: Claims, issuer: string): GovbrSession {
     name: textOrNull(claims["name"]),
     email: textOrNull(claims["email"]),
     // The guide shows the text "true" where OpenID Connect has a boolean (govbr.R7).
-    emailVerified: ["true", "false"].includes(verified) ? verified === "true" : null,
+    emailVerified: verified === "true" || verified === "false" ? verified === "true" : null,
     amr: Array.isArray(amr) && amr.every((way) => typeof way === "string") ? amr : null,
     level: textOrNull(reliability?.level),
   };

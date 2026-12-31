@@ -100,7 +100,7 @@ public static class Govbr
             ["code_verifier"] = request.CodeVerifier,
         });
         var basic = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{request.ClientId}:{request.ClientSecret}")));
-        Reply reply = await Http.SendAsync(Http.Shared, client, "/token", cancellationToken, Http.Mebibyte, form, basic).ConfigureAwait(false);
+        Reply reply = await Http.SendAsync(Http.Shared, client, "/token", cancellationToken, Http.Mebibyte, form, basic, secret: true).ConfigureAwait(false);
         if (reply.Status == 400)
         {
             throw BrasilInterfaceApiException.BadInput(fn, "code", "govbr.R5", "gov.br refused the code");
@@ -112,7 +112,7 @@ public static class Govbr
         }
 
         string token = TextOf(ObjectOf(fn, reply), "id_token") ?? throw Rejected(fn, "govbr.R5", "the reply has no id_token");
-        Reply keys = await Http.SendAsync(Http.Shared, client, "/jwk", cancellationToken, Http.Mebibyte).ConfigureAwait(false);
+        Reply keys = await Http.SendAsync(Http.Shared, client, "/jwk", cancellationToken, Http.Mebibyte, secret: true).ConfigureAwait(false);
         JsonElement keySet = ObjectOf(fn, keys);
         return await SessionOfAsync(token, keySet, root, request).ConfigureAwait(false) ?? throw Rejected(fn, "govbr.R6", "the id_token did not pass the checks");
     }
