@@ -4,7 +4,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
+import java.security.Provider;
+import java.security.Security;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
@@ -12,6 +18,7 @@ import java.util.HexFormat;
 import java.util.List;
 import org.bouncycastle.asn1.ASN1Encodable;
 import org.bouncycastle.asn1.DEROctetString;
+import org.bouncycastle.asn1.DERSequence;
 import org.bouncycastle.asn1.DERSet;
 import org.bouncycastle.asn1.cms.Attribute;
 import org.bouncycastle.asn1.cms.AttributeTable;
@@ -241,6 +248,126 @@ final class CmsSignatureTest {
       deep[i + 1] = (byte) 0x80;
     }
     assertInvalidInput("cmsSignature.R1", "signature", () -> CmsSignature.inspect(new byte[] {1}, deep, null));
+  }
+
+  /** The library may refuse the depth, or not: both are right (cmsSignature.R1). */
+  @Test
+  void aDeepUnsignedAttributeGivesInvalidInputOrPasses() throws Exception {
+    JsonObject tc = sharedCase("sha256_bound");
+    byte[] file = withDeepUnsignedAttribute(CmsSignatureSharedCasesTest.bytes(tc, "signatureBase64"), 100);
+    try {
+      assertEquals(PASSED, inspect(tc, file).status());
+    } catch (BrasilInterfaceCryptoException ex) {
+      assertEquals(BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, ex.getKind());
+      assertEquals("cmsSignature.R1", ex.getRule());
+    }
+  }
+
+  /** In a new Java, because the classes that this one has loaded need less stack. */
+  @Test
+  void aDeepFileOnASmallStackGivesInvalidInputAndBreaksNothing() throws Exception {
+    Process java = new ProcessBuilder(
+        Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xint",
+        "-cp", System.getProperty("java.class.path"), SmallStack.class.getName())
+        .redirectErrorStream(true).start();
+    String out = new String(java.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+    assertEquals("INVALID_INPUT ".repeat(12) + PASSED, out.strip());
+  }
+
+  static final class SmallStack {
+    public static void main(String[] args) throws Exception {
+      JsonObject tc = sharedCase("sha256_bound");
+      byte[] good = CmsSignatureSharedCasesTest.bytes(tc, "signatureBase64");
+      Thread thread = new Thread(null, () -> {
+        for (int depth = 5; depth <= 60; depth += 5) {
+          // Each SEQUENCE has only the next one.
+          byte[] deep = new byte[2 * depth];
+          for (int i = 0; i < depth; i++) {
+            deep[2 * i] = 0x30;
+            deep[2 * i + 1] = (byte) (2 * (depth - 1 - i));
+          }
+          try {
+            System.out.print(inspect(tc, deep).status() + " ");
+          } catch (BrasilInterfaceCryptoException ex) {
+            System.out.print(ex.getKind() + " ");
+          } catch (Throwable ex) {
+            System.out.print(ex + " ");
+          }
+        }
+        System.out.println(inspect(tc, good).status());
+      }, "small stack", 128 * 1024);
+      thread.start();
+      thread.join();
+    }
+  }
+
+  private static DERSequence nested(int depth) {
+    DERSequence value = new DERSequence();
+    for (int i = 1; i < depth; i++) value = new DERSequence(value);
+    return value;
+  }
+
+  private static byte[] withDeepUnsignedAttribute(byte[] file, int depth) throws Exception {
+    CMSSignedData signed = new CMSSignedData(file);
+    AttributeTable unsigned = new AttributeTable(
+        new Attribute(PKCSObjectIdentifiers.id_aa_signatureTimeStampToken, new DERSet(nested(depth))));
+    SignerInformation signer = signed.getSignerInfos().iterator().next();
+    return CMSSignedData.replaceSigners(
+        signed, new SignerInformationStore(SignerInformation.replaceUnsignedAttributes(signer, unsigned))).getEncoded("DER");
+  }
+
+  @Test
+  void hashesTheContentOnceForAllSigners() throws Exception {
+    JsonObject tc = sharedCase("sixteen_signers");
+    CountingSha256.counted = CmsSignatureSharedCasesTest.bytes(tc, "contentBase64");
+    CountingSha256.count = 0;
+    Provider counting = new Provider("counting", "1", "") {};
+    counting.put("MessageDigest.SHA-256", CountingSha256.class.getName());
+    Security.insertProviderAt(counting, 1);
+    try {
+      assertEquals(PASSED, inspect(tc, CmsSignatureSharedCasesTest.bytes(tc, "signatureBase64")).status());
+    } finally {
+      Security.removeProvider("counting");
+    }
+    assertEquals(1, CountingSha256.count);
+  }
+
+  /** Counts how many times one message is hashed. */
+  public static final class CountingSha256 extends MessageDigest {
+    private static byte[] counted;
+    private static int count;
+    private final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+
+    public CountingSha256() {
+      super("SHA-256");
+    }
+
+    @Override
+    protected void engineUpdate(byte input) {
+      bytes.write(input);
+    }
+
+    @Override
+    protected void engineUpdate(byte[] input, int offset, int length) {
+      bytes.write(input, offset, length);
+    }
+
+    @Override
+    protected byte[] engineDigest() {
+      byte[] message = bytes.toByteArray();
+      bytes.reset();
+      if (Arrays.equals(message, counted)) count++;
+      try {
+        return MessageDigest.getInstance("SHA-256", "SUN").digest(message);
+      } catch (GeneralSecurityException ex) {
+        throw new IllegalStateException(ex);
+      }
+    }
+
+    @Override
+    protected void engineReset() {
+      bytes.reset();
+    }
   }
 
   /** Whatever byte is changed, only a documented error comes out, and never a pass with another person. */
