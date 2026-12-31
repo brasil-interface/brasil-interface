@@ -96,6 +96,15 @@ pub static DATA_TABLES: &[DataTable] = &[
         rows: cnae_rows,
     },
     DataTable {
+        name: "cnes-type",
+        data_version: "2026-12-30",
+        licence: "No licence stated in the API response (DEC-133, DEC-750). Federal open public data (LAI Law 12.527/2011 / Decree 8.777/2016).",
+        sources: &[("ms-cnes-tipounidades", "tipos_unidade (39 rows: codigo_tipo_unidade zero-padded to 2 ASCII digits and descricao_tipo_unidade verbatim)")],
+        notice: None,
+        columns: &["code", "description"],
+        rows: cnes_type_rows,
+    },
+    DataTable {
         name: "cst-ibs-cbs",
         data_version: "2026-12-20",
         licence: "No licence stated on the page (DEC-133). Bundled as the code table of the page.",
@@ -294,6 +303,11 @@ fn class_trib_rows() -> Vec<Vec<Cell>> {
 #[rustfmt::skip]
 fn cnae_rows() -> Vec<Vec<Cell>> {
     brasil_interface::generated_cnae_cnae::CNAE_CNAE.iter().map(|r| vec![Cell::from(r.0), Cell::from(r.1)]).collect()
+}
+
+#[rustfmt::skip]
+fn cnes_type_rows() -> Vec<Vec<Cell>> {
+    brasil_interface::generated_cnes_type_cnes_type::CNES_TYPE_CNES_TYPE.iter().map(|r| vec![Cell::from(r.0), Cell::from(r.1)]).collect()
 }
 
 #[rustfmt::skip]

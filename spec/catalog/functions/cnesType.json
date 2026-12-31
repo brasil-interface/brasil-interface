@@ -1,0 +1,59 @@
+[
+  {
+    "id": "cnesType.get",
+    "domain": "cnesType",
+    "op": "get",
+    "family": "tax-and-classification-tables",
+    "kind": "lookup",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "official",
+    "sourceStatus": "read",
+    "sources": [
+      "ms-cnes-tipounidades"
+    ],
+    "note": "Ministério da Saúde Open Data API (/cnes/tipounidades, snapshot 2026-12-30), 39 CNES facility type codes; zero personal data (DEC-750)."
+  },
+  {
+    "id": "cnesType.isValid",
+    "domain": "cnesType",
+    "op": "isValid",
+    "family": "tax-and-classification-tables",
+    "kind": "predicate",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "official",
+    "sourceStatus": "read",
+    "sources": [
+      "ms-cnes-tipounidades"
+    ],
+    "note": "Ministério da Saúde Open Data API (/cnes/tipounidades, snapshot 2026-12-30), 39 CNES facility type codes; zero personal data (DEC-750)."
+  },
+  {
+    "id": "cnesType.list",
+    "domain": "cnesType",
+    "op": "list",
+    "family": "tax-and-classification-tables",
+    "kind": "list",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "official",
+    "sourceStatus": "read",
+    "sources": [
+      "ms-cnes-tipounidades"
+    ],
+    "note": "Ministério da Saúde Open Data API (/cnes/tipounidades, snapshot 2026-12-30), 39 CNES facility type codes; zero personal data (DEC-750)."
+  }
+]

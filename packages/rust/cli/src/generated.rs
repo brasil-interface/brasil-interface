@@ -25,6 +25,7 @@ mod cfop;
 mod cid10;
 mod class_trib;
 mod cnae;
+mod cnes_type;
 mod cnh;
 mod cno;
 mod cnpj;
@@ -178,6 +179,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     cid10::DOMAINS,
     class_trib::DOMAINS,
     cnae::DOMAINS,
+    cnes_type::DOMAINS,
     cnh::DOMAINS,
     cno::DOMAINS,
     cnpj::DOMAINS,
@@ -264,6 +266,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     cid10::COMMANDS,
     class_trib::COMMANDS,
     cnae::COMMANDS,
+    cnes_type::COMMANDS,
     cnh::COMMANDS,
     cno::COMMANDS,
     cnpj::COMMANDS,
@@ -350,6 +353,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     cid10::MCP_MEMBERS,
     class_trib::MCP_MEMBERS,
     cnae::MCP_MEMBERS,
+    cnes_type::MCP_MEMBERS,
     cnh::MCP_MEMBERS,
     cno::MCP_MEMBERS,
     cnpj::MCP_MEMBERS,
@@ -537,6 +541,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "cid10" => cid10::call(op, request),
         "classTrib" => class_trib::call(op, request),
         "cnae" => cnae::call(op, request),
+        "cnesType" => cnes_type::call(op, request),
         "cnh" => cnh::call(op, request),
         "cno" => cno::call(op, request),
         "cnpj" => cnpj::call(op, request),

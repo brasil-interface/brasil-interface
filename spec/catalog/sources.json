@@ -1959,6 +1959,15 @@
    "status": "read",
    "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026",
    "note": "Fetched 2026-12-30; stored in spec/evidence/rfb-tabelas-irpf-2026.html. Confirms 2026 progressive brackets (exempt up to 2428.80), dependent deduction 189.59, simplified discount 607.20, and Lei 15.270/2025 reduction (312.89 up to 5000.00; 978.62 - 0.133145 * gross up to 7350.00)."
+  },
+  {
+   "id": "ms-cnes-tipounidades",
+   "title": "Ministério da Saúde Open Data API — CNES Tipos de Unidade",
+   "issuer": "Ministério da Saúde",
+   "tier": 1,
+   "status": "read",
+   "url": "https://apidadosabertos.saude.gov.br/cnes/tipounidades",
+   "note": "Federal open public data (LAI Law 12.527/2011 / Decree 8.777/2016), fetched 2026-12-30. 39 facility type records (codigo_tipo_unidade, descricao_tipo_unidade); zero personal data. No licence statement in the response (DEC-750)."
   }
  ]
 }
