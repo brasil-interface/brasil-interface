@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://apisidra.ibge.gov.br/values/t/999999/n1/all/v/all/p/last"
+    },
+    "response": {
+      "status": 400,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8"
+      },
+      "body": "Tabela 999999: Tabela inválida"
+    }
+  }
+]

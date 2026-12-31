@@ -3382,6 +3382,33 @@
    "url": "https://github.com/Mcp-Brasil/mcp-brasil",
    "checked": "2026-12-30",
    "reason": "External MIT repository cited for endpoint discovery only; no files copied into evidence."
+  },
+  {
+   "id": "ibge-sidra-api-live",
+   "status": "elsewhere",
+   "path": "spec/domains/ibgeSidra/fixtures/",
+   "note": "Live API responses verified on 2026-12-30; trimmed real and synthetic replies are stored as domain fixtures."
+  },
+  {
+   "id": "ibge-normas-tabulares",
+   "status": "missing",
+   "url": "https://biblioteca.ibge.gov.br/visualizacao/livros/liv23907.pdf",
+   "checked": "2026-12-30",
+   "reason": "Cited for conventional symbol definitions (-, .., ..., X); not mirrored into evidence."
+  },
+  {
+   "id": "ibge-sidra-ajuda",
+   "status": "missing",
+   "url": "https://apisidra.ibge.gov.br/home/ajuda",
+   "checked": "2026-12-30",
+   "reason": "Verified in browser for section 'Caracteres especiais' (confirms -, .., ..., X and range letters A-Z except X); not mirrored into evidence."
+  },
+  {
+   "id": "mcp-brasil-ibge-sidra",
+   "status": "missing",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "checked": "2026-12-30",
+   "reason": "External MIT repository cited for endpoint discovery only; no files copied into evidence."
   }
  ]
 }

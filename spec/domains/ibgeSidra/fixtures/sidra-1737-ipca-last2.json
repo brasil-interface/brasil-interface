@@ -1,0 +1,55 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://apisidra.ibge.gov.br/values/t/1737/n1/all/v/63/p/last%202"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": [
+        {
+          "NC": "Nível Territorial (Código)",
+          "NN": "Nível Territorial",
+          "MC": "Unidade de Medida (Código)",
+          "MN": "Unidade de Medida",
+          "V": "Valor",
+          "D1C": "Brasil (Código)",
+          "D1N": "Brasil",
+          "D2C": "Variável (Código)",
+          "D2N": "Variável",
+          "D3C": "Mês (Código)",
+          "D3N": "Mês"
+        },
+        {
+          "NC": "1",
+          "NN": "Brasil",
+          "MC": "2",
+          "MN": "%",
+          "V": "0.14",
+          "D1C": "1",
+          "D1N": "Brasil",
+          "D2C": "63",
+          "D2N": "IPCA - Variação mensal",
+          "D3C": "202610",
+          "D3N": "outubro 2026"
+        },
+        {
+          "NC": "1",
+          "NN": "Brasil",
+          "MC": "2",
+          "MN": "%",
+          "V": "0.36",
+          "D1C": "1",
+          "D1N": "Brasil",
+          "D2C": "63",
+          "D2N": "IPCA - Variação mensal",
+          "D3C": "202611",
+          "D3N": "novembro 2026"
+        }
+      ]
+    }
+  }
+]

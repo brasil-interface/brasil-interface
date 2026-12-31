@@ -28,6 +28,7 @@ SPEC_STEMS: tuple[str, ...] = (
     "camara",
     "cep.apis",
     "ibge",
+    "ibgeSidra",
     "ipeadata",
     "pncp",
     "senado",

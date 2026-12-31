@@ -133,4 +133,27 @@ final class Readers
 
         return $case ?? throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $name, $rule, "bad {$name}");
     }
+
+    /**
+     * @template T
+     * @param array<mixed> $given
+     * @param \Closure(mixed): T $reader
+     * @return list<T>|null
+     */
+    public static function optionalRecordList(string $fn, array $given, string $name, string $rule, \Closure $reader): ?array
+    {
+        $value = $given[$name] ?? null;
+        if ($value === null) {
+            return null;
+        }
+        if (!\is_array($value) || !\array_is_list($value)) {
+            throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $name, $rule, "bad {$name}");
+        }
+        $out = [];
+        foreach ($value as $item) {
+            $out[] = $reader($item);
+        }
+
+        return $out;
+    }
 }

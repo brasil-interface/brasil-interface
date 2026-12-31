@@ -1,0 +1,51 @@
+module BrasilInterface
+  module IbgeSidra
+    class SidraClassificationFilter < Data
+      attr_reader id: String
+      attr_reader categories: String
+
+      def self.new: (id: String, categories: String) -> instance
+    end
+
+    class SidraQuery < Data
+      attr_reader table: String
+      attr_reader territory_level: String
+      attr_reader territory: String
+      attr_reader variable: String
+      attr_reader period: String
+      attr_reader classifications: Array[SidraClassificationFilter | Hash[String, untyped]]?
+
+      def self.new: (table: String, territory_level: String, territory: String, variable: String, period: String, ?classifications: Array[SidraClassificationFilter | Hash[String, untyped]]?) -> instance
+      def initialize: (table: String, territory_level: String, territory: String, variable: String, period: String, ?classifications: Array[SidraClassificationFilter | Hash[String, untyped]]?) -> void
+    end
+
+    class SidraCategory < Data
+      attr_reader classification: String
+      attr_reader code: String
+      attr_reader name: String
+
+      def self.new: (classification: String, code: String, name: String) -> instance
+    end
+
+    class SidraValue < Data
+      attr_reader level_code: String
+      attr_reader level_name: String
+      attr_reader territory_code: String
+      attr_reader territory_name: String
+      attr_reader variable_code: String
+      attr_reader variable_name: String
+      attr_reader period_code: String
+      attr_reader period_name: String
+      attr_reader unit_code: String?
+      attr_reader unit_name: String?
+      attr_reader classifications: Array[SidraCategory]
+      attr_reader value: String?
+      attr_reader status: String?
+      attr_reader range_code: String?
+
+      def self.new: (level_code: String, level_name: String, territory_code: String, territory_name: String, variable_code: String, variable_name: String, period_code: String, period_name: String, unit_code: String?, unit_name: String?, classifications: Array[SidraCategory], value: String?, status: String?, range_code: String?) -> instance
+    end
+
+    def self?.query: (untyped query, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Array[SidraValue]
+  end
+end

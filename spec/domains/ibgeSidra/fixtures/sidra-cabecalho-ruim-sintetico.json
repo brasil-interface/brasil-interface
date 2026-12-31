@@ -1,0 +1,29 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/214/p/2023/c81/2711"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": [
+        {
+          "NC": "1",
+          "NN": "Brasil",
+          "MC": "1017",
+          "MN": "Toneladas",
+          "V": "131949711",
+          "D1C": "1",
+          "D1N": "Brasil",
+          "D2C": "214",
+          "D2N": "Quantidade produzida",
+          "D3C": "2023",
+          "D3N": "2023"
+        }
+      ]
+    }
+  }
+]

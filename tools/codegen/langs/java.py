@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 
 from tools.codegen import model, names
-from tools.codegen.langs._java_records import record_input
+from tools.codegen.langs._java_records import call, record_input
 from tools.codegen.langs._java_tables import IND, WIDTH, key_table, row_table
 
 
@@ -187,11 +187,15 @@ def arm(d: model.Domain, f: model.Function) -> str:
 
 def record_json(d: model.Domain, name: str) -> list[str]:
     """Return the method that turns one record into the JSON object the protocol expects."""
-    puts = [f'json.put("{k}", {to_json(d, t, f"i.{names.camel(k)}()")});' for k, t in d.types[name].items()]
+    puts: list[str] = []
+    for k, t in d.types[name].items():
+        args = [f'"{k}"', to_json(d, t, f"i.{names.camel(k)}()")]
+        line = f"{IND * 2}json.put({', '.join(args)});"
+        puts.append(line if len(line) <= WIDTH else call(f"{IND * 2}json.put", args, IND * 4, 1) + ";")
     return [
         f"{IND}private static Object {names.camel(name)}Json({cls(d)}.{name} i) {{",
         f"{IND * 2}Map<String, @Nullable Object> json = new LinkedHashMap<>();",
-        *(f"{IND * 2}{line}" for line in puts),
+        *puts,
         f"{IND * 2}return json;",
         f"{IND}}}",
         "",
@@ -251,8 +255,9 @@ def area_file(p: Package, d: model.Domain) -> str:
             if opt is not None and opt.startswith("enum<"):
                 enums.add(names.pascal(k))
     body = [line for _, f in funcs for line in handler(d, f)]
+    top_records = {model.record_name(x["type"]) for f in d.functions for x in f.params}
     for name in input_records:
-        body += record_input(d, name)
+        body += record_input(d, name, nested=name not in top_records)
     for name in model.records_in(d, [f.returns for f in d.functions]):
         body += record_json(d, name)
     extra = [*JAVA_UTIL, "org.jspecify.annotations.Nullable"]

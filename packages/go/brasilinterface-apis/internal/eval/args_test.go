@@ -43,8 +43,12 @@ func dataArgs() map[string][]any {
 		listMunicipalities:           {"SP"},
 		"ibge.getMunicipality":       {"1302603"},
 		"ibge.getCnae":               {"4929902"},
-		"ipeadata.getMetadata":       {ipeadataSeries},
-		"ipeadata.getValues":         {ipeadataSeries},
+		"ibgeSidra.query": {map[string]any{
+			sidraTable: "1612", sidraLevel: "1", sidraTerritory: sidraAll,
+			sidraVariable: "214", sidraPeriod: "2023",
+		}},
+		"ipeadata.getMetadata": {ipeadataSeries},
+		"ipeadata.getValues":   {ipeadataSeries},
 	}
 }
 

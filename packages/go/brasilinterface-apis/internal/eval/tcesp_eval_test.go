@@ -20,7 +20,7 @@ func TestTceSpEvalErrors(t *testing.T) {
 		rule  string
 	}{
 		{"non object", request(t, fn, []any{"bad"}, ""), keyQuery, rQuery},
-		{"unknown key", request(t, fn, []any{map[string]any{"extra": 1}}, ""), "extra", "C-OPT-1"},
+		{"unknown key", request(t, fn, []any{map[string]any{keyExtra: 1}}, ""), keyExtra, "C-OPT-1"},
 		{
 			"bad municipality",
 			request(t, fn, []any{map[string]any{muKey: 1, yKey: 2024, mKey: 1}}, ""),

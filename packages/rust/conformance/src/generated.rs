@@ -39,6 +39,7 @@ mod email;
 mod gtin;
 mod iban;
 mod ibge;
+mod ibge_sidra;
 mod ibs_cbs;
 mod ie;
 mod ipeadata;

@@ -26,6 +26,7 @@ pub mod brasil_api;
 pub mod camara;
 pub mod cep;
 pub mod ibge;
+pub mod ibge_sidra;
 pub mod ipeadata;
 pub mod pncp;
 pub mod senado;

@@ -19,6 +19,7 @@ defmodule BrasilInterface.Apis.ConformanceTest do
       "camara",
       "cep.apis",
       "ibge",
+      "ibgeSidra",
       "ipeadata",
       "pncp",
       "senado",

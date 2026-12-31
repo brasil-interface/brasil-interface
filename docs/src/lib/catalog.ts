@@ -188,6 +188,7 @@ const DOMAIN_TITLE_ES: Record<string, string> = {
   documentScan: 'Búsqueda de documentos en texto',
   email: 'Correo electrónico',
   ibge: 'IBGE (localidades y CNAE)',
+  ibgeSidra: 'IBGE SIDRA (tablas agregadas)',
   ie: 'Inscripción estatal (SP)',
   iban: 'IBAN',
   nfeKey: 'Clave de acceso NF-e',
@@ -320,6 +321,6 @@ export const CATEGORY_GROUPS: {
     id: 'apis',
     label: { 'pt-BR': 'APIs Públicas (rede)', en: 'Public APIs (network)', es: 'APIs Públicas (red)' },
     package: 'apis',
-    domains: ['ibge', 'bcbFocus', 'bcbPtax', 'bcbSgs', 'brasilApi', 'cep', 'senado'],
+    domains: ['ibge', 'ibgeSidra', 'bcbFocus', 'bcbPtax', 'bcbSgs', 'brasilApi', 'cep', 'senado'],
   },
 ];

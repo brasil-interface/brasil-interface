@@ -9,6 +9,7 @@ import 'package:brasil_interface_apis/src/generated/registry/brasil_api.dart';
 import 'package:brasil_interface_apis/src/generated/registry/camara.dart';
 import 'package:brasil_interface_apis/src/generated/registry/cep.dart';
 import 'package:brasil_interface_apis/src/generated/registry/ibge.dart';
+import 'package:brasil_interface_apis/src/generated/registry/ibge_sidra.dart';
 import 'package:brasil_interface_apis/src/generated/registry/ipeadata.dart';
 import 'package:brasil_interface_apis/src/generated/registry/pncp.dart';
 import 'package:brasil_interface_apis/src/generated/registry/senado.dart';
@@ -51,6 +52,7 @@ const Map<String, List<String>> declared = {
   ...camaraDeclared,
   ...cepDeclared,
   ...ibgeDeclared,
+  ...ibgeSidraDeclared,
   ...ipeadataDeclared,
   ...pncpDeclared,
   ...senadoDeclared,
@@ -70,6 +72,7 @@ const Map<String, List<String>> params = {
   ...camaraParams,
   ...cepParams,
   ...ibgeParams,
+  ...ibgeSidraParams,
   ...ipeadataParams,
   ...pncpParams,
   ...senadoParams,
@@ -148,6 +151,20 @@ E? readEnum<E extends Enum>(
   throw badArgument(fn, key, rule, 'bad $key');
 }
 
+/// Optional list field [key] of a record argument of [fn].
+List<T>? readFieldList<T>(
+  Map<String, Object?> r,
+  String key,
+  String fn,
+  T Function(Object?) item,
+  String rule,
+) {
+  final value = r[key];
+  if (value == null) return null;
+  if (value is List<Object?>) return [for (final x in value) item(x)];
+  throw badArgument(fn, key, rule, 'bad $key');
+}
+
 /// Every public function by id, as the eval program dispatches it.
 final Map<String, Entry> registry = {
   ...bcbFocusEntries,
@@ -159,6 +176,7 @@ final Map<String, Entry> registry = {
   ...camaraEntries,
   ...cepEntries,
   ...ibgeEntries,
+  ...ibgeSidraEntries,
   ...ipeadataEntries,
   ...pncpEntries,
   ...senadoEntries,
