@@ -27,7 +27,7 @@ module BrasilInterface
       row && info(row)
     end
 
-    # Return all 474 participants, in ascending ISPB order (bank.R7).
+    # Return all 473 participants, in ascending ISPB order (bank.R7).
     def list = Tables::BANK_BANKS.map { |row| info(row) }
 
     # `Sim` is true; every other value, such as `Não`, is false (DEC-110).

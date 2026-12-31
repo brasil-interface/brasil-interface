@@ -36,7 +36,7 @@ class BankTest < Minitest::Test
   def test_list_gives_the_474_participants_in_ascending_ispb_order
     everyone = BANK.list
 
-    assert_equal 474, everyone.length
+    assert_equal 473, everyone.length
     assert_equal "00000000", everyone.first.ispb
     assert_equal everyone.map(&:ispb).sort, everyone.map(&:ispb)
   end

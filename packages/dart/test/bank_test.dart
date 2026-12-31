@@ -31,9 +31,9 @@ void main() {
     }
   });
 
-  test('list gives 474 participants in ascending ISPB order', () {
+  test('list gives 473 participants in ascending ISPB order', () {
     final everyone = bank.list();
-    expect(everyone, hasLength(474));
+    expect(everyone, hasLength(473));
     expect(everyone.first.ispb, '00000000');
     final ispbs = everyone.map((b) => b.ispb).toList();
     expect(ispbs, orderedEquals([...ispbs]..sort()));

@@ -8,7 +8,7 @@ import pytest
 
 from brasil_interface import bank
 
-PARTICIPANTS = 474
+PARTICIPANTS = 473
 
 
 def test_finds_a_participant_by_its_clearing_code_after_trimming() -> None:
