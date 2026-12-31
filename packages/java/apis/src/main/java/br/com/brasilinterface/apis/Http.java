@@ -282,16 +282,35 @@ final class Http {
     return reply.status() == 404 ? Optional.empty() : Optional.of(Json.parseOrNone(reply.text()));
   }
 
+  /** POST JSON with no retry (C-NET-3). Gives a 2xx or 404 reply, and raises for anything else. */
+  static Reply post(Client client, String path, String body) {
+    Reply reply = request(client, path, body);
+    if (reply.status() / 100 == 2 || reply.status() == 404) {
+      return reply;
+    }
+    throw error(ApiErrorKind.UPSTREAM, client.fn(), "C-ERR-2", "HTTP " + reply.status());
+  }
+
   /** One request, with no retry. A 429 raises here; any other status comes back. */
   private static Reply request(Client client, String path) {
+    return request(client, path, null);
+  }
+
+  /** One GET or POST request, with no retry. A 429 raises here; any other status comes back. */
+  private static Reply request(Client client, String path, @Nullable String body) {
     String fn = client.fn();
     Duration limit = client.timeout().compareTo(LONGEST) > 0 ? LONGEST : client.timeout();
-    HttpRequest request =
+    HttpRequest.Builder builder =
         HttpRequest.newBuilder(URI.create(wire(client.baseUrl()) + path))
             .header("accept", "application/json")
-            .header("user-agent", client.userAgent())
-            .GET()
-            .build();
+            .header("user-agent", client.userAgent());
+    HttpRequest request =
+        body == null
+            ? builder.GET().build()
+            : builder
+                .header("content-type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
+                .build();
     // The deadline runs over the whole exchange, body included: the body handler completes last.
     CompletableFuture<HttpResponse<byte[]>> pending =
         transport.sendAsync(request, ReplyBody::handlerFor);

@@ -187,15 +187,36 @@ impl Client {
         }
     }
 
+    /// POST JSON with no retry (C-NET-3).
+    pub fn post(&self, path: &str, body: &str) -> Result<Reply, ApiError> {
+        let url = format!("{}{path}", self.base_url);
+        let reply = self
+            .agent
+            .post(url)
+            .header("Accept", "application/json")
+            .header("content-type", "application/json")
+            .send(body)
+            .map_err(|e| self.transport(&e).0)?;
+        self.handle_reply(reply, None).map_err(|(e, _)| e)
+    }
+
     /// One request. The flag of a failure says whether another try can help.
     fn request(&self, path: &str, refusal: Option<Refusal>) -> Result<Reply, (ApiError, bool)> {
         let url = format!("{}{path}", self.base_url);
-        let mut reply = self
+        let reply = self
             .agent
             .get(url)
             .header("Accept", "application/json")
             .call()
             .map_err(|e| self.transport(&e))?;
+        self.handle_reply(reply, refusal)
+    }
+
+    fn handle_reply(
+        &self,
+        mut reply: ureq::http::Response<ureq::Body>,
+        refusal: Option<Refusal>,
+    ) -> Result<Reply, (ApiError, bool)> {
         let status = reply.status().as_u16();
         if status == 429 {
             // Two Retry-After headers give no wait (DEC-343).

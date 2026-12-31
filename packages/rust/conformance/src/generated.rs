@@ -71,6 +71,7 @@ mod service_item;
 mod siconfi;
 mod state;
 mod suframa;
+mod tcu;
 mod test_person;
 mod text;
 mod vin;

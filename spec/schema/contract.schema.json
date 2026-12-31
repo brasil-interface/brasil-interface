@@ -1021,7 +1021,8 @@
      "properties": {
       "method": {
        "enum": [
-        "GET"
+        "GET",
+        "POST"
        ]
       },
       "url": {
@@ -1032,6 +1033,9 @@
        "additionalProperties": {
         "type": "string"
        }
+      },
+      "body": {
+       "description": "JSON request body for POST requests."
       }
      }
     },

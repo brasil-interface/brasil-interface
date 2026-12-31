@@ -66,7 +66,7 @@ def raw_bytes(raw: RawBody) -> bytes:
 class Exchange(TypedDict):
     """One recorded request and its reply."""
 
-    request: dict[str, str]
+    request: dict[str, object]
     response: Response
 
 
@@ -102,17 +102,26 @@ class Replay:
         self.used = 0
         self.failure = ""
 
-    def answer(self, method: str, path: str) -> Response:
+    def answer(self, method: str, path: str, body: bytes | None = None) -> Response:
         """Return the reply to a request. One that differs from the recording gets a 599 and fails the check."""
         got = f"{method} {unquote(path)}"
         if self.used == len(self.exchanges):
             self.failure = self.failure or f"request {got} past the end of the fixture"
             return {"status": 599, "body": self.failure}
         exchange = self.exchanges[self.used]
-        want = f"{exchange['request']['method']} {target(exchange['request']['url'])}"
+        req = exchange["request"]
+        want = f"{req['method']} {target(str(req['url']))}"
         if got != want:
             self.failure = self.failure or f"request {got}, fixture has {want}"
             return {"status": 599, "body": self.failure}
+        if "body" in req:
+            try:
+                got_body = json.loads(body.decode("utf-8")) if body else None
+            except (UnicodeDecodeError, ValueError):
+                got_body = (body or b"").decode("utf-8", errors="replace")
+            if got_body != req["body"]:
+                self.failure = self.failure or f"request {got} body {got_body!r}, fixture has {req['body']!r}"
+                return {"status": 599, "body": self.failure}
         self.used += 1
         return exchange["response"]
 
@@ -134,6 +143,14 @@ class Handler(BaseHTTPRequestHandler):
             return
         session, domain, name, rest = self.path.lstrip("/").split("/", 3)
         self.reply(server.answer(f"{session}/{domain}/{name}", f"/{rest}"))
+
+    def do_POST(self) -> None:
+        """Answer a POST request from the replay."""
+        server = cast("Server", self.server)
+        length = int(self.headers.get("content-length", "0"))
+        body = self.rfile.read(length) if length > 0 else b""
+        session, domain, name, rest = self.path.lstrip("/").split("/", 3)
+        self.reply(server.answer(f"{session}/{domain}/{name}", f"/{rest}", "POST", body))
 
     def reply(self, response: Response) -> None:
         """Send one reply. A string body is text, any other body is JSON."""
@@ -183,10 +200,10 @@ class Server(ThreadingHTTPServer):
             self.replays[key] = Replay(load(domain, name))
         return self.replays[key]
 
-    def answer(self, key: str, path: str) -> Response:
+    def answer(self, key: str, path: str, method: str = "GET", body: bytes | None = None) -> Response:
         """Answer one client request."""
         with self.lock:
-            return self.replay(key).answer("GET", path)
+            return self.replay(key).answer(method, path, body)
 
     def finish(self, key: str) -> str:
         """End a replay and return its verdict."""

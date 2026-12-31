@@ -27,6 +27,7 @@ pub mod ibge;
 pub mod ipeadata;
 pub mod senado;
 pub mod siconfi;
+pub mod tcu;
 
 mod calendar;
 mod http;

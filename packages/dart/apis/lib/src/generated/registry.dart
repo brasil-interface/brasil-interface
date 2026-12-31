@@ -10,6 +10,7 @@ import 'package:brasil_interface_apis/src/generated/registry/ibge.dart';
 import 'package:brasil_interface_apis/src/generated/registry/ipeadata.dart';
 import 'package:brasil_interface_apis/src/generated/registry/senado.dart';
 import 'package:brasil_interface_apis/src/generated/registry/siconfi.dart';
+import 'package:brasil_interface_apis/src/generated/registry/tcu.dart';
 
 /// One eval call: the JSON arguments and options in, the result out.
 typedef Entry = Future<Object?> Function(List<Object?> a, Options o);
@@ -47,6 +48,7 @@ const Map<String, List<String>> declared = {
   ...ipeadataDeclared,
   ...senadoDeclared,
   ...siconfiDeclared,
+  ...tcuDeclared,
 };
 
 /// The arguments of each function, in order.
@@ -61,6 +63,7 @@ const Map<String, List<String>> params = {
   ...ipeadataParams,
   ...senadoParams,
   ...siconfiParams,
+  ...tcuParams,
 };
 
 /// Argument [index] is not text, which a Dart `String` cannot hold (C-NORM-1).
@@ -141,4 +144,5 @@ final Map<String, Entry> registry = {
   ...ipeadataEntries,
   ...senadoEntries,
   ...siconfiEntries,
+  ...tcuEntries,
 };

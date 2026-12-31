@@ -1,0 +1,59 @@
+[
+  {
+    "request": {
+      "method": "POST",
+      "url": "https://certidoes.apps.tcu.gov.br/api/publico/responsaveis-inidoneos",
+      "body": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": [
+        {
+          "numeroProcessoFormatado": "007.720/2012-2",
+          "nome": "XPTO CONSTRUCOES LTDA",
+          "tipoRegistro": "CNPJ",
+          "numeroRegistro": "80.420.810/0001-36",
+          "municipio": "BRASILIA",
+          "uf": "DF",
+          "numeroAcordaoFormatado": "AC-002099/2015-PL",
+          "dataAcordao": "19/08/2015",
+          "dataTransitoEmJulgado": "30/09/2021",
+          "dataFinalSancao": "30/09/2026",
+          "linkDeliberacoesProcesso": "https://contas.tcu.gov.br/pesquisaJurisprudencia/#/resultado/acordao-completo/00772020122.PROC",
+          "linkAcompanhamentoProcesso": "https://conecta-tcu.apps.tcu.gov.br/tvp/48116934"
+        },
+        {
+          "numeroProcessoFormatado": "000.000/2020-0",
+          "nome": "REDACTED",
+          "tipoRegistro": "CPF",
+          "numeroRegistro": null,
+          "municipio": null,
+          "uf": null,
+          "numeroAcordaoFormatado": "AC-000001/2020-PL",
+          "dataAcordao": "01/01/2020",
+          "dataTransitoEmJulgado": "01/02/2020",
+          "dataFinalSancao": "01/02/2025",
+          "linkDeliberacoesProcesso": "https://contas.tcu.gov.br/pesquisaJurisprudencia/#/resultado/acordao-completo/00000020200.PROC",
+          "linkAcompanhamentoProcesso": "https://conecta-tcu.apps.tcu.gov.br/tvp/0"
+        },
+        {
+          "numeroProcessoFormatado": "012.345/2019-9",
+          "nome": "EXEMPLO ENGENHARIA SA",
+          "tipoRegistro": "CNPJ",
+          "numeroRegistro": null,
+          "municipio": null,
+          "uf": null,
+          "numeroAcordaoFormatado": "100/2021-PL",
+          "dataAcordao": "10/03/2021",
+          "dataTransitoEmJulgado": "15/06/2021",
+          "dataFinalSancao": "15/06/2026",
+          "linkDeliberacoesProcesso": "https://contas.tcu.gov.br/pesquisaJurisprudencia/#/resultado/acordao-completo/01234520199.PROC",
+          "linkAcompanhamentoProcesso": "https://conecta-tcu.apps.tcu.gov.br/tvp/12345678"
+        }
+      ]
+    }
+  }
+]
