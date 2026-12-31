@@ -25,6 +25,7 @@ internal static class Registry
             CepRegistry.DeclaredOptions,
             IbgeRegistry.DeclaredOptions,
             IpeadataRegistry.DeclaredOptions,
+            PncpRegistry.DeclaredOptions,
             SenadoRegistry.DeclaredOptions,
             SiconfiRegistry.DeclaredOptions,
             TcuRegistry.DeclaredOptions
@@ -43,6 +44,7 @@ internal static class Registry
             CepRegistry.Params,
             IbgeRegistry.Params,
             IpeadataRegistry.Params,
+            PncpRegistry.Params,
             SenadoRegistry.Params,
             SiconfiRegistry.Params,
             TcuRegistry.Params
@@ -60,6 +62,7 @@ internal static class Registry
             CepRegistry.Calls,
             IbgeRegistry.Calls,
             IpeadataRegistry.Calls,
+            PncpRegistry.Calls,
             SenadoRegistry.Calls,
             SiconfiRegistry.Calls,
             TcuRegistry.Calls

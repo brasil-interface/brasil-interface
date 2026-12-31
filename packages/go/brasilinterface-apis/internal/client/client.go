@@ -63,6 +63,7 @@ func (c *Client) Refusing(field, rule string) *Client {
 
 // Reply is a 2xx or a 404 answer. A 404 is a reply here, because some APIs say something in its body.
 type Reply struct {
+	Status   int
 	NotFound bool
 	Body     []byte
 }
@@ -286,7 +287,7 @@ func (c *Client) readReply(ctx context.Context, resp *http.Response) (Reply, boo
 	case !utf8.Valid(body):
 		return Reply{}, false, c.Error(apis.KindUpstream, "C-ERR-2", "the body is not UTF-8")
 	}
-	return Reply{NotFound: resp.StatusCode == http.StatusNotFound, Body: body}, false, nil
+	return Reply{Status: resp.StatusCode, NotFound: resp.StatusCode == http.StatusNotFound, Body: body}, false, nil
 }
 
 // retryable is whether a status can pass on a second try: only 502, 503 and 504 (C-NET-3).
