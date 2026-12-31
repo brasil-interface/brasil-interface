@@ -6,11 +6,6 @@ function number(text = ''): number {
   return text.trim() === '' ? Number.NaN : Number(text);
 }
 
-/** A field that may be absent: an empty text input leaves it out. */
-function optional(text = ''): string | null {
-  return text.trim() === '' ? null : text;
-}
-
 export default {
   'nfeCheck.expectedTotal': ({ record }) =>
     nfeCheck.expectedTotal(
@@ -21,9 +16,9 @@ export default {
     ),
   'nfeCheck.check': ({ record }) =>
     nfeCheck.check({
-      accessKey: optional(record.accessKey),
-      issuerCnpj: optional(record.issuerCnpj),
-      recipientDocument: optional(record.recipientDocument),
+      accessKey: record.accessKey ?? '',
+      issuerCnpj: record.issuerCnpj ?? '',
+      recipientDocument: record.recipientDocument ?? '',
       productsTotalCents: number(record.productsTotalCents),
       discountCents: number(record.discountCents),
       icmsDesonCents: number(record.icmsDesonCents),
@@ -32,11 +27,11 @@ export default {
     }),
   'nfeCheck.checkItem': ({ record }) =>
     nfeCheck.checkItem({
-      ncmCode: optional(record.ncmCode),
-      cfopCode: optional(record.cfopCode),
-      taxSituation: optional(record.taxSituation),
-      quantity: optional(record.quantity),
-      unitPrice: optional(record.unitPrice),
+      ncmCode: record.ncmCode ?? '',
+      cfopCode: record.cfopCode ?? '',
+      taxSituation: record.taxSituation ?? '',
+      quantity: record.quantity ?? '',
+      unitPrice: record.unitPrice ?? '',
       itemTotalCents: number(record.itemTotalCents),
     }),
 } satisfies AreaRunners;

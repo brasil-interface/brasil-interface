@@ -1,7 +1,12 @@
 import type { PresetChip } from '../runner-presets';
 
 const totals = { productsTotalCents: '10000', discountCents: '500', icmsDesonCents: '200', additionsCents: '1700' };
-const invoice = { accessKey: '', issuerCnpj: '47300005000101', recipientDocument: '', ...totals };
+const invoice = {
+  accessKey: '35260747300005000101550010000000011000000013',
+  issuerCnpj: '47.300.005/0001-01',
+  recipientDocument: '',
+  ...totals,
+};
 const item = { ncmCode: '01012100', cfopCode: '5102', taxSituation: '000', quantity: '2', unitPrice: '10.00' };
 
 export default (_c: Record<string, string>): Record<string, PresetChip[]> => ({
