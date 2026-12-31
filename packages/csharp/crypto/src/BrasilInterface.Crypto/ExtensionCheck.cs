@@ -3,19 +3,23 @@ using System.Formats.Asn1;
 namespace BrasilInterface.Crypto;
 
 /// <summary>
+/// Refuses the extensions that some versions of OpenSSL are slow with. It only reads their structure.
 /// Older versions of OpenSSL copy the name of the issuer once for each nameRelativeToCRLIssuer, already when .NET loads
 /// the certificate, so 38 kB take seconds and hundreds of megabytes (CVE-2026-35189). ICP-Brasil uses only full addresses.
+/// An address family twice in the IP address blocks is the other one (CVE-2026-120664): RFC 3779, section 2.2.3.3, allows
+/// each only once.
 /// </summary>
-internal static class CrlNames
+internal static class ExtensionCheck
 {
     private const string DistributionPoints = "2.5.29.31";
+    private const string AddressBlocks = "1.3.6.1.5.5.7.1.7";
     private static readonly Asn1Tag Tag0 = new(TagClass.ContextSpecific, 0);
     private static readonly Asn1Tag Tag1 = new(TagClass.ContextSpecific, 1);
     private static readonly Asn1Tag Tag3 = new(TagClass.ContextSpecific, 3);
 
     /// <summary>
-    /// Throws for a certificate with such a name, or whose way to it is not DER (icpCertificate.R1). To be called before
-    /// the certificate is loaded.
+    /// Throws for a certificate with such a name or a family twice, or whose way to them is not DER (icpCertificate.R1). To
+    /// be called before the certificate is loaded.
     /// </summary>
     public static void Check(ReadOnlyMemory<byte> der)
     {
@@ -34,11 +38,26 @@ internal static class CrlNames
             while (extensions.HasData)
             {
                 var extension = extensions.ReadSequence();
-                if (extension.ReadObjectIdentifier() != DistributionPoints) continue;
-                if (++found > 1) throw new AsnContentException("an extension twice");
+                var oid = extension.ReadObjectIdentifier();
+                if (oid is not (DistributionPoints or AddressBlocks)) continue;
+                if (oid == DistributionPoints && ++found > 1) throw new AsnContentException("an extension twice");
                 if (extension.PeekTag().HasSameClassAndValue(Asn1Tag.Boolean)) extension.ReadEncodedValue(); // critical
-                CheckPoints(new AsnReader(extension.ReadOctetString(), AsnEncodingRules.DER));
+                var value = new AsnReader(extension.ReadOctetString(), AsnEncodingRules.DER);
+                if (oid == DistributionPoints) CheckPoints(value);
+                else CheckFamilies(value);
             }
+        }
+    }
+
+    private static void CheckFamilies(AsnReader value)
+    {
+        var blocks = value.ReadSequence();
+        value.ThrowIfNotEmpty();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        while (blocks.HasData)
+        {
+            var family = blocks.ReadSequence().ReadOctetString(); // AFI, and SAFI when there is one
+            if (!seen.Add(Convert.ToHexString(family))) throw new AsnContentException("an address family twice");
         }
     }
 

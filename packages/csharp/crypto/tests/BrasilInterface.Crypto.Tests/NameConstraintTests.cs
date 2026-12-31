@@ -57,7 +57,7 @@ public sealed class NameConstraintTests
         foreach (var over in new[] { 0, 1 })
         {
             var size = (most / names) + over;
-            // One long address, which is never compared with a DNS name. The rest is four headers of four bytes.
+            // One long address. The rest is four headers of four bytes.
             var constraints = Constraints(false, Address, [new string('a', size - 16)]);
             Assert.Equal(size, constraints.Length);
             using var ca = Ca("TEST-ONLY CA", null, san, constraints);
@@ -76,7 +76,7 @@ public sealed class NameConstraintTests
                 failures = [.. file.Inspect().Signers.Select(s => s.CertificateFailure ?? s.FailureReason ?? "")];
                 Assert.Equal(signers, failures.Length);
             }
-            Assert.All(failures, failure => Assert.Equal(over == 0 ? "" : "unknown_root", failure));
+            Assert.All(failures, failure => Assert.Equal(over == 0 ? "" : "chain_too_complex", failure));
         }
     }
 
@@ -99,8 +99,8 @@ public sealed class NameConstraintTests
     [Fact]
     public void ManyNamesAndConstraintsEndFast()
     {
-        var san = Names(Address, Enumerable.Repeat("a://b", 700));
-        var constraints = Constraints(false, Address, Enumerable.Repeat("c", 1000));
+        var san = Names(DnsName, Enumerable.Repeat("a.example", 500));
+        var constraints = Constraints(false, DnsName, Enumerable.Repeat("b.example", 500));
         var cas = new List<X509Certificate2>();
         for (int i = 0; i < 30; i++) cas.Add(Ca($"TEST-ONLY {i}", cas.LastOrDefault(), san, constraints));
         var watch = Stopwatch.StartNew();
@@ -110,7 +110,7 @@ public sealed class NameConstraintTests
             RootsPem = [cas[0].ExportCertificatePem()],
         });
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), watch.Elapsed.ToString());
-        Assert.Equal("unknown_root", info.FailureReason);
+        Assert.Equal("chain_too_complex", info.FailureReason);
         cas.ForEach(ca => ca.Dispose());
     }
 }

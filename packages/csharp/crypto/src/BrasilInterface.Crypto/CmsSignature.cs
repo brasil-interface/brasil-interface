@@ -9,6 +9,12 @@ public sealed record CmsSignatureOptions
 
 public sealed record CmsSignatureInfo(string Status, string CheckedAt, IReadOnlyList<CmsSignatureSigner> Signers);
 
+/// <param name="CertificateFailure">
+/// The FailureReason of <see cref="IcpCertificate"/> when FailureReason is <c>certificate_not_accepted</c>, else null.
+/// <c>chain_too_complex</c> says that the file asks for more checking work than the limit (cmsSignature.R7). It does not say
+/// that the signature is bad: the certificate was not checked. Ask for a file with only the certificates of the signers and
+/// their CAs, or check it with another tool.
+/// </param>
 public sealed record CmsSignatureSigner(
     string Status,
     string? FailureReason,

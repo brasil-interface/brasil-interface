@@ -63,6 +63,12 @@ public sealed record IcpCertificateOptions
     public CertificatePurpose Purpose { get; init; } = CertificatePurpose.Any;
 }
 
+/// <param name="Kind">The kind of certificate.</param>
+/// <param name="FailureReason">
+/// Null when the chain passes. <c>chain_too_complex</c> says that the certificates ask for more checking work than the limit
+/// (icpCertificate.R3): the chain was not checked, so nothing was found out about the certificate. Try again with only the
+/// intermediates of its chain, or check it with another tool.
+/// </param>
 public sealed record IcpCertificateInfo(
     string Kind,
     string? Cpf,
@@ -98,8 +104,8 @@ public static partial class IcpCertificate
     private const int MaxIntermediates = 128;
 
     /// <summary>
-    /// icpCertificate.R3: the most bytes of names times bytes of name constraints in one search. The library compares each
-    /// name with each constraint.
+    /// icpCertificate.R3: the most bytes of names times bytes of name constraints in one search. Over it, the reason is
+    /// chain_too_complex.
     /// </summary>
     internal const long MaxNameWork = 300_000_000;
 
@@ -243,7 +249,7 @@ public static partial class IcpCertificate
         }
         var block = pem.AsSpan(start, end + PemEnd.Length - start);
         var der = Convert.FromBase64String(block[PemEncoding.Find(block).Base64Data].ToString());
-        CrlNames.Check(der);
+        ExtensionCheck.Check(der);
         return X509CertificateLoader.LoadCertificate(der);
     }
 
@@ -264,7 +270,7 @@ public static partial class IcpCertificate
         }
     }
 
-    /// <summary>As if every CA were above every other certificate, so it is never less than the work of the library.</summary>
+    /// <summary>The work that icpCertificate.R3 limits.</summary>
     private static long NameWork(X509Certificate2 cert, X509Certificate2[] cas)
     {
         static long Size(X509Certificate2 c, string oid) => c.Extensions[oid]?.RawData.Length ?? 0;
@@ -313,7 +319,7 @@ public static partial class IcpCertificate
 
         if (NameWork(cert, [.. chain.ChainPolicy.ExtraStore, .. chain.ChainPolicy.CustomTrustStore]) > maxNameWork)
         {
-            return "unknown_root";
+            return "chain_too_complex";
         }
 
         bool built;

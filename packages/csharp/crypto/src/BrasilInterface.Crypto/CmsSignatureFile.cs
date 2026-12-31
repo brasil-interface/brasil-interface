@@ -128,7 +128,7 @@ internal sealed class CmsSignatureFile : IDisposable
         certificate.ThrowIfNotEmpty();
         if (signed.PeekTag().HasSameClassAndValue(Tag0)) signed.ReadEncodedValue(); // the version
         if (signed.ReadIntegerBytes().Length > MaxSerialBytes) throw new AsnContentException("serial number too long");
-        CrlNames.Check(der);
+        ExtensionCheck.Check(der);
     }
 
     private static CmsFileSigner ReadSigner(ReadOnlyMemory<byte> encoded)

@@ -133,7 +133,7 @@ public static class CmsSign
                 }
                 if (bag is Pkcs12CertBag { IsX509Certificate: true } certificate)
                 {
-                    CrlNames.Check(new AsnReader(certificate.EncodedCertificate, AsnEncodingRules.BER).ReadOctetString());
+                    ExtensionCheck.Check(new AsnReader(certificate.EncodedCertificate, AsnEncodingRules.BER).ReadOctetString());
                 }
                 keys += bag is Pkcs12KeyBag or Pkcs12ShroudedKeyBag ? 1 : 0;
             }
