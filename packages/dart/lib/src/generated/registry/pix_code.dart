@@ -28,7 +28,7 @@ Map<String, Object?> _jsonPixCodeInfo(pix_code.PixCodeInfo r) => {
 };
 
 pix_code.PixCodeInput _pixCodeInput(Object? value, String fn) {
-  final r = readRecord(value, fn, 'pixCode.R34');
+  final r = readRecord(value, fn, 'fields', 'pixCode.R34');
   const keys = [
     'amount',
     'description',

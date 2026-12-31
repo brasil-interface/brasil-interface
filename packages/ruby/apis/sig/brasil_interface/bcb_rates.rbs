@@ -1,0 +1,98 @@
+module BrasilInterface
+  module BcbRates
+    class HomeLoanRatesQuery < Data
+      attr_reader year_month: untyped
+      attr_reader modality: untyped
+      attr_reader page: untyped
+
+      def self.new: (year_month: untyped, ?modality: untyped, ?page: untyped) -> instance
+      def initialize: (year_month: untyped, ?modality: untyped, ?page: untyped) -> void
+    end
+
+    class HomeLoanRate < Data
+      attr_reader year_month: String
+      attr_reader month_label: String
+      attr_reader modality: String
+      attr_reader position: Integer
+      attr_reader institution: String
+      attr_reader cnpj8: String
+      attr_reader rate_per_month: String
+      attr_reader rate_per_year: String
+
+      def self.new: (year_month: String, month_label: String, modality: String, position: Integer, institution: String, cnpj8: String, rate_per_month: String, rate_per_year: String) -> instance
+    end
+
+    class HomeLoanRatePage < Data
+      attr_reader items: Array[HomeLoanRate]
+      attr_reader has_more: bool
+
+      def self.new: (items: Array[HomeLoanRate], has_more: bool) -> instance
+    end
+
+    class DailyRatesQuery < Data
+      attr_reader start_date: untyped
+      attr_reader segment: untyped
+      attr_reader modality: untyped
+      attr_reader page: untyped
+
+      def self.new: (start_date: untyped, ?segment: untyped, ?modality: untyped, ?page: untyped) -> instance
+      def initialize: (start_date: untyped, ?segment: untyped, ?modality: untyped, ?page: untyped) -> void
+    end
+
+    class DailyRate < Data
+      attr_reader start_date: String
+      attr_reader end_date: String
+      attr_reader segment: String
+      attr_reader modality: String
+      attr_reader position: Integer
+      attr_reader institution: String
+      attr_reader cnpj8: String
+      attr_reader rate_per_month: String
+      attr_reader rate_per_year: String
+
+      def self.new: (start_date: String, end_date: String, segment: String, modality: String, position: Integer, institution: String, cnpj8: String, rate_per_month: String, rate_per_year: String) -> instance
+    end
+
+    class DailyRatePage < Data
+      attr_reader items: Array[DailyRate]
+      attr_reader has_more: bool
+
+      def self.new: (items: Array[DailyRate], has_more: bool) -> instance
+    end
+
+    class DailyPeriod < Data
+      attr_reader start_date: String
+      attr_reader end_date: String
+
+      def self.new: (start_date: String, end_date: String) -> instance
+    end
+
+    BASE_URL: String
+    HOME_PATH: String
+    DAILY_PATH: String
+    PERIODS_PATH: String
+    PAGE_SIZE: Integer
+    MAX_PAGE: Integer
+    COUNT_MAX: Integer
+    YEAR_MONTH_RE: Regexp
+    HOME_FIELDS: Array[String]
+    DAILY_FIELDS: Array[String]
+    PERIOD_FIELDS: Array[String]
+    FN_HOME: String
+    FN_DAILY: String
+    FN_PERIODS: String
+
+    def self?.list_home_loan_rates: (untyped query, ?base_url: String?, ?timeout: Integer | Float, ?user_agent: String?) -> HomeLoanRatePage
+    def self?.list_daily_rates: (untyped query, ?base_url: String?, ?timeout: Integer | Float, ?user_agent: String?) -> DailyRatePage
+    def self?.list_daily_periods: (?base_url: String?, ?timeout: Integer | Float, ?user_agent: String?) -> Array[DailyPeriod]
+    def self?.fetch_values: (Apis::Http::Client client, String fn, String path) -> Array[untyped]
+    def self?.parse_home_query: (untyped query) -> [String, String?, Integer]
+    def self?.parse_daily_query: (untyped query) -> [String, String?, String?, Integer]
+    def self?.check_page: (String fn, untyped raw) -> Integer
+    def self?.check_text: (String fn, String field, String rule, untyped value) -> String
+    def self?.odata_literal: (String value) -> String
+    def self?.whole_of: (String fn, Apis::Item row, String key) -> Integer
+    def self?.home_rate_of: (untyped raw, String number_key) -> HomeLoanRate
+    def self?.daily_rate_of: (untyped raw, String number_key) -> DailyRate
+  end
+end

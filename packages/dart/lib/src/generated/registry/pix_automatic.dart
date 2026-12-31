@@ -48,7 +48,7 @@ Map<String, Object?> _jsonRecurringChargeNotice(
 };
 
 pix_automatic.RecurrenceInput _recurrenceInput(Object? value, String fn) {
-  final r = readRecord(value, fn, 'pixAutomatic.R3');
+  final r = readRecord(value, fn, 'fields', 'pixAutomatic.R3');
   const keys = [
     'amount',
     'contract',
@@ -85,7 +85,7 @@ pix_automatic.RecurrenceInput _recurrenceInput(Object? value, String fn) {
 }
 
 pix_automatic.ConfirmationInput _confirmationInput(Object? value, String fn) {
-  final r = readRecord(value, fn, 'pixAutomatic.R3');
+  final r = readRecord(value, fn, 'fields', 'pixAutomatic.R3');
   const keys = [
     'account',
     'branch',
@@ -113,7 +113,7 @@ pix_automatic.RecurringChargeInput _recurringChargeInput(
   Object? value,
   String fn,
 ) {
-  final r = readRecord(value, fn, 'pixAutomatic.R3');
+  final r = readRecord(value, fn, 'fields', 'pixAutomatic.R3');
   const keys = [
     'account',
     'accountType',

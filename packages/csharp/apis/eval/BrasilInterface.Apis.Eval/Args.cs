@@ -68,8 +68,8 @@ internal static class Args
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
     };
 
-    /// <summary>Reads a record argument by spec field name, rejecting undeclared keys (C-OPT-1).</summary>
-    internal static T? Record<T>(JsonElement request, int index, string rule)
+    /// <summary>Reads a record argument by spec field name, rejecting undeclared keys (C-OPT-1). A wrong field is `rule`, or its own of `fieldRules`.</summary>
+    internal static T? Record<T>(JsonElement request, int index, string rule, params (string Field, string Rule)[] fieldRules)
         where T : class
     {
         string fn = Function(request);
@@ -106,7 +106,8 @@ internal static class Args
         catch (JsonException ex)
         {
             string field = ex.Path is { Length: > 2 } path && path.StartsWith("$.", StringComparison.Ordinal) ? path[2..] : "query";
-            throw BrasilInterfaceApiException.BadArgument(fn, field, rule, ex.Message);
+            string? own = Array.Find(fieldRules, x => x.Field == field).Rule;
+            throw BrasilInterfaceApiException.BadArgument(fn, field, own ?? rule, ex.Message);
         }
     }
 

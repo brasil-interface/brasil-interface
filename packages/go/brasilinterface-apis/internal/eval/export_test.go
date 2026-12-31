@@ -18,5 +18,9 @@ func RespondWith(line []byte, reg map[string]Entry) map[string]any {
 	return respond(line, reg)
 }
 
-// ArgInt is the argument reader the adapters use, for the adapter test.
-var ArgInt = argInt
+// ArgInt, ArgHomeLoanRatesQuery, and ArgDailyRatesQuery are the argument readers for adapter tests.
+var (
+	ArgInt                = argInt
+	ArgHomeLoanRatesQuery = argHomeLoanRatesQuery
+	ArgDailyRatesQuery    = argDailyRatesQuery
+)

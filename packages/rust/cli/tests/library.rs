@@ -2,6 +2,8 @@
 //! command table, so a new function is covered without a new test.
 
 use std::error::Error;
+use std::io::ErrorKind;
+use std::net::TcpListener;
 
 use brasili::call::{self, Failure, Request};
 use brasili::generated::{self, COMMANDS, CommandSpec, Kind};
@@ -299,6 +301,73 @@ fn a_whole_number_past_i64_and_minus_zero_are_judged_like_the_other_languages() 
             ),
             "a year past i64 is invalid_argument"
         );
+    }
+    Ok(())
+}
+
+#[test]
+fn bcb_rates_dispatch_rejects_bad_query_field_types() {
+    let options = Map::new();
+    for (id, arg) in [
+        ("bcbRates.listHomeLoanRates", json!({ "yearMonth": 123 })),
+        (
+            "bcbRates.listHomeLoanRates",
+            json!({ "yearMonth": "2026-10", "modality": 123 }),
+        ),
+        (
+            "bcbRates.listHomeLoanRates",
+            json!({ "yearMonth": "2026-10", "page": "x" }),
+        ),
+        ("bcbRates.listDailyRates", json!({ "startDate": 123 })),
+        (
+            "bcbRates.listDailyRates",
+            json!({ "startDate": "2026-12-01", "segment": 123 }),
+        ),
+        (
+            "bcbRates.listDailyRates",
+            json!({ "startDate": "2026-12-01", "modality": 123 }),
+        ),
+        (
+            "bcbRates.listDailyRates",
+            json!({ "startDate": "2026-12-01", "page": "x" }),
+        ),
+    ] {
+        let args = [arg];
+        let request = Request {
+            id,
+            args: &args,
+            options: &options,
+        };
+        assert!(generated::call(&request).is_err());
+    }
+}
+
+#[test]
+fn a_bad_page_is_refused_before_any_request() -> TestResult {
+    let host = TcpListener::bind("127.0.0.1:0")?;
+    host.set_nonblocking(true)?;
+    let options = json!({ "baseUrl": format!("http://{}", host.local_addr()?), "timeout": 1 });
+    let options = options.as_object().ok_or("options")?;
+    for (page, month, field) in [
+        (json!("x"), "2026-10", "page"),
+        (json!(2.5), "2026-10", "page"),
+        (json!(true), "2026-10", "page"),
+        (json!("x"), "bad", "yearMonth"),
+    ] {
+        let args = [json!({ "yearMonth": month, "page": page })];
+        let result = call::run(&Request {
+            id: "bcbRates.listHomeLoanRates",
+            args: &args,
+            options,
+        });
+        let named = match &result {
+            Err(Failure::Request { field, .. }) => field.as_deref(),
+            Err(Failure::Library { field, .. }) => *field,
+            _ => None,
+        };
+        assert_eq!(named, Some(field));
+        let sent = host.accept().map(|_| ()).map_err(|e| e.kind());
+        assert_eq!(sent, Err(ErrorKind::WouldBlock), "no request is sent");
     }
     Ok(())
 }

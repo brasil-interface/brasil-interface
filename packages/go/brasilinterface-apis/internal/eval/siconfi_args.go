@@ -8,6 +8,7 @@ import (
 )
 
 const (
+	notObjectMsg    = "query must be an object"
 	notStringMsg    = "option is not a string"
 	fieldQuery      = "query"
 	fieldYear       = "year"
@@ -30,7 +31,7 @@ func openQuery(a []any, i int, rule string, allowed []string) queryReader {
 	if !ok {
 		return queryReader{
 			rule: rule,
-			err:  invalidArgError{field: fieldQuery, rule: rule, message: "query must be an object"},
+			err:  invalidArgError{field: fieldQuery, rule: rule, message: notObjectMsg},
 		}
 	}
 	for k := range m {

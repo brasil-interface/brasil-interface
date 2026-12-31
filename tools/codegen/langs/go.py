@@ -25,6 +25,8 @@ READERS = {
     "siconfi.RreoQuery": "argRreoQuery",
     "siconfi.RgfQuery": "argRgfQuery",
     "siconfi.DcaQuery": "argDcaQuery",
+    "bcbrates.HomeLoanRatesQuery": "argHomeLoanRatesQuery",
+    "bcbrates.DailyRatesQuery": "argDailyRatesQuery",
     "*nfecheck.Input": "argNfeCheckInput",
     "*nfecheck.ItemInput": "argNfeCheckItemInput",
     "ibscbs.Input": "argIbsCbsInput",

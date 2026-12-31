@@ -91,6 +91,7 @@ public class DefaultHostTests
             Script.Reply(200, "[]"),
             Script.Reply(200, "[]"),
             Script.Reply(200, "{\"value\":[]}"),
+            Script.Reply(200, "{\"value\":[]}"),
             Script.Reply(200, "{\"value\":[]}"));
         HttpClient original = Http.Shared;
         Http.Shared = script.Http;
@@ -101,6 +102,7 @@ public class DefaultHostTests
             Assert.Empty(await BcbSgs.CdiAsync("2024-01-02", "2024-01-02").ConfigureAwait(true));
             Assert.Null(await BcbPtax.GetRateAsync("USD", "2024-03-15").ConfigureAwait(true));
             Assert.Empty(await BcbFocus.GetExpectationsAsync("IPCA").ConfigureAwait(true));
+            Assert.Empty(await BcbRates.ListDailyPeriodsAsync().ConfigureAwait(true));
         }
         finally
         {
@@ -114,6 +116,7 @@ public class DefaultHostTests
             "https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados?formato=json&dataInicial=02/01/2024&dataFinal=02/01/2024",
             "https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoMoedaDia(moeda=@moeda,dataCotacao=@dataCotacao)?@moeda='USD'&@dataCotacao='03-15-2024'&$format=json",
             "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?$filter=Indicador%20eq%20%27IPCA%27&$orderby=Data%20desc,DataReferencia%20desc&$format=json",
+            "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/ConsultaDatas?$filter=tipoModalidade%20eq%20%27D%27&$orderby=inicioPeriodo%20desc&$format=json",
         ];
         Assert.Equal(expected, script.Uris);
     }
@@ -121,7 +124,7 @@ public class DefaultHostTests
     [Fact]
     public async Task EachBcbSelicPtaxAndFocusFunctionStopsWithCancellationWhenItsTokenIsCancelled()
     {
-        using var script = new Script(Enumerable.Range(0, 10).Select(_ => Script.Hang()).ToArray());
+        using var script = new Script(Enumerable.Range(0, 16).Select(_ => Script.Hang()).ToArray());
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync().ConfigureAwait(true);
         CancellationToken token = cancelled.Token;
@@ -141,6 +144,12 @@ public class DefaultHostTests
                 () => BcbPtax.GetRateAsync("USD", "2024-03-15", null, token),
                 () => BcbFocus.GetExpectationsAsync("IPCA", token),
                 () => BcbFocus.GetExpectationsAsync("IPCA", null, token),
+                () => BcbRates.ListHomeLoanRatesAsync(new HomeLoanRatesQuery("2026-10"), token),
+                () => BcbRates.ListHomeLoanRatesAsync(new HomeLoanRatesQuery("2026-10"), null, token),
+                () => BcbRates.ListDailyRatesAsync(new DailyRatesQuery("2026-12-01"), token),
+                () => BcbRates.ListDailyRatesAsync(new DailyRatesQuery("2026-12-01"), null, token),
+                () => BcbRates.ListDailyPeriodsAsync(token),
+                () => BcbRates.ListDailyPeriodsAsync(null, token),
             ];
             foreach (Func<Task> call in calls)
             {

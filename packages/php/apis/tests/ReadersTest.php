@@ -50,6 +50,20 @@ final class ReadersTest extends TestCase
         $this->expectInvalidArgument('C-OPT-2', 'wait', fn() => Readers::seconds('f.g', ['wait' => 'x'], 'wait', 3));
     }
 
+    public function testRecordFieldReaders(): void
+    {
+        self::assertSame('a', Readers::requiredField('f.g', ['k' => 'a'], 'k', 'r1'));
+        $this->expectInvalidArgument('r1', 'k', fn() => Readers::requiredField('f.g', ['k' => 1], 'k', 'r1'));
+        self::assertNull(Readers::optionalField('f.g', [], 'k', 'r1'));
+        self::assertNull(Readers::optionalField('f.g', ['k' => null], 'k', 'r1'));
+        self::assertSame('a', Readers::optionalField('f.g', ['k' => 'a'], 'k', 'r1'));
+        $this->expectInvalidArgument('r1', 'k', fn() => Readers::optionalField('f.g', ['k' => 1], 'k', 'r1'));
+        self::assertNull(Readers::optionalIntField('f.g', [], 'k', 'r3'));
+        self::assertNull(Readers::optionalIntField('f.g', ['k' => null], 'k', 'r3'));
+        self::assertSame(2, Readers::optionalIntField('f.g', ['k' => 2], 'k', 'r3'));
+        $this->expectInvalidArgument('r3', 'k', fn() => Readers::optionalIntField('f.g', ['k' => '2'], 'k', 'r3'));
+    }
+
     /** @param \Closure(): mixed $call */
     private function expectInvalidArgument(string $rule, string $field, \Closure $call): void
     {
