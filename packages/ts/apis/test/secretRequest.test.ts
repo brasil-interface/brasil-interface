@@ -58,6 +58,8 @@ describe("the body of a reply to a request with a secret", () => {
     ["gzip", zipped.subarray(0, -8), TEXT],
     ["gzip", Buffer.from("not gzip"), { kind: "network" }],
     ["other, gzip", zipped, { kind: "upstream" }],
+    ["gzip, gzip, gzip, gzip, gzip", gzipSync(gzipSync(gzipSync(gzipSync(zipped)))), TEXT],
+    ["x, x, x, x, x, x", Buffer.from(TEXT), { kind: "network" }],
   ])("is decoded as fetch does: %s", async (coding, body, expected) => {
     const server = createServer((_, reply) => {
       reply.writeHead(200, { "content-encoding": coding }).end(body);
@@ -87,6 +89,7 @@ describe("a request with a secret", () => {
   it.each([
     ["the head", ""],
     ["the body", "HTTP/1.1 200 OK\r\nContent-Length: 9\r\n\r\n{}"],
+    ["the end of a body with no length", "HTTP/1.1 200 OK\r\n\r\n{}"],
   ])("raises timeout when %s does not come, and closes the connection", async (_, raw) => {
     let closed = 0;
     const server = createTcpServer((socket) => {

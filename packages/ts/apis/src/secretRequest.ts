@@ -66,9 +66,11 @@ async function* decoded(
   yield* pipeline(whole, decoder(first.value), () => undefined);
 }
 
+/** The most codings a reply may have, as in `fetch`: each one is a decoder in memory. */
+const MAX_CODINGS = 5;
+
 /** The body without its codings, the last one first. As in `fetch`, one that is not known leaves the body as it came. */
-function plain(body: AsyncIterable<Uint8Array>, header = ""): AsyncIterable<Uint8Array> {
-  const codings = header.toLowerCase().split(",");
+function plain(body: AsyncIterable<Uint8Array>, codings: string[]): AsyncIterable<Uint8Array> {
   const decoders = codings.map((coding) => DECODERS.get(coding.trim()));
   return decoders.includes(undefined)
     ? body
@@ -90,14 +92,26 @@ export function sendSecret(url: string, { body, headers, ...init }: Sent): Promi
   };
   return new Promise((resolve, reject) => {
     send(url, options, (reply) => {
-      const parts = plain(reply, reply.headers["content-encoding"])[Symbol.asyncIterator]();
+      const codings = (reply.headers["content-encoding"] ?? "").toLowerCase().split(",");
+      if (codings.length > MAX_CODINGS) {
+        reply.destroy();
+        reject(new Error("too many codings"));
+        return;
+      }
+      const parts = plain(reply, codings)[Symbol.asyncIterator]();
+      const read = async (): Promise<Part> => {
+        const part = await parts.next();
+        // With no length, a body that the timeout cut looks like one that ended.
+        init.signal.throwIfAborted();
+        return part;
+      };
       resolve({
         status: reply.statusCode as number,
         // Not `headers`: that one drops the second Retry-After, and two give no wait (DEC-343).
         headers: { get: (name) => reply.headersDistinct[name]?.join(", ") ?? null },
         body: {
           cancel: () => reply.destroy(),
-          getReader: () => ({ read: () => parts.next(), cancel: () => reply.destroy() }),
+          getReader: () => ({ read, cancel: () => reply.destroy() }),
         },
       });
     })
