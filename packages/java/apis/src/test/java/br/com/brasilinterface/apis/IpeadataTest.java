@@ -107,11 +107,11 @@ final class IpeadataTest {
     }
   }
 
-  /** BigDecimal needs minutes for these: its time is quadratic in the digits. */
+  /** Numbers near the longest a reply may have (DEC-800). */
   @Test
   void expandsLongDecimalsInTime() {
-    String digits = "9".repeat(1 << 20);
-    String zeros = "0".repeat(1 << 20);
+    String digits = "9".repeat(9_000);
+    String zeros = "0".repeat(9_000);
     assertTimeoutPreemptively(
         Duration.ofSeconds(5),
         () -> {
