@@ -4,5 +4,12 @@ import type { AreaRunners } from '../runner';
 export default {
   'nfseDps.isValidId': (i) => nfseDps.isValidId(i.value),
   'nfseDps.parseId': (i) => nfseDps.parseId(i.value),
-  'nfseDps.buildId': (i) => nfseDps.buildId(JSON.parse(i.value) as nfseDps.NfseDpsIdInput),
+  'nfseDps.buildId': ({ record }) =>
+    nfseDps.buildId({
+      municipalityCode: record.municipalityCode ?? '',
+      inscType: record.inscType ?? '',
+      insc: record.insc ?? '',
+      series: record.series ?? '',
+      number: record.number ?? '',
+    }),
 } satisfies AreaRunners;

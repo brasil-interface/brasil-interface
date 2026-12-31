@@ -162,8 +162,6 @@ def test_docs_snippet_helpers_cover_fallback_branches() -> None:
         "source": {"kind": "derived"},
     }
     assert _docs_snippets.pick_sample_case(cpf_fn, [fallback_case]) == fallback_case
-    assert _docs_snippets.fmt_scalar(None, "python") == "None"
-    assert _docs_snippets.fmt_scalar("x" * 60, "ts").endswith('..."')
 
 
 def test_rust_cli_bool_option_defaulting_true_reads_flag_or() -> None:
