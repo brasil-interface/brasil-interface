@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
-from split_areas import main
+from split_areas import ROOT, main, sort_ruby_requires
 
 DECISIONS = """# Contract decisions
 
@@ -125,6 +125,24 @@ def test_splits_every_file_per_area_and_keeps_the_text(tmp_path: Path) -> None:
         'require_relative "brasil_interface/cpf"',
         'require_relative "brasil_interface/pis"',
     ]
+
+
+def test_the_ruby_helpers_stay_before_the_areas_that_need_them(tmp_path: Path) -> None:
+    make(tmp_path)
+    entry = tmp_path / "packages/ruby/lib/brasil_interface.rb"
+    names = ["wire", "pix_automatic", "pix_fields", "cpf", "pix_body"]
+    entry.write_text("".join(f'require_relative "brasil_interface/{x}"\n' for x in names))
+    main(tmp_path)
+    order = [x.split("/")[1].rstrip('"') for x in entry.read_text().splitlines()]
+    assert order == ["wire", "pix_body", "pix_fields", "cpf", "pix_automatic"]
+
+
+def test_the_ruby_entry_of_the_repo_is_already_in_order(tmp_path: Path) -> None:
+    """A new shared helper that sorting would move fails here, before a gem that does not load."""
+    entry = tmp_path / "packages/ruby/lib/brasil_interface.rb"
+    entry.parent.mkdir(parents=True)
+    entry.write_text((ROOT / "packages/ruby/lib/brasil_interface.rb").read_text())
+    assert not sort_ruby_requires(tmp_path)
 
 
 def test_a_second_run_changes_nothing(tmp_path: Path) -> None:
