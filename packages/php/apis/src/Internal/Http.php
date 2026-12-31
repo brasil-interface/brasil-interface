@@ -7,7 +7,7 @@ namespace BrasilInterface\Apis\Internal;
 use BrasilInterface\Apis\ApiErrorKind;
 use BrasilInterface\Apis\BrasilInterfaceApiException;
 
-/** The HTTP client of every call: GET, no redirects, a timeout over the whole request, and the retries of C-NET-3. */
+/** The HTTP client of every call: one request with send(), or a GET with the retries of C-NET-3. No redirects, and a timeout over the whole request. */
 final class Http
 {
     public const VERSION = '1.1.0';
@@ -19,7 +19,8 @@ final class Http
     private const USER_AGENT = '/\A *[!-~][ -~]*\z/';
     private const SECONDS = '/\A[0-9]+\z/';
     /** The body limit of a 2xx or 404 reply, after any gzip the HTTP library undoes (DEC-340). */
-    private const MAX_BODY = 33554432;
+    private const MAX_BODY = 32 * self::MEBIBYTE;
+    public const MEBIBYTE = 1048576;
     /** The longest wait a Retry-After gives, in whole seconds (DEC-343). */
     private const MAX_WAIT = 2147483647;
     /**
@@ -237,15 +238,6 @@ final class Http
 
             throw $e;
         }
-        if ($reply->status === 429) {
-            throw new BrasilInterfaceApiException(
-                ApiErrorKind::RateLimited,
-                $client->fn,
-                "{$client->fn}: HTTP 429",
-                rule: 'C-ERR-2',
-                retryAfter: self::retryAfterOf($reply->retryAfter),
-            );
-        }
         if (($reply->status >= 200 && $reply->status < 300) || $reply->status === 404) {
             return $reply;
         }
@@ -266,24 +258,54 @@ final class Http
         throw $failure;
     }
 
-    /** The request itself. Only a network error or a timeout is raised here; every status comes back. */
-    private static function send(Client $client, string $path): Reply
-    {
+    /**
+     * One request, with no retry: a POST when there is a form, else a GET. A 429 raises here; any other status comes back.
+     *
+     * @param array<string, string> $form
+     * @param ?string               $basic the user and the password of Basic authorization, with a `:` between them
+     */
+    public static function send(
+        Client $client,
+        string $path,
+        int $maxBody = self::MAX_BODY,
+        #[\SensitiveParameter]
+        array $form = [],
+        #[\SensitiveParameter]
+        ?string $basic = null,
+    ): Reply {
         $url = self::wire($client->baseUrl) . $path;
-        if (self::$transport !== null) {
-            return (self::$transport)($url, $client);
+        $reply = self::$transport !== null
+            ? (self::$transport)($url, $client)
+            : self::curl($client, $url, $maxBody, $form, $basic);
+        if ($reply->status === 429) {
+            throw new BrasilInterfaceApiException(
+                ApiErrorKind::RateLimited,
+                $client->fn,
+                "{$client->fn}: HTTP 429",
+                rule: 'C-ERR-2',
+                retryAfter: self::retryAfterOf($reply->retryAfter),
+            );
         }
 
-        return self::curl($client, $url);
+        return $reply;
     }
 
     /**
      * One request with curl. The timeout covers the whole transfer, body included (C-NET-2); redirects are not followed (C-NET-6).
      * Only a 2xx or 404 body is kept, up to the limit; any other body is read and dropped (DEC-340). A 2xx or 404 body that is
      * not UTF-8 is upstream (DEC-341).
+     *
+     * @param array<string, string> $form
      */
-    private static function curl(Client $client, string $url): Reply
-    {
+    private static function curl(
+        Client $client,
+        string $url,
+        int $maxBody,
+        #[\SensitiveParameter]
+        array $form,
+        #[\SensitiveParameter]
+        ?string $basic,
+    ): Reply {
         /** @var list<string> $retryAfter */
         $retryAfter = [];
         $headersDone = false;
@@ -292,7 +314,10 @@ final class Http
         $curl = \curl_init($url);
         \curl_setopt_array($curl, [
             CURLOPT_FOLLOWLOCATION => false,
-            CURLOPT_HTTPHEADER => ['accept: application/json'],
+            CURLOPT_HTTPHEADER => [
+                'accept: application/json',
+                ...($basic === null ? [] : ['authorization: Basic ' . \base64_encode($basic)]),
+            ],
             CURLOPT_USERAGENT => $client->userAgent,
             CURLOPT_TIMEOUT_MS => $client->timeoutMs,
             CURLOPT_HEADERFUNCTION => static function (\CurlHandle $handle, string $line) use (&$retryAfter, &$headersDone): int {
@@ -308,8 +333,8 @@ final class Http
 
                 return $status >= 200 && !self::readsBody($status) ? 0 : \strlen($line);
             },
-            CURLOPT_WRITEFUNCTION => static function (\CurlHandle $handle, string $chunk) use (&$body, &$tooBig): int {
-                if (\strlen($body) + \strlen($chunk) > self::MAX_BODY) {
+            CURLOPT_WRITEFUNCTION => static function (\CurlHandle $handle, string $chunk) use (&$body, &$tooBig, $maxBody): int {
+                if (\strlen($body) + \strlen($chunk) > $maxBody) {
                     $tooBig = true;
 
                     return 0;
@@ -318,7 +343,7 @@ final class Http
 
                 return \strlen($chunk);
             },
-        ]);
+        ] + ($form === [] ? [] : [CURLOPT_POSTFIELDS => \http_build_query($form, '', '&')]));
         $done = \curl_exec($curl);
         $status = \curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
         // One Retry-After header is read; two or more give no wait (DEC-343).
@@ -327,7 +352,7 @@ final class Http
             return new Reply($status, '', $retryAfterHeader);
         }
         if ($tooBig) {
-            throw self::upstream($client->fn, 'reply body is over 32 MiB');
+            throw self::upstream($client->fn, 'reply body is over ' . $maxBody / self::MEBIBYTE . ' MiB');
         }
         if ($done !== true) {
             $kind = \curl_errno($curl) === CURLE_OPERATION_TIMEDOUT ? ApiErrorKind::Timeout : ApiErrorKind::Network;

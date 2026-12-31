@@ -17,7 +17,8 @@
     "require": {
         "php": "^8.4",
         "ext-curl": "*",
-        "ext-filter": "*"
+        "ext-filter": "*",
+        "firebase/php-jwt": "~7.3.1"
     },
     "autoload": {
         "psr-4": {
