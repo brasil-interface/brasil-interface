@@ -142,7 +142,8 @@ def test_the_ruby_entry_of_the_repo_is_already_in_order(tmp_path: Path) -> None:
     entry = tmp_path / "packages/ruby/lib/brasil_interface.rb"
     entry.parent.mkdir(parents=True)
     entry.write_text((ROOT / "packages/ruby/lib/brasil_interface.rb").read_text())
-    assert not sort_ruby_requires(tmp_path)
+    fix = "run `python3 -I scripts/split_areas.py`; if it moves a shared helper, add the helper to RB_HELPERS first"
+    assert not sort_ruby_requires(tmp_path), fix
 
 
 def test_a_second_run_changes_nothing(tmp_path: Path) -> None:

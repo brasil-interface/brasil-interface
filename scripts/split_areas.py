@@ -237,7 +237,7 @@ def split_python_ignores(root: Path) -> bool:
 
 
 RB_DOMAINS_AFTER = 'require_relative "brasil_interface/wire"'
-# Shared helpers after `wire`: the Pix areas use them while they load, so they stay before every area.
+# Shared helpers after `wire`: pix_automatic and pix_charge need pix_fields to load, so both stay before every area.
 RB_HELPERS = {f'require_relative "brasil_interface/{x}"' for x in ("pix_body", "pix_fields")}
 
 
