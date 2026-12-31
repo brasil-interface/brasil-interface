@@ -182,7 +182,8 @@ function answerOf(fn: string, field: string, text: string): Answer {
   if (
     answer === null ||
     !STATUS.test(status) ||
-    ONCE.some((name) => childrenOf(answer, NFE, name).length > 1)
+    // A 656 counts whatever else is wrong: the caller must wait.
+    (status !== "656" && ONCE.some((name) => childrenOf(answer, NFE, name).length > 1))
   ) {
     throw badShape(fn);
   }

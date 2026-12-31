@@ -299,10 +299,13 @@ describe("the reply (R4, R5, R6)", () => {
     );
   });
 
-  it("raises for a 656 with no position", async () => {
-    server.reply = { body: soap("<cStat>656</cStat>") };
-    expect(await failure(() => list())).toEqual(["rate_limited", "receivedInvoice.R6", null]);
-  });
+  it.each(["", "<ultNSU>7</ultNSU><ultNSU>8</ultNSU>"])(
+    "raises for a 656 with the position %j",
+    async (position) => {
+      server.reply = { body: soap(`<cStat>656</cStat>${position}`) };
+      expect(await failure(() => list())).toEqual(["rate_limited", "receivedInvoice.R6", null]);
+    },
+  );
 
   it("raises rate_limited for HTTP 429, with one request", async () => {
     server.reply = { status: 429, headers: { "retry-after": "60" }, body: answer("137") };
