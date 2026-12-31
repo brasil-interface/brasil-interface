@@ -26,6 +26,7 @@ final class ReceivedInvoiceDocument {
   static final String NFE = "http://www.portalfiscal.inf.br/nfe";
 
   private static final int MAX_DOCUMENT = Http.MEBIBYTE; // after gzip (receivedInvoice.R4)
+  private static final int MAX_TAGS = 150_000; // receivedInvoice.R5
   private static final Pattern XML_SPACES = Pattern.compile("[ \t\r\n]+");
   private static final Pattern KEY = Pattern.compile("[0-9]{6}[0-9A-Z]{12}[0-9]{26}");
   private static final String KEY_ID = "NFe";
@@ -66,7 +67,7 @@ final class ReceivedInvoiceDocument {
   /** The document of a docZip. One that cannot be read is {@code UNREADABLE}, with no error. */
   static Document documentOf(Element zipped) {
     String xml = unzipped(zipped);
-    Element root = xml == null ? null : Xml.rootOf(xml);
+    Element root = xml == null ? null : Xml.rootOf(xml, MAX_TAGS);
     Content content =
         root == null ? new Content(DocumentType.UNREADABLE, null, null, null) : contentOf(root);
     return new Document(
@@ -105,8 +106,9 @@ final class ReceivedInvoiceDocument {
   private static byte[] gunzip(byte[] packed) throws IOException {
     try (Gzip gzip = new Gzip(packed)) {
       byte[] text = gzip.readNBytes(MAX_DOCUMENT + 1);
-      if (text.length > MAX_DOCUMENT || gzip.goesOn()) {
-        throw new IOException("over the limit, or bytes after the end");
+      // The JDK reads a first header with reserved flags (RFC 1952, 2.3.1.2).
+      if (text.length > MAX_DOCUMENT || gzip.goesOn() || (packed[3] & 0xe0) != 0) {
+        throw new IOException("over the limit, bytes after the end or unknown flags");
       }
       return text;
     }

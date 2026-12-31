@@ -44,6 +44,7 @@ public final class ReceivedInvoice {
       Pattern.compile("^[ \t\r\n]++|(?<![ \t\r\n])[ \t\r\n]++\\z");
   private static final Pattern ZEROS = Pattern.compile("^0+");
   private static final int MAX_REPLY = 16 * Http.MEBIBYTE; // receivedInvoice.R4
+  private static final int MAX_TAGS = 1000; // of a reply (receivedInvoice.R5)
   private static final int PAGE_SIZE = 50;
   private static final Pattern AUTH = Pattern.compile("28[0-6]|47[23]|593");
   private static final Pattern BAD_KEY = Pattern.compile("236|61[4-9]|632|64[01]|65[34]");
@@ -367,7 +368,7 @@ public final class ReceivedInvoice {
 
   /** The answer in a SOAP reply and its documents, or its error (R5, R6). */
   private static Answer read(String fn, String field, String asked, String text) {
-    Element root = Xml.rootOf(text);
+    Element root = Xml.rootOf(text, MAX_TAGS);
     if (root == null || !Xml.isNamed(root, SOAP, "Envelope")) {
       throw badShape(fn);
     }

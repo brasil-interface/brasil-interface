@@ -10,9 +10,11 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.io.UncheckedIOException;
 import java.lang.reflect.RecordComponent;
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.interfaces.ECPrivateKey;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -106,11 +108,20 @@ final class ReceivedInvoiceCases {
     out.put("strangerKey", STRANGER.keyPem());
     out.put("damaged", COMPANY.damagedPem("(?<=^.{8})30", "31"));
     out.put("badVersion", COMPANY.damagedPem("a003020102", "a003020109"));
+    // The last byte of the private value, xor 1.
+    BigInteger own = ((ECPrivateKey) COMPANY.keys().getPrivate()).getS();
+    out.put("damagedKey", COMPANY.damagedKeyPem(hex(own), hex(own.flipBit(0))));
+    out.put("badCurveKey", COMPANY.damagedKeyPem("2a8648ce3d030107", "2a8648ce3d030109"));
     out.put("weak", WEAK.certificatePem());
     out.put("weakKey", WEAK.keyPem());
     out.put(
         "rsaKey", Issued.pem("PRIVATE KEY", Issued.keysOf("RSA", 2048).getPrivate().getEncoded()));
     return out;
+  }
+
+  /** A private value of P-256, in its 32 bytes. */
+  private static String hex(BigInteger value) {
+    return String.format("0420%064x", value);
   }
 
   static Map<?, ?> map(@Nullable Object value) {
@@ -293,12 +304,17 @@ final class ReceivedInvoiceCases {
     if (out.get("documents") instanceof List<?> documents) {
       List<Object> filled = new ArrayList<>();
       for (int i = 0; i < documents.size(); i++) {
-        filled.add(withText(map(documents.get(i)), map(sent.get(i))));
+        filled.add(withText(map(documents.get(i)), recipeAt(sent, i)));
       }
       out.put("documents", filled);
       return out;
     }
-    return withText(out, map(sent.get(0)));
+    return withText(out, recipeAt(sent, 0));
+  }
+
+  /** The recipe of a document, or none for one that the text of the reply has. */
+  private static Map<?, ?> recipeAt(List<?> sent, int at) {
+    return at < sent.size() ? map(sent.get(at)) : Map.of();
   }
 
   private static Object withText(Map<?, ?> document, Map<?, ?> recipe) {

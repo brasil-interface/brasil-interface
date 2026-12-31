@@ -19,13 +19,51 @@ import org.xml.sax.helpers.DefaultHandler;
 final class Xml {
   private static final String BYTE_ORDER_MARK = "\uFEFF"; // the BOM
 
+  private static final int MAX_NAMESPACES = 1000;
+  private static final int MAX_QUOTES = 2000;
+  private static final int MAX_DEPTH = 100;
+
   private Xml() {}
 
+  /** Whether the text is over a limit that keeps the parser fast (receivedInvoice.R5). */
+  private static boolean isHostile(String text, int maxTags) {
+    int tags = 0;
+    int quotes = 0;
+    int namespaces = 0;
+    for (int i = 0; i < text.length(); i++) {
+      char each = text.charAt(i);
+      if (each == '<') {
+        tags++;
+        quotes = 0;
+      } else if (each == '"' || each == '\'') {
+        quotes++;
+      } else if (text.startsWith("xmlns", i)) {
+        namespaces++;
+      }
+      if (tags > maxTags || quotes > MAX_QUOTES || namespaces > MAX_NAMESPACES) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Whether an element is inside too many others. Not recursive, as it may be deep. */
+  private static boolean isDeep(Element root) {
+    List<Element> level = List.of(root);
+    for (int depth = 0; depth < MAX_DEPTH; depth++) {
+      level = level.stream().flatMap(parent -> elementsIn(parent).stream()).toList();
+    }
+    return !level.isEmpty();
+  }
+
   /**
-   * The root, or null for text that is not well-formed or has a DOCTYPE. The encoding the text
-   * declares does not count, and one byte order mark is skipped.
+   * The root, or null for text that is not well-formed, has a DOCTYPE or is over a limit. The
+   * encoding the text declares does not count, and one byte order mark is skipped.
    */
-  static @Nullable Element rootOf(String text) {
+  static @Nullable Element rootOf(String text, int maxTags) {
+    if (isHostile(text, maxTags)) {
+      return null;
+    }
     String source = text.startsWith(BYTE_ORDER_MARK) ? text.substring(1) : text;
     // The parser of the JDK itself, not another one that is on the class path.
     DocumentBuilderFactory factory = DocumentBuilderFactory.newDefaultNSInstance();
@@ -36,7 +74,8 @@ final class Xml {
       DocumentBuilder builder = factory.newDocumentBuilder();
       // The default handler prints the error, which quotes the text (receivedInvoice.R10).
       builder.setErrorHandler(new DefaultHandler());
-      return builder.parse(new InputSource(new StringReader(source))).getDocumentElement();
+      Element root = builder.parse(new InputSource(new StringReader(source))).getDocumentElement();
+      return isDeep(root) ? null : root;
     } catch (ParserConfigurationException | SAXException | IOException e) {
       return null;
     }
@@ -47,15 +86,19 @@ final class Xml {
     return namespace.equals(element.getNamespaceURI()) && name.equals(element.getLocalName());
   }
 
-  /** The child elements with this namespace and name. */
-  static List<Element> childrenOf(Element parent, String namespace, String name) {
+  private static List<Element> elementsIn(Element parent) {
     List<Element> found = new ArrayList<>();
     for (Node node = parent.getFirstChild(); node != null; node = node.getNextSibling()) {
-      if (node instanceof Element child && isNamed(child, namespace, name)) {
+      if (node instanceof Element child) {
         found.add(child);
       }
     }
     return found;
+  }
+
+  /** The child elements with this namespace and name. */
+  static List<Element> childrenOf(Element parent, String namespace, String name) {
+    return elementsIn(parent).stream().filter(child -> isNamed(child, namespace, name)).toList();
   }
 
   /** The element at a path of names, or null when a step is absent or comes twice. */
