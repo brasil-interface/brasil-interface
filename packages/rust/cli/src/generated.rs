@@ -81,6 +81,7 @@ mod state;
 mod suframa;
 mod tce_sp;
 mod tcu;
+mod termination;
 mod test_person;
 mod text;
 mod transferegov;
@@ -232,6 +233,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     suframa::DOMAINS,
     tce_sp::DOMAINS,
     tcu::DOMAINS,
+    termination::DOMAINS,
     test_person::DOMAINS,
     text::DOMAINS,
     transferegov::DOMAINS,
@@ -316,6 +318,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     suframa::COMMANDS,
     tce_sp::COMMANDS,
     tcu::COMMANDS,
+    termination::COMMANDS,
     test_person::COMMANDS,
     text::COMMANDS,
     transferegov::COMMANDS,
@@ -400,6 +403,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     suframa::MCP_MEMBERS,
     tce_sp::MCP_MEMBERS,
     tcu::MCP_MEMBERS,
+    termination::MCP_MEMBERS,
     test_person::MCP_MEMBERS,
     text::MCP_MEMBERS,
     transferegov::MCP_MEMBERS,
@@ -585,6 +589,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "suframa" => suframa::call(op, request),
         "tceSp" => tce_sp::call(op, request),
         "tcu" => tcu::call(op, request),
+        "termination" => termination::call(op, request),
         "testPerson" => test_person::call(op, request),
         "text" => text::call(op, request),
         "transferegov" => transferegov::call(op, request),

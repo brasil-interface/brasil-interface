@@ -96,8 +96,9 @@ internal static class Args
 
         PropertyInfo[] props = typeof(T).GetProperties();
         string[] declared = props.Select(p => JsonNamingPolicy.CamelCase.ConvertName(p.Name)).ToArray();
-        var isLong = props.ToDictionary(p => JsonNamingPolicy.CamelCase.ConvertName(p.Name), p => p.PropertyType == typeof(long));
-        var fields = new JsonObject(declared.Select(name => KeyValuePair.Create(name, isLong[name] ? (JsonNode?)JsonValue.Create(-1L) : null)));
+        var isLong = props.ToDictionary(p => JsonNamingPolicy.CamelCase.ConvertName(p.Name), p => p.PropertyType == typeof(long) || p.PropertyType == typeof(long?));
+        string[] required = props.Where(p => p.PropertyType == typeof(long)).Select(p => JsonNamingPolicy.CamelCase.ConvertName(p.Name)).ToArray();
+        var fields = new JsonObject(declared.Select(name => KeyValuePair.Create(name, required.Contains(name) ? (JsonNode?)JsonValue.Create(-1L) : null)));
         var notText = new List<string>();
         foreach (JsonProperty property in value.EnumerateObject())
         {
@@ -106,7 +107,7 @@ internal static class Args
                 throw BadField(request, property.Name, "C-OPT-1", "is unknown");
             }
 
-            if (isLong[property.Name])
+            if (isLong[property.Name] && (property.Value.ValueKind != JsonValueKind.Null || required.Contains(property.Name)))
             {
                 fields[property.Name] = JsonValue.Create(AsWhole(property.Value));
             }

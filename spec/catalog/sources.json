@@ -1896,6 +1896,42 @@
    "status": "read",
    "url": "http://sped.rfb.gov.br/arquivo/download/8112",
    "note": "Newest Guia Prático PDF available on sped.rfb.gov.br/pasta/show/1573 (MD5 8dbecfa861114de61564d91e9709f09b); 3.2.5 (MD5 F89F107BB4B7E88C39BB0A0DCA9E5EBD) was not published there as of 2026-12-30. Text extract archived and verified for sped.R2 to R7."
+  },
+  {
+   "id": "clt-1943",
+   "title": "Consolidação das Leis do Trabalho (Decreto-Lei nº 5.452/1943, texto atualizado)",
+   "issuer": "Câmara dos Deputados",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5452-1-maio-1943-415500-normaatualizada-pe.html",
+   "note": "Compiled CLT text fetched from Câmara; arts. 64, 146, 147, 484-A and 487 verified."
+  },
+  {
+   "id": "lei-12506-2011",
+   "title": "Lei nº 12.506/2011 — Aviso prévio proporcional ao tempo de serviço",
+   "issuer": "Senado Federal",
+   "tier": 1,
+   "status": "read",
+   "url": "https://legis.senado.leg.br/norma/584362/publicacao/15760822",
+   "note": "Official text fetched from Senado; art. 1º (30 days + 3 days/year up to 90 days) verified."
+  },
+  {
+   "id": "lei-4090-1962",
+   "title": "Lei nº 4.090/1962 — Gratificação de Natal (13º salário, texto compilado)",
+   "issuer": "Senado Federal",
+   "tier": 1,
+   "status": "read",
+   "url": "https://legis.senado.leg.br/norma/545928/publicacao/34620254",
+   "note": "Compiled text fetched from Senado; art. 1º (1/12 per month, >=15 days = full month) verified."
+  },
+  {
+   "id": "lei-8036-1990",
+   "title": "Lei nº 8.036/1990 — Fundo de Garantia do Tempo de Serviço (FGTS, texto compilado)",
+   "issuer": "Senado Federal",
+   "tier": 1,
+   "status": "read",
+   "url": "https://legis.senado.leg.br/norma/549912/publicacao/34619927",
+   "note": "Compiled text fetched from Senado; arts. 15 and 18 (8%/2% deposit, 40%/20% fine) verified."
   }
  ]
 }

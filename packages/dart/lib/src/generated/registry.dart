@@ -61,6 +61,7 @@ import 'package:brasil_interface/src/generated/registry/service_item.dart';
 import 'package:brasil_interface/src/generated/registry/sped.dart';
 import 'package:brasil_interface/src/generated/registry/state.dart';
 import 'package:brasil_interface/src/generated/registry/suframa.dart';
+import 'package:brasil_interface/src/generated/registry/termination.dart';
 import 'package:brasil_interface/src/generated/registry/test_person.dart';
 import 'package:brasil_interface/src/generated/registry/text.dart';
 import 'package:brasil_interface/src/generated/registry/vin.dart';
@@ -153,6 +154,7 @@ const Map<String, List<String>> declared = {
   ...spedDeclared,
   ...stateDeclared,
   ...suframaDeclared,
+  ...terminationDeclared,
   ...testPersonDeclared,
   ...textDeclared,
   ...vinDeclared,
@@ -222,6 +224,7 @@ const Map<String, List<String>> params = {
   ...spedParams,
   ...stateParams,
   ...suframaParams,
+  ...terminationParams,
   ...testPersonParams,
   ...textParams,
   ...vinParams,
@@ -353,6 +356,7 @@ final Map<String, Entry> registry = {
   ...spedEntries,
   ...stateEntries,
   ...suframaEntries,
+  ...terminationEntries,
   ...testPersonEntries,
   ...textEntries,
   ...vinEntries,
