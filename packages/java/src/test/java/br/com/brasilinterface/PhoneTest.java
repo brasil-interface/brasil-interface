@@ -214,6 +214,13 @@ class PhoneTest {
   }
 
   @Test
+  void nullOptionsMeanNoDate() {
+    assertTrue(Phone.isValid("11 66666-6666", null));
+    assertTrue(Phone.isValidLandline("11 6333-3333", null));
+    assertTrue(Phone.isValidMobile("11 79999-9999", null));
+  }
+
+  @Test
   void badAsOfIsInvalidArgumentForAnyValue() {
     var any = Phone.IsValidOptions.builder().asOf("2027-02-30").build();
     var landline = Phone.IsValidLandlineOptions.builder().asOf("2027-02-30").build();
