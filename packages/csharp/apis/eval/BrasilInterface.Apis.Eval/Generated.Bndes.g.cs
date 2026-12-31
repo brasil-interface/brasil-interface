@@ -34,7 +34,7 @@ internal static class BndesRegistry
             ["bndes.searchDatasets"] = async r =>
             {
                 var options = new ClientOptions { BaseUrl = Args.Url(r, "baseUrl"), Timeout = Args.Seconds(r, "timeout", 10), UserAgent = Args.Text(r, "userAgent") };
-                return await Bndes.SearchDatasetsAsync(Args.Record<DatasetSearchQuery>(r, 0, "bndes.R1"), options).ConfigureAwait(false);
+                return await Bndes.SearchDatasetsAsync(Args.Record<BndesDatasetSearchQuery>(r, 0, "bndes.R1"), options).ConfigureAwait(false);
             },
             ["bndes.getDataset"] = async r =>
             {

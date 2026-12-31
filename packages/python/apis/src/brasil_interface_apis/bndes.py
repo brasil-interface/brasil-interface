@@ -25,11 +25,11 @@ from brasil_interface_apis.http import (
 )
 
 __all__ = [
-    "Dataset",
-    "DatasetPage",
-    "DatasetResource",
-    "DatasetSearchQuery",
-    "DatasetSummary",
+    "BndesDataset",
+    "BndesDatasetPage",
+    "BndesDatasetResource",
+    "BndesDatasetSearchQuery",
+    "BndesDatasetSummary",
     "get_dataset",
     "search_datasets",
 ]
@@ -41,7 +41,7 @@ _MAX_PAGE: Final = _MAX_WHOLE // _PAGE_SIZE
 
 
 @dataclass(frozen=True, slots=True)
-class DatasetSearchQuery:
+class BndesDatasetSearchQuery:
     """Search parameters for BNDES CKAN datasets (bndes.R1)."""
 
     query: str
@@ -49,7 +49,7 @@ class DatasetSearchQuery:
 
 
 @dataclass(frozen=True, slots=True)
-class DatasetSummary:
+class BndesDatasetSummary:
     """One dataset summary returned by `search_datasets` (bndes.R4)."""
 
     id: str
@@ -63,15 +63,15 @@ class DatasetSummary:
 
 
 @dataclass(frozen=True, slots=True)
-class DatasetPage:
+class BndesDatasetPage:
     """One page of dataset search results (bndes.R4)."""
 
-    items: list[DatasetSummary]
+    items: list[BndesDatasetSummary]
     has_more: bool
 
 
 @dataclass(frozen=True, slots=True)
-class DatasetResource:
+class BndesDatasetResource:
     """One resource inside a BNDES dataset (bndes.R5)."""
 
     id: str
@@ -84,7 +84,7 @@ class DatasetResource:
 
 
 @dataclass(frozen=True, slots=True)
-class Dataset:
+class BndesDataset:
     """Full dataset metadata returned by `get_dataset` (bndes.R5)."""
 
     id: str
@@ -96,7 +96,7 @@ class Dataset:
     license_title: str | None
     modified_at: str | None
     tags: list[str]
-    resources: list[DatasetResource]
+    resources: list[BndesDatasetResource]
 
 
 def _clean_text(fn: str, field: str, rule: str, value: object, *, as_input: bool) -> str:
@@ -118,8 +118,8 @@ def _clean_text(fn: str, field: str, rule: str, value: object, *, as_input: bool
 
 
 def _search_query(fn: str, query: object) -> tuple[str, int]:
-    if not isinstance(query, DatasetSearchQuery):
-        raise bad_argument(fn, "query", "bndes.R1", "query must be a DatasetSearchQuery")
+    if not isinstance(query, BndesDatasetSearchQuery):
+        raise bad_argument(fn, "query", "bndes.R1", "query must be a BndesDatasetSearchQuery")
     text = _clean_text(fn, "query", "bndes.R1", query.query, as_input=False)
     page = cast("object", query.page)
     if page is None:
@@ -163,9 +163,9 @@ def _org_title(fn: str, raw: dict[str, object]) -> str | None:
     return text_field(fn, object_of(fn, org), "title")
 
 
-def _summary_of(fn: str, raw: object) -> DatasetSummary:
+def _summary_of(fn: str, raw: object) -> BndesDatasetSummary:
     item = object_of(fn, raw)
-    return DatasetSummary(
+    return BndesDatasetSummary(
         id=text_field(fn, item, "id"),
         name=text_field(fn, item, "name"),
         title=text_field(fn, item, "title"),
@@ -177,9 +177,9 @@ def _summary_of(fn: str, raw: object) -> DatasetSummary:
     )
 
 
-def _resource_of(fn: str, raw: object) -> DatasetResource:
+def _resource_of(fn: str, raw: object) -> BndesDatasetResource:
     item = object_of(fn, raw)
-    return DatasetResource(
+    return BndesDatasetResource(
         id=text_field(fn, item, "id"),
         name=text_field(fn, item, "name"),
         format=text_field(fn, item, "format"),
@@ -191,13 +191,13 @@ def _resource_of(fn: str, raw: object) -> DatasetResource:
 
 
 def search_datasets(
-    query: DatasetSearchQuery,
+    query: BndesDatasetSearchQuery,
     /,
     *,
     base_url: str | None = None,
     timeout: float = 10,
     user_agent: str | None = None,
-) -> DatasetPage:
+) -> BndesDatasetPage:
     """Search public datasets in the BNDES CKAN v3 catalog (20 per page)."""
     fn = "bndes.searchDatasets"
     client = client_of(fn, _BASE_URL, base_url, timeout, user_agent)
@@ -211,7 +211,7 @@ def search_datasets(
     count = _whole(fn, field_of(fn, result, "count"))
     rows = items_of(fn, field_of(fn, result, "results"))
     items = [_summary_of(fn, row) for row in rows]
-    return DatasetPage(items=items, has_more=start + len(items) < count)
+    return BndesDatasetPage(items=items, has_more=start + len(items) < count)
 
 
 def get_dataset(
@@ -221,7 +221,7 @@ def get_dataset(
     base_url: str | None = None,
     timeout: float = 10,
     user_agent: str | None = None,
-) -> Dataset | None:
+) -> BndesDataset | None:
     """Fetch metadata and resources for a BNDES dataset by slug or UUID, or None on 404."""
     fn = "bndes.getDataset"
     client = client_of(fn, _BASE_URL, base_url, timeout, user_agent)
@@ -235,7 +235,7 @@ def get_dataset(
         text_field(fn, object_of(fn, t), "name") for t in items_of(fn, field_of(fn, result, "tags"))
     ]
     resources = [_resource_of(fn, r) for r in items_of(fn, field_of(fn, result, "resources"))]
-    return Dataset(
+    return BndesDataset(
         id=text_field(fn, result, "id"),
         name=text_field(fn, result, "name"),
         title=text_field(fn, result, "title"),

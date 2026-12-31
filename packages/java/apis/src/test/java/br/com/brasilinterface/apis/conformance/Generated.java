@@ -14,6 +14,7 @@ final class Generated {
 
   static @Nullable Object dispatch(String fn, List<?> args, Map<?, ?> o) {
     return switch (area(fn)) {
+      case "aneel" -> GeneratedAneel.dispatch(fn, args, o);
       case "bcbFocus" -> GeneratedBcbFocus.dispatch(fn, args, o);
       case "bcbPtax" -> GeneratedBcbPtax.dispatch(fn, args, o);
       case "bcbRates" -> GeneratedBcbRates.dispatch(fn, args, o);
@@ -38,6 +39,7 @@ final class Generated {
   /** The option keys a function declares. The JSON boundary rejects any other (C-OPT-1). */
   static Set<String> optionKeys(String fn) {
     return switch (area(fn)) {
+      case "aneel" -> GeneratedAneel.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "bcbFocus" -> GeneratedBcbFocus.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "bcbPtax" -> GeneratedBcbPtax.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "bcbRates" -> GeneratedBcbRates.OPTION_KEYS.getOrDefault(fn, Set.of());
@@ -62,6 +64,7 @@ final class Generated {
   /** The arguments of a function, in order. Empty for an unknown function. */
   static Optional<List<String>> params(String fn) {
     return switch (area(fn)) {
+      case "aneel" -> Optional.ofNullable(GeneratedAneel.PARAMS.get(fn));
       case "bcbFocus" -> Optional.ofNullable(GeneratedBcbFocus.PARAMS.get(fn));
       case "bcbPtax" -> Optional.ofNullable(GeneratedBcbPtax.PARAMS.get(fn));
       case "bcbRates" -> Optional.ofNullable(GeneratedBcbRates.PARAMS.get(fn));

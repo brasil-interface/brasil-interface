@@ -17,6 +17,7 @@
 /// The spec version this crate implements (C-VER-1).
 pub const SPEC_VERSION: &str = "0.1.0";
 
+pub mod aneel;
 pub mod bcb_focus;
 pub mod bcb_ptax;
 pub mod bcb_rates;

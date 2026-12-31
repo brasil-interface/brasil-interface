@@ -12,6 +12,7 @@ final class Registry
     private static function calls(): array
     {
         return [
+            ...AneelRegistry::calls(),
             ...BcbFocusRegistry::calls(),
             ...BcbPtaxRegistry::calls(),
             ...BcbRatesRegistry::calls(),
@@ -36,6 +37,7 @@ final class Registry
     private static function declared(): array
     {
         return [
+            ...AneelRegistry::options(),
             ...BcbFocusRegistry::options(),
             ...BcbPtaxRegistry::options(),
             ...BcbRatesRegistry::options(),
@@ -77,6 +79,7 @@ final class Registry
     public static function params(string $fn): array
     {
         $areas = [
+            ...AneelRegistry::params(),
             ...BcbFocusRegistry::params(),
             ...BcbPtaxRegistry::params(),
             ...BcbRatesRegistry::params(),

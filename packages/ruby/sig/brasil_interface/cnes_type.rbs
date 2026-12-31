@@ -1,0 +1,21 @@
+module BrasilInterface
+  module Tables
+    CNES_TYPE_CNES_TYPE: Array[[String, String]]
+  end
+
+  module CnesType
+    SHAPE: Normalise::Shape
+    BY_CODE: Hash[String, CnesTypeInfo]
+
+    class CnesTypeInfo < Data
+      attr_reader code: String
+      attr_reader description: String
+
+      def self.new: (code: String, description: String) -> instance
+    end
+
+    def self?.valid?: (value) -> bool
+    def self?.get: (value) -> CnesTypeInfo?
+    def self?.list: () -> Array[CnesTypeInfo]
+  end
+end

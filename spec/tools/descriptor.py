@@ -26,6 +26,7 @@ from typing import Any, TypeIs
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "reference"))  # -I leaves the script dir out
 
+import aneel
 import bcb_rates
 import bcbsgs
 import bndes
@@ -482,6 +483,7 @@ def generic(
 
 TYPES: dict[str, type] = {"bool": bool, "int": int, "string": str}
 NETWORK: dict[str, Callable[[dict[str, Any], dict[str, Any], network.Http], object]] = {
+    "aneel": aneel.answer,
     "bcbFocus": focus.answer,
     "bcbPtax": ptax.answer,
     "bcbRates": bcb_rates.answer,

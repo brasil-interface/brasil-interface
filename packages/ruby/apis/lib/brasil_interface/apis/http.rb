@@ -186,6 +186,15 @@ module BrasilInterface
         body.b.gsub(JSON_TOKEN) { |token| token.start_with?('"') ? token : %({"#{key}":"#{token}"}) }
       end
 
+      # A string, or a whole run of the characters of a number, so 1e-0 and the bad -01 are not taken for a -0.
+      NUMBER_RUN = /"(?:[^"\\]|\\.)*"?|[-+.0-9eE]+/
+
+      # The JSON of a reply body, where a whole -0 is the float -0.0, so a reader of whole numbers refuses it
+      # (bndes.R4, camara.R5). JSON.parse reads it as the integer 0.
+      def signed_json_of(body)
+        json_of(body.b.gsub(NUMBER_RUN) { |token| (token == "-0") ? "-0.0" : token })
+      end
+
       # The JSON of a reply body, or nil when it is not JSON. The parser lets invalid UTF-8 through.
       def json_of(body, number_key: nil)
         source = text(body).to_s

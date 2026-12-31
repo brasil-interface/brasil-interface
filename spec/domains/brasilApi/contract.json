@@ -295,8 +295,8 @@
     {
       "id": "brasilApi.R18",
       "text": {
-        "pt-BR": "`rates` faz GET em `{baseUrl}/api/taxas/v1`. A resposta é uma lista de `{nome, valor}`. Cada item vira `Rate`: `name` (`nome`) e `value` (`valor`, como `decimal`: o número JSON na forma decimal curta, sem expoente; `13.75` vira `\"13.75\"`). Um `valor` com expoente, ou que não é número, é corpo fora do formato (`upstream`). A lista sai ordenada por `name`, em ordem de texto.",
-        "en": "`rates` makes a GET to `{baseUrl}/api/taxas/v1`. The reply is a list of `{nome, valor}`. Each item becomes `Rate`: `name` (`nome`) and `value` (`valor`, as `decimal`: the JSON number in its short decimal form, with no exponent; `13.75` becomes `\"13.75\"`). A `valor` with an exponent, or one that is not a number, is a body outside the shape (`upstream`). The list is sorted by `name`, in text order."
+        "pt-BR": "`rates` faz GET em `{baseUrl}/api/taxas/v1`. A resposta é uma lista de `{nome, valor}`. Cada item vira `Rate`: `name` (`nome`) e `value` (`valor`, como `decimal`: o número JSON na forma decimal curta, sem expoente; `13.75` vira `\"13.75\"`). Um `valor` com expoente, ou que não é número, é corpo fora do formato (`upstream`). A lista sai ordenada por `name`, em ordem de texto. Decimal que chega como `-0` ou `-0.0` vale `-0`.",
+        "en": "`rates` makes a GET to `{baseUrl}/api/taxas/v1`. The reply is a list of `{nome, valor}`. Each item becomes `Rate`: `name` (`nome`) and `value` (`valor`, as `decimal`: the JSON number in its short decimal form, with no exponent; `13.75` becomes `\"13.75\"`). A `valor` with an exponent, or one that is not a number, is a body outside the shape (`upstream`). The list is sorted by `name`, in text order. A decimal that arrives as `-0` or `-0.0` is `-0`."
       },
       "provenance": "consensus",
       "sources": [
@@ -3093,6 +3093,39 @@
       "tags": [
         "network",
         "synthetic"
+      ]
+    },
+    {
+      "id": "brasilApi.rates.0003",
+      "fn": "brasilApi.rates",
+      "args": [],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "name": "CDI",
+            "value": "13.65"
+          },
+          {
+            "name": "IPCA",
+            "value": "4.82"
+          },
+          {
+            "name": "Selic",
+            "value": "-0"
+          }
+        ]
+      },
+      "rules": [
+        "brasilApi.R18"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "brasilApi.R18"
+      },
+      "fixture": "negative-zero-value-synthetic",
+      "tags": [
+        "network"
       ]
     },
     {

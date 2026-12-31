@@ -1,0 +1,36 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://dadosabertos.aneel.gov.br/api/3/action/package_search?q=energia&rows=20&start=20"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=utf-8"
+      },
+      "body": {
+        "help": "https://dadosabertos.aneel.gov.br/api/3/action/help_show?name=package_search",
+        "success": true,
+        "result": {
+          "count": 21,
+          "facets": {},
+          "results": [
+            {
+              "id": "00000000-0000-4000-8000-000000000003",
+              "name": "transmissao-exemplo",
+              "title": "Transmissao de Energia (Exemplo)",
+              "notes": "Resumo sintetico.",
+              "organization": {
+                "title": "Agencia Exemplo"
+              },
+              "num_resources": 1,
+              "metadata_modified": "2026-06-02T09:30:00.000000",
+              "license_title": null
+            }
+          ]
+        }
+      }
+    }
+  }
+]

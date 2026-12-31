@@ -25,7 +25,7 @@ def call(name: str, args: list[str], indent: str, end: int) -> str:
 
 
 # The input records whose fields are `@Nullable`, not `Optional`, and whether a required one is too: null reaches it.
-NULLABLE = {"HomeLoanRatesQuery": True, "DailyRatesQuery": True, "DatasetSearchQuery": False}
+NULLABLE = {"HomeLoanRatesQuery": True, "DailyRatesQuery": True, "BndesDatasetSearchQuery": False}
 
 
 def record_input(d: model.Domain, name: str, *, nested: bool = False) -> list[str]:

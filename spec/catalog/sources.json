@@ -1959,6 +1959,123 @@
    "status": "read",
    "url": "https://legis.senado.leg.br/norma/549912/publicacao/34619927",
    "note": "Compiled text fetched from Senado; arts. 15 and 18 (8%/2% deposit, 40%/20% fine) verified."
+  },
+  {
+   "id": "esocial-mos",
+   "title": "Manual de Orientação do eSocial (MOS) — truncamento INSS e FGTS (S-5003)",
+   "issuer": "RFB / MTE / MPS",
+   "tier": 1,
+   "status": "cited",
+   "url": "https://www.gov.br/esocial/pt-br/documentacao-tecnica/manuais",
+   "note": "Large PDF manual not archived locally; marked cited."
+  },
+  {
+   "id": "inss-tabela-2026",
+   "title": "INSS — Tabela de contribuição mensal 2026 (Portaria Interministerial MPS/MF nº 13/2026)",
+   "issuer": "INSS / MPS / MF",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal",
+   "note": "Fetched 2026-12-30; stored in spec/evidence/inss-tabela-2026.html. Confirms 2026 brackets (1621.00 / 2902.84 / 4354.27 / 8475.55 at 7.5% / 9% / 12% / 14%)."
+  },
+  {
+   "id": "rfb-tabelas-irpf-2026",
+   "title": "Receita Federal — Tabelas do IRPF 2026 (Lei nº 15.191/2025 e Lei nº 15.270/2025)",
+   "issuer": "Receita Federal do Brasil",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026",
+   "note": "Fetched 2026-12-30; stored in spec/evidence/rfb-tabelas-irpf-2026.html. Confirms 2026 progressive brackets (exempt up to 2428.80), dependent deduction 189.59, simplified discount 607.20, and Lei 15.270/2025 reduction (312.89 up to 5000.00; 978.62 - 0.133145 * gross up to 7350.00)."
+  },
+  {
+   "id": "ms-cnes-tipounidades",
+   "title": "Ministério da Saúde Open Data API — CNES Tipos de Unidade",
+   "issuer": "Ministério da Saúde",
+   "tier": 1,
+   "status": "read",
+   "url": "https://apidadosabertos.saude.gov.br/cnes/tipounidades",
+   "note": "Federal open public data (LAI Law 12.527/2011 / Decree 8.777/2016), fetched 2026-12-30. 39 facility type records (codigo_tipo_unidade, descricao_tipo_unidade); zero personal data. No licence statement in the response (DEC-750)."
+  },
+  {
+   "id": "antt-portaria-suroc-22-2026",
+   "title": "Portaria SUROC nº 22/2026 (Piso Mínimo de Frete)",
+   "issuer": "ANTT",
+   "tier": 1,
+   "status": "read",
+   "url": "https://anttlegis.antt.gov.br/action/UrlPublicasAction.php?acao=abrirAtoPublico&num_ato=00000022&sgl_tipo=POR&sgl_orgao=SUROC/ANTT/MT&vlr_ano=2026&seq_ato=000&cod_modulo=623&cod_menu=9230",
+   "note": "Publicada em 2026-09-29; vigente em 2026-09-30. Tabelas A–D; diesel S10 R$ 7,33/L. Archived as spec/evidence/antt-portaria-suroc-22-2026.html."
+  },
+  {
+   "id": "antt-res-5867-2020",
+   "title": "Resolução ANTT nº 5.867/2020 (texto compilado)",
+   "issuer": "ANTT",
+   "tier": 1,
+   "status": "read",
+   "url": "https://anttlegis.antt.gov.br/action/UrlPublicasAction.php?acao=abrirAtoPublico&num_ato=00005867&sgl_tipo=RES&sgl_orgao=DG/ANTT/MI&vlr_ano=2020&seq_ato=000&cod_modulo=161&cod_menu=5408",
+   "note": "Texto compilado incluindo Resolução ANTT nº 6.076/2026; archived as spec/evidence/antt-res-5867-2020.html."
+  },
+  {
+   "id": "lei-13703-2018",
+   "title": "Lei 13.703/2018 (Política Nacional de Pisos Mínimos do Transporte Rodoviário de Cargas)",
+   "issuer": "Congresso Nacional",
+   "tier": 1,
+   "status": "read",
+   "url": "https://normas.leg.br/api/public/normas?urn=urn:lex:br:federal:lei:2018-08-08;13703&tipo_documento=maior-detalhe",
+   "note": "Art. 5, §§ 3, 3-A and 3-B as amended by Lei 15.485/2026: update by 20 January and 20 July, valid for the semester; IPCA when ANTT does not publish."
+  },
+  {
+   "id": "antt-como-calcular",
+   "title": "ANTT: como calcular o piso mínimo de frete",
+   "issuer": "ANTT",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.gov.br/antt/pt-br/assuntos/cargas/politica-nacional-de-pisos-minimos-de-frete/como-calcular",
+   "note": "The archived file is the text of the page, without its scripts. Examples 1 to 5 use older coefficients. Example 3 prints 1.121,09 where its own sum is 1.121,13."
+  },
+  {
+   "id": "antt-calculadora-frete",
+   "title": "ANTT: calculadora do piso mínimo de frete",
+   "issuer": "ANTT",
+   "tier": 1,
+   "status": "read",
+   "url": "https://calculadorafrete.antt.gov.br/",
+   "note": "Interactive page, read on 2026-12-30 with invented trips. Cites Portaria SUROC 22/2026. Confirms the fallback for blank cells and rounding of the total only."
+  },
+  {
+   "id": "cnj-res-65-2008-compilada",
+   "title": "Resolução CNJ 65/2008, compiled text with the amendments up to Res. 477/2022",
+   "issuer": "CNJ",
+   "tier": 1,
+   "status": "read",
+   "url": "https://atos.cnj.jus.br/files/compilado23285720221017634de539229ab.pdf",
+   "note": "Art. 1, §§ 4-5 and Annexes I to VII give the J.TR codes. Res. 477/2022 (10.10.2022) is the last amendment that changed a code (TRF6, 4.06). `res-cnj-65-2008` is the original text."
+  },
+  {
+   "id": "cnj-tribunais",
+   "title": "CNJ directory of courts and councils",
+   "issuer": "CNJ",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.cnj.jus.br/poder-judiciario/tribunais/",
+   "note": "Current court names, and the acronyms of all but the CNJ, the TREs and the military circuits. The page carries no date."
+  },
+  {
+   "id": "aneel-ckan-api",
+   "title": "ANEEL Dados Abertos CKAN v3 API",
+   "issuer": "ANEEL",
+   "tier": 1,
+   "status": "read",
+   "url": "https://dadosabertos.aneel.gov.br/api/3/action/",
+   "note": "Verified live 2026-12-30: datastore_search for resource 0591b8f6-fe54-437b-b72b-1aa2efd46e42 (144 tariff flag records, fields _id, DatGeracaoConjuntoDados, DatCompetencia, NomBandeiraAcionada, VlrAdicionalBandeira including ',00' for Verde) and package_search (id, name, title, notes, organization.title, num_resources, metadata_modified, license_title). Missing resource returns HTTP 404; invalid rows returns HTTP 409."
+  },
+  {
+   "id": "mcp-brasil-aneel",
+   "title": "mcp-brasil (MIT) endpoint discovery reference",
+   "issuer": "Mcp-Brasil",
+   "tier": 3,
+   "status": "cited",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "note": "Credited for endpoint discovery only; no code copied. Every URL and field verified live against dadosabertos.aneel.gov.br on 2026-12-30."
   }
  ]
 }

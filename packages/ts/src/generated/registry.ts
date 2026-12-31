@@ -12,10 +12,12 @@ import { entries as cfop } from "./registry/cfop.js";
 import { entries as cid10 } from "./registry/cid10.js";
 import { entries as classTrib } from "./registry/classTrib.js";
 import { entries as cnae } from "./registry/cnae.js";
+import { entries as cnesType } from "./registry/cnesType.js";
 import { entries as cnh } from "./registry/cnh.js";
 import { entries as cno } from "./registry/cno.js";
 import { entries as cnpj } from "./registry/cnpj.js";
 import { entries as cns } from "./registry/cns.js";
+import { entries as court } from "./registry/court.js";
 import { entries as cpf } from "./registry/cpf.js";
 import { entries as creditCard } from "./registry/creditCard.js";
 import { entries as csosn } from "./registry/csosn.js";
@@ -26,6 +28,7 @@ import { entries as currency } from "./registry/currency.js";
 import { entries as date } from "./registry/date.js";
 import { entries as documentScan } from "./registry/documentScan.js";
 import { entries as email } from "./registry/email.js";
+import { entries as freight } from "./registry/freight.js";
 import { entries as gtin } from "./registry/gtin.js";
 import { entries as iban } from "./registry/iban.js";
 import { entries as ibsCbs } from "./registry/ibsCbs.js";
@@ -46,6 +49,7 @@ import { entries as nfseDps } from "./registry/nfseDps.js";
 import { entries as nfseKey } from "./registry/nfseKey.js";
 import { entries as number } from "./registry/number.js";
 import { entries as passport } from "./registry/passport.js";
+import { entries as payroll } from "./registry/payroll.js";
 import { entries as phone } from "./registry/phone.js";
 import { entries as pis } from "./registry/pis.js";
 import { entries as pixAutomatic } from "./registry/pixAutomatic.js";
@@ -87,10 +91,12 @@ export const registry: Readonly<Record<string, Entry>> = {
   ...cid10,
   ...classTrib,
   ...cnae,
+  ...cnesType,
   ...cnh,
   ...cno,
   ...cnpj,
   ...cns,
+  ...court,
   ...cpf,
   ...creditCard,
   ...csosn,
@@ -101,6 +107,7 @@ export const registry: Readonly<Record<string, Entry>> = {
   ...date,
   ...documentScan,
   ...email,
+  ...freight,
   ...gtin,
   ...iban,
   ...ibsCbs,
@@ -121,6 +128,7 @@ export const registry: Readonly<Record<string, Entry>> = {
   ...nfseKey,
   ...number,
   ...passport,
+  ...payroll,
   ...phone,
   ...pis,
   ...pixAutomatic,

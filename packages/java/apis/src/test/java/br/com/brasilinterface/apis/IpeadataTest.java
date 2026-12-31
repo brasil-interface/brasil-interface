@@ -2,6 +2,7 @@ package br.com.brasilinterface.apis;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
@@ -103,6 +104,33 @@ final class IpeadataTest {
     String nullNumeric = "{\"value\":[" + FULL_META.replace("false", "null") + "]}";
     try (LocalServer server = new LocalServer(LocalServer.reply(ok(nullNumeric)))) {
       assertTrue(Ipeadata.getMetadata("S", at(server)).get().numeric().isEmpty());
+    }
+  }
+
+  /** BigDecimal needs minutes for these: its time is quadratic in the digits. */
+  @Test
+  void expandsLongDecimalsInTime() {
+    String digits = "9".repeat(1 << 20);
+    String zeros = "0".repeat(1 << 20);
+    assertTimeoutPreemptively(
+        Duration.ofSeconds(5),
+        () -> {
+          assertEquals("-" + digits, valueOf("-" + digits));
+          assertEquals("0." + digits, valueOf("0." + digits));
+          assertEquals("1" + zeros, valueOf("1" + zeros));
+          assertEquals("1", valueOf("1." + zeros));
+          assertEquals("0", valueOf("0." + zeros));
+        });
+  }
+
+  /** The value of a reply with this number. */
+  private static String valueOf(String number) throws Exception {
+    String payload =
+        "{\"value\":[{\"SERCODIGO\":\"S\",\"VALDATA\":\"1980-01-01\",\"VALVALOR\":"
+            + number
+            + ",\"NIVNOME\":\"\",\"TERCODIGO\":\"\"}]}";
+    try (LocalServer server = new LocalServer(LocalServer.reply(ok(payload)))) {
+      return Ipeadata.getValues("S", at(server)).get(0).value().orElseThrow();
     }
   }
 

@@ -3,7 +3,6 @@
 
 import contextlib
 import http.client
-import json
 import math
 import os
 import re
@@ -18,6 +17,7 @@ from datetime import UTC, datetime
 from typing import Final, cast
 
 from brasil_interface_apis._host import bracketed_host_ok, names_one_host
+from brasil_interface_apis._number import MINUS_ZERO, json_of
 from brasil_interface_apis.errors import ApiErrorKind, BrasilInterfaceApiError, bad_argument
 
 VERSION: Final = "1.1.0"
@@ -391,21 +391,6 @@ def get(client: Client, path: str, refusal: Refusal | None = None, attempt: int 
     return get(client, path, refusal, attempt + 1)
 
 
-@dataclass(frozen=True, slots=True)
-class JsonNumber:
-    """A JSON number that is not an integer, as the text it was written in (`1e-7` stays `1e-7`)."""
-
-    text: str
-
-
-def json_of(text: str) -> object:
-    """Return the JSON of a reply body, or None when it is not JSON. No reply shape accepts None."""
-    try:
-        return cast("object", json.loads(text, parse_float=JsonNumber))
-    except (ValueError, RecursionError):
-        return None
-
-
 def get_json(client: Client, path: str, refusal: Refusal | None = None) -> object:
     """Return the JSON of a 2xx reply. A 404 raises not_found."""
     reply = get(client, path, refusal)
@@ -481,6 +466,8 @@ def int_or_null(fn: str, raw: dict[str, object], name: str) -> int | None:
     value = field_of(fn, raw, name)
     if value is None:
         return None
+    if value == MINUS_ZERO:
+        return 0
     if type(value) is not int or not -MAX_SAFE_INTEGER <= value <= MAX_SAFE_INTEGER:
         raise mismatch(fn)
     return value

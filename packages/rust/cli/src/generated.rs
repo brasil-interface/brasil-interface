@@ -5,6 +5,7 @@ use crate::explain;
 use serde_json::Value;
 use std::sync::LazyLock;
 
+mod aneel;
 mod area_code;
 mod bank;
 mod bcb_focus;
@@ -25,10 +26,12 @@ mod cfop;
 mod cid10;
 mod class_trib;
 mod cnae;
+mod cnes_type;
 mod cnh;
 mod cno;
 mod cnpj;
 mod cns;
+mod court;
 mod cpf;
 mod credit_card;
 mod csosn;
@@ -39,6 +42,7 @@ mod currency;
 mod date;
 mod document_scan;
 mod email;
+mod freight;
 mod gtin;
 mod iban;
 mod ibge;
@@ -62,6 +66,7 @@ mod nfse_dps;
 mod nfse_key;
 mod number;
 mod passport;
+mod payroll;
 mod phone;
 mod pis;
 mod pix_automatic;
@@ -157,6 +162,7 @@ pub struct McpTool {
 }
 
 pub const DOMAINS: &[&[DomainSpec]] = &[
+    aneel::DOMAINS,
     area_code::DOMAINS,
     bank::DOMAINS,
     bcb_focus::DOMAINS,
@@ -177,10 +183,12 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     cid10::DOMAINS,
     class_trib::DOMAINS,
     cnae::DOMAINS,
+    cnes_type::DOMAINS,
     cnh::DOMAINS,
     cno::DOMAINS,
     cnpj::DOMAINS,
     cns::DOMAINS,
+    court::DOMAINS,
     cpf::DOMAINS,
     credit_card::DOMAINS,
     csosn::DOMAINS,
@@ -191,6 +199,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     date::DOMAINS,
     document_scan::DOMAINS,
     email::DOMAINS,
+    freight::DOMAINS,
     gtin::DOMAINS,
     iban::DOMAINS,
     ibge::DOMAINS,
@@ -214,6 +223,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     nfse_key::DOMAINS,
     number::DOMAINS,
     passport::DOMAINS,
+    payroll::DOMAINS,
     phone::DOMAINS,
     pis::DOMAINS,
     pix_automatic::DOMAINS,
@@ -242,6 +252,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
 ];
 
 pub const COMMANDS: &[&[CommandSpec]] = &[
+    aneel::COMMANDS,
     area_code::COMMANDS,
     bank::COMMANDS,
     bcb_focus::COMMANDS,
@@ -262,10 +273,12 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     cid10::COMMANDS,
     class_trib::COMMANDS,
     cnae::COMMANDS,
+    cnes_type::COMMANDS,
     cnh::COMMANDS,
     cno::COMMANDS,
     cnpj::COMMANDS,
     cns::COMMANDS,
+    court::COMMANDS,
     cpf::COMMANDS,
     credit_card::COMMANDS,
     csosn::COMMANDS,
@@ -276,6 +289,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     date::COMMANDS,
     document_scan::COMMANDS,
     email::COMMANDS,
+    freight::COMMANDS,
     gtin::COMMANDS,
     iban::COMMANDS,
     ibge::COMMANDS,
@@ -299,6 +313,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     nfse_key::COMMANDS,
     number::COMMANDS,
     passport::COMMANDS,
+    payroll::COMMANDS,
     phone::COMMANDS,
     pis::COMMANDS,
     pix_automatic::COMMANDS,
@@ -327,6 +342,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
 ];
 
 pub const MCP_MEMBERS: &[&[McpMember]] = &[
+    aneel::MCP_MEMBERS,
     area_code::MCP_MEMBERS,
     bank::MCP_MEMBERS,
     bcb_focus::MCP_MEMBERS,
@@ -347,10 +363,12 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     cid10::MCP_MEMBERS,
     class_trib::MCP_MEMBERS,
     cnae::MCP_MEMBERS,
+    cnes_type::MCP_MEMBERS,
     cnh::MCP_MEMBERS,
     cno::MCP_MEMBERS,
     cnpj::MCP_MEMBERS,
     cns::MCP_MEMBERS,
+    court::MCP_MEMBERS,
     cpf::MCP_MEMBERS,
     credit_card::MCP_MEMBERS,
     csosn::MCP_MEMBERS,
@@ -361,6 +379,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     date::MCP_MEMBERS,
     document_scan::MCP_MEMBERS,
     email::MCP_MEMBERS,
+    freight::MCP_MEMBERS,
     gtin::MCP_MEMBERS,
     iban::MCP_MEMBERS,
     ibge::MCP_MEMBERS,
@@ -384,6 +403,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     nfse_key::MCP_MEMBERS,
     number::MCP_MEMBERS,
     passport::MCP_MEMBERS,
+    payroll::MCP_MEMBERS,
     phone::MCP_MEMBERS,
     pis::MCP_MEMBERS,
     pix_automatic::MCP_MEMBERS,
@@ -513,6 +533,7 @@ fn mcp_tool(header: &McpHeader) -> McpTool {
 pub fn call(request: &Request) -> Result<Value, Failure> {
     let (domain, op) = request.id.split_once('.').unwrap_or((request.id, ""));
     match domain {
+        "aneel" => aneel::call(op, request),
         "areaCode" => area_code::call(op, request),
         "bank" => bank::call(op, request),
         "bcbFocus" => bcb_focus::call(op, request),
@@ -533,10 +554,12 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "cid10" => cid10::call(op, request),
         "classTrib" => class_trib::call(op, request),
         "cnae" => cnae::call(op, request),
+        "cnesType" => cnes_type::call(op, request),
         "cnh" => cnh::call(op, request),
         "cno" => cno::call(op, request),
         "cnpj" => cnpj::call(op, request),
         "cns" => cns::call(op, request),
+        "court" => court::call(op, request),
         "cpf" => cpf::call(op, request),
         "creditCard" => credit_card::call(op, request),
         "csosn" => csosn::call(op, request),
@@ -547,6 +570,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "date" => date::call(op, request),
         "documentScan" => document_scan::call(op, request),
         "email" => email::call(op, request),
+        "freight" => freight::call(op, request),
         "gtin" => gtin::call(op, request),
         "iban" => iban::call(op, request),
         "ibge" => ibge::call(op, request),
@@ -570,6 +594,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "nfseKey" => nfse_key::call(op, request),
         "number" => number::call(op, request),
         "passport" => passport::call(op, request),
+        "payroll" => payroll::call(op, request),
         "phone" => phone::call(op, request),
         "pis" => pis::call(op, request),
         "pixAutomatic" => pix_automatic::call(op, request),

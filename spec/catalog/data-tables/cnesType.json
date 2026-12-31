@@ -1,0 +1,16 @@
+{
+  "id": "data.cnesType",
+  "table": "CNES health facility types (39 rows: 2-digit zero-padded code and verbatim description)",
+  "sources": [
+    "ms-cnes-tipounidades"
+  ],
+  "licence": "Federal open public data (LAI Law 12.527/2011 / Decree 8.777/2016); no licence stated in the API response (DEC-750)",
+  "usedBy": [
+    "cnesType.*"
+  ],
+  "partialHolds": [],
+  "status": "ship",
+  "hold": null,
+  "doc": "written",
+  "provenance": "official"
+}

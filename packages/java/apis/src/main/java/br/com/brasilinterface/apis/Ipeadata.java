@@ -1,6 +1,5 @@
 package br.com.brasilinterface.apis;
 
-import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HexFormat;
@@ -207,6 +206,7 @@ public final class Ipeadata {
     }
     String text = number.text();
     int expIndex = Math.max(text.indexOf('e'), text.indexOf('E'));
+    int exp = 0;
     if (expIndex >= 0) {
       String expStr = text.substring(expIndex + 1);
       String expDigits =
@@ -214,13 +214,34 @@ public final class Ipeadata {
       if (expDigits.replaceFirst("^0+", "").length() > 4) {
         throw Http.mismatch(fn);
       }
-      int exp = Integer.parseInt(expStr);
+      exp = Integer.parseInt(expStr);
       if (exp < -MAX_EXP || exp > MAX_EXP) {
         throw Http.mismatch(fn);
       }
     }
-    BigDecimal bd = new BigDecimal(text).stripTrailingZeros();
-    return Optional.of(bd.signum() == 0 ? "0" : bd.toPlainString());
+    return Optional.of(plain(expIndex < 0 ? text : text.substring(0, expIndex), exp));
+  }
+
+  /** The number with no exponent and no spare zeros. BigDecimal takes minutes for a long one. */
+  private static String plain(String number, int exp) {
+    String sign = number.startsWith("-") ? "-" : "";
+    int dot = number.indexOf('.');
+    String digits = number.substring(sign.length()).replace(".", "");
+    int point = (dot < 0 ? number.length() : dot) - sign.length() + exp;
+    digits = "0".repeat(Math.max(0, -point)) + digits;
+    point = Math.max(0, point);
+    digits += "0".repeat(Math.max(0, point - digits.length()));
+    int start = 0;
+    while (start < point && digits.charAt(start) == '0') {
+      start++;
+    }
+    int end = digits.length();
+    while (end > point && digits.charAt(end - 1) == '0') {
+      end--;
+    }
+    String whole = start == point ? "0" : digits.substring(start, point);
+    String result = end == point ? whole : whole + "." + digits.substring(point, end);
+    return "0".equals(result) ? "0" : sign + result;
   }
 
   private static SeriesMetadata metadataOf(String fn, Object raw) {

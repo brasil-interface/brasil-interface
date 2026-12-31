@@ -13,9 +13,9 @@ final class BndesPins
     /** @return list<\Closure> */
     public static function check(): array
     {
-        /** @var \Closure(\BrasilInterface\Apis\DatasetSearchQuery, ?string=, int|float=, ?string=): (\BrasilInterface\Apis\DatasetPage) $bndesSearchDatasets */
+        /** @var \Closure(\BrasilInterface\Apis\BndesDatasetSearchQuery, ?string=, int|float=, ?string=): (\BrasilInterface\Apis\BndesDatasetPage) $bndesSearchDatasets */
         $bndesSearchDatasets = Bndes::searchDatasets(...);
-        /** @var \Closure(string, ?string=, int|float=, ?string=): (\BrasilInterface\Apis\Dataset|null) $bndesGetDataset */
+        /** @var \Closure(string, ?string=, int|float=, ?string=): (\BrasilInterface\Apis\BndesDataset|null) $bndesGetDataset */
         $bndesGetDataset = Bndes::getDataset(...);
         return [
             $bndesSearchDatasets,
