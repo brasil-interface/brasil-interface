@@ -160,6 +160,21 @@ fn rejects_impossible_dates_and_reads_san_othername() {
 }
 
 #[test]
+fn size_of_all_intermediates_is_limited_before_the_certificate_is_read() {
+    let mut opts = Options {
+        intermediates_pem: vec!["x".repeat(65_536); 8],
+        ..Default::default()
+    };
+    let err = inspect("not-a-pem", &opts).unwrap_err();
+    assert_eq!(err.kind, "invalid_input");
+    opts.intermediates_pem.push("x".to_string());
+    let err = inspect("not-a-pem", &opts).unwrap_err();
+    assert_eq!(err.kind, "invalid_argument");
+    assert_eq!(err.rule, "icpCertificate.R1");
+    assert_eq!(err.field, Some("intermediatesPem"));
+}
+
+#[test]
 fn root_over_the_pem_limit_is_ignored_as_a_malformed_one() {
     let (ca, leaf) = make_chain(
         "/CN=TEST-ONLY Holder of a long root",

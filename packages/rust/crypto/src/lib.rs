@@ -26,6 +26,8 @@ const OID_ICP_CPF_RESP: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.16.76
 const MAX_CHAIN_CAS: i32 = 3;
 /// icpCertificate.R1: the longest PEM text that is read.
 const MAX_PEM_CHARS: usize = 65_536;
+/// icpCertificate.R1: the most characters all entries of `intermediates_pem` can have together.
+const MAX_INTERMEDIATES_CHARS: usize = 524_288;
 /// The tag of an otherName in a SAN, and of the value in it: a constructed [0].
 const TAG_0: Tag = Tag::ContextSpecific {
     constructed: true,
@@ -79,6 +81,16 @@ pub fn inspect(cert_pem: &str, opts: &Options) -> Result<Info, Error> {
         None => None,
     };
     let purpose = opts.purpose.unwrap_or(Purpose::Any);
+    let chars = |pem: &String| pem.chars().count();
+    if opts.intermediates_pem.iter().map(chars).sum::<usize>() > MAX_INTERMEDIATES_CHARS {
+        return Err(Error {
+            kind: "invalid_argument",
+            function: "icpCertificate.inspect",
+            message: "intermediates_pem too long".to_string(),
+            rule: "icpCertificate.R1",
+            field: Some("intermediatesPem"),
+        });
+    }
 
     if !cert_pem.contains("BEGIN CERTIFICATE") {
         return Err(invalid_pem_err());
