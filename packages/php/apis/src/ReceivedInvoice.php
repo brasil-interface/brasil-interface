@@ -218,7 +218,7 @@ final class ReceivedInvoice
             throw self::refusal($fn, $field, $status, $field === 'afterNsu' ? self::positionAt($answer, 'ultNSU') : '');
         }
         $batch = Xml::elementAt($answer, ReceivedDocuments::NFE, 'loteDistDFeInt');
-        $zipped = $batch === null ? [] : Xml::childrenOf($batch, ReceivedDocuments::NFE, 'docZip');
+        $zipped = Xml::childrenOf($batch, ReceivedDocuments::NFE, 'docZip', self::PAGE_SIZE + 1);
         if ($zipped === [] || \count($zipped) > ($field === 'afterNsu' ? self::PAGE_SIZE : 1)) {
             throw self::badShape($fn);
         }

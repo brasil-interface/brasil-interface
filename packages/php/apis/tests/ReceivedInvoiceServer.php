@@ -12,15 +12,18 @@ final class ReceivedInvoiceServer
     /** @var resource */
     private $process;
 
-    /** @param string $own the certificate of the server and its key, in PEM, both invented in this run */
-    public function __construct(string $own, string $clientRoot)
+    /**
+     * @param string $own the certificate of the server and its key, in PEM, both invented in this run
+     * @param bool   $old whether it speaks TLS 1.1 alone
+     */
+    public function __construct(string $own, string $clientRoot, bool $old = false)
     {
         $this->folder = sys_get_temp_dir() . '/bi-received-' . bin2hex(random_bytes(6));
         mkdir($this->folder, 0o700);
         file_put_contents("{$this->folder}/own.pem", $own);
         file_put_contents("{$this->folder}/root.pem", $clientRoot);
         $quiet = ['file', '/dev/null', 'w'];
-        $process = proc_open([PHP_BINARY, __DIR__ . '/received-invoice-server.php', $this->folder], [['file', '/dev/null', 'r'], $quiet, $quiet], $pipes);
+        $process = proc_open([PHP_BINARY, __DIR__ . '/received-invoice-server.php', $this->folder, $old ? 'old' : 'new'], [['file', '/dev/null', 'r'], $quiet, $quiet], $pipes);
         if ($process === false) {
             throw new \RuntimeException('the loopback server did not start');
         }

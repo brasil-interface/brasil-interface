@@ -16,6 +16,8 @@ final class ReceivedDocuments
     public const NFE = 'http://www.portalfiscal.inf.br/nfe';
     /** After gzip (receivedInvoice.R4). */
     private const MAX_DOCUMENT = Http::MEBIBYTE;
+    /** The `<` of a document (receivedInvoice.R5). */
+    private const MAX_TAGS = 150000;
     /** The bytes given to zlib at a time: they can become a thousand times as many. */
     private const CHUNK = 4096;
     private const KEY = '/\A[0-9]{6}[0-9A-Z]{12}[0-9]{26}\z/';
@@ -35,7 +37,7 @@ final class ReceivedDocuments
         $nsu = $zipped->getAttribute('NSU');
         $schema = $zipped->getAttribute('schema');
         $xml = self::unzipped((string) Xml::textOf($zipped));
-        $root = $xml === null ? null : Xml::rootOf($xml);
+        $root = $xml === null ? null : Xml::rootOf($xml, self::MAX_TAGS);
         if ($root === null) {
             return new ReceivedDocument($nsu, $schema, 'unreadable', $xml);
         }
@@ -135,7 +137,7 @@ final class ReceivedDocuments
     /** The CNPJ or the CPF. A layout has one of them, so both is a field that comes twice. */
     private static function taxIdAt(?Element $start): ?string
     {
-        $found = $start === null ? [] : [...Xml::childrenOf($start, self::NFE, 'CNPJ'), ...Xml::childrenOf($start, self::NFE, 'CPF')];
+        $found = [...Xml::childrenOf($start, self::NFE, 'CNPJ'), ...Xml::childrenOf($start, self::NFE, 'CPF')];
         $text = \count($found) === 1 ? Xml::textOf($found[0]) : null;
 
         return $text === '' ? null : $text;

@@ -74,10 +74,10 @@ final class ClientCertificate
      */
     public static function curlOptions(string $fn, #[\SensitiveParameter] array $certificates, #[\SensitiveParameter] string $key, ?array $roots): array
     {
-        if (!\openssl_x509_check_private_key($certificates[0], $key)) {
+        if (!self::signsFor($certificates[0], $key)) {
             throw BrasilInterfaceApiException::badArgument($fn, 'privateKeyPem', self::RULE, 'privateKeyPem is not the key of certificatePem');
         }
-        self::requireMemory($fn, \curl_version(), \getenv('SSLKEYLOGFILE'));
+        self::requireMemory($fn, \curl_version(), self::logsSecrets(\getenv('SSLKEYLOGFILE'), @\file_get_contents('/proc/self/environ')));
 
         return [
             CURLOPT_SSLCERT_BLOB => \implode("\n", $certificates),
@@ -92,17 +92,36 @@ final class ClientCertificate
         ] + ($roots === null ? [] : [CURLOPT_CAINFO_BLOB => \implode("\n", $roots), CURLOPT_CAPATH => '/dev/null']);
     }
 
+    /** Whether the key signs for the certificate. openssl_x509_check_private_key() compares the public parts alone. */
+    private static function signsFor(string $certificate, #[\SensitiveParameter] string $key): bool
+    {
+        // 0 is the digest that OpenSSL has for the kind of key: Ed25519 and Ed448 have none.
+        return @\openssl_sign(self::RULE, $signature, $key, 0) && \is_string($signature)
+            && @\openssl_verify(self::RULE, $signature, $certificate, 0) === 1;
+    }
+
+    /**
+     * Whether curl may write the secrets of the TLS: it reads SSLKEYLOGFILE when PHP starts, and nothing here can stop it.
+     * putenv() does not change what the process began with, which Linux keeps.
+     *
+     * @param string|false $now     the variable, or false without it
+     * @param string|false $started the environment that the process began with, or false when it is not known
+     */
+    public static function logsSecrets(string|false $now, #[\SensitiveParameter] string|false $started): bool
+    {
+        return ($now !== false && $now !== '') || \preg_match('/(?:\A|\0)SSLKEYLOGFILE=[^\0]/', (string) $started) === 1;
+    }
+
     /**
      * Refuses a curl that takes a certificate only from a file, or that would write the secrets of the TLS to one
      * (receivedInvoice.R10).
      *
-     * @param array<mixed>|false $curl   what curl_version() gives
-     * @param string|false               $keyLog the variable SSLKEYLOGFILE: curl reads it when PHP starts, and nothing here can stop it
+     * @param array<mixed>|false $curl what curl_version() gives
      */
-    public static function requireMemory(string $fn, array|false $curl, string|false $keyLog): void
+    public static function requireMemory(string $fn, array|false $curl, bool $logsSecrets): void
     {
-        if ($keyLog !== false && $keyLog !== '') {
-            throw new BrasilInterfaceApiException(ApiErrorKind::Network, $fn, "{$fn}: unset SSLKEYLOGFILE, or curl writes the secrets of the TLS to it", rule: 'C-ERR-2');
+        if ($logsSecrets) {
+            throw new BrasilInterfaceApiException(ApiErrorKind::Network, $fn, "{$fn}: start PHP without SSLKEYLOGFILE, or curl writes the secrets of the TLS to it", rule: 'C-ERR-2');
         }
         $version = $curl['version_number'] ?? 0;
         $tls = $curl['ssl_version'] ?? '';

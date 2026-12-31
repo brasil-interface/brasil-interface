@@ -58,8 +58,16 @@ $page->lastNsu; // keep it: it is the next $lastNsu
 ```
 
 When `hasMore` is false, wait one hour: an earlier call blocks the CNPJ. The key goes to curl from memory, never through a
-file, so `ext-curl` needs libcurl 7.77 or later with OpenSSL, and a call fails while `SSLKEYLOGFILE` is set. Nothing is
+file, so `ext-curl` needs libcurl 7.77 or later with OpenSSL, and a call fails when PHP started with `SSLKEYLOGFILE` set. Nothing is
 retried. The rules, and how to turn a `.pfx` into PEM, are in `spec/domains/receivedInvoice`.
+
+Two things the library cannot stop:
+
+- **`SSLKEYLOGFILE` in PHP-FPM.** When this variable is set for the FPM service, `curl` writes the secrets of each connection
+  to that file, and whoever has them can read a recorded connection. With `clear_env` on (the default) the library does not
+  see the variable. Take it out of the service (its systemd unit or container), start FPM again, and delete the file.
+- **`var_export` and a cast to array** of a request show the private key. `var_dump`, `print_r` and `json_encode` hide it, and
+  `serialize` fails.
 
 Every other function takes the client options by name: `baseUrl` (a final `/` is dropped), `timeout` in seconds
 (default 10, `0` or less is `invalid_argument`) and `userAgent` (default `brasil-interface/<version>`).
