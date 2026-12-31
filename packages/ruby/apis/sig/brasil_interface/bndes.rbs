@@ -2,15 +2,15 @@
 
 module BrasilInterface
   module Bndes
-    class DatasetSearchQuery < Data
+    class BndesDatasetSearchQuery < Data
       attr_reader query: String
       attr_reader page: Integer?
 
-      def self.new: (query: String, ?page: Integer?) -> DatasetSearchQuery
+      def self.new: (query: String, ?page: Integer?) -> BndesDatasetSearchQuery
       def initialize: (query: String, ?page: Integer?) -> void
     end
 
-    class DatasetSummary < Data
+    class BndesDatasetSummary < Data
       attr_reader id: String
       attr_reader name: String
       attr_reader title: String
@@ -20,17 +20,17 @@ module BrasilInterface
       attr_reader modified_at: String?
       attr_reader resource_count: Integer
 
-      def self.new: (id: String, name: String, title: String, notes: String?, link: String?, organization: String?, modified_at: String?, resource_count: Integer) -> DatasetSummary
+      def self.new: (id: String, name: String, title: String, notes: String?, link: String?, organization: String?, modified_at: String?, resource_count: Integer) -> BndesDatasetSummary
     end
 
-    class DatasetPage < Data
-      attr_reader items: Array[DatasetSummary]
+    class BndesDatasetPage < Data
+      attr_reader items: Array[BndesDatasetSummary]
       attr_reader has_more: bool
 
-      def self.new: (items: Array[DatasetSummary], has_more: bool) -> DatasetPage
+      def self.new: (items: Array[BndesDatasetSummary], has_more: bool) -> BndesDatasetPage
     end
 
-    class DatasetResource < Data
+    class BndesDatasetResource < Data
       attr_reader id: String
       attr_reader name: String
       attr_reader format: String
@@ -39,10 +39,10 @@ module BrasilInterface
       attr_reader size: Integer?
       attr_reader last_modified: String?
 
-      def self.new: (id: String, name: String, format: String, resource_link: String?, description: String?, size: Integer?, last_modified: String?) -> DatasetResource
+      def self.new: (id: String, name: String, format: String, resource_link: String?, description: String?, size: Integer?, last_modified: String?) -> BndesDatasetResource
     end
 
-    class Dataset < Data
+    class BndesDataset < Data
       attr_reader id: String
       attr_reader name: String
       attr_reader title: String
@@ -52,9 +52,9 @@ module BrasilInterface
       attr_reader license_title: String?
       attr_reader modified_at: String?
       attr_reader tags: Array[String]
-      attr_reader resources: Array[DatasetResource]
+      attr_reader resources: Array[BndesDatasetResource]
 
-      def self.new: (id: String, name: String, title: String, notes: String?, link: String?, organization: String?, license_title: String?, modified_at: String?, tags: Array[String], resources: Array[DatasetResource]) -> Dataset
+      def self.new: (id: String, name: String, title: String, notes: String?, link: String?, organization: String?, license_title: String?, modified_at: String?, tags: Array[String], resources: Array[BndesDatasetResource]) -> BndesDataset
     end
 
     BASE_URL: String
@@ -62,7 +62,7 @@ module BrasilInterface
     COUNT_MAX: Integer
     MAX_PAGE: Integer
 
-    def self?.search_datasets: (DatasetSearchQuery query, ?base_url: String?, ?timeout: Numeric, ?user_agent: String?) -> DatasetPage
-    def self?.get_dataset: (String name, ?base_url: String?, ?timeout: Numeric, ?user_agent: String?) -> Dataset?
+    def self?.search_datasets: (BndesDatasetSearchQuery query, ?base_url: String?, ?timeout: Numeric, ?user_agent: String?) -> BndesDatasetPage
+    def self?.get_dataset: (String name, ?base_url: String?, ?timeout: Numeric, ?user_agent: String?) -> BndesDataset?
   end
 end

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace BrasilInterface\Apis;
 
-/** One resource inside a Dataset (bndes.R5). */
-final readonly class DatasetResource
+/** One resource inside a BndesDataset (bndes.R5). */
+final readonly class BndesDatasetResource
 {
     public function __construct(
         public string $id,

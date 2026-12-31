@@ -14,7 +14,7 @@ final class BndesRegistry
     public static function calls(): array
     {
         return [
-            'bndes.searchDatasets' => static fn(array $args, array $options): mixed => Bndes::searchDatasets(baseUrl: \BrasilInterface\Apis\Generated\Readers::optionalText('bndes.searchDatasets', $options, 'baseUrl', null), timeout: \BrasilInterface\Apis\Generated\Readers::seconds('bndes.searchDatasets', $options, 'timeout', 10), userAgent: \BrasilInterface\Apis\Generated\Readers::optionalText('bndes.searchDatasets', $options, 'userAgent', null), query: self::datasetSearchQuery('bndes.searchDatasets', 'query', $args[0])),
+            'bndes.searchDatasets' => static fn(array $args, array $options): mixed => Bndes::searchDatasets(baseUrl: \BrasilInterface\Apis\Generated\Readers::optionalText('bndes.searchDatasets', $options, 'baseUrl', null), timeout: \BrasilInterface\Apis\Generated\Readers::seconds('bndes.searchDatasets', $options, 'timeout', 10), userAgent: \BrasilInterface\Apis\Generated\Readers::optionalText('bndes.searchDatasets', $options, 'userAgent', null), query: self::bndesDatasetSearchQuery('bndes.searchDatasets', 'query', $args[0])),
             'bndes.getDataset' => static fn(array $args, array $options): mixed => Bndes::getDataset(baseUrl: \BrasilInterface\Apis\Generated\Readers::optionalText('bndes.getDataset', $options, 'baseUrl', null), timeout: \BrasilInterface\Apis\Generated\Readers::seconds('bndes.getDataset', $options, 'timeout', 10), userAgent: \BrasilInterface\Apis\Generated\Readers::optionalText('bndes.getDataset', $options, 'userAgent', null), name: \BrasilInterface\Apis\Generated\Readers::argText('name', $args[0])),
         ];
     }
@@ -37,7 +37,7 @@ final class BndesRegistry
         ];
     }
 
-    private static function datasetSearchQuery(string $fn, string $arg, mixed $json): \BrasilInterface\Apis\DatasetSearchQuery
+    private static function bndesDatasetSearchQuery(string $fn, string $arg, mixed $json): \BrasilInterface\Apis\BndesDatasetSearchQuery
     {
         if (!$json instanceof \stdClass) {
             throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $arg, "bndes.R1", "{$arg} must be an object");
@@ -49,7 +49,7 @@ final class BndesRegistry
             throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $key, "C-OPT-1", "unknown field {$key}");
         }
 
-        return new \BrasilInterface\Apis\DatasetSearchQuery(
+        return new \BrasilInterface\Apis\BndesDatasetSearchQuery(
             query: \BrasilInterface\Apis\Generated\Readers::requiredField($fn, $given, 'query', 'bndes.R1'),
             page: \BrasilInterface\Apis\Generated\Readers::optionalIntField($fn, $given, 'page', 'bndes.R1'),
         );
