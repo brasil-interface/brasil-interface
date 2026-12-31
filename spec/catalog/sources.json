@@ -1430,6 +1430,15 @@
    "note": "Official name of SGS 11 from the BCB SGS web service: daily, unit '% a.d.'. Read 2026-12-23; the request and reply are saved as evidence."
   },
   {
+   "id": "transferegov-especiais-openapi",
+   "title": "TransfereGov Transferências Especiais OpenAPI (PostgREST 11.2.0)",
+   "issuer": "MGI",
+   "tier": 1,
+   "status": "read",
+   "url": "https://api.transferegov.gestao.gov.br/transferenciasespeciais/",
+   "note": "Official OpenAPI schema for /transferenciasespeciais/plano_acao_especial (EC 105/2019, art. 166-A). Subset saved on 2026-12-30. Endpoint discovery credited to github.com/Mcp-Brasil/mcp-brasil (MIT); no code copied."
+  },
+  {
    "id": "cte-moc-400",
    "title": "MOC CT-e 4.00, Visão Geral",
    "issuer": "ENCAT/CONFAZ",

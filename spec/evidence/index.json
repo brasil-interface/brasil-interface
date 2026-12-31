@@ -2658,6 +2658,23 @@
    ]
   },
   {
+   "id": "transferegov-especiais-openapi",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "note": "Swagger 2.0 metadata and /plano_acao_especial path, definition and parameters from the official PostgREST OpenAPI endpoint.",
+   "parts": [
+    {
+     "url": "https://api.transferegov.gestao.gov.br/transferenciasespeciais/",
+     "sha256": "379d9557366b9a89723f1e5048d8a2d46434b42fd2b07170e122edfb6af7c71b",
+     "format": "json",
+     "files": [
+      "transferegov-especiais-openapi.json"
+     ],
+     "original": "transferegov-especiais-openapi.json"
+    }
+   ]
+  },
+  {
    "id": "cte-moc-400",
    "status": "present",
    "fetched": "2026-12-29",

@@ -49,7 +49,7 @@ tce_sp.RevenueQuery _revenueQuery(Object? value, String fn) {
 final Map<String, Entry> tceSpEntries = {
   'tceSp.listMunicipalities': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final result = await tce_sp.listMunicipalities(
       baseUrl: baseUrl,
@@ -60,7 +60,7 @@ final Map<String, Entry> tceSpEntries = {
   },
   'tceSp.listRevenues': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = _revenueQuery(a[0], 'tceSp.listRevenues');
     final result = await tce_sp.listRevenues(

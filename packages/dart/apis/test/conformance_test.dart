@@ -53,6 +53,7 @@ List<Map<String, Object?>> _loadCases() {
       'siconfi',
       'tceSp',
       'tcu',
+      'transferegov',
     ],
     'tools/replay/cases': [
       'bcbSgs',
@@ -66,6 +67,7 @@ List<Map<String, Object?>> _loadCases() {
       'siconfi',
       'tceSp',
       'tcu',
+      'transferegov',
     ],
   };
   for (final dir in stems.keys) {

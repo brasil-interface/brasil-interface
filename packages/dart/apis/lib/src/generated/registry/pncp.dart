@@ -71,7 +71,7 @@ pncp.TenderQuery _tenderQuery(Object? value, String fn) {
 final Map<String, Entry> pncpEntries = {
   'pncp.listTenders': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = _tenderQuery(a[0], 'pncp.listTenders');
     final result = await pncp.listTenders(
@@ -84,7 +84,7 @@ final Map<String, Entry> pncpEntries = {
   },
   'pncp.getOrgan': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = readText(a, 0);
     final result = await pncp.getOrgan(

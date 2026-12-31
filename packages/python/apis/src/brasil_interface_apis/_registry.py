@@ -23,6 +23,7 @@ from brasil_interface_apis import (
     _registry_siconfi,
     _registry_tce_sp,
     _registry_tcu,
+    _registry_transferegov,
 )
 
 
@@ -52,4 +53,5 @@ REGISTRY: Final[Mapping[str, Entry]] = {
     **{k: Entry(*v) for k, v in _registry_siconfi.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_tce_sp.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_tcu.ENTRIES.items()},
+    **{k: Entry(*v) for k, v in _registry_transferegov.ENTRIES.items()},
 }

@@ -25,7 +25,8 @@ defmodule BrasilInterface.Apis.ConformanceTest do
       "senado",
       "siconfi",
       "tceSp",
-      "tcu"
+      "tcu",
+      "transferegov"
     ],
     "tools/replay/cases" => [
       "bcbFocus",
@@ -40,7 +41,8 @@ defmodule BrasilInterface.Apis.ConformanceTest do
       "senado",
       "siconfi",
       "tceSp",
-      "tcu"
+      "tcu",
+      "transferegov"
     ]
   }
 

@@ -15,6 +15,7 @@ import { entries as senado } from "./registry/senado.js";
 import { entries as siconfi } from "./registry/siconfi.js";
 import { entries as tceSp } from "./registry/tceSp.js";
 import { entries as tcu } from "./registry/tcu.js";
+import { entries as transferegov } from "./registry/transferegov.js";
 
 /** One function: its number of arguments, its option names (another key is refused) and its call. */
 export interface Entry {
@@ -40,4 +41,5 @@ export const registry: Readonly<Record<string, Entry>> = {
   ...siconfi,
   ...tceSp,
   ...tcu,
+  ...transferegov,
 };

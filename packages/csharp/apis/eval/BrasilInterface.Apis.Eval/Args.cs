@@ -30,7 +30,11 @@ internal static class Args
     /// </summary>
     internal static long Whole(JsonElement request, int index)
     {
-        JsonElement value = request.GetProperty("args")[index];
+        return AsWhole(request.GetProperty("args")[index]);
+    }
+
+    private static long AsWhole(JsonElement value)
+    {
         if (value.ValueKind != JsonValueKind.Number)
         {
             return -1;
@@ -65,8 +69,17 @@ internal static class Args
     private static readonly JsonSerializerOptions RecordJson = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false), new WholeNumber() },
     };
+
+    /// <summary>An integer field of a record, read as an integer argument is: <c>2.0</c> is 2 (DEC-336).</summary>
+    private sealed class WholeNumber : JsonConverter<long>
+    {
+        public override long Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+            AsWhole(JsonElement.ParseValue(ref reader));
+
+        public override void Write(Utf8JsonWriter writer, long value, JsonSerializerOptions options) => writer.WriteNumberValue(value);
+    }
 
     /// <summary>Reads a record argument by spec field name, rejecting undeclared keys (C-OPT-1). A wrong field is `rule`, or its own of `fieldRules`.</summary>
     internal static T? Record<T>(JsonElement request, int index, string rule, params (string Field, string Rule)[] fieldRules)

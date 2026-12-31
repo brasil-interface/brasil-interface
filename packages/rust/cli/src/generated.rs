@@ -82,6 +82,7 @@ mod tce_sp;
 mod tcu;
 mod test_person;
 mod text;
+mod transferegov;
 mod vin;
 mod voter_id;
 
@@ -231,6 +232,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     tcu::DOMAINS,
     test_person::DOMAINS,
     text::DOMAINS,
+    transferegov::DOMAINS,
     vin::DOMAINS,
     voter_id::DOMAINS,
 ];
@@ -313,6 +315,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     tcu::COMMANDS,
     test_person::COMMANDS,
     text::COMMANDS,
+    transferegov::COMMANDS,
     vin::COMMANDS,
     voter_id::COMMANDS,
 ];
@@ -395,6 +398,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     tcu::MCP_MEMBERS,
     test_person::MCP_MEMBERS,
     text::MCP_MEMBERS,
+    transferegov::MCP_MEMBERS,
     vin::MCP_MEMBERS,
     voter_id::MCP_MEMBERS,
 ];
@@ -578,6 +582,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "tcu" => tcu::call(op, request),
         "testPerson" => test_person::call(op, request),
         "text" => text::call(op, request),
+        "transferegov" => transferegov::call(op, request),
         "vin" => vin::call(op, request),
         "voterId" => voter_id::call(op, request),
         _ => Err(request.unknown()),

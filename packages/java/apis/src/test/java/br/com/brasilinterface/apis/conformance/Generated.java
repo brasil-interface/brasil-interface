@@ -30,6 +30,7 @@ final class Generated {
       case "siconfi" -> GeneratedSiconfi.dispatch(fn, args, o);
       case "tceSp" -> GeneratedTceSp.dispatch(fn, args, o);
       case "tcu" -> GeneratedTcu.dispatch(fn, args, o);
+      case "transferegov" -> GeneratedTransferegov.dispatch(fn, args, o);
       default -> throw new IllegalArgumentException("unknown function: " + fn);
     };
   }
@@ -53,6 +54,7 @@ final class Generated {
       case "siconfi" -> GeneratedSiconfi.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "tceSp" -> GeneratedTceSp.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "tcu" -> GeneratedTcu.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "transferegov" -> GeneratedTransferegov.OPTION_KEYS.getOrDefault(fn, Set.of());
       default -> Set.of();
     };
   }
@@ -76,6 +78,7 @@ final class Generated {
       case "siconfi" -> Optional.ofNullable(GeneratedSiconfi.PARAMS.get(fn));
       case "tceSp" -> Optional.ofNullable(GeneratedTceSp.PARAMS.get(fn));
       case "tcu" -> Optional.ofNullable(GeneratedTcu.PARAMS.get(fn));
+      case "transferegov" -> Optional.ofNullable(GeneratedTransferegov.PARAMS.get(fn));
       default -> Optional.empty();
     };
   }

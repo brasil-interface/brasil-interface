@@ -77,6 +77,20 @@ final class RespondTest extends TestCase
         }
     }
 
+    public function testAListInPlaceOfTheRecordIsRefusedNamingTheArgument(): void
+    {
+        self::assertSame(
+            ['error' => [
+                'kind' => 'invalid_argument',
+                'function' => 'transferegov.listActionPlans',
+                'message' => 'transferegov.listActionPlans: query must be an object',
+                'rule' => 'transferegov.R1',
+                'field' => 'query',
+            ]],
+            Respond::line('{"fn":"transferegov.listActionPlans","args":[[2024.0]]}'),
+        );
+    }
+
     public function testAnUndeclaredOptionIsInvalidArgumentNamingTheKey(): void
     {
         self::assertSame(

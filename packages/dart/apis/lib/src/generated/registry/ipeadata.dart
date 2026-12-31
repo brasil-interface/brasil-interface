@@ -44,7 +44,7 @@ Map<String, Object?> _jsonSeriesValue(ipeadata.SeriesValue r) => {
 final Map<String, Entry> ipeadataEntries = {
   'ipeadata.getMetadata': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = readText(a, 0);
     final result = await ipeadata.getMetadata(
@@ -57,7 +57,7 @@ final Map<String, Entry> ipeadataEntries = {
   },
   'ipeadata.getValues': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = readText(a, 0);
     final result = await ipeadata.getValues(

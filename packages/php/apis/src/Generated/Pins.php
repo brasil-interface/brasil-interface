@@ -29,6 +29,7 @@ final class Pins
             ...SiconfiPins::check(),
             ...TceSpPins::check(),
             ...TcuPins::check(),
+            ...TransferegovPins::check(),
         ];
     }
 }

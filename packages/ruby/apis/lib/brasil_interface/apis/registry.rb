@@ -24,6 +24,7 @@ require_relative "registry/senado"
 require_relative "registry/siconfi"
 require_relative "registry/tce_sp"
 require_relative "registry/tcu"
+require_relative "registry/transferegov"
 
 module BrasilInterface
   module Apis

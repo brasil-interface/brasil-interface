@@ -32,6 +32,7 @@ const FILES = [
     "siconfi",
     "tceSp",
     "tcu",
+    "transferegov",
   ].map((stem) => `spec/cases/${stem}.json`),
   ...[
     "bcbFocus",
@@ -47,6 +48,7 @@ const FILES = [
     "siconfi",
     "tceSp",
     "tcu",
+    "transferegov",
   ].map((stem) => `tools/replay/cases/${stem}.json`),
 ];
 const cases = FILES.flatMap(

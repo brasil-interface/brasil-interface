@@ -2,7 +2,7 @@
 //! stalls after its headers, a body cut before its last chunk, two Retry-After headers, a byte order mark.
 
 use brasil_interface_apis::{
-    ApiErrorKind, ClientOptions, bcb_focus, bcb_ptax, brasil_api, cep, ibge, ipeadata, tcu,
+    ApiErrorKind, ClientOptions, bcb_focus, bcb_ptax, bndes, brasil_api, cep, ibge, ipeadata, tcu,
 };
 use std::error::Error;
 use std::io::{BufRead, BufReader, Write};
@@ -181,6 +181,19 @@ fn a_value_over_256_code_points_is_refused_before_the_trim_and_any_request() -> 
         (error.kind, error.rule),
         (ApiErrorKind::InvalidArgument, "bcbFocus.R1")
     );
+    let relative = ClientOptions {
+        base_url: Some("/relative".to_owned()),
+        ..ClientOptions::default()
+    };
+    assert!(bcb_focus::get_expectations_with("IPCA", relative.clone()).is_err());
+    assert!(bcb_ptax::get_rate_with("USD", "2024-03-15", relative.clone()).is_err());
+    assert!(
+        brasil_interface_apis::transferegov::list_action_plans_with(
+            &brasil_interface_apis::transferegov::ActionPlanQuery::default(),
+            relative
+        )
+        .is_err()
+    );
     let city = "x".repeat(257);
     let error = cep::get_info_by_address_with("SP", &city, "Paulista", at(address))
         .err()
@@ -194,6 +207,30 @@ fn a_value_over_256_code_points_is_refused_before_the_trim_and_any_request() -> 
         "a value over the cap reached the network"
     );
     Ok(())
+}
+
+/// The command line refuses a zero timeout itself, so the shared cases do not reach the library's own check.
+#[test]
+fn a_zero_timeout_is_refused_before_the_arguments() {
+    let zero = || ClientOptions {
+        timeout: Some(Duration::ZERO),
+        ..ClientOptions::default()
+    };
+    let query = bndes::DatasetSearchQuery {
+        query: String::new(),
+        page: None,
+    };
+    let errors = [
+        bndes::search_datasets_with(&query, zero()).err(),
+        bndes::get_dataset_with("", zero()).err(),
+        ipeadata::get_metadata_with("", zero()).err(),
+        ipeadata::get_values_with("", zero()).err(),
+        tcu::list_rulings_with(-1, 1, zero()).err(),
+        tcu::list_debarred_companies_with(zero()).err(),
+    ];
+    for error in errors {
+        assert_eq!(error.map(|e| e.rule), Some("C-NET-2"));
+    }
 }
 
 #[test]

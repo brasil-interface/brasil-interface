@@ -14,6 +14,7 @@ export * as tcu from "./domains/tcu.js";
 export * as pncp from "./domains/pncp.js";
 export * as tceSp from "./domains/tceSp.js";
 export * as ibgeSidra from "./domains/ibgeSidra.js";
+export * as transferegov from "./domains/transferegov.js";
 export { type ApiErrorKind, BrasilInterfaceApiError } from "./errors.js";
 export type { ClientOptions } from "./http.js";
 

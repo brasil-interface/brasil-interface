@@ -127,6 +127,9 @@ func clientOpt(key string, v any) (apis.Option, error) {
 		if !ok {
 			return nil, invalidArgError{field: key, rule: optionRule, message: "option is not a number"}
 		}
+		if secs <= 0 { // refused here too: the options are checked before the arguments (C-SIG-12)
+			return nil, invalidArgError{field: key, rule: "C-NET-2", message: "timeout must be above 0"}
+		}
 		return apis.WithTimeout(seconds(secs)), nil
 	}
 }

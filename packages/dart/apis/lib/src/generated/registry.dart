@@ -16,6 +16,7 @@ import 'package:brasil_interface_apis/src/generated/registry/senado.dart';
 import 'package:brasil_interface_apis/src/generated/registry/siconfi.dart';
 import 'package:brasil_interface_apis/src/generated/registry/tce_sp.dart';
 import 'package:brasil_interface_apis/src/generated/registry/tcu.dart';
+import 'package:brasil_interface_apis/src/generated/registry/transferegov.dart';
 
 /// One eval call: the JSON arguments and options in, the result out.
 typedef Entry = Future<Object?> Function(List<Object?> a, Options o);
@@ -59,6 +60,7 @@ const Map<String, List<String>> declared = {
   ...siconfiDeclared,
   ...tceSpDeclared,
   ...tcuDeclared,
+  ...transferegovDeclared,
 };
 
 /// The arguments of each function, in order.
@@ -79,6 +81,7 @@ const Map<String, List<String>> params = {
   ...siconfiParams,
   ...tceSpParams,
   ...tcuParams,
+  ...transferegovParams,
 };
 
 /// Argument [index] is not text, which a Dart `String` cannot hold (C-NORM-1).
@@ -111,9 +114,17 @@ String readUf(List<Object?> a, int i) {
 /// function takes, so the library's own rule answers (DEC-336).
 int readInt(Object? value) => switch (value) {
   final int whole => whole,
-  final double real when real == real.truncateToDouble() => real.toInt(),
+  final double real when real % 1 == 0 => real.toInt(),
   _ => -1,
 };
+
+/// Option [key], a time in seconds above 0. It is refused here, before the
+/// arguments are read (C-NET-2, C-SIG-12).
+Duration readSeconds(Options o, String key, int fallback) {
+  final seconds = o.read(key, fallback);
+  if (seconds > 0) return Duration(seconds: seconds);
+  throw badArgument(o.fn, key, 'C-NET-2', '$key must be above 0');
+}
 
 /// The record argument [name] of [fn]. One that is not an object breaks [rule].
 Map<String, Object?> readRecord(
@@ -126,9 +137,11 @@ Map<String, Object?> readRecord(
     : throw badArgument(fn, name, rule, 'not an object');
 
 /// Field [key] of a record argument of [fn]. One that is not a [T] breaks
-/// [rule]: missing or null when it is required, or not text.
+/// [rule]: missing or null when it is required, or not text. A whole number
+/// written `2.0` is an int (DEC-336).
 T readField<T>(Map<String, Object?> r, String key, String fn, String rule) {
-  final value = r[key];
+  final raw = r[key];
+  final value = raw is double ? readInt(raw) : raw;
   if (value is T) return value;
   throw badArgument(fn, key, rule, 'bad $key');
 }
@@ -183,4 +196,5 @@ final Map<String, Entry> registry = {
   ...siconfiEntries,
   ...tceSpEntries,
   ...tcuEntries,
+  ...transferegovEntries,
 };
