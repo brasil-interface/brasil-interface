@@ -22,6 +22,9 @@ module BrasilInterface
       MAX_NAMESPACES = 1000
       MAX_QUOTES = 2000
       MAX_DEPTH = 100
+      # A namespace over 256 characters as it is written, whether it is used or not. REXML hashes it for each attribute with its
+      # prefix. The name has no space, so the time grows with the text alone.
+      LONG_NAMESPACE = /\sxmlns(?::[^\s=]*+)?\s*+=\s*+(?:"[^"]{257}|'[^']{257})/
       NONE = Array.new(0).freeze
       XML_NAMESPACE = "http://www.w3.org/XML/1998/namespace"
       # A `&` that begins none of the references XML has without a DOCTYPE. REXML leaves it in the text.
@@ -47,7 +50,8 @@ module BrasilInterface
       # Whether a text is over a limit. The split stops at the limit, as the text may have 16 MiB (receivedInvoice.R5).
       def hostile?(text, max_tags)
         text.count("<") > max_tags || text.split("xmlns", MAX_NAMESPACES + 2).length > MAX_NAMESPACES + 1 ||
-          text.each_line("<").any? { |piece| piece.count(%("')) > MAX_QUOTES }
+          text.each_line("<").any? { |piece| piece.count(%("')) > MAX_QUOTES } ||
+          text.match?(LONG_NAMESPACE)
       end
 
       # Adds the elements of a document to `top`. The uris of each prefix are a stack, so the time does not grow with the depth.
