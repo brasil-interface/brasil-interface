@@ -19,6 +19,7 @@ final class Registry
             ...CepRegistry::calls(),
             ...IbgeRegistry::calls(),
             ...IpeadataRegistry::calls(),
+            ...SenadoRegistry::calls(),
             ...SiconfiRegistry::calls(),
         ];
     }
@@ -34,6 +35,7 @@ final class Registry
             ...CepRegistry::options(),
             ...IbgeRegistry::options(),
             ...IpeadataRegistry::options(),
+            ...SenadoRegistry::options(),
             ...SiconfiRegistry::options(),
         ];
     }
@@ -66,6 +68,7 @@ final class Registry
             ...CepRegistry::params(),
             ...IbgeRegistry::params(),
             ...IpeadataRegistry::params(),
+            ...SenadoRegistry::params(),
             ...SiconfiRegistry::params(),
         ];
 

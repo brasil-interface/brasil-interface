@@ -65,6 +65,7 @@ mod pix_payment;
 mod renavam;
 mod rent;
 mod rg;
+mod senado;
 mod service_item;
 mod siconfi;
 mod state;

@@ -68,6 +68,7 @@ mod pix_payment;
 mod renavam;
 mod rent;
 mod rg;
+mod senado;
 mod service_item;
 mod siconfi;
 mod state;
@@ -209,6 +210,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     renavam::DOMAINS,
     rent::DOMAINS,
     rg::DOMAINS,
+    senado::DOMAINS,
     service_item::DOMAINS,
     siconfi::DOMAINS,
     state::DOMAINS,
@@ -283,6 +285,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     renavam::COMMANDS,
     rent::COMMANDS,
     rg::COMMANDS,
+    senado::COMMANDS,
     service_item::COMMANDS,
     siconfi::COMMANDS,
     state::COMMANDS,
@@ -357,6 +360,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     renavam::MCP_MEMBERS,
     rent::MCP_MEMBERS,
     rg::MCP_MEMBERS,
+    senado::MCP_MEMBERS,
     service_item::MCP_MEMBERS,
     siconfi::MCP_MEMBERS,
     state::MCP_MEMBERS,
@@ -532,6 +536,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "renavam" => renavam::call(op, request),
         "rent" => rent::call(op, request),
         "rg" => rg::call(op, request),
+        "senado" => senado::call(op, request),
         "serviceItem" => service_item::call(op, request),
         "siconfi" => siconfi::call(op, request),
         "state" => state::call(op, request),

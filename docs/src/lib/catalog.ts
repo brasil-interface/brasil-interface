@@ -206,6 +206,7 @@ const DOMAIN_TITLE_ES: Record<string, string> = {
   pixAutomatic: 'Pix Automático',
   pixCode: 'Código BR de Pix',
   renavam: 'RENAVAM',
+  senado: 'Senado Federal (senadores y materias)',
   voterId: 'Título electoral',
 };
 
@@ -319,6 +320,6 @@ export const CATEGORY_GROUPS: {
     id: 'apis',
     label: { 'pt-BR': 'APIs Públicas (rede)', en: 'Public APIs (network)', es: 'APIs Públicas (red)' },
     package: 'apis',
-    domains: ['ibge', 'bcbFocus', 'bcbPtax', 'bcbSgs', 'brasilApi', 'cep'],
+    domains: ['ibge', 'bcbFocus', 'bcbPtax', 'bcbSgs', 'brasilApi', 'cep', 'senado'],
   },
 ];

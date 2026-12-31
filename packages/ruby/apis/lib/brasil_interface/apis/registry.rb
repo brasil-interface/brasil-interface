@@ -15,6 +15,7 @@ require_relative "registry/brasil_api"
 require_relative "registry/cep"
 require_relative "registry/ibge"
 require_relative "registry/ipeadata"
+require_relative "registry/senado"
 require_relative "registry/siconfi"
 
 module BrasilInterface
