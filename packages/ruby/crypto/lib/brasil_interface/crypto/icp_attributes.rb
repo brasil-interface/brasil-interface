@@ -25,6 +25,8 @@ module BrasilInterface
       OID_ICP_CPF_RESP = "2.16.76.1.3.4"
       # icpCertificate.R1: the longest PEM text that is read.
       MAX_PEM_CHARS = 65_536
+      # icpCertificate.R1: the most characters all intermediates can have together.
+      MAX_INTERMEDIATES_CHARS = 524_288
       # icpCertificate.R2: the types a value can have. Only spaces are dropped around it, and the eight
       # characters before the CPF are printable ASCII, so another one in front never shifts the digits.
       VALUE_TYPES = [

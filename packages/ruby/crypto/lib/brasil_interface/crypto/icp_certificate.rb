@@ -31,6 +31,7 @@ module BrasilInterface
       def inspect_certificate(cert_pem, intermediates_pem: [], roots_pem: nil, now: nil, purpose: :any)
         validate_purpose!(purpose)
         check_time = parse_now(now)
+        validate_size!(intermediates_pem)
         cert = parse_cert(cert_pem)
         chain_valid, failure_reason = verify_chain(cert, intermediates_pem, roots_pem, check_time, purpose)
         build_info(cert, chain_valid, failure_reason)
@@ -42,6 +43,15 @@ module BrasilInterface
         raise Error.new(
           kind: :invalid_argument, function: "icpCertificate.inspect",
           message: "unsupported purpose", rule: "icpCertificate.R5", field: "purpose"
+        )
+      end
+
+      def validate_size!(intermediates_pem)
+        return if intermediates_pem.sum(&:length) <= IcpAttributes::MAX_INTERMEDIATES_CHARS
+
+        raise Error.new(
+          kind: :invalid_argument, function: "icpCertificate.inspect",
+          message: "intermediates_pem too long", rule: "icpCertificate.R1", field: "intermediatesPem"
         )
       end
 

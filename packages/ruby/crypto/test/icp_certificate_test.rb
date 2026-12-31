@@ -95,6 +95,18 @@ class IcpCertificateTest < Minitest::Test
     end
   end
 
+  def test_size_of_all_intermediates_is_limited_before_the_certificate_is_read
+    at_the_limit = ["x" * 65_536] * 8
+    at_limit, over = [at_the_limit, at_the_limit + ["x"]].map do |pems|
+      assert_raises(BrasilInterface::Crypto::Error) do
+        BrasilInterface::Crypto::IcpCertificate.inspect_certificate("not-a-pem", intermediates_pem: pems)
+      end
+    end
+
+    assert_equal :invalid_input, at_limit.kind
+    assert_equal [:invalid_argument, "icpCertificate.R1", "intermediatesPem"], [over.kind, over.rule, over.field]
+  end
+
   # Shapes that are not a SAN: a string, a cut sequence, then otherNames in hex with no value, an empty [0], nothing,
   # a value outside [0], a string for the OID, and a primitive [0].
   def test_malformed_san_gives_no_holder
