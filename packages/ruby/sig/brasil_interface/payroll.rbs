@@ -1,0 +1,171 @@
+module BrasilInterface
+  module Payroll
+    class InssInput < Data
+      attr_reader gross_salary: value
+      attr_reader month: value
+
+      def self.new: (gross_salary: value, month: value) -> instance
+      def initialize: (gross_salary: value, month: value) -> void
+    end
+
+    class InssResult < Data
+      attr_reader contribution: String
+      attr_reader contribution_base: String
+      attr_reader ceiling: String
+      attr_reader effective_rate: String
+      attr_reader act: String
+
+      def self.new: (contribution: String, contribution_base: String, ceiling: String, effective_rate: String, act: String) -> instance
+    end
+
+    class IrpfInput < Data
+      attr_reader gross_salary: value
+      attr_reader month: value
+      attr_reader inss: value
+      attr_reader dependents: value
+      attr_reader alimony: value
+      attr_reader other_deductions: value
+
+      def self.new: (gross_salary: value, month: value, ?inss: value, ?dependents: value, ?alimony: value, ?other_deductions: value) -> instance
+      def initialize: (gross_salary: value, month: value, ?inss: value, ?dependents: value, ?alimony: value, ?other_deductions: value) -> void
+    end
+
+    class IrpfResult < Data
+      attr_reader tax: String
+      attr_reader tax_before_reduction: String
+      attr_reader reduction: String
+      attr_reader taxable_base: String
+      attr_reader deduction_used: String
+      attr_reader used_simplified: bool
+      attr_reader act: String
+
+      def self.new: (tax: String, tax_before_reduction: String, reduction: String, taxable_base: String, deduction_used: String, used_simplified: bool, act: String) -> instance
+    end
+
+    class FgtsInput < Data
+      attr_reader gross_salary: value
+      attr_reader category: value
+
+      def self.new: (gross_salary: value, ?category: value) -> instance
+      def initialize: (gross_salary: value, ?category: value) -> void
+    end
+
+    class FgtsResult < Data
+      attr_reader deposit: String
+      attr_reader rate: String
+      attr_reader act: String
+
+      def self.new: (deposit: String, rate: String, act: String) -> instance
+    end
+
+    class SalaryInput < Data
+      attr_reader gross_salary: value
+      attr_reader month: value
+      attr_reader dependents: value
+      attr_reader alimony: value
+      attr_reader other_deductions: value
+      attr_reader fgts_category: value
+
+      def self.new: (gross_salary: value, month: value, ?dependents: value, ?alimony: value, ?other_deductions: value, ?fgts_category: value) -> instance
+      def initialize: (gross_salary: value, month: value, ?dependents: value, ?alimony: value, ?other_deductions: value, ?fgts_category: value) -> void
+    end
+
+    class SalaryResult < Data
+      attr_reader gross_salary: String
+      attr_reader inss: String
+      attr_reader irpf: String
+      attr_reader net_salary: String
+      attr_reader fgts: String
+
+      def self.new: (gross_salary: String, inss: String, irpf: String, net_salary: String, fgts: String) -> instance
+    end
+
+    class InssBracket < Data
+      attr_reader lo: Integer
+      attr_reader hi: Integer
+      attr_reader rate_bps: Integer
+
+      def self.new: (lo: Integer, hi: Integer, rate_bps: Integer) -> instance
+    end
+
+    class InssTable < Data
+      attr_reader valid_from: String
+      attr_reader valid_until: String
+      attr_reader act: String
+      attr_reader ceiling: Integer
+      attr_reader brackets: Array[InssBracket]
+
+      def self.new: (valid_from: String, valid_until: String, act: String, ceiling: Integer, brackets: Array[InssBracket]) -> instance
+    end
+
+    class IrpfBracket < Data
+      attr_reader up_to: Integer?
+      attr_reader rate_bps: Integer
+      attr_reader parcel: Integer
+
+      def self.new: (up_to: Integer?, rate_bps: Integer, parcel: Integer) -> instance
+    end
+
+    class IrpfTable < Data
+      attr_reader valid_from: String
+      attr_reader valid_until: String
+      attr_reader act: String
+      attr_reader dependent_deduction: Integer
+      attr_reader simplified_discount: Integer
+      attr_reader brackets: Array[IrpfBracket]
+      attr_reader reduction_zero_up_to: Integer
+      attr_reader reduction_max: Integer
+      attr_reader reduction_fade_up_to: Integer
+      attr_reader reduction_intercept: Integer
+      attr_reader reduction_slope_num: Integer
+      attr_reader reduction_slope_den: Integer
+
+      def self.new: (
+        valid_from: String, valid_until: String, act: String,
+        dependent_deduction: Integer, simplified_discount: Integer, brackets: Array[IrpfBracket],
+        reduction_zero_up_to: Integer, reduction_max: Integer, reduction_fade_up_to: Integer,
+        reduction_intercept: Integer, reduction_slope_num: Integer, reduction_slope_den: Integer
+      ) -> instance
+    end
+
+    DECIMAL_RE: Regexp
+    MONTH_RE: Regexp
+    FGTS_ACT: String
+    INSS_TABLES: Array[InssTable]
+    IRPF_TABLES: Array[IrpfTable]
+
+    def self?.calculate_inss: (untyped input) -> InssResult
+    def self?.calculate_irpf: (untyped input) -> IrpfResult
+    def self?.calculate_fgts: (untyped input) -> FgtsResult
+    def self?.calculate_salary: (untyped input) -> SalaryResult
+
+    private def self.check_input: (String fn, untyped input, singleton(Data) klass) -> void
+    private def check_input: (String fn, untyped input, singleton(Data) klass) -> void
+    private def self.parse_cents: (String fn, String field, untyped value) -> Integer
+    private def parse_cents: (String fn, String field, untyped value) -> Integer
+    private def self.format_cents: (Integer cents) -> String
+    private def format_cents: (Integer cents) -> String
+    private def self.div_half_up: (Integer num, Integer den) -> Integer
+    private def div_half_up: (Integer num, Integer den) -> Integer
+    private def self.parse_month: (String fn, untyped value) -> String
+    private def parse_month: (String fn, untyped value) -> String
+    private def self.parse_dependents: (String fn, untyped value) -> Integer
+    private def parse_dependents: (String fn, untyped value) -> Integer
+    private def self.parse_fgts_category: (String fn, String field, untyped value) -> String
+    private def parse_fgts_category: (String fn, String field, untyped value) -> String
+    private def self.compute_fgts_cents: (Integer gross, String category) -> [Integer, Integer]
+    private def compute_fgts_cents: (Integer gross, String category) -> [Integer, Integer]
+    private def self.compute_irpf_result: (String fn, Integer gross, String month, Integer inss_cents, Integer dependents, Integer alimony, Integer other_deductions) -> [IrpfResult, Integer]
+    private def compute_irpf_result: (String fn, Integer gross, String month, Integer inss_cents, Integer dependents, Integer alimony, Integer other_deductions) -> [IrpfResult, Integer]
+    private def self.find_inss_table: (String fn, String month) -> InssTable
+    private def find_inss_table: (String fn, String month) -> InssTable
+    private def self.find_irpf_table: (String fn, String month) -> IrpfTable
+    private def find_irpf_table: (String fn, String month) -> IrpfTable
+    private def self.compute_inss_cents: (Integer gross_cents, InssTable table) -> [Integer, Integer]
+    private def compute_inss_cents: (Integer gross_cents, InssTable table) -> [Integer, Integer]
+    private def self.compute_irpf_before_reduction: (Integer taxable_base, IrpfTable table) -> Integer
+    private def compute_irpf_before_reduction: (Integer taxable_base, IrpfTable table) -> Integer
+    private def self.compute_irpf_reduction: (Integer gross, Integer tax_before_reduction, IrpfTable table) -> Integer
+    private def compute_irpf_reduction: (Integer gross, Integer tax_before_reduction, IrpfTable table) -> Integer
+  end
+end

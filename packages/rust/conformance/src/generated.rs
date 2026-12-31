@@ -59,6 +59,7 @@ mod nfse_dps;
 mod nfse_key;
 mod number;
 mod passport;
+mod payroll;
 mod phone;
 mod pis;
 mod pix_automatic;

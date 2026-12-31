@@ -61,6 +61,7 @@ pub mod nfse_dps;
 pub mod nfse_key;
 pub mod number;
 pub mod passport;
+pub mod payroll;
 pub mod phone;
 pub mod pis;
 pub mod pix_automatic;

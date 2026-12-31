@@ -3522,6 +3522,45 @@
      "original": "lei-8036-1990.html"
     }
    ]
+  },
+  {
+   "id": "esocial-mos",
+   "status": "missing",
+   "url": "https://www.gov.br/esocial/pt-br/documentacao-tecnica/manuais",
+   "checked": "2026-12-30",
+   "reason": "Large PDF manual not archived locally; marked cited in sources.json."
+  },
+  {
+   "id": "inss-tabela-2026",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal",
+     "sha256": "31794a81b54d537713b825ca0f4b28c09cbb3c5ec4d70fc361ab879c88e2fb09",
+     "format": "html",
+     "files": [
+      "inss-tabela-2026.txt"
+     ],
+     "original": "inss-tabela-2026.html"
+    }
+   ]
+  },
+  {
+   "id": "rfb-tabelas-irpf-2026",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026",
+     "sha256": "4785abdc3e3ec743750fdb599c91f4ad5752e7dfb5bf17b7b335ee3b5852b8d0",
+     "format": "html",
+     "files": [
+      "rfb-tabelas-irpf-2026.txt"
+     ],
+     "original": "rfb-tabelas-irpf-2026.html"
+    }
+   ]
   }
  ]
 }
