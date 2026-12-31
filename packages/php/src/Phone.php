@@ -6,12 +6,13 @@ namespace BrasilInterface;
 
 use BrasilInterface\Generated\PhoneData;
 use BrasilInterface\Internal\Digits;
+use BrasilInterface\Internal\Isodate;
 use BrasilInterface\Internal\Normalise;
 use BrasilInterface\Internal\Random;
 use BrasilInterface\Internal\Steps;
 
 /**
- * Brazilian phone numbers: a DDD from the table, then the subscriber (phone.R1 to phone.R12). `generate()` returns test data only.
+ * Brazilian phone numbers: a DDD from the table, then the subscriber (phone.R1 to phone.R19). `generate()` returns test data only.
  *
  * A value that is not a string raises the native `\TypeError` under strict types (C-NORM-1).
  */
@@ -22,37 +23,44 @@ final class Phone
     private const PATTERN = '/\A[0-9]{10,11}\z/';
     private const FIXED_MASK = 'dd dddd-dddd';
     private const MOBILE_MASK = 'dd ddddd-dddd';
-    private const MOBILE_FIRST = '789';
-    private const FIXED_FIRST = '23456';
     /** The series of CNG service numbers (phone.R15). */
     private const SERVICE_SERIES = ['300', '303', '500', '800', '900'];
 
     /**
-     * Whether the value is a DDD from the table with a subscriber number of the right shape (phone.R1 to R6, R8).
+     * Whether the value is a DDD from the table with a valid subscriber number (phone.R1 to R6, R8). Without `asOf` it
+     * counts if it is valid before or after 1 March 2027 (phone.R17).
+     *
+     * @param string|null $asOf an ISO date: only the prefixes that hold on that day count (phone.R19)
+     *
+     * @throws BrasilInterfaceException invalid_argument when `asOf` is not an ISO date
      */
-    public static function isValid(string $value): bool
+    public static function isValid(string $value, ?string $asOf = null): bool
     {
-        return self::validDigits($value) !== null;
+        return self::validKind('phone.isValid', $value, $asOf) !== null;
     }
 
     /**
-     * Whether the value is a valid fixed number: `isValid` with 10 digits (phone.R13).
+     * Whether the value is a valid fixed number (phone.R13).
+     *
+     * @param string|null $asOf an ISO date: only the prefixes that hold on that day count (phone.R19)
+     *
+     * @throws BrasilInterfaceException invalid_argument when `asOf` is not an ISO date
      */
-    public static function isValidLandline(string $value): bool
+    public static function isValidLandline(string $value, ?string $asOf = null): bool
     {
-        $s = self::validDigits($value);
-
-        return $s !== null && \strlen($s) === 10;
+        return self::validKind('phone.isValidLandline', $value, $asOf) === 'landline';
     }
 
     /**
-     * Whether the value is a valid mobile number: `isValid` with 11 digits (phone.R14).
+     * Whether the value is a valid mobile number (phone.R14).
+     *
+     * @param string|null $asOf an ISO date: only the prefixes that hold on that day count (phone.R19)
+     *
+     * @throws BrasilInterfaceException invalid_argument when `asOf` is not an ISO date
      */
-    public static function isValidMobile(string $value): bool
+    public static function isValidMobile(string $value, ?string $asOf = null): bool
     {
-        $s = self::validDigits($value);
-
-        return $s !== null && \strlen($s) === 11;
+        return self::validKind('phone.isValidMobile', $value, $asOf) === 'mobile';
     }
 
     /**
@@ -67,7 +75,7 @@ final class Phone
     }
 
     /**
-     * `DD NNNN-NNNN` for a fixed number, `DD NNNNN-NNNN` for a mobile one. Checks the shape and the subscriber rule only,
+     * `DD NNNN-NNNN` for a fixed number, `DD NNNNN-NNNN` for 9 digits. Checks the shape and the subscriber rule only,
      * not the DDD (phone.R10).
      *
      * @throws BrasilInterfaceException invalid_input when the value has the wrong shape or subscriber number
@@ -133,7 +141,7 @@ final class Phone
     private static function shapeOk(string $fn, string $value): string
     {
         $s = self::requireShape($fn, $value);
-        if (!self::subscriberOk($s)) {
+        if (self::kindOf($s) === null) {
             throw new BrasilInterfaceException(
                 ErrorKind::InvalidInput,
                 $fn,
@@ -145,24 +153,34 @@ final class Phone
         return $s;
     }
 
-    /** The canonical form of a valid number (a known DDD and a subscriber of the right shape), or null. */
-    private static function validDigits(string $value): ?string
+    /** The kind of subscriber of a valid number (a known DDD and a prefix that holds), or null. Checks `asOf` first. */
+    private static function validKind(string $fn, string $value, ?string $asOf): ?string
     {
+        if ($asOf !== null && Isodate::parseDay($asOf) === null) {
+            throw BrasilInterfaceException::badArgument($fn, 'asOf', 'C-OPT-2', 'asOf is not an ISO date');
+        }
         $s = Normalise::canonical($value, self::SEPARATORS, self::PATTERN);
-        if ($s === null || !\array_key_exists(\substr($s, 0, 2), PhoneData::AREA_CODES) || !self::subscriberOk($s)) {
-            return null;
+
+        return $s !== null && \array_key_exists(\substr($s, 0, 2), PhoneData::AREA_CODES) ? self::kindOf($s, $asOf) : null;
+    }
+
+    /**
+     * The kind of subscriber of a canonical number, or null when no prefix fits (phone.R4, R5, R18). Only the prefixes that
+     * hold on `$date` count, or every prefix without one (phone.R17).
+     */
+    private static function kindOf(string $s, ?string $date = null): ?string
+    {
+        foreach (PhoneData::SUBSCRIBERS as [$kind, $prefix, $from, $until]) {
+            $fits = ($kind === 'landline') === (\strlen($s) === 10) && \str_starts_with(\substr($s, 2), $prefix);
+            if ($fits && ($date === null || (($from ?? $date) <= $date && $date <= ($until ?? $date)))) {
+                return $kind;
+            }
         }
 
-        return $s;
+        return null;
     }
 
-    /** The subscriber rule of the canonical form: 9 digits starting 7 to 9 (phone.R4), or 8 digits starting 2 to 6 (phone.R5). */
-    private static function subscriberOk(string $s): bool
-    {
-        return \strlen($s) === 11 ? \str_contains(self::MOBILE_FIRST, $s[2]) : \str_contains(self::FIXED_FIRST, $s[2]);
-    }
-
-    /** The display mask: `DD NNNN-NNNN` for a fixed number, `DD NNNNN-NNNN` for a mobile one (phone.R10). */
+    /** The display mask: `DD NNNN-NNNN` for a fixed number, `DD NNNNN-NNNN` for 9 digits (phone.R10). */
     private static function mask(string $s): string
     {
         return Digits::mask(\strlen($s) === 10 ? self::FIXED_MASK : self::MOBILE_MASK, $s);

@@ -180,6 +180,23 @@ defmodule BrasilInterface.Data do
   end
 
   @doc false
+  @spec phone_subscribers() :: [[String.t() | nil]]
+  def phone_subscribers do
+    [
+      ["landline", "2", nil, nil],
+      ["landline", "3", nil, nil],
+      ["landline", "4", nil, nil],
+      ["landline", "5", nil, nil],
+      ["landline", "6", nil, "2027-02-28"],
+      ["mobile", "7", nil, "2027-02-28"],
+      ["mobile", "700", "2027-03-01", nil],
+      ["mobile", "8", nil, nil],
+      ["mobile", "9", nil, nil],
+      ["scm", "6", "2027-03-01", nil]
+    ]
+  end
+
+  @doc false
   @spec pix_automatic_choices() :: %{String.t() => [String.t()]}
   def pix_automatic_choices do
     %{

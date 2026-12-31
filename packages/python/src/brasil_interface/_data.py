@@ -186,6 +186,30 @@ PHONE_AREA_CODES = {
     "99": "MA",
 }
 
+
+class PhoneSubscribersRow(NamedTuple):
+    """One row of PHONE_SUBSCRIBERS."""
+
+    kind: str
+    prefix: str
+    valid_from: str | None
+    valid_until: str | None
+
+
+# phone.R17
+PHONE_SUBSCRIBERS: Final[tuple[PhoneSubscribersRow, ...]] = (
+    PhoneSubscribersRow("landline", "2", None, None),
+    PhoneSubscribersRow("landline", "3", None, None),
+    PhoneSubscribersRow("landline", "4", None, None),
+    PhoneSubscribersRow("landline", "5", None, None),
+    PhoneSubscribersRow("landline", "6", None, "2027-02-28"),
+    PhoneSubscribersRow("mobile", "7", None, "2027-02-28"),
+    PhoneSubscribersRow("mobile", "700", "2027-03-01", None),
+    PhoneSubscribersRow("mobile", "8", None, None),
+    PhoneSubscribersRow("mobile", "9", None, None),
+    PhoneSubscribersRow("scm", "6", "2027-03-01", None),
+)
+
 # pixAutomatic.R5
 PIX_AUTOMATIC_CHOICES = {
     "frequency": ["SEMANAL", "MENSAL", "TRIMESTRAL", "SEMESTRAL", "ANUAL"],

@@ -83,14 +83,11 @@
     "11 66666-6666"
    ],
    "expect": {
-    "error": {
-     "kind": "invalid_input",
-     "rule": "phone.R4"
-    }
+    "returns": "11 66666-6666"
    },
    "rules": [
-    "phone.R4",
-    "phone.R10"
+    "phone.R10",
+    "phone.R18"
    ],
    "source": {
     "kind": "derived",
@@ -195,6 +192,27 @@
    "source": {
     "kind": "convention",
     "rule": "C-NORM-8"
+   }
+  },
+  {
+   "id": "phone.format.mobile-first-digit-5-error",
+   "fn": "phone.format",
+   "args": [
+    "11 55555-5555"
+   ],
+   "expect": {
+    "error": {
+     "kind": "invalid_input",
+     "rule": "phone.R4"
+    }
+   },
+   "rules": [
+    "phone.R4",
+    "phone.R10"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R4"
    }
   },
   {
@@ -619,14 +637,15 @@
     "11 66666-6666"
    ],
    "expect": {
-    "returns": false
+    "returns": true
    },
    "rules": [
-    "phone.R4"
+    "phone.R17",
+    "phone.R18"
    ],
    "source": {
     "kind": "derived",
-    "rule": "phone.R4"
+    "rule": "phone.R18"
    }
   },
   {
@@ -869,6 +888,138 @@
    }
   },
   {
+   "id": "phone.isValid.as-of-bad-day",
+   "fn": "phone.isValid",
+   "args": [
+    "11 99999-9999"
+   ],
+   "options": {
+    "asOf": "2027-02-30"
+   },
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "C-OPT-2"
+    }
+   },
+   "rules": [
+    "phone.R19"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-OPT-2"
+   }
+  },
+  {
+   "id": "phone.isValid.as-of-bad-form",
+   "fn": "phone.isValid",
+   "args": [
+    "11 99999-9999"
+   ],
+   "options": {
+    "asOf": "01/03/2027"
+   },
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "C-OPT-2"
+    }
+   },
+   "rules": [
+    "phone.R19"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-OPT-2"
+   }
+  },
+  {
+   "id": "phone.isValid.as-of-checked-before-value",
+   "fn": "phone.isValid",
+   "args": [
+    ""
+   ],
+   "options": {
+    "asOf": "2027-02-30"
+   },
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "C-OPT-2"
+    }
+   },
+   "rules": [
+    "phone.R19"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-SIG-12"
+   }
+  },
+  {
+   "id": "phone.isValid.as-of-empty",
+   "fn": "phone.isValid",
+   "args": [
+    "11 99999-9999"
+   ],
+   "options": {
+    "asOf": ""
+   },
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "C-OPT-2"
+    }
+   },
+   "rules": [
+    "phone.R19"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-OPT-2"
+   }
+  },
+  {
+   "id": "phone.isValid.as-of-far-past",
+   "fn": "phone.isValid",
+   "args": [
+    "11 99999-9999"
+   ],
+   "options": {
+    "asOf": "0001-01-01"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "phone.R19"
+   }
+  },
+  {
+   "id": "phone.isValid.as-of-null",
+   "fn": "phone.isValid",
+   "args": [
+    "11 79999-9999"
+   ],
+   "options": {
+    "asOf": null
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-OPT-2"
+   }
+  },
+  {
    "id": "phone.isValid.edge-accent-false",
    "fn": "phone.isValid",
    "args": [
@@ -1101,6 +1252,182 @@
    }
   },
   {
+   "id": "phone.isValid.landline-5-before-2027-03",
+   "fn": "phone.isValid",
+   "args": [
+    "11 5333-3333"
+   ],
+   "options": {
+    "asOf": "2027-02-28"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R5"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValid.landline-5-from-2027-03",
+   "fn": "phone.isValid",
+   "args": [
+    "11 5333-3333"
+   ],
+   "options": {
+    "asOf": "2027-03-01"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R5"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValid.landline-6-before-2027-03",
+   "fn": "phone.isValid",
+   "args": [
+    "11 6333-3333"
+   ],
+   "options": {
+    "asOf": "2027-02-28"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R5"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValid.landline-6-from-2027-03",
+   "fn": "phone.isValid",
+   "args": [
+    "11 6333-3333"
+   ],
+   "options": {
+    "asOf": "2027-03-01"
+   },
+   "expect": {
+    "returns": false
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R5"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValid.mobile-7-before-2027-03",
+   "fn": "phone.isValid",
+   "args": [
+    "11 79999-9999"
+   ],
+   "options": {
+    "asOf": "2027-02-28"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValid.mobile-7-from-2027-03",
+   "fn": "phone.isValid",
+   "args": [
+    "11 79999-9999"
+   ],
+   "options": {
+    "asOf": "2027-03-01"
+   },
+   "expect": {
+    "returns": false
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValid.mobile-8-before-2027-03",
+   "fn": "phone.isValid",
+   "args": [
+    "11 89999-9999"
+   ],
+   "options": {
+    "asOf": "2027-02-28"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValid.mobile-8-from-2027-03",
+   "fn": "phone.isValid",
+   "args": [
+    "11 89999-9999"
+   ],
+   "options": {
+    "asOf": "2027-03-01"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
    "id": "phone.isValid.not-in-table-fixed-false",
    "fn": "phone.isValid",
    "args": [
@@ -1135,6 +1462,155 @@
    }
   },
   {
+   "id": "phone.isValid.satellite-700-before-2027-03",
+   "fn": "phone.isValid",
+   "args": [
+    "11 70099-9999"
+   ],
+   "options": {
+    "asOf": "2027-02-28"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValid.satellite-700-from-2027-03",
+   "fn": "phone.isValid",
+   "args": [
+    "11 70099-9999"
+   ],
+   "options": {
+    "asOf": "2027-03-01"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValid.satellite-700-no-date",
+   "fn": "phone.isValid",
+   "args": [
+    "11 70099-9999"
+   ],
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R17"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValid.satellite-701-before-2027-03",
+   "fn": "phone.isValid",
+   "args": [
+    "11 70199-9999"
+   ],
+   "options": {
+    "asOf": "2027-02-28"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValid.satellite-701-from-2027-03",
+   "fn": "phone.isValid",
+   "args": [
+    "11 70199-9999"
+   ],
+   "options": {
+    "asOf": "2027-03-01"
+   },
+   "expect": {
+    "returns": false
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValid.scm-6-before-2027-03",
+   "fn": "phone.isValid",
+   "args": [
+    "11 66666-6666"
+   ],
+   "options": {
+    "asOf": "2027-02-28"
+   },
+   "expect": {
+    "returns": false
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R18"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValid.scm-6-from-2027-03",
+   "fn": "phone.isValid",
+   "args": [
+    "11 66666-6666"
+   ],
+   "options": {
+    "asOf": "2027-03-01"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R18"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
    "id": "phone.isValidLandline.accent-false",
    "fn": "phone.isValidLandline",
    "args": [
@@ -1149,6 +1625,138 @@
    "source": {
     "kind": "convention",
     "rule": "C-NORM-4"
+   }
+  },
+  {
+   "id": "phone.isValidLandline.as-of-bad-day",
+   "fn": "phone.isValidLandline",
+   "args": [
+    "11 3333-3333"
+   ],
+   "options": {
+    "asOf": "2027-02-30"
+   },
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "C-OPT-2"
+    }
+   },
+   "rules": [
+    "phone.R19"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-OPT-2"
+   }
+  },
+  {
+   "id": "phone.isValidLandline.as-of-bad-form",
+   "fn": "phone.isValidLandline",
+   "args": [
+    "11 3333-3333"
+   ],
+   "options": {
+    "asOf": "01/03/2027"
+   },
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "C-OPT-2"
+    }
+   },
+   "rules": [
+    "phone.R19"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-OPT-2"
+   }
+  },
+  {
+   "id": "phone.isValidLandline.as-of-checked-before-value",
+   "fn": "phone.isValidLandline",
+   "args": [
+    ""
+   ],
+   "options": {
+    "asOf": "2027-02-30"
+   },
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "C-OPT-2"
+    }
+   },
+   "rules": [
+    "phone.R19"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-SIG-12"
+   }
+  },
+  {
+   "id": "phone.isValidLandline.as-of-empty",
+   "fn": "phone.isValidLandline",
+   "args": [
+    "11 3333-3333"
+   ],
+   "options": {
+    "asOf": ""
+   },
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "C-OPT-2"
+    }
+   },
+   "rules": [
+    "phone.R19"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-OPT-2"
+   }
+  },
+  {
+   "id": "phone.isValidLandline.as-of-far-past",
+   "fn": "phone.isValidLandline",
+   "args": [
+    "11 3333-3333"
+   ],
+   "options": {
+    "asOf": "0001-01-01"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "phone.R19"
+   }
+  },
+  {
+   "id": "phone.isValidLandline.as-of-null",
+   "fn": "phone.isValidLandline",
+   "args": [
+    "11 6333-3333"
+   ],
+   "options": {
+    "asOf": null
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-OPT-2"
    }
   },
   {
@@ -1322,6 +1930,94 @@
    "source": {
     "kind": "convention",
     "rule": "C-NORM-4"
+   }
+  },
+  {
+   "id": "phone.isValidLandline.landline-5-before-2027-03",
+   "fn": "phone.isValidLandline",
+   "args": [
+    "11 5333-3333"
+   ],
+   "options": {
+    "asOf": "2027-02-28"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R5"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValidLandline.landline-5-from-2027-03",
+   "fn": "phone.isValidLandline",
+   "args": [
+    "11 5333-3333"
+   ],
+   "options": {
+    "asOf": "2027-03-01"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R5"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValidLandline.landline-6-before-2027-03",
+   "fn": "phone.isValidLandline",
+   "args": [
+    "11 6333-3333"
+   ],
+   "options": {
+    "asOf": "2027-02-28"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R5"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValidLandline.landline-6-from-2027-03",
+   "fn": "phone.isValidLandline",
+   "args": [
+    "11 6333-3333"
+   ],
+   "options": {
+    "asOf": "2027-03-01"
+   },
+   "expect": {
+    "returns": false
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R5"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
    }
   },
   {
@@ -1501,6 +2197,67 @@
    }
   },
   {
+   "id": "phone.isValidLandline.scm-6-before-2027-03",
+   "fn": "phone.isValidLandline",
+   "args": [
+    "11 66666-6666"
+   ],
+   "options": {
+    "asOf": "2027-02-28"
+   },
+   "expect": {
+    "returns": false
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R18"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValidLandline.scm-6-from-2027-03",
+   "fn": "phone.isValidLandline",
+   "args": [
+    "11 66666-6666"
+   ],
+   "options": {
+    "asOf": "2027-03-01"
+   },
+   "expect": {
+    "returns": false
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R18"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValidLandline.scm-6-no-date",
+   "fn": "phone.isValidLandline",
+   "args": [
+    "11 66666-6666"
+   ],
+   "expect": {
+    "returns": false
+   },
+   "rules": [
+    "phone.R17"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
    "id": "phone.isValidLandline.short-false",
    "fn": "phone.isValidLandline",
    "args": [
@@ -1549,6 +2306,138 @@
    "source": {
     "kind": "convention",
     "rule": "C-NORM-4"
+   }
+  },
+  {
+   "id": "phone.isValidMobile.as-of-bad-day",
+   "fn": "phone.isValidMobile",
+   "args": [
+    "11 99999-9999"
+   ],
+   "options": {
+    "asOf": "2027-02-30"
+   },
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "C-OPT-2"
+    }
+   },
+   "rules": [
+    "phone.R19"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-OPT-2"
+   }
+  },
+  {
+   "id": "phone.isValidMobile.as-of-bad-form",
+   "fn": "phone.isValidMobile",
+   "args": [
+    "11 99999-9999"
+   ],
+   "options": {
+    "asOf": "01/03/2027"
+   },
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "C-OPT-2"
+    }
+   },
+   "rules": [
+    "phone.R19"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-OPT-2"
+   }
+  },
+  {
+   "id": "phone.isValidMobile.as-of-checked-before-value",
+   "fn": "phone.isValidMobile",
+   "args": [
+    ""
+   ],
+   "options": {
+    "asOf": "2027-02-30"
+   },
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "C-OPT-2"
+    }
+   },
+   "rules": [
+    "phone.R19"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-SIG-12"
+   }
+  },
+  {
+   "id": "phone.isValidMobile.as-of-empty",
+   "fn": "phone.isValidMobile",
+   "args": [
+    "11 99999-9999"
+   ],
+   "options": {
+    "asOf": ""
+   },
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "C-OPT-2"
+    }
+   },
+   "rules": [
+    "phone.R19"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-OPT-2"
+   }
+  },
+  {
+   "id": "phone.isValidMobile.as-of-far-past",
+   "fn": "phone.isValidMobile",
+   "args": [
+    "11 99999-9999"
+   ],
+   "options": {
+    "asOf": "0001-01-01"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "phone.R19"
+   }
+  },
+  {
+   "id": "phone.isValidMobile.as-of-null",
+   "fn": "phone.isValidMobile",
+   "args": [
+    "11 79999-9999"
+   ],
+   "options": {
+    "asOf": null
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-OPT-2"
    }
   },
   {
@@ -1634,6 +2523,94 @@
    "source": {
     "kind": "convention",
     "rule": "C-NORM-4"
+   }
+  },
+  {
+   "id": "phone.isValidMobile.mobile-7-before-2027-03",
+   "fn": "phone.isValidMobile",
+   "args": [
+    "11 79999-9999"
+   ],
+   "options": {
+    "asOf": "2027-02-28"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValidMobile.mobile-7-from-2027-03",
+   "fn": "phone.isValidMobile",
+   "args": [
+    "11 79999-9999"
+   ],
+   "options": {
+    "asOf": "2027-03-01"
+   },
+   "expect": {
+    "returns": false
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValidMobile.mobile-8-before-2027-03",
+   "fn": "phone.isValidMobile",
+   "args": [
+    "11 89999-9999"
+   ],
+   "options": {
+    "asOf": "2027-02-28"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValidMobile.mobile-8-from-2027-03",
+   "fn": "phone.isValidMobile",
+   "args": [
+    "11 89999-9999"
+   ],
+   "options": {
+    "asOf": "2027-03-01"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
    }
   },
   {
@@ -1915,6 +2892,155 @@
    "source": {
     "kind": "derived",
     "rule": "phone.R2"
+   }
+  },
+  {
+   "id": "phone.isValidMobile.satellite-700-before-2027-03",
+   "fn": "phone.isValidMobile",
+   "args": [
+    "11 70099-9999"
+   ],
+   "options": {
+    "asOf": "2027-02-28"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValidMobile.satellite-700-from-2027-03",
+   "fn": "phone.isValidMobile",
+   "args": [
+    "11 70099-9999"
+   ],
+   "options": {
+    "asOf": "2027-03-01"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValidMobile.satellite-701-before-2027-03",
+   "fn": "phone.isValidMobile",
+   "args": [
+    "11 70199-9999"
+   ],
+   "options": {
+    "asOf": "2027-02-28"
+   },
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValidMobile.satellite-701-from-2027-03",
+   "fn": "phone.isValidMobile",
+   "args": [
+    "11 70199-9999"
+   ],
+   "options": {
+    "asOf": "2027-03-01"
+   },
+   "expect": {
+    "returns": false
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValidMobile.scm-6-before-2027-03",
+   "fn": "phone.isValidMobile",
+   "args": [
+    "11 66666-6666"
+   ],
+   "options": {
+    "asOf": "2027-02-28"
+   },
+   "expect": {
+    "returns": false
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R18"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValidMobile.scm-6-from-2027-03",
+   "fn": "phone.isValidMobile",
+   "args": [
+    "11 66666-6666"
+   ],
+   "options": {
+    "asOf": "2027-03-01"
+   },
+   "expect": {
+    "returns": false
+   },
+   "rules": [
+    "phone.R19",
+    "phone.R17",
+    "phone.R18"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
+   }
+  },
+  {
+   "id": "phone.isValidMobile.scm-6-no-date",
+   "fn": "phone.isValidMobile",
+   "args": [
+    "11 66666-6666"
+   ],
+   "expect": {
+    "returns": false
+   },
+   "rules": [
+    "phone.R17"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R17"
    }
   },
   {
@@ -2663,10 +3789,10 @@
    }
   },
   {
-   "id": "phone.parse.mobile-first-digit-6-error",
+   "id": "phone.parse.mobile-first-digit-5-error",
    "fn": "phone.parse",
    "args": [
-    "11 66666-6666"
+    "11 55555-5555"
    ],
    "expect": {
     "error": {
@@ -2675,7 +3801,8 @@
     }
    },
    "rules": [
-    "phone.R4"
+    "phone.R4",
+    "phone.R11"
    ],
    "source": {
     "kind": "derived",
@@ -2918,6 +4045,24 @@
    "source": {
     "kind": "derived",
     "rule": "phone.R2"
+   }
+  },
+  {
+   "id": "phone.parse.scm-first-digit-6",
+   "fn": "phone.parse",
+   "args": [
+    "11 66666-6666"
+   ],
+   "expect": {
+    "returns": "11666666666"
+   },
+   "rules": [
+    "phone.R11",
+    "phone.R18"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "phone.R18"
    }
   },
   {

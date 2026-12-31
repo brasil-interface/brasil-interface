@@ -3,7 +3,7 @@
 require "securerandom"
 
 module BrasilInterface
-  # Phone: Brazilian phone number under the Anatel plan, DDD and subscriber (phone.R1 to phone.R12).
+  # Phone: Brazilian phone number under the Anatel plan, DDD and subscriber (phone.R1 to phone.R19).
   module Phone
     # Separators (C-NORM-3): hyphen, parentheses and space. `+` is never a separator (phone.R2).
     SHAPE = Normalise::Shape.new(rule: "phone.R1", separators: "-() ", pattern: /\A[0-9]{10,11}\z/, upper: false,
@@ -15,20 +15,21 @@ module BrasilInterface
 
     module_function
 
-    # Return whether `value` is a valid phone number: a DDD from the table and a subscriber of the right shape
-    # (phone.R1 to R6, R8). Never raises because of the value; a non-string value gives false.
-    def valid?(value)
-      !valid_digits(value).nil?
+    # Return whether `value` is a valid phone number: a DDD from the table and a valid subscriber (phone.R1 to R6, R8).
+    # `as_of` is an ISO date: only the prefixes that hold on that day count (phone.R19). Without it, a number counts if
+    # it is valid before or after 1 March 2027 (phone.R17). Never raises because of the value.
+    def valid?(value, as_of: nil)
+      !valid_kind("phone.isValid", value, as_of).nil?
     end
 
-    # Return whether `value` is a valid fixed (landline) number: `valid?` with 10 digits (phone.R13).
-    def valid_landline?(value)
-      valid_digits(value)&.length == 10
+    # Return whether `value` is a valid fixed (landline) number (phone.R13), on `as_of` when given.
+    def valid_landline?(value, as_of: nil)
+      valid_kind("phone.isValidLandline", value, as_of) == "landline"
     end
 
-    # Return whether `value` is a valid mobile number: `valid?` with 11 digits (phone.R14).
-    def valid_mobile?(value)
-      valid_digits(value)&.length == 11
+    # Return whether `value` is a valid mobile number (phone.R14), on `as_of` when given.
+    def valid_mobile?(value, as_of: nil)
+      valid_kind("phone.isValidMobile", value, as_of) == "mobile"
     end
 
     # Return whether `value` is a CNG service number: 10 digits in series 300, 303, 500, 800 or 900 (phone.R15, R16).
@@ -38,7 +39,7 @@ module BrasilInterface
       !s.nil? && SERVICE.match?(s)
     end
 
-    # Return `DD NNNN-NNNN` (fixed) or `DD NNNNN-NNNN` (mobile). Checks the shape and the subscriber rule, not the DDD (phone.R10).
+    # Return `DD NNNN-NNNN` (fixed) or `DD NNNNN-NNNN` (9 digits). Checks the shape and the subscriber rule, not the DDD (phone.R10).
     def format(value)
       s = checked!("phone.format", value)
       Digits.mask((s.length == 11) ? MOBILE_MASK : FIXED_MASK, s)
@@ -66,26 +67,33 @@ module BrasilInterface
       rest
     end
 
-    # The canonical form if the DDD is in the table and the subscriber is valid, else nil.
-    def valid_digits(value)
+    # The kind of subscriber of a valid number, else nil. `as_of` is checked first (phone.R19).
+    def valid_kind(fn, value, as_of)
+      raise Error.bad_argument(fn, "asOf", "C-OPT-2", "asOf is not an ISO date") if !as_of.nil? && IsoDate.parse_day(as_of).nil?
+
       s = Normalise.canonical(value, SHAPE)
-      s if !s.nil? && DDDS.include?(s[0, 2]) && subscriber_ok?(s)
+      kind_of_subscriber(s, as_of) if !s.nil? && DDDS.include?(s[0, 2])
     end
 
-    # The canonical form after the shape (phone.R1, R2) and subscriber (phone.R4, R5) checks.
+    # The canonical form after the shape (phone.R1, R2) and subscriber (phone.R4, R5, R18) checks.
     def checked!(fn, value)
       s = Normalise.canonical!(fn, value, SHAPE)
-      raise Error.new(:invalid_input, fn, (s.length == 11) ? "phone.R4" : "phone.R5", "#{fn}: subscriber shape is wrong") unless subscriber_ok?(s)
+      raise Error.new(:invalid_input, fn, (s.length == 11) ? "phone.R4" : "phone.R5", "#{fn}: subscriber shape is wrong") if kind_of_subscriber(s).nil?
 
       s
     end
 
-    # The subscriber rule of the canonical form: 9 digits starting 7-9 (phone.R4), or 8 digits starting 2-6 (phone.R5).
-    def subscriber_ok?(s)
-      (s.length == 11) ? %w[7 8 9].include?(s[2]) : %w[2 3 4 5 6].include?(s[2])
+    # The kind of subscriber of a canonical number, or nil when no prefix fits (phone.R4, R5, R18). Only the prefixes that
+    # hold on `date` count, or every prefix without one (phone.R17).
+    def kind_of_subscriber(s, date = nil)
+      row = Tables::PHONE_SUBSCRIBERS.find do |kind, prefix, from, till|
+        (kind == "landline") == (s.length == 10) && s[2..].to_s.start_with?(prefix.to_s) &&
+          (date.nil? || ((from || date) <= date && date <= (till || date)))
+      end
+      row&.first
     end
 
-    private_class_method :valid_digits, :checked!, :subscriber_ok?
+    private_class_method :valid_kind, :checked!, :kind_of_subscriber
     private_constant :SHAPE, :DDDS, :FIXED_MASK, :MOBILE_MASK, :SERVICE
   end
 end

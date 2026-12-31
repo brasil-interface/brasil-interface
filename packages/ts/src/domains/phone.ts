@@ -1,8 +1,27 @@
 import { DIGITS, randomChars, randomIndex } from "../digits.js";
-import { BrasilInterfaceError } from "../errors.js";
-import { phoneAreaCodes } from "../generated/data.js";
+import { BrasilInterfaceError, badArgument } from "../errors.js";
+import { phoneAreaCodes, phoneSubscribers } from "../generated/data.js";
+import { parseDay } from "../isoDate.js";
 import { bounded, canonical, canonicalOrThrow, type Shape, trim } from "../normalise.js";
-import { flagOf, rejectUndeclared } from "../options.js";
+import { flagOf, isAbsent, rejectUndeclared } from "../options.js";
+
+/** Options for {@link isValid}. */
+export interface IsValidOptions {
+  /** ISO date, `YYYY-MM-DD`: only the prefixes that hold on that day count. Default: either period (phone.R19). */
+  asOf?: string;
+}
+
+/** Options for {@link isValidLandline}. */
+export interface IsValidLandlineOptions {
+  /** ISO date, `YYYY-MM-DD`: only the prefixes that hold on that day count. Default: either period (phone.R19). */
+  asOf?: string;
+}
+
+/** Options for {@link isValidMobile}. */
+export interface IsValidMobileOptions {
+  /** ISO date, `YYYY-MM-DD`: only the prefixes that hold on that day count. Default: either period (phone.R19). */
+  asOf?: string;
+}
 
 /** Options for {@link generate}. */
 export interface GenerateOptions {
@@ -20,21 +39,26 @@ const SHAPE: Shape = {
 };
 const DDDS: readonly string[] = Object.keys(phoneAreaCodes);
 
-/** Subscriber rule of the canonical form: 9 digits starting 7-9 (R4), or 8 digits starting 2-6 (R5). */
-const MOBILE_START = /^[789]/u;
-const FIXED_START = /^[2-6]/u;
-
 /** CNG service numbers (R15): 10 digits, series 300, 303, 500, 800 or 900. */
 const SERVICE = /^(?:300|303|500|800|900)[0-9]{7}$/u;
 
-function subscriberOk(s: string): boolean {
-  return s.length === 11 ? MOBILE_START.test(s.slice(2)) : FIXED_START.test(s.slice(2));
+/**
+ * The kind of subscriber of a canonical number, undefined when no prefix fits (R4, R5, R18). Only the prefixes
+ * that hold on `date` count, or every prefix without one (R17).
+ */
+function kindOf(s: string, date?: string): string | undefined {
+  return phoneSubscribers.find(
+    (row) =>
+      (row.kind === "landline") === (s.length === 10) &&
+      s.startsWith(row.prefix, 2) &&
+      (date === undefined || ((row.validFrom ?? date) <= date && date <= (row.validUntil ?? date))),
+  )?.kind;
 }
 
-/** The canonical form of a value that passes R1, R2 and the subscriber rule (R4 or R5). Throws `invalid_input` otherwise. */
+/** The canonical form of a value that passes R1, R2 and the subscriber rule. Throws `invalid_input` otherwise. */
 function shapeOrThrow(fn: string, value: unknown): string {
   const s = canonicalOrThrow(fn, value, SHAPE);
-  if (!subscriberOk(s)) {
+  if (kindOf(s) === undefined) {
     const rule = s.length === 11 ? "phone.R4" : "phone.R5";
     throw new BrasilInterfaceError("invalid_input", fn, `${fn}: subscriber shape is wrong`, {
       rule,
@@ -43,34 +67,44 @@ function shapeOrThrow(fn: string, value: unknown): string {
   return s;
 }
 
-/** The canonical form of a value that passes R1, R2, R3 (the DDD table) and the subscriber rule; undefined otherwise. */
-function validDigits(value: unknown): string | undefined {
+/** The kind of subscriber of a valid number (R1, R2, R3 and a prefix that holds); undefined otherwise. Reads `asOf` first (R19). */
+function validKind(
+  fn: string,
+  value: unknown,
+  options: { asOf?: string } | undefined,
+): string | undefined {
+  rejectUndeclared(fn, ["asOf"], options);
+  const asOf = options?.asOf;
+  if (!isAbsent(asOf) && parseDay(asOf) === undefined) {
+    throw badArgument(fn, "asOf", "C-OPT-2", "asOf is not an ISO date");
+  }
   const s = canonical(value, SHAPE);
-  return s !== undefined && DDDS.includes(s.slice(0, 2)) && subscriberOk(s) ? s : undefined;
+  return s !== undefined && DDDS.includes(s.slice(0, 2)) ? kindOf(s, asOf ?? undefined) : undefined;
 }
 
-/** The display mask: `DD NNNN-NNNN` for a fixed number, `DD NNNNN-NNNN` for a mobile one (R10). */
+/** The display mask: `DD NNNN-NNNN` for a fixed number, `DD NNNNN-NNNN` for a 9-digit subscriber (R10). */
 function mask(s: string): string {
   const split = s.length === 10 ? 6 : 7;
   return `${s.slice(0, 2)} ${s.slice(2, split)}-${s.slice(split)}`;
 }
 
 /**
- * Tells whether the value is a valid phone number: a DDD from the table and a subscriber number
- * of the right shape (R1-R6, R8). Never throws because of the value; a non-string value gives `false`.
+ * Tells whether the value is a valid phone number: a DDD from the table and a subscriber number with a prefix
+ * that holds on `asOf`, or before or after 1 March 2027 without it (R1-R6, R8, R17). Never throws because of the
+ * value; a non-string value gives `false`.
  */
-export function isValid(value: string): boolean {
-  return validDigits(value) !== undefined;
+export function isValid(value: string, options?: IsValidOptions): boolean {
+  return validKind("phone.isValid", value, options) !== undefined;
 }
 
-/** Tells whether the value is a valid fixed (landline) number: `isValid` with 10 digits (R13). */
-export function isValidLandline(value: string): boolean {
-  return validDigits(value)?.length === 10;
+/** Tells whether the value is a valid fixed (landline) number (R13), on `asOf` when given. */
+export function isValidLandline(value: string, options?: IsValidLandlineOptions): boolean {
+  return validKind("phone.isValidLandline", value, options) === "landline";
 }
 
-/** Tells whether the value is a valid mobile number: `isValid` with 11 digits (R14). */
-export function isValidMobile(value: string): boolean {
-  return validDigits(value)?.length === 11;
+/** Tells whether the value is a valid mobile number (R14), on `asOf` when given. */
+export function isValidMobile(value: string, options?: IsValidMobileOptions): boolean {
+  return validKind("phone.isValidMobile", value, options) === "mobile";
 }
 
 /**
@@ -83,7 +117,7 @@ export function isValidService(value: string): boolean {
 }
 
 /**
- * Formats as `DD NNNN-NNNN` (fixed) or `DD NNNNN-NNNN` (mobile). Checks the shape and the subscriber
+ * Formats as `DD NNNN-NNNN` (fixed) or `DD NNNNN-NNNN` (9 digits). Checks the shape and the subscriber
  * rule only, not the DDD (R10). Throws {@link BrasilInterfaceError} (`invalid_input`) otherwise.
  */
 export function format(value: string): string {

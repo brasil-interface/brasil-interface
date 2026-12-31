@@ -21,7 +21,13 @@ pub const COMMANDS: &[CommandSpec] = &[
         summary: "Tells whether the value is a valid phone number under the Anatel numbering plan.",
         help: "Tells whether the value is a valid phone number under the Anatel numbering plan.\n\nProvenance: consensus, sources: Resolução ANATEL 749/2022 (numbering); Resolução ANATEL 777/2025 (RGST); Resolução ANATEL 794/2026; Secondary research compilation (Dec 2026), A11 phone/DDD.",
         mcp_tool: "validate",
-        options: &[],
+        options: &[OptionSpec {
+            cli: "as-of",
+            json: "asOf",
+            kind: Kind::Text,
+            choices: &[],
+            default: "",
+        }],
     },
     CommandSpec {
         id: "phone.format",
@@ -84,7 +90,13 @@ pub const COMMANDS: &[CommandSpec] = &[
         summary: "Tells whether the value is a valid landline (fixed) phone number under the Anatel numbering plan.",
         help: "Tells whether the value is a valid landline (fixed) phone number under the Anatel numbering plan.\n\nProvenance: consensus, sources: Resolução ANATEL 749/2022 (numbering); Resolução ANATEL 777/2025 (RGST); Resolução ANATEL 794/2026; Secondary research compilation (Dec 2026), A11 phone/DDD.",
         mcp_tool: "validate",
-        options: &[],
+        options: &[OptionSpec {
+            cli: "as-of",
+            json: "asOf",
+            kind: Kind::Text,
+            choices: &[],
+            default: "",
+        }],
     },
     CommandSpec {
         id: "phone.isValidMobile",
@@ -96,7 +108,13 @@ pub const COMMANDS: &[CommandSpec] = &[
         summary: "Tells whether the value is a valid mobile phone number under the Anatel numbering plan.",
         help: "Tells whether the value is a valid mobile phone number under the Anatel numbering plan.\n\nProvenance: consensus, sources: Resolução ANATEL 749/2022 (numbering); Resolução ANATEL 777/2025 (RGST); Resolução ANATEL 794/2026; Secondary research compilation (Dec 2026), A11 phone/DDD.",
         mcp_tool: "validate",
-        options: &[],
+        options: &[OptionSpec {
+            cli: "as-of",
+            json: "asOf",
+            kind: Kind::Text,
+            choices: &[],
+            default: "",
+        }],
     },
     CommandSpec {
         id: "phone.isValidService",
@@ -128,7 +146,7 @@ pub const MCP_MEMBERS: &[McpMember] = &[
     McpMember {
         tool: "validate",
         line: "- phone.isValid(value): Tells whether the value is a valid phone number under the Anatel numbering plan. Provenance: consensus, sources: Resolução ANATEL 749/2022 (numbering); Resolução ANATEL 777/2025 (RGST); Resolução ANATEL 794/2026; Secondary research compilation (Dec 2026), A11 phone/DDD.",
-        input: "{\"type\":\"object\",\"properties\":{\"domain\":{\"type\":\"string\",\"const\":\"phone\"},\"op\":{\"type\":\"string\",\"const\":\"isValid\"},\"args\":{\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"}],\"items\":false,\"minItems\":1,\"maxItems\":1},\"options\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}},\"required\":[\"domain\",\"op\",\"args\"],\"additionalProperties\":false}",
+        input: "{\"type\":\"object\",\"properties\":{\"domain\":{\"type\":\"string\",\"const\":\"phone\"},\"op\":{\"type\":\"string\",\"const\":\"isValid\"},\"args\":{\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"}],\"items\":false,\"minItems\":1,\"maxItems\":1},\"options\":{\"type\":\"object\",\"properties\":{\"asOf\":{\"type\":\"string\"}},\"additionalProperties\":false}},\"required\":[\"domain\",\"op\",\"args\"],\"additionalProperties\":false}",
         output: "{\"type\":\"boolean\"}",
         object: false,
     },
@@ -156,14 +174,14 @@ pub const MCP_MEMBERS: &[McpMember] = &[
     McpMember {
         tool: "validate",
         line: "- phone.isValidLandline(value): Tells whether the value is a valid landline (fixed) phone number under the Anatel numbering plan. Provenance: consensus, sources: Resolução ANATEL 749/2022 (numbering); Resolução ANATEL 777/2025 (RGST); Resolução ANATEL 794/2026; Secondary research compilation (Dec 2026), A11 phone/DDD.",
-        input: "{\"type\":\"object\",\"properties\":{\"domain\":{\"type\":\"string\",\"const\":\"phone\"},\"op\":{\"type\":\"string\",\"const\":\"isValidLandline\"},\"args\":{\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"}],\"items\":false,\"minItems\":1,\"maxItems\":1},\"options\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}},\"required\":[\"domain\",\"op\",\"args\"],\"additionalProperties\":false}",
+        input: "{\"type\":\"object\",\"properties\":{\"domain\":{\"type\":\"string\",\"const\":\"phone\"},\"op\":{\"type\":\"string\",\"const\":\"isValidLandline\"},\"args\":{\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"}],\"items\":false,\"minItems\":1,\"maxItems\":1},\"options\":{\"type\":\"object\",\"properties\":{\"asOf\":{\"type\":\"string\"}},\"additionalProperties\":false}},\"required\":[\"domain\",\"op\",\"args\"],\"additionalProperties\":false}",
         output: "{\"type\":\"boolean\"}",
         object: false,
     },
     McpMember {
         tool: "validate",
         line: "- phone.isValidMobile(value): Tells whether the value is a valid mobile phone number under the Anatel numbering plan. Provenance: consensus, sources: Resolução ANATEL 749/2022 (numbering); Resolução ANATEL 777/2025 (RGST); Resolução ANATEL 794/2026; Secondary research compilation (Dec 2026), A11 phone/DDD.",
-        input: "{\"type\":\"object\",\"properties\":{\"domain\":{\"type\":\"string\",\"const\":\"phone\"},\"op\":{\"type\":\"string\",\"const\":\"isValidMobile\"},\"args\":{\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"}],\"items\":false,\"minItems\":1,\"maxItems\":1},\"options\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}},\"required\":[\"domain\",\"op\",\"args\"],\"additionalProperties\":false}",
+        input: "{\"type\":\"object\",\"properties\":{\"domain\":{\"type\":\"string\",\"const\":\"phone\"},\"op\":{\"type\":\"string\",\"const\":\"isValidMobile\"},\"args\":{\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"}],\"items\":false,\"minItems\":1,\"maxItems\":1},\"options\":{\"type\":\"object\",\"properties\":{\"asOf\":{\"type\":\"string\"}},\"additionalProperties\":false}},\"required\":[\"domain\",\"op\",\"args\"],\"additionalProperties\":false}",
         output: "{\"type\":\"boolean\"}",
         object: false,
     },
@@ -198,8 +216,10 @@ pub(super) fn call(op: &str, request: &Request) -> Result<Value, Failure> {
 }
 
 fn call_phone_is_valid(request: &Request) -> Result<Value, Failure> {
+    let as_of = request.option_text("asOf")?;
     let value = request.text(0)?;
-    let result = phone::is_valid(value);
+    let options = phone::IsValidOptions { as_of };
+    let result = phone::is_valid_with(value, options)?;
     Ok(Value::from(result))
 }
 
@@ -223,14 +243,18 @@ fn call_phone_remove_international_dialing_code(request: &Request) -> Result<Val
 }
 
 fn call_phone_is_valid_landline(request: &Request) -> Result<Value, Failure> {
+    let as_of = request.option_text("asOf")?;
     let value = request.text(0)?;
-    let result = phone::is_valid_landline(value);
+    let options = phone::IsValidLandlineOptions { as_of };
+    let result = phone::is_valid_landline_with(value, options)?;
     Ok(Value::from(result))
 }
 
 fn call_phone_is_valid_mobile(request: &Request) -> Result<Value, Failure> {
+    let as_of = request.option_text("asOf")?;
     let value = request.text(0)?;
-    let result = phone::is_valid_mobile(value);
+    let options = phone::IsValidMobileOptions { as_of };
+    let result = phone::is_valid_mobile_with(value, options)?;
     Ok(Value::from(result))
 }
 

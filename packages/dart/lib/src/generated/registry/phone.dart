@@ -6,9 +6,9 @@ import 'package:brasil_interface/src/generated/registry.dart';
 const Map<String, List<String>> phoneDeclared = {
   'phone.format': [],
   'phone.generate': ['formatted'],
-  'phone.isValid': [],
-  'phone.isValidLandline': [],
-  'phone.isValidMobile': [],
+  'phone.isValid': ['asOf'],
+  'phone.isValidLandline': ['asOf'],
+  'phone.isValidMobile': ['asOf'],
   'phone.isValidService': [],
   'phone.parse': [],
   'phone.removeInternationalDialingCode': [],
@@ -29,8 +29,9 @@ const Map<String, List<String>> phoneParams = {
 /// The entries of phone, by function id.
 final Map<String, Entry> phoneEntries = {
   'phone.isValid': (a, o) {
+    final asOf = o.read<String?>('asOf', null);
     final arg0 = readText(a, 0);
-    return phone.isValid(arg0);
+    return phone.isValid(arg0, asOf: asOf);
   },
   'phone.format': (a, o) {
     final arg0 = readText(a, 0);
@@ -45,12 +46,14 @@ final Map<String, Entry> phoneEntries = {
     return phone.removeInternationalDialingCode(arg0);
   },
   'phone.isValidLandline': (a, o) {
+    final asOf = o.read<String?>('asOf', null);
     final arg0 = readText(a, 0);
-    return phone.isValidLandline(arg0);
+    return phone.isValidLandline(arg0, asOf: asOf);
   },
   'phone.isValidMobile': (a, o) {
+    final asOf = o.read<String?>('asOf', null);
     final arg0 = readText(a, 0);
-    return phone.isValidMobile(arg0);
+    return phone.isValidMobile(arg0, asOf: asOf);
   },
   'phone.isValidService': (a, o) {
     final arg0 = readText(a, 0);

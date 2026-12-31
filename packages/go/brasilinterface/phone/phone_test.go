@@ -39,7 +39,7 @@ func TestIsValid(t *testing.T) {
 		}
 	}
 	for _, v := range []string{
-		"", "1133333", "+5511999999999", plusMobile, "1199999999", "11 66666-6666",
+		"", "1133333", "+5511999999999", plusMobile, "1199999999", "11 55555-5555",
 		"00 33333333", "11 1111-1111", "１１ 3333-3333", strings.Repeat("1", 257),
 	} {
 		if phone.IsValid(v) {
@@ -71,7 +71,7 @@ func TestFormatNamesTheRule(t *testing.T) {
 		{plusMobile, "phone.R2"},
 		{"1133333", "phone.R1"},
 		{strings.Repeat("1", 257), "phone.R1"},
-		{"11 66666-6666", "phone.R4"},
+		{"11 55555-5555", "phone.R4"},
 		{"1199999999", "phone.R5"},
 	} {
 		_, err := phone.Format(tc.value)
@@ -196,5 +196,48 @@ func TestParseNamesTheRule(t *testing.T) {
 	} {
 		_, err := phone.Parse(tc.value)
 		wantInvalidInput(t, err, "phone.parse", tc.rule)
+	}
+}
+
+// TestAsOf reads the ranges on the last day of the old ones and the first day of the new ones (phone.R17, R19).
+func TestAsOf(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		value         string
+		before, after bool
+	}{
+		{"11 6333-3333", true, false},
+		{"11 79999-9999", true, false},
+		{"11 70099-9999", true, true},
+		{"11 66666-6666", false, true},
+	} {
+		before, errBefore := phone.IsValidAsOf(tc.value, "2027-02-28")
+		after, errAfter := phone.IsValidAsOf(tc.value, "2027-03-01")
+		if err := errors.Join(errBefore, errAfter); err != nil {
+			t.Fatal(err)
+		}
+		if before != tc.before || after != tc.after || !phone.IsValid(tc.value) {
+			t.Errorf("IsValidAsOf(%q) = %v, %v, want %v, %v", tc.value, before, after, tc.before, tc.after)
+		}
+	}
+}
+
+func TestAsOfRefusesABadDateForAnyValue(t *testing.T) {
+	t.Parallel()
+	for fn, check := range map[string]func(v, date string) (bool, error){
+		"phone.isValid":         phone.IsValidAsOf,
+		"phone.isValidLandline": phone.IsValidLandlineAsOf,
+		"phone.isValidMobile":   phone.IsValidMobileAsOf,
+	} {
+		for _, date := range []string{"", "2027-02-30"} {
+			_, err := check("", date)
+			var lib *brasilinterface.Error
+			if !errors.As(err, &lib) {
+				t.Fatalf("%s: error = %v, want a *brasilinterface.Error", fn, err)
+			}
+			if lib.Kind != brasilinterface.KindInvalidArgument || lib.Function != fn || lib.Field != "asOf" {
+				t.Errorf("%s: error = %+v, want invalid_argument for asOf", fn, lib)
+			}
+		}
 	}
 }

@@ -389,6 +389,14 @@
     "elixir": "at first release"
   },
   "valueParam": "value",
+  "addedOptions": {
+    "$comment": "DEC-802, C-NAME-4. Released predicates that got an option that can hold a bad value after their release. Go keeps {op:pascal}(value) bool and adds {op:pascal}{option:pascal}(value, option) (bool, error). Rust keeps {op:snake}(value) bool, and {op:snake}_with(value, options) returns Result<bool, Error>. Other languages take the option on the function itself.",
+    "functions": [
+      "phone.isValid",
+      "phone.isValidLandline",
+      "phone.isValidMobile"
+    ]
+  },
   "clashes": {
     "$comment": "DEC-78. A domain whose module name clashes with a standard type or a reserved word in a language gets a Br prefix in that language only (java.util.Date, java.lang.Number, java.util.Currency; Ruby and Elixir Date; C# Date, a Visual Basic reserved word that analyzer CA1716 rejects). Every other language keeps the mechanical name.",
     "date": {

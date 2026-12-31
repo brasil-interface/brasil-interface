@@ -6,7 +6,7 @@
 
 ## What it is
 
-The Brazilian telephone number under the ANATEL numbering plan. A national number is a 2-digit area code (DDD) followed by a subscriber number. Today (Anatel Res. 749/2022, arts. 11 I a and 12 I a): 8 digits for fixed/STFC and SCM (starts with `2` to `6`) or 9 digits for mobile/SMP (starts with `7`, `8` or `9`). From 1 March 2027 (Anatel Res. 777/2025, arts. 21-22, Acórdão 202/2025): 8 digits for fixed/STFC (starts with `2` to `5`) or 9 digits for mobile/SMP (starts with `8` or `9`, with `6` assigned to SCM). Phone numbers have no check digit, so `isValid` checks the numbering plan only. Service numbers (3-digit utility codes, arts. 9 II and 13-14, and 10-digit CNG — 11 dialed digits with the national `0`, arts. 18 and 28 of Res. 749/2022) are a separate class and are not accepted by `isValid`.
+The Brazilian telephone number under the ANATEL numbering plan. A national number is a 2-digit area code (DDD) followed by a subscriber number. Until 28 February 2027 (Anatel Res. 749/2022, arts. 11 I a and 12 I a): 8 digits for fixed/STFC and SCM (starts with `2` to `6`) or 9 digits for mobile/SMP (starts with `7`, `8` or `9`). From 1 March 2027 (Anatel Res. 777/2025, arts. 21-22, Acórdão 202/2025): 8 digits for fixed/STFC (starts with `2` to `5`) or 9 digits for mobile/SMP (starts with `8`, `9` or `700`) and SCM (starts with `6`). Phone numbers have no check digit, so `isValid` checks the numbering plan only. Service numbers (3-digit utility codes, arts. 9 II and 13-14, and 10-digit CNG — 11 dialed digits with the national `0`, arts. 18 and 28 of Res. 749/2022) are a separate class and are not accepted by `isValid`.
 
 ## Sources
 
@@ -32,16 +32,16 @@ Wrong, revoked or unsupported citations, do not re-add:
 
 | Spec id | Kind | Signature (canonical) | Options | Errors |
 |---|---|---|---|---|
-| `phone.isValid` | predicate | `(value: string) -> bool` | none (see R8: DDD always checked) | none (returns `false`) |
+| `phone.isValid` | predicate | `(value: string, options?) -> bool` | `asOf: date = null` (R19). The DDD is always checked (R8) | `invalid_argument` (bad option only) |
 | `phone.format` | format | `(value: string) -> string` | none | `invalid_input` |
 | `phone.generate` | generate | `(options?) -> string` | `formatted: bool = false` | `invalid_argument` (bad option only) |
 | `phone.removeInternationalDialingCode` | convert | `(value: string) -> string` | none | `invalid_input` |
-| `phone.isValidLandline` | predicate | `(value: string) -> bool` | none | none (returns `false`) |
-| `phone.isValidMobile` | predicate | `(value: string) -> bool` | none | none (returns `false`) |
+| `phone.isValidLandline` | predicate | `(value: string, options?) -> bool` | `asOf: date = null` (R19) | `invalid_argument` (bad option only) |
+| `phone.isValidMobile` | predicate | `(value: string, options?) -> bool` | `asOf: date = null` (R19) | `invalid_argument` (bad option only) |
 | `phone.isValidService` | predicate | `(value: string) -> bool` | none | none (returns `false`) |
 | `phone.parse` | parse | `(value: string) -> string` | none | `invalid_input` (R11) |
 
-R13 to R16 give the rules of the three predicates. R11 gives `parse`.
+R13 to R16 give the rules of the other three predicates, and R19 the `asOf` option. R11 gives `parse`.
 
 ## Normalisation
 
@@ -59,20 +59,23 @@ R13 to R16 give the rules of the three predicates. R11 gives `parse`.
 | `phone.R1` | After normalisation, the value is 10 digits (fixed) or 11 digits (mobile): a 2-digit DDD and a subscriber number. Any other length is invalid | all | `dr-a11` (8 and 9 digits after DDD), C-NORM-7 | consensus | cited |
 | `phone.R2` | Separators are `(`, `)`, `-` and space, any position, any number of times. A `+` is not a separator: it is accepted only as the leading `+55` removed by R9. Any other `+`, and any other symbol, makes the value invalid for `isValid`, `format` and `parse` | all | C-NORM-3 (see Open point 2) | convention | n/a |
 | `phone.R3` | The DDD (the first 2 digits of the canonical form) must be one of the 67 codes in the table `areaCodes`, with the UF of each code | isValid, isValidLandline, isValidMobile | `anatel-pgcn` (`CN` of the current rows, read 2026-12-20; see `areaCode.R1`); `dr-a11` (same 67 codes; Res. 749 contains no DDD list) | official | read |
-| `phone.R4` | Mobile subscriber: 9 digits. Today (Res. 749/2022 art. 12 I a): first digit `7`, `8` or `9` (SMP; `700` SMGS). The change by Res. 777/2025 (art. 22) takes effect on 1 March 2027 and is not built yet (open point 9). | isValid, format, generate | `anatel-res-749-2022` art. 12 I a; `anatel-res-777-2025` art. 22; `dr-a11` (2016 date) | official | cited (2016 date) |
-| `phone.R5` | Fixed subscriber: 8 digits. Today (Res. 749/2022 art. 11 I a): first digit `2` to `6` (STFC/SCM). The change by Res. 777/2025 (art. 21) takes effect on 1 March 2027 and is not built yet (open point 9). | isValid, format | `anatel-res-749-2022` art. 11 I a; `anatel-res-777-2025` art. 21 | official | read |
-| `phone.R6` | `isValid` is true when R1, R2 and R3 hold and the subscriber number satisfies R4 (9 digits) or R5 (8 digits). A 10-digit value with a mobile-shaped subscriber, or an 11-digit value with a fixed-shaped subscriber, is invalid. `isValid` does not accept service numbers | isValid | R1-R5; service exclusion is convention | convention | n/a |
+| `phone.R4` | Mobile subscriber: 9 digits that start with a `mobile` prefix of the table in R17 | isValid, isValidMobile, format, parse, generate | `anatel-res-749-2022` art. 12 I a; `anatel-res-777-2025` art. 22, `dr-a11` (2016 date) | official | cited (2016 date) |
+| `phone.R5` | Fixed subscriber: 8 digits that start with a `landline` prefix of the table in R17 | isValid, isValidLandline, format, parse | `anatel-res-749-2022` art. 11 I a; `anatel-res-777-2025` art. 21 | official | read |
+| `phone.R6` | `isValid` is true when R1, R2 and R3 hold and the subscriber number satisfies R4 or R18 (9 digits) or R5 (8 digits). A 10-digit value with a mobile-shaped subscriber, or an 11-digit value with a fixed-shaped subscriber, is invalid. `isValid` does not accept service numbers | isValid | R1-R5; service exclusion is convention | convention | n/a |
 | `phone.R7` | Service numbers (`isValidService`, see R15 and R16): CNG covers series `300`, `303`, `500`, `800` and `900` in 10 digits (11 dialed digits with the national prefix `0`, art. 28). Public utility codes (SUP) are 3 digits (`1N2N1`), with possible extension digits (art. 14 §3). The list of valid utility codes is left to specific Anatel acts (art. 14) | isValidService | `anatel-res-749-2022` art. 9 II, arts. 13-14, 18, 28 | official | read (utility code list: unconfirmed) |
 | `phone.R8` | DDD check is always on (DEC-18). `phone.isValid` takes no `mode`. The strict/permissive mode of DEC-65 applies to Pix keys only (`pixKey`) | isValid | DEC-18; DEC-65 | convention | n/a |
 | `phone.R9` | `removeInternationalDialingCode`: after trimming, a leading `+55` is removed and the rest of the value is returned unchanged (separators kept). A bare `55` is not removed. A value with no `+55` prefix is returned unchanged. An empty value, or nothing left after the removal, raises `invalid_input` (C-ERR-1) | removeInternationalDialingCode | `+55` form: `dr-a15` (E.164 form). Bare `55` not removed: DDD 55 is in the table (RS) | convention | cited (the `+55` form only) |
-| `phone.R10` | `format` checks R1 and the subscriber rule (R4 or R5). Separators outside the list (cases 0007 and 0008, `+55 11 99999-9999` and `11/3333-3333`) already fail earlier, in R2. It does not check R3 (C-SIG-2: shape only). It returns `DD NNNN-NNNN` for a fixed number (8-digit subscriber, R5) and `DD NNNNN-NNNN` for a mobile number (9-digit subscriber, R4): one space after DD and a hyphen before the last four digits. These are the `phone.format` cases, which all ten languages pass | format | C-SIG-2; mask from `dr-a11` examples | convention | cited (examples) |
+| `phone.R10` | `format` checks R1 and the subscriber rule (R4, R5 or R18, on any date). Separators outside the list (cases 0007 and 0008, `+55 11 99999-9999` and `11/3333-3333`) already fail earlier, in R2. It does not check R3 (C-SIG-2: shape only). It returns `DD NNNN-NNNN` for a fixed number (8-digit subscriber, R5) and `DD NNNNN-NNNN` for a 9-digit subscriber (R4 or R18): one space after DD and a hyphen before the last four digits. These are the `phone.format` cases, which all ten languages pass | format | C-SIG-2; mask from `dr-a11` examples | convention | cited (examples) |
 | `phone.R11` | `parse` returns the canonical form (C-NORM-6) of a value that passes the shape checks of R10. It does not check R3 | parse | C-SIG-2, C-NORM-6 | convention | n/a |
 | `phone.R12` | `generate` returns a valid mobile number: DDD chosen from the 67 codes, subscriber 9 digits starting with `9`. It is canonical unless `formatted: true`. Test data only: a generated number can belong to a real person | generate | C-SIG-5, C-MODE-3 | convention | n/a |
 
-| `phone.R13` | `isValidLandline` is true when R1, R2 and R3 hold and the subscriber number satisfies R5 (8 digits, first digit 2 to 6 today). A mobile or a service number is false | isValidLandline | R1-R3, R5; `anatel-res-749-2022` art. 11 I a | convention | - |
-| `phone.R14` | `isValidMobile` is true when R1, R2 and R3 hold and the subscriber number satisfies R4 (9 digits, first digit 7, 8 or 9 today). A fixed or a service number is false | isValidMobile | R1-R4; `anatel-res-749-2022` art. 12 I a | convention | - |
+| `phone.R13` | `isValidLandline` is true when R1, R2 and R3 hold and the subscriber number satisfies R5. A mobile, a 9-digit SCM or a service number is false | isValidLandline | R1-R3, R5; `anatel-res-749-2022` art. 11 I a | convention | - |
+| `phone.R14` | `isValidMobile` is true when R1, R2 and R3 hold and the subscriber number satisfies R4. A fixed, a 9-digit SCM or a service number is false | isValidMobile | R1-R4; `anatel-res-749-2022` art. 12 I a | convention | - |
 | `phone.R15` | `isValidService` is true for a value that is exactly 10 digits after trim and separators (R2), whose first three digits are `300`, `303`, `500`, `800` or `900` (the CNG series of art. 18 I to V). No DDD check: a CNG has no DDD. A value with a leading `0` (the 11 dialled digits of art. 28) is false: the national prefix is not handled | isValidService | `anatel-res-749-2022` art. 18 I to V, art. 28 | official | read |
 | `phone.R16` | `isValidService` is false for the 3-digit utility codes (SUP, arts. 9 II and 13-14). The list of valid SUP codes is left to specific Anatel acts (art. 14, open point 8), so the function does not accept any SUP code yet | isValidService | `anatel-res-749-2022` art. 14 (list left to acts); scope choice | convention | - |
+| `phone.R17` | The prefixes of the subscriber number are in the table `subscribers`, each with the dates on which it holds (C-SIG-11). Res. 777/2025 changes the ranges of Res. 749/2022: fixed loses `6`, mobile loses `7` and keeps `700` (satellite), and SCM gains `6` with 9 digits. Without a date, a prefix counts if it held in any period | isValid, isValidLandline, isValidMobile, format, parse | `anatel-res-749-2022` arts. 11 I a, 12 I a; `anatel-res-777-2025` arts. 21, 22 | official | read |
+| `phone.R18` | SCM subscriber (multimedia communication service): 9 digits that start with an `scm` prefix of the table in R17. It is neither fixed nor mobile: only `isValid`, `format` and `parse` accept it | isValid, format, parse | `anatel-res-777-2025` art. 22 | official | read |
+| `phone.R19` | Option `asOf` (ISO date `YYYY-MM-DD`) of `isValid`, `isValidLandline` and `isValidMobile`: only the prefixes of R17 that hold on that day count. A date that does not exist or has the wrong form: `invalid_argument` (C-OPT-2). Unknown option: `invalid_argument` (C-OPT-1). Options are checked before the value | isValid, isValidLandline, isValidMobile | C-SIG-11, C-OPT-2, DEC-802 | convention | - |
 
 ### The 67 DDDs
 
@@ -110,9 +113,22 @@ Source: `dr-a11` (status cited: the table comes from a secondary compilation). T
 
 Exclusions (`dr-a11`): the candidates are 11 to 99 (89 codes). Out: every code ending in 0 (20, 30, 40, 50, 60, 70, 80, 90) and the 14 codes 23, 25, 26, 29, 36, 39, 52, 56, 57, 58, 59, 72, 76, 78. 89 - 8 - 14 = 67. Codes outside 11 to 99 (for example `10`) are not DDDs.
 
-## Known future change, not yet in force
+### Subscriber prefixes
 
-On 1 March 2027 the ranges of Anatel Res. 777/2025 (arts. 21-22, Acórdão 202/2025) take effect: fixed `2` to `5` (STFC, `phone.R5`), mobile `8` and `9` (SMP, `phone.R4`) and `6` (SCM). Until then the Res. 749/2022 ranges above hold, and `isValid`, `format` and `generate` follow them. No rule with a date exists yet (C-SIG-11). How to encode the change is open point 9.
+Table `subscribers` (`phone.R17`). Both dates are inside the period. A dash means no limit.
+
+| Kind | Digits | Prefix | From | Until |
+|---|---|---|---|---|
+| `landline` | 8 | `2` | - | - |
+| `landline` | 8 | `3` | - | - |
+| `landline` | 8 | `4` | - | - |
+| `landline` | 8 | `5` | - | - |
+| `landline` | 8 | `6` | - | 2027-02-28 |
+| `mobile` | 9 | `7` | - | 2027-02-28 |
+| `mobile` | 9 | `700` | 2027-03-01 | - |
+| `mobile` | 9 | `8` | - | - |
+| `mobile` | 9 | `9` | - | - |
+| `scm` | 9 | `6` | 2027-03-01 | - |
 
 ## Edge cases
 
@@ -185,7 +201,7 @@ Round-trip properties (C-SIG-3): for every `x` where `parse(x)` succeeds, `parse
 6. **Display mask.** Decided: the form of R10 (`DD NNNN-NNNN` and `DD NNNNN-NNNN`, with a space and a hyphen). It is the output the ten languages give today in the `phone.format` cases. The parenthesised form `(11) 99999-9999` is not in those cases and is not used.
 7. **Anatel read, DDD gap.** `anatel-res-749-2022` and `anatel-res-777-2025` are `read` (`spec/evidence`), but Res. 749 has no DDD list and no `06/11/2016` date. The 67 codes were confirmed against the `CN` column of `pgcn.zip` on 2026-12-22 (`areaCode.R1`), so `phone.R3` is `official`.
 8. **Utility codes.** R7 gives the structure (3 digits, possible extensions), while art. 14 leaves the list of valid codes to specific Anatel acts. Open: which utility codes are valid? Needed before `isValidService` gets a doc.
-9. **Res. 777/2025 and 794/2026.** Arts. 21-23 of Res. 777 amend Res. 749 arts. 11, 12 and 21 effective **1 March 2027** (fixed `2`-`5`, mobile `8`-`9`, SCM `6`). Res. 794 touches visitor users only (RGST arts. 179-A to 179-C). **Decision for this contract:** `isValid`, `format` and `generate` follow today's Res. 749 ranges (R4, R5). Rules carry no dates (C-SIG-11), so the 2027 ranges need new rule ids, or a data row with `validFrom`, before **1 March 2027**. They are not encoded yet. A decision is needed before that date.
+9. **Res. 777/2025 and 794/2026 (resolved, DEC-802).** Arts. 21 and 22 of Res. 777 change the ranges of Res. 749 from **1 March 2027**. The ranges are data rows with `validFrom` and `validUntil` (R17), and `asOf` picks the day (R19). Without `asOf`, `isValid`, `format` and `parse` accept the ranges of both periods. Art. 23 changes only how SCM calls are dialled (art. 21 of Res. 749), which no function reads. Res. 794 touches visitor users only (RGST arts. 179-A to 179-C).
 10. **Source records (resolved).** `sources.json` now records the `read` status and gaps for `anatel-res-749-2022`, `anatel-res-777-2025`, `anatel-res-794-2026`, and the revocation of `anatel-res-755-2022`.
 11. **generate type.** R12 generates mobile numbers only. Open: should `generate` also return fixed numbers?
 12. **Pix phone keys (not this function).** The compilation's pattern for Pix phone keys (`^\+55[1-9]{2}9\d{8}$`, `dr-a15` E.164 form) accepts mobile numbers only. Open: how should the `pixKey` doc handle this, including DEC-65's mode?

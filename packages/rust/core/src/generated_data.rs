@@ -575,6 +575,78 @@ pub const PHONE_AREA_CODES: &[(&str, &str)] = &[
     ("99", "MA"),
 ];
 
+/// One row of [`PHONE_SUBSCRIBERS`] (phone.R17).
+pub struct PhoneSubscribersRow {
+    pub kind: &'static str,
+    pub prefix: &'static str,
+    pub valid_from: Option<&'static str>,
+    pub valid_until: Option<&'static str>,
+}
+
+/// phone.R17.
+pub const PHONE_SUBSCRIBERS: &[PhoneSubscribersRow] = &[
+    PhoneSubscribersRow {
+        kind: "landline",
+        prefix: "2",
+        valid_from: None,
+        valid_until: None,
+    },
+    PhoneSubscribersRow {
+        kind: "landline",
+        prefix: "3",
+        valid_from: None,
+        valid_until: None,
+    },
+    PhoneSubscribersRow {
+        kind: "landline",
+        prefix: "4",
+        valid_from: None,
+        valid_until: None,
+    },
+    PhoneSubscribersRow {
+        kind: "landline",
+        prefix: "5",
+        valid_from: None,
+        valid_until: None,
+    },
+    PhoneSubscribersRow {
+        kind: "landline",
+        prefix: "6",
+        valid_from: None,
+        valid_until: Some("2027-02-28"),
+    },
+    PhoneSubscribersRow {
+        kind: "mobile",
+        prefix: "7",
+        valid_from: None,
+        valid_until: Some("2027-02-28"),
+    },
+    PhoneSubscribersRow {
+        kind: "mobile",
+        prefix: "700",
+        valid_from: Some("2027-03-01"),
+        valid_until: None,
+    },
+    PhoneSubscribersRow {
+        kind: "mobile",
+        prefix: "8",
+        valid_from: None,
+        valid_until: None,
+    },
+    PhoneSubscribersRow {
+        kind: "mobile",
+        prefix: "9",
+        valid_from: None,
+        valid_until: None,
+    },
+    PhoneSubscribersRow {
+        kind: "scm",
+        prefix: "6",
+        valid_from: Some("2027-03-01"),
+        valid_until: None,
+    },
+];
+
 /// pixAutomatic.R5.
 pub const PIX_AUTOMATIC_CHOICES: &[(&str, &[&str])] = &[
     (

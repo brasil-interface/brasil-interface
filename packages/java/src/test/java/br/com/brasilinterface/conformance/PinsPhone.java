@@ -3,6 +3,7 @@
 package br.com.brasilinterface.conformance;
 
 import br.com.brasilinterface.Phone;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -11,6 +12,8 @@ final class PinsPhone {
   private PinsPhone() {}
 
   static final Function<String, Boolean> PHONE_IS_VALID = Phone::isValid;
+  static final BiFunction<String, Phone.IsValidOptions, Boolean> PHONE_IS_VALID_WITH_OPTIONS =
+      Phone::isValid;
   static final Function<String, String> PHONE_FORMAT = Phone::format;
   static final Supplier<String> PHONE_GENERATE = Phone::generate;
   static final Function<Phone.GenerateOptions, String> PHONE_GENERATE_WITH_OPTIONS =
@@ -18,7 +21,11 @@ final class PinsPhone {
   static final Function<String, String> PHONE_REMOVE_INTERNATIONAL_DIALING_CODE =
       Phone::removeInternationalDialingCode;
   static final Function<String, Boolean> PHONE_IS_VALID_LANDLINE = Phone::isValidLandline;
+  static final BiFunction<String, Phone.IsValidLandlineOptions, Boolean>
+      PHONE_IS_VALID_LANDLINE_WITH_OPTIONS = Phone::isValidLandline;
   static final Function<String, Boolean> PHONE_IS_VALID_MOBILE = Phone::isValidMobile;
+  static final BiFunction<String, Phone.IsValidMobileOptions, Boolean>
+      PHONE_IS_VALID_MOBILE_WITH_OPTIONS = Phone::isValidMobile;
   static final Function<String, Boolean> PHONE_IS_VALID_SERVICE = Phone::isValidService;
   static final Function<String, String> PHONE_PARSE = Phone::parse;
 }

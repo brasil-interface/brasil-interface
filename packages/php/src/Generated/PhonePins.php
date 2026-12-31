@@ -13,7 +13,7 @@ final class PhonePins
     /** @return list<\Closure> */
     public static function check(): array
     {
-        /** @var \Closure(string): (bool) $phoneIsValid */
+        /** @var \Closure(string, ?string=): (bool) $phoneIsValid */
         $phoneIsValid = Phone::isValid(...);
         /** @var \Closure(string): (string) $phoneFormat */
         $phoneFormat = Phone::format(...);
@@ -21,9 +21,9 @@ final class PhonePins
         $phoneGenerate = Phone::generate(...);
         /** @var \Closure(string): (string) $phoneRemoveInternationalDialingCode */
         $phoneRemoveInternationalDialingCode = Phone::removeInternationalDialingCode(...);
-        /** @var \Closure(string): (bool) $phoneIsValidLandline */
+        /** @var \Closure(string, ?string=): (bool) $phoneIsValidLandline */
         $phoneIsValidLandline = Phone::isValidLandline(...);
-        /** @var \Closure(string): (bool) $phoneIsValidMobile */
+        /** @var \Closure(string, ?string=): (bool) $phoneIsValidMobile */
         $phoneIsValidMobile = Phone::isValidMobile(...);
         /** @var \Closure(string): (bool) $phoneIsValidService */
         $phoneIsValidService = Phone::isValidService(...);

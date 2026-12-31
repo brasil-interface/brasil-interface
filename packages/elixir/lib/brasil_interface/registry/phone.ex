@@ -7,8 +7,8 @@ defmodule BrasilInterface.Registry.Phone do
 
   @spec fetch(String.t()) :: BrasilInterface.Registry.entry()
   def fetch("phone.isValid") do
-    call = fn [value], _o -> Phone.valid?(value) end
-    {:ok, {call, 1, []}}
+    call = fn [value], o -> Phone.valid?(value, o) end
+    {:ok, {call, 1, [as_of: :string]}}
   end
 
   def fetch("phone.format") do
@@ -27,13 +27,13 @@ defmodule BrasilInterface.Registry.Phone do
   end
 
   def fetch("phone.isValidLandline") do
-    call = fn [value], _o -> Phone.valid_landline?(value) end
-    {:ok, {call, 1, []}}
+    call = fn [value], o -> Phone.valid_landline?(value, o) end
+    {:ok, {call, 1, [as_of: :string]}}
   end
 
   def fetch("phone.isValidMobile") do
-    call = fn [value], _o -> Phone.valid_mobile?(value) end
-    {:ok, {call, 1, []}}
+    call = fn [value], o -> Phone.valid_mobile?(value, o) end
+    {:ok, {call, 1, [as_of: :string]}}
   end
 
   def fetch("phone.isValidService") do

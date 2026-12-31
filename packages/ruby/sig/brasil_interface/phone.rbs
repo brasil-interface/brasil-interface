@@ -1,8 +1,8 @@
 module BrasilInterface
   module Phone
-    def self?.valid?: (value) -> bool
-    def self?.valid_landline?: (value) -> bool
-    def self?.valid_mobile?: (value) -> bool
+    def self?.valid?: (value, ?as_of: value) -> bool
+    def self?.valid_landline?: (value, ?as_of: value) -> bool
+    def self?.valid_mobile?: (value, ?as_of: value) -> bool
     def self?.valid_service?: (value) -> bool
     def self?.format: (value) -> String
     def self?.parse: (value) -> String

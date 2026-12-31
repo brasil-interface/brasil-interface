@@ -84,6 +84,7 @@ def pin(params: list[str], returns: str, target: str) -> list[str]:
 
 
 CLIENT_KEYS = {"baseUrl", "timeout", "userAgent"}
+ADDED_OPTIONS = names.added_options()
 
 
 def options_type(d: Domain, f: Function, module: str | None = None) -> str:
@@ -105,7 +106,8 @@ def pins(d: Domain) -> list[str]:
     for f in d.functions:
         params = [param_type(p["type"], m) for p in f.params]
         base = names.snake(f.op)
-        out += pin(params, ret_type(f, d), f"{m}::{base}")
+        plain = owned_type(f.returns, m) if f.id in ADDED_OPTIONS else ret_type(f, d)  # C-NAME-4
+        out += pin(params, plain, f"{m}::{base}")
         if f.options:
             out += pin([*params, options_type(d, f)], ret_type(f, d), f"{m}::{base}_with")
     return out

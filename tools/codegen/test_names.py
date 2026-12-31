@@ -17,3 +17,8 @@ def test_naming_json_examples() -> None:
 def test_upper_snake_and_strip_is_keep_other_names() -> None:
     assert names.upper_snake("voterIdUfCodes") == "VOTER_ID_UF_CODES"
     assert names.strip_is("cpf") == "cpf"
+
+
+def test_added_options_name_the_released_predicates_that_got_one() -> None:
+    assert "phone.isValid" in names.added_options()
+    assert "ie.isValid" not in names.added_options()

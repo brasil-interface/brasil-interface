@@ -23,7 +23,7 @@ public class PhoneTests
     [Theory]
     [InlineData("+55 11 99999-9999", "phone.R2")]
     [InlineData("1133333", "phone.R1")]
-    [InlineData("11 66666-6666", "phone.R4")]
+    [InlineData("11 55555-5555", "phone.R4")]
     [InlineData("1199999999", "phone.R5")]
     public void FormatNamesTheRuleThatFailed(string value, string rule)
     {
@@ -149,5 +149,33 @@ public class PhoneTests
         Assert.Equal(11, plain.Length);
         Assert.Equal('9', plain[2]);
         Assert.Equal(11, Phone.Generate(new Phone.GenerateOptions()).Length);
+    }
+
+    [Theory]
+    [InlineData("11 6333-3333", true, false)]
+    [InlineData("11 79999-9999", true, false)]
+    [InlineData("11 70099-9999", true, true)]
+    [InlineData("11 66666-6666", false, true)]
+    public void AsOfPicksThePrefixesOfTheDay(string value, bool before, bool after)
+    {
+        Assert.Equal(before, Phone.IsValid(value, new Phone.IsValidOptions { AsOf = "2027-02-28" }));
+        Assert.Equal(after, Phone.IsValid(value, new Phone.IsValidOptions { AsOf = "2027-03-01" }));
+        Assert.True(Phone.IsValid(value));
+    }
+
+    [Fact]
+    public void ABadAsOfIsInvalidArgumentForAnyValue()
+    {
+        (string, Action)[] calls =
+        [
+            ("phone.isValid", () => Phone.IsValid("", new Phone.IsValidOptions { AsOf = "2027-02-30" })),
+            ("phone.isValidLandline", () => Phone.IsValidLandline("", new Phone.IsValidLandlineOptions { AsOf = "2027-02-30" })),
+            ("phone.isValidMobile", () => Phone.IsValidMobile("", new Phone.IsValidMobileOptions { AsOf = "2027-02-30" })),
+        ];
+        foreach ((string function, Action call) in calls)
+        {
+            BrasilInterfaceException e = Thrown(call);
+            Assert.Equal((ErrorKind.InvalidArgument, function, "asOf", "C-OPT-2"), (e.Kind, e.Function, e.Field, e.Rule));
+        }
     }
 }

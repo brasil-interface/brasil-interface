@@ -17,9 +17,9 @@ final class GeneratedPhone {
       Map.ofEntries(
           Map.entry("phone.format", Set.of()),
           Map.entry("phone.generate", Set.of("formatted")),
-          Map.entry("phone.isValid", Set.of()),
-          Map.entry("phone.isValidLandline", Set.of()),
-          Map.entry("phone.isValidMobile", Set.of()),
+          Map.entry("phone.isValid", Set.of("asOf")),
+          Map.entry("phone.isValidLandline", Set.of("asOf")),
+          Map.entry("phone.isValidMobile", Set.of("asOf")),
           Map.entry("phone.isValidService", Set.of()),
           Map.entry("phone.parse", Set.of()),
           Map.entry("phone.removeInternationalDialingCode", Set.of()));
@@ -38,21 +38,24 @@ final class GeneratedPhone {
 
   static @Nullable Object dispatch(String fn, List<?> args, Map<?, ?> o) {
     return switch (fn) {
-      case "phone.isValid" -> phoneIsValid(args);
+      case "phone.isValid" -> phoneIsValid(args, o);
       case "phone.format" -> phoneFormat(args);
       case "phone.generate" -> phoneGenerate(o);
       case "phone.removeInternationalDialingCode" -> phoneRemoveInternationalDialingCode(args);
-      case "phone.isValidLandline" -> phoneIsValidLandline(args);
-      case "phone.isValidMobile" -> phoneIsValidMobile(args);
+      case "phone.isValidLandline" -> phoneIsValidLandline(args, o);
+      case "phone.isValidMobile" -> phoneIsValidMobile(args, o);
       case "phone.isValidService" -> phoneIsValidService(args);
       case "phone.parse" -> phoneParse(args);
       default -> throw new IllegalArgumentException("unknown function: " + fn);
     };
   }
 
-  private static @Nullable Object phoneIsValid(List<?> args) {
+  private static @Nullable Object phoneIsValid(List<?> args, Map<?, ?> o) {
+    var b = Phone.IsValidOptions.builder();
+    Adapter.string("phone.isValid", o, "asOf").ifPresent(b::asOf);
+    var options = b.build();
     var value = Adapter.text(args, 0);
-    return Phone.isValid(value);
+    return Phone.isValid(value, options);
   }
 
   private static @Nullable Object phoneFormat(List<?> args) {
@@ -72,14 +75,20 @@ final class GeneratedPhone {
     return Phone.removeInternationalDialingCode(value);
   }
 
-  private static @Nullable Object phoneIsValidLandline(List<?> args) {
+  private static @Nullable Object phoneIsValidLandline(List<?> args, Map<?, ?> o) {
+    var b = Phone.IsValidLandlineOptions.builder();
+    Adapter.string("phone.isValidLandline", o, "asOf").ifPresent(b::asOf);
+    var options = b.build();
     var value = Adapter.text(args, 0);
-    return Phone.isValidLandline(value);
+    return Phone.isValidLandline(value, options);
   }
 
-  private static @Nullable Object phoneIsValidMobile(List<?> args) {
+  private static @Nullable Object phoneIsValidMobile(List<?> args, Map<?, ?> o) {
+    var b = Phone.IsValidMobileOptions.builder();
+    Adapter.string("phone.isValidMobile", o, "asOf").ifPresent(b::asOf);
+    var options = b.build();
     var value = Adapter.text(args, 0);
-    return Phone.isValidMobile(value);
+    return Phone.isValidMobile(value, options);
   }
 
   private static @Nullable Object phoneIsValidService(List<?> args) {

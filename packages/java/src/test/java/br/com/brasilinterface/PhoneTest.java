@@ -33,7 +33,7 @@ class PhoneTest {
   @Test
   void rejectsUnknownDddOrWrongSubscriber() {
     assertFalse(Phone.isValid("10 99999-9999"));
-    assertFalse(Phone.isValid("11 66666-6666"));
+    assertFalse(Phone.isValid("11 55555-5555"));
     assertFalse(Phone.isValid("11 1333-3333"));
     assertFalse(Phone.isValid("1199999999"));
   }
@@ -66,7 +66,7 @@ class PhoneTest {
 
   @Test
   void formatRejectsMobileSubscriberWithR4() {
-    assertRule(() -> Phone.format("11 66666-6666"), "phone.format", "phone.R4");
+    assertRule(() -> Phone.format("11 55555-5555"), "phone.format", "phone.R4");
   }
 
   @Test
@@ -194,6 +194,40 @@ class PhoneTest {
     assertRule(() -> Phone.parse("11 9999999"), "phone.parse", "phone.R1");
     assertRule(() -> Phone.parse("11 55555-5555"), "phone.parse", "phone.R4");
     assertRule(() -> Phone.parse("1199999999"), "phone.parse", "phone.R5");
+  }
+
+  @Test
+  void asOfPicksThePrefixesOfTheDay() {
+    assertDays("11 6333-3333", true, false);
+    assertDays("11 79999-9999", true, false);
+    assertDays("11 70099-9999", true, true);
+    assertDays("11 66666-6666", false, true);
+  }
+
+  private static void assertDays(String value, boolean before, boolean after) {
+    var lastDay = Phone.IsValidOptions.builder().asOf("2027-02-28").build();
+    var firstDay = Phone.IsValidOptions.builder().asOf("2027-03-01").build();
+    assertEquals(before, Phone.isValid(value, lastDay), value);
+    assertEquals(after, Phone.isValid(value, firstDay), value);
+    assertTrue(Phone.isValid(value), value);
+  }
+
+  @Test
+  void badAsOfIsInvalidArgumentForAnyValue() {
+    var any = Phone.IsValidOptions.builder().asOf("2027-02-30").build();
+    var landline = Phone.IsValidLandlineOptions.builder().asOf("2027-02-30").build();
+    var mobile = Phone.IsValidMobileOptions.builder().asOf("2027-02-30").build();
+    assertBadAsOf(() -> Phone.isValid("", any), "phone.isValid");
+    assertBadAsOf(() -> Phone.isValidLandline("", landline), "phone.isValidLandline");
+    assertBadAsOf(() -> Phone.isValidMobile("", mobile), "phone.isValidMobile");
+  }
+
+  private static void assertBadAsOf(Runnable call, String fn) {
+    BrasilInterfaceException e = assertThrows(BrasilInterfaceException.class, call::run);
+    assertEquals(ErrorKind.INVALID_ARGUMENT, e.getKind());
+    assertEquals(fn, e.getFunction());
+    assertEquals("asOf", e.getField());
+    assertEquals("C-OPT-2", e.getRule());
   }
 
   private static void assertRule(Runnable call, String fn, String rule) {

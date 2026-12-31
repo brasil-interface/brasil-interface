@@ -38,7 +38,7 @@ final class PhoneTest extends TestCase
         self::assertSame('phone.R2', $this->raised(fn() => Phone::format('+55 11 99999-9999'), 'phone.format'));
         self::assertSame('phone.R1', $this->raised(fn() => Phone::format('1133333'), 'phone.format'));
         self::assertSame('phone.R1', $this->raised(fn() => Phone::format("\xff1133333333"), 'phone.format'));
-        self::assertSame('phone.R4', $this->raised(fn() => Phone::format('11 66666-6666'), 'phone.format'));
+        self::assertSame('phone.R4', $this->raised(fn() => Phone::format('11 55555-5555'), 'phone.format'));
         self::assertSame('phone.R5', $this->raised(fn() => Phone::format('1199999999'), 'phone.format'));
     }
 
@@ -132,5 +132,32 @@ final class PhoneTest extends TestCase
         self::assertSame('phone.R1', $this->raised(fn() => Phone::parse('11 9999999'), 'phone.parse'));
         self::assertSame('phone.R4', $this->raised(fn() => Phone::parse('11 55555-5555'), 'phone.parse'));
         self::assertSame('phone.R5', $this->raised(fn() => Phone::parse('1199999999'), 'phone.parse'));
+    }
+
+    /** The ranges change on 1 March 2027, and both days are inside their period (phone.R17, R19). */
+    public function testAsOfPicksThePrefixesOfTheDay(): void
+    {
+        foreach ([['11 6333-3333', true, false], ['11 79999-9999', true, false], ['11 70099-9999', true, true], ['11 66666-6666', false, true]] as [$value, $before, $after]) {
+            self::assertSame($before, Phone::isValid($value, asOf: '2027-02-28'), $value);
+            self::assertSame($after, Phone::isValid($value, asOf: '2027-03-01'), $value);
+            self::assertTrue(Phone::isValid($value), $value);
+        }
+    }
+
+    public function testABadAsOfIsInvalidArgumentForAnyValue(): void
+    {
+        $calls = [
+            'phone.isValid' => fn() => Phone::isValid('', asOf: '2027-02-30'),
+            'phone.isValidLandline' => fn() => Phone::isValidLandline('', asOf: '2027-02-30'),
+            'phone.isValidMobile' => fn() => Phone::isValidMobile('', asOf: '2027-02-30'),
+        ];
+        foreach ($calls as $fn => $call) {
+            try {
+                $call();
+                self::fail($fn);
+            } catch (BrasilInterfaceException $e) {
+                self::assertSame([ErrorKind::InvalidArgument, $fn, 'asOf', 'C-OPT-2'], [$e->kind, $e->function, $e->field, $e->rule]);
+            }
+        }
     }
 }

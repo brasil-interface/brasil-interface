@@ -161,6 +161,20 @@ module BrasilInterface
       "99" => "MA"
     }
     PHONE_AREA_CODES.each_value(&:freeze).freeze
+    # phone.R17: kind, prefix, valid_from, valid_until
+    PHONE_SUBSCRIBERS = [
+      ["landline", "2", nil, nil],
+      ["landline", "3", nil, nil],
+      ["landline", "4", nil, nil],
+      ["landline", "5", nil, nil],
+      ["landline", "6", nil, "2027-02-28"],
+      ["mobile", "7", nil, "2027-02-28"],
+      ["mobile", "700", "2027-03-01", nil],
+      ["mobile", "8", nil, nil],
+      ["mobile", "9", nil, nil],
+      ["scm", "6", "2027-03-01", nil]
+    ]
+    PHONE_SUBSCRIBERS.each(&:freeze).freeze
     # pixAutomatic.R5
     PIX_AUTOMATIC_CHOICES = {
       "frequency" => ["SEMANAL", "MENSAL", "TRIMESTRAL", "SEMESTRAL", "ANUAL"],

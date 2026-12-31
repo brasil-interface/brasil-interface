@@ -15,7 +15,7 @@ describe("phone", () => {
   it("names the failing rule: R2 for a plus sign, R1 for a length, R4 or R5 for the subscriber", () => {
     expect(ruleOf(() => phone.format("+55 11 99999-9999"))).toBe("phone.R2");
     expect(ruleOf(() => phone.format("1133333"))).toBe("phone.R1");
-    expect(ruleOf(() => phone.format("11 66666-6666"))).toBe("phone.R4");
+    expect(ruleOf(() => phone.format("11 55555-5555"))).toBe("phone.R4");
     expect(ruleOf(() => phone.format("1199999999"))).toBe("phone.R5");
   });
 
@@ -65,8 +65,33 @@ describe("phone", () => {
   it("names the rule of a parse error the way format does: R2, R1, R4 or R5", () => {
     expect(ruleOf(() => phone.parse("+55 11 99999-9999"))).toBe("phone.R2");
     expect(ruleOf(() => phone.parse("11 9999999"))).toBe("phone.R1");
-    expect(ruleOf(() => phone.parse("11 66666-6666"))).toBe("phone.R4");
+    expect(ruleOf(() => phone.parse("11 55555-5555"))).toBe("phone.R4");
     expect(ruleOf(() => phone.parse("1199999999"))).toBe("phone.R5");
     expect(ruleOf(() => phone.parse(12 as unknown as string))).toBe("phone.R1");
+  });
+
+  it.each([
+    ["11 6333-3333", true, false],
+    ["11 79999-9999", true, false],
+    ["11 70099-9999", true, true],
+    ["11 66666-6666", false, true],
+  ])("reads the prefixes of the day asOf names: %s (R17, R19)", (value, before, after) => {
+    expect(phone.isValid(value, { asOf: "2027-02-28" })).toBe(before);
+    expect(phone.isValid(value, { asOf: "2027-03-01" })).toBe(after);
+    expect(phone.isValid(value)).toBe(true);
+  });
+
+  it.each([
+    ["phone.isValid", phone.isValid],
+    ["phone.isValidLandline", phone.isValidLandline],
+    ["phone.isValidMobile", phone.isValidMobile],
+  ] as const)("refuses a bad asOf before it reads the value: %s (R19)", (fn, check) => {
+    const e = thrown(() => check("", { asOf: "2027-02-30" })) as BrasilInterfaceError;
+    expect([e.kind, e.function, e.field, e.rule]).toEqual([
+      "invalid_argument",
+      fn,
+      "asOf",
+      "C-OPT-2",
+    ]);
   });
 });

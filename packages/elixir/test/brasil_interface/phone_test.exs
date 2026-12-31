@@ -18,7 +18,7 @@ defmodule BrasilInterface.PhoneTest do
     assert {:error, %Error{kind: :invalid_input, rule: "phone.R1"}} = Phone.format("1133333")
 
     assert {:error, %Error{kind: :invalid_input, rule: "phone.R4"}} =
-             Phone.format("11 66666-6666")
+             Phone.format("11 55555-5555")
 
     assert {:error, %Error{kind: :invalid_input, rule: "phone.R5"}} = Phone.format("1199999999")
   end
@@ -135,5 +135,31 @@ defmodule BrasilInterface.PhoneTest do
     assert {:error, %Error{kind: :invalid_input, rule: "phone.R4"}} = Phone.parse("11 55555-5555")
     assert {:error, %Error{kind: :invalid_input, rule: "phone.R5"}} = Phone.parse("1199999999")
     assert {:error, %Error{kind: :invalid_input, rule: "phone.R1"}} = Phone.parse(12)
+  end
+
+  test "as_of picks the prefixes of the day (phone.R17, R19)" do
+    for {value, before, later} <- [
+          {"11 6333-3333", true, false},
+          {"11 79999-9999", true, false},
+          {"11 70099-9999", true, true},
+          {"11 66666-6666", false, true}
+        ] do
+      assert Phone.valid?(value, as_of: "2027-02-28") == before
+      assert Phone.valid?(value, as_of: "2027-03-01") == later
+      assert Phone.valid?(value)
+    end
+  end
+
+  test "a bad as_of raises invalid_argument for any value (phone.R19)" do
+    for {function, check} <- [
+          {"phone.isValid", &Phone.valid?/2},
+          {"phone.isValidLandline", &Phone.valid_landline?/2},
+          {"phone.isValidMobile", &Phone.valid_mobile?/2}
+        ] do
+      error = assert_raise Error, fn -> check.("", as_of: "2027-02-30") end
+
+      assert %Error{kind: :invalid_argument, function: ^function, field: "asOf", rule: "C-OPT-2"} =
+               error
+    end
   end
 end

@@ -11,9 +11,9 @@ ENTRIES: Final[
     Mapping[str, tuple[Callable[[Sequence[Any], Mapping[str, Any]], object], int, tuple[str, ...]]]
 ] = {
     "phone.isValid": (
-        lambda a, _o: phone.is_valid(a[0]),
+        lambda a, o: phone.is_valid(a[0], **o),
         1,
-        (),
+        ("asOf",),
     ),
     "phone.format": (
         lambda a, _o: phone.format(a[0]),
@@ -31,14 +31,14 @@ ENTRIES: Final[
         (),
     ),
     "phone.isValidLandline": (
-        lambda a, _o: phone.is_valid_landline(a[0]),
+        lambda a, o: phone.is_valid_landline(a[0], **o),
         1,
-        (),
+        ("asOf",),
     ),
     "phone.isValidMobile": (
-        lambda a, _o: phone.is_valid_mobile(a[0]),
+        lambda a, o: phone.is_valid_mobile(a[0], **o),
         1,
-        (),
+        ("asOf",),
     ),
     "phone.isValidService": (
         lambda a, _o: phone.is_valid_service(a[0]),

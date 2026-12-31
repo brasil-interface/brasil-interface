@@ -138,11 +138,11 @@ async function runCore(domain: string, op: string, i: RunInput): Promise<unknown
     case 'cnpj.getInfo':
       return cnpj.getInfo(i.value);
     case 'phone.isValid':
-      return phone.isValid(i.value);
+      return phone.isValid(i.value, i.asOf.trim() ? { asOf: i.asOf.trim() } : undefined);
     case 'phone.isValidLandline':
-      return phone.isValidLandline(i.value);
+      return phone.isValidLandline(i.value, i.asOf.trim() ? { asOf: i.asOf.trim() } : undefined);
     case 'phone.isValidMobile':
-      return phone.isValidMobile(i.value);
+      return phone.isValidMobile(i.value, i.asOf.trim() ? { asOf: i.asOf.trim() } : undefined);
     case 'phone.isValidService':
       return phone.isValidService(i.value);
     case 'phone.parse':
