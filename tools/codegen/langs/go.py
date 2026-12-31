@@ -27,6 +27,7 @@ READERS = {
     "siconfi.DcaQuery": "argDcaQuery",
     "bcbrates.HomeLoanRatesQuery": "argHomeLoanRatesQuery",
     "bcbrates.DailyRatesQuery": "argDailyRatesQuery",
+    "aneel.DatasetSearchQuery": "argAneelDatasetSearchQuery",
     "bndes.DatasetSearchQuery": "argDatasetSearchQuery",
     "pncp.TenderQuery": "argTenderQuery",
     "*ibgesidra.SidraQuery": "argSidraQuery",

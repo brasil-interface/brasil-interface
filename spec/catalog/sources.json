@@ -2031,6 +2031,24 @@
    "status": "read",
    "url": "https://www.cnj.jus.br/poder-judiciario/tribunais/",
    "note": "Current court names, and the acronyms of all but the CNJ, the TREs and the military circuits. The page carries no date."
+  },
+  {
+   "id": "aneel-ckan-api",
+   "title": "ANEEL Dados Abertos CKAN v3 API",
+   "issuer": "ANEEL",
+   "tier": 1,
+   "status": "read",
+   "url": "https://dadosabertos.aneel.gov.br/api/3/action/",
+   "note": "Verified live 2026-12-30: datastore_search for resource 0591b8f6-fe54-437b-b72b-1aa2efd46e42 (144 tariff flag records, fields _id, DatGeracaoConjuntoDados, DatCompetencia, NomBandeiraAcionada, VlrAdicionalBandeira including ',00' for Verde) and package_search (id, name, title, notes, organization.title, num_resources, metadata_modified, license_title). Missing resource returns HTTP 404; invalid rows returns HTTP 409."
+  },
+  {
+   "id": "mcp-brasil-aneel",
+   "title": "mcp-brasil (MIT) endpoint discovery reference",
+   "issuer": "Mcp-Brasil",
+   "tier": 3,
+   "status": "cited",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "note": "Credited for endpoint discovery only; no code copied. Every URL and field verified live against dadosabertos.aneel.gov.br on 2026-12-30."
   }
  ]
 }

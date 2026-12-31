@@ -1,0 +1,371 @@
+{
+  "$comment": "Synthetic error replies and odd bodies for aneel. Read by tools/conformance/run.py and each language's conformance test; served by tools/replay/server.py.",
+  "domain": "aneel",
+  "package": "apis",
+  "fixtures": {
+    "listTariffFlags-x001": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.aneel.gov.br/api/3/action/datastore_search?resource_id=0591b8f6-fe54-437b-b72b-1aa2efd46e42&limit=50&offset=0"
+        },
+        "response": {
+          "status": 429,
+          "headers": {
+            "retry-after": "30"
+          },
+          "body": ""
+        }
+      }
+    ],
+    "listTariffFlags-x002": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.aneel.gov.br/api/3/action/datastore_search?resource_id=0591b8f6-fe54-437b-b72b-1aa2efd46e42&limit=50&offset=0"
+        },
+        "response": {
+          "status": 404,
+          "headers": {
+            "content-type": "application/json;charset=utf-8"
+          },
+          "body": {
+            "success": false,
+            "error": {
+              "__type": "Not Found Error",
+              "message": "Resource not found"
+            }
+          }
+        }
+      }
+    ],
+    "listTariffFlags-x003": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.aneel.gov.br/api/3/action/datastore_search?resource_id=0591b8f6-fe54-437b-b72b-1aa2efd46e42&limit=50&offset=0"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json;charset=utf-8"
+          },
+          "body": {
+            "success": false,
+            "error": {
+              "message": "failed"
+            }
+          }
+        }
+      }
+    ],
+    "listTariffFlags-x004": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.aneel.gov.br/api/3/action/datastore_search?resource_id=0591b8f6-fe54-437b-b72b-1aa2efd46e42&limit=50&offset=0"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json;charset=utf-8"
+          },
+          "body": {
+            "success": true,
+            "result": {
+              "total": 1,
+              "records": [
+                {
+                  "_id": 1,
+                  "DatGeracaoConjuntoDados": "2026-02-30",
+                  "DatCompetencia": "2026-01-01",
+                  "NomBandeiraAcionada": "Verde",
+                  "VlrAdicionalBandeira": ",00"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "listTariffFlags-x005": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.aneel.gov.br/api/3/action/datastore_search?resource_id=0591b8f6-fe54-437b-b72b-1aa2efd46e42&limit=50&offset=0"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json;charset=utf-8"
+          },
+          "body": {
+            "success": true,
+            "result": {
+              "total": 1,
+              "records": [
+                {
+                  "_id": 1,
+                  "DatGeracaoConjuntoDados": "2026-06-01",
+                  "DatCompetencia": "2026-01-01",
+                  "NomBandeiraAcionada": "Verde"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "searchDatasets-x001": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.aneel.gov.br/api/3/action/package_search?q=energia&rows=20&start=0"
+        },
+        "response": {
+          "status": 409,
+          "headers": {
+            "content-type": "application/json;charset=utf-8"
+          },
+          "body": {
+            "success": false,
+            "error": {
+              "__type": "Validation Error"
+            }
+          }
+        }
+      }
+    ],
+    "searchDatasets-x002": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.aneel.gov.br/api/3/action/package_search?q=energia&rows=20&start=0"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json;charset=utf-8"
+          },
+          "body": {
+            "success": true,
+            "result": {
+              "count": 1,
+              "results": [
+                {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "exemplo",
+                  "title": "Exemplo",
+                  "notes": null,
+                  "num_resources": 1,
+                  "metadata_modified": null,
+                  "license_title": null
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "searchDatasets-x003": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.aneel.gov.br/api/3/action/package_search?q=energia&rows=20&start=0"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json;charset=utf-8"
+          },
+          "body": {
+            "success": true,
+            "result": {
+              "count": -1,
+              "results": []
+            }
+          }
+        }
+      }
+    ],
+    "searchDatasets-x004": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.aneel.gov.br/api/3/action/package_search?q=energia&rows=20&start=0"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "not json"
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "aneel.listTariffFlags.x001",
+      "fn": "aneel.listTariffFlags",
+      "args": [
+        1
+      ],
+      "expect": {
+        "error": {
+          "kind": "rate_limited",
+          "rule": "C-ERR-2",
+          "retryAfter": 30
+        }
+      },
+      "rules": [
+        "aneel.R7"
+      ],
+      "fixture": "listTariffFlags-x001"
+    },
+    {
+      "id": "aneel.listTariffFlags.x002",
+      "fn": "aneel.listTariffFlags",
+      "args": [
+        1
+      ],
+      "expect": {
+        "error": {
+          "kind": "not_found",
+          "rule": "aneel.R7"
+        }
+      },
+      "rules": [
+        "aneel.R7"
+      ],
+      "fixture": "listTariffFlags-x002"
+    },
+    {
+      "id": "aneel.listTariffFlags.x003",
+      "fn": "aneel.listTariffFlags",
+      "args": [
+        1
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "aneel.R3"
+      ],
+      "fixture": "listTariffFlags-x003"
+    },
+    {
+      "id": "aneel.listTariffFlags.x004",
+      "fn": "aneel.listTariffFlags",
+      "args": [
+        1
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "aneel.R3"
+      ],
+      "fixture": "listTariffFlags-x004"
+    },
+    {
+      "id": "aneel.listTariffFlags.x005",
+      "fn": "aneel.listTariffFlags",
+      "args": [
+        1
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "aneel.R3"
+      ],
+      "fixture": "listTariffFlags-x005"
+    },
+    {
+      "id": "aneel.searchDatasets.x001",
+      "fn": "aneel.searchDatasets",
+      "args": [
+        {
+          "query": "energia"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "aneel.R7"
+      ],
+      "fixture": "searchDatasets-x001"
+    },
+    {
+      "id": "aneel.searchDatasets.x002",
+      "fn": "aneel.searchDatasets",
+      "args": [
+        {
+          "query": "energia"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "aneel.R6"
+      ],
+      "fixture": "searchDatasets-x002"
+    },
+    {
+      "id": "aneel.searchDatasets.x003",
+      "fn": "aneel.searchDatasets",
+      "args": [
+        {
+          "query": "energia"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "aneel.R6"
+      ],
+      "fixture": "searchDatasets-x003"
+    },
+    {
+      "id": "aneel.searchDatasets.x004",
+      "fn": "aneel.searchDatasets",
+      "args": [
+        {
+          "query": "energia"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "aneel.R6"
+      ],
+      "fixture": "searchDatasets-x004"
+    }
+  ]
+}

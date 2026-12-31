@@ -5,6 +5,7 @@ use crate::explain;
 use serde_json::Value;
 use std::sync::LazyLock;
 
+mod aneel;
 mod area_code;
 mod bank;
 mod bcb_focus;
@@ -161,6 +162,7 @@ pub struct McpTool {
 }
 
 pub const DOMAINS: &[&[DomainSpec]] = &[
+    aneel::DOMAINS,
     area_code::DOMAINS,
     bank::DOMAINS,
     bcb_focus::DOMAINS,
@@ -250,6 +252,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
 ];
 
 pub const COMMANDS: &[&[CommandSpec]] = &[
+    aneel::COMMANDS,
     area_code::COMMANDS,
     bank::COMMANDS,
     bcb_focus::COMMANDS,
@@ -339,6 +342,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
 ];
 
 pub const MCP_MEMBERS: &[&[McpMember]] = &[
+    aneel::MCP_MEMBERS,
     area_code::MCP_MEMBERS,
     bank::MCP_MEMBERS,
     bcb_focus::MCP_MEMBERS,
@@ -529,6 +533,7 @@ fn mcp_tool(header: &McpHeader) -> McpTool {
 pub fn call(request: &Request) -> Result<Value, Failure> {
     let (domain, op) = request.id.split_once('.').unwrap_or((request.id, ""));
     match domain {
+        "aneel" => aneel::call(op, request),
         "areaCode" => area_code::call(op, request),
         "bank" => bank::call(op, request),
         "bcbFocus" => bcb_focus::call(op, request),

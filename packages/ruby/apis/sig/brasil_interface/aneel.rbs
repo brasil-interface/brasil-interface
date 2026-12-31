@@ -1,0 +1,70 @@
+module BrasilInterface
+  module Aneel
+    BASE_URL: String
+    RESOURCE_ID: String
+    FLAG_PAGE_SIZE: Integer
+    DATASET_PAGE_SIZE: Integer
+    MAX_PAGE: Integer
+    WHOLE_MAX: Integer
+
+    class TariffFlag < Data
+      attr_reader id: Integer
+      attr_reader generated_date: String
+      attr_reader competence_date: String
+      attr_reader flag_name: String
+      attr_reader additional_value: String
+
+      def self.new: (id: Integer, generated_date: String, competence_date: String, flag_name: String, additional_value: String) -> instance
+    end
+
+    class TariffFlagPage < Data
+      attr_reader items: Array[TariffFlag]
+      attr_reader has_more: bool
+
+      def self.new: (items: Array[TariffFlag], has_more: bool) -> instance
+    end
+
+    class AneelDatasetSearchQuery < Data
+      attr_reader query: untyped
+      attr_reader page: untyped
+
+      def self.new: (query: untyped, ?page: untyped) -> instance
+      def initialize: (query: untyped, ?page: untyped) -> void
+    end
+
+    class AneelDatasetSummary < Data
+      attr_reader id: String
+      attr_reader name: String
+      attr_reader title: String
+      attr_reader notes: String?
+      attr_reader organization: String?
+      attr_reader resource_count: Integer
+      attr_reader modified_at: String?
+      attr_reader license_title: String?
+
+      def self.new: (id: String, name: String, title: String, notes: String?, organization: String?, resource_count: Integer, modified_at: String?, license_title: String?) -> instance
+    end
+
+    class AneelDatasetPage < Data
+      attr_reader items: Array[AneelDatasetSummary]
+      attr_reader has_more: bool
+
+      def self.new: (items: Array[AneelDatasetSummary], has_more: bool) -> instance
+    end
+
+    def self?.list_tariff_flags: (?untyped page, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> TariffFlagPage
+    def self?.search_datasets: (untyped query, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> AneelDatasetPage
+
+    private
+
+    def self?.check_page: (String fn, untyped page) -> Integer
+    def self?.query_text_of: (String fn, untyped value) -> String
+    def self?.envelope_of: (String fn, String body_text, String number_key) -> Hash[String, untyped]
+    def self?.whole_of: (String fn, Apis::Item row, String name) -> Integer
+    def self?.opt_text: (String fn, Hash[String, untyped] raw, String key) -> String?
+    def self?.iso_date: (String fn, Apis::Item row, String key) -> String
+    def self?.flag_of: (String fn, untyped raw, String number_key) -> TariffFlag
+    def self?.org_title: (String fn, Hash[String, untyped] raw) -> String?
+    def self?.dataset_of: (String fn, untyped raw, String number_key) -> AneelDatasetSummary
+  end
+end
