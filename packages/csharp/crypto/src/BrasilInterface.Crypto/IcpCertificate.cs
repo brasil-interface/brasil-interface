@@ -238,7 +238,17 @@ public static partial class IcpCertificate
             return (false, "invalid_chain");
         }
 
-        if (!chain.Build(cert))
+        bool built;
+        try
+        {
+            built = chain.Build(cert);
+        }
+        catch (CryptographicException)
+        {
+            // OpenSSL gives up on a list of many made-up CAs with a code .NET does not know.
+            return (false, "invalid_chain");
+        }
+        if (!built)
         {
             foreach (var st in chain.ChainStatus)
             {

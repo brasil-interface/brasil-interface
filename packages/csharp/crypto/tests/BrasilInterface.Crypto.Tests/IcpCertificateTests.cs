@@ -101,6 +101,32 @@ public sealed class IcpCertificateTests
     }
 
     [Fact]
+    public void AThousandHostileCasGiveAFailure()
+    {
+        var path = Path.Combine(
+            AppContext.BaseDirectory, "../../../../../../../../spec/domains/icpCertificate/hostile-chains-signed.json");
+        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        var set = doc.RootElement.GetProperty("sets")[0];
+        var cas = set.GetProperty("intermediates").EnumerateArray().Select(x => x.GetString()!).ToList();
+        var copies = Enumerable.Range(0, 1000).Select(i =>
+        {
+            using var ca = X509Certificate2.CreateFromPem(cas[i % cas.Count]);
+            var der = ca.RawData;
+            der[14] = (byte)(0x10 + (i / cas.Count)); // the serial number
+            return PemEncoding.WriteString("CERTIFICATE", der);
+        }).ToList();
+        var watch = Stopwatch.StartNew();
+        var info = IcpCertificate.Inspect(set.GetProperty("leaf").GetString()!, new IcpCertificateOptions
+        {
+            IntermediatesPem = copies,
+            Now = doc.RootElement.GetProperty("now").GetString(),
+        });
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(2));
+        Assert.False(info.ChainValid);
+        Assert.True(info.FailureReason is "invalid_chain" or "unknown_root", info.FailureReason);
+    }
+
+    [Fact]
     public void RootOverThePemLimitIsHandledAsAMalformedOne()
     {
         var (caPem, leafPem) = MakeChain(
