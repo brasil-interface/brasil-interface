@@ -191,10 +191,13 @@ module BrasilInterface
         json_of(body.b.gsub(NUMBER_RUN) { |token| (token == "-0") ? "-0.0" : token })
       end
 
-      # The JSON of a reply body, or nil when it is not JSON. The parser lets invalid UTF-8 through.
+      # The JSON of a reply body, or nil when it is not JSON or not readable. The parser lets invalid UTF-8 through, and
+      # its own nesting limit is off: readable? has checked the body as the reply wrote it.
       def json_of(body, number_key: nil)
         source = text(body).to_s
-        JSON.parse(number_key ? numbers_as_text(source, number_key) : source)
+        return nil unless JsonLimits.readable?(source)
+
+        JSON.parse(number_key ? numbers_as_text(source, number_key) : source, max_nesting: false)
       rescue JSON::ParserError
         nil
       end

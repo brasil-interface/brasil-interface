@@ -65,6 +65,8 @@ class JsonTest {
     assertNotSame(Json.NONE, Json.parseOrNone("[".repeat(100) + "]".repeat(100)));
     assertSame(Json.NONE, Json.parseOrNone("[".repeat(101) + "]".repeat(101)));
     assertSame(Json.NONE, Json.parseOrNone("[".repeat(200_000)));
+    assertNotSame(Json.NONE, Json.parseOrNone("[".repeat(100) + "1" + "]".repeat(100)));
+    assertNotSame(Json.NONE, Json.parseOrNone("[" + "[],{},".repeat(101) + "{\"a\":[1]}]"));
   }
 
   @Test
@@ -97,6 +99,21 @@ class JsonTest {
     for (String text : none) {
       assertSame(Json.NONE, Json.parseOrNone(text), text);
       assertSame(Json.NONE, Json.parseKeepingNumbers(text), text);
+    }
+  }
+
+  @Test
+  void numberHasAtMost10000Characters() {
+    assertNotSame(Json.NONE, Json.parseOrNone("9".repeat(10_000)));
+    assertSame(Json.NONE, Json.parseOrNone("9".repeat(10_001)));
+    assertSame(Json.NONE, Json.parseKeepingNumbers("9".repeat(10_001)));
+  }
+
+  @Test
+  void loneSurrogateIsNotText() {
+    assertEquals("\ud83d\ude00", Json.parseOrNone("\"\\ud83d\\uDE00\""));
+    for (String escape : List.of("\\ud800", "\\uDC00", "\\ude00\\ud83d", "\\ud83dx")) {
+      assertSame(Json.NONE, Json.parseOrNone("\"" + escape + "\""), escape);
     }
   }
 }

@@ -7,7 +7,7 @@ use std::time::{Duration, SystemTime};
 
 use serde::de::DeserializeOwned;
 
-use crate::{ApiError, ApiErrorKind, ClientOptions, calendar};
+use crate::{ApiError, ApiErrorKind, ClientOptions, calendar, strict_json};
 
 const TIMEOUT: Duration = Duration::from_secs(10);
 /// A year. The HTTP library adds the timeout to a clock, which a much longer one overflows.
@@ -292,7 +292,7 @@ impl Client {
 
     /// The JSON of a body, or `Upstream` when it does not have the expected shape.
     pub fn read<T: DeserializeOwned>(&self, body: &str) -> Result<T, ApiError> {
-        serde_json::from_str(body).map_err(|e| {
+        strict_json::from_str(body).map_err(|e| {
             let message = format_args!("the reply has an unknown shape: {e}");
             self.error(ApiErrorKind::Upstream, message)
         })

@@ -3,7 +3,6 @@ package bcbsgs
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"regexp"
 	"slices"
@@ -12,6 +11,7 @@ import (
 	apis "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/calendar"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/client"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/strictjson"
 )
 
 const (
@@ -152,7 +152,7 @@ func hasErro(body []byte) bool {
 	var b struct {
 		Erro map[string]any `json:"erro"`
 	}
-	return json.Unmarshal(body, &b) == nil && b.Erro != nil
+	return strictjson.Unmarshal(body, &b) == nil && b.Erro != nil
 }
 
 // point converts a reply value. Its date is dd/mm/yyyy, and its value must be a decimal (bcbSgs.R4, R5).

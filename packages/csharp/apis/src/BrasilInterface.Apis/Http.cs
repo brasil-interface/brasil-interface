@@ -272,12 +272,17 @@ internal static class Http
         }
     }
 
-    /// <summary>The JSON of a reply body, or null when it is not JSON. No reply shape accepts null.</summary>
+    /// <summary>The JSON of a reply body, or null when it is not JSON or not readable. No reply shape accepts null.</summary>
     internal static JsonElement? JsonOf(string text)
     {
+        if (!JsonLimits.Readable(text))
+        {
+            return null;
+        }
+
         try
         {
-            using JsonDocument document = JsonDocument.Parse(text);
+            using JsonDocument document = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = JsonLimits.MaxDepth });
             return document.RootElement.Clone();
         }
         catch (JsonException)

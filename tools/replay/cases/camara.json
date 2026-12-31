@@ -143,6 +143,64 @@
           }
         }
       }
+    ],
+    "listDeputies-x004": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/deputados?siglaUf=RR&itens=100&ordem=ASC&ordenarPor=nome"
+        },
+        "response": {
+          "status": 200,
+          "body": "{\"dados\":[{\"id\":220538,\"nome\":\"Albuquerque\",\"siglaPartido\":\"REPUBLICANOS\",\"siglaUf\":\"RR\",\"idLegislatura\":57,\"urlFoto\":null,\"email\":null,\"extra\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}]}"
+        }
+      }
+    ],
+    "listDeputies-x005": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/deputados?siglaUf=RR&itens=100&ordem=ASC&ordenarPor=nome"
+        },
+        "response": {
+          "status": 200,
+          "body": "{\"dados\":[{\"id\":220538,\"nome\":\"Albuquerque\",\"siglaPartido\":\"REPUBLICANOS\",\"siglaUf\":\"RR\",\"idLegislatura\":57,\"urlFoto\":null,\"email\":null,\"extra\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}]}"
+        }
+      }
+    ],
+    "listDeputies-x006": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/deputados?siglaUf=RR&itens=100&ordem=ASC&ordenarPor=nome"
+        },
+        "response": {
+          "status": 200,
+          "raw": {
+            "head": "7b226461646f73223a5b7b226964223a3232303533382c226e6f6d65223a22416c627571756572717565222c227369676c615061727469646f223a2252455055424c4943414e4f53222c227369676c615566223a225252222c2269644c656769736c6174757261223a35372c2275726c466f746f223a6e756c6c2c22656d61696c223a6e756c6c2c226578747261223a",
+            "fill": "39",
+            "count": 10000,
+            "tail": "7d5d7d"
+          }
+        }
+      }
+    ],
+    "listDeputies-x007": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/deputados?siglaUf=RR&itens=100&ordem=ASC&ordenarPor=nome"
+        },
+        "response": {
+          "status": 200,
+          "raw": {
+            "head": "7b226461646f73223a5b7b226964223a3232303533382c226e6f6d65223a22416c627571756572717565222c227369676c615061727469646f223a2252455055424c4943414e4f53222c227369676c615566223a225252222c2269644c656769736c6174757261223a35372c2275726c466f746f223a6e756c6c2c22656d61696c223a6e756c6c2c226578747261223a",
+            "fill": "39",
+            "count": 10001,
+            "tail": "7d5d7d"
+          }
+        }
+      }
     ]
   },
   "cases": [
@@ -288,6 +346,88 @@
         "camara.R7"
       ],
       "fixture": "listBills-x003"
+    },
+    {
+      "id": "camara.listDeputies.x004",
+      "fn": "camara.listDeputies",
+      "args": [
+        "RR"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "id": 220538,
+            "name": "Albuquerque",
+            "party": "REPUBLICANOS",
+            "uf": "RR",
+            "legislature": 57,
+            "photo": null,
+            "email": null
+          }
+        ]
+      },
+      "rules": [
+        "camara.R5"
+      ],
+      "fixture": "listDeputies-x004"
+    },
+    {
+      "id": "camara.listDeputies.x005",
+      "fn": "camara.listDeputies",
+      "args": [
+        "RR"
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R5"
+      ],
+      "fixture": "listDeputies-x005"
+    },
+    {
+      "id": "camara.listDeputies.x006",
+      "fn": "camara.listDeputies",
+      "args": [
+        "RR"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "id": 220538,
+            "name": "Albuquerque",
+            "party": "REPUBLICANOS",
+            "uf": "RR",
+            "legislature": 57,
+            "photo": null,
+            "email": null
+          }
+        ]
+      },
+      "rules": [
+        "camara.R5"
+      ],
+      "fixture": "listDeputies-x006"
+    },
+    {
+      "id": "camara.listDeputies.x007",
+      "fn": "camara.listDeputies",
+      "args": [
+        "RR"
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R5"
+      ],
+      "fixture": "listDeputies-x007"
     }
   ]
 }

@@ -22,8 +22,9 @@ final class Json {
       Pattern.compile("-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?");
   private static final Pattern ESCAPE = Pattern.compile("\\\\(u[0-9a-fA-F]{4}|[\"\\\\/bfnrt])");
 
-  // A deeper reply is not JSON of ours. The limit keeps a hostile one from ending the stack.
+  // The limits of a reply: levels of lists and objects, and characters of a number (DEC-800).
   private static final int MAX_DEPTH = 100;
+  private static final int MAX_NUMBER = 10_000;
 
   private final String text;
   private final boolean keepNumbers;
@@ -61,13 +62,23 @@ final class Json {
 
   private Object value() {
     skipSpace();
-    if (depth == MAX_DEPTH) {
+    return valueAt(peek());
+  }
+
+  private void open() {
+    at++;
+    depth++;
+    if (depth > MAX_DEPTH) {
       throw new IllegalArgumentException("nested too deep");
     }
-    depth++;
-    Object read = valueAt(peek());
+  }
+
+  private boolean closes(char c) {
+    if (!take(c)) {
+      return false;
+    }
     depth--;
-    return read;
+    return true;
   }
 
   private Object valueAt(char c) {
@@ -84,9 +95,9 @@ final class Json {
 
   private Map<String, Object> object() {
     Map<String, Object> out = new LinkedHashMap<>();
-    at++;
+    open();
     skipSpace();
-    if (take('}')) {
+    if (closes('}')) {
       return out;
     }
     do {
@@ -98,14 +109,15 @@ final class Json {
       skipSpace();
     } while (take(','));
     expect('}');
+    depth--;
     return out;
   }
 
   private List<Object> array() {
     List<Object> out = new ArrayList<>();
-    at++;
+    open();
     skipSpace();
-    if (take(']')) {
+    if (closes(']')) {
       return out;
     }
     do {
@@ -113,6 +125,7 @@ final class Json {
       skipSpace();
     } while (take(','));
     expect(']');
+    depth--;
     return out;
   }
 
@@ -123,7 +136,7 @@ final class Json {
       char c = peek();
       at++;
       if (c == '"') {
-        return out.toString();
+        return whole(out.toString());
       }
       if (c < 0x20) {
         throw new IllegalArgumentException("control character");
@@ -143,6 +156,14 @@ final class Json {
     }
   }
 
+  /** The text, which must have no surrogate without its partner (DEC-801). */
+  private static String whole(String read) {
+    if (read.codePoints().anyMatch(c -> c >= Character.MIN_SURROGATE && c <= Character.MAX_SURROGATE)) {
+      throw new IllegalArgumentException("lone surrogate");
+    }
+    return read;
+  }
+
   private static char unescape(String code) {
     return switch (code.charAt(0)) {
       case 'b' -> '\b';
@@ -158,6 +179,9 @@ final class Json {
     Matcher m = NUMBER.matcher(text).region(at, text.length());
     if (!m.lookingAt()) {
       throw new IllegalArgumentException("not a value");
+    }
+    if (m.end() - at > MAX_NUMBER) {
+      throw new IllegalArgumentException("number too long");
     }
     at = m.end();
     if (keepNumbers) {

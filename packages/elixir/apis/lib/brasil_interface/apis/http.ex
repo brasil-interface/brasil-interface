@@ -6,6 +6,7 @@ defmodule BrasilInterface.Apis.Http do
   # calls a live service: the tests point `base_url` at a replay.
 
   alias BrasilInterface.Apis.Error
+  alias BrasilInterface.Apis.JsonLimits
   alias BrasilInterface.Apis.RetryAfter
   alias BrasilInterface.Apis.Transport
 
@@ -152,15 +153,19 @@ defmodule BrasilInterface.Apis.Http do
     error in Error -> {:error, error}
   end
 
-  @doc "The JSON of a reply body, or nil when it is not JSON: no reply shape accepts nil. `keep_numbers` true reads each number as its text (brasilApi.R18), and `:signed` reads a whole `-0` as the float -0.0, so a reader of whole numbers refuses it (bndes.R4, camara.R5)."
+  @doc "The JSON of a reply body, or nil when it is not JSON or not readable: no reply shape accepts nil. `keep_numbers` true reads each number as its text (brasilApi.R18), and `:signed` reads a whole `-0` as the float -0.0, so a reader of whole numbers refuses it (bndes.R4, camara.R5)."
   @spec json(String.t(), boolean() | :signed) :: term()
   def json(text, keep_numbers \\ false)
 
-  def json(text, true),
+  def json(text, keep_numbers) do
+    if JsonLimits.readable?(text), do: read_json(text, keep_numbers), else: nil
+  end
+
+  defp read_json(text, true),
     do: decode(signed(text), integer: &number_text/1, float: &number_text/1)
 
-  def json(text, :signed), do: decode(signed(text), [])
-  def json(text, false), do: decode(text, [])
+  defp read_json(text, :signed), do: decode(signed(text), integer: &integer/1, float: &float/1)
+  defp read_json(text, false), do: decode(text, integer: &integer/1, float: &float/1)
 
   # The decoder reads a whole -0 as 0 and drops its sign, so it is written -0.0 first. It is a scan and not a regex,
   # because a regex gives up on a very long string. Only a -0 outside a string that is a full number changes.
@@ -190,6 +195,18 @@ defmodule BrasilInterface.Apis.Http do
     case JSON.decode(text, nil, decoders) do
       {value, _acc, ""} -> value
       _not_json -> nil
+    end
+  end
+
+  # The decoder refuses a whole body for one integer of some hundred digits, or a float out of range, even in a field
+  # that is not read. Such a number stays as its text, which no reader of whole numbers takes.
+  defp integer(text) when byte_size(text) > 100, do: number_text(text)
+  defp integer(text), do: String.to_integer(text)
+
+  defp float(text) do
+    case Float.parse(text) do
+      {value, ""} -> value
+      _out_of_range -> number_text(text)
     end
   end
 

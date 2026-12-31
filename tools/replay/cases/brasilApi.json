@@ -207,6 +207,76 @@
      "body": ""
     }
    }
+  ],
+  "rates-x002": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/taxas/v1"
+    },
+    "response": {
+     "status": 200,
+     "body": "[{\"nome\":\"Selic\",\"valor\":13.75,\"extra\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1.5]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}]"
+    }
+   }
+  ],
+  "rates-x003": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/taxas/v1"
+    },
+    "response": {
+     "status": 200,
+     "body": "[{\"nome\":\"Selic\",\"valor\":13.75,\"extra\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1.5]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}]"
+    }
+   }
+  ],
+  "rates-x004": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/taxas/v1"
+    },
+    "response": {
+     "status": 200,
+     "raw": {
+      "head": "5b7b226e6f6d65223a2253656c6963222c2276616c6f72223a31332e37352c226578747261223a302e",
+      "fill": "39",
+      "count": 9998,
+      "tail": "7d5d"
+     }
+    }
+   }
+  ],
+  "rates-x005": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/taxas/v1"
+    },
+    "response": {
+     "status": 200,
+     "raw": {
+      "head": "5b7b226e6f6d65223a2253656c6963222c2276616c6f72223a31332e37352c226578747261223a302e",
+      "fill": "39",
+      "count": 9999,
+      "tail": "7d5d"
+     }
+    }
+   }
+  ],
+  "rates-x006": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/taxas/v1"
+    },
+    "response": {
+     "status": 200,
+     "body": "[[\"Selic\",13.75]]"
+    }
+   }
   ]
  },
  "cases": [
@@ -433,6 +503,85 @@
     "brasilApi.R19"
    ],
    "fixture": "sem-requisicao"
+  },
+  {
+   "id": "brasilApi.rates.x002",
+   "fn": "brasilApi.rates",
+   "args": [],
+   "expect": {
+    "returns": [
+     {
+      "name": "Selic",
+      "value": "13.75"
+     }
+    ]
+   },
+   "rules": [
+    "brasilApi.R18"
+   ],
+   "fixture": "rates-x002"
+  },
+  {
+   "id": "brasilApi.rates.x003",
+   "fn": "brasilApi.rates",
+   "args": [],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "brasilApi.R18"
+   ],
+   "fixture": "rates-x003"
+  },
+  {
+   "id": "brasilApi.rates.x004",
+   "fn": "brasilApi.rates",
+   "args": [],
+   "expect": {
+    "returns": [
+     {
+      "name": "Selic",
+      "value": "13.75"
+     }
+    ]
+   },
+   "rules": [
+    "brasilApi.R18"
+   ],
+   "fixture": "rates-x004"
+  },
+  {
+   "id": "brasilApi.rates.x005",
+   "fn": "brasilApi.rates",
+   "args": [],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "brasilApi.R18"
+   ],
+   "fixture": "rates-x005"
+  },
+  {
+   "id": "brasilApi.rates.x006",
+   "fn": "brasilApi.rates",
+   "args": [],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "brasilApi.R18"
+   ],
+   "fixture": "rates-x006"
   }
  ]
 }
