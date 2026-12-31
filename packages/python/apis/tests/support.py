@@ -10,7 +10,7 @@ import pytest
 from brasil_interface_apis.errors import BrasilInterfaceApiError
 from brasil_interface_apis.http import Client, client_of
 
-Request = tuple[Client, str]  # the client of one request and its path, as _send gets them
+Request = tuple[Client, str]  # the client of one request and its path, as send gets them
 
 
 @dataclass(frozen=True, slots=True)

@@ -18,4 +18,5 @@ Gem::Specification.new do |spec|
     "allowed_push_host" => "https://rubygems.org"
   }
   spec.require_paths = ["lib"]
+  spec.add_dependency "jwt", "= 3.6.0"
 end

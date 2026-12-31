@@ -10,6 +10,7 @@ import pytest
 
 from brasil_interface_apis import http
 from brasil_interface_apis.http import Client, Reply
+from tests.govbr_support import KEY, Fake, jwk_of, signed
 from tests.support import Answer, Recorder, Request
 
 
@@ -63,7 +64,7 @@ def offline(
             requests.append((client, path))
             return Reply(200, body)
 
-        monkeypatch.setattr(http, "_send", send)
+        monkeypatch.setattr(http, "send", send)
         return requests
 
     return start
@@ -77,3 +78,36 @@ def no_waits(monkeypatch: pytest.MonkeyPatch) -> None:
         """Return at once, instead of waiting."""
 
     monkeypatch.setattr(http.time, "sleep", skip)
+
+
+@pytest.fixture
+def fake() -> Iterator[Fake]:
+    """Run the local server, with one good key and one good token."""
+    state = Fake()
+
+    class Handler(BaseHTTPRequestHandler):
+        def answer(self) -> None:
+            body = self.rfile.read(int(self.headers.get("content-length", "0"))).decode()
+            headers = {name.lower(): value for name, value in self.headers.items()}
+            state.requests.append((f"{self.command} {self.path}", headers, body))
+            reply = state.jwk if self.path == "/jwk" else state.token
+            payload = reply.body if isinstance(reply.body, bytes) else reply.body.encode()
+            self.send_response(reply.status)
+            for name, value in ({"content-length": str(len(payload))} | reply.headers).items():
+                self.send_header(name, value)
+            self.end_headers()
+            self.wfile.write(payload)
+
+        def do_GET(self) -> None:
+            self.answer()
+
+        def do_POST(self) -> None:
+            self.answer()
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        threading.Thread(target=server.serve_forever, args=(0.01,), daemon=True).start()
+        state.issuer = f"http://127.0.0.1:{server.server_port}/"
+        state.serve_keys(jwk_of(KEY, use="sig", alg="RS256"))
+        state.serve(signed(state.claims()))
+        yield state
+        server.shutdown()
