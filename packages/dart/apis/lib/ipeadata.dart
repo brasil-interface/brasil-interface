@@ -118,6 +118,8 @@ final RegExp _intPattern = RegExp(r'^-?[0-9]+$');
 final RegExp _decimalToken = RegExp(
   r'^(-?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?$',
 );
+// The lookbehind keeps zeros inside a number from taking quadratic time.
+final RegExp _zerosAfter = RegExp(r'(?<!0)0+$');
 final RegExp _datePrefix = RegExp(r'^([0-9]{4}-[0-9]{2}-[0-9]{2})(?:$|T)');
 
 String _seriesCodeOf(String fn, String value) {
@@ -225,7 +227,7 @@ String? _plainDecimal(
   if (dot >= 0) {
     var head = out.substring(0, dot).replaceFirst(RegExp('^0+'), '');
     if (head.isEmpty) head = '0';
-    final tail = out.substring(dot + 1).replaceFirst(RegExp(r'0+$'), '');
+    final tail = out.substring(dot + 1).replaceFirst(_zerosAfter, '');
     out = tail.isEmpty ? head : '$head.$tail';
   } else {
     out = out.replaceFirst(RegExp('^0+'), '');

@@ -88,6 +88,23 @@ final class NormaliseTest extends TestCase
         self::assertSame('ABC', Normalise::canonical('abc', '', '/\\AABC\\z/', upper: true));
     }
 
+    /** Spaces inside a text take linear time, also in a PHP without the JIT of PCRE, and hit no PCRE limit with it. */
+    public function testTrimsAroundManySpaces(): void
+    {
+        $text = 'a' . str_repeat(' ', 1 << 20) . 'b';
+        self::assertTrue(Normalise::trimmed(" {$text}\u{a0}") === $text);
+
+        $jit = (string) ini_get('pcre.jit');
+        ini_set('pcre.jit', '0');
+        try {
+            $start = microtime(true);
+            self::assertTrue(Normalise::trimmed(" {$text}\u{a0}") === $text);
+            self::assertLessThan(1, microtime(true) - $start);
+        } finally {
+            ini_set('pcre.jit', $jit);
+        }
+    }
+
     /**
      * A PCRE limit is not bad input: it surfaces as a LogicException, never as a null that looks like invalid input.
      * The pattern is compiled once per process with the limit in force, so this runs in its own process.
@@ -95,8 +112,9 @@ final class NormaliseTest extends TestCase
     #[RunInSeparateProcess]
     public function testPcreFailureSurfacesAsALogicException(): void
     {
-        // 10 lets the UTF-8 check pass and the trim run out (checked on PCRE2 in nixpkgs).
-        ini_set('pcre.backtrack_limit', '10');
+        // Without the JIT, 2 lets the UTF-8 check pass and the trim run out (checked on PCRE2 in nixpkgs).
+        ini_set('pcre.jit', '0');
+        ini_set('pcre.backtrack_limit', '2');
         $this->expectException(\LogicException::class);
         Normalise::canonical(str_repeat(' ', 200) . 'a' . str_repeat(' ', 50) . 'b', '', '/\A.+\z/u');
     }
