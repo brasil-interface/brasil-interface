@@ -2,10 +2,16 @@ package br.com.brasilinterface.crypto;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.security.cert.CRL;
+import java.security.cert.CRLSelector;
 import java.security.cert.CertPathBuilder;
 import java.security.cert.CertPathBuilderException;
 import java.security.cert.CertPathValidatorException;
+import java.security.cert.CertSelector;
 import java.security.cert.CertStore;
+import java.security.cert.CertStoreException;
+import java.security.cert.CertStoreSpi;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
@@ -24,6 +30,7 @@ import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -59,6 +66,9 @@ public final class IcpCertificate {
 
   /** icpCertificate.R3: the most CA certificates allowed between the certificate and the root. */
   private static final int MAX_CHAIN_CAS = 3;
+
+  /** icpCertificate.R3: the JDK follows every route, so its search stops after this many issuer lookups. */
+  private static final int MAX_ISSUER_LOOKUPS = 100;
 
   /** icpCertificate.R1: the longest PEM text that is read. */
   private static final int MAX_PEM_CHARS = 65_536;
@@ -199,7 +209,8 @@ public final class IcpCertificate {
       X509CertSelector target = new X509CertSelector();
       target.setCertificate(cert);
       PKIXBuilderParameters params = new PKIXBuilderParameters(anchors, target);
-      params.addCertStore(CertStore.getInstance("Collection", new CollectionCertStoreParameters(storeCerts)));
+      params.addCertStore(
+          new LimitedCertStore(CertStore.getInstance("Collection", new CollectionCertStoreParameters(storeCerts))));
       params.setRevocationEnabled(false);
       params.setDate(Date.from(now));
       params.setMaxPathLength(MAX_CHAIN_CAS);
@@ -232,6 +243,8 @@ public final class IcpCertificate {
       if (now.isAfter(root.getNotAfter().toInstant())) return "expired";
       if (now.isBefore(root.getNotBefore().toInstant())) return "not_yet_valid";
       return null;
+    } catch (SearchLimitException ex) {
+      return "unknown_root";
     } catch (CertPathBuilderException ex) {
       for (Throwable t = ex; t != null; t = t.getCause()) {
         if (t instanceof CertPathValidatorException invalid) {
@@ -242,6 +255,39 @@ public final class IcpCertificate {
       return "unknown_root";
     } catch (Exception ex) {
       return "invalid_chain";
+    }
+  }
+
+  private static final class SearchLimitException extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+  }
+
+  /** The certificates of one search, which ends after too many lookups. */
+  private static final class LimitedCertStore extends CertStore {
+    LimitedCertStore(CertStore store) throws GeneralSecurityException {
+      super(new LimitedSpi(store), store.getProvider(), store.getType(), store.getCertStoreParameters());
+    }
+  }
+
+  private static final class LimitedSpi extends CertStoreSpi {
+    private final CertStore store;
+    private int lookups;
+
+    LimitedSpi(CertStore store) throws GeneralSecurityException {
+      super(null);
+      this.store = store;
+    }
+
+    @Override
+    public Collection<? extends Certificate> engineGetCertificates(CertSelector selector) throws CertStoreException {
+      lookups += 1;
+      if (lookups > MAX_ISSUER_LOOKUPS) throw new SearchLimitException();
+      return store.getCertificates(selector);
+    }
+
+    @Override
+    public Collection<? extends CRL> engineGetCRLs(CRLSelector selector) throws CertStoreException {
+      return store.getCRLs(selector);
     }
   }
 

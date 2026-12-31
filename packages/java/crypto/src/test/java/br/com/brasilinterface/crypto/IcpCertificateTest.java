@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -88,6 +89,26 @@ final class IcpCertificateTest {
         assertEquals("unknown_root", info.failureReason(), set.get("id").getAsString());
       }
     }
+  }
+
+  @Test
+  void aThousandHostileCasEndFast() throws Exception {
+    Path path = Path.of("../../../spec/domains/icpCertificate/hostile-chains-signed.json");
+    JsonObject doc = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+    JsonObject set = doc.getAsJsonArray("sets").get(0).getAsJsonObject();
+    List<String> copies = new ArrayList<>();
+    for (int i = 0; i < 1000; i++) {
+      String pem = set.getAsJsonArray("intermediates").get(i % 63).getAsString();
+      byte[] der = Base64.getMimeDecoder().decode(pem.replaceAll("-----.*-----", ""));
+      der[14] = (byte) (0x10 + i / 63); // the serial number
+      copies.add("-----BEGIN CERTIFICATE-----\n" + Base64.getMimeEncoder().encodeToString(der)
+          + "\n-----END CERTIFICATE-----\n");
+    }
+    IcpCertificate.Options opts = new IcpCertificate.Options(
+        copies, List.of(), doc.get("now").getAsString(), IcpCertificate.Purpose.ANY);
+    IcpCertificate.Info info = assertTimeoutPreemptively(
+        Duration.ofSeconds(2), () -> IcpCertificate.inspect(set.get("leaf").getAsString(), opts));
+    assertEquals("unknown_root", info.failureReason());
   }
 
   @Test
