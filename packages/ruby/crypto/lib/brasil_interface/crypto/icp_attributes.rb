@@ -30,6 +30,7 @@ module BrasilInterface
       PEM_END = "-----END CERTIFICATE-----"
       # icpCertificate.R1: the most intermediates, and the most characters they can have together.
       MAX_INTERMEDIATES = 128
+      SIGNING_EXTENSIONS = %w[basicConstraints extendedKeyUsage keyUsage].freeze
       MAX_INTERMEDIATES_CHARS = 524_288
       # icpCertificate.R2: the types a value can have. Only spaces are dropped around it, and the eight
       # characters before the CPF are printable ASCII, so another one in front never shifts the digits.
@@ -45,7 +46,13 @@ module BrasilInterface
       def read_pem(pem)
         raise OpenSSL::X509::CertificateError, "PEM text too long" if pem.length > MAX_PEM_CHARS
 
-        OpenSSL::X509::Certificate.new(first_block(pem))
+        cert = OpenSSL::X509::Certificate.new(first_block(pem))
+        ids = cert.extensions.map(&:oid)
+        unless ids == ids.uniq && cert.not_before && cert.not_after
+          raise OpenSSL::X509::CertificateError, "an extension twice or no date"
+        end
+
+        cert
       end
 
       def first_block(pem)
@@ -63,7 +70,7 @@ module BrasilInterface
       def parse_optional_certs(pems)
         pems.filter_map do |pem|
           cert = read_pem(pem)
-          cert if cert.not_before && cert.not_after && readable_policies?(cert) && Algorithms.allowed?(cert)
+          cert if readable_policies?(cert) && Algorithms.allowed?(cert)
         rescue StandardError, SystemStackError # deep nesting, in a Thread or a Fiber
           nil
         end
@@ -87,10 +94,14 @@ module BrasilInterface
         false
       end
 
-      # Certificates that icpCertificate.R5 keeps out of signing.
+      # Certificates that icpCertificate.R5 keeps out of signing. An extension that cannot be read counts as one: OpenSSL
+      # does not tell of data after it, but decode raises.
       def ca_or_website?(cert)
+        cert.extensions.each { |e| OpenSSL::ASN1.decode(e.value_der) if SIGNING_EXTENSIONS.include?(e.oid) }
         (ext_value(cert, "basicConstraints") || "").include?("CA:TRUE") ||
           (ext_value(cert, "extendedKeyUsage") || "").include?("TLS Web Server Authentication")
+      rescue OpenSSL::ASN1::ASN1Error, SystemStackError
+        true
       end
 
       def extract_purposes(cert)

@@ -116,7 +116,7 @@ module BrasilInterface
         return map_store_error(ctx.error) unless ctx.verify
 
         check_built_chain(ctx.chain || [], cert, roots)
-      rescue OpenSSL::OpenSSLError, SystemStackError
+      rescue StandardError, SystemStackError # a root that cannot be read
         "invalid_chain"
       end
 
