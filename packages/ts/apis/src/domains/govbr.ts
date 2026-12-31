@@ -138,6 +138,13 @@ export async function authorizationUrl({
   return `${root}authorize?${query}`;
 }
 
+/** The bytes of the text in base64. One character at a time: as arguments, those of a long text overflow the stack. */
+function base64(text: string): string {
+  return btoa(
+    Array.from(new TextEncoder().encode(text), (byte) => String.fromCharCode(byte)).join(""),
+  );
+}
+
 /** Trades the code for the ID token (govbr.R5), checks the token (govbr.R6) and returns who logged in. */
 export async function exchangeCode(
   {
@@ -178,7 +185,7 @@ export async function exchangeCode(
   const reply = await request(client, "/token", {
     method: "POST",
     headers: {
-      authorization: `Basic ${btoa(String.fromCharCode(...new TextEncoder().encode(`${clientId}:${clientSecret}`)))}`,
+      authorization: `Basic ${base64(`${clientId}:${clientSecret}`)}`,
       "content-type": "application/x-www-form-urlencoded",
     },
     body: new URLSearchParams({

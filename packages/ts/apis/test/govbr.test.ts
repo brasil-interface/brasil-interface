@@ -285,6 +285,11 @@ describe("exchangeCode", () => {
     });
   });
 
+  it("gives a documented error for a secret that no server takes", async () => {
+    const [kind] = await failure(() => exchange({ clientSecret: "é".repeat(200_000) }));
+    expect(["network", "upstream"]).toContain(kind); // the server may close before it has read all
+  });
+
   it.each([
     [{}, null, null],
     [{ email_verified: false }, false, null],

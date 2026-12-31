@@ -1,10 +1,12 @@
 package br.com.brasilinterface.apis;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -30,6 +32,7 @@ class ServerCheckTest {
     "trust-all, other-host, false, NETWORK 0 200 1",
     "trust-algorithm, untrusted, false, NETWORK 0 200 1",
     "trust-algorithm, other-host, false, NETWORK 0 200 1",
+    "broken-store, good, false, NETWORK 0 200 1",
     "none, other-host, true, NETWORK 0 200 1",
     "none, good, false, 200 1 200 2",
   })
@@ -66,6 +69,22 @@ class ServerCheckTest {
       assertEquals(GovbrServer.PERSON, Govbr.exchangeCode(server.request().build()).sub());
       assertEquals(2, server.requests.size());
       assertEquals(List.of(), shared.uris);
+    }
+  }
+
+  @Test
+  void makesAClientWithATrustStoreThatCannotBeRead(@TempDir Path folder) throws IOException {
+    String name = "javax.net.ssl.trustStore";
+    String before = System.getProperty(name);
+    System.setProperty(name, Files.writeString(folder.resolve("broken"), "broken").toString());
+    try {
+      assertNotNull(CheckedClient.create("TLS"));
+    } finally {
+      if (before == null) {
+        System.clearProperty(name);
+      } else {
+        System.setProperty(name, before);
+      }
     }
   }
 

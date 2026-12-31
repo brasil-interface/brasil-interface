@@ -145,13 +145,16 @@ final class ServerCheckProgram {
   }
 
   /**
-   * The arguments: {@code trust-all}, {@code trust-algorithm} or {@code none}, then the
-   * certificate.
+   * The arguments: {@code trust-all}, {@code trust-algorithm}, {@code broken-store} (as the first,
+   * with a trust store that cannot be read) or {@code none}, then the certificate.
    */
   public static void main(String[] args) throws Exception {
     Issued root = Issued.root("Invented CA");
     trust(root);
-    if ("trust-all".equals(args[0])) {
+    if ("broken-store".equals(args[0])) {
+      Files.writeString(Path.of(System.getProperty("javax.net.ssl.trustStore")), "broken");
+    }
+    if ("trust-all".equals(args[0]) || "broken-store".equals(args[0])) {
       SSLContext all = SSLContext.getInstance("TLS");
       all.init(null, new TrustManager[] {new TrustsAll()}, null);
       SSLContext.setDefault(all);
@@ -184,9 +187,12 @@ final class ServerCheckProgram {
             "https://127.0.0.1:" + server.getAddress().getPort(),
             Duration.ofSeconds(10),
             "invented");
-    String checked = outcome(CheckedClient.SHARED, client) + " " + requests.get();
-    String shared = outcome(Http.transport, client) + " " + requests.get();
-    server.stop(0);
-    System.out.println(checked + " " + shared);
+    try {
+      String checked = outcome(CheckedClient.SHARED, client) + " " + requests.get();
+      String shared = outcome(Http.transport, client) + " " + requests.get();
+      System.out.println(checked + " " + shared);
+    } finally {
+      server.stop(0); // else its thread keeps the process
+    }
   }
 }
