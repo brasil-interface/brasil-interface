@@ -14,7 +14,7 @@ defmodule BrasilInterface.CamaraTest do
     "nome" => "Albuquerque",
     "siglaPartido" => "REPUBLICANOS",
     "siglaUf" => "RR",
-    "idLegislatura" => 57,
+    "idLegislatura" => {:number, "57"},
     "situacao" => "Exercício",
     "email" => "dep@camara.leg.br",
     "urlFoto" => nil,
@@ -22,7 +22,7 @@ defmodule BrasilInterface.CamaraTest do
   }
 
   @deputy %{
-    "id" => 220_538,
+    "id" => {:number, "220538"},
     "nomeCivil" => "Nome",
     "ultimoStatus" => @deputy_status,
     "escolaridade" => nil,
@@ -32,11 +32,11 @@ defmodule BrasilInterface.CamaraTest do
   }
 
   @bill %{
-    "id" => 2_196_833,
+    "id" => {:number, "2196833"},
     "siglaTipo" => "PEC",
-    "codTipo" => 136,
-    "numero" => 45,
-    "ano" => 2019,
+    "codTipo" => {:number, "136"},
+    "numero" => {:number, "45"},
+    "ano" => {:number, "2019"},
     "ementa" => "Ementa",
     "dataApresentacao" => nil,
     "descricaoTipo" => nil,
@@ -73,15 +73,15 @@ defmodule BrasilInterface.CamaraTest do
   end
 
   test "readers reject missing keys, bad ints, and bad nested objects" do
-    assert_raise Error, fn -> DeputySummary.read("f", %{"id" => 0}) end
-    assert_raise Error, fn -> BillSummary.read("f", %{"id" => 0}) end
-    assert_raise Error, fn -> Deputy.read("f", Map.put(@deputy, "id", 0)) end
+    assert_raise Error, fn -> DeputySummary.read("f", %{"id" => {:number, "0"}}) end
+    assert_raise Error, fn -> BillSummary.read("f", %{"id" => {:number, "0"}}) end
+    assert_raise Error, fn -> Deputy.read("f", Map.put(@deputy, "id", {:number, "0"})) end
 
     assert_raise Error, fn ->
       Deputy.read("f", put_in(@deputy, ["ultimoStatus", "gabinete"], "x"))
     end
 
-    assert_raise Error, fn -> Bill.read("f", Map.put(@bill, "id", 0)) end
+    assert_raise Error, fn -> Bill.read("f", Map.put(@bill, "id", {:number, "0"})) end
     assert_raise Error, fn -> Bill.read("f", Map.put(@bill, "statusProposicao", "x")) end
 
     assert_raise Error, fn -> BillPage.read("f", %{"dados" => [], "links" => "bad"}) end

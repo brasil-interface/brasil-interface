@@ -107,7 +107,7 @@ defmodule BrasilInterface.TerminationTest do
              )
   end
 
-  test "handles same-year admission, 15-day avos boundaries, month borrow, and leap-day clamping" do
+  test "handles same-year admission, 15-day avos boundaries, month borrow, and leap-day admission" do
     # Admitted mid-month with < 15 days in admission month, terminated after < 15 days in end month.
     assert {:ok, r1} =
              calc(
@@ -123,7 +123,7 @@ defmodule BrasilInterface.TerminationTest do
     assert r1.thirteenth_proportional == "250.00"
     assert r1.proportional_vacation == "500.00"
 
-    # Leap-day admission clamped to Feb 28 in non-leap year, end_date.day < anniv.day
+    # Admitted on 29 February, ended the day before 28 February two years later
     assert {:ok, r2} =
              calc(
                admission_date: "2024-02-29",
@@ -133,8 +133,8 @@ defmodule BrasilInterface.TerminationTest do
                fgts_balance: "1000.00"
              )
 
-    # Completed years = 1 (Feb 27 < Feb 29), anniv = 2025-02-28, eff_end = 2026-02-27
-    # raw_months = 12 -> borrow 1 -> 11 months, rem_days = 30 (>=15) -> 12 avos
+    # Completed years = 1 (Feb 27 < Feb 29). The last month starts on 2026-01-29,
+    # so it has 30 days (>=15) -> 12 avos
     assert r2.notice_days == 33
     assert r2.proportional_vacation == "3000.00"
     assert r2.fgts_fine == "400.00"

@@ -242,64 +242,36 @@ String _billTypeOf(String fn, String value) {
   return text.toUpperCase();
 }
 
-int _reqInt(String fn, Map<String, Object?> raw, String key, int lo) {
-  if (!raw.containsKey(key)) throw mismatch(fn);
-  final value = raw[key];
-  if (value is! int || value < lo || value > _maxId) throw mismatch(fn);
+int _reqInt(String fn, Item item, String key, int lo) {
+  final value = item.whole(key);
+  if (value < lo) throw mismatch(fn);
   return value;
 }
 
-Map<String, Object?>? _optObj(String fn, Map<String, Object?> raw, String key) {
-  if (!raw.containsKey(key)) throw mismatch(fn);
-  final value = raw[key];
-  if (value == null) return null;
-  if (value is! Map<String, Object?>) throw mismatch(fn);
-  return value;
-}
-
-Map<String, Object?> _reqObj(String fn, Object? raw) {
-  if (raw is! Map<String, Object?>) throw mismatch(fn);
-  return raw;
-}
-
-Object? _dadosOf(String fn, Object? body) {
-  final map = _reqObj(fn, body);
-  if (!map.containsKey('dados')) throw mismatch(fn);
-  return map['dados'];
-}
-
-DeputySummary _deputySummaryOf(String fn, Object? raw) {
-  final map = _reqObj(fn, raw);
-  final item = Item(fn, map);
+DeputySummary _deputySummaryOf(String fn, Item item) {
   return DeputySummary(
-    id: _reqInt(fn, map, 'id', 1),
+    id: _reqInt(fn, item, 'id', 1),
     name: item.text('nome'),
     party: item.text('siglaPartido'),
     uf: item.text('siglaUf'),
-    legislature: _reqInt(fn, map, 'idLegislatura', 0),
+    legislature: _reqInt(fn, item, 'idLegislatura', 0),
     photo: item.optText('urlFoto'),
     email: item.optText('email'),
   );
 }
 
-Deputy _deputyOf(String fn, Object? raw) {
-  final map = _reqObj(fn, raw);
-  final statusMap = _optObj(fn, map, 'ultimoStatus');
-  if (statusMap == null) throw mismatch(fn);
-  final item = Item(fn, map);
-  final st = Item(fn, statusMap);
+Deputy _deputyOf(String fn, Item item) {
+  final st = item.item('ultimoStatus');
   var email = st.optText('email');
-  final cabinet = _optObj(fn, statusMap, 'gabinete');
-  if (email == null && cabinet != null) {
-    email = Item(fn, cabinet).optText('email');
-  }
+  final cabinet = st.optItem('gabinete');
+  if (email == null && cabinet != null) email = cabinet.optText('email');
   return Deputy(
-    id: _reqInt(fn, map, 'id', 1),
+    id: _reqInt(fn, item, 'id', 1),
     name: st.text('nome'),
     civilName: item.text('nomeCivil'),
     party: st.text('siglaPartido'),
     uf: st.text('siglaUf'),
-    legislature: _reqInt(fn, statusMap, 'idLegislatura', 0),
+    legislature: _reqInt(fn, st, 'idLegislatura', 0),
     status: st.optText('situacao'),
     email: email,
     photo: st.optText('urlFoto'),
@@ -310,31 +282,26 @@ Deputy _deputyOf(String fn, Object? raw) {
   );
 }
 
-BillSummary _billSummaryOf(String fn, Object? raw) {
-  final map = _reqObj(fn, raw);
-  final item = Item(fn, map);
+BillSummary _billSummaryOf(String fn, Item item) {
   return BillSummary(
-    id: _reqInt(fn, map, 'id', 1),
+    id: _reqInt(fn, item, 'id', 1),
     billType: item.text('siglaTipo'),
-    typeCode: _reqInt(fn, map, 'codTipo', 0),
-    number: _reqInt(fn, map, 'numero', 0),
-    year: _reqInt(fn, map, 'ano', 0),
+    typeCode: _reqInt(fn, item, 'codTipo', 0),
+    number: _reqInt(fn, item, 'numero', 0),
+    year: _reqInt(fn, item, 'ano', 0),
     summary: item.text('ementa'),
     presentedAt: item.optText('dataApresentacao'),
   );
 }
 
-Bill _billOf(String fn, Object? raw) {
-  final map = _reqObj(fn, raw);
-  final item = Item(fn, map);
-  final proc = _optObj(fn, map, 'statusProposicao');
-  final procItem = proc == null ? null : Item(fn, proc);
+Bill _billOf(String fn, Item item) {
+  final procItem = item.optItem('statusProposicao');
   return Bill(
-    id: _reqInt(fn, map, 'id', 1),
+    id: _reqInt(fn, item, 'id', 1),
     billType: item.text('siglaTipo'),
-    typeCode: _reqInt(fn, map, 'codTipo', 0),
-    number: _reqInt(fn, map, 'numero', 0),
-    year: _reqInt(fn, map, 'ano', 0),
+    typeCode: _reqInt(fn, item, 'codTipo', 0),
+    number: _reqInt(fn, item, 'numero', 0),
+    year: _reqInt(fn, item, 'ano', 0),
     summary: item.text('ementa'),
     presentedAt: item.optText('dataApresentacao'),
     typeDescription: item.optText('descricaoTipo'),
@@ -365,12 +332,15 @@ Future<List<DeputySummary>> listDeputies(
   final body = await getJson(
     client,
     '/api/v2/deputados?siglaUf=$code&itens=100&ordem=ASC&ordenarPor=nome',
-    signed: true,
+    keepNumbers: true,
     notFoundRule: 'camara.R8',
   );
-  final dados = _dadosOf(fn, body);
-  if (dados is! List<Object?>) throw mismatch(fn);
-  return [for (final row in dados) _deputySummaryOf(fn, row)];
+  return listOf(
+    fn,
+    Item(fn, body, client.numberKey).array('dados'),
+    (row) => _deputySummaryOf(fn, row),
+    numberKey: client.numberKey,
+  );
 }
 
 /// Public details of one deputy by id, or null on HTTP 404.
@@ -391,20 +361,18 @@ Future<Deputy?> getDeputy(
   final id = _checkIntArg(fn, 'deputyId', deputyId, 1, _maxId, 'camara.R2');
   final reply = await get(client, '/api/v2/deputados/$id');
   if (reply.status == 404) return null;
-  final body = jsonOfSigned(reply.text);
-  return _deputyOf(fn, _dadosOf(fn, body));
+  final body = jsonOf(reply.text, numberKey: client.numberKey);
+  return _deputyOf(fn, Item(fn, body, client.numberKey).item('dados'));
 }
 
-bool _hasNextLink(String fn, Object? body) {
-  final root = _reqObj(fn, body);
-  if (!root.containsKey('links')) throw mismatch(fn);
-  final links = root['links'];
-  if (links is! List<Object?>) throw mismatch(fn);
-  var hasNext = false;
-  for (final entry in links) {
-    if (Item(fn, entry).text('rel') == 'next') hasNext = true;
-  }
-  return hasNext;
+bool _hasNextLink(String fn, Item root, String numberKey) {
+  final rels = listOf(
+    fn,
+    root.array('links'),
+    (link) => link.text('rel'),
+    numberKey: numberKey,
+  );
+  return rels.contains('next');
 }
 
 /// List one page of legislative bills by type, year and page (up to 100/call).
@@ -437,14 +405,18 @@ Future<BillPage> listBills(
   final body = await getJson(
     client,
     '/api/v2/proposicoes?siglaTipo=$kind&ano=$validYear&pagina=$validPage&itens=100&ordem=ASC&ordenarPor=id',
-    signed: true,
+    keepNumbers: true,
     notFoundRule: 'camara.R8',
   );
-  final dados = _dadosOf(fn, body);
-  if (dados is! List<Object?>) throw mismatch(fn);
+  final root = Item(fn, body, client.numberKey);
   return BillPage(
-    items: [for (final row in dados) _billSummaryOf(fn, row)],
-    hasMore: _hasNextLink(fn, body),
+    items: listOf(
+      fn,
+      root.array('dados'),
+      (row) => _billSummaryOf(fn, row),
+      numberKey: client.numberKey,
+    ),
+    hasMore: _hasNextLink(fn, root, client.numberKey),
   );
 }
 
@@ -466,6 +438,6 @@ Future<Bill?> getBill(
   final id = _checkIntArg(fn, 'billId', billId, 1, _maxId, 'camara.R2');
   final reply = await get(client, '/api/v2/proposicoes/$id');
   if (reply.status == 404) return null;
-  final body = jsonOfSigned(reply.text);
-  return _billOf(fn, _dadosOf(fn, body));
+  final body = jsonOf(reply.text, numberKey: client.numberKey);
+  return _billOf(fn, Item(fn, body, client.numberKey).item('dados'));
 }

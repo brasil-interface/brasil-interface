@@ -41,13 +41,13 @@ def _whole_arg(raw: object, lo: int, hi: int) -> int:
 
 def _power_arg(raw: object) -> str:
     if not isinstance(raw, str):
-        raise RefError(kind="invalid_input")
+        raise RefError(kind="invalid_argument")
     if len(raw) > CAP:
         raise RefError(kind="invalid_argument")
     try:
         raw.encode("utf-8")
     except UnicodeEncodeError:
-        raise RefError(kind="invalid_input") from None
+        raise RefError(kind="invalid_argument") from None
     p = trim(raw)
     if len(p) != 1:
         raise RefError(kind="invalid_argument")

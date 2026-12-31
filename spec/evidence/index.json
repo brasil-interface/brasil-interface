@@ -3492,6 +3492,22 @@
    ]
   },
   {
+   "id": "lei-810-1949",
+   "status": "present",
+   "fetched": "2026-12-31",
+   "parts": [
+    {
+     "url": "https://www2.camara.leg.br/legin/fed/lei/1940-1949/lei-810-6-setembro-1949-364059-publicacaooriginal-1-pl.html",
+     "sha256": "5ad92584ab9a06b69b2be859ec79c114045bcbcc4178e56470dc5a84b0ccf027",
+     "format": "html",
+     "files": [
+      "lei-810-1949.html"
+     ],
+     "original": "lei-810-1949.html"
+    }
+   ]
+  },
+  {
    "id": "lei-4090-1962",
    "status": "present",
    "fetched": "2026-12-30",
