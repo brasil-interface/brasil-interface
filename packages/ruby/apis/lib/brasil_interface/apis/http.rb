@@ -19,6 +19,9 @@ module BrasilInterface
       MAX_BODY = 32 * MEBIBYTE # a 2xx or 404 body over this, after any gzip the HTTP library undoes, is upstream (DEC-340)
       WAITS = [1, 2].freeze # seconds before the first and the second retry (C-NET-3)
       RETRY_STATUS = [502, 503, 504].freeze
+      # The TLS options of a request with a secret, all given, so no default that the program changed is used (govbr.R5).
+      # The mode is a number: `OpenSSL::SSL::VERIFY_PEER = OpenSSL::SSL::VERIFY_NONE` is a common way to turn the check off.
+      CHECKED = {verify_mode: 1, verify_hostname: true, verify_callback: ->(ok, _) { ok }}.freeze
       # Printable ASCII and not only spaces: a line break would start another header (C-NET-2).
       AGENT = /\A *[!-~][ -~]*\z/
       # The clock of an HTTP date: hour, minute and second. A leap second (60) names no instant here (DEC-344).

@@ -26,8 +26,6 @@ module OpenSSL
   end
 
   module SSL
-    VERIFY_PEER: Integer
-
     class SSLError < OpenSSLError
     end
 

@@ -71,7 +71,7 @@ module BrasilInterface
         raise ApiError.bad_argument(fn, "certificatePem", RULE, "certificatePem is refused by OpenSSL") unless accepted?(company, key, chain)
 
         {cert: company, key:, extra_chain_cert: chain, cert_store: store, min_version: :TLS1_2,
-         verify_mode: OpenSSL::SSL::VERIFY_PEER, verify_hostname: true}.compact
+         **Http::CHECKED}.compact
       end
 
       # Whether the key signs for the certificate. OpenSSL's own check compares the public parts alone.

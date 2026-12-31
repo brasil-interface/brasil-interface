@@ -82,17 +82,21 @@ final class ReceivedInvoiceTest extends TestCase
         return $printed;
     }
 
-    /** The roots of the platform do not count for the fake server (receivedInvoice.R1). */
+    /** The roots of the platform do not count for the fake server, and no setting of PHP turns off the check (receivedInvoice.R1). */
     public function testTrustsTheOneRootAlone(): void
     {
         $file = (string) tempnam(sys_get_temp_dir(), 'bi-root');
         file_put_contents($file, ReceivedInvoiceCases::pem('serverRoot'));
         try {
             [$another] = InventedCertificates::issue('Another CA');
-            self::assertSame('network', self::inAnotherProcess($another, ['-d', "curl.cainfo={$file}"]));
+            file_put_contents("{$file}.php", "<?php stream_context_set_default(['ssl' => ['verify_peer' => false, 'verify_peer_name' => false, 'allow_self_signed' => true]]);");
+            foreach (["curl.cainfo={$file}", "openssl.cafile={$file}", "auto_prepend_file={$file}.php"] as $setting) {
+                self::assertSame('network', self::inAnotherProcess($another, ['-d', $setting]), $setting);
+            }
             self::assertSame([], self::$server->requests());
         } finally {
             unlink($file);
+            @unlink("{$file}.php");
         }
     }
 
