@@ -4,6 +4,7 @@ import { fnHref, getFunction, specText, type Locale } from '../lib/catalog';
 import { OFFLINE_RUNNER_LABELS } from '../lib/ui-strings';
 import DataNotes from './DataNotes.astro';
 import TryItWidget from './TryItWidget';
+import TypeTables from './TypeTables.astro';
 // The CBO, bank and CID-10 notices (DEC-203), inlined at build time; shown on every cbo, bank and cid10 page with the table's credit.
 import cboNotice from '../lib/cbo.NOTICE.md?raw';
 import banksNotice from '../lib/banks.NOTICE.md?raw';
@@ -229,6 +230,8 @@ function splitCodeSpans(text: string): { text: string; code: boolean }[] {
       </div>
     </div>
   </details>
+
+  <TypeTables locale={locale} types={domain.types} fn={fn} />
 
   {fn.options.length > 0 && (
     <>
@@ -466,16 +469,6 @@ function splitCodeSpans(text: string): { text: string; code: boolean }[] {
     margin: 0;
     font-size: 0.86rem;
     line-height: 1.5;
-    color: var(--bi-ink-muted);
-  }
-
-  .bi-note {
-    margin-top: 0.55rem;
-    font-size: 0.84rem;
-    color: var(--bi-ink-muted);
-  }
-
-  .bi-muted {
     color: var(--bi-ink-muted);
   }
 
