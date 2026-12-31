@@ -16,7 +16,7 @@ interface Row {
 const { locale, types, fn } = Astro.props;
 
 function rowsOf(name: string, type: string, parents: string[] = []): Row[] {
-  const record = type.match(/[A-Z]\w*/)?.[0];
+  const record = type.match(/\b[A-Z]\w*/)?.[0];
   if (record === undefined || parents.includes(record)) return [{ name, type }];
   const prefix = type.includes('list<') ? `${name}[]` : name;
   const fields = Object.entries(types[record] ?? {});
@@ -33,7 +33,7 @@ const labels =
         returns: 'Result',
         head: ['Name', 'Type'],
         value: 'result',
-        note: 'Types as the specification names them. Each language uses its own types and its own naming style. A decimal is an exact number, a date is YYYY-MM-DD, and optional means that the value can be absent.',
+        note: 'Types as the specification names them. Each language uses its own types and its own naming style. A decimal is a number written as text, such as "1234.56", so that no digit is lost. A date is text in the form YYYY-MM-DD. A uf is the two-letter code of a state, such as SP. Optional means that the value can be absent.',
       }
     : locale === 'es'
       ? {
@@ -41,14 +41,14 @@ const labels =
           returns: 'Resultado',
           head: ['Nombre', 'Tipo'],
           value: 'resultado',
-          note: 'Tipos con los nombres de la especificación. Cada lenguaje usa sus propios tipos y su propio estilo de nombres. Un decimal es un número exacto, una date es AAAA-MM-DD, y optional significa que el valor puede faltar.',
+          note: 'Tipos con los nombres de la especificación. Cada lenguaje usa sus propios tipos y su propio estilo de nombres. Un decimal es un número escrito como texto, como "1234.56", para no perder dígitos. Una date es un texto con el formato AAAA-MM-DD. Una uf es la sigla de dos letras de un estado, como SP. Optional significa que el valor puede faltar.',
         }
       : {
           params: 'Parâmetros',
           returns: 'Resultado',
           head: ['Nome', 'Tipo'],
           value: 'resultado',
-          note: 'Tipos com os nomes da especificação. Cada linguagem usa os próprios tipos e o próprio estilo de nomes. Um decimal é um número exato, uma date é AAAA-MM-DD, e optional significa que o valor pode faltar.',
+          note: 'Tipos com os nomes da especificação. Cada linguagem usa os próprios tipos e o próprio estilo de nomes. Um decimal é um número escrito como texto, como "1234.56", para não perder dígitos. Uma date é um texto no formato AAAA-MM-DD. Uma uf é a sigla de duas letras de um estado, como SP. Optional significa que o valor pode faltar.',
         };
 
 const tables = [
