@@ -1,5 +1,5 @@
 {
-  "eval": ["ruby", "bin/eval"],
+  "eval": ["bundle", "exec", "ruby", "bin/eval"],
   "package": "apis",
   "na_tags": []
 }

@@ -2,6 +2,7 @@
 """The gov.br ID token and its keys: every check of govbr.R6 refuses."""
 
 import hmac
+import json
 import time
 from collections.abc import Callable
 from typing import Final
@@ -12,7 +13,22 @@ from cryptography.hazmat.primitives.asymmetric import padding
 from jwt.algorithms import RSAAlgorithm
 
 from brasil_interface_apis import govbr
-from tests.govbr_support import ID_CLAIM, KEY, OTHER, WEAK, Fake, b64, jwk_of, part, refused, signed
+from brasil_interface_apis.http import Reply
+from tests.govbr_support import (
+    ID_CLAIM,
+    KEY,
+    OTHER,
+    WEAK_ISSUER,
+    WEAK_JWK,
+    WEAK_PAYLOAD,
+    WEAK_SIGNATURE,
+    Fake,
+    b64,
+    jwk_of,
+    part,
+    refused,
+    signed,
+)
 from tests.support import Answer
 
 
@@ -133,11 +149,21 @@ def test_refuses_the_keys(fake: Fake, keys: list[object]) -> None:
     assert refused(fake.exchange) == ["upstream", "govbr.R6", None]
 
 
-def test_refuses_a_weak_key_and_a_key_list_of_the_wrong_shape(fake: Fake) -> None:
-    """The RSA key has at least 2048 bits (govbr.R6)."""
-    fake.serve(signed(fake.claims(), key=WEAK))
-    fake.serve_keys(jwk_of(WEAK))
-    assert refused(fake.exchange) == ["upstream", "govbr.R6", None]
+def test_refuses_a_key_of_2047_bits(fake: Fake, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The RSA key has at least 2048 bits (govbr.R6). The rest of the token is good."""
+    header = b64(b'{"alg":"RS256","kid":"rsa1"}')
+    token = f"{header}.{b64(WEAK_PAYLOAD.encode())}.{WEAK_SIGNATURE}"
+    replies = {"/token": {"id_token": token}, "/jwk": {"keys": [WEAK_JWK]}}
+
+    def ask(_client: object, path: str, *_form: object) -> Reply:
+        return Reply(200, json.dumps(replies[path]))
+
+    monkeypatch.setattr("brasil_interface_apis.govbr._ask", ask)
+    assert refused(lambda: fake.exchange({"issuer": WEAK_ISSUER})) == ["upstream", "govbr.R6", None]
+
+
+def test_refuses_a_key_list_of_the_wrong_shape(fake: Fake) -> None:
+    """A reply with no list of keys: upstream (govbr.R6)."""
     for body in ("{}", '{"keys":null}'):
         fake.jwk = Answer(body=body)
         assert refused(fake.exchange) == ["upstream", "govbr.R6", None]

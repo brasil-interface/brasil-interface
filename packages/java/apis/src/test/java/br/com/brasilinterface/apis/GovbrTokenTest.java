@@ -13,8 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.security.KeyPair;
-import java.security.interfaces.RSAPublicKey;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
@@ -231,14 +229,38 @@ class GovbrTokenTest {
 
   @Test
   void keysUnder2048BitsAreRefused() {
-    KeyPair small = GovbrServer.newKey(2047);
-    byte[] modulus = GovbrServer.unsigned(((RSAPublicKey) small.getPublic()).getModulus());
-    byte[] padded = new byte[modulus.length + 64];
-    System.arraycopy(modulus, 0, padded, 64, modulus.length);
-    server.serve(signed(small, NONE, server.claims(NONE)));
-    server.serveKeys(List.of(jwkOf(small, NONE)));
-    refused("2047 bits");
-    server.serveKeys(List.of(jwkOf(small, members("n", b64(padded)))));
-    refused("2047 bits after zeros");
+    // An invented RSA key of 2047 bits, public part only, and its signature of a token that is good
+    // but for the key.
+    String modulus =
+        "W4lr1GTCRD6_HhIH57neSHq3yKhsN_ZeVQHjBQh6i-"
+            + "iE4CsUU9710dhdY1Bw4RdH_UA7NCohxstqvPukUiHJDjo6nAvOJfU6OoWh2_B2FttddBXp7ImiGxd0ms"
+            + "zcFrmX-yOj31EvAjzLkKlxzXvohzywsrN8seu_HtCrWjw3AQWPZcZ_XZS-doNyakVATAnQZgGkzSB7gc"
+            + "lSCS0lfR4mRExX9i-BX9nqHJG3zcJdCo-7KDSEZQKdm_tJVov5EEybRhW2YCmOZ-"
+            + "PbeKqOfTiY6OhNPMIFV3ISG44XyVRKwVOThvxglMyP3wl67NXoqaLoUDkfXapZ1-AkILLOFTmOIQ";
+    String signature =
+        "SUSQ03FcZWA8PmfFJPfVdM_DZ4v4hRzMXypjs1BInTsn8RWRu0b9OEWBfTrpL0v4zSjizWgxe2IBRefk"
+            + "IjC3RnYG-hGSYjBkAwGOY5dhMjYEoYfoxMl9qdOSKegHIIxqrHACDNMGLwd43gkkuDw34qd5k7dKSX6N"
+            + "nbwowuqUVZ3P2XEt0IeHK07ULxt9LSf-EOF9GdEcLsRVzo2Ma-"
+            + "foOeCIxC3Cm5R7OseHxYuXuzpCGcNOmo51yLfl6pgTHfACkadiTz--"
+            + "IYzyauZ1Yov9J3D2RllyYF59obWYdaxOGSr8ARzpfYHAip82oEsw-lX-_0mIwcRRUUG0zPsDXmJZJQ";
+    String payload =
+        "{\"iss\":\"http://127.0.0.1:9/\",\"aud\":\"test-client.example\",\"sub\":\"00000000191\","
+            + "\"nonce\":\"nonce-1\",\"exp\":4102444800}";
+    String token =
+        b64("{\"alg\":\"RS256\",\"kid\":\"rsa1\"}".getBytes(StandardCharsets.UTF_8))
+            + "."
+            + b64(payload.getBytes(StandardCharsets.UTF_8))
+            + "."
+            + signature;
+    byte[] plain = Base64.getUrlDecoder().decode(modulus);
+    byte[] padded = new byte[plain.length + 64];
+    System.arraycopy(plain, 0, padded, 64, plain.length);
+    GovbrToken.Expected expected =
+        new GovbrToken.Expected("http://127.0.0.1:9/", "test-client.example", "nonce-1");
+    for (String n : List.of(modulus, b64(padded))) {
+      String keys =
+          "{\"keys\":[{\"kty\":\"RSA\",\"kid\":\"rsa1\",\"e\":\"AQAB\",\"n\":\"" + n + "\"}]}";
+      assertEquals(Optional.empty(), GovbrToken.sessionOf(token, keys, expected));
+    }
   }
 }

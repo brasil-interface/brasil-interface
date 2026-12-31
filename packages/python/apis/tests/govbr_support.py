@@ -24,12 +24,35 @@ CREDENTIAL: Final = "invented-secret"
 HIDDEN: Final = (CREDENTIAL, "invented-code", VERIFIER, "state-1", "nonce-1", ID_CLAIM, "eyJ")
 MIB: Final = 1024 * 1024
 
-WEAK_BITS: Final = 1024  # govbr.R6 asks for 2048
-
 # New keys in each run.
 KEY: Final = rsa.generate_private_key(65537, 2048)
 OTHER: Final = rsa.generate_private_key(65537, 2048)
-WEAK: Final = rsa.generate_private_key(65537, WEAK_BITS)
+
+WEAK_N: Final = (
+    "W4lr1GTCRD6_HhIH57neSHq3yKhsN_ZeVQHjBQh6i-"
+    "iE4CsUU9710dhdY1Bw4RdH_UA7NCohxstqvPukUiHJDjo6nAvOJfU6OoWh2_B2FttddBXp7ImiGxd0mszcFrmX-"
+    "yOj31EvAjzLkKlxzXvohzywsrN8seu_HtCrWjw3AQWPZcZ_XZS-"
+    "doNyakVATAnQZgGkzSB7gclSCS0lfR4mRExX9i-BX9nqHJG3zcJdCo-7KDSEZQKdm_tJVov5EEybRhW2YCmOZ-"
+    "PbeKqOfTiY6OhNPMIFV3ISG44XyVRKwVOThvxglMyP3wl67NXoqaLoUDkfXapZ1-AkILLOFTmOIQ"
+)
+WEAK_SIGNATURE: Final = (
+    "SUSQ03FcZWA8PmfFJPfVdM_DZ4v4hRzMXypjs1BInTsn8RWRu0b9OEWBfTrpL0v4zSjizWgxe2IBRefkIjC3RnYG"
+    "-hGSYjBkAwGOY5dhMjYEoYfoxMl9qdOSKegHIIxqrHACDNMGLwd43gkkuDw34qd5k7dKSX6NnbwowuqUVZ3P2XEt"
+    "0IeHK07ULxt9LSf-EOF9GdEcLsRVzo2Ma-foOeCIxC3Cm5R7OseHxYuXuzpCGcNOmo51yLfl6pgTHfACkadiTz--"
+    "IYzyauZ1Yov9J3D2RllyYF59obWYdaxOGSr8ARzpfYHAip82oEsw-lX-_0mIwcRRUUG0zPsDXmJZJQ"
+)
+WEAK_ISSUER: Final = "http://127.0.0.1:9/"
+WEAK_PAYLOAD: Final = (
+    '{"iss":"http://127.0.0.1:9/","aud":"test-client.example","sub":"00000000191",'
+    '"nonce":"nonce-1","exp":4102444800}'
+)
+# An invented RSA key of 2047 bits, public part only. It made WEAK_SIGNATURE of WEAK_PAYLOAD.
+WEAK_JWK: Final[dict[str, object]] = {
+    "kid": "rsa1",
+    "kty": "RSA",
+    "e": "AQAB",
+    "n": WEAK_N,
+}
 
 
 def jwk_of(key: rsa.RSAPrivateKey, **change: object) -> dict[str, object]:

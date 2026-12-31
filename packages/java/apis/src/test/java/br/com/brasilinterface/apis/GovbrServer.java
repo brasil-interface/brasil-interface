@@ -36,8 +36,8 @@ final class GovbrServer implements AutoCloseable {
   /** A member with this value is taken out. A null value is a JSON null. */
   static final Object REMOVED = new Object();
 
-  static final KeyPair KEY = newKey(2048);
-  static final KeyPair OTHER = newKey(2048);
+  static final KeyPair KEY = newKey();
+  static final KeyPair OTHER = newKey();
 
   /** One canned reply. */
   record Canned(int status, String body) {}
@@ -130,10 +130,10 @@ final class GovbrServer implements AutoCloseable {
     return out;
   }
 
-  static KeyPair newKey(int bits) {
+  static KeyPair newKey() {
     try {
       KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
-      generator.initialize(bits);
+      generator.initialize(2048);
       return generator.generateKeyPair();
     } catch (GeneralSecurityException e) {
       throw new IllegalStateException(e);
