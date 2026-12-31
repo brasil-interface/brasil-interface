@@ -903,6 +903,33 @@
       }
     },
     {
+      "id": "payroll.calculateSalary.0007",
+      "fn": "payroll.calculateSalary",
+      "args": [
+        {
+          "grossSalary": "6000.00",
+          "month": "2026-06",
+          "otherDeductions": "500.00"
+        }
+      ],
+      "expect": {
+        "returns": {
+          "grossSalary": "6000.00",
+          "inss": "641.50",
+          "irpf": "247.61",
+          "netSalary": "5110.89",
+          "fgts": "480.00"
+        }
+      },
+      "rules": [
+        "payroll.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "payroll.R5"
+      }
+    },
+    {
       "id": "payroll.calculateIrpf.0010",
       "fn": "payroll.calculateIrpf",
       "args": [
@@ -1254,6 +1281,63 @@
         "kind": "official",
         "id": "rfb-irpf-2026-professores",
         "locator": "R$ 5.130,63, imposto de R$ 46,78"
+      }
+    },
+    {
+      "id": "payroll.calculateIrpf.0022",
+      "fn": "payroll.calculateIrpf",
+      "args": [
+        {
+          "grossSalary": "6000.00",
+          "month": "2026-12"
+        }
+      ],
+      "expect": {
+        "returns": {
+          "tax": "385.11",
+          "taxBeforeReduction": "564.86",
+          "reduction": "179.75",
+          "taxableBase": "5358.50",
+          "deductionUsed": "641.50",
+          "usedSimplified": false,
+          "act": "Lei nº 15.191/2025; Lei nº 15.270/2025"
+        }
+      },
+      "rules": [
+        "payroll.R3"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "payroll.R3"
+      }
+    },
+    {
+      "id": "payroll.calculateIrpf.0023",
+      "fn": "payroll.calculateIrpf",
+      "args": [
+        {
+          "grossSalary": "6000.00",
+          "month": "2026-06",
+          "dependents": 0
+        }
+      ],
+      "expect": {
+        "returns": {
+          "tax": "385.11",
+          "taxBeforeReduction": "564.86",
+          "reduction": "179.75",
+          "taxableBase": "5358.50",
+          "deductionUsed": "641.50",
+          "usedSimplified": false,
+          "act": "Lei nº 15.191/2025; Lei nº 15.270/2025"
+        }
+      },
+      "rules": [
+        "payroll.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "payroll.R5"
       }
     }
   ]

@@ -2996,6 +2996,23 @@
    }
   },
   {
+   "id": "cteKey.isValid.0029",
+   "fn": "cteKey.isValid",
+   "args": [
+    "352607473000050001F1570010000000011000000010"
+   ],
+   "expect": {
+    "returns": false
+   },
+   "rules": [
+    "cteKey.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "cteKey.R4"
+   }
+  },
+  {
    "id": "cteKey.parse.0001",
    "fn": "cteKey.parse",
    "args": [
