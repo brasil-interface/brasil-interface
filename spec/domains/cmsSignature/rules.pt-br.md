@@ -1,0 +1,68 @@
+# Conferência de assinatura CMS (`cmsSignature`)
+
+> Diz se um documento é o que foi assinado, e quem assinou, a partir de uma assinatura CMS separada (`.p7s`), como a que `cmsSign.sign` faz. Offline. Nunca diz "válido": cada resultado lista o que não foi conferido.
+
+## Funções
+
+| Função | Tipo | Assinatura | Opções | Erros | Resumo |
+|---|---|---|---|---|---|
+| `cmsSignature.inspect` | `inspect` | `(request: { content, signature }, options?) -> CmsSignatureInfo` | `intermediatesPem?`, `rootsPem?`, `now?` | `invalid_input`, `invalid_argument` | Confere uma assinatura CMS separada com o documento, e o certificado de cada signatário com as raízes da ICP-Brasil |
+
+## Resultado
+
+| Campo | Valor |
+|---|---|
+| `status` | `signatures_ok_revocation_unchecked` quando todos os signatários passam; senão, `failed` |
+| `checkedAt` | O `now` que foi usado |
+| `signers` | Um registro para cada signatário, na ordem do arquivo, pelo menos um |
+
+| Campo de um signatário | Valor |
+|---|---|
+| `status` | `signature_ok_revocation_unchecked` ou `failed` |
+| `failureReason` | Nulo, ou o primeiro dos motivos de R5 |
+| `certificateFailure` | O `failureReason` de `icpCertificate.inspect` quando `failureReason` é `certificate_not_accepted`; senão, nulo |
+| `certificate` | O registro de `icpCertificate.inspect` quando o signatário passa; senão, nulo |
+| `claimedSigningTime` | A hora que o signatário escreveu, em UTC, `YYYY-MM-DDTHH:MM:SSZ`, ou nulo (R7) |
+| `hashAlgorithm` | `SHA-256`, `SHA-384` ou `SHA-512` quando o signatário passa; senão, nulo |
+| `notChecked` | O que quem chama não pode dar por conferido (R8) |
+
+## Regras
+
+| Rule id | Statement | Applies to | Source (id + locator) | Provenance | Status |
+|---|---|---|---|---|---|
+| `cmsSignature.R1` | `content` e `signature` são bytes, não vazios. `signature` tem no máximo 1.048.576 bytes e é um só `ContentInfo` CMS do tipo `id-signedData`, sem nada depois. Qualquer outra coisa, inclusive texto PEM, gera `invalid_input`. Uma implementação pode recusar uma forma BER que a sua biblioteca não lê, também com `invalid_input`; DER é sempre lido. | inspect | RFC 5652 3 and 5.1; DEC-604 | official | cited |
+| `cmsSignature.R2` | A assinatura é separada e o tipo do conteúdo é `id-data`. Um arquivo com o conteúdo dentro gera `invalid_input`: quem chama poderia olhar um documento enquanto o outro foi conferido. Um arquivo sem signatário, com mais de 16 signatários ou com mais de 64 certificados gera `invalid_input`. | inspect | RFC 5652 5.2; DEC-604 | official | cited |
+| `cmsSignature.R3` | Um signatário sem atributos assinados falha com `no_signed_attributes`. Com eles, `contentType` e `messageDigest` vêm uma vez cada, com um valor, e `contentType` é `id-data`; senão, falha com `malformed_signed_attributes`. O mesmo vale quando `signingTime` ou `signingCertificateV2` vem duas vezes ou com um número de valores diferente de um. | inspect | RFC 5652 5.3 and 11; `draft-ietf-lamps-cms-euf-cma-signeddata`; DEC-604 | official | cited |
+| `cmsSignature.R4` | O hash é SHA-256, SHA-384 ou SHA-512 e a assinatura é RSA PKCS #1 v1.5, com chave de pelo menos 2.048 bits. Um OID de assinatura que diz um hash diz o mesmo. MD5 e SHA-1 falham com `weak_algorithm`, e qualquer outro algoritmo ou tamanho, com `unsupported_algorithm`. Um algoritmo que não é lido nunca é informado como documento alterado. | inspect | RFC 5652 / DEC-600 | official | cited |
+| `cmsSignature.R5` | Cada signatário é conferido nesta ordem, e a primeira falha é o seu `failureReason`: `no_signed_attributes`; `malformed_signed_attributes`; `weak_algorithm`; `unsupported_algorithm`; `signer_certificate_missing` (nenhum certificado do arquivo é o que o signatário diz) ou `signer_certificate_ambiguous` (dois diferentes são); `content_mismatch` (o hash de `content` não é o `messageDigest`: o documento mudou, ou a assinatura é de outro); `signature_mismatch`; `signer_certificate_mismatch` (R6); `certificate_not_accepted`. A biblioteca da plataforma confere a assinatura: nenhum código nosso faz o RSA nem remonta os bytes assinados. | inspect | RFC 5652 5.4 and 5.6; DEC-604 | official | cited |
+| `cmsSignature.R6` | Quando o signatário tem `signingCertificateV2`, o hash do primeiro `ESSCertIDv2` é o hash do certificado dele; senão, falha com `signer_certificate_mismatch`. Um hash ali que não é SHA-256, SHA-384 ou SHA-512 falha com `unsupported_algorithm` neste passo. | inspect | RFC 5035 3 and 5.4 | official | cited |
+| `cmsSignature.R7` | O certificado passa por `icpCertificate.inspect` com `purpose` `signing`, os mesmos `now` e `rootsPem`, e como intermediários os de `intermediatesPem` e os outros certificados do arquivo. Nada do arquivo é raiz. `now` é a hora atual quando quem chama não dá uma. **Um certificado que venceu antes de `now` falha, mesmo quando o signatário diz uma hora anterior:** `claimedSigningTime` vem do relógio do próprio signatário e não prova nada. Só é informado quando o conteúdo e a assinatura conferem, e nenhuma conferência o usa. Quem tem a própria prova de quando tinha o arquivo, como o registro do envio, dá essa hora como `now`. | inspect | RFC 5652 11.3; DEC-600, DEC-604 | convention | n/a |
+| `cmsSignature.R8` | `notChecked` sempre tem `revocation` e `signing_time`. Tem `certificate_binding` quando não há `signingCertificateV2`, `signature_policy` quando o signatário diz uma política (`id-aa-ets-sigPolicyId`), e `unsigned_attributes` quando há atributos não assinados, como um carimbo do tempo ou uma contra-assinatura. A ordem é a desta regra. | inspect | DEC-604 | convention | n/a |
+| `cmsSignature.R9` | O `status` geral só é `signatures_ok_revocation_unchecked` quando todos os signatários passam. Nenhum campo do resultado se chama nem diz "válido". Uma conferência que falha é um resultado, não um erro; erros são para um arquivo ou argumento que não pode ser lido. | inspect | DEC-600, DEC-604 | convention | n/a |
+| `cmsSignature.R10` | Nenhuma chamada de rede é feita, seja qual for o endereço nos certificados. Erros e resultados não trazem nenhuma parte de `content`. | inspect | DEC-600 | convention | n/a |
+
+## Modelo de ameaças
+
+O que tem de valer: um documento, um nome ou um CPF nunca aparece como assinado quando não é. O atacante controla todo o arquivo de assinatura, e pode controlar o documento.
+
+| Ataque | O que impede |
+|---|---|
+| Mudar o documento depois de assinado | `messageDigest` contra o hash de `content` (R5) |
+| Levar uma assinatura real para outro documento | O mesmo, e a assinatura sobre os atributos (R5) |
+| Tirar os atributos assinados e dar os bytes deles como documento | Um signatário sem atributos assinados sempre falha (R3) |
+| Fazer um certificado com o nome e o CPF de alguém | A cadeia até as raízes da ICP-Brasil; nenhum nome ou CPF é dado antes de tudo passar (R5, R7) |
+| Pôr uma raiz falsa no arquivo | Certificados do arquivo nunca são raízes (R7) |
+| Dizer um certificado real ao lado da assinatura de outra chave | A assinatura é conferida com a chave desse certificado (R5) |
+| Trocar o certificado por outro da mesma chave | `signingCertificateV2`, quando existe; senão, `notChecked` diz `certificate_binding` (R6, R8) |
+| Juntar um signatário que falha, ou esconder um | Todos passam ou o todo falha; cada um tem o seu registro (R9) |
+| Tirar um de vários signatários | **Não impedido.** Cada assinatura é independente. Quem chama compara `signers` com as pessoas que espera |
+| Assinar com uma chave roubada depois de o certificado ser revogado | **Não impedido.** `notChecked` diz `revocation` |
+| Assinar com um certificado vencido e escrever uma hora antiga | O certificado é conferido em `now`, nunca na hora declarada (R7) |
+| Usar um hash fraco ou uma chave curta | R4 |
+| Pôr o documento dentro do arquivo, para haver dois em jogo | Recusado (R2) |
+| Um arquivo enorme ou profundo, milhares de signatários | Os limites de R1 e R2 |
+| Fazer a biblioteca chamar um endereço de um certificado | Nenhuma chamada de rede (R10) |
+
+## Exemplo
+
+Um contrato assinado em 2024 com um certificado que venceu em 2025, conferido em 2026: `status` é `failed`, `failureReason` é `certificate_not_accepted` e `certificateFailure` é `expired`. O documento não mudou e a assinatura é da chave daquele certificado, mas nada aqui prova que ela foi feita antes de 2025. Se o seu sistema guardou o arquivo em 2024-05-10, chame de novo com `now` `2024-05-10`.

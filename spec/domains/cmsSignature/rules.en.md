@@ -1,0 +1,68 @@
+# Checking a CMS signature (`cmsSignature`)
+
+> Says if a document is the one that was signed, and who signed it, from a detached CMS signature (`.p7s`), as `cmsSign.sign` makes. Offline. It never says "valid": each result lists what was not checked.
+
+## Functions
+
+| Function | Kind | Signature | Options | Errors | Summary |
+|---|---|---|---|---|---|
+| `cmsSignature.inspect` | `inspect` | `(request: { content, signature }, options?) -> CmsSignatureInfo` | `intermediatesPem?`, `rootsPem?`, `now?` | `invalid_input`, `invalid_argument` | Checks a detached CMS signature against the document, and each signer's certificate against the ICP-Brasil roots |
+
+## Result
+
+| Field | Value |
+|---|---|
+| `status` | `signatures_ok_revocation_unchecked` when every signer passes, else `failed` |
+| `checkedAt` | The `now` that was used |
+| `signers` | One record for each signer, in the order of the file, at least one |
+
+| Field of a signer | Value |
+|---|---|
+| `status` | `signature_ok_revocation_unchecked` or `failed` |
+| `failureReason` | Null, or the first of the reasons of R5 |
+| `certificateFailure` | The `failureReason` of `icpCertificate.inspect` when `failureReason` is `certificate_not_accepted`, else null |
+| `certificate` | The record of `icpCertificate.inspect` when the signer passes, else null |
+| `claimedSigningTime` | The time the signer wrote, in UTC, `YYYY-MM-DDTHH:MM:SSZ`, or null (R7) |
+| `hashAlgorithm` | `SHA-256`, `SHA-384` or `SHA-512` when the signer passes, else null |
+| `notChecked` | What the caller must not take as checked (R8) |
+
+## Rules
+
+| Rule id | Statement | Applies to | Source (id + locator) | Provenance | Status |
+|---|---|---|---|---|---|
+| `cmsSignature.R1` | `content` and `signature` are bytes, not empty. `signature` has at most 1,048,576 bytes and is one CMS `ContentInfo` of type `id-signedData`, with nothing after it. Anything else, PEM text included, raises `invalid_input`. An implementation may refuse a BER form that its library does not read, also with `invalid_input`; it always reads DER. | inspect | RFC 5652 3 and 5.1; DEC-604 | official | cited |
+| `cmsSignature.R2` | The signature is detached and its content type is `id-data`. A file with the content inside raises `invalid_input`: the caller could look at one document while the other was checked. A file with no signer, with more than 16 signers or with more than 64 certificates raises `invalid_input`. | inspect | RFC 5652 5.2; DEC-604 | official | cited |
+| `cmsSignature.R3` | A signer without signed attributes fails with `no_signed_attributes`. With them, `contentType` and `messageDigest` each come once, with one value, and `contentType` is `id-data`; else it fails with `malformed_signed_attributes`. So it does when `signingTime` or `signingCertificateV2` comes twice or with a number of values other than one. | inspect | RFC 5652 5.3 and 11; `draft-ietf-lamps-cms-euf-cma-signeddata`; DEC-604 | official | cited |
+| `cmsSignature.R4` | The hash is SHA-256, SHA-384 or SHA-512 and the signature is RSA PKCS #1 v1.5, with a key of at least 2,048 bits. A signature OID that names a hash names the same one. MD5 and SHA-1 fail with `weak_algorithm`, and any other algorithm or size with `unsupported_algorithm`. An algorithm that is not read is never reported as a changed document. | inspect | RFC 5652 / DEC-600 | official | cited |
+| `cmsSignature.R5` | Each signer is checked in this order, and the first failure is its `failureReason`: `no_signed_attributes`; `malformed_signed_attributes`; `weak_algorithm`; `unsupported_algorithm`; `signer_certificate_missing` (no certificate in the file is the one the signer names) or `signer_certificate_ambiguous` (two different ones are); `content_mismatch` (the hash of `content` is not `messageDigest`: the document changed, or the signature is of another one); `signature_mismatch`; `signer_certificate_mismatch` (R6); `certificate_not_accepted`. The library of the platform checks the signature: no code of ours does the RSA or rebuilds the signed bytes. | inspect | RFC 5652 5.4 and 5.6; DEC-604 | official | cited |
+| `cmsSignature.R6` | When the signer has `signingCertificateV2`, the hash of its first `ESSCertIDv2` is the hash of the signer's certificate, else it fails with `signer_certificate_mismatch`. A hash there that is not SHA-256, SHA-384 or SHA-512 fails with `unsupported_algorithm` at this step. | inspect | RFC 5035 3 and 5.4 | official | cited |
+| `cmsSignature.R7` | The certificate goes through `icpCertificate.inspect` with `purpose` `signing`, the same `now` and `rootsPem`, and as intermediates those of `intermediatesPem` and the other certificates of the file. Nothing in the file is a root. `now` is the present time when the caller gives none. **A certificate that expired before `now` fails, also when the signer claims an earlier time:** `claimedSigningTime` comes from the signer's own clock and proves nothing. It is given only when the content and the signature match, and no check uses it. A caller that has its own proof of when it had the file, such as its record of the upload, gives that time as `now`. | inspect | RFC 5652 11.3; DEC-600, DEC-604 | convention | n/a |
+| `cmsSignature.R8` | `notChecked` always has `revocation` and `signing_time`. It has `certificate_binding` when there is no `signingCertificateV2`, `signature_policy` when the signer names a policy (`id-aa-ets-sigPolicyId`), and `unsigned_attributes` when there are unsigned ones, such as a time stamp or a countersignature. The order is the one of this rule. | inspect | DEC-604 | convention | n/a |
+| `cmsSignature.R9` | `status` of the whole is `signatures_ok_revocation_unchecked` only when every signer passes. No field of the result is named or says "valid". A check that fails is a result, not an error; errors are for a file or argument that cannot be read. | inspect | DEC-600, DEC-604 | convention | n/a |
+| `cmsSignature.R10` | No network call is made, whatever address the certificates have. Errors and results carry no part of `content`. | inspect | DEC-600 | convention | n/a |
+
+## Threat model
+
+What must hold: a document, a name or a CPF is never shown as signed when it is not. The attacker controls the whole signature file, and may control the document.
+
+| Attack | What stops it |
+|---|---|
+| Change the document after it was signed | `messageDigest` against the hash of `content` (R5) |
+| Take a real signature to another document | The same, and the signature over the attributes (R5) |
+| Remove the signed attributes and give their bytes as the document | A signer without signed attributes always fails (R3) |
+| Make a certificate with someone's name and CPF | The chain to the ICP-Brasil roots; no name or CPF is given before all checks pass (R5, R7) |
+| Put a false root in the file | Certificates of the file are never roots (R7) |
+| Name a real certificate next to another key's signature | The signature is checked with the key of that certificate (R5) |
+| Change the certificate for another one of the same key | `signingCertificateV2` when there is one; else `notChecked` says `certificate_binding` (R6, R8) |
+| Add a signer that fails, or hide one | Every signer passes or the whole fails; each has its own record (R9) |
+| Remove one of several signers | **Not stopped.** Each signature is on its own. The caller compares `signers` with the people it expects |
+| Sign with a stolen key after the certificate was revoked | **Not stopped.** `notChecked` says `revocation` |
+| Sign with an expired certificate and write an old time | The certificate is checked at `now`, never at the claimed time (R7) |
+| Use a weak hash or a short key | R4 |
+| Put the document inside the file, so that two are in play | Refused (R2) |
+| A huge or deep file, thousands of signers | The limits of R1 and R2 |
+| Make the library call an address in a certificate | No network call (R10) |
+
+## Example
+
+A contract signed in 2024 with a certificate that ended in 2025, checked in 2026: `status` is `failed`, `failureReason` is `certificate_not_accepted` and `certificateFailure` is `expired`. The document did not change and the signature is of the key of that certificate, but nothing here proves that it was made before 2025. If your system stored the file on 2024-05-10, call it again with `now` `2024-05-10`.
