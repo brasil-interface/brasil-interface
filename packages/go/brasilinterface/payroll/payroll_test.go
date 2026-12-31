@@ -205,14 +205,14 @@ func TestCalculateIrpfDeductionsAndMaxSalary(t *testing.T) {
 		t.Fatalf("max salary unexpected error: %v", err)
 	}
 
-	// Lei 15.270/2025 linear reduction rounds the final difference half-up:
-	// 978.62 - 0.133145 * 7000.00 = 46.605 -> 46.61.
+	// Lei 15.270/2025 linear reduction rounds the product half-up, then subtracts:
+	// 0.133145 * 7000.00 = 932.015 -> 932.02, and 978.62 - 932.02 = 46.60.
 	got, err = payroll.CalculateIrpf(payroll.IrpfInput{GrossSalary: "7000.00", Month: testMonth})
 	if err != nil {
 		t.Fatalf("7000 unexpected error: %v", err)
 	}
-	if got.Reduction != "46.61" {
-		t.Errorf("7000 reduction: got %s, want 46.61", got.Reduction)
+	if got.Reduction != "46.60" {
+		t.Errorf("7000 reduction: got %s, want 46.60", got.Reduction)
 	}
 }
 

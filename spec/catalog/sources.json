@@ -1940,7 +1940,7 @@
    "tier": 1,
    "status": "cited",
    "url": "https://www.gov.br/esocial/pt-br/documentacao-tecnica/manuais",
-   "note": "Large PDF manual not archived locally; marked cited."
+   "note": "Large PDF manual not archived locally; marked cited. Read on 2026-12-31 in the version up to NO S-1.3 13/2026 (sha256 999d0cd0c246ca715aa4248f69a9bb6a9939c6f65950798cb937b9db8d767f62): S-5012 item 1.5 truncates the calculations of the totalizer events, and S-5002 item 1.4 says eSocial does not compute the IRRF due and only adds up what the employer reports."
   },
   {
    "id": "inss-tabela-2026",
@@ -1959,6 +1959,33 @@
    "status": "read",
    "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026",
    "note": "Fetched 2026-12-30; stored in spec/evidence/rfb-tabelas-irpf-2026.html. Confirms 2026 progressive brackets (exempt up to 2428.80), dependent deduction 189.59, simplified discount 607.20, and Lei 15.270/2025 reduction (312.89 up to 5000.00; 978.62 - 0.133145 * gross up to 7350.00)."
+  },
+  {
+   "id": "sipec-comunica-566295",
+   "title": "Comunica Sipec nº 566295, de 16/12/2025 — Adequação Sistêmica, Lei nº 15.270/2025",
+   "issuer": "MGI / Secretaria de Gestão de Pessoas",
+   "tier": 2,
+   "status": "read",
+   "url": "https://www.gov.br/servidor/pt-br/canais_atendimento/central-sipec/comunicas-1/dezembro/comunicado-566295-adequacao-sistemica-lei-15-270-de-26-de-novembro-de-2025.pdf",
+   "note": "Fetched 2026-12-31; stored in spec/evidence/sipec-comunica-566295.pdf. Worked examples of the federal payroll office for the monthly IRRF: each product is rounded half-up to cents, then subtracted."
+  },
+  {
+   "id": "rfb-irpf-2026-professores",
+   "title": "Receita Federal — orientação sobre o IRRF de professores em 2026",
+   "issuer": "Receita Federal do Brasil",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/janeiro/receita-federal-orienta-sobre-regras-do-imposto-de-renda-e-rebate-informacoes-falsas-sobre-tributacao-de-professores",
+   "note": "Fetched 2026-12-31; stored in spec/evidence/rfb-irpf-2026-professores.html. Gives R$ 46,78 of monthly tax for a salary of R$ 5.130,63. States no rounding rule."
+  },
+  {
+   "id": "rfb-simulador-irpf",
+   "title": "Receita Federal — Simulador de alíquotas efetivas do IRPF",
+   "issuer": "Receita Federal do Brasil",
+   "tier": 1,
+   "status": "cited",
+   "url": "https://www27.receita.fazenda.gov.br/simulador-irpf/",
+   "note": "Program code read on 2026-12-31 (sha256 5282ee2d03582ea4ad189c6461c7041869dd63663ecbe91758bd4f01476eba20), not archived. Keeps full precision and truncates only the final tax to cents."
   },
   {
    "id": "ms-cnes-tipounidades",

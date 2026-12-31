@@ -339,9 +339,8 @@ defmodule BrasilInterface.Payroll.Tax do
   end
 
   defp fade_reduction(gross, tax_before, table) do
-    intercept_num = table.reduction_intercept * table.reduction_slope_den
-    diff = max(intercept_num - gross * table.reduction_slope_num, 0)
-    min(tax_before, Parse.div_half_up(diff, table.reduction_slope_den))
+    slope = Parse.div_half_up(gross * table.reduction_slope_num, table.reduction_slope_den)
+    min(tax_before, table.reduction_intercept - slope)
   end
 end
 

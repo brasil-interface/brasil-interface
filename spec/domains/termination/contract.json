@@ -62,8 +62,8 @@
     {
       "id": "termination.R3",
       "text": {
-        "pt-BR": "Saldo de salário: mês integral trabalhado (incluindo fevereiro até o último dia 28 ou 29) paga 30/30 (`grossSalary`); mês incompleto paga `(grossSalary / 30) * diasTrabalhados` (limitado a 30), arredondado half-up.",
-        "en": "Salary balance: a full month worked (including February ending on day 28 or 29) pays 30/30 (`grossSalary`); a partial month pays `(grossSalary / 30) * daysWorked` (capped at 30), rounded half-up."
+        "pt-BR": "Saldo de salário: mês integral trabalhado (incluindo fevereiro até o último dia 28 ou 29) paga 30/30 (`grossSalary`); mês incompleto paga `(grossSalary / 30) * diasTrabalhados` (limitado a 30), arredondado half-up (escolha nossa, DEC-701).",
+        "en": "Salary balance: a full month worked (including February ending on day 28 or 29) pays 30/30 (`grossSalary`); a partial month pays `(grossSalary / 30) * daysWorked` (capped at 30), rounded half-up (our own choice, DEC-701)."
       },
       "provenance": "official",
       "sources": [

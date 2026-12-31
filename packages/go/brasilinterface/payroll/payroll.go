@@ -311,11 +311,8 @@ func computeIrpfReduction(gross, taxBefore *big.Int, table *irpfTable) *big.Int 
 		return minBig(taxBefore, big.NewInt(table.reductionMax))
 	}
 	if gross.Cmp(big.NewInt(table.reductionFadeUpTo)) <= 0 {
-		slopeDen := big.NewInt(table.reductionSlopeDen)
-		lhs := new(big.Int).Mul(big.NewInt(table.reductionIntercept), slopeDen)
-		rhs := new(big.Int).Mul(gross, big.NewInt(table.reductionSlopeNum))
-		rawReduction := divHalfUp(lhs.Sub(lhs, rhs), slopeDen)
-		return minBig(taxBefore, rawReduction)
+		slope := divHalfUp(new(big.Int).Mul(gross, big.NewInt(table.reductionSlopeNum)), big.NewInt(table.reductionSlopeDen))
+		return minBig(taxBefore, slope.Sub(big.NewInt(table.reductionIntercept), slope))
 	}
 	return big.NewInt(0)
 }
