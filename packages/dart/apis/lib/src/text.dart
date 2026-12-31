@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:brasil_interface_apis/src/errors.dart';
 
 const Set<String> _ufs = {
@@ -90,4 +93,19 @@ String codeOf(String fn, String value) {
     throw badArgument(fn, 'code', 'ibge.R2', 'code is not 7 digits');
   }
   return code;
+}
+
+/// The text of UTF-8 [bytes], or null when they are not UTF-8. utf8.decode
+/// drops a leading byte order mark; here it stays, as U+FEFF (DEC-341).
+String? utf8TextOf(Uint8List bytes) {
+  final bom =
+      bytes.length >= 3 &&
+      bytes[0] == 0xef &&
+      bytes[1] == 0xbb &&
+      bytes[2] == 0xbf;
+  try {
+    return (bom ? '\uFEFF' : '') + utf8.decode(bytes);
+  } on FormatException {
+    return null;
+  }
 }

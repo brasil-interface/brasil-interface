@@ -5,6 +5,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:brasil_interface_apis/src/errors.dart';
+import 'package:brasil_interface_apis/src/text.dart';
 
 /// The version in the default `User-Agent` (C-NET-2).
 const String version = '1.1.0';
@@ -249,7 +250,8 @@ typedef Post = ({Map<String, String> headers, String body});
 
 /// One request, a GET or the given [post], with no retry and no redirect. A
 /// 2xx or 404 body has at most [maxBody] bytes. A 429 raises here; any other
-/// status comes back.
+/// status comes back. With [tls], which shows a certificate of the caller, no
+/// proxy of the environment is used.
 /// The exchange runs in a guarded zone: bytes the server sends after a reply
 /// make the HTTP client fail outside this call, and that error must not end
 /// the process (DEC-340). The zone error waits one event turn, so a reply that
@@ -259,8 +261,10 @@ Future<Reply> request(
   String path, {
   Post? post,
   int maxBody = _maxBody,
+  SecurityContext? tls,
 }) {
-  final http = HttpClient();
+  final http = HttpClient(context: tls);
+  if (tls != null) http.findProxy = (_) => 'DIRECT';
   final done = Completer<Reply>();
   void abort(Object error) {
     if (!done.isCompleted) done.completeError(_failureOf(c, error));
@@ -338,15 +342,9 @@ Future<Reply> _exchange(
       );
     }
   }
-  final raw = bytes.takeBytes();
-  // utf8.decode drops a leading byte order mark. DEC-341 keeps it as U+FEFF,
-  // so the body is not JSON and is upstream.
-  final bom =
-      raw.length >= 3 && raw[0] == 0xef && raw[1] == 0xbb && raw[2] == 0xbf;
-  final String text;
-  try {
-    text = (bom ? '\uFEFF' : '') + utf8.decode(raw);
-  } on FormatException {
+  // A byte order mark stays, so the body is not JSON and is upstream (DEC-341).
+  final text = utf8TextOf(bytes.takeBytes());
+  if (text == null) {
     throw _error(ErrorKind.upstream, c.fn, 'C-ERR-2', 'the body is not UTF-8');
   }
   return Reply(status: status, text: text);
