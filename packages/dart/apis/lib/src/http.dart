@@ -175,12 +175,10 @@ bool _refusedAuthority(String url) {
 /// that gives zero when it is in the past. Null for text in neither form, or
 /// for a date that does not exist.
 Duration? retryAfterOf(String header, {DateTime? now}) {
-  final text = header.replaceAll(RegExp(r'^[ \t]+|[ \t]+$'), '');
+  final text = withoutSpacesAround(header);
   if (_seconds.hasMatch(text)) {
-    final count = BigInt.parse(text); // BigInt: a long count does not overflow
-    return count > BigInt.from(_maxWait)
-        ? null
-        : Duration(seconds: count.toInt());
+    final count = int.tryParse(text); // null for a count over 64 bits
+    return count == null || count > _maxWait ? null : Duration(seconds: count);
   }
   final current = now ?? DateTime.now();
   for (final form in _httpDates) {
@@ -248,10 +246,19 @@ typedef Refusal = ({String field, String rule});
 /// What a POST sends: its headers, and its body as text.
 typedef Post = ({Map<String, String> headers, String body});
 
+final class _NoOverrides extends HttpOverrides;
+
+/// Makes the client of a call that shows a secret: the one of the SDK. The
+/// [HttpOverrides] of the program are not used: one that takes every
+/// certificate is common, and would give the secret to anyone. The tests
+/// replace it, so that none reaches a real address.
+HttpClient Function(SecurityContext? tls) ownClient =
+    _NoOverrides().createHttpClient;
+
 /// One request, a GET or the given [post], with no retry and no redirect. A
 /// 2xx or 404 body has at most [maxBody] bytes. A 429 raises here; any other
-/// status comes back. With [tls], which shows a certificate of the caller, no
-/// proxy of the environment is used.
+/// status comes back. One that [hasSecret] uses [ownClient]. With [tls], which
+/// shows a certificate of the caller, no proxy of the environment is used.
 /// The exchange runs in a guarded zone: bytes the server sends after a reply
 /// make the HTTP client fail outside this call, and that error must not end
 /// the process (DEC-340). The zone error waits one event turn, so a reply that
@@ -261,9 +268,10 @@ Future<Reply> request(
   String path, {
   Post? post,
   int maxBody = _maxBody,
+  bool hasSecret = false,
   SecurityContext? tls,
 }) {
-  final http = HttpClient(context: tls);
+  final http = hasSecret ? ownClient(tls) : HttpClient();
   if (tls != null) http.findProxy = (_) => 'DIRECT';
   final done = Completer<Reply>();
   void abort(Object error) {

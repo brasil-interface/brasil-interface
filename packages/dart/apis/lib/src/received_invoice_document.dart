@@ -14,7 +14,8 @@ const String nfe = 'http://www.portalfiscal.inf.br/nfe';
 
 const int _maxDocument = mebibyte; // after gzip (receivedInvoice.R4)
 const int _maxTags = 150000; // receivedInvoice.R5
-final RegExp _xmlSpaces = RegExp(r'[ \t\r\n]+');
+// Not `+`: that overflows the stack on some millions of spaces.
+final RegExp _xmlSpace = RegExp(r'[ \t\r\n]');
 final RegExp _base64 = RegExp(r'^[A-Za-z0-9+/]*={0,2}$');
 const _alphabet =
     'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
@@ -171,7 +172,7 @@ EventSummary? _eventOf(
 /// The text of a `docZip`, or null for bad base64, gzip or UTF-8, or a text
 /// over the limit.
 String? _unzipped(String content) {
-  final packed = content.replaceAll(_xmlSpaces, '');
+  final packed = content.replaceAll(_xmlSpace, '');
   // The decoder of the SDK also takes the URL alphabet and a `%3D`.
   if (!_base64.hasMatch(packed)) return null;
   final Uint8List zipped;
