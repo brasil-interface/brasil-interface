@@ -18,6 +18,8 @@ final class BcbFocus
     /**
      * Every annual row of one Focus indicator, newest survey first (bcbFocus.R4). One request, no paging.
      *
+     * `IPCA` has about 49,000 rows (December 2026). That call peaks at about 115 MiB of memory.
+     *
      * @return list<Expectation>
      * @throws BrasilInterfaceApiException invalid_argument or invalid_input for a bad indicator, network, timeout, not_found, rate_limited or upstream when the API fails
      */

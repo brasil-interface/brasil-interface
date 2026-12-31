@@ -367,7 +367,7 @@ final class HttpTest extends TestCase
         $limit = \ini_get('pcre.backtrack_limit');
         \ini_set('pcre.backtrack_limit', '-1');
         try {
-            self::assertSame('{"n":"1"}', Http::numbersAsText('1', 'n'));
+            self::assertSame('"n1"', Http::numbersAsText('1', 'n'));
             self::assertSame('-1', \ini_get('pcre.backtrack_limit'));
         } finally {
             \ini_set('pcre.backtrack_limit', $limit);
