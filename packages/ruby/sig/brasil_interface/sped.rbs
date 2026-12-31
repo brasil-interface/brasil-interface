@@ -1,0 +1,52 @@
+module BrasilInterface
+  module Sped
+    class SpedIssue < Data
+      attr_reader line: Integer
+      attr_reader register: String
+      attr_reader code: String
+      attr_reader message: String
+
+      def self.new: (line: Integer, register: String, code: String, message: String) -> instance
+    end
+
+    class SpedCheckResult < Data
+      attr_reader valid: bool
+      attr_reader line_count: Integer
+      attr_reader issues: Array[SpedIssue]
+
+      def self.new: (valid: bool, line_count: Integer, issues: Array[SpedIssue]) -> instance
+    end
+
+    class ParsedLine < Data
+      attr_reader line_no: Integer
+      attr_reader register: String
+      attr_reader fields: Array[String]
+
+      def self.new: (line_no: Integer, register: String, fields: Array[String]) -> instance
+    end
+
+    REG_RE: Regexp
+    DIGITS_RE: Regexp
+    DATE8_RE: Regexp
+
+    def self?.check_structure: (value) -> SpedCheckResult
+    private def self.split_lines: (String text) -> Array[String]
+    private def split_lines: (String text) -> Array[String]
+    private def self.parse_lines: (Array[String] lines, Array[SpedIssue] issues, Hash[String, Integer] counts, Hash[String, Integer] block_counts, Array[ParsedLine] parsed) -> void
+    private def parse_lines: (Array[String] lines, Array[SpedIssue] issues, Hash[String, Integer] counts, Hash[String, Integer] block_counts, Array[ParsedLine] parsed) -> void
+    private def self.check_envelope: (Array[ParsedLine] parsed, Integer line_count, Array[SpedIssue] issues) -> void
+    private def check_envelope: (Array[ParsedLine] parsed, Integer line_count, Array[SpedIssue] issues) -> void
+    private def self.check_registers: (Array[ParsedLine] parsed, Hash[String, Integer] counts, Hash[String, Integer] block_counts, Integer line_count, Array[SpedIssue] issues) -> void
+    private def check_registers: (Array[ParsedLine] parsed, Hash[String, Integer] counts, Hash[String, Integer] block_counts, Integer line_count, Array[SpedIssue] issues) -> void
+    private def self.check_register_count: (ParsedLine row, Hash[String, Integer] counts, Hash[String, bool] seen_9900, Array[SpedIssue] issues) -> void
+    private def check_register_count: (ParsedLine row, Hash[String, Integer] counts, Hash[String, bool] seen_9900, Array[SpedIssue] issues) -> void
+    private def self.check_missing_register_counts: (Hash[String, Integer] counts, Hash[String, bool] seen_9900, Array[SpedIssue] issues) -> void
+    private def check_missing_register_counts: (Hash[String, Integer] counts, Hash[String, bool] seen_9900, Array[SpedIssue] issues) -> void
+    private def self.check_declared_count: (ParsedLine row, Integer index, Integer actual, String code, String label, Array[SpedIssue] issues) -> void
+    private def check_declared_count: (ParsedLine row, Integer index, Integer actual, String code, String label, Array[SpedIssue] issues) -> void
+    private def self.check_opening_dates: (ParsedLine row, Array[SpedIssue] issues) -> void
+    private def check_opening_dates: (ParsedLine row, Array[SpedIssue] issues) -> void
+    private def self.date_key: (MatchData match) -> Integer?
+    private def date_key: (MatchData match) -> Integer?
+  end
+end

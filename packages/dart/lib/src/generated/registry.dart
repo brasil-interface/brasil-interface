@@ -58,6 +58,7 @@ import 'package:brasil_interface/src/generated/registry/renavam.dart';
 import 'package:brasil_interface/src/generated/registry/rent.dart';
 import 'package:brasil_interface/src/generated/registry/rg.dart';
 import 'package:brasil_interface/src/generated/registry/service_item.dart';
+import 'package:brasil_interface/src/generated/registry/sped.dart';
 import 'package:brasil_interface/src/generated/registry/state.dart';
 import 'package:brasil_interface/src/generated/registry/suframa.dart';
 import 'package:brasil_interface/src/generated/registry/test_person.dart';
@@ -149,6 +150,7 @@ const Map<String, List<String>> declared = {
   ...rentDeclared,
   ...rgDeclared,
   ...serviceItemDeclared,
+  ...spedDeclared,
   ...stateDeclared,
   ...suframaDeclared,
   ...testPersonDeclared,
@@ -217,6 +219,7 @@ const Map<String, List<String>> params = {
   ...rentParams,
   ...rgParams,
   ...serviceItemParams,
+  ...spedParams,
   ...stateParams,
   ...suframaParams,
   ...testPersonParams,
@@ -347,6 +350,7 @@ final Map<String, Entry> registry = {
   ...rentEntries,
   ...rgEntries,
   ...serviceItemEntries,
+  ...spedEntries,
   ...stateEntries,
   ...suframaEntries,
   ...testPersonEntries,

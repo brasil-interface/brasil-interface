@@ -71,6 +71,7 @@ final class Pins
             ...RentPins::check(),
             ...RgPins::check(),
             ...ServiceItemPins::check(),
+            ...SpedPins::check(),
             ...StatePins::check(),
             ...SuframaPins::check(),
             ...TestPersonPins::check(),

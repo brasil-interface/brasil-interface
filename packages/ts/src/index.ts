@@ -56,6 +56,7 @@ export * as renavam from "./domains/renavam.js";
 export * as rent from "./domains/rent.js";
 export * as rg from "./domains/rg.js";
 export * as serviceItem from "./domains/serviceItem.js";
+export * as sped from "./domains/sped.js";
 export * as state from "./domains/state.js";
 export * as suframa from "./domains/suframa.js";
 export * as testPerson from "./domains/testPerson.js";

@@ -1,0 +1,503 @@
+{
+  "$schema": "../../../spec/schema/contract.schema.json",
+  "domain": "sped",
+  "status": "draft",
+  "specVersion": "0.1.0",
+  "title": {
+    "pt-BR": "SPED",
+    "en": "SPED"
+  },
+  "summary": {
+    "pt-BR": "Verificação estrutural offline de arquivos texto delimitados por `|` da EFD-ICMS/IPI antes da assinatura digital.",
+    "en": "Offline pre-submission structural checker for unsigned pipe-delimited SPED EFD-ICMS/IPI text files (before digital signing)."
+  },
+  "types": {
+    "SpedIssue": {
+      "line": "int",
+      "register": "string",
+      "code": "string",
+      "message": "string"
+    },
+    "SpedCheckResult": {
+      "valid": "bool",
+      "lineCount": "int",
+      "issues": "list<SpedIssue>"
+    }
+  },
+  "rules": [
+    {
+      "id": "sped.R1",
+      "text": {
+        "pt-BR": "A entrada deve ser uma string não vazia (nem apenas espaços); caso contrário levanta `invalid_input`.",
+        "en": "Input must be a non-empty string (not whitespace-only); otherwise `invalid_input` is raised."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "sped.R2",
+      "text": {
+        "pt-BR": "Cada linha deve começar e terminar com `|` (`bad_framing`) e o primeiro campo deve ser um código de registro de 4 caracteres alfanuméricos maiúsculos (`bad_register`).",
+        "en": "Every line must start and end with `|` (`bad_framing`) and its first field must be a 4-character uppercase alphanumeric register code (`bad_register`)."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "sped-guia-pratico-3-2-2",
+          "locator": "Formato do arquivo / REG",
+          "status": "cited"
+        }
+      ]
+    },
+    {
+      "id": "sped.R3",
+      "text": {
+        "pt-BR": "A primeira linha deve ser o registro `0000` (`missing_opening`) e a última deve ser o registro `9999` (`missing_closing`).",
+        "en": "The first line must be register `0000` (`missing_opening`) and the last line must be register `9999` (`missing_closing`)."
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "sped-guia-pratico-3-2-2",
+          "locator": "REGISTRO 0000 e REGISTRO 9999",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "sped.R4",
+      "text": {
+        "pt-BR": "O campo `QTD_LIN` do registro `9999` deve coincidir com o total de linhas do arquivo (`line_count_mismatch`).",
+        "en": "Field `QTD_LIN` of register `9999` must equal the total number of lines in the file (`line_count_mismatch`)."
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "sped-guia-pratico-3-2-2",
+          "locator": "REGISTRO 9999 (QTD_LIN)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "sped.R5",
+      "text": {
+        "pt-BR": "Quando presente, o campo `QTD_LIN_X` de cada registro encerrador de bloco (`x990`, incluindo `9990`) deve coincidir com o total de linhas do bloco correspondente (`block9_count_mismatch` para `9990`, `block_count_mismatch` para os demais).",
+        "en": "When present, field `QTD_LIN_X` of each block closer (`x990`, including `9990`) must equal the number of lines in that block (`block9_count_mismatch` for `9990`, `block_count_mismatch` for others)."
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "sped-guia-pratico-3-2-2",
+          "locator": "REGISTRO 0990 e REGISTRO 9990",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "sped.R6",
+      "text": {
+        "pt-BR": "Cada registro `9900` declara `REG_BLC` e `QTD_REG_BLC`, que deve coincidir com a contagem real (`register_count_mismatch`); registros `9900` duplicados (`duplicate_register_count`) e, quando há ao menos uma linha `9900`, registros presentes sem linha `9900` (`missing_register_count`) também são reportados.",
+        "en": "Each register `9900` declares `REG_BLC` and `QTD_REG_BLC`, which must equal the actual count (`register_count_mismatch`); duplicate `9900` rows (`duplicate_register_count`) and, when at least one `9900` row is present, present registers missing a `9900` row (`missing_register_count`) are also reported."
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "sped-guia-pratico-3-2-2",
+          "locator": "REGISTRO 9900 (REG_BLC, QTD_REG_BLC)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "sped.R7",
+      "text": {
+        "pt-BR": "No registro `0000`, quando os campos 4 e 5 (`DT_INI` e `DT_FIN`, formato `DDMMAAAA`) estiverem preenchidos com 8 dígitos, devem ser datas válidas com `DT_INI <= DT_FIN` (`invalid_date_range`).",
+        "en": "In register `0000`, when fields 4 and 5 (`DT_INI` and `DT_FIN`, `DDMMYYYY` format) are 8-digit strings, they must be valid calendar dates with `DT_INI <= DT_FIN` (`invalid_date_range`)."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "sped-guia-pratico-3-2-2",
+          "locator": "REGISTRO 0000 (DT_INI, DT_FIN)",
+          "status": "cited"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "checkStructure": {
+      "kind": "convert",
+      "summary": {
+        "pt-BR": "Verifica a estrutura de envelope, contagens de blocos (`x990`), registros (`9900`) e datas (`0000`) de um arquivo SPED EFD-ICMS/IPI antes da assinatura digital.",
+        "en": "Checks the envelope structure, block closers (`x990`), register counts (`9900`), and opening dates (`0000`) of an unsigned SPED EFD-ICMS/IPI file (before digital signing)."
+      },
+      "params": [
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "record<SpedCheckResult>"
+      },
+      "rules": [
+        "sped.R1",
+        "sped.R2",
+        "sped.R3",
+        "sped.R4",
+        "sped.R5",
+        "sped.R6",
+        "sped.R7"
+      ],
+      "errors": [
+        "invalid_input"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "sped.checkStructure.0001",
+      "fn": "sped.checkStructure",
+      "args": [
+        "|0000|018|0|01062026|30062026|EMPRESA EXEMPLO|\n|9900|0000|1|\n|9900|9900|3|\n|9900|9990|1|\n|9900|9999|1|\n|9990|6|\n|9999|7|\n"
+      ],
+      "expect": {
+        "returns": {
+          "valid": false,
+          "lineCount": 7,
+          "issues": [
+            {
+              "line": 3,
+              "register": "9900",
+              "code": "register_count_mismatch",
+              "message": "register 9900 count mismatch: declared 3, actual 4"
+            }
+          ]
+        }
+      },
+      "rules": [
+        "sped.R2",
+        "sped.R3",
+        "sped.R4",
+        "sped.R5",
+        "sped.R6",
+        "sped.R7"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "sped.R6"
+      }
+    },
+    {
+      "id": "sped.checkStructure.0002",
+      "fn": "sped.checkStructure",
+      "args": [
+        "|0000|018|0|01062026|30062026|EMPRESA EXEMPLO|\n|9900|0000|1|\n|9900|9900|4|\n|9900|9990|1|\n|9900|9999|1|\n|9990|6|\n|9999|7|\n"
+      ],
+      "expect": {
+        "returns": {
+          "valid": true,
+          "lineCount": 7,
+          "issues": []
+        }
+      },
+      "rules": [
+        "sped.R2",
+        "sped.R3",
+        "sped.R4",
+        "sped.R5",
+        "sped.R6",
+        "sped.R7"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "sped.R4"
+      }
+    },
+    {
+      "id": "sped.checkStructure.0003",
+      "fn": "sped.checkStructure",
+      "args": [
+        "|0000|018|0|30062026|01062026|EMPRESA EXEMPLO|\n|9999|9|\n"
+      ],
+      "expect": {
+        "returns": {
+          "valid": false,
+          "lineCount": 2,
+          "issues": [
+            {
+              "line": 1,
+              "register": "0000",
+              "code": "invalid_date_range",
+              "message": "DT_INI is after DT_FIN"
+            },
+            {
+              "line": 2,
+              "register": "9999",
+              "code": "line_count_mismatch",
+              "message": "line count mismatch: declared 9, actual 2"
+            }
+          ]
+        }
+      },
+      "rules": [
+        "sped.R4",
+        "sped.R7"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "sped.R7"
+      }
+    },
+    {
+      "id": "sped.checkStructure.0004",
+      "fn": "sped.checkStructure",
+      "args": [
+        ""
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "sped.R1"
+        }
+      },
+      "rules": [
+        "sped.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "sped.R1"
+      }
+    },
+    {
+      "id": "sped.checkStructure.0005",
+      "fn": "sped.checkStructure",
+      "args": [
+        "0000|018|0|01062026|30062026|EMPRESA|\n|9999|2|\n"
+      ],
+      "expect": {
+        "returns": {
+          "valid": false,
+          "lineCount": 2,
+          "issues": [
+            {
+              "line": 1,
+              "register": "",
+              "code": "bad_framing",
+              "message": "line must start and end with '|'"
+            },
+            {
+              "line": 1,
+              "register": "9999",
+              "code": "missing_opening",
+              "message": "first line must be register 0000"
+            }
+          ]
+        }
+      },
+      "rules": [
+        "sped.R2",
+        "sped.R3"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "sped.R2"
+      }
+    },
+    {
+      "id": "sped.checkStructure.0006",
+      "fn": "sped.checkStructure",
+      "args": [
+        "|0000|018|0|01062026|30062026|EMPRESA|\n|ab12|X|\n|9999|3|\n"
+      ],
+      "expect": {
+        "returns": {
+          "valid": false,
+          "lineCount": 3,
+          "issues": [
+            {
+              "line": 2,
+              "register": "ab12",
+              "code": "bad_register",
+              "message": "invalid register code: ab12"
+            }
+          ]
+        }
+      },
+      "rules": [
+        "sped.R2"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "sped.R2"
+      }
+    },
+    {
+      "id": "sped.checkStructure.0007",
+      "fn": "sped.checkStructure",
+      "args": [
+        "|0000|018|0|01062026|30062026|EMPRESA|\n|0990|2|\n"
+      ],
+      "expect": {
+        "returns": {
+          "valid": false,
+          "lineCount": 2,
+          "issues": [
+            {
+              "line": 2,
+              "register": "0990",
+              "code": "missing_closing",
+              "message": "last line must be register 9999"
+            }
+          ]
+        }
+      },
+      "rules": [
+        "sped.R3"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "sped.R3"
+      }
+    },
+    {
+      "id": "sped.checkStructure.0008",
+      "fn": "sped.checkStructure",
+      "args": [
+        "|0000|018|0|01062026|30062026|EMPRESA|\n|9990|5|\n|9999|3|\n"
+      ],
+      "expect": {
+        "returns": {
+          "valid": false,
+          "lineCount": 3,
+          "issues": [
+            {
+              "line": 2,
+              "register": "9990",
+              "code": "block9_count_mismatch",
+              "message": "block 9 count mismatch: declared 5, actual 2"
+            }
+          ]
+        }
+      },
+      "rules": [
+        "sped.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "sped.R5"
+      }
+    },
+    {
+      "id": "sped.checkStructure.0009",
+      "fn": "sped.checkStructure",
+      "args": [
+        "|0000|018|0|01062026|30062026|EMPRESA|\n|9900|0000|1|\n|9900|9900|2|\n|9999|4|\n"
+      ],
+      "expect": {
+        "returns": {
+          "valid": false,
+          "lineCount": 4,
+          "issues": [
+            {
+              "line": 0,
+              "register": "9999",
+              "code": "missing_register_count",
+              "message": "missing 9900 count for register 9999"
+            }
+          ]
+        }
+      },
+      "rules": [
+        "sped.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "sped.R6"
+      }
+    },
+    {
+      "id": "sped.checkStructure.0010",
+      "fn": "sped.checkStructure",
+      "args": [
+        "|0000|018|0|01062026|30062026|EMPRESA|\n|9900|0000|1|\n|9900|0000|1|\n|9900|9900|4|\n|9900|9999|1|\n|9999|6|\n"
+      ],
+      "expect": {
+        "returns": {
+          "valid": false,
+          "lineCount": 6,
+          "issues": [
+            {
+              "line": 3,
+              "register": "9900",
+              "code": "duplicate_register_count",
+              "message": "duplicate 9900 count for register 0000"
+            }
+          ]
+        }
+      },
+      "rules": [
+        "sped.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "sped.R6"
+      }
+    },
+    {
+      "id": "sped.checkStructure.0011",
+      "fn": "sped.checkStructure",
+      "args": [
+        "|0000|018|0|31022026|30062026|EMPRESA|\n|9999|2|\n"
+      ],
+      "expect": {
+        "returns": {
+          "valid": false,
+          "lineCount": 2,
+          "issues": [
+            {
+              "line": 1,
+              "register": "0000",
+              "code": "invalid_date_range",
+              "message": "invalid DT_INI or DT_FIN date"
+            }
+          ]
+        }
+      },
+      "rules": [
+        "sped.R7"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "sped.R7"
+      }
+    },
+    {
+      "id": "sped.checkStructure.0012",
+      "fn": "sped.checkStructure",
+      "args": [
+        "|0000|018|0|01062026|30062026|EMPRESA|\r\n|0990|2|\r\n|9900|0000|1|\r\n|9900|0990|1|\r\n|9900|9900|6|\r\n|9900|9990|1|\r\n|9900|9999|1|\r\n|9900|C990|1|\r\n|C990|1|\r\n|9990|8|\r\n|9999|11|\r\n"
+      ],
+      "expect": {
+        "returns": {
+          "valid": true,
+          "lineCount": 11,
+          "issues": []
+        }
+      },
+      "rules": [
+        "sped.R2",
+        "sped.R3",
+        "sped.R4",
+        "sped.R5",
+        "sped.R6",
+        "sped.R7"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "sped.R5"
+      }
+    }
+  ]
+}

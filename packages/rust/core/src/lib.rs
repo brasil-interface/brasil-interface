@@ -72,6 +72,7 @@ pub mod renavam;
 pub mod rent;
 pub mod rg;
 pub mod service_item;
+pub mod sped;
 pub mod state;
 pub mod suframa;
 pub mod test_person;
