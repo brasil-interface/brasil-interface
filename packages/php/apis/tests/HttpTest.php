@@ -132,6 +132,13 @@ final class HttpTest extends TestCase
         $this->expectRejectionOf(ApiErrorKind::InvalidArgument, fn() => Http::client('x.y', 'https://d', $baseUrl, $timeout, $agent));
     }
 
+    /** Without a limit for the connection, curl ends one that hangs after 300 s of its own, whatever the timeout is (C-NET-2). */
+    public function testTheTimeoutIsAlsoTheLimitOfTheConnection(): void
+    {
+        $limits = Http::limits(Http::client('x.y', 'https://d', null, 600, null));
+        self::assertSame([CURLOPT_TIMEOUT_MS => 600000, CURLOPT_CONNECTTIMEOUT_MS => 600000], $limits);
+    }
+
     public function testATimeoutMustBeAboveZeroAndIsClamped(): void
     {
         foreach ([0, -1, 0.0, NAN] as $timeout) {
@@ -389,12 +396,18 @@ final class HttpTest extends TestCase
     /** A whole -0 is a float, so no reader of whole numbers takes it. Other numbers and any text stay as sent. */
     public function testDecodeSignedKeepsTheSignOfZero(): void
     {
-        $long = \str_repeat("\n", 5000000);
-        self::assertSame([-0.0, 0, -5, -0.5, ' -0,', $long], Http::decodeSigned('[-0,0,-5,-0.5," -0,","' . \str_repeat('\\n', 5000000) . '"]'));
+        self::assertSame([-0.0, 0, -5, -0.5, ' -0,'], Http::decodeSigned('[-0,0,-5,-0.5," -0,"]'));
         self::assertSame([1.0, 1.0], Http::decodeSigned('[1e-0,1E-0]'));
         foreach (['[1-0]', '[-01]', '[-00]', '[1e-0'] as $bad) {
             self::assertNull(Http::decodeSigned($bad));
         }
+    }
+
+    /** Not through decodeSigned: its check of each escape (JsonLimits) takes minutes on this text under coverage. */
+    public function testTheNumberPassReadsALongStringOfEscapes(): void
+    {
+        $text = '"' . \str_repeat('\\n', 5000000) . '"';
+        self::assertTrue(Http::numbersAsText($text, 'n') === $text); // not assertSame, which would print both texts
     }
 
     private function expectRejectionOf(ApiErrorKind $kind, \Closure $call): void
