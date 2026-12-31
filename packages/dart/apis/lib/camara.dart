@@ -365,6 +365,7 @@ Future<List<DeputySummary>> listDeputies(
   final body = await getJson(
     client,
     '/api/v2/deputados?siglaUf=$code&itens=100&ordem=ASC&ordenarPor=nome',
+    signed: true,
     notFoundRule: 'camara.R8',
   );
   final dados = _dadosOf(fn, body);
@@ -390,7 +391,7 @@ Future<Deputy?> getDeputy(
   final id = _checkIntArg(fn, 'deputyId', deputyId, 1, _maxId, 'camara.R2');
   final reply = await get(client, '/api/v2/deputados/$id');
   if (reply.status == 404) return null;
-  final body = jsonOf(reply.text);
+  final body = jsonOfSigned(reply.text);
   return _deputyOf(fn, _dadosOf(fn, body));
 }
 
@@ -436,6 +437,7 @@ Future<BillPage> listBills(
   final body = await getJson(
     client,
     '/api/v2/proposicoes?siglaTipo=$kind&ano=$validYear&pagina=$validPage&itens=100&ordem=ASC&ordenarPor=id',
+    signed: true,
     notFoundRule: 'camara.R8',
   );
   final dados = _dadosOf(fn, body);
@@ -464,6 +466,6 @@ Future<Bill?> getBill(
   final id = _checkIntArg(fn, 'billId', billId, 1, _maxId, 'camara.R2');
   final reply = await get(client, '/api/v2/proposicoes/$id');
   if (reply.status == 404) return null;
-  final body = jsonOf(reply.text);
+  final body = jsonOfSigned(reply.text);
   return _billOf(fn, _dadosOf(fn, body));
 }

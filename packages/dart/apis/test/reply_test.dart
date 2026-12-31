@@ -43,6 +43,18 @@ void main() {
     );
   });
 
+  test('jsonOfSigned keeps the sign of zero and leaves a string alone', () {
+    final escapes = r'\n' * 5000000;
+    final values =
+        jsonOfSigned('[-0,0,-5,-0.5," -0,","$escapes",-0]')! as List<Object?>;
+    expect(values.take(5), [-0.0, 0, -5, -0.5, ' -0,']);
+    expect([values.first, values.last], everyElement(isA<double>()));
+    expect(jsonOfSigned('[1e-0,1E-0]'), [1, 1]);
+    for (final bad in ['[1-0]', '[-01]', '[-00]', '[1-0']) {
+      expect(jsonOfSigned(bad), isNull);
+    }
+  });
+
   test('numbersAsText leaves a number inside a string alone', () {
     expect(numbersAsText('{"v": "1e-3 and 2"}', _key), '{"v": "1e-3 and 2"}');
   });

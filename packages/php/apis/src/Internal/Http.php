@@ -171,7 +171,7 @@ final class Http
 
     /**
      * The JSON of a 2xx reply: objects are stdClass, arrays are lists. A 404 raises not_found under $notFoundRule. With $keepNumbers each
-     * number is read as its text (numbersAsText).
+     * number is read as its text (numbersAsText), and with $signed a whole -0 stays apart from 0 (decodeSigned).
      */
     public static function getJson(
         Client $client,
@@ -179,12 +179,16 @@ final class Http
         ?Refusal $refusal = null,
         bool $keepNumbers = false,
         string $notFoundRule = 'C-ERR-2',
+        bool $signed = false,
     ): mixed {
         $reply = self::get($client, $path, $refusal);
         if ($reply->status === 404) {
             throw new BrasilInterfaceApiException(ApiErrorKind::NotFound, $client->fn, "{$client->fn}: HTTP 404", rule: $notFoundRule);
         }
 
+        if ($signed) {
+            return self::decodeSigned($reply->body);
+        }
         if (!$keepNumbers) {
             return \json_decode($reply->body);
         }
@@ -209,6 +213,28 @@ final class Http
      */
     public static function numbersAsText(string $body, string $key): ?string
     {
+        return self::mapNumbers($body, static fn(string $number): string => '{"' . $key . '":"' . $number . '"}');
+    }
+
+    /**
+     * Decodes JSON where a whole -0 is the float -0.0, so a reader of whole numbers refuses it (bndes.R4, camara.R5).
+     * json_decode reads it as the int 0.
+     */
+    public static function decodeSigned(string $body): mixed
+    {
+        $text = self::mapNumbers($body, static fn(string $number): string => $number === '-0' ? '-0.0' : $number);
+
+        return \json_decode((string) $text); // a body PCRE cannot read gives null, which no reader accepts
+    }
+
+    /**
+     * The body with $write applied to each JSON number outside a string. Null when PCRE fails.
+     *
+     * @param \Closure(string): string $write
+     */
+    private static function mapNumbers(string $body, \Closure $write): ?string
+    {
+        // A digit after the token means a bad number such as -01: it stays as sent, so json_decode refuses it.
         // The unrolled pattern keeps the JIT stack flat on long strings. Escape-heavy bodies need more backtracking:
         // the limit is raised here only, and restored after. A host limit of -1 (none) or above that is kept.
         $limit = \ini_get('pcre.backtrack_limit');
@@ -218,8 +244,8 @@ final class Http
         }
         try {
             return \preg_replace_callback(
-                '/"[^"\\\\]*+(?:\\\\.[^"\\\\]*+)*+"?|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/',
-                static fn(array $m): string => $m[0][0] === '"' ? $m[0] : '{"' . $key . '":"' . $m[0] . '"}',
+                '/"[^"\\\\]*+(?:\\\\.[^"\\\\]*+)*+"?|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?(?![0-9])/',
+                static fn(array $m): string => $m[0][0] === '"' ? $m[0] : $write($m[0]),
                 $body,
             );
         } finally {

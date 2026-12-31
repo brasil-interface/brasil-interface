@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://api.transferegov.gestao.gov.br/transferenciasespeciais/plano_acao_especial?select=id_plano_acao,codigo_plano_acao,ano_plano_acao,modalidade_plano_acao,situacao_plano_acao,cnpj_beneficiario_plano_acao,nome_beneficiario_plano_acao,uf_beneficiario_plano_acao,nome_parlamentar_emenda_plano_acao,ano_emenda_parlamentar_plano_acao,codigo_parlamentar_emenda_plano_acao,sequencial_emenda_parlamentar_plano_acao,numero_emenda_parlamentar_plano_acao,codigo_emenda_parlamentar_formatado_plano_acao,codigo_descricao_areas_politicas_publicas_plano_acao,descricao_programacao_orcamentaria_plano_acao,motivo_impedimento_plano_acao,valor_custeio_plano_acao,valor_investimento_plano_acao,id_programa&ano_plano_acao=eq.2024&order=id_plano_acao.asc&limit=101&offset=100"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "[{\"id_plano_acao\": 2101, \"codigo_plano_acao\": \"09032024-002101\", \"ano_plano_acao\": 2024, \"modalidade_plano_acao\": \"Especial\", \"situacao_plano_acao\": \"CIENTE\", \"cnpj_beneficiario_plano_acao\": \"11222333000181\", \"nome_beneficiario_plano_acao\": \"MUNICIPIO EXEMPLO DO SUL\", \"uf_beneficiario_plano_acao\": \"MG\", \"nome_parlamentar_emenda_plano_acao\": \"Senador Exemplo\", \"ano_emenda_parlamentar_plano_acao\": \"2024\", \"codigo_parlamentar_emenda_plano_acao\": \"9001\", \"sequencial_emenda_parlamentar_plano_acao\": -0, \"numero_emenda_parlamentar_plano_acao\": \"202490010001\", \"codigo_emenda_parlamentar_formatado_plano_acao\": \"202490010001-Senador Exemplo\", \"codigo_descricao_areas_politicas_publicas_plano_acao\": \"15-Urbanismo / 451-Infraestrutura Urbana\", \"descricao_programacao_orcamentaria_plano_acao\": null, \"motivo_impedimento_plano_acao\": null, \"valor_custeio_plano_acao\": 200.0, \"valor_investimento_plano_acao\": 0.0, \"id_programa\": 10}]"
+    }
+  }
+]

@@ -166,7 +166,8 @@ final class Ipeadata
         $fracPart = $m[3] ?? '';
         $expStr = $m[4] ?? '';
         $exp = $expStr === '' ? 0 : (int) $expStr;
-        if (\abs($exp) > self::MAX_EXP) {
+        // The cast turns an exponent of hundreds of digits into 0, so its length is checked too.
+        if (\strlen(\ltrim($expStr, '+-0')) > \strlen((string) self::MAX_EXP) || \abs($exp) > self::MAX_EXP) {
             throw Http::upstream($fn, 'the reply has an unknown shape');
         }
         $digits = $intPart . $fracPart;

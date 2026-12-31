@@ -7,10 +7,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Final
 
+from brasil_interface_apis._number import JsonNumber
 from brasil_interface_apis._text import check_text, trim, within_cap
 from brasil_interface_apis.errors import bad_argument
 from brasil_interface_apis.http import (
-    JsonNumber,
     Refusal,
     client_of,
     digits_field,
