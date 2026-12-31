@@ -132,6 +132,13 @@ final class HttpTest extends TestCase
         $this->expectRejectionOf(ApiErrorKind::InvalidArgument, fn() => Http::client('x.y', 'https://d', $baseUrl, $timeout, $agent));
     }
 
+    /** Without a limit for the connection, curl ends one that hangs after 300 s of its own, whatever the timeout is (C-NET-2). */
+    public function testTheTimeoutIsAlsoTheLimitOfTheConnection(): void
+    {
+        $limits = Http::limits(Http::client('x.y', 'https://d', null, 600, null));
+        self::assertSame([CURLOPT_TIMEOUT_MS => 600000, CURLOPT_CONNECTTIMEOUT_MS => 600000], $limits);
+    }
+
     public function testATimeoutMustBeAboveZeroAndIsClamped(): void
     {
         foreach ([0, -1, 0.0, NAN] as $timeout) {
