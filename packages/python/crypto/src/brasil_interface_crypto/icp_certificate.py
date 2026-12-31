@@ -4,24 +4,57 @@ from __future__ import annotations
 
 import asyncio
 import re
-from dataclasses import dataclass
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 from enum import StrEnum
 
+from asn1crypto import core as asn1_core
 from asn1crypto import x509 as asn1_x509
 from cryptography import x509
-from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.primitives.serialization import Encoding
 from cryptography.x509.oid import ExtendedKeyUsageOID, ExtensionOID, ObjectIdentifier
 from pyhanko_certvalidator import CertificateValidator, ValidationContext
-from pyhanko_certvalidator.errors import PathBuildingError, PathValidationError
+from pyhanko_certvalidator.authority import TrustAnchor
+from pyhanko_certvalidator.errors import (
+    DisallowedAlgorithmError,
+    ExpiredError,
+    NotYetValidError,
+    PathBuildingError,
+)
+from pyhanko_certvalidator.registry import CertificateRegistry, TrustManager
 
+from brasil_interface_crypto.algorithms import key_allowed, signature_allowed
 from brasil_interface_crypto.roots import DEFAULT_ROOTS_PEM
 
 OID_ICP_CPF = ObjectIdentifier("2.16.76.1.3.1")
 OID_ICP_CNPJ = ObjectIdentifier("2.16.76.1.3.3")
 OID_ICP_CPF_RESP = ObjectIdentifier("2.16.76.1.3.4")
-WEAK_HASHES = {"md2", "md5", "sha1"}
 VALID_PURPOSES = {"any", "signing", "clientAuth"}
+
+# icpCertificate.R3: the most CA certificates allowed between the certificate and the root.
+MAX_CHAIN_CAS = 3
+# pyhanko-certvalidator follows names without a limit, so its search stops after this many lookups.
+MAX_ISSUER_LOOKUPS = 30
+# icpCertificate.R1: the longest PEM text that is read.
+MAX_PEM_CHARS = 65_536
+PEM_BEGIN = "-----BEGIN CERTIFICATE-----"
+PEM_END = "-----END CERTIFICATE-----"
+# icpCertificate.R1: the most intermediates, and the most characters they can have together.
+MAX_INTERMEDIATES = 128
+MAX_INTERMEDIATES_CHARS = 524_288
+
+# icpCertificate.R2: the types a value can have. Only spaces are dropped around it, and the eight
+# characters before the CPF are printable ASCII, so another one in front never shifts the digits.
+VALUE_TYPES = (
+    asn1_core.OctetString,
+    asn1_core.PrintableString,
+    asn1_core.UTF8String,
+    asn1_core.IA5String,
+)
+CPF_VALUE = re.compile(rb" *[\x21-\x7e][\x20-\x7e]{7}([0-9]{11})")
+CNPJ_VALUE = re.compile(rb" *([0-9A-Za-z]{12}[0-9]{2}) *")
 
 
 class CryptoErrorKind(StrEnum):
@@ -64,6 +97,22 @@ class IcpCertificateInfo:
     failure_reason: str | None
 
 
+class _LimitedRegistry(CertificateRegistry):
+    """Certificate registry that ends the search for a path after too many issuer lookups."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._lookups = 0
+
+    def find_potential_issuers(
+        self, cert: asn1_x509.Certificate, trust_manager: TrustManager
+    ) -> Iterator[TrustAnchor | asn1_x509.Certificate]:
+        self._lookups += 1
+        if self._lookups > MAX_ISSUER_LOOKUPS:
+            raise PathBuildingError("too many issuer lookups")
+        return super().find_potential_issuers(cert, trust_manager)
+
+
 def inspect_certificate(
     cert_pem: str,
     *,
@@ -83,31 +132,23 @@ def inspect_certificate(
         )
 
     check_time = _parse_now(now)
-    cert = _parse_cert(cert_pem)
-    kind, cpf, cnpj = _extract_icp_holder(cert)
-    purposes = _extract_purposes(cert)
-    chain_valid, failure_reason = _verify_chain(
-        cert,
-        intermediates_pem or [],
-        roots_pem,
-        check_time,
-        purpose,
-    )
-
-    return IcpCertificateInfo(
-        kind=kind,
-        cpf=cpf,
-        cnpj=cnpj,
-        subject=cert.subject.rfc4514_string(),
-        issuer=cert.issuer.rfc4514_string(),
-        serial_number=format(cert.serial_number, "x"),
-        valid_from=cert.not_valid_before_utc.strftime("%Y-%m-%d"),
-        valid_until=cert.not_valid_after_utc.strftime("%Y-%m-%d"),
-        purposes=purposes,
-        chain_valid=chain_valid,
-        revocation="not_checked",
-        status="chain_ok_revocation_unchecked" if chain_valid else "invalid",
-        failure_reason=failure_reason,
+    pems = intermediates_pem or []
+    if len(pems) > MAX_INTERMEDIATES or sum(map(len, pems)) > MAX_INTERMEDIATES_CHARS:
+        raise BrasilInterfaceCryptoError(
+            CryptoErrorKind.INVALID_ARGUMENT,
+            "icpCertificate.inspect",
+            "intermediates_pem too long",
+            "icpCertificate.R1",
+            field="intermediatesPem",
+        )
+    cert, info, allowed = _parse_cert(cert_pem)
+    reason = _precheck(cert, info, allowed, check_time, purpose)
+    reason = reason or _verify_chain(cert, pems, roots_pem, check_time)
+    return replace(
+        info,
+        chain_valid=reason is None,
+        status="invalid" if reason else "chain_ok_revocation_unchecked",
+        failure_reason=reason,
     )
 
 
@@ -135,17 +176,28 @@ def _parse_now(now: str | None) -> datetime:
     return datetime(d.year, d.month, d.day, tzinfo=UTC)
 
 
-def _parse_cert(cert_pem: str) -> x509.Certificate:
-    if not isinstance(cert_pem, str) or "BEGIN CERTIFICATE" not in cert_pem:
-        raise BrasilInterfaceCryptoError(
-            CryptoErrorKind.INVALID_INPUT,
-            "icpCertificate.inspect",
-            "invalid PEM certificate",
-            "icpCertificate.R1",
-        )
+def _read_pem(pem: str) -> x509.Certificate:
+    if len(pem) > MAX_PEM_CHARS:
+        raise ValueError("PEM text too long")
+    block = pem[pem.index("-----BEGIN ") :]
+    if not block.startswith(PEM_BEGIN):
+        raise ValueError("the first PEM block is not a certificate")
+    block = block[: block.index(PEM_END) + len(PEM_END)]
+    if block.rindex("-----BEGIN ") != 0:
+        raise ValueError("a PEM block inside another one")
+    return x509.load_pem_x509_certificate(block.encode("ascii"))
+
+
+def _to_asn1(cert: x509.Certificate) -> asn1_x509.Certificate:
+    return asn1_x509.Certificate.load(cert.public_bytes(Encoding.DER), strict=True)
+
+
+def _parse_cert(cert_pem: str) -> tuple[x509.Certificate, IcpCertificateInfo, bool]:
     try:
-        return x509.load_pem_x509_certificate(cert_pem.encode("utf-8"))
-    except ValueError as exc:
+        cert = _read_pem(cert_pem)
+        asn1 = _to_asn1(cert)
+        return cert, _read_info(cert), signature_allowed(asn1) and key_allowed(asn1)
+    except Exception as exc:  # the libraries raise many types, some when a field is read
         raise BrasilInterfaceCryptoError(
             CryptoErrorKind.INVALID_INPUT,
             "icpCertificate.inspect",
@@ -154,114 +206,135 @@ def _parse_cert(cert_pem: str) -> x509.Certificate:
         ) from exc
 
 
+def _read_info(cert: x509.Certificate) -> IcpCertificateInfo:
+    """Read every field that is returned. The result of the chain is filled in later."""
+    kind, cpf, cnpj = _extract_icp_holder(cert)
+    return IcpCertificateInfo(
+        kind=kind,
+        cpf=cpf,
+        cnpj=cnpj,
+        subject=cert.subject.rfc4514_string(),
+        issuer=cert.issuer.rfc4514_string(),
+        serial_number=format(cert.serial_number, "x"),
+        valid_from=cert.not_valid_before_utc.strftime("%Y-%m-%d"),
+        valid_until=cert.not_valid_after_utc.strftime("%Y-%m-%d"),
+        purposes=_extract_purposes(cert),
+        chain_valid=False,
+        revocation="not_checked",
+        status="invalid",
+        failure_reason=None,
+    )
+
+
+def _read_intermediates(pems: list[str]) -> list[asn1_x509.Certificate]:
+    """Leave out what cannot be read or has an algorithm outside the list of icpCertificate.R3."""
+    found = []
+    for pem in pems:
+        try:
+            cert = _read_pem(pem)
+            asn1 = _to_asn1(cert)
+            if signature_allowed(asn1) and key_allowed(asn1):
+                _ = cert.public_key(), cert.extensions, cert.subject, cert.issuer
+                _ = cert.not_valid_before_utc, cert.not_valid_after_utc, cert.version
+                found.append(asn1)
+        except Exception:
+            continue
+    return found
+
+
+def _precheck(
+    cert: x509.Certificate,
+    info: IcpCertificateInfo,
+    allowed: bool,
+    check_time: datetime,
+    purpose: str,
+) -> str | None:
+    if not allowed:
+        return "weak_algorithm"
+    if not _matches_purpose(cert, info.purposes, purpose):
+        return "wrong_purpose"
+    if check_time < cert.not_valid_before_utc:
+        return "not_yet_valid"
+    if check_time > cert.not_valid_after_utc:
+        return "expired"
+    return None
+
+
 def _verify_chain(
     cert: x509.Certificate,
     intermediates_pem: list[str],
     roots_pem: list[str] | None,
     check_time: datetime,
-    purpose: str,
-) -> tuple[bool, str | None]:
-    if cert.signature_hash_algorithm and cert.signature_hash_algorithm.name.lower() in WEAK_HASHES:
-        return False, "weak_algorithm"
-    pub = cert.public_key()
-    if isinstance(pub, rsa.RSAPublicKey) and pub.key_size < 2048:
-        return False, "weak_algorithm"
-    if not _matches_purpose(cert, purpose):
-        return False, "wrong_purpose"
-    if check_time < cert.not_valid_before_utc:
-        return False, "not_yet_valid"
-    if check_time > cert.not_valid_after_utc:
-        return False, "expired"
-
+) -> str | None:
+    """Return the reason of the failure, or None."""
     try:
-        roots = [
-            asn1_x509.Certificate.load(
-                x509.load_pem_x509_certificate(r.encode("utf-8")).public_bytes(
-                    encoding=__import__(
-                        "cryptography.hazmat.primitives.serialization", fromlist=["Encoding"]
-                    ).Encoding.DER
-                )
-            )
-            for r in (roots_pem if roots_pem else DEFAULT_ROOTS_PEM)
+        root_ders = [
+            _read_pem(r).public_bytes(Encoding.DER) for r in roots_pem or DEFAULT_ROOTS_PEM
         ]
-        inters = []
-        for im in intermediates_pem:
-            try:
-                inters.append(
-                    asn1_x509.Certificate.load(
-                        x509.load_pem_x509_certificate(im.encode("utf-8")).public_bytes(
-                            encoding=__import__(
-                                "cryptography.hazmat.primitives.serialization",
-                                fromlist=["Encoding"],
-                            ).Encoding.DER
-                        )
-                    )
-                )
-            except Exception:
-                continue
-        from cryptography.hazmat.primitives.serialization import Encoding
-
-        leaf_asn1 = asn1_x509.Certificate.load(cert.public_bytes(Encoding.DER))
+        inters = _read_intermediates(intermediates_pem)
+        leaf_der = cert.public_bytes(Encoding.DER)
         ctx = ValidationContext(
-            trust_roots=roots,
+            trust_roots=[asn1_x509.Certificate.load(der) for der in root_ders],
             moment=check_time,
             allow_fetching=False,
             revocation_mode="soft-fail",
+            certificate_registry=_LimitedRegistry(),
         )
         validator = CertificateValidator(
-            leaf_asn1, intermediate_certs=inters, validation_context=ctx
+            asn1_x509.Certificate.load(leaf_der),
+            intermediate_certs=inters,
+            validation_context=ctx,
         )
-        path = asyncio.run(validator.async_validate_usage(key_usage=set()))
-        for idx, c_asn1 in enumerate(path):
-            c_crypto = x509.load_der_x509_certificate(c_asn1.dump())
-            is_root = idx == 0
-            if (
-                not is_root
-                and c_crypto.signature_hash_algorithm
-                and c_crypto.signature_hash_algorithm.name.lower() in WEAK_HASHES
-            ):
-                return False, "weak_algorithm"
-            c_pub = c_crypto.public_key()
-            if isinstance(c_pub, rsa.RSAPublicKey) and c_pub.key_size < 2048:
-                return False, "weak_algorithm"
-            if check_time > c_crypto.not_valid_after_utc:
-                return False, "expired"
-            if check_time < c_crypto.not_valid_before_utc:
-                return False, "not_yet_valid"
+        # A thread of its own, because asyncio.run fails where an event loop already runs.
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            usage = validator.async_validate_usage(key_usage=set())
+            path = list(pool.submit(asyncio.run, usage).result())
+        if len(path) > MAX_CHAIN_CAS + 2:  # the certificate, the CAs and the root
+            return "unknown_root"
+        # pyhanko-certvalidator knows a root by its name and key, so both ends are compared here.
+        if path[-1].dump() != leaf_der or path[0].dump() not in root_ders:
+            return "unknown_root"
+        # The others were checked before the search. The signature of the root is not checked.
+        if not key_allowed(path[0]):
+            return "weak_algorithm"
+        root = x509.load_der_x509_certificate(path[0].dump())
+        if check_time > root.not_valid_after_utc:
+            return "expired"
+        if check_time < root.not_valid_before_utc:
+            return "not_yet_valid"
     except PathBuildingError:
-        return False, "unknown_root"
-    except PathValidationError as exc:
-        msg = str(exc).lower()
-        if "weak" in msg or "sha1" in msg or "sha-1" in msg or "md5" in msg or "algorithm" in msg:
-            return False, "weak_algorithm"
-        if "expired" in msg:
-            return False, "expired"
-        if "not valid until" in msg:
-            return False, "not_yet_valid"
-        return False, "invalid_chain"
+        return "unknown_root"
+    except DisallowedAlgorithmError:
+        return "weak_algorithm"
+    except ExpiredError:
+        return "expired"
+    except NotYetValidError:
+        return "not_yet_valid"
     except Exception:
-        return False, "invalid_chain"
-    return True, None
+        return "invalid_chain"
+    return None
 
 
-def _matches_purpose(cert: x509.Certificate, purpose: str) -> bool:
-    if purpose == "any":
-        return True
-    try:
-        ku = cert.extensions.get_extension_for_oid(ExtensionOID.KEY_USAGE).value
-    except x509.ExtensionNotFound:
-        return False
+def _matches_purpose(cert: x509.Certificate, purposes: list[str], purpose: str) -> bool:
     if purpose == "signing":
-        return bool(ku.digital_signature or ku.content_commitment)
+        return (
+            "digitalSignature" in purposes or "contentCommitment" in purposes
+        ) and not _is_ca_or_website(cert)
     if purpose == "clientAuth":
-        if not ku.digital_signature:
-            return False
-        try:
-            eku = cert.extensions.get_extension_for_oid(ExtensionOID.EXTENDED_KEY_USAGE).value
-        except x509.ExtensionNotFound:
-            return False
-        return ExtendedKeyUsageOID.CLIENT_AUTH in eku
-    return False
+        return "digitalSignature" in purposes and "clientAuth" in purposes
+    return True
+
+
+def _is_ca_or_website(cert: x509.Certificate) -> bool:
+    """Tell the certificates that icpCertificate.R5 keeps out of signing."""
+    return any(
+        (isinstance(ext.value, x509.BasicConstraints) and ext.value.ca)
+        or (
+            isinstance(ext.value, x509.ExtendedKeyUsage)
+            and ExtendedKeyUsageOID.SERVER_AUTH in ext.value
+        )
+        for ext in cert.extensions
+    )
 
 
 def _extract_purposes(cert: x509.Certificate) -> list[str]:
@@ -285,25 +358,23 @@ def _extract_purposes(cert: x509.Certificate) -> list[str]:
 
 def _extract_icp_holder(cert: x509.Certificate) -> tuple[str, str | None, str | None]:
     cpf: str | None = None
+    cpf_resp: str | None = None
     cnpj: str | None = None
     try:
         san = cert.extensions.get_extension_for_oid(ExtensionOID.SUBJECT_ALTERNATIVE_NAME).value
         for other in san.get_values_for_type(x509.OtherName):
-            raw = _decode_asn1_str(other.value)
-            if other.type_id in (OID_ICP_CPF, OID_ICP_CPF_RESP) and len(raw) >= 19:
-                cand = raw[8:19]
-                if len(cand) == 11 and cand.isdigit():
-                    cpf = cand
-            elif other.type_id == OID_ICP_CNPJ:
-                up = raw.upper()
-                if (
-                    len(up) == 14
-                    and all(ch.isdigit() or ("A" <= ch <= "Z") for ch in up[:12])
-                    and up[12:].isdigit()
-                ):
-                    cnpj = up
+            raw = _string_value(other.value)
+            if other.type_id in (OID_ICP_CPF, OID_ICP_CPF_RESP):
+                if found := CPF_VALUE.match(raw):
+                    if other.type_id == OID_ICP_CPF:
+                        cpf = found[1].decode("ascii")
+                    else:
+                        cpf_resp = found[1].decode("ascii")
+            elif other.type_id == OID_ICP_CNPJ and (found := CNPJ_VALUE.fullmatch(raw)):
+                cnpj = found[1].decode("ascii").upper()
     except x509.ExtensionNotFound:
         pass
+    cpf = cpf or cpf_resp
     if cnpj is not None:
         return "eCNPJ", cpf, cnpj
     if cpf is not None:
@@ -311,7 +382,11 @@ def _extract_icp_holder(cert: x509.Certificate) -> tuple[str, str | None, str | 
     return "other", None, None
 
 
-def _decode_asn1_str(raw: bytes) -> str:
-    if len(raw) >= 2 and raw[0] in (0x04, 0x0C, 0x13, 0x16) and raw[1] == len(raw) - 2:
-        return raw[2:].decode("utf-8", errors="ignore").strip()
-    return raw.decode("utf-8", errors="ignore").strip()
+def _string_value(der: bytes) -> bytes:
+    """Return the content of the DER value, or b"" for a type R2 does not allow."""
+    try:
+        value = asn1_core.load(der, strict=True)
+    except ValueError:
+        return b""
+    is_primitive = value.method == 0
+    return value.contents if is_primitive and isinstance(value, VALUE_TYPES) else b""

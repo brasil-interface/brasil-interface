@@ -2,10 +2,19 @@ package br.com.brasilinterface.crypto;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 final class IcpCertificateTest {
   private static String[] makeChain(String notBefore, String notAfter, String ku, String eku, String oid, String val)
@@ -61,6 +70,129 @@ final class IcpCertificateTest {
     assertTrue(info.chainValid());
     assertEquals("chain_ok_revocation_unchecked", info.status());
     assertEquals("not_checked", info.revocation());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"hostile-chains.json", "hostile-chains-signed.json"})
+  void hostileChainsEndFast(String file) throws Exception {
+    Path path = Path.of("../../../spec/domains/icpCertificate", file);
+    JsonObject doc = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+    for (JsonElement el : doc.getAsJsonArray("sets")) {
+      JsonObject set = el.getAsJsonObject();
+      List<String> intermediates = new ArrayList<>();
+      for (JsonElement pem : set.getAsJsonArray("intermediates")) intermediates.add(pem.getAsString());
+      for (List<String> roots : List.of(List.<String>of(), List.of(doc.get("root").getAsString()))) {
+        IcpCertificate.Options opts = new IcpCertificate.Options(
+            intermediates, roots, doc.get("now").getAsString(), IcpCertificate.Purpose.ANY);
+        IcpCertificate.Info info = assertTimeoutPreemptively(
+            Duration.ofSeconds(2), () -> IcpCertificate.inspect(set.get("leaf").getAsString(), opts));
+        assertFalse(info.chainValid());
+        assertEquals("unknown_root", info.failureReason(), set.get("id").getAsString());
+      }
+    }
+  }
+
+  @Test
+  void manyHostileCasEndFast() throws Exception {
+    Path path = Path.of("../../../spec/domains/icpCertificate/hostile-chains-signed.json");
+    JsonObject doc = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+    JsonObject set = doc.getAsJsonArray("sets").get(0).getAsJsonObject();
+    List<String> copies = new ArrayList<>();
+    for (int i = 0; i < 128; i++) {
+      String pem = set.getAsJsonArray("intermediates").get(i % 63).getAsString();
+      byte[] der = Base64.getMimeDecoder().decode(pem.replaceAll("-----.*-----", ""));
+      der[14] = (byte) (0x10 + i / 63); // the serial number
+      copies.add("-----BEGIN CERTIFICATE-----\n" + Base64.getMimeEncoder().encodeToString(der)
+          + "\n-----END CERTIFICATE-----\n");
+    }
+    IcpCertificate.Options opts = new IcpCertificate.Options(
+        copies, List.of(), doc.get("now").getAsString(), IcpCertificate.Purpose.ANY);
+    IcpCertificate.Info info = assertTimeoutPreemptively(
+        Duration.ofSeconds(2), () -> IcpCertificate.inspect(set.get("leaf").getAsString(), opts));
+    assertEquals("unknown_root", info.failureReason());
+  }
+
+  @Test
+  void limitsTheSizeOfAllIntermediatesBeforeItReadsTheCertificate() {
+    List<String> pems = new ArrayList<>(Collections.nCopies(8, "x".repeat(65_536)));
+    IcpCertificate.Options atTheLimit = new IcpCertificate.Options(pems, null, null, null);
+    BrasilInterfaceCryptoException ex = assertThrows(
+        BrasilInterfaceCryptoException.class, () -> IcpCertificate.inspect("not-a-pem", atTheLimit));
+    assertEquals(BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, ex.getKind());
+    pems.add("x");
+    IcpCertificate.Options over = new IcpCertificate.Options(pems, null, null, null);
+    ex = assertThrows(BrasilInterfaceCryptoException.class, () -> IcpCertificate.inspect("not-a-pem", over));
+    assertEquals(BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT, ex.getKind());
+    assertEquals("icpCertificate.R1", ex.getRule());
+    assertEquals("intermediatesPem", ex.getField());
+  }
+
+  @Test
+  void malformedCertificatesGiveInvalidInputOrAResult() throws Exception {
+    Path path = Path.of("../../../spec/domains/icpCertificate/malformed.json");
+    JsonObject doc = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+    IcpCertificate.Options opts = new IcpCertificate.Options(
+        List.of(doc.get("ca").getAsString()), List.of(doc.get("root").getAsString()), doc.get("now").getAsString(), null);
+    for (String list : List.of("malformed", "refused", "noHolder")) {
+      for (var entry : doc.getAsJsonObject(list).entrySet()) {
+        try {
+          IcpCertificate.Info info = IcpCertificate.inspect(entry.getValue().getAsString(), opts);
+          assertFalse(list.equals("refused") && info.chainValid(), entry.getKey());
+          assertFalse(list.equals("noHolder") && info.cpf() != null, entry.getKey());
+        } catch (BrasilInterfaceCryptoException ex) {
+          assertEquals(BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, ex.getKind(), entry.getKey());
+        }
+      }
+    }
+  }
+
+  @Test
+  void deepNestingGivesInvalidInputOrAResultOnASmallStack() throws Exception {
+    Path path = Path.of("../../../spec/domains/icpCertificate/nested.json");
+    JsonObject doc = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+    String ca = doc.get("ca").getAsString();
+    List<String> failures = new ArrayList<>();
+    Runnable run = () -> {
+      for (var entry : doc.getAsJsonObject("certificates").entrySet()) {
+        inspectNested(doc, entry.getValue().getAsString(), List.of(ca), entry.getKey(), failures);
+      }
+      for (var entry : doc.getAsJsonObject("intermediates").entrySet()) {
+        List<String> cas = List.of(entry.getValue().getAsString(), ca);
+        inspectNested(doc, doc.get("leaf").getAsString(), cas, "CA " + entry.getKey(), failures);
+      }
+    };
+    Thread thread = new Thread(null, run, "small stack", 256 * 1024);
+    thread.start();
+    thread.join();
+    assertEquals(List.of(), failures);
+  }
+
+  private static void inspectNested(JsonObject doc, String leaf, List<String> cas, String id, List<String> failures) {
+    try {
+      IcpCertificate.inspect(leaf, new IcpCertificate.Options(
+          cas, List.of(doc.get("root").getAsString()), doc.get("now").getAsString(), null));
+    } catch (BrasilInterfaceCryptoException ex) {
+      if (ex.getKind() != BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT) failures.add(id + ": " + ex);
+    } catch (Throwable ex) {
+      failures.add(id + ": " + ex);
+    }
+  }
+
+  @Test
+  void theRootsOfThePackagePass() {
+    for (String root : IcpRoots.DEFAULT_PEM) {
+      assertTrue(IcpCertificate.inspect(root, new IcpCertificate.Options(null, null, "2026-06-01", null)).chainValid());
+    }
+  }
+
+  @Test
+  void rootOverThePemLimitIsHandledAsAMalformedOne() throws Exception {
+    String[] chain = makeChain("20250101000000Z", "20280101000000Z", "digitalSignature", null, null, null);
+    for (String root : List.of("not-a-pem", chain[0] + "x".repeat(65_537 - chain[0].length()))) {
+      IcpCertificate.Info info = IcpCertificate.inspect(chain[1], new IcpCertificate.Options(
+          List.of(), List.of(chain[0], root), "2027-06-01", IcpCertificate.Purpose.ANY));
+      assertEquals("invalid_chain", info.failureReason());
+    }
   }
 
   @Test

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "openssl"
+require_relative "algorithms"
 
 module BrasilInterface
   module Crypto
@@ -23,25 +24,73 @@ module BrasilInterface
       OID_ICP_CPF = "2.16.76.1.3.1"
       OID_ICP_CNPJ = "2.16.76.1.3.3"
       OID_ICP_CPF_RESP = "2.16.76.1.3.4"
+      # icpCertificate.R1: the longest PEM text that is read.
+      MAX_PEM_CHARS = 65_536
+      PEM_BEGIN = "-----BEGIN CERTIFICATE-----"
+      PEM_END = "-----END CERTIFICATE-----"
+      # icpCertificate.R1: the most intermediates, and the most characters they can have together.
+      MAX_INTERMEDIATES = 128
+      MAX_INTERMEDIATES_CHARS = 524_288
+      # icpCertificate.R2: the types a value can have. Only spaces are dropped around it, and the eight
+      # characters before the CPF are printable ASCII, so another one in front never shifts the digits.
+      VALUE_TYPES = [
+        OpenSSL::ASN1::OctetString, OpenSSL::ASN1::PrintableString,
+        OpenSSL::ASN1::UTF8String, OpenSSL::ASN1::IA5String
+      ].freeze
+      CPF_VALUE = /\A *[\x21-\x7e][\x20-\x7e]{7}([0-9]{11})/n
+      CNPJ_VALUE = /\A *([0-9A-Za-z]{12}[0-9]{2}) *\z/n
 
       module_function
 
+      def read_pem(pem)
+        raise OpenSSL::X509::CertificateError, "PEM text too long" if pem.length > MAX_PEM_CHARS
+
+        OpenSSL::X509::Certificate.new(first_block(pem))
+      end
+
+      def first_block(pem)
+        start = pem.index("-----BEGIN ")
+        finish = pem.index(PEM_END, start || 0)
+        block = pem[start...(finish + PEM_END.length)] if start && finish
+        unless block&.start_with?(PEM_BEGIN) && block.rindex("-----BEGIN ").zero?
+          raise OpenSSL::X509::CertificateError, "the first PEM block is not a certificate"
+        end
+
+        block
+      end
+
+      # One that cannot be read, or with an algorithm outside the list of icpCertificate.R3, is left out.
       def parse_optional_certs(pems)
         pems.filter_map do |pem|
-          OpenSSL::X509::Certificate.new(pem)
-        rescue OpenSSL::X509::CertificateError
+          cert = read_pem(pem)
+          cert if cert.not_before && cert.not_after && readable_policies?(cert) && Algorithms.allowed?(cert)
+        rescue StandardError, SystemStackError # deep nesting, in a Thread or a Fiber
           nil
         end
       end
 
-      def matches_purpose?(cert, purpose)
+      # OpenSSL fails the whole chain on one it cannot read, also when a good copy of the CA is next to it.
+      def readable_policies?(cert)
+        policies = cert.extensions.find { |e| e.oid == "certificatePolicies" }
+        policies.nil? || OpenSSL::ASN1.decode(policies.value_der).is_a?(OpenSSL::ASN1::Sequence)
+      end
+
+      def matches_purpose?(cert, purposes, purpose)
         return true if purpose == :any
 
-        purposes = extract_purposes(cert)
-        return purposes.include?("digitalSignature") || purposes.include?("contentCommitment") if purpose == :signing
+        if purpose == :signing
+          return (purposes.include?("digitalSignature") || purposes.include?("contentCommitment")) &&
+              !ca_or_website?(cert)
+        end
         return purposes.include?("digitalSignature") && purposes.include?("clientAuth") if purpose == :client_auth
 
         false
+      end
+
+      # Certificates that icpCertificate.R5 keeps out of signing.
+      def ca_or_website?(cert)
+        (ext_value(cert, "basicConstraints") || "").include?("CA:TRUE") ||
+          (ext_value(cert, "extendedKeyUsage") || "").include?("TLS Web Server Authentication")
       end
 
       def extract_purposes(cert)
@@ -73,29 +122,34 @@ module BrasilInterface
         return [nil, nil] unless san
 
         seq = OpenSSL::ASN1.decode(OpenSSL::ASN1.decode(san.to_der).value.last.value)
-        parse_other_names(seq.value)
+        seq.is_a?(OpenSSL::ASN1::Sequence) ? parse_other_names(seq.value) : [nil, nil]
       end
 
       def parse_other_names(entries)
-        cpf = nil
-        cnpj = nil
+        found = {}
         entries.each do |elem|
           next unless elem.tag_class == :CONTEXT_SPECIFIC && elem.tag.zero?
 
-          cpf, cnpj = match_oid(elem.value[0].value, elem.value[1].value[0].value.to_s.strip, cpf, cnpj)
+          oid, wrap = elem.value
+          next unless oid.is_a?(OpenSSL::ASN1::ObjectId) && wrap&.value.is_a?(Array)
+
+          value = match_oid(oid.oid, string_value(wrap.value[0]))
+          found[oid.oid] = value if value
         end
-        [cpf, cnpj]
+        [found[OID_ICP_CPF] || found[OID_ICP_CPF_RESP], found[OID_ICP_CNPJ]]
       end
 
-      def match_oid(oid, raw, cpf, cnpj)
-        if [OID_ICP_CPF, OID_ICP_CPF_RESP].include?(oid) && raw.length >= 19
-          cand = raw[8, 11]
-          cpf = cand if cand.match?(/\A\d{11}\z/)
+      # The content of a value, or "" for a type R2 does not allow.
+      def string_value(node)
+        VALUE_TYPES.include?(node.class) ? node.value.b : ""
+      end
+
+      def match_oid(oid, raw)
+        if [OID_ICP_CPF, OID_ICP_CPF_RESP].include?(oid)
+          raw[CPF_VALUE, 1]
         elsif oid == OID_ICP_CNPJ
-          up = raw.upcase
-          cnpj = up if up.match?(/\A[0-9A-Z]{12}\d{2}\z/)
+          raw[CNPJ_VALUE, 1]&.upcase
         end
-        [cpf, cnpj]
       end
     end
   end

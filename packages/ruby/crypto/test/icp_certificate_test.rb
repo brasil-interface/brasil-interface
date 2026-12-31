@@ -1,11 +1,31 @@
 # frozen_string_literal: true
 
+require "json"
 require "minitest/autorun"
 require "openssl"
+require "timeout"
 require_relative "../lib/brasil_interface/crypto/icp_certificate"
 
 # Unit tests for ICP-Brasil certificate inspection.
 class IcpCertificateTest < Minitest::Test
+  SPEC_DIR = File.expand_path("../../../../spec/domains/icpCertificate", __dir__)
+  HOSTILE = %w[hostile-chains.json hostile-chains-signed.json].flat_map do |file|
+    doc = JSON.parse(File.read(File.join(SPEC_DIR, file)))
+    doc["sets"].product([nil, [doc["root"]]], [doc["now"]])
+  end
+
+  HOSTILE.each do |set, roots, now|
+    define_method("test_hostile_#{set["id"]}_#{roots ? "own" : "default"}_root_ends_fast") do
+      info = Timeout.timeout(2) do
+        BrasilInterface::Crypto::IcpCertificate.inspect_certificate(
+          set["leaf"], intermediates_pem: set["intermediates"], roots_pem: roots, now: now
+        )
+      end
+
+      assert_equal [false, "unknown_root"], [info.chain_valid, info.failure_reason]
+    end
+  end
+
   def make_ca
     key = OpenSSL::PKey::RSA.new(2048)
     ca = build_cert(1, "/CN=TEST-ONLY ICP-Brasil Root", key.public_key, Time.utc(2020, 1, 1), Time.utc(2035, 1, 1))
@@ -61,6 +81,90 @@ class IcpCertificateTest < Minitest::Test
     assert_equal %w[eCPF 12345678909], [info.kind, info.cpf]
     assert info.chain_valid
     assert_equal %w[chain_ok_revocation_unchecked not_checked], [info.status, info.revocation]
+  end
+
+  def test_root_over_the_pem_limit_is_handled_as_a_malformed_one
+    ca_key, issuer = make_ca
+    leaf = make_leaf(ca_key, issuer, dates: [Time.utc(2025, 1, 1), Time.utc(2028, 1, 1)], key_usage: "digitalSignature")
+    ["not-a-pem", issuer.to_pem.ljust(65_537, "x")].each do |root|
+      info = BrasilInterface::Crypto::IcpCertificate.inspect_certificate(
+        leaf.to_pem, roots_pem: [issuer.to_pem, root], now: "2026-06-01"
+      )
+
+      assert_equal "invalid_chain", info.failure_reason
+    end
+  end
+
+  def test_size_of_all_intermediates_is_limited_before_the_certificate_is_read
+    at_the_limit = ["x" * 65_536] * 8
+    at_limit, over = [at_the_limit, at_the_limit + ["x"]].map do |pems|
+      assert_raises(BrasilInterface::Crypto::Error) do
+        BrasilInterface::Crypto::IcpCertificate.inspect_certificate("not-a-pem", intermediates_pem: pems)
+      end
+    end
+
+    assert_equal :invalid_input, at_limit.kind
+    assert_equal [:invalid_argument, "icpCertificate.R1", "intermediatesPem"], [over.kind, over.rule, over.field]
+  end
+
+  def test_malformed_certificates_give_invalid_input_or_a_result
+    doc = JSON.parse(File.read(File.expand_path("../../../../spec/domains/icpCertificate/malformed.json", __dir__)))
+    inspect = lambda do |pem|
+      BrasilInterface::Crypto::IcpCertificate.inspect_certificate(
+        pem, intermediates_pem: [doc["ca"]], roots_pem: [doc["root"]], now: doc["now"]
+      )
+    rescue BrasilInterface::Crypto::Error => e
+      assert_equal :invalid_input, e.kind
+      nil
+    end
+    doc["malformed"].each_value(&inspect)
+
+    refute(doc["refused"].each_value.any? { |pem| inspect.call(pem)&.chain_valid })
+    assert_empty(doc["noHolder"].each_value.filter_map { |pem| inspect.call(pem)&.cpf })
+  end
+
+  # A Thread and a Fiber have a small stack, and SystemStackError is not a StandardError.
+  def test_deep_nesting_gives_invalid_input_or_a_result
+    doc = JSON.parse(File.read(File.expand_path("../../../../spec/domains/icpCertificate/nested.json", __dir__)))
+    inspect = lambda do |leaf, cas, root = doc["root"]|
+      BrasilInterface::Crypto::IcpCertificate.inspect_certificate(
+        leaf, intermediates_pem: cas, roots_pem: [root], now: doc["now"]
+      )
+    rescue BrasilInterface::Crypto::Error => e
+      e.kind
+    end
+    run = lambda do
+      doc["certificates"].map { |id, pem| [id, inspect.call(pem, [doc["ca"]])] } +
+        doc["intermediates"].map { |id, pem| ["CA #{id}", inspect.call(doc["leaf"], [pem, doc["ca"]])] } +
+        [["root", inspect.call(doc["leaf"], [doc["ca"]], doc["nestedRoot"])]]
+    end
+    (Thread.new(&run).value + Fiber.new(&run).resume).each do |id, got|
+      assert(got == :invalid_input || got.is_a?(BrasilInterface::Crypto::IcpCertificate::Info), id)
+      assert got.chain_valid, id if id.start_with?("CA ") # it is left out, and the good copy next to it is used
+    end
+  end
+
+  def test_the_roots_of_the_package_pass
+    BrasilInterface::Crypto::Roots::DEFAULT_PEM.each do |root|
+      assert BrasilInterface::Crypto::IcpCertificate.inspect_certificate(root, now: "2026-06-01").chain_valid
+    end
+  end
+
+  # Shapes that are not a SAN: a string, a cut sequence, then otherNames in hex with no value, an empty [0], nothing,
+  # a value outside [0], a string for the OID, and a primitive [0].
+  def test_malformed_san_gives_no_holder
+    oid = "0605604c010301"
+    names = ["a007#{oid}", "a009#{oid}a000", "a000", "a00a#{oid}0c0130", "a0050c0130a000", "8003616263"]
+    sans = names.map { |hex| format("30%02x%s", hex.length / 2, hex) } + %w[0c0178 3020a0]
+    ca_key, issuer = make_ca
+    sans.each do |san|
+      leaf = make_leaf(ca_key, issuer, dates: [Time.utc(2025, 1, 1), Time.utc(2028, 1, 1)], key_usage: "digitalSignature")
+      leaf.add_extension(OpenSSL::X509::Extension.new("2.5.29.17", [san].pack("H*"), false))
+      leaf.sign(ca_key, OpenSSL::Digest.new("SHA256"))
+      info = BrasilInterface::Crypto::IcpCertificate.inspect_certificate(leaf.to_pem, roots_pem: [issuer.to_pem])
+
+      assert_equal ["other", nil, nil], [info.kind, info.cpf, info.cnpj], san
+    end
   end
 
   def test_expired_alnum_ecnpj

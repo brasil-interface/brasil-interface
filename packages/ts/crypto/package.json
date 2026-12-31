@@ -1,7 +1,7 @@
 {
   "name": "@brasil-interface/crypto",
   "version": "0.1.0",
-  "description": "ICP-Brasil certificate inspection and signing helpers.",
+  "description": "Signs documents with an ICP-Brasil A1 certificate. It does not check certificates.",
   "type": "module",
   "license": "MIT",
   "engines": {

@@ -8,23 +8,31 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
   using Erlang/OTP `:public_key`.
   """
 
+  alias BrasilInterface.Crypto.Algorithms
   alias BrasilInterface.Crypto.Error
   alias BrasilInterface.Crypto.Roots
 
   @oid_san {2, 5, 29, 17}
   @oid_ku {2, 5, 29, 15}
   @oid_eku {2, 5, 29, 37}
+  @oid_basic_constraints {2, 5, 29, 19}
+  @oid_server_auth {1, 3, 6, 1, 5, 5, 7, 3, 1}
   @oid_client_auth {1, 3, 6, 1, 5, 5, 7, 3, 2}
   @oid_icp_cpf {2, 16, 76, 1, 3, 1}
   @oid_icp_cnpj {2, 16, 76, 1, 3, 3}
   @oid_icp_cpf_resp {2, 16, 76, 1, 3, 4}
-  @weak_sig_oids [
-    {1, 2, 840, 113_549, 1, 1, 2},
-    {1, 2, 840, 113_549, 1, 1, 4},
-    {1, 2, 840, 113_549, 1, 1, 5},
-    {1, 2, 840, 10_040, 4, 3},
-    {1, 2, 840, 10_045, 4, 1}
-  ]
+  # icpCertificate.R1: the longest PEM text that is read.
+  @max_pem_chars 65_536
+  # icpCertificate.R1: the most intermediates, and the most characters they can have together.
+  @max_intermediates 128
+  @max_intermediates_chars 524_288
+
+  # icpCertificate.R2: the types a value can have, OCTET STRING, UTF8String, PrintableString and
+  # IA5String. Only spaces are dropped around it, and the eight characters before the CPF are
+  # printable ASCII, so another character in front never shifts the digits.
+  @value_tags [4, 12, 19, 22]
+  @cpf_value ~r/\A *[\x21-\x7e][\x20-\x7e]{7}([0-9]{11})/
+  @cnpj_value ~r/\A *([0-9A-Za-z]{12}[0-9]{2}) *\z/
 
   def inspect_certificate(cert_pem, opts \\ []) do
     purpose = Keyword.get(opts, :purpose, :any)
@@ -39,45 +47,43 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     end
 
     now = parse_now(Keyword.get(opts, :now))
-    {der, otp_cert} = parse_cert(cert_pem)
-    {kind, cpf, cnpj} = extract_icp_holder(otp_cert)
-    purposes = extract_purposes(otp_cert)
-    {not_before, not_after} = validity_dates(otp_cert)
+    intermediates_pem = Keyword.get(opts, :intermediates_pem, [])
 
-    {chain_valid, failure_reason} =
-      verify_chain(
-        der,
-        otp_cert,
-        Keyword.get(opts, :intermediates_pem, []),
-        Keyword.get(opts, :roots_pem),
-        now,
-        purpose
-      )
+    if length(intermediates_pem) > @max_intermediates or
+         longer_than?(intermediates_pem, @max_intermediates_chars) do
+      raise Error,
+        kind: :invalid_argument,
+        function: "icpCertificate.inspect",
+        message: "intermediates_pem too long",
+        rule: "icpCertificate.R1",
+        field: "intermediatesPem"
+    end
+
+    {der, otp_cert, info} = parse_cert(cert_pem)
+
+    failure_reason =
+      precheck(info, now, purpose) ||
+        verify_chain(der, otp_cert, intermediates_pem, Keyword.get(opts, :roots_pem), now)
 
     {:ok,
-     %{
-       kind: kind,
-       cpf: cpf,
-       cnpj: cnpj,
-       serial_number: serial_hex(otp_cert),
-       valid_from: Date.to_iso8601(not_before),
-       valid_until: Date.to_iso8601(not_after),
-       purposes: purposes,
-       chain_valid: chain_valid,
+     info
+     |> Map.drop([:allowed, :ca_or_website, :not_before, :not_after])
+     |> Map.merge(%{
+       chain_valid: failure_reason == nil,
        revocation: "not_checked",
-       status: if(chain_valid, do: "chain_ok_revocation_unchecked", else: "invalid"),
+       status: if(failure_reason, do: "invalid", else: "chain_ok_revocation_unchecked"),
        failure_reason: failure_reason
-     }}
+     })}
   rescue
     e in Error -> {:error, e}
   end
 
-  defp parse_now(nil), do: Date.utc_today()
+  defp parse_now(nil), do: DateTime.utc_now()
 
   defp parse_now(str) when is_binary(str) do
     case Date.from_iso8601(str) do
       {:ok, d} ->
-        d
+        DateTime.new!(d, ~T[00:00:00], "Etc/UTC")
 
       _ ->
         raise Error,
@@ -89,20 +95,32 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     end
   end
 
-  defp parse_cert(pem) when is_binary(pem) do
-    case :public_key.pem_decode(pem) do
-      [{:Certificate, der, :not_encrypted} | _] ->
-        {der, :public_key.pkix_decode_cert(der, :otp)}
+  defp pem_decode(pem) do
+    if longer_than?([pem], @max_pem_chars),
+      do: [],
+      else: pem |> first_block() |> :public_key.pem_decode()
+  end
 
-      _ ->
-        raise Error,
-          kind: :invalid_input,
-          function: "icpCertificate.inspect",
-          message: "invalid PEM certificate",
-          rule: "icpCertificate.R1"
-    end
-  rescue
-    _ ->
+  defp first_block(pem) do
+    [_, block] = String.split(pem, "-----BEGIN ", parts: 2)
+    "CERTIFICATE-----" <> _ = block
+    [body, _] = String.split(block, "-----END CERTIFICATE-----", parts: 2)
+    false = String.contains?(body, "-----BEGIN ")
+    "-----BEGIN " <> body <> "-----END CERTIFICATE-----\n"
+  end
+
+  # Bytes are quick to count, and there are never fewer of them than characters.
+  defp longer_than?(texts, limit) do
+    Enum.sum_by(texts, &byte_size/1) > limit and
+      Enum.sum_by(texts, &length(String.codepoints(&1))) > limit
+  end
+
+  # OTP raises, throws and exits on malformed fields, and some fail only when they are read.
+  defp parse_cert(pem) do
+    {der, otp_cert} = decode_cert(pem)
+    {der, otp_cert, read_info(otp_cert)}
+  catch
+    _, _ ->
       raise Error,
         kind: :invalid_input,
         function: "icpCertificate.inspect",
@@ -110,57 +128,70 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
         rule: "icpCertificate.R1"
   end
 
-  defp parse_cert(_) do
-    raise Error,
-      kind: :invalid_input,
-      function: "icpCertificate.inspect",
-      message: "invalid PEM certificate",
-      rule: "icpCertificate.R1"
+  defp decode_cert(pem) do
+    [{:Certificate, der, :not_encrypted}] = pem_decode(pem)
+    {der, :public_key.pkix_decode_cert(der, :otp)}
   end
 
-  defp verify_chain(leaf_der, otp_cert, intermediates_pem, roots_pem, now, purpose) do
-    {not_before, not_after} = validity_dates(otp_cert)
+  defp read_info(otp_cert) do
+    {kind, cpf, cnpj} = extract_icp_holder(otp_cert)
+    {not_before, not_after} = validity_datetimes(otp_cert)
 
+    %{
+      kind: kind,
+      cpf: cpf,
+      cnpj: cnpj,
+      serial_number: serial_hex(otp_cert),
+      valid_from: not_before |> DateTime.to_date() |> Date.to_iso8601(),
+      valid_until: not_after |> DateTime.to_date() |> Date.to_iso8601(),
+      purposes: extract_purposes(otp_cert),
+      ca_or_website: ca_or_website?(otp_cert),
+      not_before: not_before,
+      not_after: not_after,
+      allowed: allowed?(otp_cert)
+    }
+  end
+
+  defp allowed?(otp_cert),
+    do: Algorithms.signature_allowed?(otp_cert) and Algorithms.key_allowed?(otp_cert)
+
+  defp precheck(info, now, purpose) do
     cond do
-      weak_sig?(otp_cert) or weak_rsa?(otp_cert) ->
-        {false, "weak_algorithm"}
-
-      not matches_purpose?(otp_cert, purpose) ->
-        {false, "wrong_purpose"}
-
-      Date.compare(now, not_before) == :lt ->
-        {false, "not_yet_valid"}
-
-      Date.compare(now, not_after) == :gt ->
-        {false, "expired"}
-
-      true ->
-        roots = parse_optional_ders(roots_pem || Roots.default_pem())
-        inters = parse_optional_ders(intermediates_pem)
-        chains = build_chains(leaf_der, otp_cert, inters, [])
-        validate_against_roots(roots, chains, now)
+      not info.allowed -> "weak_algorithm"
+      not matches_purpose?(info.purposes, purpose) -> "wrong_purpose"
+      purpose == :signing and info.ca_or_website -> "wrong_purpose"
+      DateTime.compare(now, info.not_before) == :lt -> "not_yet_valid"
+      DateTime.compare(now, info.not_after) == :gt -> "expired"
+      true -> nil
     end
-  rescue
-    _ -> {false, "invalid_chain"}
   end
 
-  defp parse_optional_ders(pems) do
+  # The reason of the failure, or nil.
+  defp verify_chain(leaf_der, otp_cert, intermediates_pem, roots_pem, now) do
+    roots = read_certs(roots_pem || Roots.default_pem())
+    # A CA outside the list of icpCertificate.R3 is left out before the search.
+    inters = Enum.filter(read_certs(intermediates_pem), fn {_der, otp} -> allowed?(otp) end)
+    chains = build_chains(leaf_der, otp_cert, inters, [])
+    validate_against_roots(roots, chains, now)
+  catch
+    _, _ -> "invalid_chain"
+  end
+
+  # What cannot be read is left out.
+  defp read_certs(pems) do
     Enum.flat_map(pems, fn pem ->
       try do
-        case :public_key.pem_decode(pem) do
-          [{:Certificate, der, :not_encrypted} | _] ->
-            [{der, :public_key.pkix_decode_cert(der, :otp)}]
-
-          _ ->
-            []
-        end
-      rescue
-        _ -> []
+        {_der, otp_cert} = cert = decode_cert(pem)
+        _ = read_info(otp_cert)
+        [cert]
+      catch
+        _, _ -> []
       end
     end)
   end
 
-  @max_chain_depth 8
+  # icpCertificate.R3: the most CA certificates allowed between the certificate and the root.
+  @max_chain_depth 3
   @max_chains 64
 
   defp build_chains(cur_der, cur_otp, inters, acc) do
@@ -198,13 +229,20 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     end
   end
 
-  defp validate_against_roots(roots, chains, now) do
-    now_dt = DateTime.new!(now, ~T[00:00:00], "Etc/UTC")
+  # A chain that OTP cannot check does not hide the next one.
+  defp path_validation(root_der, chain_ders, verify_fun) do
+    :public_key.pkix_path_validation(root_der, chain_ders, verify_fun: verify_fun)
+  catch
+    _, _ -> :error
+  end
 
+  defp validate_against_roots(roots, chains, now) do
     verify_fun =
       {fn
          _cert, {:bad_cert, :cert_expired}, state -> {:valid, state}
          _cert, {:bad_cert, _} = reason, _state -> {:fail, reason}
+         # OTP leaves extKeyUsage to its caller; the purpose option reads it.
+         _cert, {:extension, {:Extension, @oid_eku, _, _}}, state -> {:valid, state}
          _cert, {:extension, _}, state -> {:unknown, state}
          _cert, :valid, state -> {:valid, state}
          _cert, :valid_peer, state -> {:valid, state}
@@ -212,24 +250,25 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
 
     results =
       for chain_pairs <- chains, {root_der, root_otp} <- roots do
+        # public_key gives no chain back: it checks this one, from this root to the given certificate.
         chain_ders = Enum.map(chain_pairs, &elem(&1, 0))
 
-        case :public_key.pkix_path_validation(root_der, chain_ders, verify_fun: verify_fun) do
+        case path_validation(root_der, chain_ders, verify_fun) do
           {:ok, _} ->
             all_certs = [{root_der, root_otp} | chain_pairs]
 
             cond do
-              Enum.any?(chain_pairs, fn {_d, o} -> weak_sig?(o) end) or
-                  Enum.any?(all_certs, fn {_d, o} -> weak_rsa?(o) end) ->
+              # The others were checked before the search. The signature of the root is not checked.
+              not Algorithms.key_allowed?(root_otp) ->
                 {:error, :weak}
 
               Enum.any?(all_certs, fn {_d, o} ->
-                DateTime.compare(now_dt, elem(validity_datetimes(o), 1)) == :gt
+                DateTime.compare(now, elem(validity_datetimes(o), 1)) == :gt
               end) ->
                 {:error, :expired}
 
               Enum.any?(all_certs, fn {_d, o} ->
-                DateTime.compare(now_dt, elem(validity_datetimes(o), 0)) == :lt
+                DateTime.compare(now, elem(validity_datetimes(o), 0)) == :lt
               end) ->
                 {:error, :not_yet_valid}
 
@@ -237,44 +276,42 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
                 :ok
             end
 
+          {:error, {:bad_cert, :unknown_critical_extension}} ->
+            {:error, :critical_extension}
+
           _ ->
             {:error, :unknown}
         end
       end
 
     cond do
-      :ok in results -> {true, nil}
-      {:error, :weak} in results -> {false, "weak_algorithm"}
-      {:error, :expired} in results -> {false, "expired"}
-      {:error, :not_yet_valid} in results -> {false, "not_yet_valid"}
-      true -> {false, "unknown_root"}
+      :ok in results -> nil
+      {:error, :weak} in results -> "weak_algorithm"
+      {:error, :expired} in results -> "expired"
+      {:error, :not_yet_valid} in results -> "not_yet_valid"
+      {:error, :critical_extension} in results -> "invalid_chain"
+      true -> "unknown_root"
     end
   end
 
-  defp weak_sig?(otp_cert) do
-    elem(elem(otp_cert, 2), 1) in @weak_sig_oids
-  end
+  defp matches_purpose?(_purposes, :any), do: true
 
-  defp weak_rsa?(otp_cert) do
-    spki = elem(elem(otp_cert, 1), 7)
+  defp matches_purpose?(purposes, :signing),
+    do: "digitalSignature" in purposes or "contentCommitment" in purposes
 
-    case elem(spki, 2) do
-      {:RSAPublicKey, modulus, _exp} -> bit_size(:binary.encode_unsigned(modulus)) < 2048
-      _ -> false
-    end
-  end
+  defp matches_purpose?(purposes, :client_auth),
+    do: "digitalSignature" in purposes and "clientAuth" in purposes
 
-  defp matches_purpose?(_cert, :any), do: true
+  # Certificates that icpCertificate.R5 keeps out of signing.
+  defp ca_or_website?(otp_cert) do
+    exts = elem(elem(otp_cert, 1), 10)
 
-  defp matches_purpose?(otp_cert, :signing) do
-    ku = get_ext(otp_cert, @oid_ku) || []
-    :digitalSignature in ku or :contentCommitment in ku
-  end
-
-  defp matches_purpose?(otp_cert, :client_auth) do
-    ku = get_ext(otp_cert, @oid_ku) || []
-    eku = get_ext(otp_cert, @oid_eku) || []
-    :digitalSignature in ku and @oid_client_auth in eku
+    is_list(exts) and
+      Enum.any?(exts, fn
+        {:Extension, @oid_basic_constraints, _, {:BasicConstraints, ca, _}} -> ca
+        {:Extension, @oid_eku, _, usages} -> @oid_server_auth in usages
+        _ -> false
+      end)
   end
 
   defp extract_purposes(otp_cert) do
@@ -283,7 +320,7 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
 
     []
     |> then(&if(:digitalSignature in ku, do: &1 ++ ["digitalSignature"], else: &1))
-    |> then(&if(:contentCommitment in ku, do: &1 ++ ["contentCommitment"], else: &1))
+    |> then(&if(:nonRepudiation in ku, do: &1 ++ ["contentCommitment"], else: &1))
     |> then(&if(@oid_client_auth in eku, do: &1 ++ ["clientAuth"], else: &1))
   end
 
@@ -301,25 +338,20 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
   defp extract_icp_holder(otp_cert) do
     san = get_ext(otp_cert, @oid_san) || []
 
-    {cpf, cnpj} =
-      Enum.reduce(san, {nil, nil}, fn
-        {:otherName, {_tag, oid, raw}}, {c, j} when oid in [@oid_icp_cpf, @oid_icp_cpf_resp] ->
-          text = decode_asn1_str(raw)
+    found =
+      Enum.reduce(san, %{}, fn
+        {:otherName, {_tag, oid, raw}}, acc when oid in [@oid_icp_cpf, @oid_icp_cpf_resp] ->
+          put_match(acc, oid, Regex.run(@cpf_value, string_value(raw)))
 
-          if byte_size(text) >= 19 do
-            cand = binary_part(text, 8, 11)
-            if Regex.match?(~r/^\d{11}$/, cand), do: {cand, j}, else: {c, j}
-          else
-            {c, j}
-          end
-
-        {:otherName, {_tag, @oid_icp_cnpj, raw}}, {c, j} ->
-          text = String.upcase(decode_asn1_str(raw))
-          if Regex.match?(~r/^[0-9A-Z]{12}\d{2}$/, text), do: {c, text}, else: {c, j}
+        {:otherName, {_tag, @oid_icp_cnpj, raw}}, acc ->
+          put_match(acc, @oid_icp_cnpj, Regex.run(@cnpj_value, string_value(raw)))
 
         _, acc ->
           acc
       end)
+
+    cpf = found[@oid_icp_cpf] || found[@oid_icp_cpf_resp]
+    cnpj = found[@oid_icp_cnpj]
 
     cond do
       cnpj != nil -> {"eCNPJ", cpf, cnpj}
@@ -328,25 +360,20 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     end
   end
 
-  defp decode_asn1_str({:asn1_OPENTYPE, bin}), do: decode_asn1_str(bin)
+  defp put_match(found, _oid, nil), do: found
+  defp put_match(found, oid, [_, value]), do: Map.put(found, oid, String.upcase(value, :ascii))
 
-  defp decode_asn1_str(bin) when is_binary(bin) do
-    # Strip DER OCTET STRING / UTF8String / PrintableString tag + length if present
-    case bin do
-      <<tag, len, rest::binary-size(len)>> when tag in [0x04, 0x0C, 0x13, 0x16] ->
-        String.trim(rest)
+  # The content of a DER value, or "" for a type R2 does not allow. A constructed value is a list.
+  defp string_value({:asn1_OPENTYPE, der}), do: string_value(der)
 
-      _ ->
-        String.trim(bin)
+  defp string_value(der) when is_binary(der) do
+    case :asn1rt_nif.decode_ber_tlv(der) do
+      {{tag, value}, _rest} when tag in @value_tags and is_binary(value) -> value
+      _ -> ""
     end
   end
 
-  defp decode_asn1_str(_), do: ""
-
-  defp validity_dates(otp_cert) do
-    {nb, na} = validity_datetimes(otp_cert)
-    {DateTime.to_date(nb), DateTime.to_date(na)}
-  end
+  defp string_value(_), do: ""
 
   defp validity_datetimes(otp_cert) do
     tbs = elem(otp_cert, 1)
@@ -355,26 +382,17 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
   end
 
   defp parse_asn1_datetime({:utcTime, chars}) do
-    s = to_string(chars)
-    yy = String.to_integer(String.slice(s, 0, 2))
-    year = if yy >= 50, do: 1900 + yy, else: 2000 + yy
-    month = String.to_integer(String.slice(s, 2, 2))
-    day = String.to_integer(String.slice(s, 4, 2))
-    hour = String.to_integer(String.slice(s, 6, 2))
-    min = String.to_integer(String.slice(s, 8, 2))
-    sec = String.to_integer(String.slice(s, 10, 2))
-    DateTime.new!(Date.new!(year, month, day), Time.new!(hour, min, sec), "Etc/UTC")
+    <<yy::binary-size(2), _::binary>> = text = to_string(chars)
+    century = if String.to_integer(yy) >= 50, do: "19", else: "20"
+    parse_asn1_datetime({:generalTime, century <> text})
   end
 
   defp parse_asn1_datetime({:generalTime, chars}) do
-    s = to_string(chars)
-    year = String.to_integer(String.slice(s, 0, 4))
-    month = String.to_integer(String.slice(s, 4, 2))
-    day = String.to_integer(String.slice(s, 6, 2))
-    hour = String.to_integer(String.slice(s, 8, 2))
-    min = String.to_integer(String.slice(s, 10, 2))
-    sec = String.to_integer(String.slice(s, 12, 2))
-    DateTime.new!(Date.new!(year, month, day), Time.new!(hour, min, sec), "Etc/UTC")
+    <<year::binary-size(4), month::binary-size(2), day::binary-size(2), hour::binary-size(2),
+      min::binary-size(2), sec::binary-size(2), "Z">> = to_string(chars)
+
+    {:ok, datetime, 0} = DateTime.from_iso8601("#{year}-#{month}-#{day}T#{hour}:#{min}:#{sec}Z")
+    datetime
   end
 
   defp serial_hex(otp_cert) do

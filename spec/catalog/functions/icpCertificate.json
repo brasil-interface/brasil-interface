@@ -8,7 +8,8 @@
     "package": "crypto",
     "unsupportedLanguages": {
       "dart": "DEC-601",
-      "php": "DEC-601"
+      "php": "DEC-601",
+      "ts": "DEC-601"
     },
     "inBrazilianUtils": false,
     "status": "ship",

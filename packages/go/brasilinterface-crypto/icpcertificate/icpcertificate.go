@@ -2,14 +2,16 @@
 package icpcertificate
 
 import (
-	"crypto/rsa"
 	"crypto/x509"
 	"encoding/asn1"
 	"encoding/pem"
 	"errors"
 	"fmt"
+	"regexp"
+	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // ErrorKind classifies errors returned by icpcertificate.
@@ -72,13 +74,36 @@ var (
 	oidIcpCpf     = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 1}
 	oidIcpCnpj    = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 3}
 	oidIcpCpfResp = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 4}
-	weakSigAlgos  = map[x509.SignatureAlgorithm]bool{
-		x509.MD2WithRSA:    true,
-		x509.MD5WithRSA:    true,
-		x509.SHA1WithRSA:   true,
-		x509.DSAWithSHA1:   true,
-		x509.ECDSAWithSHA1: true,
-	}
+)
+
+// maxChainCAs is the most CA certificates allowed between the certificate and the root (icpCertificate.R3).
+const maxChainCAs = 3
+
+// pemEnd is the last line of the PEM block of a certificate.
+const (
+	pemBegin = "-----BEGIN CERTIFICATE-----"
+	pemEnd   = "-----END CERTIFICATE-----"
+)
+
+// maxPemChars is the length of the longest PEM text that is read (icpCertificate.R1).
+const maxPemChars = 65_536
+
+// maxIntermediates is the most entries IntermediatesPem can have, and maxIntermediatesChars the most characters they can
+// have together (icpCertificate.R1).
+const (
+	maxIntermediates      = 128
+	maxIntermediatesChars = 524_288
+)
+
+// signatureLimitError is the text of the crypto/x509 error for its limit of 100 signature checks, which has no type of
+// its own. It is compared whole, because other errors can hold a name an attacker chose.
+const signatureLimitError = "x509: signature check attempts limit reached while verifying certificate chain"
+
+// Values of icpCertificate.R2. Only spaces are dropped around them, and the eight characters before the CPF are printable
+// ASCII, so another character in front never shifts the digits.
+var (
+	cpfValue  = regexp.MustCompile(`^ *[\x21-\x7e][\x20-\x7e]{7}([0-9]{11})`)
+	cnpjValue = regexp.MustCompile(`^ *([0-9A-Za-z]{12}[0-9]{2}) *$`)
 )
 
 // Inspect parses a PEM-encoded X.509 certificate, extracts ICP-Brasil holder attributes from SAN otherName OIDs,
@@ -111,6 +136,16 @@ func Inspect(certPem string, opts *Options) (*Info, error) {
 			now = parsed.UTC()
 		}
 		intermediatesPem = opts.IntermediatesPem
+		chars := 0
+		for _, pemText := range intermediatesPem {
+			chars += utf8.RuneCountInString(pemText)
+		}
+		if len(intermediatesPem) > maxIntermediates || chars > maxIntermediatesChars {
+			return nil, &Error{
+				Kind: ErrInvalidArgument, Function: "icpCertificate.inspect",
+				Message: "intermediatesPem too long", Rule: "icpCertificate.R1", Field: "intermediatesPem",
+			}
+		}
 		rootsPem = opts.RootsPem
 	}
 
@@ -147,8 +182,20 @@ func Inspect(certPem string, opts *Options) (*Info, error) {
 	}, nil
 }
 
+// parseOneCert reads the first PEM block. pem.Decode would skip a malformed one and read the next.
 func parseOneCert(pemText string) (*x509.Certificate, error) {
-	block, _ := pem.Decode([]byte(pemText))
+	if utf8.RuneCountInString(pemText) > maxPemChars {
+		return nil, errors.New("PEM text too long")
+	}
+	start := strings.Index(pemText, "-----BEGIN ")
+	if start < 0 {
+		return nil, errors.New("no PEM block")
+	}
+	first, _, found := strings.Cut(pemText[start:], pemEnd)
+	if !found || !strings.HasPrefix(first, pemBegin) || strings.LastIndex(first, "-----BEGIN ") != 0 {
+		return nil, errors.New("the first PEM block is not a certificate")
+	}
+	block, _ := pem.Decode([]byte(first + pemEnd))
 	if block == nil || block.Type != "CERTIFICATE" {
 		return nil, errors.New("no CERTIFICATE PEM block")
 	}
@@ -156,14 +203,11 @@ func parseOneCert(pemText string) (*x509.Certificate, error) {
 }
 
 func verifyChain(cert *x509.Certificate, intermediatesPem, rootsPem []string, now time.Time, purpose Purpose) (bool, string) {
-	if weakSigAlgos[cert.SignatureAlgorithm] {
-		return false, "weak_algorithm"
-	}
-	if rsaPub, ok := cert.PublicKey.(*rsa.PublicKey); ok && rsaPub.N.BitLen() < 2048 {
+	if !signatureAllowed(cert) || !keyAllowed(cert) {
 		return false, "weak_algorithm"
 	}
 	if len(cert.UnhandledCriticalExtensions) > 0 {
-		return false, "unknown_critical_extension"
+		return false, "invalid_chain"
 	}
 	if !matchesPurpose(cert, purpose) {
 		return false, "wrong_purpose"
@@ -175,22 +219,26 @@ func verifyChain(cert *x509.Certificate, intermediatesPem, rootsPem []string, no
 		return false, "expired"
 	}
 
+	if len(rootsPem) == 0 {
+		rootsPem = defaultRootsPem
+	}
 	roots := x509.NewCertPool()
-	if len(rootsPem) > 0 {
-		for _, r := range rootsPem {
-			if !roots.AppendCertsFromPEM([]byte(r)) {
-				return false, "invalid_chain"
-			}
+	var rootCerts []*x509.Certificate
+	for _, r := range rootsPem {
+		root, err := parseOneCert(r)
+		if err != nil {
+			return false, "invalid_chain"
 		}
-	} else {
-		for _, r := range defaultRootsPem {
-			roots.AppendCertsFromPEM([]byte(r))
-		}
+		roots.AddCert(root)
+		rootCerts = append(rootCerts, root)
 	}
 
 	intermediates := x509.NewCertPool()
 	for _, im := range intermediatesPem {
-		intermediates.AppendCertsFromPEM([]byte(im))
+		// A CA outside the list of R3 is left out here, because a huge key takes the search a long time.
+		if ca, err := parseOneCert(im); err == nil && signatureAllowed(ca) && keyAllowed(ca) {
+			intermediates.AddCert(ca)
+		}
 	}
 
 	vopts := x509.VerifyOptions{
@@ -205,12 +253,8 @@ func verifyChain(cert *x509.Certificate, intermediatesPem, rootsPem []string, no
 
 	chains, err := cert.Verify(vopts)
 	if err != nil {
-		var insecure x509.InsecureAlgorithmError
-		if errors.As(err, &insecure) || strings.Contains(err.Error(), "SHA1") || strings.Contains(err.Error(), "insecure") {
-			return false, "weak_algorithm"
-		}
 		var unknown x509.UnknownAuthorityError
-		if errors.As(err, &unknown) {
+		if errors.As(err, &unknown) || err.Error() == signatureLimitError {
 			return false, "unknown_root"
 		}
 		var invalid x509.CertificateInvalidError
@@ -219,15 +263,18 @@ func verifyChain(cert *x509.Certificate, intermediatesPem, rootsPem []string, no
 		}
 		return false, "invalid_chain"
 	}
+	chains = slices.DeleteFunc(chains, func(chain []*x509.Certificate) bool {
+		// The certificate, the CAs and the root. Both ends are compared byte by byte, whatever the library says.
+		return len(chain) > maxChainCAs+2 || !chain[0].Equal(cert) ||
+			!slices.ContainsFunc(rootCerts, chain[len(chain)-1].Equal)
+	})
+	if len(chains) == 0 {
+		return false, "unknown_root"
+	}
 	for _, chain := range chains {
-		for i, c := range chain {
-			isRoot := i == len(chain)-1
-			if !isRoot && weakSigAlgos[c.SignatureAlgorithm] {
-				return false, "weak_algorithm"
-			}
-			if rsaPub, ok := c.PublicKey.(*rsa.PublicKey); ok && rsaPub.N.BitLen() < 2048 {
-				return false, "weak_algorithm"
-			}
+		// The certificate and the CAs were checked before the search. The signature of the root is not checked.
+		if !keyAllowed(chain[len(chain)-1]) {
+			return false, "weak_algorithm"
 		}
 	}
 	return true, ""
@@ -238,7 +285,8 @@ func matchesPurpose(cert *x509.Certificate, purpose Purpose) bool {
 	case PurposeAny:
 		return true
 	case PurposeSigning:
-		return cert.KeyUsage&(x509.KeyUsageDigitalSignature|x509.KeyUsageContentCommitment) != 0
+		return cert.KeyUsage&(x509.KeyUsageDigitalSignature|x509.KeyUsageContentCommitment) != 0 &&
+			!cert.IsCA && !slices.Contains(cert.ExtKeyUsage, x509.ExtKeyUsageServerAuth)
 	case PurposeClientAuth:
 		if cert.KeyUsage&x509.KeyUsageDigitalSignature == 0 {
 			return false
@@ -276,7 +324,7 @@ type otherName struct {
 }
 
 func extractIcpHolder(cert *x509.Certificate) (string, string, string) {
-	var cpf, cnpj string
+	var cpf, cpfResp, cnpj string
 	for _, ext := range cert.Extensions {
 		if !ext.Id.Equal(oidSAN) {
 			continue
@@ -291,7 +339,7 @@ func extractIcpHolder(cert *x509.Certificate) (string, string, string) {
 			var err error
 			rest, err = asn1.Unmarshal(rest, &elem)
 			if err != nil {
-				break
+				return "other", "", ""
 			}
 			if elem.Class != asn1.ClassContextSpecific || elem.Tag != 0 {
 				continue
@@ -300,19 +348,18 @@ func extractIcpHolder(cert *x509.Certificate) (string, string, string) {
 			if _, err := asn1.UnmarshalWithParams(elem.FullBytes, &on, "tag:0"); err != nil {
 				continue
 			}
-			val := decodeAsn1String(on.Value.Bytes)
-			if (on.TypeID.Equal(oidIcpCpf) || on.TypeID.Equal(oidIcpCpfResp)) && len(val) >= 19 {
-				cand := val[8:19]
-				if isDigits(cand, 11) {
-					cpf = cand
-				}
-			} else if on.TypeID.Equal(oidIcpCnpj) {
-				up := strings.ToUpper(val)
-				if isAlnumCnpj(up) {
-					cnpj = up
-				}
+			val := stringValue(on.Value.Bytes)
+			if m := cpfValue.FindStringSubmatch(val); m != nil && on.TypeID.Equal(oidIcpCpf) {
+				cpf = m[1]
+			} else if m != nil && on.TypeID.Equal(oidIcpCpfResp) {
+				cpfResp = m[1]
+			} else if m := cnpjValue.FindStringSubmatch(val); m != nil && on.TypeID.Equal(oidIcpCnpj) {
+				cnpj = strings.ToUpper(m[1])
 			}
 		}
+	}
+	if cpf == "" {
+		cpf = cpfResp
 	}
 	if cnpj != "" {
 		return "eCNPJ", cpf, cnpj
@@ -323,35 +370,16 @@ func extractIcpHolder(cert *x509.Certificate) (string, string, string) {
 	return "other", "", ""
 }
 
-func decodeAsn1String(raw []byte) string {
-	var inner asn1.RawValue
-	if _, err := asn1.Unmarshal(raw, &inner); err == nil {
-		return strings.TrimSpace(string(inner.Bytes))
+// stringValue returns the content of a DER value, or "" for a type R2 does not allow.
+func stringValue(der []byte) string {
+	var value asn1.RawValue
+	if _, err := asn1.Unmarshal(der, &value); err != nil || value.Class != asn1.ClassUniversal || value.IsCompound {
+		return ""
 	}
-	return strings.TrimSpace(string(raw))
-}
-
-func isDigits(s string, n int) bool {
-	if len(s) != n {
-		return false
+	switch value.Tag {
+	case asn1.TagOctetString, asn1.TagPrintableString, asn1.TagUTF8String, asn1.TagIA5String:
+		return string(value.Bytes)
+	default:
+		return ""
 	}
-	for i := 0; i < n; i++ {
-		if s[i] < '0' || s[i] > '9' {
-			return false
-		}
-	}
-	return true
-}
-
-func isAlnumCnpj(s string) bool {
-	if len(s) != 14 {
-		return false
-	}
-	for i := 0; i < 12; i++ {
-		c := s[i]
-		if !((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z')) {
-			return false
-		}
-	}
-	return s[12] >= '0' && s[12] <= '9' && s[13] >= '0' && s[13] <= '9'
 }

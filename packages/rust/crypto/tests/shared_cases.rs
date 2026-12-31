@@ -2,66 +2,63 @@ use brasil_interface_crypto::{Options, Purpose, inspect};
 use serde_json::Value;
 use std::path::Path;
 
+/// Every case that fails is listed, not only the first.
 #[test]
 fn shared_cases_pass_in_rust() {
     let path =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../spec/cases/icpCertificate.json");
     let doc: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
-    for tc in doc["cases"].as_array().unwrap() {
-        let id = tc["id"].as_str().unwrap();
-        let pem = tc["args"][0].as_str().unwrap();
-        let opts_val = &tc["options"];
-        let intermediates = opts_val["intermediatesPem"]
-            .as_array()
-            .map(|a| a.iter().map(|v| v.as_str().unwrap().to_string()).collect())
-            .unwrap_or_default();
-        let roots = opts_val["rootsPem"]
-            .as_array()
-            .map(|a| a.iter().map(|v| v.as_str().unwrap().to_string()).collect())
-            .unwrap_or_default();
-        let now = opts_val["now"].as_str().map(String::from);
-        let purpose = match opts_val["purpose"].as_str() {
+    let cases = doc["cases"].as_array().unwrap();
+    let failed: Vec<String> = cases.iter().filter_map(|tc| check(tc).err()).collect();
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}
+
+fn texts(list: &Value) -> Vec<String> {
+    let items = list.as_array().into_iter().flatten();
+    items.map(|v| v.as_str().unwrap().to_string()).collect()
+}
+
+fn check(tc: &Value) -> Result<(), String> {
+    let id = tc["id"].as_str().unwrap();
+    let opts = Options {
+        intermediates_pem: texts(&tc["options"]["intermediatesPem"]),
+        roots_pem: texts(&tc["options"]["rootsPem"]),
+        now: tc["options"]["now"].as_str().map(String::from),
+        purpose: match tc["options"]["purpose"].as_str() {
             Some("signing") => Some(Purpose::Signing),
             Some("clientAuth") => Some(Purpose::ClientAuth),
             _ => Some(Purpose::Any),
-        };
-        let opts = Options {
-            intermediates_pem: intermediates,
-            roots_pem: roots,
-            now,
-            purpose,
-        };
-        if let Some(err_exp) = tc["expect"].get("error") {
-            let err = inspect(pem, &opts).expect_err(id);
-            assert_eq!(err.kind, err_exp["kind"].as_str().unwrap(), "{id}");
-            if let Some(rule) = err_exp.get("rule").and_then(Value::as_str) {
-                assert_eq!(err.rule, rule, "{id}");
-            }
-            if let Some(field) = err_exp.get("field").and_then(Value::as_str) {
-                assert_eq!(err.field, Some(field), "{id}");
-            }
-            continue;
+        },
+    };
+    let got = inspect(tc["args"][0].as_str().unwrap(), &opts);
+    let want = &tc["expect"]["returns"];
+    let same = match (&got, tc["expect"].get("error")) {
+        (Err(err), Some(want)) => {
+            err.kind == want["kind"]
+                && err.rule == want["rule"]
+                && (want["field"].is_null() || err.field == want["field"].as_str())
         }
-        let info = inspect(pem, &opts).expect(id);
-        let want = &tc["expect"]["returns"];
-        assert_eq!(info.kind, want["kind"].as_str().unwrap(), "{id}");
-        assert_eq!(info.cpf.as_deref(), want["cpf"].as_str(), "{id}");
-        assert_eq!(info.cnpj.as_deref(), want["cnpj"].as_str(), "{id}");
-        assert_eq!(
-            info.chain_valid,
-            want["chainValid"].as_bool().unwrap(),
-            "{id}"
-        );
-        assert_eq!(
-            info.revocation,
-            want["revocation"].as_str().unwrap(),
-            "{id}"
-        );
-        assert_eq!(info.status, want["status"].as_str().unwrap(), "{id}");
-        assert_eq!(
-            info.failure_reason.as_deref(),
-            want["failureReason"].as_str(),
-            "{id}"
-        );
+        (Ok(info), None) => {
+            // A list holds the reasons the rule allows (icpCertificate.R3).
+            let reasons = match &want["failureReason"] {
+                Value::Array(list) => list.iter().map(Value::as_str).collect(),
+                one => vec![one.as_str()],
+            };
+            info.kind == want["kind"]
+                && info.cpf.as_deref() == want["cpf"].as_str()
+                && info.cnpj.as_deref() == want["cnpj"].as_str()
+                && info.chain_valid == want["chainValid"]
+                && info.revocation == want["revocation"]
+                && info.status == want["status"]
+                && (want["purposes"].is_null()
+                    || want["purposes"] == serde_json::json!(info.purposes))
+                && reasons.contains(&info.failure_reason.as_deref())
+        }
+        _ => false,
+    };
+    if same {
+        Ok(())
+    } else {
+        Err(format!("{id}: got {got:?}"))
     }
 }

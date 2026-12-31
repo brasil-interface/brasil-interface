@@ -1,13 +1,21 @@
 package icpcertificate
 
 import (
+	"crypto/ecdsa"
+	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/asn1"
+	"encoding/json"
 	"encoding/pem"
+	"errors"
 	"math/big"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -140,5 +148,184 @@ func TestInspectBadCases(t *testing.T) {
 	// Invalid purpose option
 	if _, err := Inspect(leafPem, &Options{Purpose: "bogus"}); err == nil {
 		t.Fatal("expected error for invalid purpose")
+	}
+}
+
+func TestStringValueSkipsConstructed(t *testing.T) {
+	const digits = "010119901234567890900000000000"
+	if got := stringValue([]byte("\x04\x1e" + digits)); got != digits {
+		t.Fatalf("got %q", got)
+	}
+	if got := stringValue([]byte("\x24\x1e" + digits)); got != "" {
+		t.Fatalf("got %q", got)
+	}
+}
+
+func TestInspectLimitsTheSizeOfAllIntermediates(t *testing.T) {
+	atTheLimit := slices.Repeat([]string{strings.Repeat("x", maxPemChars)}, 8)
+	_, err := Inspect("not-a-pem", &Options{IntermediatesPem: atTheLimit})
+	var got *Error
+	if !errors.As(err, &got) || got.Kind != ErrInvalidInput {
+		t.Fatalf("at the limit: expected invalid_input, got %v", err)
+	}
+	_, err = Inspect("not-a-pem", &Options{IntermediatesPem: append(atTheLimit, "x")})
+	if !errors.As(err, &got) || got.Kind != ErrInvalidArgument || got.Rule != "icpCertificate.R1" ||
+		got.Field != "intermediatesPem" {
+		t.Fatalf("over the limit: expected invalid_argument on intermediatesPem, got %+v", got)
+	}
+}
+
+func TestMalformedCertificatesGiveInvalidInputOrAResult(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "spec", "domains", "icpCertificate", "malformed.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Now, Ca, Root                string
+		Malformed, Refused, NoHolder map[string]string
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	inspect := func(id, pemText string) *Info {
+		info, err := Inspect(pemText, &Options{IntermediatesPem: []string{doc.Ca}, RootsPem: []string{doc.Root}, Now: doc.Now})
+		var got *Error
+		if err != nil && (!errors.As(err, &got) || got.Kind != ErrInvalidInput) {
+			t.Errorf("%s: expected invalid_input, got %v", id, err)
+		}
+		return info
+	}
+	for id, pemText := range doc.Malformed {
+		inspect(id, pemText)
+	}
+	for id, pemText := range doc.Refused {
+		if info := inspect(id, pemText); info != nil && info.ChainValid {
+			t.Errorf("%s passes", id)
+		}
+	}
+	for id, pemText := range doc.NoHolder {
+		if info := inspect(id, pemText); info != nil && info.Cpf != "" {
+			t.Errorf("%s gives a CPF", id)
+		}
+	}
+}
+
+func TestTheRootsOfThePackagePass(t *testing.T) {
+	for _, root := range defaultRootsPem {
+		info, err := Inspect(root, &Options{Now: "2026-06-01"})
+		if err != nil || !info.ChainValid {
+			t.Errorf("got %+v err=%v", info, err)
+		}
+	}
+}
+
+func TestHugeKeysEndFast(t *testing.T) {
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	huge := &rsa.PublicKey{N: new(big.Int).SetBit(big.NewInt(1), 371_999, 1), E: 65_537}
+	issue := func(serial int64, isCA bool, public any) string {
+		name := pkix.Name{CommonName: "TEST-ONLY CA with a huge key"}
+		// The CAs differ in the serial number only, and each looks like the issuer of all.
+		template := &x509.Certificate{
+			SerialNumber: big.NewInt(serial), Subject: name, NotBefore: time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC),
+			NotAfter: time.Date(2045, 1, 1, 0, 0, 0, 0, time.UTC), IsCA: isCA, BasicConstraintsValid: true,
+			SignatureAlgorithm: x509.ECDSAWithSHA256,
+		}
+		if !isCA {
+			template.Subject.CommonName = "TEST-ONLY Holder"
+		}
+		der, err := x509.CreateCertificate(rand.Reader, template, &x509.Certificate{Subject: name}, public, key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}))
+	}
+	var cas []string
+	for serial := range int64(7) {
+		cas = append(cas, issue(serial+2, true, huge))
+	}
+	start := time.Now()
+	info, err := Inspect(issue(1, false, key.Public()), &Options{IntermediatesPem: cas, Now: "2026-06-01"})
+	if err != nil || info.FailureReason != "unknown_root" || time.Since(start) > 2*time.Second {
+		t.Fatalf("got %+v err=%v after %v", info, err, time.Since(start))
+	}
+}
+
+func TestInspectRootOverThePemLimit(t *testing.T) {
+	caPem, leafPem := makeTestChain(
+		t,
+		time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC),
+		time.Date(2028, 1, 1, 0, 0, 0, 0, time.UTC),
+		x509.KeyUsageDigitalSignature,
+		nil,
+		nil,
+	)
+	for _, root := range []string{"not-a-pem", caPem + strings.Repeat("x", maxPemChars+1-len(caPem))} {
+		info, err := Inspect(leafPem, &Options{RootsPem: []string{caPem, root}, Now: "2026-06-01"})
+		if err != nil || info.FailureReason != "invalid_chain" {
+			t.Fatalf("expected invalid_chain, got %+v err=%v", info, err)
+		}
+	}
+}
+
+func TestInspectHostileChainsEndFast(t *testing.T) {
+	for _, file := range []string{"hostile-chains.json", "hostile-chains-signed.json"} {
+		raw, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "spec", "domains", "icpCertificate", file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var doc struct {
+			Now  string `json:"now"`
+			Root string `json:"root"`
+			Sets []struct {
+				ID            string   `json:"id"`
+				Leaf          string   `json:"leaf"`
+				Intermediates []string `json:"intermediates"`
+			} `json:"sets"`
+		}
+		if err := json.Unmarshal(raw, &doc); err != nil {
+			t.Fatal(err)
+		}
+		for _, set := range doc.Sets {
+			for _, roots := range [][]string{nil, {doc.Root}} {
+				start := time.Now()
+				info, err := Inspect(set.Leaf, &Options{IntermediatesPem: set.Intermediates, RootsPem: roots, Now: doc.Now})
+				if err != nil || info.ChainValid || info.FailureReason != "unknown_root" {
+					t.Fatalf("%s: expected unknown_root, got %+v err=%v", set.ID, info, err)
+				}
+				if took := time.Since(start); took > 2*time.Second {
+					t.Fatalf("%s: took %s", set.ID, took)
+				}
+			}
+		}
+	}
+}
+
+func TestDeepNestingGivesInvalidInputOrAResult(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "spec", "domains", "icpCertificate", "nested.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Now, Ca, Root, Leaf         string
+		Certificates, Intermediates map[string]string
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	check := func(id, leaf string, cas ...string) {
+		_, err := Inspect(leaf, &Options{IntermediatesPem: cas, RootsPem: []string{doc.Root}, Now: doc.Now})
+		var got *Error
+		if err != nil && (!errors.As(err, &got) || got.Kind != ErrInvalidInput) {
+			t.Errorf("%s: got %v", id, err)
+		}
+	}
+	for id, pemText := range doc.Certificates {
+		check(id, pemText, doc.Ca)
+	}
+	for id, pemText := range doc.Intermediates {
+		check(id, doc.Leaf, pemText, doc.Ca)
 	}
 }
