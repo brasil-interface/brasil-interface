@@ -1,7 +1,7 @@
 {
  "domain": "cmsSignature",
  "package": "crypto",
- "note": "Invented TEST-ONLY certificates, people and signatures, made for these tests; the keys were thrown away. The certificates end in 2050, apart from OLD (2025) and HALF DAYS (2026-03-15, 12:00 UTC). ber_lengths has indefinite lengths: a library that takes only DER may refuse it with invalid_input (cmsSignature.R1). An intermediate that is only x cannot be read, and is there to be counted (cmsSignature.R7). The fields of certificate are the ones that icpCertificate.json compares.",
+ "note": "Invented TEST-ONLY certificates, people and signatures, made for these tests; the keys were thrown away. The certificates end in 2050, apart from OLD (2025) and HALF DAYS (2026-03-15, 12:00 UTC). ber_lengths has indefinite lengths: a library that takes only DER may refuse it with invalid_input (cmsSignature.R1). OpenSSL made serial_number_with_a_leading_zero, whose serial number is 00 80 03: the zero only says that the number is positive. An intermediate that is only x cannot be read, and is there to be counted (cmsSignature.R7). The fields of certificate are the ones that icpCertificate.json compares.",
  "cases": [
   {
    "id": "cmsSignature.inspect.sha256_bound",
@@ -1072,6 +1072,50 @@
         "revocation",
         "signing_time",
         "certificate_binding"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "cmsSignature.inspect.serial_number_with_a_leading_zero",
+   "fn": "cmsSignature.inspect",
+   "args": [
+    {
+     "contentBase64": "VEVTVC1PTkxZIGNvbnRyYWN0OiBhw6fDo28gbsK6IDEK",
+     "signatureBase64": "MIIF0QYJKoZIhvcNAQcCoIIFwjCCBb4CAQExDTALBglghkgBZQMEAgEwCwYJKoZIhvcNAQcBoIIDezCCA3cwggJfoAMCAQICAwCAAzANBgkqhkiG9w0BAQsFADAsMQswCQYDVQQGEwJCUjEdMBsGA1UEAwwUVEVTVC1PTkxZIENNUyBST09UIDIwIBcNMjAwMTAxMDAwMDAwWhgPMjA1MDAxMDEwMDAwMDBaMCUxCzAJBgNVBAYTAkJSMRYwFAYDVQQDDA1URVNULU9OTFkgQU5BMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApHnHwT0KWw1XycktEmQxR8SsuD+T9ezEyUXZ8r4d6M7CTwZbHwFpjEsm1ClIyVr20UzGB410ziBy10BS8FFbUuoSlYDQCPPBAQJxLN20jnj4l3JpizFKSe9jRBp565eXBCkNc06cCn32i4ZUyIyXnWmloU3/QS9i6pPEVOvQAzDnupEGJggoe/aY43nila9Hu3N5tMWsbbVa5UEI9Bgh8rCsyplwHCRzI2riYa3ga0JJ68i4XneL4qkyE0IGSnlFH96rLqvjLunehh/cO4D9r4WkKh5+N+CNKDKd8pfv8uSdrD/dlt3/iXD5C9Jf7h5Da1u08rgR5IwLUXZ3ggSefwIDAQABo4GmMIGjMAwGA1UdEwEB/wQCMAAwHQYDVR0OBBYEFEx0LsrgP4RHKlJBmRmZCZutIO4jMA4GA1UdDwEB/wQEAwIGwDBDBgNVHREEPDA6oDgGBWBMAQMBoC8MLTAxMDExOTgwMTIzNDU2Nzg5MDkwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAfBgNVHSMEGDAWgBTvoM8oxZbkdSxfkKSNbNg+J34Q0TANBgkqhkiG9w0BAQsFAAOCAQEAI42KmvtjC1I9AjvtOydz5YSfxSqH1QbIDfU4A13z8CeuPKpjemHO2GoOPS/gSsSxjBtfxTJnh126dzWchO+P/kX0hexASI3lSkILotOQr0y/nQx6quSpY66HMG1H1lKYPFrjz7xA6C9i6MAqoQb6iTx12ym7pbzaPhwW8nvRpR0lGSJix2r2u04Nz8FzQQuGfEPodHb1czCZp1ULa4iIYIT5/yijiFR7ZWLvaBcafR46ma0RrtlUuu0TDA1tPDvHApBTSzodbHXmlP/5mSEElS3zZcmPZxt8qzZ3gk6p0fcXU2gSE/TQo4ny4R/TPA3wXO4icMBKIF1KB7S1Vo89DTGCAhwwggIYAgEBMDMwLDELMAkGA1UEBhMCQlIxHTAbBgNVBAMMFFRFU1QtT05MWSBDTVMgUk9PVCAyAgMAgAMwCwYJYIZIAWUDBAIBoIG9MBgGCSqGSIb3DQEJAzELBgkqhkiG9w0BBwEwLwYJKoZIhvcNAQkEMSIEIFEPOPdysrZlNX8dPUZCvjiIyb8QW5QO0+YIZVgkAxgCMHAGCyqGSIb3DQEJEAIvMWEwXzBdMFsEIGw/8q55ZL9b7ZdBx21Z+wWA7wuKlbryQRzTh1S5ZY1FMDcwMKQuMCwxCzAJBgNVBAYTAkJSMR0wGwYDVQQDDBRURVNULU9OTFkgQ01TIFJPT1QgMgIDAIADMA0GCSqGSIb3DQEBAQUABIIBAFsgonH4gnNQScQmRGm0BAmwAaBOKtv9kzHkHtNN0thCgNJhzYVQQSVTMO0uQokP3zuL5/R3dkoYzuTO477sqajGCqAZef+pGD8VLvDjEsqXm5zvok1xBRJSXMkJN76yPRE42WTStzorO8+oTNAaAom9PeguwDaQNFXkhCoHMhmslzLen1YijxXfuJpupujV5prUjwmFCVYjd9+5jWvJlYUk+LHt8Zw+cuEVR/Twpob4wsvV2c8i6/quKyaC+K64KyfDfrbsGnMqESbXuxzpgtFLXcZQFAJMAISdClsHRM0oJUyxj/GktRFlfkzAze9hdM3fcg0pxl1Ve72rSgi6mvY="
+    }
+   ],
+   "options": {
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIDGDCCAgCgAwIBAgICEAEwDQYJKoZIhvcNAQELBQAwLDELMAkGA1UEBhMCQlIx\nHTAbBgNVBAMMFFRFU1QtT05MWSBDTVMgUk9PVCAyMCAXDTIwMDEwMTAwMDAwMFoY\nDzIwNTAwMTAxMDAwMDAwWjAsMQswCQYDVQQGEwJCUjEdMBsGA1UEAwwUVEVTVC1P\nTkxZIENNUyBST09UIDIwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCo\net8eWo4GDPTq2sWxHuTJU4TxkZSAX1MhtO9TMTTOfdlHBy/rySVwVVyVwrllTWtd\nvEijeiDpUpl8aA6eHRKCBAAL6UPzTSepXAQCY4FG+zfViDBA6AvIo4KqrG1X2hYo\nr/0gMJ6kTH79RU2KrHBapwWbllHTNlT/5N5Uca2SC1iQiZ4L994NFuqantYpoHiG\nZj4N3mGNCDhrYc1qgk75BdwKcfpnGHiQ2v7s/D64FFQL3VCI86LbTeGBM8O+WI+x\nAiJcmvXKUR4dx0Y/+8WJueRiU7WH27sBBhPGVcyCuxJP/JsFjtnGyDViSbk5Il0M\n2zg3mHOkJkArcHpr8kCVAgMBAAGjQjBAMA8GA1UdEwEB/wQFMAMBAf8wHQYDVR0O\nBBYEFO+gzyjFluR1LF+QpI1s2D4nfhDRMA4GA1UdDwEB/wQEAwIBBjANBgkqhkiG\n9w0BAQsFAAOCAQEAhGHgnMKfsDzVjL9C7GO1ZUv8ENsyuGqM+BfY2jR+HwLJDM23\neMrAv0a3gBSdCp6n+auA1s0895hKWSjs2m9iypBXeHjNIRrwCYxfyBiy7/Mkb86q\nhLCJRnK0j8lwm04Qx0wMoAmKye5Q/Y1EVjF76d9FBo/Tih6swdy3SfK27sZw69CC\n/4TQ9khSjoxm5l05kdawJ7Hmkf1umbXzrClT/Qsssz3WyFQYqoHUVNvDKmBxZLz6\nCfGlRaxlHRY52CjQfxJhL4UbxppeaMBd802ZrJI52g1UDGmEoNtyNA8nDNdqfoi/\nkgEhIKRrYI2aqVko71qdngmin2qxkP+EYrboZw==\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01"
+   },
+   "expect": {
+    "returns": {
+     "status": "signatures_ok_revocation_unchecked",
+     "checkedAt": "2026-06-01T00:00:00Z",
+     "signers": [
+      {
+       "status": "signature_ok_revocation_unchecked",
+       "failureReason": null,
+       "certificateFailure": null,
+       "certificate": {
+        "kind": "eCPF",
+        "cpf": "12345678909",
+        "cnpj": null,
+        "chainValid": true,
+        "revocation": "not_checked",
+        "status": "chain_ok_revocation_unchecked",
+        "failureReason": null
+       },
+       "claimedSigningTime": null,
+       "hashAlgorithm": "SHA-256",
+       "notChecked": [
+        "revocation",
+        "signing_time"
        ]
       }
      ]
