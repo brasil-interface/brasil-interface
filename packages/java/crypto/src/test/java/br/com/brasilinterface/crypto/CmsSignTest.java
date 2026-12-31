@@ -5,10 +5,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 final class CmsSignTest {
-  private static byte[][] makeTestPfx(int bits, String password) throws Exception {
+  private static byte[][] makeTestPfx(int bits, String password, String... options) throws Exception {
     Path dir = Files.createTempDirectory("java-cms-");
     try {
       Path key = dir.resolve("k.pem");
@@ -19,8 +21,11 @@ final class CmsSignTest {
           "-subj", "/CN=TEST-ONLY A1 Signer", "-days", "365",
           "-set_serial", "0x1234",
           "-addext", "keyUsage=critical,digitalSignature,nonRepudiation");
-      run("openssl", "pkcs12", "-export", "-inkey", key.toString(), "-in", crt.toString(),
-          "-out", pfx.toString(), "-passout", "pass:" + password);
+      List<String> export = new ArrayList<>(List.of("openssl", "pkcs12", "-export",
+          "-inkey", key.toString(), "-in", crt.toString(),
+          "-out", pfx.toString(), "-passout", "pass:" + password));
+      export.addAll(List.of(options));
+      run(export.toArray(String[]::new));
       return new byte[][] {Files.readAllBytes(pfx), Files.readAllBytes(crt)};
     } finally {
       try (var walk = Files.walk(dir)) {
@@ -69,6 +74,18 @@ final class CmsSignTest {
       try (var walk = Files.walk(dir)) {
         walk.sorted((a, b) -> b.compareTo(a)).forEach(p -> p.toFile().delete());
       }
+    }
+  }
+
+  @Test
+  void refusesTheOldPkcs5Encryption() throws Exception {
+    for (String password : List.of("", "test-only-pass")) {
+      byte[][] pair = makeTestPfx(2048, password,
+          "-legacy", "-keypbe", "PBE-SHA1-DES", "-certpbe", "PBE-SHA1-DES");
+      BrasilInterfaceCryptoException err = assertThrows(BrasilInterfaceCryptoException.class,
+          () -> CmsSign.sign(new CmsSign.Input(new byte[] {1, 2}, pair[0], password)));
+      assertEquals(BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, err.getKind());
+      assertEquals("cmsSign.R2", err.getRule());
     }
   }
 
