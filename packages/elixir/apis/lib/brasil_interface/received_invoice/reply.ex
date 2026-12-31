@@ -13,6 +13,8 @@ defmodule BrasilInterface.ReceivedInvoice.Reply do
   @wsdl "http://www.portalfiscal.inf.br/nfe/wsdl/NFeDistribuicaoDFe"
   @nfe "http://www.portalfiscal.inf.br/nfe"
   @page_size 50
+  # receivedInvoice.R5
+  @max_tags 1_000
 
   @typedoc "The documents (none for 137 and 217) and the two positions, nil when they are not NSU."
   @type t :: %{
@@ -24,7 +26,7 @@ defmodule BrasilInterface.ReceivedInvoice.Reply do
   @doc "Reads a reply. `field` is the argument that the query is about."
   @spec read(map(), String.t(), String.t()) :: {:ok, t()} | {:error, Error.t()}
   def read(%{status: 200, text: text}, fun, field) do
-    root = Xml.parse(text)
+    root = Xml.parse(text, @max_tags)
     envelope = if Xml.named?(root, @soap, "Envelope"), do: root
 
     answer =

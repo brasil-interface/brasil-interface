@@ -18,14 +18,40 @@ defmodule BrasilInterface.Apis.Xml do
 
   @bom "\uFEFF"
 
-  @doc "The root, or nil when the text is not well-formed or has a DOCTYPE. One byte order mark at the start is skipped."
-  @spec parse(String.t()) :: t() | nil
-  def parse(text) do
-    text = String.replace_prefix(text, @bom, "")
+  # What an honest text never reaches, and a hostile one needs to take minutes.
+  @max_namespaces 1_000
+  @max_quotes 2_000
+  @max_depth 100
 
+  @doc """
+  The root, or nil when the text is not well-formed, has a DOCTYPE, or is over a limit: `max_tags` is how many `<`
+  it may have. One byte order mark at the start is skipped.
+  """
+  @spec parse(String.t(), pos_integer()) :: t() | nil
+  def parse(text, max_tags) do
+    text = String.replace_prefix(text, @bom, "")
     start = after_misc(text)
-    if not String.starts_with?(start, [@bom, "<!DOCTYPE"]), do: read(text)
+
+    if not String.starts_with?(start, [@bom, "<!DOCTYPE"]) and
+         within?(text, max_tags, @max_namespaces, @max_quotes),
+       do: read(text)
   end
+
+  # Counts down in the text itself, before the parser reads it, wherever they are. The quotes are the ones from
+  # one `<` to the next.
+  defp within?("<" <> rest, tags, namespaces, _quotes),
+    do: tags > 0 and within?(rest, tags - 1, namespaces, @max_quotes)
+
+  defp within?("xmlns" <> rest, tags, namespaces, quotes),
+    do: namespaces > 0 and within?(rest, tags, namespaces - 1, quotes)
+
+  defp within?(<<quote, rest::binary>>, tags, namespaces, quotes) when quote in [?", ?'],
+    do: quotes > 0 and within?(rest, tags, namespaces, quotes - 1)
+
+  defp within?(<<_byte, rest::binary>>, tags, namespaces, quotes),
+    do: within?(rest, tags, namespaces, quotes)
+
+  defp within?("", _tags, _namespaces, _quotes), do: true
 
   # With a byte order mark the parser reads UTF-8, whatever encoding the text declares.
   defp read(text) do
@@ -57,6 +83,10 @@ defmodule BrasilInterface.Apis.Xml do
   end
 
   # The state is the open elements, the last one first; then the root, or :bad.
+  defp event({:startElement, _uri, _name, _qualified, _attributes}, _place, open)
+       when length(open) == @max_depth,
+       do: :bad
+
   defp event({:startElement, uri, name, {prefix, _name}, attributes}, _place, open)
        when is_list(open) do
     unknown? = Enum.any?(attributes, fn {uri, prefix, _name, _value} -> unknown?(uri, prefix) end)

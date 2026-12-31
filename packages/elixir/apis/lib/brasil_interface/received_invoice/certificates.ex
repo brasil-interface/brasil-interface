@@ -97,8 +97,9 @@ defmodule BrasilInterface.ReceivedInvoice.Certificates do
   defp decoded(der), do: attempt(fn -> :public_key.pkix_decode_cert(der, :otp) end)
 
   # The blocks of a PEM; none when it is not text or a block does not start a line or does not end. The decoder
-  # skips such a block, and a chain would go without it.
+  # skips such a block, and a chain would go without it. Some editors put a U+FEFF at the start of a text.
   defp blocks(pem) when is_binary(pem) do
+    pem = String.replace_prefix(pem, "\uFEFF", "")
     begun = count(pem, ~r/-----BEGIN /)
 
     if begun == count(pem, ~r/^-----BEGIN /m) and begun == count(pem, ~r/-----END /),

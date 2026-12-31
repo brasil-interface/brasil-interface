@@ -139,13 +139,15 @@ defmodule BrasilInterface.Apis.Transport do
   end
 
   # Mint's own timeouts are 30 s by default, so they are off: the caller's kill at the deadline is the only
-  # one. The receive buffer is limited (DEC-370).
+  # one. The receive buffer is limited (DEC-370). A POST is two writes, and without nodelay the second one waits
+  # for the server to answer the first, 40 ms on Linux.
   defp options(transport_opts) do
     [
       mode: :passive,
       protocols: [:http1],
       transport_opts:
-        [timeout: :infinity, send_timeout: :infinity, recbuf: @recbuf] ++ transport_opts
+        [timeout: :infinity, send_timeout: :infinity, nodelay: true, recbuf: @recbuf] ++
+          transport_opts
     ]
   end
 

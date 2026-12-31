@@ -155,9 +155,21 @@ defmodule BrasilInterface.Apis.ReceivedInvoiceServer do
     pem_of(:Certificate, <<before::binary, Bitwise.bxor(byte, 1), rest::binary>>)
   end
 
+  # The PKCS 8 of the company with the first `from` changed to `to`.
+  defp changed_key(from, to) do
+    {:PrivateKeyInfo, der, _cipher} =
+      :public_key.pem_entry_encode(:PrivateKeyInfo, invented().company.key)
+
+    changed = String.replace(der, from, to, global: false)
+    assert changed != der
+    pem_of(:PrivateKeyInfo, changed)
+  end
+
   defp make_pems do
     all = invented()
     version = <<0xA0, 3, 2, 1, 2>>
+    <<most::binary-size(31), last>> = secret = elem(all.company.key, 2)
+    curve = <<0x2A, 0x86, 0x48, 0xCE, 0x3D, 3, 1>>
 
     Map.merge(@cases["pemTexts"], %{
       "root" => pem(all.root),
@@ -166,6 +178,9 @@ defmodule BrasilInterface.Apis.ReceivedInvoiceServer do
       "stranger" => pem(all.stranger),
       "serverRoot" => pem(all.server_root),
       "companyKey" => key_pem(all.company),
+      "damagedKey" =>
+        changed_key(<<4, 32>> <> secret, <<4, 32>> <> most <> <<Bitwise.bxor(last, 1)>>),
+      "badCurveKey" => changed_key(curve <> <<7>>, curve <> <<9>>),
       "strangerKey" => key_pem(all.stranger),
       "companyKeyEncrypted" => encrypted_pem(all.company),
       "rsaKey" => key_pem(%{key: rsa(2048)}),
@@ -296,12 +311,11 @@ defmodule BrasilInterface.Apis.ReceivedInvoiceServer do
 
   # What a call must give, with the text of each document in the place of "sent".
   @spec returns(map(), term()) :: term()
-  def returns(reply, %{"documents" => documents} = page) do
-    sent = Enum.zip_with(documents, reply["documents"] || [], &filled/2)
-    %{page | "documents" => sent}
-  end
+  def returns(%{"documents" => sent}, %{"documents" => documents} = page),
+    do: %{page | "documents" => Enum.zip_with(documents, sent, &filled/2)}
 
-  def returns(reply, %{} = document), do: filled(document, hd(reply["documents"]))
+  def returns(%{"documents" => [sent | _more]}, %{} = document), do: filled(document, sent)
+  # A reply that is a text has no document as sent.
   def returns(_reply, value), do: value
 
   defp filled(%{"xml" => "sent"} = document, sent), do: %{document | "xml" => text(sent)}

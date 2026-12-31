@@ -32,6 +32,8 @@ defmodule BrasilInterface.ReceivedInvoice.Document do
   @nfe "http://www.portalfiscal.inf.br/nfe"
   # After gzip (receivedInvoice.R4).
   @max_size 1024 * 1024
+  # receivedInvoice.R5
+  @max_tags 150_000
 
   # By the cStat of a protocol: MOC 7.0, Anexo I, 4.4.1 and 4.4.3.
   @protocol_status %{
@@ -52,7 +54,7 @@ defmodule BrasilInterface.ReceivedInvoice.Document do
   @spec read(Xml.t()) :: t()
   def read(zipped) do
     xml = unzipped(zipped.text)
-    document = content(xml && Xml.parse(xml))
+    document = content(xml && Xml.parse(xml, @max_tags))
 
     %{
       document

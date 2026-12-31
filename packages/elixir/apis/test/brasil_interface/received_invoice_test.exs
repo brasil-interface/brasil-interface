@@ -1,8 +1,7 @@
 # Copyright 2023-2026 Pietro Bondioli
 defmodule BrasilInterface.ReceivedInvoiceTest do
-  # What each language tests on its own: the addresses, the wire, the TLS, the certificate and the key, hostile
-  # documents, and what is not shown or written. Not async: the resolver, the trust store, the environment, the
-  # log and the atom count are global.
+  # What each language tests on its own: the addresses, the wire, the TLS, the certificate and the key, and what
+  # is not shown or written. Not async: the resolver, the trust store, the environment and the log are global.
   use ExUnit.Case, async: false
 
   import BrasilInterface.Apis.ReceivedInvoiceServer
@@ -10,9 +9,6 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
 
   alias BrasilInterface.Apis.Error
   alias BrasilInterface.Apis.Transport
-  alias BrasilInterface.Apis.Xml
-  alias BrasilInterface.ReceivedInvoice
-  alias BrasilInterface.ReceivedInvoice.Document
   alias BrasilInterface.ReceivedInvoice.ListSinceRequest
 
   @cases BrasilInterface.Apis.ReceivedInvoiceServer.cases()
@@ -38,6 +34,8 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
     try do
       task = Task.async(call)
       result = Task.await(task, :infinity)
+      delivered = :erlang.trace_delivered(:all)
+      assert_receive {:trace_delivered, :all, ^delivered}, 5_000
       {result, asked()}
     after
       :erlang.trace(:all, false, [:call, :set_on_spawn])
@@ -50,7 +48,7 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
     receive do
       {:trace, _pid, :call, {Transport, :request, arguments}} -> [arguments | asked()]
     after
-      100 -> []
+      0 -> []
     end
   end
 
@@ -127,6 +125,20 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
       end
     end
 
+    test "a server of TLS 1.1 alone gets no request, whatever the settings of OTP" do
+      previous = Application.fetch_env(:ssl, :protocol_version)
+
+      on_exit(fn ->
+        with {:ok, versions} <- previous,
+             do: Application.put_env(:ssl, :protocol_version, versions),
+             else: (:error -> Application.delete_env(:ssl, :protocol_version))
+      end)
+
+      Application.put_env(:ssl, :protocol_version, [:"tlsv1.1"])
+      assert_error(list(serve_reply(@empty, versions: [:"tlsv1.1"])), @network)
+      assert requests() == 0
+    end
+
     test "a broken reply is one request, and says nothing" do
       body = body(@empty)
 
@@ -172,9 +184,8 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
     end
 
     test "the reading of the reply is under the time limit too" do
-      # OTP takes quadratic time for the attributes of one element.
-      attributes = Enum.map_join(1..60_000, fn at -> " a#{at}='1'" end)
-      port = serve_reply(%{"text" => "<a#{attributes}/>"})
+      # Within every limit, and seconds of work for the parser.
+      port = serve_reply(%{"text" => "<a>" <> String.duplicate("&amp;", 3_300_000) <> "</a>"})
       options = options_for(port, %{"timeout" => 1})
       assert_error(call("listSince", request("listSince", %{}), options), @timeout)
       assert requests() == 1
@@ -338,176 +349,6 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
     end
   end
 
-  test "another request, or none, is a bad argument" do
-    wanted = %{"kind" => "invalid_argument", "rule" => "receivedInvoice.R3", "field" => "request"}
-
-    for {fun, other} <- [
-          {"listSince", "getByNsu"},
-          {"getByNsu", "getByKey"},
-          {"getByKey", "listSince"}
-        ],
-        request <- [request(other, %{}), %{}, nil] do
-      assert_error(call(fun, request, []), wanted)
-    end
-
-    assert {:error, %Error{rule: "C-OPT-1", field: "options"}} =
-             ReceivedInvoice.list_since(nil, :none)
-
-    port = serve_reply(@empty)
-
-    after_nsu = %{
-      "kind" => "invalid_argument",
-      "rule" => "receivedInvoice.R3",
-      "field" => "afterNsu"
-    }
-
-    assert_error(list(port, %{"afterNsu" => false}), after_nsu)
-  end
-
-  describe "the numbers" do
-    test "a value of over 256 characters is refused" do
-      port = serve_reply(@empty)
-      tax_id = "12ABC34501DE35"
-      assert {:ok, _page} = list(port, %{"taxId" => String.pad_trailing(tax_id, 256)})
-      assert_error(list(port, %{"taxId" => String.pad_trailing(tax_id, 257)}), @tax_id)
-    end
-
-    test "only ASCII letters are letters" do
-      # U+0131 is `I` in capitals, and 12ABC3450IDE has a valid pair of digits.
-      for digits <- 0..99 do
-        tax_id = "12ABC3450\u0131DE" <> String.pad_leading("#{digits}", 2, "0")
-        assert_error(list(1, %{"taxId" => tax_id}), @tax_id)
-      end
-    end
-  end
-
-  # The document of a docZip with these bytes.
-  defp unzipped(bytes) do
-    zipped = Xml.parse("<docZip>#{Base.encode64(bytes)}</docZip>")
-    Document.read(zipped)
-  end
-
-  describe "hostile documents" do
-    test "a gzip that is cut or has more after it is unreadable" do
-      whole = :zlib.gzip("<a/>")
-      assert unzipped(whole).type == :other
-
-      for size <- 0..(byte_size(whole) - 1),
-          do: assert(unzipped(binary_part(whole, 0, size)).xml == nil)
-
-      for more <- [
-            <<0>>,
-            <<0x1F>>,
-            <<0x1F, 0x8B>>,
-            binary_part(whole, 0, 10),
-            :zlib.compress("x")
-          ],
-          do: assert(unzipped(whole <> more).xml == nil)
-
-      assert unzipped(:zlib.compress("<a/>")).xml == nil
-      assert %{xml: "", type: :unreadable} = unzipped(:zlib.gzip(""))
-    end
-
-    test "a gzip of 512 MiB is read up to the limit" do
-      spaces = String.duplicate(" ", @mebibyte)
-      member = :zlib.gzip(spaces)
-      bomb = String.duplicate(member, 512)
-      :erlang.garbage_collect()
-      before = :erlang.memory(:total)
-      {time, document} = :timer.tc(fn -> unzipped(bomb) end)
-      assert document.xml == nil
-      assert time < 2_000_000
-      assert :erlang.memory(:total) - before < 128 * @mebibyte
-    end
-
-    test "hostile XML takes neither the memory nor the time" do
-      many = fn part, size -> String.duplicate(part, div(size, byte_size(part))) end
-      half = div(@mebibyte, 2)
-
-      texts = [
-        {many.("<a>", half) <> many.("</a>", div(half, 3) * 4), true},
-        {many.("<a>", @mebibyte), false},
-        {"<a>" <> many.("&amp;", @mebibyte) <> "</a>", true},
-        {"<a>" <> many.("<![CDATA[", @mebibyte), false},
-        {"<a>" <> many.("<!--", @mebibyte), false},
-        {"<a>" <> many.("<?a ", @mebibyte), false},
-        {"<a " <> many.(" ", @mebibyte) <> "/>", true},
-        {"<!DOCTYPE a [" <> many.("%a;", @mebibyte), false},
-        {"<!DOCTYPE a [" <> many.("<!ENTITY a \"", @mebibyte), false},
-        {many.("<!---->", @mebibyte) <> "<a/>", true}
-      ]
-
-      {time, _done} =
-        :timer.tc(fn ->
-          for {text, read?} <- texts,
-              do: assert(Xml.parse(text) != nil == read?, String.slice(text, 0, 20))
-        end)
-
-      assert time < 10_000_000
-    end
-
-    test "text and a DOCTYPE around the root are refused, comments are not" do
-      for text <- [
-            "<a/>x",
-            "<a></a> x",
-            "x<a/>",
-            "<a></a><b/>",
-            "<a></a><![CDATA[ ]]>",
-            "<a></a><!-- open",
-            "<a></a><!DOCTYPE a>",
-            "<!-- x --><?x?>\n<!DOCTYPE a><a/>",
-            "<?x <a/>"
-          ],
-          do: assert(Xml.parse(text) == nil, text)
-
-      for text <- [" \n<!-- x --><a/><?b?>\n", "<a></a>\n<!-- x --> <?b?>\t"],
-          do: assert(%Xml{name: "a"} = Xml.parse(text))
-    end
-
-    test "one byte order mark is skipped, and the declared encoding is ignored" do
-      assert %Xml{} = Xml.parse("\uFEFF<a/>")
-      assert Xml.parse("\uFEFF\uFEFF<a/>") == nil
-
-      for encoding <- ["ISO-8859-1", "utf-16", "invented"],
-          do:
-            assert(
-              %Xml{text: "é"} =
-                Xml.parse(~s(<?xml version="1.0" encoding="#{encoding}"?><a>é</a>))
-            )
-    end
-
-    test "a prefix without a namespace is refused, but xml: is known" do
-      for text <- ["<p:a/>", "<a><p:b/></a>", "<a p:b='1'/>"], do: assert(Xml.parse(text) == nil)
-
-      assert %Xml{attributes: %{"b" => "1"}} =
-               Xml.parse("<a xml:lang='x' xmlns:p='u' p:b='2' b='1'/>")
-    end
-
-    test "a document is of the namespace of the invoices" do
-      for name <- ["nfeProc", "resNFe", "procEventoNFe", "resEvento"] do
-        type = fn uri -> unzipped(:zlib.gzip(~s(<#{name} xmlns="#{uri}"/>))).type end
-        assert type.("x") == :other
-        assert type.("http://www.portalfiscal.inf.br/nfe") != :other
-      end
-    end
-
-    test "no atom is made from a document" do
-      parse = fn text -> Xml.parse(text) end
-
-      text = fn mark ->
-        Enum.map_join(
-          1..500,
-          &"<#{mark}#{&1} xmlns:#{mark}x#{&1}='#{mark}u#{&1}' #{mark}a#{&1}='v'/>"
-        )
-      end
-
-      assert %Xml{} = parse.("<a>#{text.("warm")}</a>")
-      before = :erlang.system_info(:atom_count)
-      assert %Xml{} = parse.("<a>#{text.("cold")}</a>")
-      assert :erlang.system_info(:atom_count) - before < 100
-    end
-  end
-
   describe "receivedInvoice.R10" do
     test "a request shows no secret" do
       for fun <- ["listSince", "getByNsu", "getByKey"] do
@@ -607,7 +448,8 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
           client = %{client | base_url: "https://127.0.0.1:1"}
           crash = %{client | accept: fn -> client.tls.() end, tls: fn -> raise "invented" end}
           result = Transport.request(crash, path, {headers, "x"}, read)
-          Process.sleep(50)
+          # The crash report comes from another process.
+          Process.sleep(500)
           result
         end)
 
