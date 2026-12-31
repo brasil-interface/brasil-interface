@@ -21,15 +21,19 @@ from cryptography.hazmat.primitives.serialization import (
     load_pem_private_key,
 )
 
-from brasil_interface_apis.errors import BrasilInterfaceApiError, bad_argument
+from brasil_interface_apis.errors import ApiErrorKind, BrasilInterfaceApiError, bad_argument
 
 _RULE: Final = "receivedInvoice.R2"
 _FDS: Final = "/dev/fd"
 
 
-def _read_or[T](refusal: BrasilInterfaceApiError, read: Callable[[], T]) -> T:
+def _read_or[T](
+    refusal: BrasilInterfaceApiError,
+    read: Callable[[], T],
+    *errors: type[Exception],
+) -> T:
     """Return what `read` gives, or raise the refusal alone: the first error may quote the text."""
-    with contextlib.suppress(ValueError, TypeError, UnsupportedAlgorithm, ssl.SSLError):
+    with contextlib.suppress(*(errors or (ValueError, TypeError, UnsupportedAlgorithm))):
         return read()
     raise refusal
 
@@ -84,20 +88,19 @@ def _feed(end: int, content: bytes) -> None:
         pipe.write(content)
 
 
-@contextlib.contextmanager
-def _path_of(content: bytes) -> Generator[str]:
-    """Give a path to read this content from: Python loads a client certificate only by a path.
+def _has_paths_of_pipes() -> bool:
+    """Return whether an open pipe has a path here. On Windows, and some BSD, it has none."""
+    ends = os.pipe()
+    try:
+        return Path(_FDS, str(ends[0])).exists()
+    finally:
+        for end in ends:
+            os.close(end)
 
-    It is a pipe, so nothing is written to a disk (receivedInvoice.R10). A platform with no
-    /dev/fd, as Windows, gets a file only this user can read, removed right after.
-    """
-    if not Path(_FDS).is_dir():
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder, "pem")
-            path.touch(0o600)
-            path.write_bytes(content)
-            yield str(path)
-        return
+
+@contextlib.contextmanager
+def _pipe_of(content: bytes) -> Generator[str]:
+    """Give the path of a pipe with this content, so nothing is on a disk (receivedInvoice.R10)."""
     reader, writer = os.pipe()
     # In a thread: a long chain does not fit in the pipe, and would wait for the reader for ever.
     thread = threading.Thread(target=_feed, args=(writer, content), daemon=True)
@@ -107,6 +110,16 @@ def _path_of(content: bytes) -> Generator[str]:
     finally:
         os.close(reader)
         thread.join()
+
+
+@contextlib.contextmanager
+def _file_of(content: bytes) -> Generator[str]:
+    """Give the path of a file that only this user can read, and remove it right after."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder, "pem")
+        path.touch(0o600)
+        path.write_bytes(content)
+        yield str(path)
 
 
 def context_of(
@@ -137,11 +150,16 @@ def context_of(
     )
 
     def load() -> None:
-        """Give both to the TLS."""
-        with _path_of(_pem_of(certificates)) as chain, _path_of(locked) as own:
+        """Give both to the TLS. Python takes a client certificate only by a path."""
+        path_of = _pipe_of if _has_paths_of_pipes() else _file_of
+        with path_of(_pem_of(certificates)) as chain, path_of(locked) as own:
             context.load_cert_chain(chain, own, password)
 
     # The two are a pair, so what the TLS can still refuse is the certificate, as one too weak.
     what = "certificatePem has a certificate that the TLS refuses"
-    _read_or(bad_argument(fn, "certificatePem", _RULE, what), load)
+    refusal = bad_argument(fn, "certificatePem", _RULE, what)
+    # No pipe and no file can be made: no TLS (C-ERR-2, C-ERR-6).
+    kind = ApiErrorKind.NETWORK
+    failure = BrasilInterfaceApiError(kind, fn, f"{fn}: {kind}", rule="C-ERR-2")
+    _read_or(failure, lambda: _read_or(refusal, load, ssl.SSLError), OSError)
     return context

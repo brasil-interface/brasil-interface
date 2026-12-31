@@ -251,6 +251,21 @@ def test_a_platform_without_pipes_gets_a_private_file(
     assert len(tax_authority.seen) == int(good)
 
 
+def test_no_room_for_a_pipe_or_a_file_is_network(
+    tax_authority: FakeServer,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Only the error of the package leaves a function (C-ERR-6)."""
+
+    def full() -> NoReturn:
+        """Fail as a process with too many open files does."""
+        raise OSError
+
+    monkeypatch.setattr(f"{MODULE}.os.pipe", full)
+    check_error(refused(lambda: call(LIST, tax_authority.base_url)), NETWORK)
+    assert tax_authority.seen == []
+
+
 def _leave_early(_real: Load, given: list[Any]) -> None:
     """Read a little of the chain and refuse it, as the TLS does with a certificate too weak."""
     with Path(given[1]).open("rb", buffering=0) as chain:
