@@ -16,7 +16,7 @@ internal static class Xml
         using var reader = XmlReader.Create(source, Closed);
         try
         {
-            return XDocument.Load(reader, LoadOptions.PreserveWhitespace).Root;
+            return XDocument.Load(reader).Root;
         }
         catch (XmlException)
         {

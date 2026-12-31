@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import br.com.brasilinterface.apis.ReceivedInvoiceServer.Seen;
 import java.io.ByteArrayOutputStream;
+import java.io.OutputStream;
 import java.io.PrintStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -30,6 +31,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyPair;
+import java.security.KeyStore;
 import java.security.cert.X509Certificate;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -131,6 +133,44 @@ class ReceivedInvoiceTest {
       assertEquals("HTTPS", via.sslParameters().getEndpointIdentificationAlgorithm());
       assertArrayEquals(new String[] {"TLSv1.3", "TLSv1.2"}, via.sslParameters().getProtocols());
       assertSame(HttpClient.Builder.NO_PROXY, via.proxy().orElseThrow());
+    }
+  }
+
+  /** With no root of its own, the call trusts what the platform does: here, the fake server. */
+  @Test
+  void trustsWhatThePlatformTrusts(@TempDir Path folder) throws Exception {
+    Path file = folder.resolve("roots.p12");
+    KeyStore store = KeyStore.getInstance("PKCS12");
+    store.load(null, null);
+    store.setCertificateEntry("root", SERVER_ROOT.certificate());
+    try (OutputStream out = Files.newOutputStream(file)) {
+      store.store(out, "invented".toCharArray());
+    }
+    Map<String, String> usual = new HashMap<>();
+    Map<String, String> roots =
+        Map.of("trustStore", file.toString(), "trustStorePassword", "invented");
+    roots.forEach(
+        (name, value) -> usual.put(name, System.setProperty("javax.net.ssl." + name, value)));
+    try {
+      var field = new ReceivedInvoiceTls.Field("fn", "certificatePem", "receivedInvoice.R2");
+      var key = COMPANY.keys().getPrivate();
+      SSLContext platform =
+          ReceivedInvoiceTls.contextOf(
+              field, List.of(COMPANY.certificate(), MIDDLE.certificate()), key, List.of());
+      var client =
+          Http.clientOf("fn", "", ClientOptions.builder().baseUrl(server.baseUrl()).build());
+      var send = new Http.Send("/", new Http.Form("", Map.of(), true), Http.MEBIBYTE);
+      try (var via = ReceivedInvoiceTls.clientOf(platform)) {
+        assertEquals(200, Http.request(via, client, send).status());
+      }
+    } finally {
+      usual.forEach(
+          (name, value) -> {
+            System.clearProperty("javax.net.ssl." + name);
+            if (value != null) {
+              System.setProperty("javax.net.ssl." + name, value);
+            }
+          });
     }
   }
 
