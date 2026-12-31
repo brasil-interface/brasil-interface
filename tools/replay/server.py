@@ -168,6 +168,8 @@ class Handler(BaseHTTPRequestHandler):
         for name, value in response.get("headers", {}).items():
             self.send_header(name, header_value(value))
         self.send_header("content-length", str(len(payload)))
+        # The server closes after each reply. Unsaid, a client may send its next POST on the dead connection.
+        self.send_header("connection", "close")
         self.end_headers()
         self.wfile.write(payload)
 
