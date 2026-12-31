@@ -16,27 +16,18 @@ defmodule BrasilInterface.Camara.DeputySummary do
           email: String.t() | nil
         }
 
-  @max_id 9_007_199_254_740_991
-
   @spec read(String.t(), map()) :: t()
   def read(fun, raw) do
     map = Shape.object(fun, raw)
 
     %__MODULE__{
-      id: req_int(fun, map, "id", 1),
+      id: Shape.whole(fun, map, "id", 1),
       name: Shape.text(fun, map, "nome"),
       party: Shape.text(fun, map, "siglaPartido"),
       uf: Shape.text(fun, map, "siglaUf"),
-      legislature: req_int(fun, map, "idLegislatura", 0),
+      legislature: Shape.whole(fun, map, "idLegislatura", 0),
       photo: Shape.optional_text(fun, map, "urlFoto"),
       email: Shape.optional_text(fun, map, "email")
     }
-  end
-
-  defp req_int(fun, map, key, lo) do
-    case Map.fetch(map, key) do
-      {:ok, v} when is_integer(v) and v >= lo and v <= @max_id -> v
-      _other -> raise Shape.mismatch(fun)
-    end
   end
 end

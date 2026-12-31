@@ -127,14 +127,14 @@ struct Envelope<T> {
 
 #[derive(Deserialize)]
 struct RawDeputySummary {
-    id: i64,
+    id: Box<RawValue>,
     nome: String,
     #[serde(rename = "siglaPartido")]
     sigla_partido: String,
     #[serde(rename = "siglaUf")]
     sigla_uf: String,
     #[serde(rename = "idLegislatura")]
-    id_legislatura: i64,
+    id_legislatura: Box<RawValue>,
     #[serde(rename = "urlFoto")]
     url_foto: Box<RawValue>,
     email: Box<RawValue>,
@@ -153,7 +153,7 @@ struct RawDeputyStatus {
     #[serde(rename = "siglaUf")]
     sigla_uf: String,
     #[serde(rename = "idLegislatura")]
-    id_legislatura: i64,
+    id_legislatura: Box<RawValue>,
     situacao: Box<RawValue>,
     email: Box<RawValue>,
     #[serde(rename = "urlFoto")]
@@ -163,7 +163,7 @@ struct RawDeputyStatus {
 
 #[derive(Deserialize)]
 struct RawDeputy {
-    id: i64,
+    id: Box<RawValue>,
     #[serde(rename = "nomeCivil")]
     nome_civil: String,
     #[serde(rename = "ultimoStatus")]
@@ -179,13 +179,13 @@ struct RawDeputy {
 
 #[derive(Deserialize)]
 struct RawBillSummary {
-    id: i64,
+    id: Box<RawValue>,
     #[serde(rename = "siglaTipo")]
     sigla_tipo: String,
     #[serde(rename = "codTipo")]
-    cod_tipo: i64,
-    numero: i64,
-    ano: i64,
+    cod_tipo: Box<RawValue>,
+    numero: Box<RawValue>,
+    ano: Box<RawValue>,
     ementa: String,
     #[serde(rename = "dataApresentacao")]
     data_apresentacao: Box<RawValue>,
@@ -201,13 +201,13 @@ struct RawBillStatus {
 
 #[derive(Deserialize)]
 struct RawBill {
-    id: i64,
+    id: Box<RawValue>,
     #[serde(rename = "siglaTipo")]
     sigla_tipo: String,
     #[serde(rename = "codTipo")]
-    cod_tipo: i64,
-    numero: i64,
-    ano: i64,
+    cod_tipo: Box<RawValue>,
+    numero: Box<RawValue>,
+    ano: Box<RawValue>,
     ementa: String,
     #[serde(rename = "dataApresentacao")]
     data_apresentacao: Box<RawValue>,
@@ -265,8 +265,9 @@ fn check_bill_type(function: &'static str, value: &str) -> Result<String, ApiErr
     Ok(upper)
 }
 
-fn check_int_field(client: &Client, value: i64, lo: i64) -> Result<i64, ApiError> {
-    if !(lo..=MAX_ID).contains(&value) {
+fn check_int_field(client: &Client, raw: &RawValue, lo: i64) -> Result<i64, ApiError> {
+    let value = text::whole(client, raw)?;
+    if value < lo {
         return Err(client.error(ApiErrorKind::Upstream, "integer out of range"));
     }
     Ok(value)
@@ -274,11 +275,11 @@ fn check_int_field(client: &Client, value: i64, lo: i64) -> Result<i64, ApiError
 
 fn deputy_summary(client: &Client, r: RawDeputySummary) -> Result<DeputySummary, ApiError> {
     Ok(DeputySummary {
-        id: check_int_field(client, r.id, 1)?,
+        id: check_int_field(client, &r.id, 1)?,
         name: r.nome,
         party: r.sigla_partido,
         uf: r.sigla_uf,
-        legislature: check_int_field(client, r.id_legislatura, 0)?,
+        legislature: check_int_field(client, &r.id_legislatura, 0)?,
         photo: text::optional_text(client, &r.url_foto)?,
         email: text::optional_text(client, &r.email)?,
     })
@@ -298,12 +299,12 @@ fn deputy_detail(client: &Client, r: RawDeputy) -> Result<Deputy, ApiError> {
         email = text::optional_text(client, &cab.email)?;
     }
     Ok(Deputy {
-        id: check_int_field(client, r.id, 1)?,
+        id: check_int_field(client, &r.id, 1)?,
         name: s.nome,
         civil_name: r.nome_civil,
         party: s.sigla_partido,
         uf: s.sigla_uf,
-        legislature: check_int_field(client, s.id_legislatura, 0)?,
+        legislature: check_int_field(client, &s.id_legislatura, 0)?,
         status: text::optional_text(client, &s.situacao)?,
         email,
         photo: text::optional_text(client, &s.url_foto)?,
@@ -316,11 +317,11 @@ fn deputy_detail(client: &Client, r: RawDeputy) -> Result<Deputy, ApiError> {
 
 fn bill_summary(client: &Client, r: RawBillSummary) -> Result<BillSummary, ApiError> {
     Ok(BillSummary {
-        id: check_int_field(client, r.id, 1)?,
+        id: check_int_field(client, &r.id, 1)?,
         bill_type: r.sigla_tipo,
-        type_code: check_int_field(client, r.cod_tipo, 0)?,
-        number: check_int_field(client, r.numero, 0)?,
-        year: check_int_field(client, r.ano, 0)?,
+        type_code: check_int_field(client, &r.cod_tipo, 0)?,
+        number: check_int_field(client, &r.numero, 0)?,
+        year: check_int_field(client, &r.ano, 0)?,
         summary: r.ementa,
         presented_at: text::optional_text(client, &r.data_apresentacao)?,
     })
@@ -340,11 +341,11 @@ fn bill_detail(client: &Client, r: RawBill) -> Result<Bill, ApiError> {
         None => (None, None),
     };
     Ok(Bill {
-        id: check_int_field(client, r.id, 1)?,
+        id: check_int_field(client, &r.id, 1)?,
         bill_type: r.sigla_tipo,
-        type_code: check_int_field(client, r.cod_tipo, 0)?,
-        number: check_int_field(client, r.numero, 0)?,
-        year: check_int_field(client, r.ano, 0)?,
+        type_code: check_int_field(client, &r.cod_tipo, 0)?,
+        number: check_int_field(client, &r.numero, 0)?,
+        year: check_int_field(client, &r.ano, 0)?,
         summary: r.ementa,
         presented_at: text::optional_text(client, &r.data_apresentacao)?,
         type_description: text::optional_text(client, &r.descricao_tipo)?,

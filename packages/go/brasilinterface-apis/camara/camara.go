@@ -12,6 +12,7 @@ import (
 
 	apis "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/client"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/jsonnum"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/strictjson"
 )
 
@@ -107,10 +108,8 @@ func (r *reader) optText(raw json.RawMessage) *string {
 }
 
 func (r *reader) intRange(raw json.RawMessage, lo int64) int64 {
-	var n int64
-	ok := len(raw) > 0 && raw[0] >= '0' && raw[0] <= '9' && strictjson.Unmarshal(raw, &n) == nil &&
-		n >= lo && n <= maxID
-	r.ok = r.ok && ok
+	n, ok := jsonnum.Count(raw)
+	r.ok = r.ok && ok && n >= lo
 	return n
 }
 

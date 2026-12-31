@@ -85,7 +85,7 @@ public final class Camara {
     if (reply.status() == 404) {
       throw Http.notFound(fn, "camara.R8");
     }
-    return new Item(fn, Json.parseOrNone(reply.text()))
+    return new Item(fn, Json.parseKeepingNumbers(reply.text()))
         .items("dados").stream().map(Camara::deputySummaryOf).toList();
   }
 
@@ -103,7 +103,7 @@ public final class Camara {
     if (reply.status() == 404) {
       return Optional.empty();
     }
-    return Optional.of(deputyOf(new Item(fn, Json.parseOrNone(reply.text())).item("dados")));
+    return Optional.of(deputyOf(new Item(fn, Json.parseKeepingNumbers(reply.text())).item("dados")));
   }
 
   /** List one page of legislative bills by type code, year and page (up to 100 per call). */
@@ -131,7 +131,7 @@ public final class Camara {
     if (reply.status() == 404) {
       throw Http.notFound(fn, "camara.R8");
     }
-    Item root = new Item(fn, Json.parseOrNone(reply.text()));
+    Item root = new Item(fn, Json.parseKeepingNumbers(reply.text()));
     List<BillSummary> items = root.items("dados").stream().map(Camara::billSummaryOf).toList();
     boolean hasMore = false;
     for (Item link : root.items("links")) {
@@ -156,7 +156,7 @@ public final class Camara {
     if (reply.status() == 404) {
       return Optional.empty();
     }
-    return Optional.of(billOf(new Item(fn, Json.parseOrNone(reply.text())).item("dados")));
+    return Optional.of(billOf(new Item(fn, Json.parseKeepingNumbers(reply.text())).item("dados")));
   }
 
   private static long checkIntArg(
@@ -183,7 +183,7 @@ public final class Camara {
   }
 
   private static long reqInt(String fn, Item row, String name, long lo) {
-    long value = row.unsignedLong(name);
+    long value = row.optWhole(name).orElseThrow(() -> Http.mismatch(fn));
     if (value < lo) {
       throw Http.mismatch(fn);
     }
