@@ -123,6 +123,15 @@ def with_name(d: model.Domain, f: model.Function, o: model.Option) -> str:
 def option_lines(d: model.Domain, f: model.Function) -> list[str]:
     """Return the statements that read the options into opts and return on an error. Each option is read in turn."""
     fail = ["if err != nil {", "return nil, err", "}"]
+    if f.id in ADDED_OPTIONS:
+        return [
+            line
+            for o in f.options
+            for line in (
+                f'{names.camel(o.name)}, has{names.pascal(o.name)}, err := optionText(o, "{o.name}", ruleOptionValue)',
+                *fail,
+            )
+        ]
     if d.package == "apis":
         if own_options(f):
             fn = f"{names.camel(f.op)}Opts" if sum(1 for g in d.functions if own_options(g)) > 1 else f"{pkg(d)}Opts"
@@ -149,22 +158,29 @@ def option_lines(d: model.Domain, f: model.Function) -> list[str]:
     return out
 
 
+def call_lines(d: model.Domain, f: model.Function, args: list[str]) -> list[str]:
+    """Return the statements that call the function and return its result."""
+    name = f"{pkg(d)}.{names.pascal(f.op)}"
+    if f.id in ADDED_OPTIONS:
+        out: list[str] = []
+        for o in f.options:
+            own = f"{name}{names.pascal(o.name)}({', '.join([*args, names.camel(o.name)])})"
+            out += [f"if has{names.pascal(o.name)} {{", f"return {own}", "}"]
+        return [*out, f"return {name}({', '.join(args)}), nil"]
+    call = f"{name}({', '.join([*args, 'opts...'] if f.options else args)})"
+    results = result_types(d, f)
+    if results[-1] == "bool" and len(results) > 1:
+        return [f"v, ok := {call}", "if !ok {", "return nil, nil", "}", "return v, nil"]
+    return [f"return {call}" if f.can_fail else f"return {call}, nil"]
+
+
 def adapter(d: model.Domain, f: model.Function) -> list[str]:
     """Return one registry entry: read the options, read each argument, call."""
     out = [
         f'"{f.id}": func({"a" if f.params else "_"} []any, {"o" if f.options else "_"} map[string]any) (any, error) {{'
     ]
     args = ["context.Background()"] if d.package == "apis" else []
-    added = f.id in ADDED_OPTIONS
-    for o in f.options if added else []:
-        name = names.camel(o.name)
-        out += [
-            f'{name}, has{names.pascal(o.name)}, err := optionText(o, "{o.name}", ruleOptionValue)',
-            "if err != nil {",
-            "return nil, err",
-            "}",
-        ]
-    if f.options and not added:
+    if f.options:
         out += option_lines(d, f)
     for i, p in enumerate(f.params):
         go = param_type(d, p["type"])
@@ -192,20 +208,7 @@ def adapter(d: model.Domain, f: model.Function) -> list[str]:
             "}",
         ]
         args.append(f"{'&' if ptr else ''}v{i}")
-    if f.options and not added:
-        args.append("opts...")
-    call = f"{pkg(d)}.{names.pascal(f.op)}({', '.join(args)})"
-    if added:
-        for o in f.options:
-            own = f"{pkg(d)}.{names.pascal(f.op)}{names.pascal(o.name)}({', '.join([*args, names.camel(o.name)])})"
-            out += [f"if has{names.pascal(o.name)} {{", f"return {own}", "}"]
-        return [*out, f"return {call}, nil", "},"]
-    results = result_types(d, f)
-    if results[-1] == "bool" and len(results) > 1:
-        out += [f"v, ok := {call}", "if !ok {", "return nil, nil", "}", "return v, nil"]
-    else:
-        out.append(f"return {call}" if f.can_fail else f"return {call}, nil")
-    return [*out, "},"]
+    return [*out, *call_lines(d, f, args), "},"]
 
 
 def record_var(record: str) -> str:

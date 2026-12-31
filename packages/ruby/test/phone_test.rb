@@ -125,13 +125,13 @@ class PhoneTest < Minitest::Test
     [["11 6333-3333", true, false], ["11 79999-9999", true, false], ["11 70099-9999", true, true], ["11 66666-6666", false, true]].each do |value, before, after|
       assert_equal before, Phone.valid?(value, as_of: "2027-02-28"), value
       assert_equal after, Phone.valid?(value, as_of: "2027-03-01"), value
-      assert Phone.valid?(value), value
+      assert Phone.valid?(value)
     end
   end
 
   def test_a_bad_as_of_is_invalid_argument_for_any_value
-    assert_error(:invalid_argument, "phone.isValid", "C-OPT-2") { Phone.valid?("", as_of: "2027-02-30") }
-    assert_error(:invalid_argument, "phone.isValidLandline", "C-OPT-2") { Phone.valid_landline?("", as_of: "2027-02-30") }
-    assert_error(:invalid_argument, "phone.isValidMobile", "C-OPT-2") { Phone.valid_mobile?("", as_of: "2027-02-30") }
+    assert_error(:invalid_argument, "phone.isValid", "C-OPT-2", field: "asOf") { Phone.valid?("", as_of: "2027-02-30") }
+    assert_error(:invalid_argument, "phone.isValidLandline", "C-OPT-2", field: "asOf") { Phone.valid_landline?("", as_of: "2027-02-30") }
+    assert_error(:invalid_argument, "phone.isValidMobile", "C-OPT-2", field: "asOf") { Phone.valid_mobile?("", as_of: "2027-02-30") }
   end
 end

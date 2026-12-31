@@ -14,6 +14,7 @@ import (
 const (
 	mobileMasked = "11 99999-9999"
 	plusMobile   = "+55 11 99999-9999"
+	noPrefix     = "11 55555-5555"
 )
 
 // wantInvalidInput fails the test unless err is invalid_input for fn, naming rule.
@@ -39,7 +40,7 @@ func TestIsValid(t *testing.T) {
 		}
 	}
 	for _, v := range []string{
-		"", "1133333", "+5511999999999", plusMobile, "1199999999", "11 55555-5555",
+		"", "1133333", "+5511999999999", plusMobile, "1199999999", noPrefix,
 		"00 33333333", "11 1111-1111", "１１ 3333-3333", strings.Repeat("1", 257),
 	} {
 		if phone.IsValid(v) {
@@ -71,7 +72,7 @@ func TestFormatNamesTheRule(t *testing.T) {
 		{plusMobile, "phone.R2"},
 		{"1133333", "phone.R1"},
 		{strings.Repeat("1", 257), "phone.R1"},
-		{"11 55555-5555", "phone.R4"},
+		{noPrefix, "phone.R4"},
 		{"1199999999", "phone.R5"},
 	} {
 		_, err := phone.Format(tc.value)
@@ -142,7 +143,7 @@ func TestIsValidLandlineAndMobile(t *testing.T) {
 		{"11999999999", false, true},
 		{"", false, false},
 		{"1199999999", false, false},
-		{"11 55555-5555", false, false},
+		{noPrefix, false, false},
 		{"00 33333333", false, false},
 		{plusMobile, false, false},
 	} {
@@ -191,7 +192,7 @@ func TestParseNamesTheRule(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct{ value, rule string }{
 		{plusMobile, "phone.R2"},
-		{"11 55555-5555", "phone.R4"},
+		{noPrefix, "phone.R4"},
 		{"1199999999", "phone.R5"},
 	} {
 		_, err := phone.Parse(tc.value)
@@ -229,15 +230,21 @@ func TestAsOfRefusesABadDateForAnyValue(t *testing.T) {
 		"phone.isValidLandline": phone.IsValidLandlineAsOf,
 		"phone.isValidMobile":   phone.IsValidMobileAsOf,
 	} {
-		for _, date := range []string{"", "2027-02-30"} {
-			_, err := check("", date)
-			var lib *brasilinterface.Error
-			if !errors.As(err, &lib) {
-				t.Fatalf("%s: error = %v, want a *brasilinterface.Error", fn, err)
-			}
-			if lib.Kind != brasilinterface.KindInvalidArgument || lib.Function != fn || lib.Field != "asOf" {
-				t.Errorf("%s: error = %+v, want invalid_argument for asOf", fn, lib)
-			}
-		}
+		_, errEmpty := check("", "")
+		wantBadDate(t, errEmpty, fn)
+		_, errDay := check("", "2027-02-30")
+		wantBadDate(t, errDay, fn)
+	}
+}
+
+// wantBadDate fails the test unless err is invalid_argument for the date of fn.
+func wantBadDate(t *testing.T, err error, fn string) {
+	t.Helper()
+	var lib *brasilinterface.Error
+	if !errors.As(err, &lib) {
+		t.Fatalf("%s: error = %v, want a *brasilinterface.Error", fn, err)
+	}
+	if lib.Kind != brasilinterface.KindInvalidArgument || lib.Function != fn || lib.Field != "asOf" {
+		t.Errorf("%s: error = %+v, want invalid_argument for asOf", fn, lib)
 	}
 }

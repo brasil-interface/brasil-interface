@@ -88,7 +88,7 @@ module BrasilInterface
     def kind_of_subscriber(s, date = nil)
       row = Tables::PHONE_SUBSCRIBERS.find do |kind, prefix, from, till|
         (kind == "landline") == (s.length == 10) && s[2..].to_s.start_with?(prefix.to_s) &&
-          (date.nil? || ((from || date) <= date && date <= (till || date)))
+          (date.nil? || date.between?(from || date, till || date))
       end
       row&.first
     end

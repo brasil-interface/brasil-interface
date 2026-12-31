@@ -311,7 +311,7 @@ public final class Phone {
    */
   private static Optional<String> kindOf(String s, Optional<String> date) {
     return SUBSCRIBERS.stream()
-        .filter(row -> row[0].equals(LANDLINE) == (s.length() == 10) && s.startsWith(row[1], 2))
+        .filter(row -> LANDLINE.equals(row[0]) == (s.length() == 10) && s.startsWith(row[1], 2))
         .filter(row -> date.isEmpty() || holds(row, date.get()))
         .map(row -> row[0])
         .findFirst();

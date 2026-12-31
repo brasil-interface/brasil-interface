@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
@@ -226,7 +227,7 @@ class PhoneTest {
     BrasilInterfaceException e = assertThrows(BrasilInterfaceException.class, call::run);
     assertEquals(ErrorKind.INVALID_ARGUMENT, e.getKind());
     assertEquals(fn, e.getFunction());
-    assertEquals("asOf", e.getField());
+    assertEquals(Optional.of("asOf"), e.getField());
     assertEquals("C-OPT-2", e.getRule());
   }
 
