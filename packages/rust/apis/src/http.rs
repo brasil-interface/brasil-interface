@@ -298,6 +298,12 @@ impl Client {
         })
     }
 
+    /// As [`Client::read`], for a type that holds `serde_json::Value`.
+    pub fn read_untyped<T: DeserializeOwned>(&self, body: &str) -> Result<T, ApiError> {
+        strict_json::from_str_untyped(body)
+            .map_err(|_| self.error(ApiErrorKind::Upstream, "the reply has an unknown shape"))
+    }
+
     /// GET, then the body of a 2xx reply. A 404 is `NotFound` under C-ERR-2.
     pub fn get_body(&self, path: &str, refusal: Option<Refusal>) -> Result<String, ApiError> {
         self.get_body_or_404(path, refusal, "C-ERR-2")

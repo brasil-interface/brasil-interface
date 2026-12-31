@@ -52,7 +52,13 @@ type inner struct {
 	ID int `json:"id"`
 }
 
+type embedded struct {
+	Code *int `json:"code"`
+}
+
 type item struct {
+	embedded
+
 	Name  *string         `json:"nome"`
 	Raw   json.RawMessage `json:"raw"`
 	Inner inner           `json:"inner"`
@@ -63,12 +69,13 @@ type item struct {
 func TestKeysMatchInTheirOwnCase(t *testing.T) {
 	t.Parallel()
 	body := `[{"nome": "a", "NOME": "b", "\u004eome": "c", "raw": {"NOME": [1, "x"]}, "inner": {"ID": 1, "id": 2},` +
-		` "Inner": null, "plain": 3, "other": {"nome": {}}}]`
+		` "Inner": null, "plain": 3, "code": 4, "CODE": 5, "other": {"nome": {}}}]`
 	var got []item
 	if err := strictjson.Unmarshal([]byte(body), &got); err != nil {
 		t.Fatal(err)
 	}
-	if v := got[0]; *v.Name != "a" || string(v.Raw) != `{"NOME": [1, "x"]}` || v.Inner.ID != 2 || v.Plain != 0 {
+	v := got[0]
+	if *v.Code != 4 || *v.Name != "a" || string(v.Raw) != `{"NOME": [1, "x"]}` || v.Inner.ID != 2 || v.Plain != 0 {
 		t.Errorf("read %+v", v)
 	}
 	var byKey map[string]item

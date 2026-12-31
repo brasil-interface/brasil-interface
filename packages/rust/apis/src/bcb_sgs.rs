@@ -65,7 +65,7 @@ fn windows(mut start: i64, end: i64) -> Vec<(i64, i64)> {
 fn window_points(client: &Client, path: &str) -> Result<Vec<SeriesPoint>, ApiError> {
     let reply = client.get(path, None)?;
     if reply.not_found {
-        let body: Value = strict_json::from_str(&reply.body).unwrap_or_default();
+        let body: Value = strict_json::from_str_untyped(&reply.body).unwrap_or_default();
         return if body.get("erro").is_some_and(Value::is_object) {
             Ok(Vec::new())
         } else {

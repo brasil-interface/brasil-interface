@@ -201,6 +201,126 @@
           }
         }
       }
+    ],
+    "getBill-x002": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"dados\":{\"Id\":2196833,\"uri\":\"https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833\",\"siglaTipo\":\"PEC\",\"codTipo\":136,\"numero\":45,\"ano\":2019,\"ementa\":\"Altera o Sistema Tributário Nacional e dá outras providências.\\r\\n\\r\\nNOVA EMENTA: Altera o Sistema Tributário Nacional.\",\"dataApresentacao\":\"2019-04-03T21:31\",\"uriOrgaoNumerador\":\"https://dadosabertos.camara.leg.br/api/v2/orgaos/2003\",\"statusProposicao\":{\"dataHora\":\"2023-12-15T11:40\",\"sequencia\":394,\"siglaOrgao\":\"MESA\",\"uriOrgao\":\"https://dadosabertos.camara.leg.br/api/v2/orgaos/4\",\"uriUltimoRelator\":\"https://dadosabertos.camara.leg.br/api/v2/deputados/160527\",\"regime\":\"Especial (Art. 202 c/c 191, I, RICD)\",\"descricaoTramitacao\":\"Apresentação de Requerimento\",\"codTipoTramitacao\":\"194\",\"descricaoSituacao\":\"Transformado em Norma Jurídica\",\"codSituacao\":1140,\"despacho\":\"Apresentação do REQ n. 4314/2023 (Requerimento de Quebra de Interstício para Inclusão de Matéria na Ordem do Dia), pelo Deputado Zeca Dirceu (PT/PR -Fdr PT-PCdoB-PV) e outros, que \\\"Quebra de Interstício entre turnos - PEC 45/2019\\\".\",\"url\":null,\"ambito\":\"Regimental\",\"apreciacao\":\"Proposição Sujeita à Apreciação do Plenário\"},\"uriAutores\":\"https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833/autores\",\"descricaoTipo\":\"Proposta de Emenda à Constituição\",\"ementaDetalhada\":\"\",\"keywords\":\"Constituição Federal (1988), alteração, Sistema Tributário Nacional, criação, Imposto sobre bens e serviços (IBS), Imposto único, Unificação, Imposto sobre Produtos Industrializados (IPI), Programa de Integração Social (PIS),  Imposto sobre Operações relativas à Circulação de Mercadorias e sobre Prestações de Serviços de Transporte Interestadual e Intermunicipal e de Comunicação (ICMS), Imposto sobre Serviços de Qualquer Natureza (ISS), Contribuição para Financiamento da Seguridade Social (Cofins), diretrizes. _Reforma tributária, tributação.\",\"uriPropPrincipal\":null,\"uriPropAnterior\":null,\"uriPropPosterior\":null,\"urlInteiroTeor\":\"https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1728369\",\"urnFinal\":null,\"texto\":null,\"justificativa\":null},\"links\":[{\"rel\":\"self\",\"href\":\"https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833\"}]}"
+        }
+      }
+    ],
+    "getBill-x003": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"dados\":{\"id\":2196833,\"uri\":\"https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833\",\"siglaTipo\":\"PEC\",\"codTipo\":136,\"numero\":45,\"ano\":2019,\"ementa\":\"Altera o Sistema Tributário Nacional e dá outras providências.\\r\\n\\r\\nNOVA EMENTA: Altera o Sistema Tributário Nacional.\",\"dataApresentacao\":\"2019-04-03T21:31\",\"uriOrgaoNumerador\":\"https://dadosabertos.camara.leg.br/api/v2/orgaos/2003\",\"statusProposicao\":{\"dataHora\":\"2023-12-15T11:40\",\"sequencia\":394,\"siglaOrgao\":\"MESA\",\"uriOrgao\":\"https://dadosabertos.camara.leg.br/api/v2/orgaos/4\",\"uriUltimoRelator\":\"https://dadosabertos.camara.leg.br/api/v2/deputados/160527\",\"regime\":\"Especial (Art. 202 c/c 191, I, RICD)\",\"descricaoTramitacao\":\"Apresentação de Requerimento\",\"codTipoTramitacao\":\"194\",\"descricaoSituacao\":\"Transformado em Norma Jurídica\",\"codSituacao\":1140,\"despacho\":\"Apresentação do REQ n. 4314/2023 (Requerimento de Quebra de Interstício para Inclusão de Matéria na Ordem do Dia), pelo Deputado Zeca Dirceu (PT/PR -Fdr PT-PCdoB-PV) e outros, que \\\"Quebra de Interstício entre turnos - PEC 45/2019\\\".\",\"url\":null,\"ambito\":\"Regimental\",\"apreciacao\":\"Proposição Sujeita à Apreciação do Plenário\"},\"uriAutores\":\"https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833/autores\",\"descricaoTipo\":\"Proposta de Emenda à Constituição\",\"ementaDetalhada\":\"\",\"keywords\":\"Constituição Federal (1988), alteração, Sistema Tributário Nacional, criação, Imposto sobre bens e serviços (IBS), Imposto único, Unificação, Imposto sobre Produtos Industrializados (IPI), Programa de Integração Social (PIS),  Imposto sobre Operações relativas à Circulação de Mercadorias e sobre Prestações de Serviços de Transporte Interestadual e Intermunicipal e de Comunicação (ICMS), Imposto sobre Serviços de Qualquer Natureza (ISS), Contribuição para Financiamento da Seguridade Social (Cofins), diretrizes. _Reforma tributária, tributação.\",\"uriPropPrincipal\":null,\"uriPropAnterior\":null,\"uriPropPosterior\":null,\"urlInteiroTeor\":\"https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1728369\",\"urnFinal\":null,\"texto\":null,\"justificativa\":null,\"Id\":null,\"DataApresentacao\":null},\"links\":[{\"rel\":\"self\",\"href\":\"https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833\"}]}"
+        }
+      }
+    ],
+    "getBill-x004": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"dados\":{\"id\":2196833,\"uri\":\"https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833\",\"siglaTipo\":\"PEC\",\"codTipo\":136,\"numero\":45,\"ano\":2019,\"ementa\":\"Altera o Sistema Tributário Nacional e dá outras providências.\\r\\n\\r\\nNOVA EMENTA: Altera o Sistema Tributário Nacional.\",\"dataApresentacao\":\"2019-04-03T21:31\",\"uriOrgaoNumerador\":\"https://dadosabertos.camara.leg.br/api/v2/orgaos/2003\",\"statusProposicao\":{\"dataHora\":\"2023-12-15T11:40\",\"sequencia\":394,\"siglaOrgao\":\"MESA\",\"uriOrgao\":\"https://dadosabertos.camara.leg.br/api/v2/orgaos/4\",\"uriUltimoRelator\":\"https://dadosabertos.camara.leg.br/api/v2/deputados/160527\",\"regime\":\"Especial (Art. 202 c/c 191, I, RICD)\",\"descricaoTramitacao\":\"Apresentação de Requerimento\",\"codTipoTramitacao\":\"194\",\"descricaoSituacao\":\"Transformado em Norma Jurídica\",\"codSituacao\":1140,\"despacho\":\"Apresentação do REQ n. 4314/2023 (Requerimento de Quebra de Interstício para Inclusão de Matéria na Ordem do Dia), pelo Deputado Zeca Dirceu (PT/PR -Fdr PT-PCdoB-PV) e outros, que \\\"Quebra de Interstício entre turnos - PEC 45/2019\\\".\",\"url\":null,\"ambito\":\"Regimental\",\"apreciacao\":\"Proposição Sujeita à Apreciação do Plenário\"},\"uriAutores\":\"https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833/autores\",\"descricaoTipo\":\"Proposta de Emenda à Constituição\",\"ementaDetalhada\":\"\",\"keywords\":\"Constituição Federal (1988), alteração, Sistema Tributário Nacional, criação, Imposto sobre bens e serviços (IBS), Imposto único, Unificação, Imposto sobre Produtos Industrializados (IPI), Programa de Integração Social (PIS),  Imposto sobre Operações relativas à Circulação de Mercadorias e sobre Prestações de Serviços de Transporte Interestadual e Intermunicipal e de Comunicação (ICMS), Imposto sobre Serviços de Qualquer Natureza (ISS), Contribuição para Financiamento da Seguridade Social (Cofins), diretrizes. _Reforma tributária, tributação.\",\"uriPropPrincipal\":null,\"uriPropAnterior\":null,\"uriPropPosterior\":null,\"urlInteiroTeor\":\"https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1728369\",\"urnFinal\":null,\"texto\":null,\"justificativa\":null},\"links\":[{\"rel\":\"self\",\"href\":\"https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833\"}]}"
+        }
+      }
+    ],
+    "getBill-x005": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"zz\":1e999,\"dados\":{\"id\":2196833,\"uri\":\"https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833\",\"siglaTipo\":\"PEC\",\"codTipo\":136,\"numero\":45,\"ano\":2019,\"ementa\":\"Altera o Sistema Tributário Nacional e dá outras providências.\\r\\n\\r\\nNOVA EMENTA: Altera o Sistema Tributário Nacional.\",\"dataApresentacao\":\"2019-04-03T21:31\",\"uriOrgaoNumerador\":\"https://dadosabertos.camara.leg.br/api/v2/orgaos/2003\",\"statusProposicao\":{\"dataHora\":\"2023-12-15T11:40\",\"sequencia\":394,\"siglaOrgao\":\"MESA\",\"uriOrgao\":\"https://dadosabertos.camara.leg.br/api/v2/orgaos/4\",\"uriUltimoRelator\":\"https://dadosabertos.camara.leg.br/api/v2/deputados/160527\",\"regime\":\"Especial (Art. 202 c/c 191, I, RICD)\",\"descricaoTramitacao\":\"Apresentação de Requerimento\",\"codTipoTramitacao\":\"194\",\"descricaoSituacao\":\"Transformado em Norma Jurídica\",\"codSituacao\":1140,\"despacho\":\"Apresentação do REQ n. 4314/2023 (Requerimento de Quebra de Interstício para Inclusão de Matéria na Ordem do Dia), pelo Deputado Zeca Dirceu (PT/PR -Fdr PT-PCdoB-PV) e outros, que \\\"Quebra de Interstício entre turnos - PEC 45/2019\\\".\",\"url\":null,\"ambito\":\"Regimental\",\"apreciacao\":\"Proposição Sujeita à Apreciação do Plenário\"},\"uriAutores\":\"https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833/autores\",\"descricaoTipo\":\"Proposta de Emenda à Constituição\",\"ementaDetalhada\":\"\",\"keywords\":\"Constituição Federal (1988), alteração, Sistema Tributário Nacional, criação, Imposto sobre bens e serviços (IBS), Imposto único, Unificação, Imposto sobre Produtos Industrializados (IPI), Programa de Integração Social (PIS),  Imposto sobre Operações relativas à Circulação de Mercadorias e sobre Prestações de Serviços de Transporte Interestadual e Intermunicipal e de Comunicação (ICMS), Imposto sobre Serviços de Qualquer Natureza (ISS), Contribuição para Financiamento da Seguridade Social (Cofins), diretrizes. _Reforma tributária, tributação.\",\"uriPropPrincipal\":null,\"uriPropAnterior\":null,\"uriPropPosterior\":null,\"urlInteiroTeor\":\"https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1728369\",\"urnFinal\":null,\"texto\":null,\"justificativa\":null},\"links\":[{\"rel\":\"self\",\"href\":\"https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833\"}]}"
+        }
+      }
+    ],
+    "getDeputy-x002": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/deputados/204554"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"dados\":{\"id\":204554,\"uri\":\"https://dadosabertos.camara.leg.br/api/v2/deputados/204554\",\"nomeCivil\":\"JOSE ABILIO SILVA DE SANTANA\",\"ultimoStatus\":{\"id\":204554,\"uri\":\"https://dadosabertos.camara.leg.br/api/v2/deputados/204554\",\"nome\":\"Abílio Santana\",\"siglaPartido\":\"PSC\",\"uriPartido\":null,\"siglaUf\":\"BA\",\"idLegislatura\":56,\"urlFoto\":\"https://www.camara.leg.br/internet/deputado/bandep/204554.jpg\",\"email\":null,\"data\":\"2023-01-31\",\"nomeEleitoral\":\"Abílio Santana\",\"gabinete\":{\"nome\":null,\"predio\":null,\"sala\":null,\"andar\":null,\"telefone\":null,\"email\":null},\"situacao\":\"Fim de Mandato\",\"condicaoEleitoral\":\"Titular\",\"descricaoStatus\":null},\"sexo\":\"M\",\"urlWebsite\":null,\"redeSocial\":[],\"dataFalecimento\":null,\"ufNascimento\":\"BA\",\"municipioNascimento\":\"Salvador\",\"escolaridade\":\"Superior Incompleto\"},\"links\":[{\"rel\":\"self\",\"href\":\"https://dadosabertos.camara.leg.br/api/v2/deputados/204554\"}]}"
+        }
+      }
+    ],
+    "getDeputy-x003": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/deputados/204554"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"zz\":1e999,\"dados\":{\"id\":204554,\"uri\":\"https://dadosabertos.camara.leg.br/api/v2/deputados/204554\",\"nomeCivil\":\"JOSE ABILIO SILVA DE SANTANA\",\"ultimoStatus\":{\"id\":204554,\"uri\":\"https://dadosabertos.camara.leg.br/api/v2/deputados/204554\",\"nome\":\"Abílio Santana\",\"siglaPartido\":\"PSC\",\"uriPartido\":null,\"siglaUf\":\"BA\",\"idLegislatura\":56,\"urlFoto\":\"https://www.camara.leg.br/internet/deputado/bandep/204554.jpg\",\"email\":null,\"data\":\"2023-01-31\",\"nomeEleitoral\":\"Abílio Santana\",\"gabinete\":{\"nome\":null,\"predio\":null,\"sala\":null,\"andar\":null,\"telefone\":null,\"email\":null},\"situacao\":\"Fim de Mandato\",\"condicaoEleitoral\":\"Titular\",\"descricaoStatus\":null},\"sexo\":\"M\",\"urlWebsite\":null,\"redeSocial\":[],\"dataFalecimento\":null,\"ufNascimento\":\"BA\",\"municipioNascimento\":\"Salvador\",\"escolaridade\":\"Superior Incompleto\"},\"links\":[{\"rel\":\"self\",\"href\":\"https://dadosabertos.camara.leg.br/api/v2/deputados/204554\"}]}"
+        }
+      }
+    ],
+    "listBills-x004": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=ZZZ&ano=2023&pagina=1&itens=100&ordem=ASC&ordenarPor=id"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"dados\":[],\"links\":[{\"rel\":\"self\",\"href\":\"https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=ZZZ&ano=2023&pagina=1&itens=100&ordem=ASC&ordenarPor=id\"}]}"
+        }
+      }
+    ],
+    "listBills-x005": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=ZZZ&ano=2023&pagina=1&itens=100&ordem=ASC&ordenarPor=id"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"zz\":1e999,\"dados\":[],\"links\":[{\"rel\":\"self\",\"href\":\"https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=ZZZ&ano=2023&pagina=1&itens=100&ordem=ASC&ordenarPor=id\"}]}"
+        }
+      }
     ]
   },
   "cases": [
@@ -428,6 +548,179 @@
         "camara.R5"
       ],
       "fixture": "listDeputies-x007"
+    },
+    {
+      "id": "camara.getBill.x002",
+      "fn": "camara.getBill",
+      "args": [
+        2196833
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R2"
+      ],
+      "fixture": "getBill-x002"
+    },
+    {
+      "id": "camara.getBill.x003",
+      "fn": "camara.getBill",
+      "args": [
+        2196833
+      ],
+      "expect": {
+        "returns": {
+          "id": 2196833,
+          "billType": "PEC",
+          "typeCode": 136,
+          "number": 45,
+          "year": 2019,
+          "summary": "Altera o Sistema Tributário Nacional e dá outras providências.\r\n\r\nNOVA EMENTA: Altera o Sistema Tributário Nacional.",
+          "presentedAt": "2019-04-03T21:31",
+          "typeDescription": "Proposta de Emenda à Constituição",
+          "detailedSummary": "",
+          "keywords": "Constituição Federal (1988), alteração, Sistema Tributário Nacional, criação, Imposto sobre bens e serviços (IBS), Imposto único, Unificação, Imposto sobre Produtos Industrializados (IPI), Programa de Integração Social (PIS),  Imposto sobre Operações relativas à Circulação de Mercadorias e sobre Prestações de Serviços de Transporte Interestadual e Intermunicipal e de Comunicação (ICMS), Imposto sobre Serviços de Qualquer Natureza (ISS), Contribuição para Financiamento da Seguridade Social (Cofins), diretrizes. _Reforma tributária, tributação.",
+          "status": "Transformado em Norma Jurídica",
+          "statusBody": "MESA",
+          "fullText": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1728369"
+        }
+      },
+      "rules": [
+        "camara.R2"
+      ],
+      "fixture": "getBill-x003"
+    },
+    {
+      "id": "camara.getBill.x004",
+      "fn": "camara.getBill",
+      "args": [
+        2196833
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R2"
+      ],
+      "fixture": "getBill-x004"
+    },
+    {
+      "id": "camara.getBill.x005",
+      "fn": "camara.getBill",
+      "args": [
+        2196833
+      ],
+      "expect": {
+        "returns": {
+          "id": 2196833,
+          "billType": "PEC",
+          "typeCode": 136,
+          "number": 45,
+          "year": 2019,
+          "summary": "Altera o Sistema Tributário Nacional e dá outras providências.\r\n\r\nNOVA EMENTA: Altera o Sistema Tributário Nacional.",
+          "presentedAt": "2019-04-03T21:31",
+          "typeDescription": "Proposta de Emenda à Constituição",
+          "detailedSummary": "",
+          "keywords": "Constituição Federal (1988), alteração, Sistema Tributário Nacional, criação, Imposto sobre bens e serviços (IBS), Imposto único, Unificação, Imposto sobre Produtos Industrializados (IPI), Programa de Integração Social (PIS),  Imposto sobre Operações relativas à Circulação de Mercadorias e sobre Prestações de Serviços de Transporte Interestadual e Intermunicipal e de Comunicação (ICMS), Imposto sobre Serviços de Qualquer Natureza (ISS), Contribuição para Financiamento da Seguridade Social (Cofins), diretrizes. _Reforma tributária, tributação.",
+          "status": "Transformado em Norma Jurídica",
+          "statusBody": "MESA",
+          "fullText": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1728369"
+        }
+      },
+      "rules": [
+        "camara.R2"
+      ],
+      "fixture": "getBill-x005"
+    },
+    {
+      "id": "camara.getDeputy.x002",
+      "fn": "camara.getDeputy",
+      "args": [
+        204554
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R2"
+      ],
+      "fixture": "getDeputy-x002"
+    },
+    {
+      "id": "camara.getDeputy.x003",
+      "fn": "camara.getDeputy",
+      "args": [
+        204554
+      ],
+      "expect": {
+        "returns": {
+          "id": 204554,
+          "name": "Abílio Santana",
+          "civilName": "JOSE ABILIO SILVA DE SANTANA",
+          "party": "PSC",
+          "uf": "BA",
+          "legislature": 56,
+          "status": "Fim de Mandato",
+          "email": null,
+          "photo": "https://www.camara.leg.br/internet/deputado/bandep/204554.jpg",
+          "education": "Superior Incompleto",
+          "birthUf": "BA",
+          "birthCity": "Salvador",
+          "website": null
+        }
+      },
+      "rules": [
+        "camara.R2"
+      ],
+      "fixture": "getDeputy-x003"
+    },
+    {
+      "id": "camara.listBills.x004",
+      "fn": "camara.listBills",
+      "args": [
+        "ZZZ",
+        2023,
+        1
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R3"
+      ],
+      "fixture": "listBills-x004"
+    },
+    {
+      "id": "camara.listBills.x005",
+      "fn": "camara.listBills",
+      "args": [
+        "ZZZ",
+        2023,
+        1
+      ],
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "camara.R3"
+      ],
+      "fixture": "listBills-x005"
     }
   ]
 }

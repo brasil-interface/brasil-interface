@@ -277,6 +277,278 @@
      "body": "[[\"Selic\",13.75]]"
     }
    }
+  ],
+  "banks-x002": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/banks/v1"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json; charset=utf-8"
+     },
+     "body": "[{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"ispb\":\"00000000\",\"name\":\"BCO DO BRASIL S.A.\",\"code\":1,\"fullName\":\"Banco do Brasil S.A.\",\"localizacao_sede\":\"SBS Quadra 1, Bloco A, Edifício Sede I, Asa Sul, Brasília-DF\",\"cnpj\":null,\"headquarters_address\":{\"street\":\"SAUN QUADRA 5  BLOCO B  TORRE SUL  4  ANDAR\",\"number\":null,\"complement\":\"EDIFICIO BANCO DO BRASIL\",\"district\":\"ASA NORTE\",\"city\":\"BRASÍLIA\",\"state\":\"DF\",\"zipCode\":\"70040-912\"},\"address_source\":\"bcb_sedes_exact_match\",\"address_last_sync\":\"2026-12-21T04:00:11.684Z\",\"address_confidence\":\"high\",\"logo_url\":\"https://cdn.jsdelivr.net/npm/logos-bancos-br@0/logos/svg/00000000.svg\"},{\"ispb\":\"00000208\",\"name\":\"BRB - BCO DE BRASILIA S.A.\",\"code\":70,\"fullName\":\"BRB - BANCO DE BRASILIA S.A.\",\"localizacao_sede\":\"SCS Quadra 1, Bloco A, Edifício Brasília Trade Center, Asa Sul, Brasília-DF\",\"cnpj\":null,\"headquarters_address\":{\"street\":\"CENTRO EMPRESARIAL CNC   ST SAUN QUADRA 5\",\"number\":null,\"complement\":\"LOTE C BLOCO B\",\"district\":\"ASA NORTE\",\"city\":\"BRASÍLIA\",\"state\":\"DF\",\"zipCode\":\"70040-250\"},\"address_source\":\"bcb_sedes_exact_match\",\"address_last_sync\":\"2026-12-21T04:00:11.684Z\",\"address_confidence\":\"high\",\"logo_url\":\"https://cdn.jsdelivr.net/npm/logos-bancos-br@0/logos/svg/00000208.svg\"},{\"ispb\":\"00038121\",\"name\":\"Selic\",\"code\":null,\"fullName\":\"Banco Central do Brasil - Selic\",\"localizacao_sede\":\"SBS Quadra 3, Bloco B, Edifício Sede, Brasília-DF\",\"cnpj\":null,\"headquarters_address\":null,\"address_source\":null,\"address_last_sync\":\"2026-12-21T04:00:11.684Z\",\"address_confidence\":\"none\",\"logo_url\":null}]"
+    }
+   }
+  ],
+  "banks-x003": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/banks/v1"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json; charset=utf-8"
+     },
+     "body": "[{\"zz\":1e999,\"ispb\":\"00000000\",\"name\":\"BCO DO BRASIL S.A.\",\"code\":1,\"fullName\":\"Banco do Brasil S.A.\",\"localizacao_sede\":\"SBS Quadra 1, Bloco A, Edifício Sede I, Asa Sul, Brasília-DF\",\"cnpj\":null,\"headquarters_address\":{\"street\":\"SAUN QUADRA 5  BLOCO B  TORRE SUL  4  ANDAR\",\"number\":null,\"complement\":\"EDIFICIO BANCO DO BRASIL\",\"district\":\"ASA NORTE\",\"city\":\"BRASÍLIA\",\"state\":\"DF\",\"zipCode\":\"70040-912\"},\"address_source\":\"bcb_sedes_exact_match\",\"address_last_sync\":\"2026-12-21T04:00:11.684Z\",\"address_confidence\":\"high\",\"logo_url\":\"https://cdn.jsdelivr.net/npm/logos-bancos-br@0/logos/svg/00000000.svg\"},{\"ispb\":\"00000208\",\"name\":\"BRB - BCO DE BRASILIA S.A.\",\"code\":70,\"fullName\":\"BRB - BANCO DE BRASILIA S.A.\",\"localizacao_sede\":\"SCS Quadra 1, Bloco A, Edifício Brasília Trade Center, Asa Sul, Brasília-DF\",\"cnpj\":null,\"headquarters_address\":{\"street\":\"CENTRO EMPRESARIAL CNC   ST SAUN QUADRA 5\",\"number\":null,\"complement\":\"LOTE C BLOCO B\",\"district\":\"ASA NORTE\",\"city\":\"BRASÍLIA\",\"state\":\"DF\",\"zipCode\":\"70040-250\"},\"address_source\":\"bcb_sedes_exact_match\",\"address_last_sync\":\"2026-12-21T04:00:11.684Z\",\"address_confidence\":\"high\",\"logo_url\":\"https://cdn.jsdelivr.net/npm/logos-bancos-br@0/logos/svg/00000208.svg\"},{\"ispb\":\"00038121\",\"name\":\"Selic\",\"code\":null,\"fullName\":\"Banco Central do Brasil - Selic\",\"localizacao_sede\":\"SBS Quadra 3, Bloco B, Edifício Sede, Brasília-DF\",\"cnpj\":null,\"headquarters_address\":null,\"address_source\":null,\"address_last_sync\":\"2026-12-21T04:00:11.684Z\",\"address_confidence\":\"none\",\"logo_url\":null}]"
+    }
+   }
+  ],
+  "cnpj-x005": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/cnpj/v1/00344163000191"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "x-fixture-note": "Recorded from the live BrasilAPI reply of 2026-12-22, then edited by hand: cnpj, razao_social, nome_fantasia, cep, logradouro, numero, complemento, bairro, descricao_tipo_de_logradouro, ddd_telefone_1 and ddd_fax are made up and consistent with each other. The reply has no partner list. Codes, dates, CNAE and tax data are as recorded."
+     },
+     "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"uf\":\"DF\",\"cep\":\"70000000\",\"cnpj\":\"00344163000191\",\"pais\":null,\"email\":null,\"porte\":\"DEMAIS\",\"bairro\":\"BAIRRO EXEMPLO\",\"numero\":\"1\",\"ddd_fax\":\"6100000001\",\"municipio\":\"BRASILIA\",\"logradouro\":\"RUA EXEMPLO\",\"cnae_fiscal\":6422100,\"codigo_pais\":null,\"complemento\":\"\",\"codigo_porte\":5,\"razao_social\":\"EMPRESA EXEMPLO SA\",\"nome_fantasia\":\"EXEMPLO\",\"capital_social\":120000000000,\"ddd_telefone_1\":\"6100000000\",\"ddd_telefone_2\":\"\",\"opcao_pelo_mei\":false,\"codigo_municipio\":9701,\"cnaes_secundarios\":[{\"codigo\":6499999,\"descricao\":\"Outras atividades de serviços financeiros não especificadas anteriormente\"}],\"natureza_juridica\":\"Sociedade de Economia Mista\",\"regime_tributario\":[{\"ano\":2016,\"cnpj_da_scp\":null,\"forma_de_tributacao\":\"LUCRO REAL\",\"quantidade_de_escrituracoes\":1},{\"ano\":2017,\"cnpj_da_scp\":null,\"forma_de_tributacao\":\"LUCRO REAL\",\"quantidade_de_escrituracoes\":1},{\"ano\":2018,\"cnpj_da_scp\":null,\"forma_de_tributacao\":\"LUCRO REAL\",\"quantidade_de_escrituracoes\":1},{\"ano\":2019,\"cnpj_da_scp\":null,\"forma_de_tributacao\":\"LUCRO REAL\",\"quantidade_de_escrituracoes\":1},{\"ano\":2020,\"cnpj_da_scp\":null,\"forma_de_tributacao\":\"LUCRO REAL\",\"quantidade_de_escrituracoes\":1},{\"ano\":2021,\"cnpj_da_scp\":null,\"forma_de_tributacao\":\"LUCRO REAL\",\"quantidade_de_escrituracoes\":1},{\"ano\":2022,\"cnpj_da_scp\":null,\"forma_de_tributacao\":\"LUCRO REAL\",\"quantidade_de_escrituracoes\":1},{\"ano\":2023,\"cnpj_da_scp\":null,\"forma_de_tributacao\":\"LUCRO REAL\",\"quantidade_de_escrituracoes\":1},{\"ano\":2024,\"cnpj_da_scp\":null,\"forma_de_tributacao\":\"LUCRO REAL\",\"quantidade_de_escrituracoes\":1}],\"situacao_especial\":\"\",\"opcao_pelo_simples\":false,\"situacao_cadastral\":2,\"data_opcao_pelo_mei\":\"2009-07-01\",\"data_exclusao_do_mei\":\"2009-07-01\",\"cnae_fiscal_descricao\":\"Bancos múltiplos, com carteira comercial\",\"codigo_municipio_ibge\":5300108,\"data_inicio_atividade\":\"1966-08-01\",\"data_situacao_especial\":null,\"data_opcao_pelo_simples\":\"2007-07-01\",\"data_situacao_cadastral\":\"2005-11-03\",\"nome_cidade_no_exterior\":\"\",\"codigo_natureza_juridica\":2038,\"data_exclusao_do_simples\":\"2007-07-01\",\"motivo_situacao_cadastral\":0,\"ente_federativo_responsavel\":\"\",\"identificador_matriz_filial\":1,\"qualificacao_do_responsavel\":10,\"descricao_situacao_cadastral\":\"ATIVA\",\"descricao_tipo_de_logradouro\":\"RUA\",\"descricao_motivo_situacao_cadastral\":\"SEM MOTIVO\",\"descricao_identificador_matriz_filial\":\"MATRIZ\"}"
+    }
+   }
+  ],
+  "cnpj-x006": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/cnpj/v1/00344163000191"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "x-fixture-note": "Recorded from the live BrasilAPI reply of 2026-12-22, then edited by hand: cnpj, razao_social, nome_fantasia, cep, logradouro, numero, complemento, bairro, descricao_tipo_de_logradouro, ddd_telefone_1 and ddd_fax are made up and consistent with each other. The reply has no partner list. Codes, dates, CNAE and tax data are as recorded."
+     },
+     "body": "{\"zz\":1e999,\"uf\":\"DF\",\"cep\":\"70000000\",\"cnpj\":\"00344163000191\",\"pais\":null,\"email\":null,\"porte\":\"DEMAIS\",\"bairro\":\"BAIRRO EXEMPLO\",\"numero\":\"1\",\"ddd_fax\":\"6100000001\",\"municipio\":\"BRASILIA\",\"logradouro\":\"RUA EXEMPLO\",\"cnae_fiscal\":6422100,\"codigo_pais\":null,\"complemento\":\"\",\"codigo_porte\":5,\"razao_social\":\"EMPRESA EXEMPLO SA\",\"nome_fantasia\":\"EXEMPLO\",\"capital_social\":120000000000,\"ddd_telefone_1\":\"6100000000\",\"ddd_telefone_2\":\"\",\"opcao_pelo_mei\":false,\"codigo_municipio\":9701,\"cnaes_secundarios\":[{\"codigo\":6499999,\"descricao\":\"Outras atividades de serviços financeiros não especificadas anteriormente\"}],\"natureza_juridica\":\"Sociedade de Economia Mista\",\"regime_tributario\":[{\"ano\":2016,\"cnpj_da_scp\":null,\"forma_de_tributacao\":\"LUCRO REAL\",\"quantidade_de_escrituracoes\":1},{\"ano\":2017,\"cnpj_da_scp\":null,\"forma_de_tributacao\":\"LUCRO REAL\",\"quantidade_de_escrituracoes\":1},{\"ano\":2018,\"cnpj_da_scp\":null,\"forma_de_tributacao\":\"LUCRO REAL\",\"quantidade_de_escrituracoes\":1},{\"ano\":2019,\"cnpj_da_scp\":null,\"forma_de_tributacao\":\"LUCRO REAL\",\"quantidade_de_escrituracoes\":1},{\"ano\":2020,\"cnpj_da_scp\":null,\"forma_de_tributacao\":\"LUCRO REAL\",\"quantidade_de_escrituracoes\":1},{\"ano\":2021,\"cnpj_da_scp\":null,\"forma_de_tributacao\":\"LUCRO REAL\",\"quantidade_de_escrituracoes\":1},{\"ano\":2022,\"cnpj_da_scp\":null,\"forma_de_tributacao\":\"LUCRO REAL\",\"quantidade_de_escrituracoes\":1},{\"ano\":2023,\"cnpj_da_scp\":null,\"forma_de_tributacao\":\"LUCRO REAL\",\"quantidade_de_escrituracoes\":1},{\"ano\":2024,\"cnpj_da_scp\":null,\"forma_de_tributacao\":\"LUCRO REAL\",\"quantidade_de_escrituracoes\":1}],\"situacao_especial\":\"\",\"opcao_pelo_simples\":false,\"situacao_cadastral\":2,\"data_opcao_pelo_mei\":\"2009-07-01\",\"data_exclusao_do_mei\":\"2009-07-01\",\"cnae_fiscal_descricao\":\"Bancos múltiplos, com carteira comercial\",\"codigo_municipio_ibge\":5300108,\"data_inicio_atividade\":\"1966-08-01\",\"data_situacao_especial\":null,\"data_opcao_pelo_simples\":\"2007-07-01\",\"data_situacao_cadastral\":\"2005-11-03\",\"nome_cidade_no_exterior\":\"\",\"codigo_natureza_juridica\":2038,\"data_exclusao_do_simples\":\"2007-07-01\",\"motivo_situacao_cadastral\":0,\"ente_federativo_responsavel\":\"\",\"identificador_matriz_filial\":1,\"qualificacao_do_responsavel\":10,\"descricao_situacao_cadastral\":\"ATIVA\",\"descricao_tipo_de_logradouro\":\"RUA\",\"descricao_motivo_situacao_cadastral\":\"SEM MOTIVO\",\"descricao_identificador_matriz_filial\":\"MATRIZ\"}"
+    }
+   }
+  ],
+  "cptec-x003": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/cptec/v1/clima/previsao/244"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json; charset=utf-8"
+     },
+     "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"cidade\":\"São Paulo\",\"estado\":\"SP\",\"atualizado_em\":\"2026-12-21\",\"clima\":[{\"data\":\"2026-12-21\",\"condicao\":\"c\",\"condicao_desc\":\"Chuva\",\"min\":22,\"max\":29,\"indice_uv\":0}]}"
+    }
+   }
+  ],
+  "cptec-x004": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/cptec/v1/clima/previsao/244"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json; charset=utf-8"
+     },
+     "body": "{\"zz\":1e999,\"cidade\":\"São Paulo\",\"estado\":\"SP\",\"atualizado_em\":\"2026-12-21\",\"clima\":[{\"data\":\"2026-12-21\",\"condicao\":\"c\",\"condicao_desc\":\"Chuva\",\"min\":22,\"max\":29,\"indice_uv\":0}]}"
+    }
+   }
+  ],
+  "ddd-x002": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/ddd/v1/11"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json; charset=utf-8"
+     },
+     "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"state\":\"SP\",\"cities\":[\"EMBU\",\"VÁRZEA PAULISTA\",\"VARGEM GRANDE PAULISTA\",\"VARGEM\",\"TUIUTI\",\"TABOÃO DA SERRA\",\"SUZANO\",\"SÃO ROQUE\",\"SÃO PAULO\",\"SÃO LOURENÇO DA SERRA\",\"SÃO CAETANO DO SUL\",\"SÃO BERNARDO DO CAMPO\",\"SANTO ANDRÉ\",\"SANTANA DE PARNAÍBA\",\"SANTA ISABEL\",\"SALTO\",\"SALESÓPOLIS\",\"RIO GRANDE DA SERRA\",\"RIBEIRÃO PIRES\",\"POÁ\",\"PIRAPORA DO BOM JESUS\",\"PIRACAIA\",\"PINHALZINHO\",\"PEDRA BELA\",\"OSASCO\",\"NAZARÉ PAULISTA\",\"MORUNGABA\",\"MOGI DAS CRUZES\",\"MAUÁ\",\"MAIRIPORÃ\",\"MAIRINQUE\",\"JUQUITIBA\",\"JUNDIAÍ\",\"JOANÓPOLIS\",\"JARINU\",\"JANDIRA\",\"ITUPEVA\",\"ITU\",\"ITATIBA\",\"ITAQUAQUECETUBA\",\"ITAPEVI\",\"ITAPECERICA DA SERRA\",\"IGARATÁ\",\"GUARULHOS\",\"GUARAREMA\",\"FRANCO DA ROCHA\",\"FRANCISCO MORATO\",\"FERRAZ DE VASCONCELOS\",\"EMBU-GUAÇU\",\"DIADEMA\",\"COTIA\",\"CARAPICUÍBA\",\"CAMPO LIMPO PAULISTA\",\"CAJAMAR\",\"CAIEIRAS\",\"CABREÚVA\",\"BRAGANÇA PAULISTA\",\"BOM JESUS DOS PERDÕES\",\"BIRITIBA-MIRIM\",\"BARUERI\",\"ATIBAIA\",\"ARUJÁ\",\"ARAÇARIGUAMA\",\"ALUMÍNIO\"]}"
+    }
+   }
+  ],
+  "ddd-x003": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/ddd/v1/11"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json; charset=utf-8"
+     },
+     "body": "{\"zz\":1e999,\"state\":\"SP\",\"cities\":[\"EMBU\",\"VÁRZEA PAULISTA\",\"VARGEM GRANDE PAULISTA\",\"VARGEM\",\"TUIUTI\",\"TABOÃO DA SERRA\",\"SUZANO\",\"SÃO ROQUE\",\"SÃO PAULO\",\"SÃO LOURENÇO DA SERRA\",\"SÃO CAETANO DO SUL\",\"SÃO BERNARDO DO CAMPO\",\"SANTO ANDRÉ\",\"SANTANA DE PARNAÍBA\",\"SANTA ISABEL\",\"SALTO\",\"SALESÓPOLIS\",\"RIO GRANDE DA SERRA\",\"RIBEIRÃO PIRES\",\"POÁ\",\"PIRAPORA DO BOM JESUS\",\"PIRACAIA\",\"PINHALZINHO\",\"PEDRA BELA\",\"OSASCO\",\"NAZARÉ PAULISTA\",\"MORUNGABA\",\"MOGI DAS CRUZES\",\"MAUÁ\",\"MAIRIPORÃ\",\"MAIRINQUE\",\"JUQUITIBA\",\"JUNDIAÍ\",\"JOANÓPOLIS\",\"JARINU\",\"JANDIRA\",\"ITUPEVA\",\"ITU\",\"ITATIBA\",\"ITAQUAQUECETUBA\",\"ITAPEVI\",\"ITAPECERICA DA SERRA\",\"IGARATÁ\",\"GUARULHOS\",\"GUARAREMA\",\"FRANCO DA ROCHA\",\"FRANCISCO MORATO\",\"FERRAZ DE VASCONCELOS\",\"EMBU-GUAÇU\",\"DIADEMA\",\"COTIA\",\"CARAPICUÍBA\",\"CAMPO LIMPO PAULISTA\",\"CAJAMAR\",\"CAIEIRAS\",\"CABREÚVA\",\"BRAGANÇA PAULISTA\",\"BOM JESUS DOS PERDÕES\",\"BIRITIBA-MIRIM\",\"BARUERI\",\"ATIBAIA\",\"ARUJÁ\",\"ARAÇARIGUAMA\",\"ALUMÍNIO\"]}"
+    }
+   }
+  ],
+  "holidays-x003": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/feriados/v1/2026"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json; charset=utf-8"
+     },
+     "body": "[{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"date\":\"2026-01-01\",\"name\":\"Confraternização mundial\",\"type\":\"national\",\"weekday\":\"quinta-feira\"},{\"date\":\"2026-02-16\",\"name\":\"Carnaval\",\"type\":\"national\",\"weekday\":\"segunda-feira\"},{\"date\":\"2026-02-17\",\"name\":\"Carnaval\",\"type\":\"national\",\"weekday\":\"terça-feira\"},{\"date\":\"2026-04-03\",\"name\":\"Sexta-feira Santa\",\"type\":\"national\",\"weekday\":\"sexta-feira\"},{\"date\":\"2026-04-05\",\"name\":\"Páscoa\",\"type\":\"national\",\"weekday\":\"domingo\"},{\"date\":\"2026-04-21\",\"name\":\"Tiradentes\",\"type\":\"national\",\"weekday\":\"terça-feira\"},{\"date\":\"2026-05-01\",\"name\":\"Dia do trabalho\",\"type\":\"national\",\"weekday\":\"sexta-feira\"},{\"date\":\"2026-06-04\",\"name\":\"Corpus Christi\",\"type\":\"national\",\"weekday\":\"quinta-feira\"},{\"date\":\"2026-09-07\",\"name\":\"Independência do Brasil\",\"type\":\"national\",\"weekday\":\"segunda-feira\"},{\"date\":\"2026-10-12\",\"name\":\"Nossa Senhora Aparecida\",\"type\":\"national\",\"weekday\":\"segunda-feira\"},{\"date\":\"2026-11-02\",\"name\":\"Finados\",\"type\":\"national\",\"weekday\":\"segunda-feira\"},{\"date\":\"2026-11-15\",\"name\":\"Proclamação da República\",\"type\":\"national\",\"weekday\":\"domingo\"},{\"date\":\"2026-11-20\",\"name\":\"Dia da consciência negra\",\"type\":\"national\",\"weekday\":\"sexta-feira\"},{\"date\":\"2026-12-25\",\"name\":\"Natal\",\"type\":\"national\",\"weekday\":\"sexta-feira\"}]"
+    }
+   }
+  ],
+  "holidays-x004": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/feriados/v1/2026"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json; charset=utf-8"
+     },
+     "body": "[{\"zz\":1e999,\"date\":\"2026-01-01\",\"name\":\"Confraternização mundial\",\"type\":\"national\",\"weekday\":\"quinta-feira\"},{\"date\":\"2026-02-16\",\"name\":\"Carnaval\",\"type\":\"national\",\"weekday\":\"segunda-feira\"},{\"date\":\"2026-02-17\",\"name\":\"Carnaval\",\"type\":\"national\",\"weekday\":\"terça-feira\"},{\"date\":\"2026-04-03\",\"name\":\"Sexta-feira Santa\",\"type\":\"national\",\"weekday\":\"sexta-feira\"},{\"date\":\"2026-04-05\",\"name\":\"Páscoa\",\"type\":\"national\",\"weekday\":\"domingo\"},{\"date\":\"2026-04-21\",\"name\":\"Tiradentes\",\"type\":\"national\",\"weekday\":\"terça-feira\"},{\"date\":\"2026-05-01\",\"name\":\"Dia do trabalho\",\"type\":\"national\",\"weekday\":\"sexta-feira\"},{\"date\":\"2026-06-04\",\"name\":\"Corpus Christi\",\"type\":\"national\",\"weekday\":\"quinta-feira\"},{\"date\":\"2026-09-07\",\"name\":\"Independência do Brasil\",\"type\":\"national\",\"weekday\":\"segunda-feira\"},{\"date\":\"2026-10-12\",\"name\":\"Nossa Senhora Aparecida\",\"type\":\"national\",\"weekday\":\"segunda-feira\"},{\"date\":\"2026-11-02\",\"name\":\"Finados\",\"type\":\"national\",\"weekday\":\"segunda-feira\"},{\"date\":\"2026-11-15\",\"name\":\"Proclamação da República\",\"type\":\"national\",\"weekday\":\"domingo\"},{\"date\":\"2026-11-20\",\"name\":\"Dia da consciência negra\",\"type\":\"national\",\"weekday\":\"sexta-feira\"},{\"date\":\"2026-12-25\",\"name\":\"Natal\",\"type\":\"national\",\"weekday\":\"sexta-feira\"}]"
+    }
+   }
+  ],
+  "isbn-x002": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/isbn/v1/9788535902778"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json; charset=utf-8"
+     },
+     "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"isbn\":\"9788535902778\",\"title\":\"AS ILUSOES ARMADAS - A DITADURA ENVERGONHADA\",\"subtitle\":null,\"authors\":[],\"publisher\":\"Companhia das Letras\",\"synopsis\":null,\"dimensions\":null,\"year\":null,\"format\":\"DIGITAL\",\"page_count\":0,\"subjects\":[],\"location\":null,\"retail_price\":null,\"cover_url\":null,\"provider\":\"cbl\"}"
+    }
+   }
+  ],
+  "isbn-x003": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/isbn/v1/9788535902778"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json; charset=utf-8"
+     },
+     "body": "{\"zz\":1e999,\"isbn\":\"9788535902778\",\"title\":\"AS ILUSOES ARMADAS - A DITADURA ENVERGONHADA\",\"subtitle\":null,\"authors\":[],\"publisher\":\"Companhia das Letras\",\"synopsis\":null,\"dimensions\":null,\"year\":null,\"format\":\"DIGITAL\",\"page_count\":0,\"subjects\":[],\"location\":null,\"retail_price\":null,\"cover_url\":null,\"provider\":\"cbl\"}"
+    }
+   }
+  ],
+  "ncm-x001": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/ncm/v1/84713012"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json; charset=utf-8"
+     },
+     "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"codigo\":\"8471.30.12\",\"descricao\":\"De peso inferior a 3,5 kg, com tela de área superior a 140 cm<sup>2</sup>, mas inferior a 560 cm<sup>2</sup>\",\"data_inicio\":\"2022-04-01\",\"data_fim\":\"9999-12-31\",\"tipo_ato\":\"Res Camex\",\"numero_ato\":\"000272\",\"ano_ato\":\"2021\"}"
+    }
+   }
+  ],
+  "ncm-x002": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/ncm/v1/84713012"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json; charset=utf-8"
+     },
+     "body": "{\"zz\":1e999,\"codigo\":\"8471.30.12\",\"descricao\":\"De peso inferior a 3,5 kg, com tela de área superior a 140 cm<sup>2</sup>, mas inferior a 560 cm<sup>2</sup>\",\"data_inicio\":\"2022-04-01\",\"data_fim\":\"9999-12-31\",\"tipo_ato\":\"Res Camex\",\"numero_ato\":\"000272\",\"ano_ato\":\"2021\"}"
+    }
+   }
+  ],
+  "pixParticipants-x001": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/pix/v1/participants"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json; charset=utf-8"
+     },
+     "body": "[{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"ispb\":\"24313102\",\"nome\":\"99PAY IP S.A.\",\"nome_reduzido\":\"99PAY IP S.A.\",\"modalidade_participacao\":\"Provedor de Conta Transacional\",\"tipo_participacao\":\"Direta\",\"inicio_operacao\":null},{\"ispb\":\"35534511\",\"nome\":\"A27 IP S/A\",\"nome_reduzido\":\"A27 IP S/A\",\"modalidade_participacao\":\"Provedor de Conta Transacional\",\"tipo_participacao\":\"Indireta\",\"inicio_operacao\":null},{\"ispb\":\"48756121\",\"nome\":\"A55 SCD S.A.\",\"nome_reduzido\":\"A55 SCD S.A.\",\"modalidade_participacao\":\"Provedor de Conta Transacional\",\"tipo_participacao\":\"Direta\",\"inicio_operacao\":null}]"
+    }
+   }
+  ],
+  "pixParticipants-x002": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/pix/v1/participants"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json; charset=utf-8"
+     },
+     "body": "[{\"zz\":1e999,\"ispb\":\"24313102\",\"nome\":\"99PAY IP S.A.\",\"nome_reduzido\":\"99PAY IP S.A.\",\"modalidade_participacao\":\"Provedor de Conta Transacional\",\"tipo_participacao\":\"Direta\",\"inicio_operacao\":null},{\"ispb\":\"35534511\",\"nome\":\"A27 IP S/A\",\"nome_reduzido\":\"A27 IP S/A\",\"modalidade_participacao\":\"Provedor de Conta Transacional\",\"tipo_participacao\":\"Indireta\",\"inicio_operacao\":null},{\"ispb\":\"48756121\",\"nome\":\"A55 SCD S.A.\",\"nome_reduzido\":\"A55 SCD S.A.\",\"modalidade_participacao\":\"Provedor de Conta Transacional\",\"tipo_participacao\":\"Direta\",\"inicio_operacao\":null}]"
+    }
+   }
+  ],
+  "registroBrAvailability-x002": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/registrobr/v1/xq7zk2pw9-verifica.com.br"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json; charset=utf-8"
+     },
+     "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"status_code\":0,\"status\":\"AVAILABLE\",\"fqdn\":\"xq7zk2pw9-verifica.com.br\",\"fqdnace\":\"\",\"exempt\":false}"
+    }
+   }
+  ],
+  "registroBrAvailability-x003": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://brasilapi.com.br/api/registrobr/v1/xq7zk2pw9-verifica.com.br"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json; charset=utf-8"
+     },
+     "body": "{\"zz\":1e999,\"status_code\":0,\"status\":\"AVAILABLE\",\"fqdn\":\"xq7zk2pw9-verifica.com.br\",\"fqdnace\":\"\",\"exempt\":false}"
+    }
+   }
   ]
  },
  "cases": [
@@ -582,6 +854,512 @@
     "brasilApi.R18"
    ],
    "fixture": "rates-x006"
+  },
+  {
+   "id": "brasilApi.banks.x002",
+   "fn": "brasilApi.banks",
+   "args": [],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "brasilApi.R5"
+   ],
+   "fixture": "banks-x002",
+   "tags": [
+    "network",
+    "synthetic"
+   ]
+  },
+  {
+   "id": "brasilApi.banks.x003",
+   "fn": "brasilApi.banks",
+   "args": [],
+   "expect": {
+    "returns": [
+     {
+      "ispb": "00000000",
+      "name": "BCO DO BRASIL S.A.",
+      "code": 1,
+      "fullName": "Banco do Brasil S.A."
+     },
+     {
+      "ispb": "00000208",
+      "name": "BRB - BCO DE BRASILIA S.A.",
+      "code": 70,
+      "fullName": "BRB - BANCO DE BRASILIA S.A."
+     },
+     {
+      "ispb": "00038121",
+      "name": "Selic",
+      "code": null,
+      "fullName": "Banco Central do Brasil - Selic"
+     }
+    ]
+   },
+   "rules": [
+    "brasilApi.R5"
+   ],
+   "fixture": "banks-x003",
+   "tags": [
+    "network",
+    "synthetic"
+   ]
+  },
+  {
+   "id": "brasilApi.cnpj.x005",
+   "fn": "brasilApi.cnpj",
+   "args": [
+    "00.344.163/0001-91"
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "brasilApi.R3"
+   ],
+   "fixture": "cnpj-x005"
+  },
+  {
+   "id": "brasilApi.cnpj.x006",
+   "fn": "brasilApi.cnpj",
+   "args": [
+    "00.344.163/0001-91"
+   ],
+   "expect": {
+    "returns": {
+     "cnpj": "00344163000191",
+     "legalName": "EMPRESA EXEMPLO SA",
+     "tradeName": "EXEMPLO",
+     "status": "ATIVA",
+     "openedOn": "1966-08-01",
+     "city": "BRASILIA",
+     "uf": "DF",
+     "zipCode": "70000000"
+    }
+   },
+   "rules": [
+    "brasilApi.R3"
+   ],
+   "fixture": "cnpj-x006"
+  },
+  {
+   "id": "brasilApi.cptec.x003",
+   "fn": "brasilApi.cptec",
+   "args": [
+    244
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "brasilApi.R19"
+   ],
+   "fixture": "cptec-x003"
+  },
+  {
+   "id": "brasilApi.cptec.x004",
+   "fn": "brasilApi.cptec",
+   "args": [
+    244
+   ],
+   "expect": {
+    "returns": {
+     "city": "São Paulo",
+     "state": "SP",
+     "updatedOn": "2026-12-21",
+     "days": [
+      {
+       "date": "2026-12-21",
+       "condition": "Chuva",
+       "min": 22,
+       "max": 29
+      }
+     ]
+    }
+   },
+   "rules": [
+    "brasilApi.R19"
+   ],
+   "fixture": "cptec-x004"
+  },
+  {
+   "id": "brasilApi.ddd.x002",
+   "fn": "brasilApi.ddd",
+   "args": [
+    "11"
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "brasilApi.R6"
+   ],
+   "fixture": "ddd-x002"
+  },
+  {
+   "id": "brasilApi.ddd.x003",
+   "fn": "brasilApi.ddd",
+   "args": [
+    "11"
+   ],
+   "expect": {
+    "returns": {
+     "state": "SP",
+     "cities": [
+      "EMBU",
+      "VÁRZEA PAULISTA",
+      "VARGEM GRANDE PAULISTA",
+      "VARGEM",
+      "TUIUTI",
+      "TABOÃO DA SERRA",
+      "SUZANO",
+      "SÃO ROQUE",
+      "SÃO PAULO",
+      "SÃO LOURENÇO DA SERRA",
+      "SÃO CAETANO DO SUL",
+      "SÃO BERNARDO DO CAMPO",
+      "SANTO ANDRÉ",
+      "SANTANA DE PARNAÍBA",
+      "SANTA ISABEL",
+      "SALTO",
+      "SALESÓPOLIS",
+      "RIO GRANDE DA SERRA",
+      "RIBEIRÃO PIRES",
+      "POÁ",
+      "PIRAPORA DO BOM JESUS",
+      "PIRACAIA",
+      "PINHALZINHO",
+      "PEDRA BELA",
+      "OSASCO",
+      "NAZARÉ PAULISTA",
+      "MORUNGABA",
+      "MOGI DAS CRUZES",
+      "MAUÁ",
+      "MAIRIPORÃ",
+      "MAIRINQUE",
+      "JUQUITIBA",
+      "JUNDIAÍ",
+      "JOANÓPOLIS",
+      "JARINU",
+      "JANDIRA",
+      "ITUPEVA",
+      "ITU",
+      "ITATIBA",
+      "ITAQUAQUECETUBA",
+      "ITAPEVI",
+      "ITAPECERICA DA SERRA",
+      "IGARATÁ",
+      "GUARULHOS",
+      "GUARAREMA",
+      "FRANCO DA ROCHA",
+      "FRANCISCO MORATO",
+      "FERRAZ DE VASCONCELOS",
+      "EMBU-GUAÇU",
+      "DIADEMA",
+      "COTIA",
+      "CARAPICUÍBA",
+      "CAMPO LIMPO PAULISTA",
+      "CAJAMAR",
+      "CAIEIRAS",
+      "CABREÚVA",
+      "BRAGANÇA PAULISTA",
+      "BOM JESUS DOS PERDÕES",
+      "BIRITIBA-MIRIM",
+      "BARUERI",
+      "ATIBAIA",
+      "ARUJÁ",
+      "ARAÇARIGUAMA",
+      "ALUMÍNIO"
+     ]
+    }
+   },
+   "rules": [
+    "brasilApi.R6"
+   ],
+   "fixture": "ddd-x003"
+  },
+  {
+   "id": "brasilApi.holidays.x003",
+   "fn": "brasilApi.holidays",
+   "args": [
+    2026
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "brasilApi.R8"
+   ],
+   "fixture": "holidays-x003"
+  },
+  {
+   "id": "brasilApi.holidays.x004",
+   "fn": "brasilApi.holidays",
+   "args": [
+    2026
+   ],
+   "expect": {
+    "returns": [
+     {
+      "date": "2026-01-01",
+      "name": "Confraternização mundial",
+      "category": "national"
+     },
+     {
+      "date": "2026-02-16",
+      "name": "Carnaval",
+      "category": "national"
+     },
+     {
+      "date": "2026-02-17",
+      "name": "Carnaval",
+      "category": "national"
+     },
+     {
+      "date": "2026-04-03",
+      "name": "Sexta-feira Santa",
+      "category": "national"
+     },
+     {
+      "date": "2026-04-05",
+      "name": "Páscoa",
+      "category": "national"
+     },
+     {
+      "date": "2026-04-21",
+      "name": "Tiradentes",
+      "category": "national"
+     },
+     {
+      "date": "2026-05-01",
+      "name": "Dia do trabalho",
+      "category": "national"
+     },
+     {
+      "date": "2026-06-04",
+      "name": "Corpus Christi",
+      "category": "national"
+     },
+     {
+      "date": "2026-09-07",
+      "name": "Independência do Brasil",
+      "category": "national"
+     },
+     {
+      "date": "2026-10-12",
+      "name": "Nossa Senhora Aparecida",
+      "category": "national"
+     },
+     {
+      "date": "2026-11-02",
+      "name": "Finados",
+      "category": "national"
+     },
+     {
+      "date": "2026-11-15",
+      "name": "Proclamação da República",
+      "category": "national"
+     },
+     {
+      "date": "2026-11-20",
+      "name": "Dia da consciência negra",
+      "category": "national"
+     },
+     {
+      "date": "2026-12-25",
+      "name": "Natal",
+      "category": "national"
+     }
+    ]
+   },
+   "rules": [
+    "brasilApi.R8"
+   ],
+   "fixture": "holidays-x004"
+  },
+  {
+   "id": "brasilApi.isbn.x002",
+   "fn": "brasilApi.isbn",
+   "args": [
+    "9788535902778"
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "brasilApi.R11"
+   ],
+   "fixture": "isbn-x002"
+  },
+  {
+   "id": "brasilApi.isbn.x003",
+   "fn": "brasilApi.isbn",
+   "args": [
+    "9788535902778"
+   ],
+   "expect": {
+    "returns": {
+     "isbn": "9788535902778",
+     "title": "AS ILUSOES ARMADAS - A DITADURA ENVERGONHADA",
+     "subtitle": null,
+     "authors": [],
+     "publisher": "Companhia das Letras",
+     "year": null
+    }
+   },
+   "rules": [
+    "brasilApi.R11"
+   ],
+   "fixture": "isbn-x003"
+  },
+  {
+   "id": "brasilApi.ncm.x001",
+   "fn": "brasilApi.ncm",
+   "args": [
+    "8471.30.12"
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "brasilApi.R13"
+   ],
+   "fixture": "ncm-x001"
+  },
+  {
+   "id": "brasilApi.ncm.x002",
+   "fn": "brasilApi.ncm",
+   "args": [
+    "8471.30.12"
+   ],
+   "expect": {
+    "returns": {
+     "code": "84713012",
+     "description": "De peso inferior a 3,5 kg, com tela de área superior a 140 cm<sup>2</sup>, mas inferior a 560 cm<sup>2</sup>",
+     "startDate": "2022-04-01",
+     "endDate": "9999-12-31"
+    }
+   },
+   "rules": [
+    "brasilApi.R13"
+   ],
+   "fixture": "ncm-x002"
+  },
+  {
+   "id": "brasilApi.pixParticipants.x001",
+   "fn": "brasilApi.pixParticipants",
+   "args": [],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "brasilApi.R15"
+   ],
+   "fixture": "pixParticipants-x001",
+   "tags": [
+    "network",
+    "synthetic"
+   ]
+  },
+  {
+   "id": "brasilApi.pixParticipants.x002",
+   "fn": "brasilApi.pixParticipants",
+   "args": [],
+   "expect": {
+    "returns": [
+     {
+      "ispb": "24313102",
+      "name": "99PAY IP S.A.",
+      "shortName": "99PAY IP S.A.",
+      "modality": "Provedor de Conta Transacional",
+      "participationType": "Direta",
+      "startedOn": null
+     },
+     {
+      "ispb": "35534511",
+      "name": "A27 IP S/A",
+      "shortName": "A27 IP S/A",
+      "modality": "Provedor de Conta Transacional",
+      "participationType": "Indireta",
+      "startedOn": null
+     },
+     {
+      "ispb": "48756121",
+      "name": "A55 SCD S.A.",
+      "shortName": "A55 SCD S.A.",
+      "modality": "Provedor de Conta Transacional",
+      "participationType": "Direta",
+      "startedOn": null
+     }
+    ]
+   },
+   "rules": [
+    "brasilApi.R15"
+   ],
+   "fixture": "pixParticipants-x002",
+   "tags": [
+    "network",
+    "synthetic"
+   ]
+  },
+  {
+   "id": "brasilApi.registroBrAvailability.x002",
+   "fn": "brasilApi.registroBrAvailability",
+   "args": [
+    "xq7zk2pw9-verifica.com.br"
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "brasilApi.R16"
+   ],
+   "fixture": "registroBrAvailability-x002"
+  },
+  {
+   "id": "brasilApi.registroBrAvailability.x003",
+   "fn": "brasilApi.registroBrAvailability",
+   "args": [
+    "xq7zk2pw9-verifica.com.br"
+   ],
+   "expect": {
+    "returns": {
+     "domain": "xq7zk2pw9-verifica.com.br",
+     "available": true
+    }
+   },
+   "rules": [
+    "brasilApi.R16"
+   ],
+   "fixture": "registroBrAvailability-x003"
   }
  ]
 }

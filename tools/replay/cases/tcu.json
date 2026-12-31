@@ -3,6 +3,68 @@
   "domain": "tcu",
   "package": "apis",
   "fixtures": {
+    "listDebarredCompanies-x005": [
+      {
+        "request": {
+          "method": "POST",
+          "url": "https://certidoes.apps.tcu.gov.br/api/publico/responsaveis-inidoneos",
+          "body": {}
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "[{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"numeroProcessoFormatado\":\"007.720/2012-2\",\"nome\":\"XPTO CONSTRUCOES LTDA\",\"tipoRegistro\":\"CNPJ\",\"numeroRegistro\":\"80.420.810/0001-36\",\"municipio\":\"BRASILIA\",\"uf\":\"DF\",\"numeroAcordaoFormatado\":\"AC-002099/2015-PL\",\"dataAcordao\":\"19/08/2015\",\"dataTransitoEmJulgado\":\"30/09/2021\",\"dataFinalSancao\":\"30/09/2026\",\"linkDeliberacoesProcesso\":\"https://contas.tcu.gov.br/pesquisaJurisprudencia/#/resultado/acordao-completo/00772020122.PROC\",\"linkAcompanhamentoProcesso\":\"https://conecta-tcu.apps.tcu.gov.br/tvp/48116934\"},{\"numeroProcessoFormatado\":\"000.000/2020-0\",\"nome\":\"REDACTED\",\"tipoRegistro\":\"CPF\",\"numeroRegistro\":null,\"municipio\":null,\"uf\":null,\"numeroAcordaoFormatado\":\"AC-000001/2020-PL\",\"dataAcordao\":\"01/01/2020\",\"dataTransitoEmJulgado\":\"01/02/2020\",\"dataFinalSancao\":\"01/02/2025\",\"linkDeliberacoesProcesso\":\"https://contas.tcu.gov.br/pesquisaJurisprudencia/#/resultado/acordao-completo/00000020200.PROC\",\"linkAcompanhamentoProcesso\":\"https://conecta-tcu.apps.tcu.gov.br/tvp/0\"},{\"numeroProcessoFormatado\":\"012.345/2019-9\",\"nome\":\"EXEMPLO ENGENHARIA SA\",\"tipoRegistro\":\"CNPJ\",\"numeroRegistro\":null,\"municipio\":null,\"uf\":null,\"numeroAcordaoFormatado\":\"100/2021-PL\",\"dataAcordao\":\"10/03/2021\",\"dataTransitoEmJulgado\":\"15/06/2021\",\"dataFinalSancao\":\"15/06/2026\",\"linkDeliberacoesProcesso\":\"https://contas.tcu.gov.br/pesquisaJurisprudencia/#/resultado/acordao-completo/01234520199.PROC\",\"linkAcompanhamentoProcesso\":\"https://conecta-tcu.apps.tcu.gov.br/tvp/12345678\"}]"
+        }
+      }
+    ],
+    "listDebarredCompanies-x006": [
+      {
+        "request": {
+          "method": "POST",
+          "url": "https://certidoes.apps.tcu.gov.br/api/publico/responsaveis-inidoneos",
+          "body": {}
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "[{\"zz\":1e999,\"numeroProcessoFormatado\":\"007.720/2012-2\",\"nome\":\"XPTO CONSTRUCOES LTDA\",\"tipoRegistro\":\"CNPJ\",\"numeroRegistro\":\"80.420.810/0001-36\",\"municipio\":\"BRASILIA\",\"uf\":\"DF\",\"numeroAcordaoFormatado\":\"AC-002099/2015-PL\",\"dataAcordao\":\"19/08/2015\",\"dataTransitoEmJulgado\":\"30/09/2021\",\"dataFinalSancao\":\"30/09/2026\",\"linkDeliberacoesProcesso\":\"https://contas.tcu.gov.br/pesquisaJurisprudencia/#/resultado/acordao-completo/00772020122.PROC\",\"linkAcompanhamentoProcesso\":\"https://conecta-tcu.apps.tcu.gov.br/tvp/48116934\"},{\"numeroProcessoFormatado\":\"000.000/2020-0\",\"nome\":\"REDACTED\",\"tipoRegistro\":\"CPF\",\"numeroRegistro\":null,\"municipio\":null,\"uf\":null,\"numeroAcordaoFormatado\":\"AC-000001/2020-PL\",\"dataAcordao\":\"01/01/2020\",\"dataTransitoEmJulgado\":\"01/02/2020\",\"dataFinalSancao\":\"01/02/2025\",\"linkDeliberacoesProcesso\":\"https://contas.tcu.gov.br/pesquisaJurisprudencia/#/resultado/acordao-completo/00000020200.PROC\",\"linkAcompanhamentoProcesso\":\"https://conecta-tcu.apps.tcu.gov.br/tvp/0\"},{\"numeroProcessoFormatado\":\"012.345/2019-9\",\"nome\":\"EXEMPLO ENGENHARIA SA\",\"tipoRegistro\":\"CNPJ\",\"numeroRegistro\":null,\"municipio\":null,\"uf\":null,\"numeroAcordaoFormatado\":\"100/2021-PL\",\"dataAcordao\":\"10/03/2021\",\"dataTransitoEmJulgado\":\"15/06/2021\",\"dataFinalSancao\":\"15/06/2026\",\"linkDeliberacoesProcesso\":\"https://contas.tcu.gov.br/pesquisaJurisprudencia/#/resultado/acordao-completo/01234520199.PROC\",\"linkAcompanhamentoProcesso\":\"https://conecta-tcu.apps.tcu.gov.br/tvp/12345678\"}]"
+        }
+      }
+    ],
+    "listRulings-x005": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dados-abertos.apps.tcu.gov.br/api/acordao/recupera-acordaos?inicio=0&quantidade=1"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json;charset=UTF-8"
+          },
+          "body": "[{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"key\":\"ACORDAO-COMPLETO-0000001\",\"tipo\":\"ACÓRDÃO DE RELAÇÃO\",\"anoAcordao\":\"2026\",\"titulo\":\"ACÓRDÃO DE RELAÇÃO 3406/2026 ATA 48/2026 - PLENÁRIO\",\"numeroAcordao\":\"3406\",\"numeroAta\":\"48/2026\",\"colegiado\":\"Plenário\",\"dataSessao\":\"02/12/2026\",\"relator\":\"MARCOS BEMQUERER\",\"situacao\":\"OFICIALIZADO\",\"sumario\":null,\"urlArquivo\":\"https://contas.tcu.gov.br/sisdoc/ObterDocumentoSisdoc?codVersao=editavel&codArqCatalogado=34019926\",\"urlArquivoPdf\":\"https://contas.tcu.gov.br/sisdoc/ObterDocumentoSisdoc?codArqCatalogado=34019926\",\"urlAcordao\":\"https://contas.tcu.gov.br/pesquisaJurisprudencia/#/detalhamento/11/*/KEY:%22ACORDAO-COMPLETO-0000001%22/DTRELEVANCIA%2520desc%252C%2520NUMACORDAOINT%2520desc/false/1/false\"}]"
+        }
+      }
+    ],
+    "listRulings-x006": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dados-abertos.apps.tcu.gov.br/api/acordao/recupera-acordaos?inicio=0&quantidade=1"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json;charset=UTF-8"
+          },
+          "body": "[{\"zz\":1e999,\"key\":\"ACORDAO-COMPLETO-0000001\",\"tipo\":\"ACÓRDÃO DE RELAÇÃO\",\"anoAcordao\":\"2026\",\"titulo\":\"ACÓRDÃO DE RELAÇÃO 3406/2026 ATA 48/2026 - PLENÁRIO\",\"numeroAcordao\":\"3406\",\"numeroAta\":\"48/2026\",\"colegiado\":\"Plenário\",\"dataSessao\":\"02/12/2026\",\"relator\":\"MARCOS BEMQUERER\",\"situacao\":\"OFICIALIZADO\",\"sumario\":null,\"urlArquivo\":\"https://contas.tcu.gov.br/sisdoc/ObterDocumentoSisdoc?codVersao=editavel&codArqCatalogado=34019926\",\"urlArquivoPdf\":\"https://contas.tcu.gov.br/sisdoc/ObterDocumentoSisdoc?codArqCatalogado=34019926\",\"urlAcordao\":\"https://contas.tcu.gov.br/pesquisaJurisprudencia/#/detalhamento/11/*/KEY:%22ACORDAO-COMPLETO-0000001%22/DTRELEVANCIA%2520desc%252C%2520NUMACORDAOINT%2520desc/false/1/false\"}]"
+        }
+      }
+    ],
     "listRulings-x001": [
       {
         "request": {
@@ -287,6 +349,110 @@
       },
       "rules": ["tcu.R8"],
       "fixture": "listDebarredCompanies-x004"
+    },
+    {
+      "id": "tcu.listDebarredCompanies.x005",
+      "fn": "tcu.listDebarredCompanies",
+      "args": [],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "tcu.R6"
+      ],
+      "fixture": "listDebarredCompanies-x005"
+    },
+    {
+      "id": "tcu.listDebarredCompanies.x006",
+      "fn": "tcu.listDebarredCompanies",
+      "args": [],
+      "expect": {
+        "returns": [
+          {
+            "caseNumber": "007.720/2012-2",
+            "name": "XPTO CONSTRUCOES LTDA",
+            "cnpj": "80.420.810/0001-36",
+            "municipality": "BRASILIA",
+            "state": "DF",
+            "rulingNumber": "AC-002099/2015-PL",
+            "rulingDate": "2015-08-19",
+            "finalJudgmentDate": "2021-09-30",
+            "sanctionEndDate": "2026-09-30",
+            "deliberations": "https://contas.tcu.gov.br/pesquisaJurisprudencia/#/resultado/acordao-completo/00772020122.PROC",
+            "tracking": "https://conecta-tcu.apps.tcu.gov.br/tvp/48116934"
+          },
+          {
+            "caseNumber": "012.345/2019-9",
+            "name": "EXEMPLO ENGENHARIA SA",
+            "cnpj": null,
+            "municipality": null,
+            "state": null,
+            "rulingNumber": "100/2021-PL",
+            "rulingDate": "2021-03-10",
+            "finalJudgmentDate": "2021-06-15",
+            "sanctionEndDate": "2026-06-15",
+            "deliberations": "https://contas.tcu.gov.br/pesquisaJurisprudencia/#/resultado/acordao-completo/01234520199.PROC",
+            "tracking": "https://conecta-tcu.apps.tcu.gov.br/tvp/12345678"
+          }
+        ]
+      },
+      "rules": [
+        "tcu.R6"
+      ],
+      "fixture": "listDebarredCompanies-x006"
+    },
+    {
+      "id": "tcu.listRulings.x005",
+      "fn": "tcu.listRulings",
+      "args": [
+        0,
+        1
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "tcu.R3"
+      ],
+      "fixture": "listRulings-x005"
+    },
+    {
+      "id": "tcu.listRulings.x006",
+      "fn": "tcu.listRulings",
+      "args": [
+        0,
+        1
+      ],
+      "expect": {
+        "returns": [
+          {
+            "key": "ACORDAO-COMPLETO-0000001",
+            "type": "ACÓRDÃO DE RELAÇÃO",
+            "year": "2026",
+            "title": "ACÓRDÃO DE RELAÇÃO 3406/2026 ATA 48/2026 - PLENÁRIO",
+            "number": "3406",
+            "minutesNumber": "48/2026",
+            "panel": "Plenário",
+            "sessionDate": "2026-12-02",
+            "rapporteur": "MARCOS BEMQUERER",
+            "status": "OFICIALIZADO",
+            "summary": null,
+            "file": "https://contas.tcu.gov.br/sisdoc/ObterDocumentoSisdoc?codVersao=editavel&codArqCatalogado=34019926",
+            "pdf": "https://contas.tcu.gov.br/sisdoc/ObterDocumentoSisdoc?codArqCatalogado=34019926",
+            "link": "https://contas.tcu.gov.br/pesquisaJurisprudencia/#/detalhamento/11/*/KEY:%22ACORDAO-COMPLETO-0000001%22/DTRELEVANCIA%2520desc%252C%2520NUMACORDAOINT%2520desc/false/1/false"
+          }
+        ]
+      },
+      "rules": [
+        "tcu.R3"
+      ],
+      "fixture": "listRulings-x006"
     }
   ]
 }

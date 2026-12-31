@@ -24,7 +24,8 @@ module BrasilInterface
       end
 
       def lone_surrogate?(bytes)
-        bytes.scan(ESCAPE).any? { |(alone)| alone }
+        bytes.scan(ESCAPE) { return true if $1 }
+        false
       end
 
       def shallow?(brackets)

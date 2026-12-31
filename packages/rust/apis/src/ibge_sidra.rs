@@ -289,7 +289,7 @@ fn parse_row(
 }
 
 fn parse_body(client: &Client, body: &str) -> Result<Vec<SidraValue>, ApiError> {
-    let json: Value = client.read(body)?;
+    let json: Value = client.read_untyped(body)?;
     let rows = json
         .as_array()
         .ok_or_else(|| client.error(ApiErrorKind::Upstream, "reply is not an array"))?;

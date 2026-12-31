@@ -2,7 +2,8 @@
 //! too long or has a lone surrogate is refused, and a list is never read as a struct by position.
 
 use serde::de::{
-    DeserializeOwned, DeserializeSeed, Deserializer, Error as _, MapAccess, SeqAccess, Visitor,
+    DeserializeOwned, DeserializeSeed, Deserializer, Error as _, IgnoredAny, MapAccess, SeqAccess,
+    Visitor,
 };
 use serde::forward_to_deserialize_any;
 use std::fmt;
@@ -21,16 +22,50 @@ pub fn from_str<T: DeserializeOwned>(text: &str) -> Result<T, serde_json::Error>
     T::deserialize(Strict(&mut json)).and_then(|value| json.end().map(|()| value))
 }
 
+/// Reads `text` as [`from_str`] does, into a type that holds `serde_json::Value`. A number out of the range of `f64`, in
+/// any field, makes `Value` refuse the whole body, so such a number is read as 0.5: still a number, and no whole one.
+pub fn from_str_untyped<T: DeserializeOwned>(text: &str) -> Result<T, serde_json::Error> {
+    from_str(text).or_else(|_| from_str(&in_range(text)))
+}
+
+/// `text` with 0.5 for each number out of the range of `f64`. Only a valid JSON number is replaced.
+fn in_range(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut out = String::with_capacity(text.len());
+    let mut at = 0;
+    while let Some(&byte) = bytes.get(at) {
+        let start = at;
+        at += 1;
+        if byte == b'"' {
+            at = string_end(bytes, at).map_or(bytes.len(), |end| end.min(bytes.len()));
+        } else {
+            let number = is_number(byte);
+            while bytes
+                .get(at)
+                .is_some_and(|&b| b != b'"' && is_number(b) == number)
+            {
+                at += 1;
+            }
+        }
+        let part = &text[start..at];
+        let over = part.parse::<f64>().is_ok_and(f64::is_infinite)
+            && serde_json::from_str::<IgnoredAny>(part).is_ok();
+        out.push_str(if over { "0.5" } else { part });
+    }
+    out
+}
+
+/// Whether a byte is one that numbers are written with.
+const fn is_number(byte: u8) -> bool {
+    matches!(byte, b'0'..=b'9' | b'-' | b'+' | b'.' | b'e' | b'E')
+}
+
 /// Whether a body is within the limits and has no lone surrogate.
 fn readable(text: &[u8]) -> bool {
     let (mut depth, mut number, mut at) = (0_usize, 0, 0);
     while let Some(&byte) = text.get(at) {
         at += 1;
-        number = if matches!(byte, b'0'..=b'9' | b'-' | b'+' | b'.' | b'e' | b'E') {
-            number + 1
-        } else {
-            0
-        };
+        number = if is_number(byte) { number + 1 } else { 0 };
         match byte {
             b'[' | b'{' => depth += 1,
             b']' | b'}' => depth = depth.saturating_sub(1),
@@ -196,7 +231,7 @@ mod tests {
     use serde::Deserialize;
     use serde_json::value::RawValue;
 
-    use super::{from_str, readable};
+    use super::{from_str, from_str_untyped, in_range, readable};
 
     #[test]
     fn a_body_has_at_most_100_levels_short_numbers_and_whole_surrogate_pairs() {
@@ -292,5 +327,25 @@ mod tests {
         ] {
             assert!(from_str::<Outer>(bad).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn a_number_out_of_range_is_no_whole_number_and_refuses_nothing() {
+        let digits = "9".repeat(10_000);
+        let body = format!(r#"{{"é":[1e999,-{digits},7,"1e999"],"b":1.5}}"#);
+        assert!(from_str::<serde_json::Value>(&body).is_err());
+        let read: serde_json::Value = from_str_untyped(&body).unwrap();
+        assert_eq!(read.to_string(), r#"{"b":1.5,"é":[0.5,0.5,7,"1e999"]}"#);
+        for bad in [
+            "[+1e999]",
+            "[01e999]",
+            "[1e999",
+            "[infinity]",
+            "[1e999,\"\\ud800\"]",
+            "[1e999,\"a\\",
+        ] {
+            assert!(from_str_untyped::<serde_json::Value>(bad).is_err(), "{bad}");
+        }
+        assert_eq!(in_range("[1e999,\"\\"), "[0.5,\"\\");
     }
 }

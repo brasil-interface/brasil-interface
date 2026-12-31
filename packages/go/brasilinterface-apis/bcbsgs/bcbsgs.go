@@ -3,6 +3,7 @@ package bcbsgs
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"regexp"
 	"slices"
@@ -150,7 +151,7 @@ func window(ctx context.Context, c *client.Client, path string) ([]SeriesPoint, 
 // hasErro reports whether body is a JSON object whose erro key is an object.
 func hasErro(body []byte) bool {
 	var b struct {
-		Erro map[string]any `json:"erro"`
+		Erro map[string]json.RawMessage `json:"erro"`
 	}
 	return strictjson.Unmarshal(body, &b) == nil && b.Erro != nil
 }

@@ -1,0 +1,99 @@
+{
+  "$comment": "Error replies and odd bodies for ibgeSidra. Read by tools/conformance/run.py and served by tools/replay/server.py.",
+  "domain": "ibgeSidra",
+  "package": "apis",
+  "fixtures": {
+    "query-x001": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://apisidra.ibge.gov.br/values/t/1737/n1/all/v/63/p/202306"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": "[{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"NC\":\"Nível Territorial (Código)\",\"NN\":\"Nível Territorial\",\"MC\":\"Unidade de Medida (Código)\",\"MN\":\"Unidade de Medida\",\"V\":\"Valor\",\"D1C\":\"Brasil (Código)\",\"D1N\":\"Brasil\",\"D2C\":\"Variável (Código)\",\"D2N\":\"Variável\",\"D3C\":\"Mês (Código)\",\"D3N\":\"Mês\"},{\"NC\":\"1\",\"NN\":\"Brasil\",\"MC\":\"2\",\"MN\":\"%\",\"V\":\"-0.08\",\"D1C\":\"1\",\"D1N\":\"Brasil\",\"D2C\":\"63\",\"D2N\":\"IPCA - Variação mensal\",\"D3C\":\"202306\",\"D3N\":\"junho 2023\"}]"
+        }
+      }
+    ],
+    "query-x002": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://apisidra.ibge.gov.br/values/t/1737/n1/all/v/63/p/202306"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": "[{\"zz\":1e999,\"NC\":\"Nível Territorial (Código)\",\"NN\":\"Nível Territorial\",\"MC\":\"Unidade de Medida (Código)\",\"MN\":\"Unidade de Medida\",\"V\":\"Valor\",\"D1C\":\"Brasil (Código)\",\"D1N\":\"Brasil\",\"D2C\":\"Variável (Código)\",\"D2N\":\"Variável\",\"D3C\":\"Mês (Código)\",\"D3N\":\"Mês\"},{\"NC\":\"1\",\"NN\":\"Brasil\",\"MC\":\"2\",\"MN\":\"%\",\"V\":\"-0.08\",\"D1C\":\"1\",\"D1N\":\"Brasil\",\"D2C\":\"63\",\"D2N\":\"IPCA - Variação mensal\",\"D3C\":\"202306\",\"D3N\":\"junho 2023\"}]"
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "ibgeSidra.query.x001",
+      "fn": "ibgeSidra.query",
+      "args": [
+        {
+          "table": "1737",
+          "territoryLevel": "1",
+          "territory": "all",
+          "variable": "63",
+          "period": "202306"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "ibgeSidra.R3"
+      ],
+      "fixture": "query-x001"
+    },
+    {
+      "id": "ibgeSidra.query.x002",
+      "fn": "ibgeSidra.query",
+      "args": [
+        {
+          "table": "1737",
+          "territoryLevel": "1",
+          "territory": "all",
+          "variable": "63",
+          "period": "202306"
+        }
+      ],
+      "expect": {
+        "returns": [
+          {
+            "levelCode": "1",
+            "levelName": "Brasil",
+            "territoryCode": "1",
+            "territoryName": "Brasil",
+            "variableCode": "63",
+            "variableName": "IPCA - Variação mensal",
+            "periodCode": "202306",
+            "periodName": "junho 2023",
+            "unitCode": "2",
+            "unitName": "%",
+            "classifications": [],
+            "value": "-0.08",
+            "status": null,
+            "rangeCode": null
+          }
+        ]
+      },
+      "rules": [
+        "ibgeSidra.R3"
+      ],
+      "fixture": "query-x002"
+    }
+  ]
+}

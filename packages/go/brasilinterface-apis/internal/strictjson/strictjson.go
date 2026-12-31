@@ -183,9 +183,9 @@ func fieldsOf(t reflect.Type) map[string]reflect.Type {
 	if t == nil || t.Kind() != reflect.Struct {
 		return nil
 	}
-	fields := make(map[string]reflect.Type, t.NumField())
-	for i := range t.NumField() {
-		f := t.Field(i)
+	visible := reflect.VisibleFields(t) // the fields of an embedded struct too
+	fields := make(map[string]reflect.Type, len(visible))
+	for _, f := range visible {
 		name, _, _ := strings.Cut(f.Tag.Get("json"), ",")
 		if name == "" {
 			name = f.Name
