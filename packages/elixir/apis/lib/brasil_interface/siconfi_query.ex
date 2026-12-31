@@ -186,7 +186,7 @@ defmodule BrasilInterface.Siconfi.Query do
          Error.bad_argument(fun, "power", "siconfi.R5", "#{fun}: power is over 256 code points")}
 
       not is_binary(value) or not String.valid?(value) ->
-        {:error, Error.bad_input(fun, "power", "siconfi.R5", "#{fun}: power is not valid text")}
+        {:error, Error.bad_argument(fun, "power", "siconfi.R5", "#{fun}: power is not valid text")}
 
       true ->
         trimmed = Text.trim(value)

@@ -7,7 +7,7 @@ from typing import Final
 
 from brasil_interface import cfop, cnpj, cpf, csosn, cst, ncm, nfe_key
 from brasil_interface._normalise import trim
-from brasil_interface.errors import BrasilInterfaceError, ErrorKind
+from brasil_interface.errors import BrasilInterfaceError, ErrorKind, bad_argument
 
 __all__ = [
     "NfeCheckInput",
@@ -86,6 +86,9 @@ def check(fields: NfeCheckInput) -> list[str]:
     imports with CFOP 3xxx, NT 2013/005 for `vICMSDeson`) or NT 2025.002's `W60` (`vNFTot`
     with IBS/CBS/IS).
     """
+    if not isinstance(fields, NfeCheckInput):
+        msg = "fields must be an NfeCheckInput"
+        raise bad_argument("nfeCheck.check", "fields", "nfeCheck.R3", msg)
     issues: list[str] = []
     key_valid = nfe_key.is_valid(fields.access_key)
     if not key_valid:
@@ -149,6 +152,9 @@ def _round_half_even_div(numerator: int, denom: int) -> int:
 
 def check_item(fields: NfeCheckItemInput) -> list[str]:
     """Check NCM, CFOP, CST/CSOSN, and item total (`qCom * vUnCom`, I11-10) (nfeCheck.R4)."""
+    if not isinstance(fields, NfeCheckItemInput):
+        msg = "fields must be an NfeCheckItemInput"
+        raise bad_argument("nfeCheck.checkItem", "fields", "nfeCheck.R4", msg)
     issues: list[str] = []
     if not ncm.is_valid(fields.ncm_code):
         issues.append("invalid_ncm")

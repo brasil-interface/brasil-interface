@@ -32,10 +32,10 @@ public class SiconfiTests
             Siconfi.GetRgfAsync(new RgfQuery(2024, 1, 35, "E", StatementType: (StatementType)99), null, script.Http))).Rule);
         Assert.Equal("siconfi.R5", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
             Siconfi.GetRgfAsync(new RgfQuery(2024, 1, 35, new string('E', 257)), null, script.Http))).Rule);
-        Assert.Equal("siconfi.R5", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-            Siconfi.GetRgfAsync(new RgfQuery(2024, 1, 35, null), null, script.Http))).Rule);
-        Assert.Equal("siconfi.R5", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
-            Siconfi.GetRgfAsync(new RgfQuery(2024, 1, 35, "E\uD800"), null, script.Http))).Rule);
+        Assert.Equal(ApiErrorKind.InvalidArgument, (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
+            Siconfi.GetRgfAsync(new RgfQuery(2024, 1, 35, null), null, script.Http))).Kind);
+        Assert.Equal(ApiErrorKind.InvalidArgument, (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
+            Siconfi.GetRgfAsync(new RgfQuery(2024, 1, 35, "E\uD800"), null, script.Http))).Kind);
         Assert.Equal("siconfi.R5", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>
             Siconfi.GetRgfAsync(new RgfQuery(2024, 1, 35, "EE"), null, script.Http))).Rule);
         Assert.Equal("siconfi.R5", (await Assert.ThrowsAsync<BrasilInterfaceApiException>(() =>

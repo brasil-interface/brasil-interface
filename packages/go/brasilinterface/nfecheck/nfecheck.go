@@ -60,7 +60,11 @@ func ExpectedTotal(productsTotalCents, discountCents, icmsDesonCents, additionsC
 // returning issue codes in the fixed order of nfeCheck.R3.
 // Does not apply the three official W16-10 exceptions (direct billing of new vehicles, imports with CFOP 3xxx,
 // NT 2013/005 for vICMSDeson) or NT 2025.002's W60 (vNFTot with IBS/CBS/IS).
+// A nil record is checked as an empty one.
 func Check(in *Input) []string {
+	if in == nil {
+		in = &Input{}
+	}
 	issues := []string{}
 	keyValid := nfekey.IsValid(in.AccessKey)
 	if !keyValid {
@@ -139,7 +143,11 @@ func roundHalfEvenDiv(numerator, denom *big.Int) *big.Int {
 
 // CheckItem validates NCM, CFOP, CST/CSOSN, and item total (qCom * vUnCom vs vProd with R$ 0.01 tolerance per
 // MOC 7.0 I11-10) of one NF-e item, returning issue codes in the fixed order of nfeCheck.R4.
+// A nil record is checked as an empty one.
 func CheckItem(in *ItemInput) []string {
+	if in == nil {
+		in = &ItemInput{}
+	}
 	issues := []string{}
 	if !ncm.IsValid(in.NcmCode) {
 		issues = append(issues, "invalid_ncm")

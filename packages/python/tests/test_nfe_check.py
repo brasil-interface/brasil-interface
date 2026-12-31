@@ -1,6 +1,9 @@
 # Copyright 2023-2026 Pietro Bondioli
 """Pre-send NF-e field checker (nfeCheck.R1 to nfeCheck.R4)."""
 
+from collections.abc import Callable
+from typing import Any
+
 import pytest
 
 from brasil_interface import BrasilInterfaceError, ErrorKind, nfe_check
@@ -121,3 +124,25 @@ def test_check_item_reports_issues_in_fixed_order() -> None:
     assert _item("99999999999.9999", "99999999999.9999999999", 0) == [
         "item_total_mismatch",
     ]
+
+
+@pytest.mark.parametrize(
+    ("call", "function", "rule"),
+    [
+        (nfe_check.check, "nfeCheck.check", "nfeCheck.R3"),
+        (nfe_check.check_item, "nfeCheck.checkItem", "nfeCheck.R4"),
+    ],
+)
+def test_a_missing_record_is_a_bad_argument(
+    call: Callable[[Any], list[str]], function: str, rule: str,
+) -> None:
+    """Raises the library error, never another exception (C-ERR-6)."""
+    with pytest.raises(BrasilInterfaceError) as caught:
+        call(None)
+    error = caught.value
+    assert (error.kind, error.function, error.field, error.rule) == (
+        ErrorKind.INVALID_ARGUMENT,
+        function,
+        "fields",
+        rule,
+    )

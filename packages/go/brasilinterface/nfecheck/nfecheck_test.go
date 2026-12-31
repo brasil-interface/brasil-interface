@@ -140,3 +140,13 @@ func TestCheckItem(t *testing.T) {
 		}
 	}
 }
+
+func TestNilRecordIsReadAsEmpty(t *testing.T) {
+	t.Parallel()
+	if got, want := nfecheck.Check(nil), nfecheck.Check(&nfecheck.Input{}); !slices.Equal(got, want) {
+		t.Errorf("Check(nil) = %v, want %v", got, want)
+	}
+	if got, want := nfecheck.CheckItem(nil), nfecheck.CheckItem(&nfecheck.ItemInput{}); !slices.Equal(got, want) {
+		t.Errorf("CheckItem(nil) = %v, want %v", got, want)
+	}
+}

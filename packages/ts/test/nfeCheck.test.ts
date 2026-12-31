@@ -156,4 +156,14 @@ describe("nfeCheck", () => {
       }),
     ).toEqual(["invalid_access_key", "invalid_issuer_cnpj", "total_mismatch"]);
   });
+
+  it.each([null, undefined, "nfe", []])("refuses %j as the record", (bad) => {
+    const error = { kind: "invalid_argument", field: "fields" };
+    expect(() => nfeCheck.check(bad as never)).toThrow(
+      expect.objectContaining({ ...error, function: "nfeCheck.check", rule: "nfeCheck.R3" }),
+    );
+    expect(() => nfeCheck.checkItem(bad as never)).toThrow(
+      expect.objectContaining({ ...error, function: "nfeCheck.checkItem", rule: "nfeCheck.R4" }),
+    );
+  });
 });
