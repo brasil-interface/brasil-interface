@@ -36,7 +36,7 @@ final class Bndes
         }
         $start = ($page - 1) * self::PAGE_SIZE;
         $path = '/api/3/action/package_search?q=' . \rawurlencode($text) . '&rows=' . self::PAGE_SIZE . "&start={$start}";
-        $body = Http::getJson($client, $path, null, false, 'C-ERR-2');
+        $body = Http::getJson($client, $path, signed: true);
         $result = self::envelope($fn, $body);
         $count = self::whole($fn, $result, 'count');
         $rows = $result->results ?? null;
@@ -69,7 +69,7 @@ final class Bndes
         if ($reply->status === 404) {
             return null;
         }
-        $body = \json_decode($reply->body);
+        $body = Http::decodeSigned($reply->body);
         $result = self::envelope($fn, $body);
         $rawTags = $result->tags ?? null;
         $rawResources = $result->resources ?? null;

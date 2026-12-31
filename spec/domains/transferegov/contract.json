@@ -72,8 +72,8 @@
     {
       "id": "transferegov.R3",
       "text": {
-        "pt-BR": "A resposta de sucesso é uma lista JSON de objetos. Cada item vira `ActionPlan` com os 20 campos declarados (chave ausente ou tipo errado gera `upstream`). Apenas `policyAreas` (`codigo_descricao_areas_politicas_publicas_plano_acao`), `budgetDescription` (`descricao_programacao_orcamentaria_plano_acao`) e `impedimentReason` (`motivo_impedimento_plano_acao`) podem vir `null` (verificado ao vivo em 2026-12-30). `currentExpenseAmount` (`valor_custeio_plano_acao`) e `investmentAmount` (`valor_investimento_plano_acao`) são `decimal` (texto do número JSON sem zeros à direita na fração nem ponto final; expoente gera `upstream`). Os inteiros (`id`, `year`, `amendmentSequence`, `programId`) devem ser números inteiros JSON em `[0, 9007199254740991]` (`12.0` vale 12; negativo, fração, expoente ou acima do limite gera `upstream`).",
-        "en": "A success reply is a JSON array of objects. Each item becomes an `ActionPlan` with all 20 declared fields (a missing key or wrong type raises `upstream`). Only `policyAreas` (`codigo_descricao_areas_politicas_publicas_plano_acao`), `budgetDescription` (`descricao_programacao_orcamentaria_plano_acao`) and `impedimentReason` (`motivo_impedimento_plano_acao`) may be `null` (checked live on 2026-12-30). `currentExpenseAmount` (`valor_custeio_plano_acao`) and `investmentAmount` (`valor_investimento_plano_acao`) are `decimal` (the JSON number text without trailing fraction zeros or trailing dot; an exponent raises `upstream`). Integer fields (`id`, `year`, `amendmentSequence`, `programId`) must be whole JSON numbers in `[0, 9007199254740991]` (`12.0` gives 12; negative, fractional, exponent or above the bound raises `upstream`)."
+        "pt-BR": "A resposta de sucesso é uma lista JSON de objetos. Cada item vira `ActionPlan` com os 20 campos declarados (chave ausente ou tipo errado gera `upstream`). Apenas `policyAreas` (`codigo_descricao_areas_politicas_publicas_plano_acao`), `budgetDescription` (`descricao_programacao_orcamentaria_plano_acao`) e `impedimentReason` (`motivo_impedimento_plano_acao`) podem vir `null` (verificado ao vivo em 2026-12-30). `currentExpenseAmount` (`valor_custeio_plano_acao`) e `investmentAmount` (`valor_investimento_plano_acao`) são `decimal` (texto do número JSON sem zeros à direita na fração nem ponto final; expoente gera `upstream`). Os inteiros (`id`, `year`, `amendmentSequence`, `programId`) devem ser números inteiros JSON em `[0, 9007199254740991]` (`12.0` vale 12; negativo, fração, expoente ou acima do limite gera `upstream`). Campo inteiro que chega como `-0` gera `upstream`. Decimal que chega como `-0` ou `-0.0` vale `-0`.",
+        "en": "A success reply is a JSON array of objects. Each item becomes an `ActionPlan` with all 20 declared fields (a missing key or wrong type raises `upstream`). Only `policyAreas` (`codigo_descricao_areas_politicas_publicas_plano_acao`), `budgetDescription` (`descricao_programacao_orcamentaria_plano_acao`) and `impedimentReason` (`motivo_impedimento_plano_acao`) may be `null` (checked live on 2026-12-30). `currentExpenseAmount` (`valor_custeio_plano_acao`) and `investmentAmount` (`valor_investimento_plano_acao`) are `decimal` (the JSON number text without trailing fraction zeros or trailing dot; an exponent raises `upstream`). Integer fields (`id`, `year`, `amendmentSequence`, `programId`) must be whole JSON numbers in `[0, 9007199254740991]` (`12.0` gives 12; negative, fractional, exponent or above the bound raises `upstream`). A whole-number field that arrives as `-0` raises `upstream`. A decimal that arrives as `-0` or `-0.0` is `-0`."
       },
       "provenance": "official",
       "sources": [
@@ -3154,6 +3154,85 @@
       },
       "fixture": "sem-requisicao",
       "tags": []
+    },
+    {
+      "id": "transferegov.listActionPlans.0024",
+      "fn": "transferegov.listActionPlans",
+      "args": [
+        {
+          "year": 2024,
+          "page": 2
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "transferegov.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "transferegov.R3"
+      },
+      "fixture": "negative-zero-sequence-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "transferegov.listActionPlans.0025",
+      "fn": "transferegov.listActionPlans",
+      "args": [
+        {
+          "year": 2024,
+          "page": 2
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "items": [
+            {
+              "id": 2101,
+              "code": "09032024-002101",
+              "year": 2024,
+              "modality": "Especial",
+              "status": "CIENTE",
+              "beneficiaryCnpj": "11222333000181",
+              "beneficiaryName": "MUNICIPIO EXEMPLO DO SUL",
+              "beneficiaryUf": "MG",
+              "parliamentarianName": "Senador Exemplo",
+              "amendmentYear": "2024",
+              "parliamentarianCode": "9001",
+              "amendmentSequence": 1,
+              "amendmentNumber": "202490010001",
+              "amendmentFormattedCode": "202490010001-Senador Exemplo",
+              "policyAreas": "15-Urbanismo / 451-Infraestrutura Urbana",
+              "budgetDescription": null,
+              "impedimentReason": null,
+              "currentExpenseAmount": "-0",
+              "investmentAmount": "0",
+              "programId": 10
+            }
+          ],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "transferegov.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "transferegov.R3"
+      },
+      "fixture": "negative-zero-amount-synthetic",
+      "tags": [
+        "network"
+      ]
     }
   ]
 }

@@ -84,7 +84,7 @@ module BrasilInterface
     end
 
     def envelope(fn, text, _number_key)
-      body = Apis::Http.json_of(text)
+      body = Apis::Http.signed_json_of(text)
       raise Apis::Http.mismatch(fn) unless body.is_a?(Hash) && body["success"] == true && body["result"].is_a?(Hash)
 
       body["result"]

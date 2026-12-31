@@ -337,6 +337,31 @@
    ]
   },
   {
+   "id": "bndes.getDataset.0012",
+   "fn": "bndes.getDataset",
+   "args": [
+    "exemplo-infraestrutura-sintetica"
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "bndes.R5"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "bndes.R5"
+   },
+   "fixture": "negative-zero-size-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
    "id": "bndes.searchDatasets.0001",
    "fn": "bndes.searchDatasets",
    "args": [
@@ -772,6 +797,34 @@
     "rule": "bndes.R6"
    },
    "fixture": "search-500-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "bndes.searchDatasets.0016",
+   "fn": "bndes.searchDatasets",
+   "args": [
+    {
+     "query": "  termo inexistente  ",
+     "page": null
+    }
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "bndes.R4"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "bndes.R4"
+   },
+   "fixture": "negative-zero-count-synthetic",
    "tags": [
     "network"
    ]

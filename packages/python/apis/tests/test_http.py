@@ -14,7 +14,7 @@ from typing import Any, Final
 
 import pytest
 
-from brasil_interface_apis import http
+from brasil_interface_apis import http, ibge
 from brasil_interface_apis.errors import ApiErrorKind
 from brasil_interface_apis.http import Client, client_of, get, get_json
 from tests.support import MAX_SECONDS, Answer, Serve, client, failure
@@ -211,6 +211,19 @@ def test_a_body_one_byte_over_32_mib_raises_upstream_without_retry(serve: Serve)
 def test_an_optional_integer_past_the_safe_bound_is_upstream(value: int) -> None:
     """Optional integers are safe integers, ±(2^53 - 1); one past that is upstream (C-ERR-2)."""
     assert failure(lambda: http.int_or_null("x.y", {"n": value}, "n")).kind is ApiErrorKind.UPSTREAM
+
+
+def test_minus_zero_keeps_its_sign_and_an_optional_integer_reads_it_as_zero() -> None:
+    """A count or a decimal sees `-0` (bcbFocus.R3). A plain integer field still reads 0."""
+    raw = http.json_of('{"n": -0, "t": " -0,"}')
+    assert raw == {"n": http.MINUS_ZERO, "t": " -0,"}
+    assert http.int_or_null("x.y", {"n": http.MINUS_ZERO}, "n") == 0
+
+
+def test_an_ibge_id_of_minus_zero_is_zero(serve: Serve) -> None:
+    """The id is text, and `-0` gives "0" as in the other languages."""
+    base, _ = serve([Answer(200, '[{"id": -0, "sigla": "N", "nome": "Norte"}]')])
+    assert ibge.list_regions(base_url=base)[0].ibge_code == "0"
 
 
 def test_retry_after_rounds_a_wait_up_to_the_whole_second(monkeypatch: pytest.MonkeyPatch) -> None:

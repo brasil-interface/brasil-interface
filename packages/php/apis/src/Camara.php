@@ -31,7 +31,7 @@ final class Camara
         $client = Http::client($fn, self::BASE_URL, $baseUrl, $timeout, $userAgent);
         $code = Text::ufOf($fn, $uf);
         $path = "/api/v2/deputados?siglaUf={$code}&itens=100&ordem=ASC&ordenarPor=nome";
-        $body = Http::getJson($client, $path, null, false, 'camara.R8');
+        $body = Http::getJson($client, $path, notFoundRule: 'camara.R8', signed: true);
         $dados = self::dadosOf($fn, $body);
         if (!\is_array($dados)) {
             throw Http::upstream($fn, 'the reply has an unknown shape');
@@ -54,7 +54,7 @@ final class Camara
         if ($reply->status === 404) {
             return null;
         }
-        $body = \json_decode($reply->body, false);
+        $body = Http::decodeSigned($reply->body);
 
         return self::deputyOf($fn, self::dadosOf($fn, $body));
     }
@@ -74,7 +74,7 @@ final class Camara
         $validYear = self::checkIntArg($fn, 'year', $year, self::MIN_YEAR, self::MAX_YEAR, 'camara.R3');
         $validPage = self::pageArg($fn, $page);
         $path = "/api/v2/proposicoes?siglaTipo={$kind}&ano={$validYear}&pagina={$validPage}&itens=100&ordem=ASC&ordenarPor=id";
-        $body = Http::getJson($client, $path, null, false, 'camara.R8');
+        $body = Http::getJson($client, $path, notFoundRule: 'camara.R8', signed: true);
         $dados = self::dadosOf($fn, $body);
         if (!\is_array($dados)) {
             throw Http::upstream($fn, 'the reply has an unknown shape');
@@ -100,7 +100,7 @@ final class Camara
         if ($reply->status === 404) {
             return null;
         }
-        $body = \json_decode($reply->body, false);
+        $body = Http::decodeSigned($reply->body);
 
         return self::billOf($fn, self::dadosOf($fn, $body));
     }

@@ -156,7 +156,12 @@ function optStr(
 }
 
 function wholeOf(fn: string, value: unknown): number {
-  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
+  if (
+    typeof value !== "number" ||
+    !Number.isSafeInteger(value) ||
+    value < 0 ||
+    Object.is(value, -0)
+  ) {
     throw mismatch(fn);
   }
   return value;

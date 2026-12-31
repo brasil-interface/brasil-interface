@@ -23,6 +23,22 @@ RATE_LIMITED = 429
 Http = Callable[[str, str], tuple[int, dict[str, str], JSON]]
 
 
+def _body(body: JSON) -> JSON:
+    """Read a body the fixture gives as raw text: its JSON, or the text itself when it is not JSON.
+
+    `-0` becomes Decimal, which keeps the sign that int drops (bcbFocus.R3).
+    """
+    if not isinstance(body, str):
+        return body
+    try:
+        read: JSON = json.loads(body, parse_float=Decimal, parse_int=lambda t: Decimal(t) if t == "-0" else int(t))
+    except ValueError:
+        return body
+    except ArithmeticError:  # Decimal refuses a huge exponent (ipeadata.R4)
+        raise RefError(kind="upstream") from None
+    return read
+
+
 class Replay:
     """One fixture, served in call order."""
 
@@ -44,7 +60,7 @@ class Replay:
             raise RefError(kind="harness")
         self.used += 1
         r = self.exchanges[self.used - 1]["response"]
-        return r["status"], r.get("headers", {}), r.get("body")
+        return r["status"], r.get("headers", {}), _body(r.get("body"))
 
     def leftover(self) -> str | None:
         """Return what the replay did not do, or None when every exchange was requested."""

@@ -390,6 +390,31 @@
    ]
   },
   {
+   "id": "ipeadata.getMetadata.0015",
+   "fn": "ipeadata.getMetadata",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "ipeadata.R3"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "ipeadata.R3"
+   },
+   "fixture": "huge-theme-code-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
    "id": "ipeadata.getValues.0001",
    "fn": "ipeadata.getValues",
    "args": [
@@ -594,6 +619,207 @@
     "rule": "ipeadata.R6"
    },
    "fixture": "valores-404-sintetico",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "ipeadata.getValues.0008",
+   "fn": "ipeadata.getValues",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "options": {},
+   "expect": {
+    "returns": [
+     {
+      "code": "PRECOS12_IPCA12",
+      "date": "1979-12-01",
+      "value": "0",
+      "territoryLevel": "",
+      "territoryCode": ""
+     },
+     {
+      "code": "PRECOS12_IPCA12",
+      "date": "1980-01-01",
+      "value": "0.0000000081223",
+      "territoryLevel": "",
+      "territoryCode": ""
+     },
+     {
+      "code": "PRECOS12_IPCA12",
+      "date": "1980-02-01",
+      "value": "0.0000000084973",
+      "territoryLevel": "",
+      "territoryCode": ""
+     }
+    ]
+   },
+   "rules": [
+    "ipeadata.R4"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "ipeadata.R4"
+   },
+   "fixture": "negative-zero-value-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "ipeadata.getValues.0009",
+   "fn": "ipeadata.getValues",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "options": {},
+   "expect": {
+    "returns": [
+     {
+      "code": "PRECOS12_IPCA12",
+      "date": "1979-12-01",
+      "value": "1",
+      "territoryLevel": "",
+      "territoryCode": ""
+     },
+     {
+      "code": "PRECOS12_IPCA12",
+      "date": "1980-01-01",
+      "value": "0.0000000081223",
+      "territoryLevel": "",
+      "territoryCode": ""
+     },
+     {
+      "code": "PRECOS12_IPCA12",
+      "date": "1980-02-01",
+      "value": "0.0000000084973",
+      "territoryLevel": "",
+      "territoryCode": ""
+     }
+    ]
+   },
+   "rules": [
+    "ipeadata.R4"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "ipeadata.R4"
+   },
+   "fixture": "negative-zero-exponent-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "ipeadata.getValues.0010",
+   "fn": "ipeadata.getValues",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "options": {},
+   "expect": {
+    "returns": [
+     {
+      "code": "PRECOS12_IPCA12",
+      "date": "1979-12-01",
+      "value": "0",
+      "territoryLevel": "",
+      "territoryCode": ""
+     },
+     {
+      "code": "PRECOS12_IPCA12",
+      "date": "1980-01-01",
+      "value": "0.0000000081223",
+      "territoryLevel": "",
+      "territoryCode": ""
+     },
+     {
+      "code": "PRECOS12_IPCA12",
+      "date": "1980-02-01",
+      "value": "0.0000000084973",
+      "territoryLevel": "",
+      "territoryCode": ""
+     }
+    ]
+   },
+   "rules": [
+    "ipeadata.R4"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "ipeadata.R4"
+   },
+   "fixture": "negative-zero-with-exponent-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "ipeadata.getValues.0011",
+   "fn": "ipeadata.getValues",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "ipeadata.R4"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "ipeadata.R4"
+   },
+   "fixture": "huge-exponent-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "ipeadata.getValues.0012",
+   "fn": "ipeadata.getValues",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "options": {},
+   "expect": {
+    "returns": [
+     {
+      "code": "PRECOS12_IPCA12",
+      "date": "1979-12-01",
+      "value": "10",
+      "territoryLevel": "",
+      "territoryCode": ""
+     },
+     {
+      "code": "PRECOS12_IPCA12",
+      "date": "1980-01-01",
+      "value": "0.0000000081223",
+      "territoryLevel": "",
+      "territoryCode": ""
+     },
+     {
+      "code": "PRECOS12_IPCA12",
+      "date": "1980-02-01",
+      "value": "0.0000000084973",
+      "territoryLevel": "",
+      "territoryCode": ""
+     }
+    ]
+   },
+   "rules": [
+    "ipeadata.R4"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "ipeadata.R4"
+   },
+   "fixture": "zero-padded-exponent-synthetic",
    "tags": [
     "network"
    ]

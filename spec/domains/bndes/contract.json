@@ -94,8 +94,8 @@
     {
       "id": "bndes.R4",
       "text": {
-        "pt-BR": "A resposta de sucesso de `package_search` é um objeto JSON com `success: true` e objeto `result` contendo `count` (inteiro de 0 a 2^53 - 1) e lista `results`. Cada item vira `DatasetSummary`: `id`, `name`, `title` (textos obrigatórios), `notes` (texto ou none), `link` (`url`, texto ou none; string vazia vira none), `organization` (`organization.title` quando `organization` é objeto com `title` texto, senão none quando `organization` é null), `modifiedAt` (`metadata_modified`, texto ou none) e `resourceCount` (`num_resources`, inteiro de 0 a 2^53 - 1). `hasMore` vale `start + len(results) < count`.",
-        "en": "A success reply from `package_search` is a JSON object with `success: true` and a `result` object holding `count` (whole number 0 to 2^53 - 1) and a `results` list. Each item becomes `DatasetSummary`: `id`, `name`, `title` (required strings), `notes` (string or none), `link` (`url`, string or none; empty string becomes none), `organization` (`organization.title` when `organization` is an object with string `title`, else none when `organization` is null), `modifiedAt` (`metadata_modified`, string or none) and `resourceCount` (`num_resources`, whole number 0 to 2^53 - 1). `hasMore` is `start + len(results) < count`."
+        "pt-BR": "A resposta de sucesso de `package_search` é um objeto JSON com `success: true` e objeto `result` contendo `count` (inteiro de 0 a 2^53 - 1) e lista `results`. Cada item vira `DatasetSummary`: `id`, `name`, `title` (textos obrigatórios), `notes` (texto ou none), `link` (`url`, texto ou none; string vazia vira none), `organization` (`organization.title` quando `organization` é objeto com `title` texto, senão none quando `organization` é null), `modifiedAt` (`metadata_modified`, texto ou none) e `resourceCount` (`num_resources`, inteiro de 0 a 2^53 - 1). `hasMore` vale `start + len(results) < count`. Campo inteiro que chega como `-0` gera `upstream`.",
+        "en": "A success reply from `package_search` is a JSON object with `success: true` and a `result` object holding `count` (whole number 0 to 2^53 - 1) and a `results` list. Each item becomes `DatasetSummary`: `id`, `name`, `title` (required strings), `notes` (string or none), `link` (`url`, string or none; empty string becomes none), `organization` (`organization.title` when `organization` is an object with string `title`, else none when `organization` is null), `modifiedAt` (`metadata_modified`, string or none) and `resourceCount` (`num_resources`, whole number 0 to 2^53 - 1). `hasMore` is `start + len(results) < count`. A whole-number field that arrives as `-0` raises `upstream`."
       },
       "provenance": "consensus",
       "sources": [
@@ -109,8 +109,8 @@
     {
       "id": "bndes.R5",
       "text": {
-        "pt-BR": "Em `getDataset`, HTTP 404 devolve `none` (C-NULL-1). Uma resposta de sucesso é um objeto JSON com `success: true` e objeto `result` que vira `Dataset`: `id`, `name`, `title`, `notes`, `link` (`url`, string vazia vira none), `organization` (`organization.title` ou none), `licenseTitle` (`license_title`, texto ou none), `modifiedAt` (`metadata_modified`, texto ou none), `tags` (lista dos textos `name` de cada item em `tags`) e `resources` (lista de `DatasetResource`). Cada recurso tem `id`, `name`, `format` (textos obrigatórios), `resourceLink` (`url`, texto ou none; string vazia vira none), `description` (texto ou none), `size` (inteiro 0 a 2^53 - 1 ou none) e `lastModified` (`last_modified`, texto ou none). Checagem ao vivo de 2026-12-30 (688 recursos): 1 recurso veio com `url: \"\"`, `size: null` e `last_modified: null`; maior `size` observado foi `1213482601`.",
-        "en": "In `getDataset`, HTTP 404 returns `none` (C-NULL-1). A success reply is a JSON object with `success: true` and a `result` object that becomes `Dataset`: `id`, `name`, `title`, `notes`, `link` (`url`, empty string becomes none), `organization` (`organization.title` or none), `licenseTitle` (`license_title`, string or none), `modifiedAt` (`metadata_modified`, string or none), `tags` (list of each element's string `name` from `tags`) and `resources` (list of `DatasetResource`). Each resource has `id`, `name`, `format` (required strings), `resourceLink` (`url`, string or none; empty string becomes none), `description` (string or none), `size` (whole number 0 to 2^53 - 1 or none) and `lastModified` (`last_modified`, string or none). Live check on 2026-12-30 (688 resources): 1 resource had `url: \"\"`, `size: null` and `last_modified: null`; largest `size` seen was `1213482601`."
+        "pt-BR": "Em `getDataset`, HTTP 404 devolve `none` (C-NULL-1). Uma resposta de sucesso é um objeto JSON com `success: true` e objeto `result` que vira `Dataset`: `id`, `name`, `title`, `notes`, `link` (`url`, string vazia vira none), `organization` (`organization.title` ou none), `licenseTitle` (`license_title`, texto ou none), `modifiedAt` (`metadata_modified`, texto ou none), `tags` (lista dos textos `name` de cada item em `tags`) e `resources` (lista de `DatasetResource`). Cada recurso tem `id`, `name`, `format` (textos obrigatórios), `resourceLink` (`url`, texto ou none; string vazia vira none), `description` (texto ou none), `size` (inteiro 0 a 2^53 - 1 ou none) e `lastModified` (`last_modified`, texto ou none). Checagem ao vivo de 2026-12-30 (688 recursos): 1 recurso veio com `url: \"\"`, `size: null` e `last_modified: null`; maior `size` observado foi `1213482601`. Campo inteiro que chega como `-0` gera `upstream`.",
+        "en": "In `getDataset`, HTTP 404 returns `none` (C-NULL-1). A success reply is a JSON object with `success: true` and a `result` object that becomes `Dataset`: `id`, `name`, `title`, `notes`, `link` (`url`, empty string becomes none), `organization` (`organization.title` or none), `licenseTitle` (`license_title`, string or none), `modifiedAt` (`metadata_modified`, string or none), `tags` (list of each element's string `name` from `tags`) and `resources` (list of `DatasetResource`). Each resource has `id`, `name`, `format` (required strings), `resourceLink` (`url`, string or none; empty string becomes none), `description` (string or none), `size` (whole number 0 to 2^53 - 1 or none) and `lastModified` (`last_modified`, string or none). Live check on 2026-12-30 (688 resources): 1 resource had `url: \"\"`, `size: null` and `last_modified: null`; largest `size` seen was `1213482601`. A whole-number field that arrives as `-0` raises `upstream`."
       },
       "provenance": "consensus",
       "sources": [
@@ -736,6 +736,34 @@
       ]
     },
     {
+      "id": "bndes.searchDatasets.0016",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": "  termo inexistente  ",
+          "page": null
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "bndes.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R4"
+      },
+      "fixture": "negative-zero-count-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
       "id": "bndes.getDataset.0001",
       "fn": "bndes.getDataset",
       "args": [
@@ -1066,6 +1094,31 @@
       "fixture": "sem-requisicao",
       "tags": [
         "unknown-option"
+      ]
+    },
+    {
+      "id": "bndes.getDataset.0012",
+      "fn": "bndes.getDataset",
+      "args": [
+        "exemplo-infraestrutura-sintetica"
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "bndes.R5"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R5"
+      },
+      "fixture": "negative-zero-size-synthetic",
+      "tags": [
+        "network"
       ]
     }
   ]

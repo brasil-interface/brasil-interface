@@ -28,7 +28,7 @@ defmodule BrasilInterface.Bndes do
          start = (page - 1) * @page_size,
          path =
            "/api/3/action/package_search?q=#{encode(text)}&rows=#{@page_size}&start=#{start}",
-         {:ok, body} <- Http.get_json(client, path, nil, false, "C-ERR-2") do
+         {:ok, body} <- Http.get_json(client, path, nil, :signed, "C-ERR-2") do
       Http.shaped(fun, fn -> Parser.parse_page(fun, body, start) end)
     end
   end
@@ -65,7 +65,7 @@ defmodule BrasilInterface.Bndes do
   defp dataset_reply(_fun, %{status: 404}), do: {:ok, nil}
 
   defp dataset_reply(fun, reply),
-    do: Http.shaped(fun, fn -> Parser.parse_dataset(fun, Http.json(reply.text, false)) end)
+    do: Http.shaped(fun, fn -> Parser.parse_dataset(fun, Http.json(reply.text, :signed)) end)
 
   defp encode(text), do: URI.encode(text, &URI.char_unreserved?/1)
 

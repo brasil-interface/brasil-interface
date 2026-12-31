@@ -113,8 +113,8 @@
     {
       "id": "bcbRates.R5",
       "text": {
-        "pt-BR": "A resposta de sucesso de `listHomeLoanRates` é um objeto JSON com a lista `value`. Se vierem mais de 100 linhas, `hasMore` é `true` e `items` contém as 100 primeiras; caso contrário, `hasMore` é `false` e `items` contém todas (lista vazia dá `{items: [], hasMore: false}`, C-NULL-2). Cada linha vira `HomeLoanRate` com as 8 chaves obrigatórias (ausente, `null` ou tipo errado gera `upstream`): `yearMonth` (`anoMes`, texto), `monthLabel` (`Mes`, texto), `modality` (`Modalidade`, texto), `position` (`Posicao`, inteiro 0 a 2^53 - 1), `institution` (`InstituicaoFinanceira`, texto), `cnpj8` (`cnpj8`, texto), `ratePerMonth` (`TaxaJurosAoMes`, decimal como texto sem zeros à direita nem ponto final; expoente gera `upstream`, DEC-326) e `ratePerYear` (`TaxaJurosAoAno`, mesma regra). São médias históricas efetivas ponderadas por instituição (incluindo encargos fiscais e operacionais), não uma oferta de crédito ao cliente.",
-        "en": "A success reply from `listHomeLoanRates` is a JSON object with a `value` list. If more than 100 rows arrive, `hasMore` is `true` and `items` contains the first 100; otherwise `hasMore` is `false` and `items` contains all rows (empty list gives `{items: [], hasMore: false}`, C-NULL-2). Each row becomes `HomeLoanRate` with all 8 required keys (missing, `null` or wrong type raises `upstream`): `yearMonth` (`anoMes`, text), `monthLabel` (`Mes`, text), `modality` (`Modalidade`, text), `position` (`Posicao`, whole count 0 to 2^53 - 1), `institution` (`InstituicaoFinanceira`, text), `cnpj8` (`cnpj8`, text), `ratePerMonth` (`TaxaJurosAoMes`, decimal text with no trailing fractional zeros or final point; exponent raises `upstream`, DEC-326) and `ratePerYear` (`TaxaJurosAoAno`, same rule). Values are historical weighted-average effective rates per institution (including taxes and fees), not a credit offer to a customer."
+        "pt-BR": "A resposta de sucesso de `listHomeLoanRates` é um objeto JSON com a lista `value`. Se vierem mais de 100 linhas, `hasMore` é `true` e `items` contém as 100 primeiras; caso contrário, `hasMore` é `false` e `items` contém todas (lista vazia dá `{items: [], hasMore: false}`, C-NULL-2). Cada linha vira `HomeLoanRate` com as 8 chaves obrigatórias (ausente, `null` ou tipo errado gera `upstream`): `yearMonth` (`anoMes`, texto), `monthLabel` (`Mes`, texto), `modality` (`Modalidade`, texto), `position` (`Posicao`, inteiro 0 a 2^53 - 1), `institution` (`InstituicaoFinanceira`, texto), `cnpj8` (`cnpj8`, texto), `ratePerMonth` (`TaxaJurosAoMes`, decimal como texto sem zeros à direita nem ponto final; expoente gera `upstream`, DEC-326) e `ratePerYear` (`TaxaJurosAoAno`, mesma regra). São médias históricas efetivas ponderadas por instituição (incluindo encargos fiscais e operacionais), não uma oferta de crédito ao cliente. Campo inteiro que chega como `-0` gera `upstream`. Decimal que chega como `-0` ou `-0.0` vale `-0`.",
+        "en": "A success reply from `listHomeLoanRates` is a JSON object with a `value` list. If more than 100 rows arrive, `hasMore` is `true` and `items` contains the first 100; otherwise `hasMore` is `false` and `items` contains all rows (empty list gives `{items: [], hasMore: false}`, C-NULL-2). Each row becomes `HomeLoanRate` with all 8 required keys (missing, `null` or wrong type raises `upstream`): `yearMonth` (`anoMes`, text), `monthLabel` (`Mes`, text), `modality` (`Modalidade`, text), `position` (`Posicao`, whole count 0 to 2^53 - 1), `institution` (`InstituicaoFinanceira`, text), `cnpj8` (`cnpj8`, text), `ratePerMonth` (`TaxaJurosAoMes`, decimal text with no trailing fractional zeros or final point; exponent raises `upstream`, DEC-326) and `ratePerYear` (`TaxaJurosAoAno`, same rule). Values are historical weighted-average effective rates per institution (including taxes and fees), not a credit offer to a customer. A whole-number field that arrives as `-0` raises `upstream`. A decimal that arrives as `-0` or `-0.0` is `-0`."
       },
       "provenance": "consensus",
       "sources": [
@@ -175,8 +175,8 @@
     {
       "id": "bcbRates.R10",
       "text": {
-        "pt-BR": "`listDailyRates` faz um GET a `{baseUrl}/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosDiariaPorInicioPeriodo` com `$filter=InicioPeriodo eq '<startDate>'` (PascalCase; `inicioPeriodo` dá HTTP 400), acrescentando ` and Segmento eq '<segment>'` e/ou ` and Modalidade eq '<modality>'` quando informados (aspas simples dobradas e RFC 3986), `$top=101`, `$skip={(page - 1) * 100}` e `$format=json` (DEC-561, DEC-564). A resposta retorna `DailyRatePage { items, hasMore }` com `items` contendo até 100 linhas `DailyRate`: `startDate` (`InicioPeriodo`), `endDate` (`FimPeriodo`), `segment` (`Segmento`), `modality` (`Modalidade`), `position` (`Posicao`, inteiro 0 a 2^53 - 1), `institution` (`InstituicaoFinanceira`), `cnpj8` (`cnpj8`), `ratePerMonth` (`TaxaJurosAoMes`, decimal) e `ratePerYear` (`TaxaJurosAoAno`, decimal). `codigoSegmento` e `codigoModalidade` são omitidos porque vieram nulos em 798/798 linhas ao vivo em `2026-12-01`. São médias históricas ponderadas de 5 dias úteis por instituição, não uma oferta de crédito ao cliente.",
-        "en": "`listDailyRates` sends one GET to `{baseUrl}/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosDiariaPorInicioPeriodo` with `$filter=InicioPeriodo eq '<startDate>'` (PascalCase; lowercase `inicioPeriodo` returns HTTP 400), appending ` and Segmento eq '<segment>'` and/or ` and Modalidade eq '<modality>'` when provided (single quotes doubled and RFC 3986 encoded), `$top=101`, `$skip={(page - 1) * 100}` and `$format=json` (DEC-561, DEC-564). It returns `DailyRatePage { items, hasMore }` with up to 100 `DailyRate` rows: `startDate` (`InicioPeriodo`), `endDate` (`FimPeriodo`), `segment` (`Segmento`), `modality` (`Modalidade`), `position` (`Posicao`, whole count 0 to 2^53 - 1), `institution` (`InstituicaoFinanceira`), `cnpj8` (`cnpj8`), `ratePerMonth` (`TaxaJurosAoMes`, decimal) and `ratePerYear` (`TaxaJurosAoAno`, decimal). `codigoSegmento` and `codigoModalidade` are omitted because they were `null` on all 798/798 live rows on `2026-12-01`. Values are historical 5-business-day weighted averages per institution, not a credit offer to a customer."
+        "pt-BR": "`listDailyRates` faz um GET a `{baseUrl}/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosDiariaPorInicioPeriodo` com `$filter=InicioPeriodo eq '<startDate>'` (PascalCase; `inicioPeriodo` dá HTTP 400), acrescentando ` and Segmento eq '<segment>'` e/ou ` and Modalidade eq '<modality>'` quando informados (aspas simples dobradas e RFC 3986), `$top=101`, `$skip={(page - 1) * 100}` e `$format=json` (DEC-561, DEC-564). A resposta retorna `DailyRatePage { items, hasMore }` com `items` contendo até 100 linhas `DailyRate`: `startDate` (`InicioPeriodo`), `endDate` (`FimPeriodo`), `segment` (`Segmento`), `modality` (`Modalidade`), `position` (`Posicao`, inteiro 0 a 2^53 - 1), `institution` (`InstituicaoFinanceira`), `cnpj8` (`cnpj8`), `ratePerMonth` (`TaxaJurosAoMes`, decimal) e `ratePerYear` (`TaxaJurosAoAno`, decimal). `codigoSegmento` e `codigoModalidade` são omitidos porque vieram nulos em 798/798 linhas ao vivo em `2026-12-01`. São médias históricas ponderadas de 5 dias úteis por instituição, não uma oferta de crédito ao cliente. Campo inteiro que chega como `-0` gera `upstream`. Decimal que chega como `-0` ou `-0.0` vale `-0`.",
+        "en": "`listDailyRates` sends one GET to `{baseUrl}/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosDiariaPorInicioPeriodo` with `$filter=InicioPeriodo eq '<startDate>'` (PascalCase; lowercase `inicioPeriodo` returns HTTP 400), appending ` and Segmento eq '<segment>'` and/or ` and Modalidade eq '<modality>'` when provided (single quotes doubled and RFC 3986 encoded), `$top=101`, `$skip={(page - 1) * 100}` and `$format=json` (DEC-561, DEC-564). It returns `DailyRatePage { items, hasMore }` with up to 100 `DailyRate` rows: `startDate` (`InicioPeriodo`), `endDate` (`FimPeriodo`), `segment` (`Segmento`), `modality` (`Modalidade`), `position` (`Posicao`, whole count 0 to 2^53 - 1), `institution` (`InstituicaoFinanceira`), `cnpj8` (`cnpj8`), `ratePerMonth` (`TaxaJurosAoMes`, decimal) and `ratePerYear` (`TaxaJurosAoAno`, decimal). `codigoSegmento` and `codigoModalidade` are omitted because they were `null` on all 798/798 live rows on `2026-12-01`. Values are historical 5-business-day weighted averages per institution, not a credit offer to a customer. A whole-number field that arrives as `-0` raises `upstream`. A decimal that arrives as `-0` or `-0.0` is `-0`."
       },
       "provenance": "consensus",
       "sources": [
@@ -2029,6 +2029,34 @@
       ]
     },
     {
+      "id": "bcbRates.listHomeLoanRates.0019",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": "2026-10",
+          "page": 2
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "bcbRates.R5"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R5"
+      },
+      "fixture": "negative-zero-position-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
       "id": "bcbRates.listDailyRates.0001",
       "fn": "bcbRates.listDailyRates",
       "args": [
@@ -3595,6 +3623,74 @@
         "rule": "bcbRates.R9"
       },
       "fixture": "daily-year-50",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyRates.0016",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "page": 2
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "bcbRates.R10"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R10"
+      },
+      "fixture": "negative-zero-daily-position-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyRates.0017",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "page": 2
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "items": [
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 101,
+              "institution": "BANCO SINTETICO 101",
+              "cnpj8": "00000101",
+              "ratePerMonth": "-0",
+              "ratePerYear": "26.82"
+            }
+          ],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "bcbRates.R10"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R10"
+      },
+      "fixture": "negative-zero-rate-synthetic",
       "tags": [
         "network"
       ]
