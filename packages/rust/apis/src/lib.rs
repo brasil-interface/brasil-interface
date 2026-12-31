@@ -21,6 +21,7 @@ pub mod bcb_focus;
 pub mod bcb_ptax;
 pub mod bcb_rates;
 pub mod bcb_sgs;
+pub mod bndes;
 pub mod brasil_api;
 pub mod camara;
 pub mod cep;

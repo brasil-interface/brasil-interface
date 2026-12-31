@@ -7,6 +7,7 @@ mod bcb_focus;
 mod bcb_ptax;
 mod bcb_rates;
 mod bcb_sgs;
+mod bndes;
 mod boleto;
 mod brasil_api;
 mod caepf;

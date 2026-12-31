@@ -3299,6 +3299,29 @@
    "url": "https://github.com/Mcp-Brasil/mcp-brasil",
    "checked": "2026-12-30",
    "reason": "External MIT repository credited for taxaJuros v2 endpoint discovery only; no code copied or archived."
+  },
+  {
+   "id": "bndes-ckan-api",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://dadosabertos.bndes.gov.br/api/3/action/help_show?name=package_search",
+     "sha256": "b2a9709ab6858c1b18fa86f9eccbb49dcaee3dcbe801c783a11fb32e0fb31359",
+     "format": "json",
+     "files": [
+      "bndes-ckan-api.json"
+     ],
+     "original": "bndes-ckan-api.json"
+    }
+   ]
+  },
+  {
+   "id": "mcp-brasil",
+   "status": "missing",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "checked": "2026-12-30",
+   "reason": "Third-party MIT repository cited only for endpoint discovery; not archived in spec/evidence/. No code copied."
   }
  ]
 }

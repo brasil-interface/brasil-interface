@@ -13,6 +13,7 @@ defmodule BrasilInterface.Apis.Registry do
     "bcbPtax" => "BcbPtax",
     "bcbRates" => "BcbRates",
     "bcbSgs" => "BcbSgs",
+    "bndes" => "Bndes",
     "brasilApi" => "BrasilApi",
     "camara" => "Camara",
     "cep" => "Cep",
