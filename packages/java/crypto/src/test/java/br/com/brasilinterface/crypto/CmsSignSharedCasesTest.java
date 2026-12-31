@@ -9,9 +9,25 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Base64;
+import org.bouncycastle.asn1.cms.CMSAttributes;
+import org.bouncycastle.cert.X509CertificateHolder;
+import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter;
+import org.bouncycastle.cms.CMSProcessableByteArray;
+import org.bouncycastle.cms.CMSSignedData;
+import org.bouncycastle.cms.SignerInformation;
+import org.bouncycastle.cms.jcajce.JcaSimpleSignerInfoVerifierBuilder;
 import org.junit.jupiter.api.Test;
 
 final class CmsSignSharedCasesTest {
+  /** The signature covers signed attributes, and those cover the content. */
+  private static void assertSigns(byte[] der, byte[] content, String id) throws Exception {
+    CMSSignedData signed = new CMSSignedData(new CMSProcessableByteArray(content), der);
+    SignerInformation signer = signed.getSignerInfos().iterator().next();
+    X509CertificateHolder cert = (X509CertificateHolder) signed.getCertificates().getMatches(signer.getSID()).iterator().next();
+    assertTrue(signer.verify(new JcaSimpleSignerInfoVerifierBuilder().build(new JcaX509CertificateConverter().getCertificate(cert))), id);
+    assertNotNull(signer.getSignedAttributes().get(CMSAttributes.messageDigest), id);
+  }
+
   @Test
   void allSharedCasesPass() throws Exception {
     JsonObject doc = JsonParser.parseString(Files.readString(Path.of("../../../spec/cases/cmsSign.json"))).getAsJsonObject();
@@ -23,7 +39,8 @@ final class CmsSignSharedCasesTest {
       CmsSign.Input input = new CmsSign.Input(
           arg.get("contentUtf8").getAsString().getBytes(StandardCharsets.UTF_8),
           Base64.getDecoder().decode(arg.get("pfxBase64").getAsString()),
-          password);
+          password,
+          arg.has("hashAlgorithm") ? arg.get("hashAlgorithm").getAsString() : null);
       JsonObject expect = tc.getAsJsonObject("expect");
       if (expect.has("error")) {
         JsonObject want = expect.getAsJsonObject("error");
@@ -38,6 +55,7 @@ final class CmsSignSharedCasesTest {
       }
       JsonObject want = expect.getAsJsonObject("returns");
       CmsSign.Signature got = CmsSign.sign(input);
+      assertSigns(got.signature(), input.content(), id);
       assertEquals(want.get("format").getAsString(), got.format(), id);
       assertEquals(want.get("hashAlgorithm").getAsString(), got.hashAlgorithm(), id);
       assertEquals(want.get("signerSubject").getAsString(), got.signerSubject(), id);

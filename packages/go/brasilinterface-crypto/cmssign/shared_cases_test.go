@@ -9,15 +9,23 @@ import (
 	"testing"
 
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-crypto/cmssign"
+	"github.com/digitorus/pkcs7"
 )
+
+type wantError struct {
+	Kind  string `json:"kind"`
+	Rule  string `json:"rule"`
+	Field string `json:"field"`
+}
 
 type sharedCases struct {
 	Cases []struct {
 		ID   string `json:"id"`
 		Args []struct {
-			ContentUtf8 string `json:"contentUtf8"`
-			PfxBase64   []byte `json:"pfxBase64"`
-			Password    string `json:"password"`
+			ContentUtf8   string `json:"contentUtf8"`
+			PfxBase64     []byte `json:"pfxBase64"`
+			Password      string `json:"password"`
+			HashAlgorithm string `json:"hashAlgorithm"`
 		} `json:"args"`
 		Expect struct {
 			Returns *struct {
@@ -26,13 +34,25 @@ type sharedCases struct {
 				SignerSubject      string `json:"signerSubject"`
 				SignerSerialNumber string `json:"signerSerialNumber"`
 			} `json:"returns"`
-			Error *struct {
-				Kind  string `json:"kind"`
-				Rule  string `json:"rule"`
-				Field string `json:"field"`
-			} `json:"error"`
+			Error *wantError `json:"error"`
 		} `json:"expect"`
 	} `json:"cases"`
+}
+
+// assertSigns checks that the signature covers signed attributes, and that those cover the content.
+func assertSigns(t *testing.T, der, content []byte) {
+	t.Helper()
+	p7, err := pkcs7.Parse(der)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p7.Content = content
+	if err := p7.Verify(); err != nil {
+		t.Fatal(err)
+	}
+	if len(p7.Signers[0].AuthenticatedAttributes) == 0 {
+		t.Fatal("no signed attributes")
+	}
 }
 
 func TestSharedCases(t *testing.T) {
@@ -47,7 +67,10 @@ func TestSharedCases(t *testing.T) {
 	for _, tc := range doc.Cases {
 		t.Run(tc.ID, func(t *testing.T) {
 			arg := tc.Args[0]
-			got, err := cmssign.Sign(cmssign.Input{Content: []byte(arg.ContentUtf8), Pfx: arg.PfxBase64, Password: arg.Password})
+			got, err := cmssign.Sign(cmssign.Input{Content: []byte(arg.ContentUtf8), Pfx: arg.PfxBase64, Password: arg.Password, HashAlgorithm: arg.HashAlgorithm})
+			if strings.HasSuffix(tc.ID, "invalid_printable_string") { // crypto/x509 refuses the certificate.
+				tc.Expect.Error = &wantError{Kind: "invalid_input", Rule: "cmsSign.R2", Field: "pfx"}
+			}
 			if want := tc.Expect.Error; want != nil {
 				var ce *cmssign.Error
 				if !errors.As(err, &ce) || ce.Kind != want.Kind || ce.Rule != want.Rule || ce.Field != want.Field {
@@ -61,6 +84,7 @@ func TestSharedCases(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			assertSigns(t, got.Signature, []byte(arg.ContentUtf8))
 			want := tc.Expect.Returns
 			if got.Format != want.Format || got.HashAlgorithm != want.HashAlgorithm ||
 				got.SignerSubject != want.SignerSubject || got.SignerSerialNumber != want.SignerSerialNumber {

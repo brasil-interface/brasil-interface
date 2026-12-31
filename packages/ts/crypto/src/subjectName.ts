@@ -29,10 +29,12 @@ function decodeText(value: asn1js.BaseBlock): string | null {
 	if (!isText) {
 		return null;
 	}
+	const bytes = value.valueBlock.valueHexView;
+	if (!(value instanceof asn1js.Utf8String) && bytes.some((byte) => byte > 127)) {
+		return null;
+	}
 	try {
-		return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
-			value.valueBlock.valueHexView,
-		);
+		return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
 	} catch {
 		return null;
 	}

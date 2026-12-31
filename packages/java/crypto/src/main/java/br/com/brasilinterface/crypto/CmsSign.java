@@ -6,6 +6,7 @@ import java.security.PrivateKey;
 import java.security.cert.Certificate;
 import java.security.cert.X509Certificate;
 import java.security.interfaces.RSAPrivateKey;
+import java.security.interfaces.RSAPublicKey;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
@@ -16,6 +17,7 @@ import org.bouncycastle.cms.CMSProcessableByteArray;
 import org.bouncycastle.cms.CMSSignedData;
 import org.bouncycastle.cms.CMSSignedDataGenerator;
 import org.bouncycastle.cms.jcajce.JcaSignerInfoGeneratorBuilder;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.bouncycastle.operator.ContentSigner;
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
 import org.bouncycastle.operator.jcajce.JcaDigestCalculatorProviderBuilder;
@@ -79,12 +81,17 @@ public final class CmsSign {
     List<X509Certificate> chainCerts = new ArrayList<>();
     char[] chars = pw.toCharArray();
     try {
-      KeyStore ks = KeyStore.getInstance("PKCS12");
+      PfxLimits.check(input.pfx());
+      // BouncyCastle's, as the JDK's own takes only ASCII passwords for PBES2.
+      KeyStore ks = KeyStore.getInstance("PKCS12", new BouncyCastleProvider());
       ks.load(new ByteArrayInputStream(input.pfx()), chars);
       Enumeration<String> aliases = ks.aliases();
       while (aliases.hasMoreElements()) {
         String alias = aliases.nextElement();
         if (ks.isKeyEntry(alias)) {
+          if (privateKey != null) {
+            throw new IllegalArgumentException("two private keys");
+          }
           privateKey = (PrivateKey) ks.getKey(alias, chars);
           Certificate[] chain = ks.getCertificateChain(alias);
           if (chain != null && chain.length > 0 && chain[0] instanceof X509Certificate x0) {
@@ -95,7 +102,6 @@ public final class CmsSign {
               }
             }
           }
-          break;
         }
       }
     } catch (Exception ex) {
@@ -112,6 +118,12 @@ public final class CmsSign {
     if (!(privateKey instanceof RSAPrivateKey rsa) || rsa.getModulus().bitLength() < 2048) {
       throw new BrasilInterfaceCryptoException(
           BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, "cmsSign.sign", "signing key must be RSA >= 2048 bits", "cmsSign.R3", "pfx");
+    }
+
+    // The keystore pairs them by the ids in the file, which can lie.
+    if (!(signerCert.getPublicKey() instanceof RSAPublicKey publicKey) || !publicKey.getModulus().equals(rsa.getModulus())) {
+      throw new BrasilInterfaceCryptoException(
+          BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, "cmsSign.sign", "PKCS#12 has no certificate for its private key", "cmsSign.R2", "pfx");
     }
 
     try {

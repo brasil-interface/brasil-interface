@@ -59,9 +59,11 @@ func formatAttribute(a attribute) string {
 		name = oid
 	}
 	tag := a.Value.Tag
-	text := a.Value.Class == asn1.ClassUniversal &&
-		(tag == asn1.TagUTF8String || tag == asn1.TagPrintableString || tag == asn1.TagIA5String)
-	if known && text && utf8.Valid(a.Value.Bytes) {
+	ascii := !slices.ContainsFunc(a.Value.Bytes, func(b byte) bool { return b > 127 })
+	text := a.Value.Class == asn1.ClassUniversal && !a.Value.IsCompound &&
+		(tag == asn1.TagUTF8String && utf8.Valid(a.Value.Bytes) ||
+			(tag == asn1.TagPrintableString || tag == asn1.TagIA5String) && ascii)
+	if known && text {
 		return name + "=" + escapeValue(string(a.Value.Bytes))
 	}
 	return name + "=#" + hex.EncodeToString(a.Value.FullBytes)

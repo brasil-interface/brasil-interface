@@ -28,14 +28,42 @@ const OLD_FORMAT =
 	"this .pfx uses an old encryption format (RC2 or 3DES) that WebCrypto cannot open; convert it with: " +
 	"openssl pkcs12 -legacy -in old.pfx -nodes | openssl pkcs12 -export -out new.pfx";
 
-/** The RFC 7292 appendix C algorithms (RC4, 3DES and RC2 with SHA-1), which WebCrypto does not have. */
-const OLD_PBE_PREFIX = "1.2.840.113549.1.12.1.";
+/** The RFC 7292 appendix C algorithms (RC4, 3DES and RC2 with SHA-1) and the PBES2 ciphers 3DES and RC2: WebCrypto has none. */
+const OLD_CIPHERS = /^1\.2\.840\.113549\.(?:1\.12\.1\.\d+|3\.[27])$/;
+const PBES2 = "1.2.840.113549.1.5.13";
+const PBKDF2 = "1.2.840.113549.1.5.12";
+const MAX_KDF_ITERATIONS = 300_000;
+const MAX_TOTAL_KDF_ITERATIONS = 1_000_000;
 
 class OldFormatError extends Error {}
 
-function rejectOldFormat(algorithmId: string | undefined): void {
-	if (algorithmId?.startsWith(OLD_PBE_PREFIX)) {
-		throw new OldFormatError();
+/** Adds up what a .pfx asks for, before any key is derived from its password (cmsSign.R2). */
+class IterationBudget {
+	private total = 0;
+
+	add(count: number): void {
+		this.total += count;
+		if (!(count >= 1 && count <= MAX_KDF_ITERATIONS && this.total <= MAX_TOTAL_KDF_ITERATIONS)) {
+			throw new Error("too many iterations");
+		}
+	}
+
+	/** Adds an encryption algorithm. One that WebCrypto does not have raises OldFormatError. */
+	addAlgorithm(algorithm: pkijs.AlgorithmIdentifier): void {
+		if (OLD_CIPHERS.test(algorithm.algorithmId)) {
+			throw new OldFormatError();
+		}
+		if (algorithm.algorithmId !== PBES2) {
+			throw new Error("unknown encryption");
+		}
+		const pbes2 = new pkijs.PBES2Params({ schema: algorithm.algorithmParams });
+		if (OLD_CIPHERS.test(pbes2.encryptionScheme.algorithmId)) {
+			throw new OldFormatError();
+		}
+		if (pbes2.keyDerivationFunc.algorithmId !== PBKDF2) {
+			throw new Error("unknown key derivation");
+		}
+		this.add(new pkijs.PBKDF2Params({ schema: pbes2.keyDerivationFunc.algorithmParams }).iterationCount);
 	}
 }
 
@@ -62,6 +90,7 @@ function toArrayBuffer(u8: Uint8Array): ArrayBuffer {
 async function extractKeyAndCerts(
 	pfxObj: pkijs.PFX,
 	passwordBuf: ArrayBuffer,
+	budget: IterationBudget,
 ): Promise<{ privateKeyDer: ArrayBuffer; certs: pkijs.Certificate[] } | null> {
 	const authSafe = pfxObj.parsedValue?.authenticatedSafe;
 	if (!authSafe) {
@@ -75,12 +104,12 @@ async function extractKeyAndCerts(
 			// A copy: pkijs empties a schema when it reads it.
 			const { result } = asn1js.fromBER(sc.content.toBER());
 			const encrypted = new pkijs.EncryptedData({ schema: result });
-			rejectOldFormat(encrypted.encryptedContentInfo.contentEncryptionAlgorithm.algorithmId);
+			budget.addAlgorithm(encrypted.encryptedContentInfo.contentEncryptionAlgorithm);
 		}
 	}
 	await authSafe.parseInternalValues({ safeContents: scParams });
 
-	let privateKeyDer: ArrayBuffer | null = null;
+	const keys: ArrayBuffer[] = [];
 	const certs: pkijs.Certificate[] = [];
 
 	const safes = authSafe.parsedValue?.safeContents ?? [];
@@ -88,14 +117,16 @@ async function extractKeyAndCerts(
 		const bags = sc.value?.safeBags ?? [];
 		for (const bag of bags) {
 			if (bag.bagId === "1.2.840.113549.1.12.10.1.2" && bag.bagValue instanceof pkijs.PKCS8ShroudedKeyBag) {
-				rejectOldFormat(bag.bagValue.encryptionAlgorithm.algorithmId);
+				// A copy: pkijs empties a schema when it reads it.
+				const { result } = asn1js.fromBER(bag.bagValue.encryptionAlgorithm.toSchema().toBER());
+				budget.addAlgorithm(new pkijs.AlgorithmIdentifier({ schema: result }));
 				await bag.bagValue.parseInternalValues({ password: passwordBuf });
 				const parsedKey = bag.bagValue.parsedValue;
 				if (parsedKey instanceof pkijs.PrivateKeyInfo) {
-					privateKeyDer = parsedKey.toSchema().toBER(false);
+					keys.push(parsedKey.toSchema().toBER(false));
 				}
 			} else if (bag.bagId === "1.2.840.113549.1.12.10.1.1" && bag.bagValue instanceof pkijs.PrivateKeyInfo) {
-				privateKeyDer = bag.bagValue.toSchema().toBER(false);
+				keys.push(bag.bagValue.toSchema().toBER(false));
 			} else if (bag.bagId === "1.2.840.113549.1.12.10.1.3" && bag.bagValue instanceof pkijs.CertBag) {
 				if (bag.bagValue.parsedValue instanceof pkijs.Certificate) {
 					certs.push(bag.bagValue.parsedValue);
@@ -103,7 +134,8 @@ async function extractKeyAndCerts(
 			}
 		}
 	}
-	if (!privateKeyDer || certs.length === 0) {
+	const [privateKeyDer] = keys;
+	if (!privateKeyDer || keys.length > 1 || certs.length === 0) {
 		return null;
 	}
 	return { privateKeyDer, certs };
@@ -168,8 +200,10 @@ export async function signCms(input: CmsSignInput): Promise<CmsSignature> {
 		}
 		const pwBuf = toArrayBuffer(Buffer.from(pw, "utf8"));
 		const pfxObj = new pkijs.PFX({ schema: asn1.result });
+		const budget = new IterationBudget();
+		budget.add(pfxObj.macData?.iterations ?? 1);
 		await pfxObj.parseInternalValues({ password: pwBuf });
-		extracted = await extractKeyAndCerts(pfxObj, pwBuf);
+		extracted = await extractKeyAndCerts(pfxObj, pwBuf, budget);
 	} catch (err) {
 		throw new BrasilInterfaceCryptoError(
 			"invalid_input",
@@ -184,7 +218,7 @@ export async function signCms(input: CmsSignInput): Promise<CmsSignature> {
 		throw new BrasilInterfaceCryptoError(
 			"invalid_input",
 			"cmsSign.sign",
-			"PKCS#12 missing key or certificate",
+			"PKCS#12 must have one private key and its certificate",
 			"cmsSign.R2",
 			"pfx",
 		);
@@ -253,6 +287,28 @@ export async function signCms(input: CmsSignInput): Promise<CmsSignature> {
 			["sign"],
 		);
 
+		const content = toArrayBuffer(input.content);
+		const digest = await webcrypto.subtle.digest(hashAlgorithm, content);
+		// Without signed attributes the signature covers the bare content, and also fits another
+		// document. In DER order, as pkijs does not sort them.
+		const signedAttrs = new pkijs.SignedAndUnsignedAttributes({
+			type: 0,
+			attributes: [
+				new pkijs.Attribute({
+					type: "1.2.840.113549.1.9.3", // contentType
+					values: [new asn1js.ObjectIdentifier({ value: "1.2.840.113549.1.7.1" })],
+				}),
+				new pkijs.Attribute({
+					type: "1.2.840.113549.1.9.5", // signingTime
+					values: [new asn1js.UTCTime({ valueDate: new Date() })],
+				}),
+				new pkijs.Attribute({
+					type: "1.2.840.113549.1.9.4", // messageDigest
+					values: [new asn1js.OctetString({ valueHex: digest })],
+				}),
+			],
+		});
+
 		const cmsSigned = new pkijs.SignedData({
 			version: 1,
 			encapContentInfo: new pkijs.EncapsulatedContentInfo({
@@ -265,6 +321,7 @@ export async function signCms(input: CmsSignInput): Promise<CmsSignature> {
 						issuer: signerCert.issuer,
 						serialNumber: signerCert.serialNumber,
 					}),
+					signedAttrs,
 				}),
 			],
 			certificates: extracted.certs,
@@ -274,7 +331,7 @@ export async function signCms(input: CmsSignInput): Promise<CmsSignature> {
 			cryptoKey as unknown as CryptoKey,
 			0,
 			hashAlgorithm,
-			toArrayBuffer(input.content),
+			content,
 		);
 
 		const contentInfo = new pkijs.ContentInfo({

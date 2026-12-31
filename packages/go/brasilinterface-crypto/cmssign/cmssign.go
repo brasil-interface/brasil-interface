@@ -3,8 +3,10 @@ package cmssign
 
 import (
 	"crypto/rsa"
+	"crypto/x509"
 	"encoding/asn1"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/digitorus/pkcs7"
@@ -85,6 +87,9 @@ func Sign(in Input) (*Signature, error) {
 		return nil, &Error{Kind: "invalid_argument", Function: "cmsSign.sign", Field: "hash_algorithm", Rule: "cmsSign.R4", Message: "unsupported hash algorithm"}
 	}
 
+	if err := checkLimits(in.Pfx); err != nil {
+		return nil, &Error{Kind: "invalid_input", Function: "cmsSign.sign", Field: "pfx", Rule: "cmsSign.R2", Message: "PKCS#12 is malformed or asks for too many iterations"}
+	}
 	privKey, cert, caCerts, err := pkcs12.DecodeChain(in.Pfx, in.Password)
 	if err != nil || privKey == nil || cert == nil {
 		return nil, &Error{Kind: "invalid_input", Function: "cmsSign.sign", Field: "pfx", Rule: "cmsSign.R2", Message: "failed to open PKCS#12 container"}
@@ -95,13 +100,26 @@ func Sign(in Input) (*Signature, error) {
 		return nil, &Error{Kind: "invalid_input", Function: "cmsSign.sign", Field: "pfx", Rule: "cmsSign.R3", Message: "signing key must be RSA >= 2048 bits"}
 	}
 
+	// DecodeChain gives the first certificate of the file, which can be a CA.
+	certs := append([]*x509.Certificate{cert}, caCerts...)
+	signer := slices.IndexFunc(certs, func(c *x509.Certificate) bool { return rsaKey.PublicKey.Equal(c.PublicKey) })
+	if signer < 0 {
+		return nil, &Error{Kind: "invalid_input", Function: "cmsSign.sign", Field: "pfx", Rule: "cmsSign.R2", Message: "PKCS#12 has no certificate for its private key"}
+	}
+	cert = certs[signer]
+
 	sd, err := pkcs7.NewSignedData(in.Content)
 	if err != nil {
 		return nil, &Error{Kind: "invalid_input", Function: "cmsSign.sign", Field: "pfx", Rule: "cmsSign.R5", Message: "failed to initialize CMS SignedData"}
 	}
 	sd.SetDigestAlgorithm(digestOID)
-	if err := sd.AddSignerChain(cert, privKey, caCerts, pkcs7.SignerInfoConfig{}); err != nil {
+	if err := sd.AddSigner(cert, rsaKey, pkcs7.SignerInfoConfig{}); err != nil {
 		return nil, &Error{Kind: "invalid_input", Function: "cmsSign.sign", Field: "pfx", Rule: "cmsSign.R5", Message: "failed to sign CMS payload"}
+	}
+	for i, c := range certs {
+		if i != signer {
+			sd.AddCertificate(c)
+		}
 	}
 	sd.Detach()
 	der, err := sd.Finish()

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import * as pkijs from "pkijs";
 import { describe, expect, it } from "vitest";
 import { signCms } from "../src/cmsSign.js";
 import { BrasilInterfaceCryptoError } from "../src/icpCertificate.js";
@@ -7,7 +8,7 @@ import { BrasilInterfaceCryptoError } from "../src/icpCertificate.js";
 interface SharedCase {
 	id: string;
 	legacyPfx?: string;
-	args: [{ contentUtf8: string; pfxBase64: string; password: string }];
+	args: [{ contentUtf8: string; pfxBase64: string; password: string; hashAlgorithm?: "SHA-384" }];
 	expect: {
 		returns?: {
 			format: string;
@@ -28,6 +29,7 @@ function run(tc: SharedCase) {
 		content: Buffer.from(arg.contentUtf8),
 		pfx: Buffer.from(arg.pfxBase64, "base64"),
 		password: arg.password,
+		...(arg.hashAlgorithm && { hashAlgorithm: arg.hashAlgorithm }),
 	});
 }
 
@@ -61,7 +63,14 @@ describe("cmsSign shared cases", () => {
 				return;
 			}
 			const { signature, ...rest } = await run(tc);
-			expect(signature.byteLength).toBeGreaterThan(0);
+			// The signature covers signed attributes, and those cover the content.
+			const info = pkijs.ContentInfo.fromBER(new Uint8Array(signature).buffer);
+			const signed = new pkijs.SignedData({ schema: info.content });
+			const data = new Uint8Array(Buffer.from(tc.args[0].contentUtf8)).buffer;
+			expect(await signed.verify({ signer: 0, data, checkChain: false })).toBe(true);
+			expect(signed.signerInfos[0]?.signedAttrs?.attributes.map((a) => a.type)).toContain(
+				"1.2.840.113549.1.9.4",
+			);
 			expect(rest).toEqual(tc.expect.returns);
 		});
 	}

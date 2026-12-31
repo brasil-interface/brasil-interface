@@ -2,6 +2,7 @@
 
 require "openssl"
 require_relative "icp_certificate"
+require_relative "pfx_limits"
 require_relative "subject_name"
 
 module BrasilInterface
@@ -20,6 +21,7 @@ module BrasilInterface
         p12 = parse_pkcs12!(pfx, password)
         check_key_strength!(p12.key)
 
+        subject = subject_of!(p12.certificate)
         flags = OpenSSL::PKCS7::DETACHED | OpenSSL::PKCS7::BINARY
         begin
           p7 = OpenSSL::PKCS7.sign(p12.certificate, p12.key, content, p12.ca_certs || [], flags)
@@ -30,7 +32,7 @@ module BrasilInterface
           signature: p7.to_der,
           format: "cms_detached_der",
           hash_algorithm: hash_algorithm,
-          signer_subject: SubjectName.format(p12.certificate.subject),
+          signer_subject: subject,
           signer_serial_number: p12.certificate.serial.to_i.to_s(16)
         )
       end
@@ -58,6 +60,9 @@ module BrasilInterface
       private_class_method :validate_inputs!
 
       def self.parse_pkcs12!(pfx, password)
+        unless PfxLimits.within?(pfx)
+          raise pfx_error("PKCS#12 container is malformed, has more than one private key or asks for too many iterations")
+        end
         p12 = open_pkcs12!(pfx, password)
         if p12.key.nil? || p12.certificate.nil?
           raise pfx_error("PKCS#12 missing key or certificate")
@@ -78,16 +83,27 @@ module BrasilInterface
       private_class_method :open_pkcs12!
 
       def self.with_legacy_provider
-        legacy = OpenSSL::Provider.load("legacy")
+        begin
+          legacy = OpenSSL::Provider.load("legacy")
+        rescue OpenSSL::Provider::ProviderError
+          raise pfx_error(OLD_FORMAT)
+        end
         begin
           yield
+        rescue OpenSSL::PKCS12::PKCS12Error => e
+          raise pfx_error(e.message.include?("unsupported") ? OLD_FORMAT : "failed to open PKCS#12 container")
         ensure
           legacy.unload
         end
-      rescue OpenSSL::Provider::ProviderError, OpenSSL::PKCS12::PKCS12Error
-        raise pfx_error(OLD_FORMAT)
       end
       private_class_method :with_legacy_provider
+
+      def self.subject_of!(certificate)
+        SubjectName.format(certificate.subject)
+      rescue
+        raise Error.new(kind: :invalid_input, function: "cmsSign.sign", field: "pfx", rule: "cmsSign.R5", message: "certificate subject is malformed")
+      end
+      private_class_method :subject_of!
 
       def self.pfx_error(message)
         Error.new(kind: :invalid_input, function: "cmsSign.sign", field: "pfx", rule: "cmsSign.R2", message: message)

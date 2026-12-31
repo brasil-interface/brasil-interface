@@ -1,7 +1,19 @@
 use brasil_interface_crypto::cms_sign::{CmsSignInput, sign};
 use openssl::base64::decode_block;
+use openssl::cms::{CMSOptions, CmsContentInfo};
 use serde_json::Value;
 use std::path::Path;
+
+/// The signature covers signed attributes, and those cover the content.
+fn assert_signs(der: &[u8], content: &str) {
+    let mut cms = CmsContentInfo::from_der(der).unwrap();
+    let flags = CMSOptions::NO_SIGNER_CERT_VERIFY | CMSOptions::BINARY;
+    cms.verify(None, None, Some(content.as_bytes()), None, flags)
+        .unwrap();
+    // The OID of messageDigest, which only signed attributes hold here.
+    let message_digest = b"\x2a\x86\x48\x86\xf7\x0d\x01\x09\x04";
+    assert!(der.windows(9).any(|bytes| bytes == message_digest));
+}
 
 #[test]
 fn cms_sign_shared_cases_pass_in_rust() {
@@ -16,8 +28,14 @@ fn cms_sign_shared_cases_pass_in_rust() {
             content: arg["contentUtf8"].as_str().unwrap().as_bytes(),
             pfx: &pfx,
             password,
-            hash_algorithm: "",
+            hash_algorithm: arg["hashAlgorithm"].as_str().unwrap_or(""),
         });
+        if arg.get("hashAlgorithm").is_some() {
+            // cmsSign.R4: the openssl crate signs CMS with SHA-256 only.
+            let err = res.expect_err(id);
+            assert_eq!((err.kind, err.rule), ("invalid_argument", "cmsSign.R4"));
+            continue;
+        }
         if let Some(want) = tc["expect"].get("error") {
             let err = res.expect_err(id);
             assert_eq!(err.kind, want["kind"].as_str().unwrap(), "{id}");
@@ -28,6 +46,7 @@ fn cms_sign_shared_cases_pass_in_rust() {
         }
         let want = &tc["expect"]["returns"];
         let got = res.expect(id);
+        assert_signs(&got.signature, arg["contentUtf8"].as_str().unwrap());
         assert_eq!(got.format, want["format"].as_str().unwrap(), "{id}");
         assert_eq!(
             got.hash_algorithm,

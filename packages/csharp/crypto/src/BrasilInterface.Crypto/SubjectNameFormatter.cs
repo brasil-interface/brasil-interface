@@ -21,13 +21,6 @@ internal static class SubjectNameFormatter
         ["0.9.2342.19200300.100.1.25"] = "DC",
     };
 
-    private static readonly Asn1Tag[] TextTags =
-    [
-        new(UniversalTagNumber.UTF8String),
-        new(UniversalTagNumber.PrintableString),
-        new(UniversalTagNumber.IA5String),
-    ];
-
     private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
     internal static string Format(X500DistinguishedName name)
@@ -53,7 +46,9 @@ internal static class SubjectNameFormatter
     {
         var known = Names.TryGetValue(oid, out var name);
         var tag = AsnDecoder.ReadEncodedValue(der.Span, AsnEncodingRules.DER, out var offset, out var length, out _);
-        var text = Array.IndexOf(TextTags, tag) >= 0;
+        var text = tag == new Asn1Tag(UniversalTagNumber.UTF8String)
+            || ((tag == new Asn1Tag(UniversalTagNumber.PrintableString) || tag == new Asn1Tag(UniversalTagNumber.IA5String))
+                && Ascii.IsValid(der.Span.Slice(offset, length)));
         if (known && text)
         {
             try

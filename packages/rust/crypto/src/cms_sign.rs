@@ -1,10 +1,11 @@
 use openssl::cms::{CMSOptions, CmsContentInfo};
+use openssl::error::ErrorStack;
 use openssl::pkcs12::{ParsedPkcs12_2, Pkcs12, Pkcs12Ref};
 use openssl::provider::Provider;
 use openssl::stack::Stack;
 use openssl::x509::X509;
 
-use crate::{Error, subject_name};
+use crate::{Error, pfx_limits, subject_name};
 
 pub const MAX_PFX_BYTES: usize = 262_144;
 pub const MAX_PASSWORD_BYTES: usize = 1_024;
@@ -94,6 +95,16 @@ pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignature, Error> {
         });
     }
 
+    if pfx_limits::within(input.pfx) != Some(true) {
+        return Err(Error {
+            kind: "invalid_input",
+            function: "cmsSign.sign",
+            field: Some("pfx"),
+            rule: "cmsSign.R2",
+            message: "PKCS#12 is malformed, has two private keys or asks for too many iterations"
+                .to_string(),
+        });
+    }
     let pkcs12 = Pkcs12::from_der(input.pfx).map_err(|_| Error {
         kind: "invalid_input",
         function: "cmsSign.sign",
@@ -213,6 +224,13 @@ pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignature, Error> {
     })
 }
 
+fn is_unsupported(stack: &ErrorStack) -> bool {
+    stack
+        .errors()
+        .iter()
+        .any(|e| e.reason() == Some("unsupported"))
+}
+
 /// Opens the container. OpenSSL 3 keeps RC2, used by old .pfx files, in its "legacy" provider: it is
 /// loaded only for such a file, after the password was checked, and unloaded right after.
 fn open_pkcs12(pkcs12: &Pkcs12Ref, password: &str) -> Result<ParsedPkcs12_2, Error> {
@@ -227,13 +245,15 @@ fn open_pkcs12(pkcs12: &Pkcs12Ref, password: &str) -> Result<ParsedPkcs12_2, Err
         Ok(parsed) => return Ok(parsed),
         Err(stack) => stack,
     };
-    if !stack
-        .errors()
-        .iter()
-        .any(|e| e.reason() == Some("unsupported"))
-    {
+    if !is_unsupported(&stack) {
         return Err(fail("failed to open PKCS#12 container"));
     }
     let _legacy = Provider::try_load(None, "legacy", true).map_err(|_| fail(OLD_FORMAT))?;
-    pkcs12.parse2(password).map_err(|_| fail(OLD_FORMAT))
+    pkcs12.parse2(password).map_err(|stack| {
+        fail(if is_unsupported(&stack) {
+            OLD_FORMAT
+        } else {
+            "failed to open PKCS#12 container"
+        })
+    })
 }

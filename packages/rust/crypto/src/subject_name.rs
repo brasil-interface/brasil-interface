@@ -40,10 +40,11 @@ fn short_name(oid: &str) -> Option<&'static str> {
 fn format_attribute(attr: &AttributeTypeAndValue) -> Result<String, x509_cert::der::Error> {
     let oid = attr.oid.to_string();
     let name = short_name(&oid);
-    let is_text = matches!(
-        attr.value.tag(),
-        Tag::Utf8String | Tag::PrintableString | Tag::Ia5String
-    );
+    let is_text = match attr.value.tag() {
+        Tag::Utf8String => true,
+        Tag::PrintableString | Tag::Ia5String => attr.value.value().is_ascii(),
+        _ => false,
+    };
     if let (Some(name), true, Ok(text)) = (name, is_text, std::str::from_utf8(attr.value.value())) {
         return Ok(format!("{name}={}", escape(text)));
     }

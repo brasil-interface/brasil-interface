@@ -5,12 +5,13 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal
 
-from asn1crypto import x509 as asn1_x509
+from asn1crypto import core, parser
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.serialization import pkcs7, pkcs12
 
+from brasil_interface_crypto._pfx_limits import is_within_limits
 from brasil_interface_crypto.icp_certificate import (
     BrasilInterfaceCryptoError,
     CryptoErrorKind,
@@ -40,7 +41,7 @@ _ATTRIBUTE_NAMES = {
     "0.9.2342.19200300.100.1.1": "UID",
     "0.9.2342.19200300.100.1.25": "DC",
 }
-_TEXT_TAGS = {12, 19, 22}  # UTF8String, PrintableString, IA5String
+_TEXT_ENCODINGS = {12: "utf-8", 19: "ascii", 22: "ascii"}  # UTF8String, PrintableString, IA5String
 
 
 def _escape_value(value: str) -> str:
@@ -57,11 +58,26 @@ def _escape_value(value: str) -> str:
     return "".join(out)
 
 
-def _format_attribute(oid: str, tag: int, contents: bytes, der: bytes) -> str:
+class _Attribute(core.Sequence):  # type: ignore[misc]
+    """An attribute with its value unread: asn1crypto's own type rejects some valid values."""
+
+    _fields = [("type", core.ObjectIdentifier), ("value", core.Any)]
+
+
+class _Attributes(core.SetOf):  # type: ignore[misc]
+    _child_spec = _Attribute
+
+
+class _Name(core.SequenceOf):  # type: ignore[misc]
+    _child_spec = _Attributes
+
+
+def _format_attribute(oid: str, der: bytes) -> str:
     name = _ATTRIBUTE_NAMES.get(oid)
-    if name is not None and tag in _TEXT_TAGS:
+    tag_class, method, tag, _, contents, _ = parser.parse(der, strict=True)
+    if name is not None and (tag_class, method) == (0, 0) and tag in _TEXT_ENCODINGS:
         try:
-            return f"{name}={_escape_value(contents.decode('utf-8'))}"
+            return f"{name}={_escape_value(contents.decode(_TEXT_ENCODINGS[tag]))}"
         except UnicodeDecodeError:
             pass
     return f"{name or oid}=#{der.hex()}"
@@ -69,17 +85,9 @@ def _format_attribute(oid: str, tag: int, contents: bytes, der: bytes) -> str:
 
 def _format_name(name: x509.Name) -> str:
     """Format a subject as cmsSign.R5 says."""
-    rdns = asn1_x509.Name.load(name.public_bytes()).chosen
+    rdns = _Name.load(name.public_bytes(), strict=True)
     return ",".join(
-        "+".join(
-            _format_attribute(
-                attr["type"].dotted,
-                attr["value"].chosen.tag,
-                attr["value"].chosen.contents,
-                attr["value"].chosen.dump(),
-            )
-            for attr in rdn
-        )
+        "+".join(_format_attribute(attr["type"].dotted, attr["value"].dump()) for attr in rdn)
         for rdn in reversed(list(rdns))
     )
 
@@ -156,6 +164,19 @@ def sign_cms(data: CmsSignInput) -> CmsSignature:
         )
 
     try:
+        within_limits = is_within_limits(data.pfx)
+    except Exception:
+        within_limits = False
+    if not within_limits:
+        raise BrasilInterfaceCryptoError(
+            kind=CryptoErrorKind.INVALID_INPUT,
+            function="cmsSign.sign",
+            field="pfx",
+            rule="cmsSign.R2",
+            message="PKCS#12 is malformed, has two private keys or asks for too many iterations",
+        )
+
+    try:
         private_key, cert, additional_certs = pkcs12.load_key_and_certificates(
             data.pfx, pw_bytes if pw_bytes else None
         )
@@ -187,6 +208,17 @@ def sign_cms(data: CmsSignInput) -> CmsSignature:
             message="signing key must be RSA >= 2048 bits",
         )
 
+    try:
+        signer_subject = _format_name(cert.subject)
+    except Exception:
+        raise BrasilInterfaceCryptoError(
+            kind=CryptoErrorKind.INVALID_INPUT,
+            function="cmsSign.sign",
+            field="pfx",
+            rule="cmsSign.R5",
+            message="certificate subject is malformed",
+        ) from None
+
     builder = (
         pkcs7.PKCS7SignatureBuilder().set_data(data.content).add_signer(cert, private_key, hash_alg)
     )
@@ -203,6 +235,6 @@ def sign_cms(data: CmsSignInput) -> CmsSignature:
         signature=sig_der,
         format="cms_detached_der",
         hash_algorithm=data.hash_algorithm,
-        signer_subject=_format_name(cert.subject),
+        signer_subject=signer_subject,
         signer_serial_number=format(cert.serial_number, "x"),
     )

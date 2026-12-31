@@ -3,6 +3,7 @@
 //! for parsed DER extension/attribute reading (never printed text). Kept out of `brasili` CLI (DEC-601).
 
 pub mod cms_sign;
+mod pfx_limits;
 pub mod roots;
 mod subject_name;
 

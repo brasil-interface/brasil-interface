@@ -72,6 +72,7 @@ public static class CmsSign
             var storageFlags = OperatingSystem.IsMacOS()
                 ? X509KeyStorageFlags.DefaultKeySet
                 : X509KeyStorageFlags.EphemeralKeySet;
+            // The loader's default limits are those of cmsSign.R2: 300,000 iterations each, 1,000,000 in total.
             collection = X509CertificateLoader.LoadPkcs12Collection(
                 input.Pfx.Span,
                 pw,
@@ -85,26 +86,25 @@ public static class CmsSign
 
         try
         {
-            X509Certificate2? signerCert = null;
-            foreach (var c in collection)
-            {
-                if (c.HasPrivateKey)
-                {
-                    signerCert = c;
-                    break;
-                }
-            }
-            if (signerCert is null)
+            var withKey = collection.Where(c => c.HasPrivateKey).Take(2).ToArray();
+            if (withKey.Length != 1)
             {
                 throw new BrasilInterfaceCryptoException(
-                    CryptoErrorKind.InvalidInput, "cmsSign.sign", "PKCS#12 missing private key", "cmsSign.R2", "pfx");
+                    CryptoErrorKind.InvalidInput, "cmsSign.sign", "PKCS#12 must have one private key with its certificate", "cmsSign.R2", "pfx");
             }
+            var signerCert = withKey[0];
             using (var rsa = signerCert.GetRSAPrivateKey())
             {
                 if (rsa is null || rsa.KeySize < 2048)
                 {
                     throw new BrasilInterfaceCryptoException(
                         CryptoErrorKind.InvalidInput, "cmsSign.sign", "signing key must be RSA >= 2048 bits", "cmsSign.R3", "pfx");
+                }
+                // The loader pairs them by the ids in the file, which can lie.
+                if (!rsa.ExportSubjectPublicKeyInfo().AsSpan().SequenceEqual(signerCert.PublicKey.ExportSubjectPublicKeyInfo()))
+                {
+                    throw new BrasilInterfaceCryptoException(
+                        CryptoErrorKind.InvalidInput, "cmsSign.sign", "PKCS#12 has no certificate for its private key", "cmsSign.R2", "pfx");
                 }
             }
 
@@ -116,8 +116,11 @@ public static class CmsSign
                 var cmsSigner = new CmsSigner(SubjectIdentifierType.IssuerAndSerialNumber, signerCert)
                 {
                     DigestAlgorithm = digestOid,
-                    IncludeOption = X509IncludeOption.ExcludeRoot,
+                    // Any other option builds a chain, which can fetch an address named in the certificate.
+                    IncludeOption = X509IncludeOption.EndCertOnly,
                 };
+                // With no attribute .NET signs the bare content, and that signature also fits another document.
+                cmsSigner.SignedAttributes.Add(new Pkcs9SigningTime());
                 foreach (var c in collection)
                 {
                     if (!c.Equals(signerCert))

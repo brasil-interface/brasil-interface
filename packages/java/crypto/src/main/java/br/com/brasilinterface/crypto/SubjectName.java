@@ -49,7 +49,9 @@ final class SubjectName {
     String oid = attr.getType().getId();
     String name = NAMES.get(oid);
     ASN1Primitive value = attr.getValue().toASN1Primitive();
-    boolean text = value instanceof ASN1UTF8String || value instanceof ASN1PrintableString || value instanceof ASN1IA5String;
+    boolean text = value instanceof ASN1UTF8String
+        || (value instanceof ASN1PrintableString || value instanceof ASN1IA5String)
+            && ((ASN1String) value).getString().chars().allMatch(ch -> ch < 128);
     if (name != null && text) {
       return name + "=" + escape(((ASN1String) value).getString());
     }

@@ -18,9 +18,11 @@ module BrasilInterface
         "0.9.2342.19200300.100.1.1" => "UID",
         "0.9.2342.19200300.100.1.25" => "DC"
       }.freeze
-      TEXT_TAGS = [
-        OpenSSL::ASN1::UTF8STRING, OpenSSL::ASN1::PRINTABLESTRING, OpenSSL::ASN1::IA5STRING
-      ].freeze
+      TEXT_ENCODINGS = {
+        OpenSSL::ASN1::UTF8STRING => Encoding::UTF_8,
+        OpenSSL::ASN1::PRINTABLESTRING => Encoding::US_ASCII,
+        OpenSSL::ASN1::IA5STRING => Encoding::US_ASCII
+      }.freeze
 
       def self.format(name)
         rdns = OpenSSL::ASN1.decode(name.to_der).value
@@ -29,9 +31,10 @@ module BrasilInterface
 
       def self.format_attribute(type, value)
         name = NAMES[type.oid]
-        if name && TEXT_TAGS.include?(value.tag)
-          text = value.value.dup.force_encoding(Encoding::UTF_8)
-          return "#{name}=#{escape(text)}" if text.valid_encoding?
+        encoding = TEXT_ENCODINGS[value.tag] if value.tag_class == :UNIVERSAL && value.value.is_a?(String)
+        if name && encoding
+          text = value.value.dup.force_encoding(encoding)
+          return "#{name}=#{escape(text.encode(Encoding::UTF_8))}" if text.valid_encoding?
         end
         "#{name || type.oid}=##{value.to_der.unpack1("H*")}"
       end

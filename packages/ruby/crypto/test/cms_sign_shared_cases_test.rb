@@ -13,10 +13,14 @@ class CmsSignSharedCasesTest < Minitest::Test
   CASES.each do |tc|
     define_method("test_#{tc["id"].tr(".", "_")}") do
       arg = tc["args"][0]
-      if tc["expect"]["error"]
+      if arg["hashAlgorithm"]
+        # cmsSign.R4: Ruby's OpenSSL signs CMS with SHA-256 only.
+        assert_case_error(arg, {"kind" => "invalid_argument", "rule" => "cmsSign.R4", "field" => "hash_algorithm"})
+      elsif tc["expect"]["error"]
         assert_case_error(arg, tc["expect"]["error"])
       else
         assert_case_result(call_sign(arg), tc["expect"]["returns"])
+        assert_signs(call_sign(arg).signature, arg["contentUtf8"])
       end
     end
   end
@@ -47,7 +51,8 @@ class CmsSignSharedCasesTest < Minitest::Test
 
   def call_sign(arg)
     BrasilInterface::Crypto::CmsSign.sign(
-      content: arg["contentUtf8"], pfx: arg["pfxBase64"].unpack1("m"), password: arg["password"]
+      content: arg["contentUtf8"], pfx: arg["pfxBase64"].unpack1("m"), password: arg["password"],
+      hash_algorithm: arg.fetch("hashAlgorithm", "SHA-256")
     )
   end
 
@@ -56,6 +61,16 @@ class CmsSignSharedCasesTest < Minitest::Test
 
     assert_equal want.values_at("kind", "rule", "field"), [err.kind.to_s, err.rule, err.field]
     refute_includes err.message, arg["password"]
+  end
+
+  # The signature covers signed attributes, and those cover the content.
+  def assert_signs(der, content)
+    p7 = OpenSSL::PKCS7.new(der)
+
+    assert p7.verify([], OpenSSL::X509::Store.new, content, OpenSSL::PKCS7::NOVERIFY | OpenSSL::PKCS7::BINARY), p7.error_string
+    signer = OpenSSL::ASN1.decode(der).value[1].value[0].value.last.value[0]
+
+    assert_equal [0, :CONTEXT_SPECIFIC], [signer.value[3].tag, signer.value[3].tag_class], "no signed attributes"
   end
 
   def assert_case_result(res, want)
