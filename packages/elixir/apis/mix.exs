@@ -35,7 +35,7 @@ defmodule BrasilInterface.Apis.MixProject do
   end
 
   def application do
-    [extra_applications: [:ssl]]
+    [extra_applications: [:ssl, :xmerl]]
   end
 
   defp deps do

@@ -20,9 +20,17 @@ defmodule BrasilInterface.Apis.Transport do
   @typedoc "The headers and the body of a POST."
   @type post :: {[{String.t(), String.t()}], String.t()}
 
-  @doc "One try, a GET or the given `post`: the reply with a 2xx, 404 or other status, or the error it ends in (C-ERR-2)."
-  @spec request(map(), String.t(), post() | nil) :: {:ok, map()} | {:error, Error.t()}
-  def request(client, path, post \\ nil) do
+  @typedoc "What reads a reply. It runs inside the try, so it is under the deadline, and what it leaves behind goes with the process."
+  @type reader :: (map() -> {:ok, term()} | {:error, Error.t()})
+
+  @doc """
+  One try, a GET or the given `post`: the reply with a 2xx, 404 or other status, as `read` gives it, or the error
+  it ends in (C-ERR-2). A client may have an `accept` header of its own, and `tls`, a function that gives more TLS
+  options: a function, so that no crash report prints a key.
+  """
+  @spec request(map(), String.t(), post() | nil, reader()) ::
+          {:ok, term()} | {:error, Error.t()}
+  def request(client, path, post \\ nil, read \\ &{:ok, &1}) do
     deadline = System.monotonic_time(:millisecond) + client.timeout
     caller = self()
     ref = make_ref()
@@ -32,7 +40,11 @@ defmodule BrasilInterface.Apis.Transport do
     {pid, mref} =
       spawn_monitor(fn ->
         watch(caller)
-        send(caller, {ref, attempt(client, path, post)})
+
+        reply =
+          with {:ok, reply} <- attempt(client, path, post), do: read.(reply)
+
+        send(caller, {ref, reply})
       end)
 
     outcome = await(pid, mref, deadline)
@@ -94,7 +106,7 @@ defmodule BrasilInterface.Apis.Transport do
       |> wire()
       |> URI.parse()
 
-    case connect(uri) do
+    case connect(uri, client) do
       {:ok, conn} ->
         try do
           exchange(conn, client, (uri.path || "") <> path, post)
@@ -107,16 +119,19 @@ defmodule BrasilInterface.Apis.Transport do
     end
   end
 
-  # The connection to `uri`. The trusted certificates are the operating system's (C-NET-2): when that store
-  # cannot be loaded, no socket is opened.
-  defp connect(%URI{scheme: "http"} = uri),
+  # The connection to `uri`. The trusted certificates are the operating system's (C-NET-2), unless the client
+  # has its own: when that store cannot be loaded, no socket is opened.
+  defp connect(%URI{scheme: "http"} = uri, _client),
     do: Mint.HTTP.connect(:http, uri.host, uri.port, options([]))
 
-  defp connect(%URI{scheme: "https"} = uri) do
-    case trusted_certificates() do
+  defp connect(%URI{scheme: "https"} = uri, client) do
+    more = Map.get(client, :tls, fn -> [] end).()
+
+    case trusted_certificates(more[:cacerts]) do
       {:ok, cacerts} ->
         tls = [verify: :verify_peer, cacerts: cacerts, versions: [:"tlsv1.2", :"tlsv1.3"]]
-        Mint.HTTP.connect(:https, uri.host, uri.port, options(tls))
+        more = Keyword.delete(more, :cacerts)
+        Mint.HTTP.connect(:https, uri.host, uri.port, options(tls ++ more))
 
       :error ->
         {:error, :no_ca_store}
@@ -135,8 +150,8 @@ defmodule BrasilInterface.Apis.Transport do
   end
 
   # The operating system's trusted certificates. OTP raises {failed_load_cacerts, reason} when it has none.
-  defp trusted_certificates do
-    {:ok, :public_key.cacerts_get()}
+  defp trusted_certificates(own) do
+    {:ok, own || :public_key.cacerts_get()}
   catch
     :error, {:failed_load_cacerts, _reason} -> :error
   end
@@ -147,7 +162,7 @@ defmodule BrasilInterface.Apis.Transport do
     {method, more, body} = method(post)
 
     headers = [
-      {"accept", "application/json"},
+      {"accept", Map.get(client, :accept, "application/json")},
       {"connection", "close"},
       {"user-agent", client.user_agent} | more
     ]

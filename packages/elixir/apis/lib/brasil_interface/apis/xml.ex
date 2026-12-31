@@ -1,0 +1,128 @@
+# Copyright 2023-2026 Pietro Bondioli
+defmodule BrasilInterface.Apis.Xml do
+  @moduledoc false
+  # A tree of the elements of an XML text, read by the SAX parser of OTP. Never :xmerl_scan: it makes an atom of
+  # each name, and atoms are never freed. XML with a DOCTYPE is refused, so no entity is expanded and no address
+  # in it is opened (receivedInvoice.R5).
+
+  defstruct [:namespace, :name, :attributes, children: [], text: []]
+
+  @typedoc "An element. Its text is empty when it has a child element."
+  @type t :: %__MODULE__{
+          namespace: String.t(),
+          name: String.t(),
+          attributes: %{optional(String.t()) => String.t()},
+          children: [t()],
+          text: String.t()
+        }
+
+  @bom "\uFEFF"
+
+  @doc "The root, or nil when the text is not well-formed or has a DOCTYPE. One byte order mark at the start is skipped."
+  @spec parse(String.t()) :: t() | nil
+  def parse(text) do
+    text = String.replace_prefix(text, @bom, "")
+
+    if not String.starts_with?(text, @bom) and not doctype?(text), do: read(text)
+  end
+
+  # With a byte order mark the parser reads UTF-8, whatever encoding the text declares. What it leaves unread is
+  # text after the root.
+  defp read(text) do
+    options = [
+      :disallow_entities,
+      external_entities: :none,
+      event_state: [],
+      event_fun: &event/3
+    ]
+
+    case :xmerl_sax_parser.stream(@bom <> text, options) do
+      {:ok, %__MODULE__{} = root, ""} -> root
+      _not_well_formed -> nil
+    end
+  end
+
+  # The parser gives no event for a DOCTYPE with no content, so what is before the root is read here.
+  defp doctype?(<<space, rest::binary>>) when space in ~c" \t\r\n", do: doctype?(rest)
+  defp doctype?("<!DOCTYPE" <> _rest), do: true
+  defp doctype?("<?" <> rest), do: rest |> past("?>") |> doctype?()
+  defp doctype?("<!--" <> rest), do: rest |> past("-->") |> doctype?()
+  defp doctype?(_other), do: false
+
+  defp past(text, mark) do
+    case :binary.split(text, mark) do
+      [_before, rest] -> rest
+      [_open] -> ""
+    end
+  end
+
+  # The state is the open elements, the last one first; then the root, or :bad.
+  defp event({:startElement, uri, name, {prefix, _name}, attributes}, _place, open)
+       when is_list(open) do
+    prefixes = [
+      {uri, prefix} | for({uri, prefix, _name, _value} <- attributes, do: {uri, prefix})
+    ]
+
+    if Enum.any?(prefixes, fn {uri, prefix} -> prefix != [] and uri == [] end) do
+      :bad
+    else
+      attributes =
+        for {[], [], name, value} <- attributes,
+            into: %{},
+            do: {List.to_string(name), List.to_string(value)}
+
+      [
+        %__MODULE__{
+          namespace: List.to_string(uri),
+          name: List.to_string(name),
+          attributes: attributes
+        }
+        | open
+      ]
+    end
+  end
+
+  defp event({:endElement, _uri, _name, _qualified}, _place, [element | open]) do
+    element = closed(element)
+
+    case open do
+      [] -> element
+      [parent | rest] -> [%{parent | children: [element | parent.children]} | rest]
+    end
+  end
+
+  # Text of only spaces has an event of its own.
+  defp event({kind, text}, _place, [element | open])
+       when kind in [:characters, :ignorableWhitespace],
+       do: [%{element | text: [element.text | List.to_string(text)]} | open]
+
+  defp event(_other, _place, state), do: state
+
+  defp closed(%__MODULE__{children: []} = element),
+    do: %{element | text: IO.iodata_to_binary(element.text)}
+
+  defp closed(element), do: %{element | children: Enum.reverse(element.children), text: ""}
+
+  @doc "Whether an element is there and has this name."
+  @spec named?(t() | nil, String.t(), String.t()) :: boolean()
+  def named?(element, namespace, name),
+    do: match?(%__MODULE__{namespace: ^namespace, name: ^name}, element)
+
+  @doc "The children with this name; none without an element."
+  @spec children(t() | nil, String.t(), String.t()) :: [t()]
+  def children(nil, _namespace, _name), do: []
+
+  def children(element, namespace, name),
+    do: Enum.filter(element.children, &named?(&1, namespace, name))
+
+  @doc "The element at the end of a path of names, or nil when one of them is absent or comes twice."
+  @spec at(t() | nil, String.t(), [String.t()]) :: t() | nil
+  def at(element, namespace, path) do
+    Enum.reduce(path, element, fn name, from ->
+      case children(from, namespace, name) do
+        [one] -> one
+        _none_or_many -> nil
+      end
+    end)
+  end
+end
