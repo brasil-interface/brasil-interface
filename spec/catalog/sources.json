@@ -1761,6 +1761,33 @@
    "status": "read",
    "url": "https://github.com/Mcp-Brasil/mcp-brasil",
    "note": "Reference only for endpoint discovery; no code copied. Its ORDS inidoneos URL returned 404 on 2026-12-29, so the official certidoes POST endpoint is used."
+  },
+  {
+   "id": "nfe-nt-2014-002-v140",
+   "title": "NF-e NT 2014.002 v1.40, Web Service NFeDistribuicaoDFe",
+   "issuer": "Receita Federal / ENCAT",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=uWO2d/gTuWg=",
+   "note": "Read 2026-12-31: the three queries, reply layout, cStat table, one-hour and 20-per-hour limits, alphanumeric CNPJ."
+  },
+  {
+   "id": "nfe-dist-dfe-xsd-v104",
+   "title": "NF-e schemas, Distribuição de DF-e package v1.04 (PL_NFeDistDFe_104)",
+   "issuer": "Receita Federal / ENCAT",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=IzuP2y0G6hk=",
+   "note": "Read 2026-12-31: distDFeInt, retDistDFeInt, resNFe and resEvento v1.01."
+  },
+  {
+   "id": "nfe-web-services",
+   "title": "NF-e web service addresses",
+   "issuer": "Receita Federal / ENCAT",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.nfe.fazenda.gov.br/portal/webServices.aspx?tipoConteudo=OUC/YVNWZfo=",
+   "note": "Read 2026-12-31: https://www1.nfe.fazenda.gov.br/NFeDistribuicaoDFe/NFeDistribuicaoDFe.asmx. The test portal hom.nfe.fazenda.gov.br lists the same path on hom1.nfe.fazenda.gov.br. Both hosts present a GlobalSign chain."
   }
  ]
 }
