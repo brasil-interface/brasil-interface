@@ -25,9 +25,7 @@ const FILES = [
     "ipeadata",
     "senado",
     "siconfi",
-  ].map(
-    (stem) => `spec/cases/${stem}.json`,
-  ),
+  ].map((stem) => `spec/cases/${stem}.json`),
   ...[
     "bcbFocus",
     "bcbPtax",
@@ -38,9 +36,7 @@ const FILES = [
     "ipeadata",
     "senado",
     "siconfi",
-  ].map(
-    (stem) => `tools/replay/cases/${stem}.json`,
-  ),
+  ].map((stem) => `tools/replay/cases/${stem}.json`),
 ];
 const cases = FILES.flatMap(
   (f) => (JSON.parse(readFileSync(new URL(f, repoRoot()), "utf8")) as { cases: Case[] }).cases,
