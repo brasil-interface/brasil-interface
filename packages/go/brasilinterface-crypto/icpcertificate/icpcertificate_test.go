@@ -1,6 +1,8 @@
 package icpcertificate
 
 import (
+	"crypto/ecdsa"
+	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
@@ -170,6 +172,84 @@ func TestInspectLimitsTheSizeOfAllIntermediates(t *testing.T) {
 	if !errors.As(err, &got) || got.Kind != ErrInvalidArgument || got.Rule != "icpCertificate.R1" ||
 		got.Field != "intermediatesPem" {
 		t.Fatalf("over the limit: expected invalid_argument on intermediatesPem, got %+v", got)
+	}
+}
+
+func TestMalformedCertificatesGiveInvalidInputOrAResult(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "spec", "domains", "icpCertificate", "malformed.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Now, Ca, Root                string
+		Malformed, Refused, NoHolder map[string]string
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	inspect := func(id, pemText string) *Info {
+		info, err := Inspect(pemText, &Options{IntermediatesPem: []string{doc.Ca}, RootsPem: []string{doc.Root}, Now: doc.Now})
+		var got *Error
+		if err != nil && (!errors.As(err, &got) || got.Kind != ErrInvalidInput) {
+			t.Errorf("%s: expected invalid_input, got %v", id, err)
+		}
+		return info
+	}
+	for id, pemText := range doc.Malformed {
+		inspect(id, pemText)
+	}
+	for id, pemText := range doc.Refused {
+		if info := inspect(id, pemText); info != nil && info.ChainValid {
+			t.Errorf("%s passes", id)
+		}
+	}
+	for id, pemText := range doc.NoHolder {
+		if info := inspect(id, pemText); info != nil && info.Cpf != "" {
+			t.Errorf("%s gives a CPF", id)
+		}
+	}
+}
+
+func TestTheRootsOfThePackagePass(t *testing.T) {
+	for _, root := range defaultRootsPem {
+		info, err := Inspect(root, &Options{Now: "2026-06-01"})
+		if err != nil || !info.ChainValid {
+			t.Errorf("got %+v err=%v", info, err)
+		}
+	}
+}
+
+func TestHugeKeysEndFast(t *testing.T) {
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	huge := &rsa.PublicKey{N: new(big.Int).SetBit(big.NewInt(1), 371_999, 1), E: 65_537}
+	issue := func(serial int64, isCA bool, public any) string {
+		name := pkix.Name{CommonName: "TEST-ONLY CA with a huge key"}
+		// The CAs differ in the serial number only, and each looks like the issuer of all.
+		template := &x509.Certificate{
+			SerialNumber: big.NewInt(serial), Subject: name, NotBefore: time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC),
+			NotAfter: time.Date(2045, 1, 1, 0, 0, 0, 0, time.UTC), IsCA: isCA, BasicConstraintsValid: true,
+			SignatureAlgorithm: x509.ECDSAWithSHA256,
+		}
+		if !isCA {
+			template.Subject.CommonName = "TEST-ONLY Holder"
+		}
+		der, err := x509.CreateCertificate(rand.Reader, template, &x509.Certificate{Subject: name}, public, key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}))
+	}
+	var cas []string
+	for serial := range int64(7) {
+		cas = append(cas, issue(serial+2, true, huge))
+	}
+	start := time.Now()
+	info, err := Inspect(issue(1, false, key.Public()), &Options{IntermediatesPem: cas, Now: "2026-06-01"})
+	if err != nil || info.FailureReason != "unknown_root" || time.Since(start) > 2*time.Second {
+		t.Fatalf("got %+v err=%v after %v", info, err, time.Since(start))
 	}
 }
 

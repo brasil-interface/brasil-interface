@@ -6,14 +6,13 @@ import asyncio
 import re
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 from enum import StrEnum
 
 from asn1crypto import core as asn1_core
 from asn1crypto import x509 as asn1_x509
 from cryptography import x509
-from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.serialization import Encoding
 from cryptography.x509.oid import ExtendedKeyUsageOID, ExtensionOID, ObjectIdentifier
 from pyhanko_certvalidator import CertificateValidator, ValidationContext
@@ -26,12 +25,12 @@ from pyhanko_certvalidator.errors import (
 )
 from pyhanko_certvalidator.registry import CertificateRegistry, TrustManager
 
+from brasil_interface_crypto.algorithms import key_allowed, signature_allowed
 from brasil_interface_crypto.roots import DEFAULT_ROOTS_PEM
 
 OID_ICP_CPF = ObjectIdentifier("2.16.76.1.3.1")
 OID_ICP_CNPJ = ObjectIdentifier("2.16.76.1.3.3")
 OID_ICP_CPF_RESP = ObjectIdentifier("2.16.76.1.3.4")
-WEAK_HASHES = {"md2", "md5", "sha1"}
 VALID_PURPOSES = {"any", "signing", "clientAuth"}
 
 # icpCertificate.R3: the most CA certificates allowed between the certificate and the root.
@@ -40,7 +39,10 @@ MAX_CHAIN_CAS = 3
 MAX_ISSUER_LOOKUPS = 30
 # icpCertificate.R1: the longest PEM text that is read.
 MAX_PEM_CHARS = 65_536
-# icpCertificate.R1: the most characters all intermediates can have together.
+PEM_BEGIN = "-----BEGIN CERTIFICATE-----"
+PEM_END = "-----END CERTIFICATE-----"
+# icpCertificate.R1: the most intermediates, and the most characters they can have together.
+MAX_INTERMEDIATES = 128
 MAX_INTERMEDIATES_CHARS = 524_288
 
 # icpCertificate.R2: the types a value can have. Only spaces are dropped around it, and the eight
@@ -130,7 +132,8 @@ def inspect_certificate(
         )
 
     check_time = _parse_now(now)
-    if sum(len(pem) for pem in intermediates_pem or []) > MAX_INTERMEDIATES_CHARS:
+    pems = intermediates_pem or []
+    if len(pems) > MAX_INTERMEDIATES or sum(map(len, pems)) > MAX_INTERMEDIATES_CHARS:
         raise BrasilInterfaceCryptoError(
             CryptoErrorKind.INVALID_ARGUMENT,
             "icpCertificate.inspect",
@@ -138,31 +141,14 @@ def inspect_certificate(
             "icpCertificate.R1",
             field="intermediatesPem",
         )
-    cert = _parse_cert(cert_pem)
-    kind, cpf, cnpj = _extract_icp_holder(cert)
-    purposes = _extract_purposes(cert)
-    chain_valid, failure_reason = _verify_chain(
-        cert,
-        intermediates_pem or [],
-        roots_pem,
-        check_time,
-        purpose,
-    )
-
-    return IcpCertificateInfo(
-        kind=kind,
-        cpf=cpf,
-        cnpj=cnpj,
-        subject=cert.subject.rfc4514_string(),
-        issuer=cert.issuer.rfc4514_string(),
-        serial_number=format(cert.serial_number, "x"),
-        valid_from=cert.not_valid_before_utc.strftime("%Y-%m-%d"),
-        valid_until=cert.not_valid_after_utc.strftime("%Y-%m-%d"),
-        purposes=purposes,
-        chain_valid=chain_valid,
-        revocation="not_checked",
-        status="chain_ok_revocation_unchecked" if chain_valid else "invalid",
-        failure_reason=failure_reason,
+    cert, info, allowed = _parse_cert(cert_pem)
+    reason = _precheck(cert, info, allowed, check_time, purpose)
+    reason = reason or _verify_chain(cert, pems, roots_pem, check_time)
+    return replace(
+        info,
+        chain_valid=reason is None,
+        status="invalid" if reason else "chain_ok_revocation_unchecked",
+        failure_reason=reason,
     )
 
 
@@ -193,28 +179,83 @@ def _parse_now(now: str | None) -> datetime:
 def _read_pem(pem: str) -> x509.Certificate:
     if len(pem) > MAX_PEM_CHARS:
         raise ValueError("PEM text too long")
-    return x509.load_pem_x509_certificate(pem.encode("utf-8"))
+    block = pem[pem.index("-----BEGIN ") :]
+    if not block.startswith(PEM_BEGIN):
+        raise ValueError("the first PEM block is not a certificate")
+    end = block.index(PEM_END) + len(PEM_END)
+    return x509.load_pem_x509_certificate(block[:end].encode("ascii"))
 
 
-def _parse_cert(cert_pem: str) -> x509.Certificate:
-    if not isinstance(cert_pem, str) or "BEGIN CERTIFICATE" not in cert_pem:
-        raise BrasilInterfaceCryptoError(
-            CryptoErrorKind.INVALID_INPUT,
-            "icpCertificate.inspect",
-            "invalid PEM certificate",
-            "icpCertificate.R1",
-        )
+def _to_asn1(cert: x509.Certificate) -> asn1_x509.Certificate:
+    return asn1_x509.Certificate.load(cert.public_bytes(Encoding.DER), strict=True)
+
+
+def _parse_cert(cert_pem: str) -> tuple[x509.Certificate, IcpCertificateInfo, bool]:
     try:
         cert = _read_pem(cert_pem)
-        _ = cert.extensions  # read here, because a malformed one raises only when it is read
-    except (ValueError, x509.DuplicateExtension, x509.UnsupportedGeneralNameType) as exc:
+        asn1 = _to_asn1(cert)
+        return cert, _read_info(cert), signature_allowed(asn1) and key_allowed(asn1)
+    except Exception as exc:  # the libraries raise many types, some when a field is read
         raise BrasilInterfaceCryptoError(
             CryptoErrorKind.INVALID_INPUT,
             "icpCertificate.inspect",
             "invalid PEM certificate",
             "icpCertificate.R1",
         ) from exc
-    return cert
+
+
+def _read_info(cert: x509.Certificate) -> IcpCertificateInfo:
+    """Read every field that is returned. The result of the chain is filled in later."""
+    kind, cpf, cnpj = _extract_icp_holder(cert)
+    return IcpCertificateInfo(
+        kind=kind,
+        cpf=cpf,
+        cnpj=cnpj,
+        subject=cert.subject.rfc4514_string(),
+        issuer=cert.issuer.rfc4514_string(),
+        serial_number=format(cert.serial_number, "x"),
+        valid_from=cert.not_valid_before_utc.strftime("%Y-%m-%d"),
+        valid_until=cert.not_valid_after_utc.strftime("%Y-%m-%d"),
+        purposes=_extract_purposes(cert),
+        chain_valid=False,
+        revocation="not_checked",
+        status="invalid",
+        failure_reason=None,
+    )
+
+
+def _read_intermediates(pems: list[str]) -> list[asn1_x509.Certificate]:
+    """Leave out what cannot be read or has an algorithm outside the list of icpCertificate.R3."""
+    found = []
+    for pem in pems:
+        try:
+            cert = _read_pem(pem)
+            asn1 = _to_asn1(cert)
+            if signature_allowed(asn1) and key_allowed(asn1):
+                _ = cert.public_key(), cert.extensions, cert.subject, cert.issuer
+                _ = cert.not_valid_before_utc, cert.not_valid_after_utc, cert.version
+                found.append(asn1)
+        except Exception:
+            continue
+    return found
+
+
+def _precheck(
+    cert: x509.Certificate,
+    info: IcpCertificateInfo,
+    allowed: bool,
+    check_time: datetime,
+    purpose: str,
+) -> str | None:
+    if not allowed:
+        return "weak_algorithm"
+    if not _matches_purpose(info.purposes, purpose):
+        return "wrong_purpose"
+    if check_time < cert.not_valid_before_utc:
+        return "not_yet_valid"
+    if check_time > cert.not_valid_after_utc:
+        return "expired"
+    return None
 
 
 def _verify_chain(
@@ -222,30 +263,13 @@ def _verify_chain(
     intermediates_pem: list[str],
     roots_pem: list[str] | None,
     check_time: datetime,
-    purpose: str,
-) -> tuple[bool, str | None]:
-    if cert.signature_hash_algorithm and cert.signature_hash_algorithm.name.lower() in WEAK_HASHES:
-        return False, "weak_algorithm"
-    pub = cert.public_key()
-    if isinstance(pub, rsa.RSAPublicKey) and pub.key_size < 2048:
-        return False, "weak_algorithm"
-    if not _matches_purpose(cert, purpose):
-        return False, "wrong_purpose"
-    if check_time < cert.not_valid_before_utc:
-        return False, "not_yet_valid"
-    if check_time > cert.not_valid_after_utc:
-        return False, "expired"
-
+) -> str | None:
+    """Return the reason of the failure, or None."""
     try:
         root_ders = [
             _read_pem(r).public_bytes(Encoding.DER) for r in roots_pem or DEFAULT_ROOTS_PEM
         ]
-        inters = []
-        for im in intermediates_pem:
-            try:
-                inters.append(asn1_x509.Certificate.load(_read_pem(im).public_bytes(Encoding.DER)))
-            except Exception:
-                continue
+        inters = _read_intermediates(intermediates_pem)
         leaf_der = cert.public_bytes(Encoding.DER)
         ctx = ValidationContext(
             trust_roots=[asn1_x509.Certificate.load(der) for der in root_ders],
@@ -264,57 +288,37 @@ def _verify_chain(
             usage = validator.async_validate_usage(key_usage=set())
             path = list(pool.submit(asyncio.run, usage).result())
         if len(path) > MAX_CHAIN_CAS + 2:  # the certificate, the CAs and the root
-            return False, "unknown_root"
+            return "unknown_root"
         # pyhanko-certvalidator knows a root by its name and key, so both ends are compared here.
         if path[-1].dump() != leaf_der or path[0].dump() not in root_ders:
-            return False, "unknown_root"
-        for idx, c_asn1 in enumerate(path):
-            c_crypto = x509.load_der_x509_certificate(c_asn1.dump())
-            is_root = idx == 0
-            if (
-                not is_root
-                and c_crypto.signature_hash_algorithm
-                and c_crypto.signature_hash_algorithm.name.lower() in WEAK_HASHES
-            ):
-                return False, "weak_algorithm"
-            c_pub = c_crypto.public_key()
-            if isinstance(c_pub, rsa.RSAPublicKey) and c_pub.key_size < 2048:
-                return False, "weak_algorithm"
-            if check_time > c_crypto.not_valid_after_utc:
-                return False, "expired"
-            if check_time < c_crypto.not_valid_before_utc:
-                return False, "not_yet_valid"
+            return "unknown_root"
+        # The others were checked before the search. The signature of the root is not checked.
+        if not key_allowed(path[0]):
+            return "weak_algorithm"
+        root = x509.load_der_x509_certificate(path[0].dump())
+        if check_time > root.not_valid_after_utc:
+            return "expired"
+        if check_time < root.not_valid_before_utc:
+            return "not_yet_valid"
     except PathBuildingError:
-        return False, "unknown_root"
+        return "unknown_root"
     except DisallowedAlgorithmError:
-        return False, "weak_algorithm"
+        return "weak_algorithm"
     except ExpiredError:
-        return False, "expired"
+        return "expired"
     except NotYetValidError:
-        return False, "not_yet_valid"
+        return "not_yet_valid"
     except Exception:
-        return False, "invalid_chain"
-    return True, None
+        return "invalid_chain"
+    return None
 
 
-def _matches_purpose(cert: x509.Certificate, purpose: str) -> bool:
-    if purpose == "any":
-        return True
-    try:
-        ku = cert.extensions.get_extension_for_oid(ExtensionOID.KEY_USAGE).value
-    except x509.ExtensionNotFound:
-        return False
+def _matches_purpose(purposes: list[str], purpose: str) -> bool:
     if purpose == "signing":
-        return bool(ku.digital_signature or ku.content_commitment)
+        return "digitalSignature" in purposes or "contentCommitment" in purposes
     if purpose == "clientAuth":
-        if not ku.digital_signature:
-            return False
-        try:
-            eku = cert.extensions.get_extension_for_oid(ExtensionOID.EXTENDED_KEY_USAGE).value
-        except x509.ExtensionNotFound:
-            return False
-        return ExtendedKeyUsageOID.CLIENT_AUTH in eku
-    return False
+        return "digitalSignature" in purposes and "clientAuth" in purposes
+    return True
 
 
 def _extract_purposes(cert: x509.Certificate) -> list[str]:

@@ -16,9 +16,11 @@ from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID, ObjectIdentifier
 
 from brasil_interface_crypto.icp_certificate import (
     BrasilInterfaceCryptoError,
+    IcpCertificateInfo,
     _string_value,
     inspect_certificate,
 )
+from brasil_interface_crypto.roots import DEFAULT_ROOTS_PEM
 
 SPEC = Path(__file__).resolve().parents[4] / "spec/domains/icpCertificate"
 HOSTILE = [
@@ -206,6 +208,32 @@ def test_size_of_all_intermediates_is_limited_before_the_certificate_is_read() -
         "icpCertificate.R1",
         "intermediatesPem",
     )
+
+
+def test_malformed_certificates_give_invalid_input_or_a_result() -> None:
+    path = Path(__file__).resolve().parents[4] / "spec/domains/icpCertificate/malformed.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+
+    def inspect(pem: str) -> IcpCertificateInfo | None:
+        try:
+            return inspect_certificate(
+                pem, intermediates_pem=[doc["ca"]], roots_pem=[doc["root"]], now=doc["now"]
+            )
+        except BrasilInterfaceCryptoError as exc:
+            assert exc.kind == "invalid_input"
+            return None
+
+    for pem in doc["malformed"].values():
+        inspect(pem)
+    for pem in doc["refused"].values():
+        assert (info := inspect(pem)) is None or not info.chain_valid
+    for pem in doc["noHolder"].values():
+        assert (info := inspect(pem)) is None or info.cpf is None
+
+
+def test_the_roots_of_the_package_pass() -> None:
+    for root in DEFAULT_ROOTS_PEM:
+        assert inspect_certificate(root, now="2026-06-01").chain_valid
 
 
 def test_malformed_san_is_invalid_input() -> None:

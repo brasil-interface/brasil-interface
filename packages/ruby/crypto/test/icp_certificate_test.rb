@@ -107,6 +107,28 @@ class IcpCertificateTest < Minitest::Test
     assert_equal [:invalid_argument, "icpCertificate.R1", "intermediatesPem"], [over.kind, over.rule, over.field]
   end
 
+  def test_malformed_certificates_give_invalid_input_or_a_result
+    doc = JSON.parse(File.read(File.expand_path("../../../../spec/domains/icpCertificate/malformed.json", __dir__)))
+    inspect = lambda do |pem|
+      BrasilInterface::Crypto::IcpCertificate.inspect_certificate(
+        pem, intermediates_pem: [doc["ca"]], roots_pem: [doc["root"]], now: doc["now"]
+      )
+    rescue BrasilInterface::Crypto::Error => e
+      assert_equal :invalid_input, e.kind
+      nil
+    end
+    doc["malformed"].each_value(&inspect)
+
+    refute(doc["refused"].each_value.any? { |pem| inspect.call(pem)&.chain_valid })
+    assert_empty(doc["noHolder"].each_value.filter_map { |pem| inspect.call(pem)&.cpf })
+  end
+
+  def test_the_roots_of_the_package_pass
+    BrasilInterface::Crypto::Roots::DEFAULT_PEM.each do |root|
+      assert BrasilInterface::Crypto::IcpCertificate.inspect_certificate(root, now: "2026-06-01").chain_valid
+    end
+  end
+
   # Shapes that are not a SAN: a string, a cut sequence, then otherNames in hex with no value, an empty [0], nothing,
   # a value outside [0], a string for the OID, and a primitive [0].
   def test_malformed_san_gives_no_holder

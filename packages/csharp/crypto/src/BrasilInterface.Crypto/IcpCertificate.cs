@@ -93,17 +93,15 @@ public static partial class IcpCertificate
     /// <summary>icpCertificate.R1: the longest PEM text that is read.</summary>
     private const int MaxPemChars = 65_536;
 
+    /// <summary>icpCertificate.R1: the most intermediates.</summary>
+    private const int MaxIntermediates = 128;
+
+    private const string PemBegin = "-----BEGIN CERTIFICATE-----";
+    private const string PemEnd = "-----END CERTIFICATE-----";
+    private const string OidPolicyConstraints = "2.5.29.36";
+
     /// <summary>icpCertificate.R1: the most characters all intermediates can have together.</summary>
     private const int MaxIntermediatesChars = 524_288;
-
-    private static readonly HashSet<string> WeakSigOids = new(StringComparer.Ordinal)
-    {
-        "1.2.840.113549.1.1.2", // md2WithRSAEncryption
-        "1.2.840.113549.1.1.4", // md5WithRSAEncryption
-        "1.2.840.113549.1.1.5", // sha1WithRSAEncryption
-        "1.2.840.10040.4.3",    // dsaWithSHA1
-        "1.2.840.10045.4.1",    // ecdsaWithSHA1
-    };
 
     public static IcpCertificateInfo Inspect(string certPem, IcpCertificateOptions? options = null)
     {
@@ -126,93 +124,113 @@ public static partial class IcpCertificate
             }
         }
 
-        if (options?.IntermediatesPem?.Sum(pem => (long)pem.Length) > MaxIntermediatesChars)
+        if (options?.IntermediatesPem?.Count > MaxIntermediates
+            || options?.IntermediatesPem?.Sum(pem => (long)pem.Length) > MaxIntermediatesChars)
         {
             throw new BrasilInterfaceCryptoException(
                 CryptoErrorKind.InvalidArgument, "icpCertificate.inspect", "IntermediatesPem too long", "icpCertificate.R1", "intermediatesPem");
         }
 
-        X509Certificate2 cert;
+        X509Certificate2? cert = null;
         try
         {
-            if (string.IsNullOrWhiteSpace(certPem) || !certPem.Contains("BEGIN CERTIFICATE", StringComparison.Ordinal))
+            IcpCertificateInfo info;
+            bool allowed;
+            try
             {
-                throw new CryptographicException("not PEM");
+                cert = ReadPem(certPem ?? "");
+                info = ReadInfo(cert);
+                allowed = Allowed(cert);
             }
-            cert = ReadPem(certPem);
+            catch (Exception ex) when (IsMalformed(ex))
+            {
+                throw new BrasilInterfaceCryptoException(
+                    CryptoErrorKind.InvalidInput, "icpCertificate.inspect", "invalid PEM certificate", "icpCertificate.R1");
+            }
+            var failureReason = Precheck(cert, info, allowed, now, purpose)
+                ?? VerifyChain(cert, options?.IntermediatesPem, options?.RootsPem, now);
+            return failureReason is null
+                ? info with { ChainValid = true, Status = "chain_ok_revocation_unchecked" }
+                : info with { FailureReason = failureReason };
         }
-        catch (Exception ex) when (ex is CryptographicException or ArgumentException)
+        finally
         {
-            throw new BrasilInterfaceCryptoException(
-                CryptoErrorKind.InvalidInput, "icpCertificate.inspect", "invalid PEM certificate", "icpCertificate.R1");
-        }
-
-        using (cert)
-        {
-            var (kind, cpf, cnpj) = ExtractIcpHolder(cert);
-            var purposes = ExtractPurposes(cert);
-            var (chainValid, failureReason) = VerifyChain(cert, options?.IntermediatesPem, options?.RootsPem, now, purpose);
-            return new IcpCertificateInfo(
-                Kind: kind,
-                Cpf: cpf,
-                Cnpj: cnpj,
-                Subject: cert.Subject,
-                Issuer: cert.Issuer,
-                SerialNumber: cert.SerialNumber.ToUpperInvariant(),
-                ValidFrom: cert.NotBefore.ToUniversalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                ValidUntil: cert.NotAfter.ToUniversalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                Purposes: purposes,
-                ChainValid: chainValid,
-                Revocation: "not_checked",
-                Status: chainValid ? "chain_ok_revocation_unchecked" : "invalid",
-                FailureReason: failureReason
-            );
+            cert?.Dispose();
         }
     }
 
+    /// <summary>What .NET throws for a malformed certificate, some of it only when a field is read.</summary>
+    private static bool IsMalformed(Exception ex) =>
+        ex is CryptographicException or ArgumentException or AsnContentException or FormatException
+            or InvalidOperationException or NotSupportedException or OverflowException;
+
+    /// <summary>Reads every field that is returned. The result of the chain is filled in later.</summary>
+    private static IcpCertificateInfo ReadInfo(X509Certificate2 cert)
+    {
+        var (kind, cpf, cnpj) = ExtractIcpHolder(cert);
+        return new IcpCertificateInfo(
+            Kind: kind,
+            Cpf: cpf,
+            Cnpj: cnpj,
+            Subject: cert.Subject,
+            Issuer: cert.Issuer,
+            SerialNumber: cert.SerialNumber.ToUpperInvariant(),
+            ValidFrom: cert.NotBefore.ToUniversalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            ValidUntil: cert.NotAfter.ToUniversalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            Purposes: ExtractPurposes(cert),
+            ChainValid: false,
+            Revocation: "not_checked",
+            Status: "invalid",
+            FailureReason: null
+        );
+    }
+
+    private static bool Allowed(X509Certificate2 cert) =>
+        Algorithms.SignatureAllowed(cert) && Algorithms.KeyAllowed(cert);
+
+    private static string? Precheck(
+        X509Certificate2 cert, IcpCertificateInfo info, bool allowed, DateTimeOffset now, CertificatePurpose purpose)
+    {
+        if (!allowed) return "weak_algorithm";
+        if (!MatchesPurpose(info.Purposes, purpose)) return "wrong_purpose";
+        if (now.UtcDateTime < cert.NotBefore.ToUniversalTime()) return "not_yet_valid";
+        if (now.UtcDateTime > cert.NotAfter.ToUniversalTime()) return "expired";
+        return null;
+    }
+
+    /// <summary>Reads the first PEM block of a text.</summary>
     private static X509Certificate2 ReadPem(string pem)
     {
-        if (pem.Length > MaxPemChars)
+        var start = pem.Length > MaxPemChars ? -1 : pem.IndexOf("-----BEGIN ", StringComparison.Ordinal);
+        var end = start < 0 ? -1 : pem.IndexOf(PemEnd, start, StringComparison.Ordinal);
+        if (end < 0 || string.CompareOrdinal(pem, start, PemBegin, 0, PemBegin.Length) != 0)
         {
-            throw new CryptographicException("PEM text too long");
+            throw new CryptographicException("no PEM certificate");
         }
-        return X509Certificate2.CreateFromPem(pem);
+        return X509Certificate2.CreateFromPem(pem.AsSpan(start, end + PemEnd.Length - start));
     }
 
     private static bool SameBytes(X509Certificate2 a, X509Certificate2 b) =>
         a.RawDataMemory.Span.SequenceEqual(b.RawDataMemory.Span);
 
-    private static (bool Valid, string? Reason) VerifyChain(
-        X509Certificate2 cert,
-        IReadOnlyList<string>? intermediatesPem,
-        IReadOnlyList<string>? rootsPem,
-        DateTimeOffset now,
-        CertificatePurpose purpose)
+    /// <summary>A CA that cannot be read, or with an algorithm outside the list of icpCertificate.R3, is left out.</summary>
+    private static bool IsUsable(X509Certificate2 ca)
     {
-        if (WeakSigOids.Contains(cert.SignatureAlgorithm.Value ?? ""))
+        try
         {
-            return (false, "weak_algorithm");
+            ReadInfo(ca);
+            return Allowed(ca);
         }
-        using (var rsa = cert.GetRSAPublicKey())
+        catch (Exception ex) when (IsMalformed(ex))
         {
-            if (rsa is not null && rsa.KeySize < 2048)
-            {
-                return (false, "weak_algorithm");
-            }
+            return false;
         }
-        if (!MatchesPurpose(cert, purpose))
-        {
-            return (false, "wrong_purpose");
-        }
-        if (now.UtcDateTime < cert.NotBefore.ToUniversalTime())
-        {
-            return (false, "not_yet_valid");
-        }
-        if (now.UtcDateTime > cert.NotAfter.ToUniversalTime())
-        {
-            return (false, "expired");
-        }
+    }
 
+    /// <summary>The reason why the chain does not pass, or null.</summary>
+    private static string? VerifyChain(
+        X509Certificate2 cert, IReadOnlyList<string>? intermediatesPem, IReadOnlyList<string>? rootsPem, DateTimeOffset now)
+    {
         using var chain = new X509Chain();
         chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
         chain.ChainPolicy.DisableCertificateDownloads = true;
@@ -227,24 +245,23 @@ public static partial class IcpCertificate
             {
                 chain.ChainPolicy.CustomTrustStore.Add(ReadPem(r));
             }
-            if (intermediatesPem is not null)
-            {
-                foreach (var im in intermediatesPem)
-                {
-                    try
-                    {
-                        chain.ChainPolicy.ExtraStore.Add(ReadPem(im));
-                    }
-                    catch (CryptographicException)
-                    {
-                        // Ignore unreadable extra intermediates
-                    }
-                }
-            }
         }
-        catch (CryptographicException)
+        catch (Exception ex) when (IsMalformed(ex))
         {
-            return (false, "invalid_chain");
+            return "invalid_chain";
+        }
+        foreach (var pem in intermediatesPem ?? [])
+        {
+            var store = chain.ChainPolicy.ExtraStore;
+            try
+            {
+                store.Add(ReadPem(pem));
+            }
+            catch (Exception ex) when (IsMalformed(ex))
+            {
+                continue;
+            }
+            if (!IsUsable(store[^1])) store.RemoveAt(store.Count - 1);
         }
 
         bool built;
@@ -255,7 +272,7 @@ public static partial class IcpCertificate
         catch (CryptographicException)
         {
             // OpenSSL gives up on a list of many made-up CAs with a code .NET does not know.
-            return (false, "invalid_chain");
+            return "invalid_chain";
         }
         if (!built)
         {
@@ -263,64 +280,45 @@ public static partial class IcpCertificate
             {
                 if (st.Status == X509ChainStatusFlags.NotTimeValid)
                 {
-                    return (false, "expired");
+                    return "expired";
                 }
                 if (st.Status is X509ChainStatusFlags.UntrustedRoot or X509ChainStatusFlags.PartialChain)
                 {
-                    return (false, "unknown_root");
+                    return "unknown_root";
                 }
             }
-            return (false, "invalid_chain");
+            return "invalid_chain";
         }
 
         if (chain.ChainElements.Count > MaxChainCas + 2) // the certificate, the CAs and the root
         {
-            return (false, "unknown_root");
+            return "unknown_root";
         }
         // Both ends are compared byte by byte, whatever the library says.
         if (!SameBytes(chain.ChainElements[0].Certificate, cert)
             || !chain.ChainPolicy.CustomTrustStore.Any(root => SameBytes(root, chain.ChainElements[^1].Certificate)))
         {
-            return (false, "unknown_root");
+            return "unknown_root";
         }
-        for (int i = 0; i < chain.ChainElements.Count; i++)
+        // The other certificates were checked before the search. The signature of the root is not checked.
+        if (!Algorithms.KeyAllowed(chain.ChainElements[^1].Certificate))
         {
-            var c = chain.ChainElements[i].Certificate;
-            bool isRoot = i == chain.ChainElements.Count - 1;
-            if (!isRoot && WeakSigOids.Contains(c.SignatureAlgorithm.Value ?? ""))
-            {
-                return (false, "weak_algorithm");
-            }
-            using var rsa = c.GetRSAPublicKey();
-            if (rsa is not null && rsa.KeySize < 2048)
-            {
-                return (false, "weak_algorithm");
-            }
+            return "weak_algorithm";
         }
-        return (true, null);
+        // Not every system holds a chain to the policyConstraints of a CA, so such a chain is refused.
+        if (chain.ChainElements.SkipLast(1).Any(e => e.Certificate.Extensions[OidPolicyConstraints] is not null))
+        {
+            return "invalid_chain";
+        }
+        return null;
     }
 
-    private static bool MatchesPurpose(X509Certificate2 cert, CertificatePurpose purpose)
+    private static bool MatchesPurpose(IReadOnlyList<string> purposes, CertificatePurpose purpose) => purpose switch
     {
-        if (purpose == CertificatePurpose.Any) return true;
-        var ku = cert.Extensions.OfType<X509KeyUsageExtension>().FirstOrDefault()?.KeyUsages ?? X509KeyUsageFlags.None;
-        if (purpose == CertificatePurpose.Signing)
-        {
-            return (ku & (X509KeyUsageFlags.DigitalSignature | X509KeyUsageFlags.NonRepudiation)) != 0;
-        }
-        if (purpose == CertificatePurpose.ClientAuth)
-        {
-            if ((ku & X509KeyUsageFlags.DigitalSignature) == 0) return false;
-            var eku = cert.Extensions.OfType<X509EnhancedKeyUsageExtension>().FirstOrDefault();
-            if (eku is null) return false;
-            foreach (var oid in eku.EnhancedKeyUsages)
-            {
-                if (oid.Value == OidClientAuth) return true;
-            }
-            return false;
-        }
-        return false;
-    }
+        CertificatePurpose.Signing => purposes.Contains("digitalSignature") || purposes.Contains("contentCommitment"),
+        CertificatePurpose.ClientAuth => purposes.Contains("digitalSignature") && purposes.Contains("clientAuth"),
+        _ => true,
+    };
 
     private static List<string> ExtractPurposes(X509Certificate2 cert)
     {
@@ -378,7 +376,7 @@ public static partial class IcpCertificate
             }
             catch (AsnContentException)
             {
-                // Ignore malformed SAN
+                return ("other", null, null); // what was read before the break does not count
             }
         }
         cpf ??= cpfResp;
