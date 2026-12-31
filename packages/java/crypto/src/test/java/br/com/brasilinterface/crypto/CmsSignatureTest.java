@@ -172,6 +172,38 @@ final class CmsSignatureTest {
     assertNull(chain.certificate());
   }
 
+  @Test
+  void anExtendedKeyUsageThatCannotBeReadFails() throws Exception {
+    byte[][] pair = CmsSignTest.makeTestPfx(
+        List.of("-addext", "extendedKeyUsage=DER:02:01:01"), 2048, "test-only-pass");
+    byte[] content = {1};
+    byte[] signature = CmsSign.sign(new CmsSign.Input(content, pair[0], "test-only-pass")).signature();
+    String root = new String(pair[1], StandardCharsets.US_ASCII);
+    CmsSignature.Signer signer =
+        CmsSignature.inspect(content, signature, new CmsSignature.Options(null, List.of(root), null)).signers().get(0);
+    assertEquals("wrong_purpose", signer.certificateFailure());
+    assertNull(signer.certificate());
+  }
+
+  @Test
+  void aKeyIdentifierThatCannotBeReadNamesNoCertificate() throws Exception {
+    // The identifier is a UTF8String in place of an OCTET STRING, with the two names of one signature.
+    JsonObject twoNames = sharedCase("same_signature_with_the_certificate_named_in_two_ways");
+    List<CmsSignature.Signer> signers =
+        inspect(twoNames, replace(twoNames, "0603551d0e04160414", "0603551d0e04160c14")).signers();
+    assertEquals("signer_certificate_missing", signers.get(1).failureReason());
+    assertNull(signers.get(1).certificate());
+  }
+
+  /** The library refuses the whole file for it, although no unsigned attribute is read (cmsSignature.R5). */
+  @Test
+  void refusesAFileWithAnImpossibleDateInAnUnsignedAttribute() throws Exception {
+    JsonObject tc = sharedCase("unsigned_signing_time");
+    String month13 = HexFormat.of().formatHex("241310120000Z".getBytes(StandardCharsets.US_ASCII));
+    byte[] changed = replace(tc, "3234303531303132303030305a", month13);
+    assertInvalidInput("cmsSignature.R1", "signature", () -> inspect(tc, changed));
+  }
+
   private static byte[] replace(JsonObject tc, String from, String to) {
     String file = HexFormat.of().formatHex(CmsSignatureSharedCasesTest.bytes(tc, "signatureBase64"));
     assertTrue(file.contains(from));

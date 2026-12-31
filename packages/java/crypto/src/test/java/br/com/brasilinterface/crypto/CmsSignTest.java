@@ -11,16 +11,24 @@ import org.junit.jupiter.api.Test;
 
 final class CmsSignTest {
   static byte[][] makeTestPfx(int bits, String password, String... options) throws Exception {
+    return makeTestPfx(List.of(), bits, password, options);
+  }
+
+  static byte[][] makeTestPfx(List<String> certificateOptions, int bits, String password, String... options)
+      throws Exception {
     Path dir = Files.createTempDirectory("java-cms-");
     try {
       Path key = dir.resolve("k.pem");
       Path crt = dir.resolve("c.pem");
       Path pfx = dir.resolve("a1.p12");
-      run("openssl", "req", "-x509", "-newkey", "rsa:" + bits, "-nodes",
+      List<String> request = new ArrayList<>(List.of("openssl", "req", "-x509", "-newkey", "rsa:" + bits, "-nodes",
           "-keyout", key.toString(), "-out", crt.toString(),
           "-subj", "/CN=TEST-ONLY A1 Signer", "-days", "365",
           "-set_serial", "0x1234",
-          "-addext", "keyUsage=critical,digitalSignature,nonRepudiation");
+          "-addext", "basicConstraints=critical,CA:FALSE",
+          "-addext", "keyUsage=critical,digitalSignature,nonRepudiation"));
+      request.addAll(certificateOptions);
+      run(request.toArray(String[]::new));
       List<String> export = new ArrayList<>(List.of("openssl", "pkcs12", "-export",
           "-inkey", key.toString(), "-in", crt.toString(),
           "-out", pfx.toString(), "-passout", "pass:" + password));

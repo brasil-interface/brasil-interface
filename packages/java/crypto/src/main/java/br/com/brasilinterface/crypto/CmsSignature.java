@@ -12,7 +12,9 @@ import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -22,9 +24,12 @@ import org.bouncycastle.asn1.ASN1GeneralizedTime;
 import org.bouncycastle.asn1.ASN1ObjectIdentifier;
 import org.bouncycastle.asn1.ASN1OctetString;
 import org.bouncycastle.asn1.ASN1Primitive;
+import org.bouncycastle.asn1.ASN1Sequence;
 import org.bouncycastle.asn1.ASN1Set;
 import org.bouncycastle.asn1.ASN1UTCTime;
+import org.bouncycastle.asn1.cms.Attribute;
 import org.bouncycastle.asn1.cms.AttributeTable;
+import org.bouncycastle.asn1.cms.CMSAlgorithmProtection;
 import org.bouncycastle.asn1.cms.CMSAttributes;
 import org.bouncycastle.asn1.cms.CMSObjectIdentifiers;
 import org.bouncycastle.asn1.cms.ContentInfo;
@@ -35,13 +40,17 @@ import org.bouncycastle.asn1.nist.NISTObjectIdentifiers;
 import org.bouncycastle.asn1.oiw.OIWObjectIdentifiers;
 import org.bouncycastle.asn1.pkcs.PKCSObjectIdentifiers;
 import org.bouncycastle.asn1.pkcs.RSAPublicKey;
+import org.bouncycastle.asn1.x509.BasicConstraints;
+import org.bouncycastle.asn1.x509.ExtendedKeyUsage;
 import org.bouncycastle.asn1.x509.Extension;
+import org.bouncycastle.asn1.x509.KeyPurposeId;
 import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo;
 import org.bouncycastle.asn1.x9.X9ObjectIdentifiers;
 import org.bouncycastle.cert.X509CertificateHolder;
 import org.bouncycastle.cms.CMSException;
 import org.bouncycastle.cms.CMSProcessableByteArray;
 import org.bouncycastle.cms.CMSSignedData;
+import org.bouncycastle.cms.SignerId;
 import org.bouncycastle.cms.SignerInformation;
 import org.bouncycastle.cms.jcajce.JcaSimpleSignerInfoVerifierBuilder;
 import org.bouncycastle.openssl.jcajce.JcaPEMKeyConverter;
@@ -74,6 +83,25 @@ public final class CmsSignature {
       OIWObjectIdentifiers.sha1WithRSA,
       X9ObjectIdentifiers.id_dsa_with_sha1,
       X9ObjectIdentifiers.ecdsa_with_SHA1);
+
+  /** The signed attributes that the rules name. Any other one is told in notChecked (cmsSignature.R8). */
+  private static final Set<ASN1ObjectIdentifier> KNOWN_ATTRIBUTES = Set.of(
+      CMSAttributes.contentType,
+      CMSAttributes.messageDigest,
+      CMSAttributes.signingTime,
+      CMSAttributes.counterSignature,
+      CMSAttributes.cmsAlgorithmProtect,
+      PKCSObjectIdentifiers.id_aa_signingCertificateV2,
+      PKCSObjectIdentifiers.id_aa_ets_sigPolicyId);
+
+  /** The extended key usages of the certificates of people, and those of other certificates (cmsSignature.R7). */
+  private static final Set<KeyPurposeId> PEOPLE =
+      Set.of(KeyPurposeId.id_kp_clientAuth, KeyPurposeId.id_kp_emailProtection);
+  private static final Set<KeyPurposeId> NOT_PEOPLE = Set.of(
+      KeyPurposeId.id_kp_serverAuth,
+      KeyPurposeId.id_kp_codeSigning,
+      KeyPurposeId.id_kp_timeStamping,
+      KeyPurposeId.id_kp_OCSPSigning);
 
   private static final DateTimeFormatter ASN1_TIME =
       DateTimeFormatter.ofPattern("uuuuMMddHHmmss'Z'").withResolverStyle(ResolverStyle.STRICT);
@@ -157,7 +185,7 @@ public final class CmsSignature {
     if (signerCount == 0 || signerCount > MAX_SIGNERS) {
       throw badInput("signature must have 1 to 16 signers", "R2", "signature");
     }
-    if (data.getCertificates() != null && data.getCertificates().size() > MAX_CERTIFICATES) {
+    if (countCertificates(data.getCertificates()) > MAX_CERTIFICATES) {
       throw badInput("signature has too many certificates", "R2", "signature");
     }
 
@@ -170,6 +198,7 @@ public final class CmsSignature {
     } catch (CMSException | RuntimeException ex) {
       throw notCms();
     }
+    refuseCopies(found, certificates);
 
     List<Signer> signers = new ArrayList<>();
     for (SignerInformation signer : found) {
@@ -177,6 +206,26 @@ public final class CmsSignature {
     }
     boolean ok = signers.stream().allMatch(s -> s.failureReason() == null);
     return new Info(ok ? "signatures_ok_revocation_unchecked" : "failed", now.toString(), List.copyOf(signers));
+  }
+
+  /** A certificate is a SEQUENCE. The other choices, such as an attribute certificate, have a tag. */
+  private static long countCertificates(ASN1Set certificates) {
+    if (certificates == null) return 0;
+    return Arrays.stream(certificates.toArray()).filter(c -> c.toASN1Primitive() instanceof ASN1Sequence).count();
+  }
+
+  /** Refuses two signers that name the same certificate and have the same signature value (cmsSignature.R2). */
+  private static void refuseCopies(List<SignerInformation> signers, Store<X509CertificateHolder> certificates) {
+    for (int i = 0; i < signers.size(); i++) {
+      for (SignerInformation other : signers.subList(0, i)) {
+        SignerInformation signer = signers.get(i);
+        if (Arrays.equals(signer.getSignature(), other.getSignature())
+            && (signer.getSID().equals(other.getSID())
+                || !Collections.disjoint(named(signer.getSID(), certificates), named(other.getSID(), certificates)))) {
+          throw badInput("signature has the same signature twice", "R2", "signature");
+        }
+      }
+    }
   }
 
   private static Signer inspectSigner(
@@ -189,7 +238,9 @@ public final class CmsSignature {
     } else {
       try {
         attributes = signer.getSignedAttributes();
-        outcome = check(signer, attributes, certificates, content, opts, now);
+        // The library also reads the unsigned attributes, and anyone can change them (cmsSignature.R5).
+        SignerInformation signedOnly = SignerInformation.replaceUnsignedAttributes(signer, null);
+        outcome = check(signedOnly, attributes, certificates, content, opts, now);
       } catch (RuntimeException ex) {
         // check() handles what it expects, so this is an attribute that the library cannot read.
         outcome = Outcome.failed("malformed_signed_attributes");
@@ -202,6 +253,9 @@ public final class CmsSignature {
     }
     if (attributes != null && attributes.get(PKCSObjectIdentifiers.id_aa_ets_sigPolicyId) != null) {
       notChecked.add("signature_policy");
+    }
+    if (attributes != null && hasUnknown(attributes)) {
+      notChecked.add("other_signed_attributes");
     }
     ASN1Set unsigned = signer.toASN1Structure().getUnauthenticatedAttributes();
     if (unsigned != null && unsigned.size() > 0) {
@@ -218,6 +272,12 @@ public final class CmsSignature {
         List.copyOf(notChecked));
   }
 
+  private static boolean hasUnknown(AttributeTable attributes) {
+    return Arrays.stream(attributes.toASN1Structure().getAttributes())
+        .map(Attribute::getAttrType)
+        .anyMatch(type -> !KNOWN_ATTRIBUTES.contains(type));
+  }
+
   /** The checks of cmsSignature.R5, in its order. */
   private static Outcome check(
       SignerInformation signer,
@@ -230,6 +290,7 @@ public final class CmsSignature {
     ASN1Encodable messageDigest = single(attributes, CMSAttributes.messageDigest);
     ASN1Encodable signingTime = single(attributes, CMSAttributes.signingTime);
     ASN1Encodable binding = single(attributes, PKCSObjectIdentifiers.id_aa_signingCertificateV2);
+    ASN1Encodable protection = single(attributes, CMSAttributes.cmsAlgorithmProtect);
     if (!CMSObjectIdentifiers.data.equals(contentType) || !(messageDigest instanceof ASN1OctetString expected)) {
       return Outcome.failed("malformed_signed_attributes");
     }
@@ -237,6 +298,10 @@ public final class CmsSignature {
 
     ASN1ObjectIdentifier hashOid = signer.getDigestAlgorithmID().getAlgorithm();
     ASN1ObjectIdentifier signatureOid = signer.toASN1Structure().getDigestEncryptionAlgorithm().getAlgorithm();
+    if (attributes.get(CMSAttributes.counterSignature) != null
+        || (protection != null && !protects(protection, hashOid, signatureOid))) {
+      return Outcome.failed("malformed_signed_attributes");
+    }
     if (WEAK.contains(hashOid) || WEAK.contains(signatureOid)) {
       return Outcome.failed("weak_algorithm");
     }
@@ -246,15 +311,11 @@ public final class CmsSignature {
       return Outcome.failed("unsupported_algorithm");
     }
 
-    Set<X509CertificateHolder> named = new LinkedHashSet<>(certificates.getMatches(signer.getSID()));
-    // For a certificate without the extension, the library compares a hash of its key instead.
-    if (signer.getSID().getSubjectKeyIdentifier() != null) {
-      named.removeIf(c -> c.getExtension(Extension.subjectKeyIdentifier) == null);
-    }
+    Set<X509CertificateHolder> named = named(signer.getSID(), certificates);
     if (named.isEmpty()) return Outcome.failed("signer_certificate_missing");
     if (named.size() > 1) return Outcome.failed("signer_certificate_ambiguous");
     X509CertificateHolder certificate = named.iterator().next();
-    if (!isRsaOf2048(certificate.getSubjectPublicKeyInfo())) return Outcome.failed("unsupported_algorithm");
+    if (!isAcceptedRsa(certificate.getSubjectPublicKeyInfo())) return Outcome.failed("unsupported_algorithm");
 
     if (!MessageDigest.isEqual(digest(hash, content), expected.getOctets())) {
       return Outcome.failed("content_mismatch");
@@ -280,7 +341,49 @@ public final class CmsSignature {
     if (!info.chainValid()) {
       return new Outcome("certificate_not_accepted", info.failureReason(), null, claimedTime);
     }
+    if (!isOfAPerson(certificate)) {
+      return new Outcome("certificate_not_accepted", "wrong_purpose", null, claimedTime);
+    }
     return new Outcome(null, null, info, claimedTime);
+  }
+
+  /** The different certificates of the file that a signer names. */
+  private static Set<X509CertificateHolder> named(SignerId id, Store<X509CertificateHolder> certificates) {
+    Set<X509CertificateHolder> named = new LinkedHashSet<>();
+    for (X509CertificateHolder certificate : certificates.getMatches(null)) {
+      // For a certificate without the extension, the library compares a hash of its key instead.
+      boolean computed = id.getSubjectKeyIdentifier() != null
+          && certificate.getExtension(Extension.subjectKeyIdentifier) == null;
+      try {
+        if (!computed && id.match(certificate)) named.add(certificate);
+      } catch (RuntimeException ex) {
+        // An identifier that cannot be read names no certificate.
+      }
+    }
+    return named;
+  }
+
+  /** RFC 6211: the attribute has a signature algorithm, never a MAC one. The parameters are not compared. */
+  private static boolean protects(
+      ASN1Encodable value, ASN1ObjectIdentifier hashOid, ASN1ObjectIdentifier signatureOid) {
+    CMSAlgorithmProtection protection = CMSAlgorithmProtection.getInstance(value);
+    return hashOid.equals(protection.getDigestAlgorithm().getAlgorithm())
+        && protection.getSignatureAlgorithm() != null
+        && signatureOid.equals(protection.getSignatureAlgorithm().getAlgorithm());
+  }
+
+  /** Not of a CA, a website, code, time stamps or OCSP, as far as the extensions say (cmsSignature.R7). */
+  private static boolean isOfAPerson(X509CertificateHolder certificate) {
+    try {
+      BasicConstraints constraints = BasicConstraints.fromExtensions(certificate.getExtensions());
+      if (constraints != null && constraints.isCA()) return false;
+      ExtendedKeyUsage usage = ExtendedKeyUsage.fromExtensions(certificate.getExtensions());
+      return usage == null
+          || (PEOPLE.stream().anyMatch(usage::hasKeyPurposeId)
+              && NOT_PEOPLE.stream().noneMatch(usage::hasKeyPurposeId));
+    } catch (RuntimeException ex) {
+      return false; // an extension that cannot be read shows no accepted usage
+    }
   }
 
   /** The value of an attribute, or null when it is not there. Throws when it comes twice or has not one value. */
@@ -307,10 +410,11 @@ public final class CmsSignature {
     }
   }
 
-  private static boolean isRsaOf2048(SubjectPublicKeyInfo key) {
+  private static boolean isAcceptedRsa(SubjectPublicKeyInfo key) {
     try {
-      return PKCSObjectIdentifiers.rsaEncryption.equals(key.getAlgorithm().getAlgorithm())
-          && RSAPublicKey.getInstance(key.parsePublicKey()).getModulus().bitLength() >= 2048;
+      if (!PKCSObjectIdentifiers.rsaEncryption.equals(key.getAlgorithm().getAlgorithm())) return false;
+      int bits = RSAPublicKey.getInstance(key.parsePublicKey()).getModulus().bitLength();
+      return bits >= 2048 && bits <= 16_384;
     } catch (IOException | RuntimeException ex) {
       return false;
     }
