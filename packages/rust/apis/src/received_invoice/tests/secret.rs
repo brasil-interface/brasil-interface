@@ -1,6 +1,7 @@
 //! The certificate, the key, and what is not shown or written (`receivedInvoice.R2`, `receivedInvoice.R10`).
 
 use std::process::Command;
+use std::time::{Duration, Instant};
 use std::{env, fs};
 
 use base64::Engine as _;
@@ -157,7 +158,7 @@ fn a_damaged_certificate_is_a_bad_argument() {
 /// The document of a `docZip` with these bytes: whether it has a text, and its type.
 fn unzipped(bytes: &[u8]) -> (Option<usize>, String) {
     let text = format!("<docZip>{}</docZip>", STANDARD.encode(bytes));
-    let document = document_of(parse(&text).unwrap().root_element());
+    let document = document_of(parse(&text, 10).unwrap().root_element());
     let size = document.xml.map(|xml| xml.len());
     (size, format!("{:?}", document.r#type))
 }
@@ -172,8 +173,8 @@ fn an_empty_document_is_unreadable() {
 /// The reader of XML would skip both (`receivedInvoice.R5`).
 #[test]
 fn one_byte_order_mark_is_skipped() {
-    assert!(parse("\u{feff}<a/>").is_some());
-    assert!(parse("\u{feff}\u{feff}<a/>").is_none());
+    assert!(parse("\u{feff}<a/>", 1).is_some());
+    assert!(parse("\u{feff}\u{feff}<a/>", 1).is_none());
 }
 
 /// A text of more than 256 characters is no number, whatever a trim would leave of it (C-NORM-8).
@@ -219,12 +220,35 @@ fn a_document_is_of_the_namespace_of_the_invoices() {
     }
 }
 
-/// The parser does not take the stack: a reply can have as many elements in one another as fit.
+/// Each limit alone, at its last good value and one more (`receivedInvoice.R5`).
 #[test]
-fn deep_elements_are_read() {
-    let depth = 140_000;
-    let text = "<a>".repeat(depth) + &"</a>".repeat(depth);
-    assert_eq!(unzipped(&gzipped(text.as_bytes())).1, "Other");
+fn a_text_over_a_limit_is_not_read() {
+    let of = |inside: String| format!("<a>{inside}</a>");
+    let check = |most: usize, text: &dyn Fn(usize) -> String| {
+        assert!(parse(&text(most), 1500).is_some(), "{most}");
+        assert!(parse(&text(most + 1), 1500).is_none(), "{most}");
+    };
+    check(1500, &|count| of("<b/>".repeat(count - 2)));
+    check(1000, &|count| of("xmlns".repeat(count)));
+    check(2000, &|count| of("'".to_owned() + &"\"".repeat(count - 1)));
+    check(100, &|count| "<a>".repeat(count) + &"</a>".repeat(count));
+}
+
+/// The full 16 MiB of a reply takes the time to count in it, and the parser does not take the stack.
+#[test]
+fn a_hostile_text_is_quick() {
+    let size = 1 << 24;
+    let depth = 74_000;
+    for text in [
+        "<".repeat(size),
+        "xmlns ".repeat(size / 6),
+        "\"".repeat(size),
+        "<a>".repeat(depth) + &"</a>".repeat(depth),
+    ] {
+        let began = Instant::now();
+        assert!(parse(&text, 150_000).is_none());
+        assert!(began.elapsed() < Duration::from_secs(5));
+    }
 }
 
 /// Runs a test again on its own, in another process with this environment. True in that process.

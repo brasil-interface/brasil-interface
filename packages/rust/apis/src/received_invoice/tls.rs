@@ -27,9 +27,15 @@ pub enum Mismatch {
     WeakKey,
 }
 
+/// The text without the U+FEFF that some editors write at its start.
+fn without_mark(text: &str) -> &str {
+    text.strip_prefix('\u{feff}').unwrap_or(text)
+}
+
 /// The certificates and keys of a PEM text, or none when a block cannot be read or does not end. The reader skips a
 /// marker that does not start its line, and a block that another one interrupts: a chain would go without it.
 fn blocks_of(text: &str) -> Option<Vec<PemItem<'static>>> {
+    let text = without_mark(text);
     let begun = text.matches(BEGIN).count();
     let lines = text.split(['\r', '\n']);
     let seen = lines.filter(|line| line.starts_with(BEGIN)).count();
@@ -63,7 +69,7 @@ pub fn key_of(text: &str) -> Option<Key> {
         _ => None,
     })?;
     // The same block and reader as `ureq`, in the type of `rustls`.
-    let der = PrivateKeyDer::from_pem_slice(text.as_bytes()).ok();
+    let der = PrivateKeyDer::from_pem_slice(without_mark(text).as_bytes()).ok();
     let is_weak = der.as_ref().is_some_and(is_too_small);
     // The provider that `ureq` takes.
     let provider = CryptoProvider::get_default()
