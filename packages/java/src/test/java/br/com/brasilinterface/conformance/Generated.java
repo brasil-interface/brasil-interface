@@ -32,6 +32,7 @@ final class Generated {
       case "cno" -> GeneratedCno.dispatch(fn, args, o);
       case "cnpj" -> GeneratedCnpj.dispatch(fn, args, o);
       case "cns" -> GeneratedCns.dispatch(fn, args, o);
+      case "court" -> GeneratedCourt.dispatch(fn, args, o);
       case "cpf" -> GeneratedCpf.dispatch(fn, args, o);
       case "creditCard" -> GeneratedCreditCard.dispatch(fn, args, o);
       case "csosn" -> GeneratedCsosn.dispatch(fn, args, o);
@@ -108,6 +109,7 @@ final class Generated {
       case "cno" -> GeneratedCno.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "cnpj" -> GeneratedCnpj.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "cns" -> GeneratedCns.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "court" -> GeneratedCourt.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "cpf" -> GeneratedCpf.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "creditCard" -> GeneratedCreditCard.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "csosn" -> GeneratedCsosn.OPTION_KEYS.getOrDefault(fn, Set.of());
@@ -184,6 +186,7 @@ final class Generated {
       case "cno" -> Optional.ofNullable(GeneratedCno.PARAMS.get(fn));
       case "cnpj" -> Optional.ofNullable(GeneratedCnpj.PARAMS.get(fn));
       case "cns" -> Optional.ofNullable(GeneratedCns.PARAMS.get(fn));
+      case "court" -> Optional.ofNullable(GeneratedCourt.PARAMS.get(fn));
       case "cpf" -> Optional.ofNullable(GeneratedCpf.PARAMS.get(fn));
       case "creditCard" -> Optional.ofNullable(GeneratedCreditCard.PARAMS.get(fn));
       case "csosn" -> Optional.ofNullable(GeneratedCsosn.PARAMS.get(fn));

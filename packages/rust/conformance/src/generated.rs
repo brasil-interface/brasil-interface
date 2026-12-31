@@ -27,6 +27,7 @@ mod cnh;
 mod cno;
 mod cnpj;
 mod cns;
+mod court;
 mod cpf;
 mod credit_card;
 mod csosn;

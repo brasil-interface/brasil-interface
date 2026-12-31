@@ -31,6 +31,7 @@ final class Pins
             ...CnoPins::check(),
             ...CnpjPins::check(),
             ...CnsPins::check(),
+            ...CourtPins::check(),
             ...CpfPins::check(),
             ...CreditCardPins::check(),
             ...CsosnPins::check(),
