@@ -72,7 +72,7 @@ module BrasilInterface
       raise Error.bad_argument(fn, "asOf", "C-OPT-2", "asOf is not an ISO date") if !as_of.nil? && IsoDate.parse_day(as_of).nil?
 
       s = Normalise.canonical(value, SHAPE)
-      kind_of_subscriber(s, as_of) if !s.nil? && DDDS.include?(s[0, 2])
+      kind_of_subscriber(s, as_of&.to_s) if !s.nil? && DDDS.include?(s[0, 2])
     end
 
     # The canonical form after the shape (phone.R1, R2) and subscriber (phone.R4, R5, R18) checks.
@@ -87,7 +87,7 @@ module BrasilInterface
     # hold on `date` count, or every prefix without one (phone.R17).
     def kind_of_subscriber(s, date = nil)
       row = Tables::PHONE_SUBSCRIBERS.find do |kind, prefix, from, till|
-        (kind == "landline") == (s.length == 10) && s[2..].to_s.start_with?(prefix.to_s) &&
+        (kind == "landline") == (s.length == 10) && s[2..].to_s.start_with?(prefix) &&
           (date.nil? || date.between?(from || date, till || date))
       end
       row&.first
