@@ -203,9 +203,7 @@ final class Payroll
         if ($gross <= $table['reductionZeroUpTo']) {
             $reduction = $taxBeforeReduction < $table['reductionMax'] ? $taxBeforeReduction : $table['reductionMax'];
         } elseif ($gross <= $table['reductionFadeUpTo']) {
-            $interceptScaled = $table['reductionIntercept'] * $table['reductionSlopeDen'];
-            $grossScaled = $gross * $table['reductionSlopeNum'];
-            $rawReduction = self::divHalfUp(\max(0, $interceptScaled - $grossScaled), $table['reductionSlopeDen']);
+            $rawReduction = $table['reductionIntercept'] - self::divHalfUp($gross * $table['reductionSlopeNum'], $table['reductionSlopeDen']);
             $reduction = $taxBeforeReduction < $rawReduction ? $taxBeforeReduction : $rawReduction;
         }
 

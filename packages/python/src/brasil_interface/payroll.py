@@ -283,12 +283,8 @@ def _compute_irpf(gross: int, legal_deductions: int, table: _IrpfTable) -> tuple
     if gross <= table.reduction_zero_up_to:
         reduction = min(tax_before, table.reduction_max)
     elif gross <= table.reduction_fade_up_to:
-        num = (
-            table.reduction_intercept * table.reduction_slope_den
-            - gross * table.reduction_slope_num
-        )
-        raw_reduction = _div_half_up(max(num, 0), table.reduction_slope_den)
-        reduction = min(tax_before, raw_reduction)
+        slope = _div_half_up(gross * table.reduction_slope_num, table.reduction_slope_den)
+        reduction = min(tax_before, table.reduction_intercept - slope)
 
     tax = tax_before - reduction
     result = IrpfResult(

@@ -176,8 +176,8 @@ void main() {
         const payroll.IrpfInput(grossSalary: '7000.00', month: '2026-06'),
       );
       expect(fadeRounding.taxBeforeReduction, '801.36');
-      expect(fadeRounding.reduction, '46.61');
-      expect(fadeRounding.tax, '754.75');
+      expect(fadeRounding.reduction, '46.60');
+      expect(fadeRounding.tax, '754.76');
     },
   );
 
