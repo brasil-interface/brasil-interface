@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -26,7 +27,7 @@ type sharedCaseFile struct {
 				ChainValid    bool    `json:"chainValid"`
 				Revocation    string  `json:"revocation"`
 				Status        string  `json:"status"`
-				FailureReason *string `json:"failureReason"`
+				FailureReason reasons `json:"failureReason"`
 			} `json:"returns"`
 			Error *struct {
 				Kind string `json:"kind"`
@@ -34,6 +35,17 @@ type sharedCaseFile struct {
 			} `json:"error"`
 		} `json:"expect"`
 	} `json:"cases"`
+}
+
+// reasons holds one failure reason (null is ""), or the list of the ones the rule allows (icpCertificate.R3).
+type reasons []string
+
+func (r *reasons) UnmarshalJSON(raw []byte) error {
+	if json.Unmarshal(raw, (*[]string)(r)) == nil && *r != nil {
+		return nil
+	}
+	*r = reasons{""}
+	return json.Unmarshal(raw, &(*r)[0])
 }
 
 func TestSharedCases(t *testing.T) {
@@ -72,13 +84,9 @@ func TestSharedCases(t *testing.T) {
 			if want.Cnpj != nil {
 				wantCnpj = *want.Cnpj
 			}
-			wantReason := ""
-			if want.FailureReason != nil {
-				wantReason = *want.FailureReason
-			}
 			if info.Kind != want.Kind || info.Cpf != wantCpf || info.Cnpj != wantCnpj ||
 				info.ChainValid != want.ChainValid || info.Status != want.Status ||
-				info.Revocation != want.Revocation || info.FailureReason != wantReason {
+				info.Revocation != want.Revocation || !slices.Contains(want.FailureReason, info.FailureReason) {
 				t.Fatalf("got %+v, want %+v", info, want)
 			}
 		})
