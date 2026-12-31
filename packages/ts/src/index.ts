@@ -45,6 +45,7 @@ export * as nfseDps from "./domains/nfseDps.js";
 export * as nfseKey from "./domains/nfseKey.js";
 export * as number from "./domains/number.js";
 export * as passport from "./domains/passport.js";
+export * as payroll from "./domains/payroll.js";
 export * as phone from "./domains/phone.js";
 export * as pis from "./domains/pis.js";
 export * as pixAutomatic from "./domains/pixAutomatic.js";

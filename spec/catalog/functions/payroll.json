@@ -1,0 +1,83 @@
+[
+  {
+    "id": "payroll.calculateFgts",
+    "domain": "payroll",
+    "op": "calculateFgts",
+    "family": "payroll",
+    "kind": "build",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "official",
+    "sourceStatus": "read",
+    "sources": [
+      "lei-8036-1990"
+    ],
+    "note": "DEC-700: Monthly employer FGTS deposit (8% standard, 2% apprentice), truncated to 2 decimal places."
+  },
+  {
+    "id": "payroll.calculateInss",
+    "domain": "payroll",
+    "op": "calculateInss",
+    "family": "payroll",
+    "kind": "build",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "cited",
+    "sources": [
+      "esocial-mos",
+      "inss-tabela-2026"
+    ],
+    "note": "DEC-700: Progressive employee INSS contribution using dated official tables; unknown month raises out_of_range."
+  },
+  {
+    "id": "payroll.calculateIrpf",
+    "domain": "payroll",
+    "op": "calculateIrpf",
+    "family": "payroll",
+    "kind": "build",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "cited",
+    "sources": [
+      "esocial-mos",
+      "inss-tabela-2026",
+      "rfb-tabelas-irpf-2026"
+    ],
+    "note": "DEC-700: Monthly IRRF withholding with automatic legal-vs-simplified deduction choice and Lei 15.270/2025 monthly reduction."
+  },
+  {
+    "id": "payroll.calculateSalary",
+    "domain": "payroll",
+    "op": "calculateSalary",
+    "family": "payroll",
+    "kind": "build",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "cited",
+    "sources": [
+      "inss-tabela-2026",
+      "lei-8036-1990",
+      "rfb-tabelas-irpf-2026"
+    ],
+    "note": "DEC-700: Combined monthly salary calculation returning gross, INSS, IRPF, net salary (gross - INSS - IRPF only), and employer FGTS deposit."
+  }
+]

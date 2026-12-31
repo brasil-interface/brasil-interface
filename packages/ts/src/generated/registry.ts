@@ -46,6 +46,7 @@ import { entries as nfseDps } from "./registry/nfseDps.js";
 import { entries as nfseKey } from "./registry/nfseKey.js";
 import { entries as number } from "./registry/number.js";
 import { entries as passport } from "./registry/passport.js";
+import { entries as payroll } from "./registry/payroll.js";
 import { entries as phone } from "./registry/phone.js";
 import { entries as pis } from "./registry/pis.js";
 import { entries as pixAutomatic } from "./registry/pixAutomatic.js";
@@ -121,6 +122,7 @@ export const registry: Readonly<Record<string, Entry>> = {
   ...nfseKey,
   ...number,
   ...passport,
+  ...payroll,
   ...phone,
   ...pis,
   ...pixAutomatic,

@@ -56,6 +56,7 @@ defmodule BrasilInterface.Registry do
     "nfseKey" => "NfseKey",
     "number" => "Number",
     "passport" => "Passport",
+    "payroll" => "Payroll",
     "phone" => "Phone",
     "pis" => "Pis",
     "pixAutomatic" => "PixAutomatic",

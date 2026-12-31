@@ -62,6 +62,7 @@ mod nfse_dps;
 mod nfse_key;
 mod number;
 mod passport;
+mod payroll;
 mod phone;
 mod pis;
 mod pix_automatic;
@@ -214,6 +215,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     nfse_key::DOMAINS,
     number::DOMAINS,
     passport::DOMAINS,
+    payroll::DOMAINS,
     phone::DOMAINS,
     pis::DOMAINS,
     pix_automatic::DOMAINS,
@@ -299,6 +301,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     nfse_key::COMMANDS,
     number::COMMANDS,
     passport::COMMANDS,
+    payroll::COMMANDS,
     phone::COMMANDS,
     pis::COMMANDS,
     pix_automatic::COMMANDS,
@@ -384,6 +387,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     nfse_key::MCP_MEMBERS,
     number::MCP_MEMBERS,
     passport::MCP_MEMBERS,
+    payroll::MCP_MEMBERS,
     phone::MCP_MEMBERS,
     pis::MCP_MEMBERS,
     pix_automatic::MCP_MEMBERS,
@@ -570,6 +574,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "nfseKey" => nfse_key::call(op, request),
         "number" => number::call(op, request),
         "passport" => passport::call(op, request),
+        "payroll" => payroll::call(op, request),
         "phone" => phone::call(op, request),
         "pis" => pis::call(op, request),
         "pixAutomatic" => pix_automatic::call(op, request),

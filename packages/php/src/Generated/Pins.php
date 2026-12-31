@@ -60,6 +60,7 @@ final class Pins
             ...NfseKeyPins::check(),
             ...NumberPins::check(),
             ...PassportPins::check(),
+            ...PayrollPins::check(),
             ...PhonePins::check(),
             ...PisPins::check(),
             ...PixAutomaticPins::check(),
