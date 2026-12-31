@@ -25,7 +25,13 @@ pub fn from_str<T: DeserializeOwned>(text: &str) -> Result<T, serde_json::Error>
 /// Reads `text` as [`from_str`] does, into a type that holds `serde_json::Value`. A number out of the range of `f64`, in
 /// any field, makes `Value` refuse the whole body, so such a number is read as 0.5: still a number, and no whole one.
 pub fn from_str_untyped<T: DeserializeOwned>(text: &str) -> Result<T, serde_json::Error> {
-    from_str(text).or_else(|_| from_str(&in_range(text)))
+    from_str(text).or_else(|error| {
+        if readable(text.as_bytes()) {
+            from_str(&in_range(text))
+        } else {
+            Err(error)
+        }
+    })
 }
 
 /// `text` with 0.5 for each number out of the range of `f64`. Only a valid JSON number is replaced.
@@ -331,7 +337,7 @@ mod tests {
 
     #[test]
     fn a_number_out_of_range_is_no_whole_number_and_refuses_nothing() {
-        let digits = "9".repeat(10_000);
+        let digits = "9".repeat(9_999);
         let body = format!(r#"{{"é":[1e999,-{digits},7,"1e999"],"b":1.5}}"#);
         assert!(from_str::<serde_json::Value>(&body).is_err());
         let read: serde_json::Value = from_str_untyped(&body).unwrap();
@@ -346,6 +352,8 @@ mod tests {
         ] {
             assert!(from_str_untyped::<serde_json::Value>(bad).is_err(), "{bad}");
         }
+        let long = format!("[{digits}99]");
+        assert!(from_str_untyped::<serde_json::Value>(&long).is_err());
         assert_eq!(in_range("[1e999,\"\\"), "[0.5,\"\\");
     }
 }
