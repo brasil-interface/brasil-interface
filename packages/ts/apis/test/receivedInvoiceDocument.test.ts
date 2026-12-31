@@ -228,7 +228,7 @@ describe("documents that cannot be read (R5, R8)", () => {
       "an entity of its own",
       zip(`<!DOCTYPE a [<!ENTITY e "x">]>${SUMMARY.replace("&amp;", "&e;")}`),
     ],
-    ["a gzip bomb", zip(`${SUMMARY}<!--${"x".repeat(5 * 1024 * 1024)}-->`)],
+    ["a gzip bomb", zip(`${SUMMARY}<!--${"x".repeat(1024 * 1024)}-->`)],
     ["a bad key", zip(SUMMARY.replace(KEY, KEY.slice(1)))],
     ["no Id", zip(INVOICE.replace(ID_ATTRIBUTE, ""))],
     ["an invoice of another namespace", zip(INVOICE.replace("<NFe>", '<NFe xmlns="urn:another">'))],
@@ -247,8 +247,8 @@ describe("documents that cannot be read (R5, R8)", () => {
     expect(documents[1]).toEqual(UNREADABLE);
   });
 
-  it("takes a document of 5 MiB", async () => {
-    const xml = SUMMARY + " ".repeat(5 * 1024 * 1024 - Buffer.byteLength(SUMMARY));
+  it("takes a document of 1 MiB", async () => {
+    const xml = SUMMARY + " ".repeat(1024 * 1024 - Buffer.byteLength(SUMMARY));
     expect(await read(zip(xml))).toMatchObject([{ type: "invoiceSummary" }]);
   });
 });

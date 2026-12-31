@@ -296,8 +296,8 @@ describe("the reply (R4, R5, R6)", () => {
     expect(await failure(byNsu)).toEqual(["upstream", "receivedInvoice.R6", null]);
   });
 
-  it("refuses a reply over 32 MiB", async () => {
-    server.reply = { body: Buffer.alloc(32 * 1024 * 1024 + 1, " ") };
+  it("refuses a reply over 16 MiB", async () => {
+    server.reply = { body: Buffer.alloc(16 * 1024 * 1024 + 1, " ") };
     expect(await failure(() => list())).toEqual(["upstream", "C-ERR-2", null]);
   });
 

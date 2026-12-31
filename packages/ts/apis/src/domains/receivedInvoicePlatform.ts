@@ -9,7 +9,7 @@ import { MEBIBYTE } from "../http.js";
 
 const RULE = "receivedInvoice.R2";
 /** The most bytes of one document after gzip (receivedInvoice.R4). */
-const MAX_DOCUMENT = 5 * MEBIBYTE;
+const MAX_DOCUMENT = MEBIBYTE;
 
 /** The value `read` gives, or `invalid_argument`. The error of Node.js is dropped: it may quote the text (receivedInvoice.R10). */
 function readOr<T>(

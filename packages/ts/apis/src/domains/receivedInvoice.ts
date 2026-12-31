@@ -5,7 +5,7 @@
 
 import { cnpjOf, cpfOf, nfeKeyOf } from "../documentNumbers.js";
 import { BrasilInterfaceApiError, badArgument, badInput } from "../errors.js";
-import { type Client, clientOf, request } from "../http.js";
+import { type Client, clientOf, MEBIBYTE, request } from "../http.js";
 import { childrenOf, type Element, elementAt, isNamed, rootOf } from "../xml.js";
 import { documentOf, NFE, textAt } from "./receivedInvoiceDocument.js";
 import { tlsOf, withTls } from "./receivedInvoicePlatform.js";
@@ -34,6 +34,8 @@ const ZEROS = /^0+$/u;
 const NSU = /^[0-9]{1,15}$/u;
 const MODEL = "55";
 const PAGE_SIZE = 50;
+/** The most bytes of a reply (receivedInvoice.R4). */
+const MAX_REPLY = 16 * MEBIBYTE;
 const HOUR = 3600;
 const STATUS = /^[0-9]{3}$/u;
 const AUTH = /^(?:28[0-6]|47[23]|593)$/u;
@@ -149,6 +151,7 @@ async function ask(
         soapaction: `"${WSDL}/nfeDistDFeInteresse"`,
       },
       body,
+      maxBody: MAX_REPLY,
       secret: true,
       send,
     }),
