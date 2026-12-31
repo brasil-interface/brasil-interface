@@ -18,6 +18,7 @@ import java.security.cert.CertificateFactory;
 import java.security.cert.CollectionCertStoreParameters;
 import java.security.cert.PKIXBuilderParameters;
 import java.security.cert.PKIXCertPathBuilderResult;
+import java.security.cert.PKIXCertPathChecker;
 import java.security.cert.TrustAnchor;
 import java.security.cert.X509CertSelector;
 import java.security.cert.X509Certificate;
@@ -73,6 +74,9 @@ public final class IcpCertificate {
   /** icpCertificate.R1: the longest PEM text that is read. */
   private static final int MAX_PEM_CHARS = 65_536;
 
+  /** icpCertificate.R1: the most characters all intermediates can have together. */
+  private static final int MAX_INTERMEDIATES_CHARS = 524_288;
+
   /**
    * icpCertificate.R2: only spaces are dropped around a value, and the eight characters before the CPF are printable
    * ASCII, so another character in front never shifts the digits.
@@ -111,6 +115,14 @@ public final class IcpCertificate {
   public static Info inspect(String certPem, Options options) {
     Options opts = options == null ? new Options(List.of(), List.of(), null, Purpose.ANY) : options;
     Instant checkTime = parseNow(opts.now());
+    if (opts.intermediatesPem().stream().mapToLong(String::length).sum() > MAX_INTERMEDIATES_CHARS) {
+      throw new BrasilInterfaceCryptoException(
+          BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT,
+          "icpCertificate.inspect",
+          "intermediatesPem too long",
+          "icpCertificate.R1",
+          "intermediatesPem");
+    }
     X509Certificate cert = parseCert(certPem);
     String[] holder = extractIcpHolder(cert);
     List<String> purposes = extractPurposes(cert);
@@ -214,10 +226,13 @@ public final class IcpCertificate {
       params.setRevocationEnabled(false);
       params.setDate(Date.from(now));
       params.setMaxPathLength(MAX_CHAIN_CAS);
+      CriticalExtensionChecker critical = new CriticalExtensionChecker();
+      params.addCertPathChecker(critical);
       PKIXCertPathBuilderResult res;
       try {
         res = (PKIXCertPathBuilderResult) CertPathBuilder.getInstance("PKIX").build(params);
       } catch (CertPathBuilderException ex) {
+        if (critical.found) return "invalid_chain";
         for (X509Certificate c : storeCerts) {
           if (!c.equals(cert) && c.getSubjectX500Principal().equals(cert.getIssuerX500Principal())) {
             if (now.isAfter(c.getNotAfter().toInstant())) return "expired";
@@ -255,6 +270,38 @@ public final class IcpCertificate {
       return "unknown_root";
     } catch (Exception ex) {
       return "invalid_chain";
+    }
+  }
+
+  /**
+   * Notes an unknown critical extension on the given certificate or a CA the search tried. The JDK refuses that
+   * certificate, but its error for the whole search does not say why.
+   */
+  private static final class CriticalExtensionChecker extends PKIXCertPathChecker {
+    private boolean found;
+
+    @Override
+    public void init(boolean forward) {}
+
+    @Override
+    public boolean isForwardCheckingSupported() {
+      return true;
+    }
+
+    @Override
+    public Set<String> getSupportedExtensions() {
+      return null;
+    }
+
+    @Override
+    public void check(Certificate cert, Collection<String> unresolved) {
+      found |= ((X509Certificate) cert).hasUnsupportedCriticalExtension();
+    }
+
+    /** The JDK checks with copies, which must note it here. */
+    @Override
+    public Object clone() {
+      return this;
     }
   }
 

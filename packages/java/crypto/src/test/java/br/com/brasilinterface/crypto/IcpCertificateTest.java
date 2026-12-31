@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -109,6 +110,21 @@ final class IcpCertificateTest {
     IcpCertificate.Info info = assertTimeoutPreemptively(
         Duration.ofSeconds(2), () -> IcpCertificate.inspect(set.get("leaf").getAsString(), opts));
     assertEquals("unknown_root", info.failureReason());
+  }
+
+  @Test
+  void limitsTheSizeOfAllIntermediatesBeforeItReadsTheCertificate() {
+    List<String> pems = new ArrayList<>(Collections.nCopies(8, "x".repeat(65_536)));
+    IcpCertificate.Options atTheLimit = new IcpCertificate.Options(pems, null, null, null);
+    BrasilInterfaceCryptoException ex = assertThrows(
+        BrasilInterfaceCryptoException.class, () -> IcpCertificate.inspect("not-a-pem", atTheLimit));
+    assertEquals(BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, ex.getKind());
+    pems.add("x");
+    IcpCertificate.Options over = new IcpCertificate.Options(pems, null, null, null);
+    ex = assertThrows(BrasilInterfaceCryptoException.class, () -> IcpCertificate.inspect("not-a-pem", over));
+    assertEquals(BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT, ex.getKind());
+    assertEquals("icpCertificate.R1", ex.getRule());
+    assertEquals("intermediatesPem", ex.getField());
   }
 
   @Test
