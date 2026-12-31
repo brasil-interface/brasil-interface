@@ -10,15 +10,21 @@ end
 
 require_relative "registry/bcb_focus"
 require_relative "registry/bcb_ptax"
+require_relative "registry/bcb_rates"
 require_relative "registry/bcb_sgs"
+require_relative "registry/bndes"
 require_relative "registry/brasil_api"
 require_relative "registry/camara"
 require_relative "registry/cep"
 require_relative "registry/ibge"
+require_relative "registry/ibge_sidra"
 require_relative "registry/ipeadata"
+require_relative "registry/pncp"
 require_relative "registry/senado"
 require_relative "registry/siconfi"
+require_relative "registry/tce_sp"
 require_relative "registry/tcu"
+require_relative "registry/transferegov"
 
 module BrasilInterface
   module Apis

@@ -1,0 +1,43 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://transparencia.tce.sp.gov.br/api/json/receitas/municipio-alfa/2024/1"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": [
+        {
+          "orgao": "PREFEITURA MUNICIPAL DE ALFA",
+          "mes": "Janeiro",
+          "ds_fonte_recurso": "01 - TESOURO",
+          "ds_cd_aplicacao_fixo": "110 - GERAL",
+          "ds_alinea": "12415000 - Contribuição para Custeio de Iluminação Pública",
+          "ds_subalinea": "",
+          "vl_arrecadacao": "3.792,38"
+        },
+        {
+          "orgao": "PREFEITURA MUNICIPAL DE ALFA",
+          "mes": "Janeiro",
+          "ds_fonte_recurso": "01 - TESOURO",
+          "ds_cd_aplicacao_fixo": "110 - GERAL",
+          "ds_alinea": "95171151 - Dedução Sintética de Transferência",
+          "ds_subalinea": "",
+          "vl_arrecadacao": "-1.234,56"
+        },
+        {
+          "orgao": "AUTARQUIA DE TESTE DE ALFA",
+          "mes": "Janeiro",
+          "ds_fonte_recurso": "04 - RECURSOS PRÓPRIOS DA ADMINISTRAÇÃO INDIRETA",
+          "ds_cd_aplicacao_fixo": "100 - GERAL TOTAL",
+          "ds_alinea": "11125300 - Imposto sobre Transmissão &quot;Inter Vivos&quot; de Bens Imóveis",
+          "ds_subalinea": "11125301 - Principal",
+          "vl_arrecadacao": "12.345.678,90"
+        }
+      ]
+    }
+  }
+]

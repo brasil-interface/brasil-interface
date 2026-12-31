@@ -58,8 +58,10 @@ import 'package:brasil_interface/src/generated/registry/renavam.dart';
 import 'package:brasil_interface/src/generated/registry/rent.dart';
 import 'package:brasil_interface/src/generated/registry/rg.dart';
 import 'package:brasil_interface/src/generated/registry/service_item.dart';
+import 'package:brasil_interface/src/generated/registry/sped.dart';
 import 'package:brasil_interface/src/generated/registry/state.dart';
 import 'package:brasil_interface/src/generated/registry/suframa.dart';
+import 'package:brasil_interface/src/generated/registry/termination.dart';
 import 'package:brasil_interface/src/generated/registry/test_person.dart';
 import 'package:brasil_interface/src/generated/registry/text.dart';
 import 'package:brasil_interface/src/generated/registry/vin.dart';
@@ -149,8 +151,10 @@ const Map<String, List<String>> declared = {
   ...rentDeclared,
   ...rgDeclared,
   ...serviceItemDeclared,
+  ...spedDeclared,
   ...stateDeclared,
   ...suframaDeclared,
+  ...terminationDeclared,
   ...testPersonDeclared,
   ...textDeclared,
   ...vinDeclared,
@@ -217,8 +221,10 @@ const Map<String, List<String>> params = {
   ...rentParams,
   ...rgParams,
   ...serviceItemParams,
+  ...spedParams,
   ...stateParams,
   ...suframaParams,
+  ...terminationParams,
   ...testPersonParams,
   ...textParams,
   ...vinParams,
@@ -263,20 +269,26 @@ List<String> readTexts(Object? value, String fn, String name, String rule) {
 /// function takes, so the library's own rule answers (DEC-336).
 int readInt(Object? value) => switch (value) {
   final int whole => whole,
-  final double real when real == real.truncateToDouble() => real.toInt(),
+  final double real when real % 1 == 0 => real.toInt(),
   _ => -1,
 };
 
-/// A record argument of [fn]. One that is not an object breaks [rule].
-Map<String, Object?> readRecord(Object? value, String fn, String rule) =>
-    value is Map<String, Object?>
+/// The record argument [name] of [fn]. One that is not an object breaks [rule].
+Map<String, Object?> readRecord(
+  Object? value,
+  String fn,
+  String name,
+  String rule,
+) => value is Map<String, Object?>
     ? value
-    : throw badArgument(fn, 'fields', rule, 'not an object');
+    : throw badArgument(fn, name, rule, 'not an object');
 
 /// Field [key] of a record argument of [fn]. One that is not a [T] breaks
-/// [rule]: missing or null when it is required, or not text.
+/// [rule]: missing or null when it is required, or not text. A whole number
+/// written `2.0` is an int (DEC-336).
 T readField<T>(Map<String, Object?> r, String key, String fn, String rule) {
-  final value = r[key];
+  final raw = r[key];
+  final value = raw is double ? readInt(raw) : raw;
   if (value is T) return value;
   throw badArgument(fn, key, rule, 'bad $key');
 }
@@ -341,8 +353,10 @@ final Map<String, Entry> registry = {
   ...rentEntries,
   ...rgEntries,
   ...serviceItemEntries,
+  ...spedEntries,
   ...stateEntries,
   ...suframaEntries,
+  ...terminationEntries,
   ...testPersonEntries,
   ...textEntries,
   ...vinEntries,

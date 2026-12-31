@@ -119,13 +119,14 @@ fn call_pix_charge_is_valid_txid(request: &Request) -> Result<Value, Failure> {
 }
 
 fn call_pix_charge_build_immediate(request: &Request) -> Result<Value, Failure> {
-    let fields = &pix_charge_immediate_charge_input(&request.record(0, "pixCharge.R3")?)?;
+    let fields =
+        &pix_charge_immediate_charge_input(&request.record(0, "fields", "pixCharge.R3")?)?;
     let result = pix_charge::build_immediate(fields)?;
     Ok(Value::from(result))
 }
 
 fn call_pix_charge_build_due(request: &Request) -> Result<Value, Failure> {
-    let fields = &pix_charge_due_charge_input(&request.record(0, "pixCharge.R3")?)?;
+    let fields = &pix_charge_due_charge_input(&request.record(0, "fields", "pixCharge.R3")?)?;
     let result = pix_charge::build_due(fields)?;
     Ok(Value::from(result))
 }

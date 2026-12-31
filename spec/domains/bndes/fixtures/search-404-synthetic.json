@@ -1,0 +1,21 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://dadosabertos.bndes.gov.br/api/3/action/package_search?q=infraestrutura&rows=20&start=0"
+    },
+    "response": {
+      "status": 404,
+      "headers": {
+        "content-type": "application/json;charset=utf-8"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "__type": "Not Found Error",
+          "message": "Não encontrado"
+        }
+      }
+    }
+  }
+]

@@ -45,7 +45,7 @@ Map<String, Object?> _jsonMatter(senado.Matter r) => {
 final Map<String, Entry> senadoEntries = {
   'senado.listSenators': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final result = await senado.listSenators(
       baseUrl: baseUrl,
@@ -56,7 +56,7 @@ final Map<String, Entry> senadoEntries = {
   },
   'senado.getSenator': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = readInt(a[0]);
     final result = await senado.getSenator(
@@ -69,7 +69,7 @@ final Map<String, Entry> senadoEntries = {
   },
   'senado.getMatter': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = readInt(a[0]);
     final result = await senado.getMatter(

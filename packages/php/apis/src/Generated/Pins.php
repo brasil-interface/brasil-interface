@@ -15,15 +15,21 @@ final class Pins
         return [
             ...BcbFocusPins::check(),
             ...BcbPtaxPins::check(),
+            ...BcbRatesPins::check(),
             ...BcbSgsPins::check(),
+            ...BndesPins::check(),
             ...BrasilApiPins::check(),
             ...CamaraPins::check(),
             ...CepPins::check(),
             ...IbgePins::check(),
+            ...IbgeSidraPins::check(),
             ...IpeadataPins::check(),
+            ...PncpPins::check(),
             ...SenadoPins::check(),
             ...SiconfiPins::check(),
+            ...TceSpPins::check(),
             ...TcuPins::check(),
+            ...TransferegovPins::check(),
         ];
     }
 }

@@ -10,6 +10,10 @@ use serde_json::{Map, Value, json};
 
 use crate::generated::{self, COMMANDS, Kind};
 
+mod fields;
+
+pub use fields::Fields;
+
 /// Why a call gave no result.
 #[derive(Debug)]
 pub enum Failure {
@@ -172,7 +176,11 @@ pub fn run(request: &Request) -> Result<Value, Failure> {
     send(request, command.params, &[])
 }
 
-/// Runs the call. `unsent` names the arguments and record fields that already went as the empty text.
+/// The end of the message of a record field that is not an integer.
+const NOT_AN_INTEGER: &str = "is not an integer";
+
+/// Runs the call. `unsent` names the arguments and record fields that already went as the empty text, or as -1
+/// when the field is an integer.
 fn send(request: &Request, params: &[(&str, Kind)], unsent: &[&str]) -> Result<Value, Failure> {
     let result = generated::call(request);
     let (name, args) = match &result {
@@ -183,19 +191,31 @@ fn send(request: &Request, params: &[(&str, Kind)], unsent: &[&str]) -> Result<V
             let args: Vec<Value> = request.args.iter().enumerate().map(sent).collect();
             (params.get(*i).map(|(name, _)| *name), args)
         }
-        // A record field that is missing or not text: the library's error of a field before it comes
-        // first (DEC-366).
+        // A record field that is missing or wrong type: the library's error of a field before it
+        // comes first (DEC-366).
         Err(Failure::Request {
-            field: Some(name), ..
-        }) if request
-            .args
-            .iter()
-            .filter_map(Value::as_object)
-            .any(|fields| !fields.get(name).is_some_and(Value::is_string)) =>
+            field: Some(name),
+            message,
+            ..
+        }) if !unsent.contains(&name.as_str())
+            && request
+                .args
+                .iter()
+                .filter_map(Value::as_object)
+                .any(|fields| {
+                    message.ends_with(NOT_AN_INTEGER)
+                        || !fields.get(name).is_some_and(Value::is_string)
+                }) =>
         {
+            // Not null: it is a valid optional integer, so a network call would be sent.
+            let replacement = if message.ends_with(NOT_AN_INTEGER) {
+                json!(-1)
+            } else {
+                json!("")
+            };
             let mut args = request.args.to_vec();
             for fields in args.iter_mut().filter_map(Value::as_object_mut) {
-                fields.insert(name.clone(), json!(""));
+                fields.insert(name.clone(), replacement.clone());
             }
             (Some(name.as_str()), args)
         }
@@ -279,11 +299,11 @@ impl<'a> Request<'a> {
 
     /// The fields of a record argument. One that is not an object, or a field that is missing or
     /// not text, breaks `rule`.
-    pub fn record(&self, i: usize, rule: &'static str) -> Result<Fields<'a>, Failure> {
+    pub fn record(&self, i: usize, name: &str, rule: &'static str) -> Result<Fields<'a>, Failure> {
         let fields = self.args.get(i).and_then(Value::as_object);
         let fields = fields.ok_or_else(|| {
             let message = format!("argument {i} is not an object");
-            Failure::naming(self.id, "fields", rule, message)
+            Failure::naming(self.id, name, rule, message)
         })?;
         Ok(Fields {
             function: self.id,
@@ -333,10 +353,12 @@ impl<'a> Request<'a> {
 
     /// A time in whole seconds, `None` when absent.
     pub fn seconds(&self, name: &str) -> Result<Option<Duration>, Failure> {
-        self.given(name).map_or(Ok(None), |value| {
-            let seconds = value.as_u64().map(|s| Some(Duration::from_secs(s)));
-            seconds.ok_or_else(|| self.refuse_option(name, "C-OPT-2", "is not a number of seconds"))
-        })
+        self.given(name)
+            .map_or(Ok(None), |value| match value.as_u64() {
+                None => Err(self.refuse_option(name, "C-OPT-2", "is not a number of seconds")),
+                Some(0) => Err(self.refuse_option(name, "C-NET-2", "must be above 0")),
+                Some(seconds) => Ok(Some(Duration::from_secs(seconds))),
+            })
     }
 }
 
@@ -355,60 +377,6 @@ fn whole(value: &Value) -> Option<i64> {
         i64::MAX
     };
     Some(format!("{float:.0}").parse().unwrap_or(saturated))
-}
-
-/// The fields of a record argument.
-pub struct Fields<'a> {
-    function: &'a str,
-    values: &'a Map<String, Value>,
-    rule: &'static str,
-}
-
-impl Fields<'_> {
-    /// Refuses a field the record does not have (C-OPT-1).
-    pub fn only(&self, names: &[&str]) -> Result<(), Failure> {
-        let unknown = self.values.keys().find(|k| !names.contains(&k.as_str()));
-        unknown.map_or(Ok(()), |name| {
-            Err(self.refuse(name, "C-OPT-1", format!("unknown field {name}")))
-        })
-    }
-
-    /// A string field.
-    pub fn required(&self, name: &str) -> Result<String, Failure> {
-        let text = self.optional(name)?;
-        text.ok_or_else(|| self.refuse(name, self.rule, format!("missing field {name}")))
-    }
-
-    /// A string field, `None` when it is absent or null.
-    pub fn optional(&self, name: &str) -> Result<Option<String>, Failure> {
-        match self.values.get(name) {
-            None | Some(Value::Null) => Ok(None),
-            Some(Value::String(text)) => Ok(Some(text.clone())),
-            Some(_) => Err(self.refuse(name, self.rule, format!("field {name} is not a string"))),
-        }
-    }
-
-    /// An integer field, naming `self.rule` when missing or not an integer.
-    pub fn required_int(&self, name: &str) -> Result<i64, Failure> {
-        self.values.get(name).map_or_else(
-            || Err(self.refuse(name, self.rule, format!("missing field {name}"))),
-            |value| {
-                whole(value).ok_or_else(|| {
-                    self.refuse(name, self.rule, format!("field {name} is not an integer"))
-                })
-            },
-        )
-    }
-
-    /// An enum field whose value is not one of its choices.
-    #[must_use]
-    pub fn bad_choice(&self, name: &str, value: &str) -> Failure {
-        self.refuse(name, self.rule, format!("field {name} cannot be {value}"))
-    }
-
-    fn refuse(&self, name: &str, rule: &'static str, message: String) -> Failure {
-        Failure::naming(self.function, name, rule, message)
-    }
 }
 
 /// A command-line word as the JSON value an argument or an option takes. Text that is not of that

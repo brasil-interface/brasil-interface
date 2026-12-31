@@ -4,7 +4,7 @@
 import dataclasses
 import inspect
 import re
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, cast, get_args, get_type_hints
 
 from brasil_interface_apis.errors import bad_argument
 
@@ -23,6 +23,18 @@ def camel(name: str) -> str:
     return head + "".join(part.capitalize() for part in rest)
 
 
+def _records(fn: str, hint: object, value: object) -> object:
+    """Return the records of a `list[Record] | None` field, or the value itself for any other."""
+    if not isinstance(value, list):
+        return value
+    items = cast("list[object]", value)
+    for member in get_args(hint):
+        for item in get_args(member):
+            if dataclasses.is_dataclass(item):
+                return [record(fn, cast("type[object]", item), v) for v in items]
+    return items
+
+
 def record[T](fn: str, cls: type[T], value: object) -> T:
     """Return the record of a JSON object, or the value itself when it is not one.
 
@@ -36,7 +48,8 @@ def record[T](fn: str, cls: type[T], value: object) -> T:
     for key in given:
         if key not in declared:
             raise bad_argument(fn, key, "C-OPT-1", f"unknown field {key}")
-    fields = {snake(k): v for k, v in given.items()}
+    hints = get_type_hints(cls)
+    fields = {snake(k): _records(fn, hints[snake(k)], v) for k, v in given.items()}
     for name, param in params.items():
         if param.default is inspect.Parameter.empty:
             # The library refuses a missing required field in its own order.

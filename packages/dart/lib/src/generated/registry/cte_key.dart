@@ -34,7 +34,7 @@ Map<String, Object?> _jsonCteKeyInfo(cte_key.CteKeyInfo r) => {
 };
 
 cte_key.CteKeyInput _cteKeyInput(Object? value, String fn) {
-  final r = readRecord(value, fn, 'cteKey.R11');
+  final r = readRecord(value, fn, 'fields', 'cteKey.R11');
   const keys = [
     'emissionType',
     'issuer',

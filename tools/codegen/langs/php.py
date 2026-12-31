@@ -12,8 +12,9 @@ Hand-written domain code is not generated.
 from dataclasses import dataclass
 
 from tools.codegen import model, names
-from tools.codegen.langs._php_records import record_extra_readers
+from tools.codegen.langs._php_records import above_zero, record_extra_readers
 from tools.codegen.langs._php_tables import KEYED, group_lines, grouped, lit, table_lines
+from tools.codegen.langs._record_lists import has_record_list, php_record_list_reader
 
 
 @dataclass(frozen=True)
@@ -145,6 +146,7 @@ def helper_lines(p: Package, name: str) -> list[str]:
         "        $value = array_key_exists($name, $given) ? $given[$name] : $default;",
         "",
         f"        if ({test}) {{",
+        *(above_zero(f"\\{p.ns}\\{p.error}::badArgument") if name == "seconds" else []),
         "            return $value;",
         "        }",
         "",
@@ -154,22 +156,10 @@ def helper_lines(p: Package, name: str) -> list[str]:
     ]
 
 
-def record_field_readers(p: Package) -> list[str]:
+def record_field_readers(p: Package, *, has_opt_int: bool = False) -> list[str]:
     """Return the readers of a record's text fields: a field that is not text, or null when required, is refused."""
     error = f"\\{p.ns}\\{p.error}::badArgument"
-    return [
-        "    /** @param array<mixed> $given */",
-        "    public static function requiredField(string $fn, array $given, string $name, string $rule): string",
-        "    {",
-        "        $value = $given[$name] ?? null;",
-        "",
-        "        if (is_string($value)) {",
-        "            return $value;",
-        "        }",
-        "",
-        f'        throw {error}($fn, $name, $rule, "bad {{$name}}");',
-        "    }",
-        "",
+    opt = [
         "    /** @param array<mixed> $given */",
         "    public static function optionalField(string $fn, array $given, string $name, string $rule): ?string",
         "    {",
@@ -183,6 +173,15 @@ def record_field_readers(p: Package) -> list[str]:
         "    }",
         "",
     ]
+    req = [
+        s.replace("optionalField", "requiredField").replace(": ?string", ": string").replace("$value === null || ", "")
+        for s in opt
+    ]
+    oi = [
+        s.replace("optionalField", "optionalIntField").replace(": ?string", ": ?int").replace("is_string", "is_int")
+        for s in opt
+    ]
+    return [*req, *opt, *(oi if has_opt_int else [])]
 
 
 def record_lines(p: Package, d: model.Domain, record: str) -> list[str]:
@@ -190,17 +189,16 @@ def record_lines(p: Package, d: model.Domain, record: str) -> list[str]:
     rule = model.record_rule(d, record)
     rows: list[str] = []
     for name, t in d.types[record].items():
-        opt = model.inner(t, "optional")
-        if t == "int":
-            rows.append(f"            {name}: {shared(p)}::requiredIntField($fn, $given, '{name}', '{rule}'),")
-        elif opt is not None and opt.startswith("enum<"):
-            enum_cls = f"\\{p.ns}\\{names.pascal(name)}::class"
-            rows.append(
-                f"            {name}: {shared(p)}::optionalEnumField($fn, $given, '{name}', {enum_cls}, '{rule}'),"
-            )
+        opt, fr = model.inner(t, "optional"), model.record_rule(d, record, name)
+        if opt is not None and opt.startswith("enum<"):
+            ec = f"\\{p.ns}\\{names.pascal(name)}::class"
+            rows.append(f"            {name}: {shared(p)}::optionalEnumField($fn, $given, '{name}', {ec}, '{fr}'),")
+        elif (item := model.record_list_item(t)) is not None:
+            read = f"static fn(mixed $item) => self::{names.camel(item)}($fn, '{name}', $item)"
+            rows.append(f"            {name}: {shared(p)}::optionalRecordList($fn, $given, '{name}', '{fr}', {read}),")
         else:
-            reader = "optionalField" if opt is not None else "requiredField"
-            rows.append(f"            {name}: {shared(p)}::{reader}($fn, $given, '{name}', '{rule}'),")
+            rd = ("optional" if opt is not None else "required") + ("IntField" if "int" in (t, opt) else "Field")
+            rows.append(f"            {name}: {shared(p)}::{rd}($fn, $given, '{name}', '{fr}'),")
     return [
         f"    private static function {names.camel(record)}(string $fn, string $arg, mixed $json): \\{p.ns}\\{record}",
         "    {",
@@ -281,8 +279,9 @@ def readers(p: Package, domains: list[model.Domain]) -> str:
         *(arg_readers(p) if text else []),
         *(list_reader(p) if lists else []),
         *(line for name in HELPERS if name in used for line in helper_lines(p, name)),
-        *(record_field_readers(p) if records else []),
+        *(record_field_readers(p, has_opt_int="optional<int>" in record_types) if records else []),
         *(record_extra_readers(p.ns, p.error, record_types) if records else []),
+        *(php_record_list_reader(f"\\{p.ns}\\{p.error}::badArgument") if has_record_list(domains) else []),
     ]
     return file(p, ["final class Readers", "{", *body])
 

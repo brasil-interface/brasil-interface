@@ -16,15 +16,21 @@ final class Generated {
     return switch (area(fn)) {
       case "bcbFocus" -> GeneratedBcbFocus.dispatch(fn, args, o);
       case "bcbPtax" -> GeneratedBcbPtax.dispatch(fn, args, o);
+      case "bcbRates" -> GeneratedBcbRates.dispatch(fn, args, o);
       case "bcbSgs" -> GeneratedBcbSgs.dispatch(fn, args, o);
+      case "bndes" -> GeneratedBndes.dispatch(fn, args, o);
       case "brasilApi" -> GeneratedBrasilApi.dispatch(fn, args, o);
       case "camara" -> GeneratedCamara.dispatch(fn, args, o);
       case "cep" -> GeneratedCep.dispatch(fn, args, o);
       case "ibge" -> GeneratedIbge.dispatch(fn, args, o);
+      case "ibgeSidra" -> GeneratedIbgeSidra.dispatch(fn, args, o);
       case "ipeadata" -> GeneratedIpeadata.dispatch(fn, args, o);
+      case "pncp" -> GeneratedPncp.dispatch(fn, args, o);
       case "senado" -> GeneratedSenado.dispatch(fn, args, o);
       case "siconfi" -> GeneratedSiconfi.dispatch(fn, args, o);
+      case "tceSp" -> GeneratedTceSp.dispatch(fn, args, o);
       case "tcu" -> GeneratedTcu.dispatch(fn, args, o);
+      case "transferegov" -> GeneratedTransferegov.dispatch(fn, args, o);
       default -> throw new IllegalArgumentException("unknown function: " + fn);
     };
   }
@@ -34,15 +40,21 @@ final class Generated {
     return switch (area(fn)) {
       case "bcbFocus" -> GeneratedBcbFocus.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "bcbPtax" -> GeneratedBcbPtax.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "bcbRates" -> GeneratedBcbRates.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "bcbSgs" -> GeneratedBcbSgs.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "bndes" -> GeneratedBndes.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "brasilApi" -> GeneratedBrasilApi.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "camara" -> GeneratedCamara.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "cep" -> GeneratedCep.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "ibge" -> GeneratedIbge.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "ibgeSidra" -> GeneratedIbgeSidra.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "ipeadata" -> GeneratedIpeadata.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "pncp" -> GeneratedPncp.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "senado" -> GeneratedSenado.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "siconfi" -> GeneratedSiconfi.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "tceSp" -> GeneratedTceSp.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "tcu" -> GeneratedTcu.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "transferegov" -> GeneratedTransferegov.OPTION_KEYS.getOrDefault(fn, Set.of());
       default -> Set.of();
     };
   }
@@ -52,15 +64,21 @@ final class Generated {
     return switch (area(fn)) {
       case "bcbFocus" -> Optional.ofNullable(GeneratedBcbFocus.PARAMS.get(fn));
       case "bcbPtax" -> Optional.ofNullable(GeneratedBcbPtax.PARAMS.get(fn));
+      case "bcbRates" -> Optional.ofNullable(GeneratedBcbRates.PARAMS.get(fn));
       case "bcbSgs" -> Optional.ofNullable(GeneratedBcbSgs.PARAMS.get(fn));
+      case "bndes" -> Optional.ofNullable(GeneratedBndes.PARAMS.get(fn));
       case "brasilApi" -> Optional.ofNullable(GeneratedBrasilApi.PARAMS.get(fn));
       case "camara" -> Optional.ofNullable(GeneratedCamara.PARAMS.get(fn));
       case "cep" -> Optional.ofNullable(GeneratedCep.PARAMS.get(fn));
       case "ibge" -> Optional.ofNullable(GeneratedIbge.PARAMS.get(fn));
+      case "ibgeSidra" -> Optional.ofNullable(GeneratedIbgeSidra.PARAMS.get(fn));
       case "ipeadata" -> Optional.ofNullable(GeneratedIpeadata.PARAMS.get(fn));
+      case "pncp" -> Optional.ofNullable(GeneratedPncp.PARAMS.get(fn));
       case "senado" -> Optional.ofNullable(GeneratedSenado.PARAMS.get(fn));
       case "siconfi" -> Optional.ofNullable(GeneratedSiconfi.PARAMS.get(fn));
+      case "tceSp" -> Optional.ofNullable(GeneratedTceSp.PARAMS.get(fn));
       case "tcu" -> Optional.ofNullable(GeneratedTcu.PARAMS.get(fn));
+      case "transferegov" -> Optional.ofNullable(GeneratedTransferegov.PARAMS.get(fn));
       default -> Optional.empty();
     };
   }
