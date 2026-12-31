@@ -389,11 +389,22 @@ final class HttpTest extends TestCase
     /** A whole -0 is a float, so no reader of whole numbers takes it. Other numbers and any text stay as sent. */
     public function testDecodeSignedKeepsTheSignOfZero(): void
     {
-        $long = \str_repeat("\n", 5000000);
-        self::assertSame([-0.0, 0, -5, -0.5, ' -0,', $long], Http::decodeSigned('[-0,0,-5,-0.5," -0,","' . \str_repeat('\\n', 5000000) . '"]'));
+        self::assertSame([-0.0, 0, -5, -0.5, ' -0,'], Http::decodeSigned('[-0,0,-5,-0.5," -0,"]'));
         self::assertSame([1.0, 1.0], Http::decodeSigned('[1e-0,1E-0]'));
         foreach (['[1-0]', '[-01]', '[-00]', '[1e-0'] as $bad) {
             self::assertNull(Http::decodeSigned($bad));
+        }
+    }
+
+    public function testDecodeSignedReadsALongStringOfEscapes(): void
+    {
+        // Enough escapes to fill the JIT stack when the pattern keeps a state for each, and far more than this limit allows.
+        $limit = \ini_get('pcre.backtrack_limit');
+        \ini_set('pcre.backtrack_limit', '10000');
+        try {
+            self::assertSame([-0.0, \str_repeat("\n", 50000)], Http::decodeSigned('[-0,"' . \str_repeat('\\n', 50000) . '"]'));
+        } finally {
+            \ini_set('pcre.backtrack_limit', $limit);
         }
     }
 
