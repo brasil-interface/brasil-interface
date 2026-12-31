@@ -5,6 +5,8 @@ from __future__ import annotations
 import asyncio
 import json
 import signal
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -260,3 +262,29 @@ def test_constructed_value_is_skipped() -> None:
     digits = b"010119901234567890900000000000"
     assert _string_value(bytes([0x04, len(digits)]) + digits) == digits
     assert _string_value(bytes([0x24, len(digits)]) + digits) == b""
+
+
+def test_deep_nesting_gives_invalid_input_or_a_result_on_a_small_stack() -> None:
+    path = Path(__file__).resolve().parents[4] / "spec/domains/icpCertificate/nested.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+
+    def check(leaf: str, cas: list[str]) -> None:
+        try:
+            inspect_certificate(
+                leaf, intermediates_pem=cas, roots_pem=[doc["root"]], now=doc["now"]
+            )
+        except BrasilInterfaceCryptoError as exc:
+            assert exc.kind == "invalid_input"
+
+    def run() -> None:
+        for pem in doc["certificates"].values():
+            check(pem, [doc["ca"]])
+        for pem in doc["intermediates"].values():
+            check(doc["leaf"], [pem, doc["ca"]])
+
+    before = threading.stack_size(512 * 1024)
+    try:
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            pool.submit(run).result()
+    finally:
+        threading.stack_size(before)
