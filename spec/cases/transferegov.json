@@ -2944,6 +2944,85 @@
    },
    "fixture": "sem-requisicao",
    "tags": []
+  },
+  {
+   "id": "transferegov.listActionPlans.0024",
+   "fn": "transferegov.listActionPlans",
+   "args": [
+    {
+     "year": 2024,
+     "page": 2
+    }
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "transferegov.R3"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "transferegov.R3"
+   },
+   "fixture": "negative-zero-sequence-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "transferegov.listActionPlans.0025",
+   "fn": "transferegov.listActionPlans",
+   "args": [
+    {
+     "year": 2024,
+     "page": 2
+    }
+   ],
+   "options": {},
+   "expect": {
+    "returns": {
+     "items": [
+      {
+       "id": 2101,
+       "code": "09032024-002101",
+       "year": 2024,
+       "modality": "Especial",
+       "status": "CIENTE",
+       "beneficiaryCnpj": "11222333000181",
+       "beneficiaryName": "MUNICIPIO EXEMPLO DO SUL",
+       "beneficiaryUf": "MG",
+       "parliamentarianName": "Senador Exemplo",
+       "amendmentYear": "2024",
+       "parliamentarianCode": "9001",
+       "amendmentSequence": 1,
+       "amendmentNumber": "202490010001",
+       "amendmentFormattedCode": "202490010001-Senador Exemplo",
+       "policyAreas": "15-Urbanismo / 451-Infraestrutura Urbana",
+       "budgetDescription": null,
+       "impedimentReason": null,
+       "currentExpenseAmount": "-0",
+       "investmentAmount": "0",
+       "programId": 10
+      }
+     ],
+     "hasMore": false
+    }
+   },
+   "rules": [
+    "transferegov.R3"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "transferegov.R3"
+   },
+   "fixture": "negative-zero-amount-synthetic",
+   "tags": [
+    "network"
+   ]
   }
  ]
 }

@@ -90,6 +90,14 @@ final class Item {
     return nullField(name) ? Optional.empty() : Optional.of(longOf(fn, field(name)));
   }
 
+  /** The whole-number field {@code name}. {@code -0} is upstream (camara.R5). */
+  long unsignedLong(String name) {
+    if (field(name).equals(-0.0)) { // equals tells -0.0 from 0.0, and == does not
+      throw Http.mismatch(fn);
+    }
+    return longOf(fn, field(name));
+  }
+
   /**
    * The number field {@code name} in short decimal form: {@code 13.75}, {@code 13} for {@code
    * 13.0}, never an exponent (brasilApi.R18).

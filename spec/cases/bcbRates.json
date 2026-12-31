@@ -1629,6 +1629,74 @@
    ]
   },
   {
+   "id": "bcbRates.listDailyRates.0016",
+   "fn": "bcbRates.listDailyRates",
+   "args": [
+    {
+     "startDate": "2026-12-01",
+     "page": 2
+    }
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "bcbRates.R10"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "bcbRates.R10"
+   },
+   "fixture": "negative-zero-daily-position-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "bcbRates.listDailyRates.0017",
+   "fn": "bcbRates.listDailyRates",
+   "args": [
+    {
+     "startDate": "2026-12-01",
+     "page": 2
+    }
+   ],
+   "options": {},
+   "expect": {
+    "returns": {
+     "items": [
+      {
+       "startDate": "2026-12-01",
+       "endDate": "2026-12-07",
+       "segment": "PESSOA FÍSICA",
+       "modality": "Crédito pessoal não consignado - Prefixado",
+       "position": 101,
+       "institution": "BANCO SINTETICO 101",
+       "cnpj8": "00000101",
+       "ratePerMonth": "-0",
+       "ratePerYear": "26.82"
+      }
+     ],
+     "hasMore": false
+    }
+   },
+   "rules": [
+    "bcbRates.R10"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "bcbRates.R10"
+   },
+   "fixture": "negative-zero-rate-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
    "id": "bcbRates.listHomeLoanRates.0001",
    "fn": "bcbRates.listHomeLoanRates",
    "args": [
@@ -3203,6 +3271,34 @@
     "dynamic-only",
     "no-request",
     "wrong-type"
+   ]
+  },
+  {
+   "id": "bcbRates.listHomeLoanRates.0019",
+   "fn": "bcbRates.listHomeLoanRates",
+   "args": [
+    {
+     "yearMonth": "2026-10",
+     "page": 2
+    }
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "bcbRates.R5"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "bcbRates.R5"
+   },
+   "fixture": "negative-zero-position-synthetic",
+   "tags": [
+    "network"
    ]
   }
  ]

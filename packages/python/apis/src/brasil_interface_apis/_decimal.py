@@ -4,11 +4,13 @@
 import re
 from typing import Final
 
-from brasil_interface_apis.http import JsonNumber, field_of, mismatch
+from brasil_interface_apis._number import JsonNumber
+from brasil_interface_apis.http import field_of, mismatch
 
 _DECIMAL: Final = re.compile(r"-?[0-9]+(?:\.[0-9]+)?")
 _DIGITS: Final = re.compile(r"[0-9]+")
 MAX_COUNT: Final = 2**53 - 1  # bcbFocus.R3
+_MAX_LENGTH: Final = len(str(MAX_COUNT))  # int() raises ValueError above 4300 digits
 
 
 def decimal_of(fn: str, raw: dict[str, object], name: str) -> str:
@@ -25,6 +27,6 @@ def decimal_of(fn: str, raw: dict[str, object], name: str) -> str:
 def count_of(fn: str, raw: dict[str, object], name: str) -> int:
     """Return a count, a whole number from 0 to 2^53 - 1, so 118.0 is 118."""
     text = decimal_of(fn, raw, name)
-    if _DIGITS.fullmatch(text) is None or int(text) > MAX_COUNT:
+    if _DIGITS.fullmatch(text) is None or len(text) > _MAX_LENGTH or int(text) > MAX_COUNT:
         raise mismatch(fn)
     return int(text)

@@ -9,6 +9,7 @@ from typing import Final
 
 from brasil_interface_apis._decimal import decimal_of
 from brasil_interface_apis._isodate import parse_day
+from brasil_interface_apis._number import JsonNumber
 from brasil_interface_apis._text import trim, within_cap
 from brasil_interface_apis.errors import (
     ApiErrorKind,
@@ -18,7 +19,6 @@ from brasil_interface_apis.errors import (
 )
 from brasil_interface_apis.http import (
     NOT_FOUND_STATUS,
-    JsonNumber,
     client_of,
     field_of,
     get,
@@ -42,7 +42,8 @@ _API_PREFIX: Final = "/api/odata4"
 _INT32_MIN: Final = -(2**31)
 _INT32_MAX: Final = 2**31 - 1
 _MAX_EXP: Final = 324
-_INT_RE: Final = re.compile(r"-?[0-9]+")
+_MAX_EXP_LENGTH: Final = len(str(_MAX_EXP))
+_INT_RE: Final = re.compile(r"-?[0-9]{1,10}")  # int() raises ValueError above 4300 digits
 _DATE_PREFIX: Final = re.compile(r"^([0-9]{4}-[0-9]{2}-[0-9]{2})(?:\Z|T)")
 
 
@@ -139,8 +140,11 @@ def _plain_decimal(fn: str, raw: dict[str, object], name: str) -> str | None:
         raise mismatch(fn)
     token = value.text
     exp_idx = max(token.find("e"), token.find("E"))
-    if exp_idx >= 0 and abs(int(token[exp_idx + 1 :])) > _MAX_EXP:
-        raise mismatch(fn)
+    if exp_idx >= 0:
+        # No leading zeros, and the length first: int() raises ValueError above 4300 digits.
+        exponent = token[exp_idx + 1 :].lstrip("+-0") or "0"
+        if len(exponent) > _MAX_EXP_LENGTH or int(exponent) > _MAX_EXP:
+            raise mismatch(fn)
     dec = Decimal(token)
     if dec == 0:
         return "0"

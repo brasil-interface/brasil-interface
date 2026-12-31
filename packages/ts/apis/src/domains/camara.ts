@@ -140,7 +140,12 @@ function reqInt(fn: string, record: Record<string, unknown>, key: string, lo: nu
     throw mismatch(fn);
   }
   const value = record[key];
-  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < lo) {
+  if (
+    typeof value !== "number" ||
+    !Number.isSafeInteger(value) ||
+    value < lo ||
+    Object.is(value, -0)
+  ) {
     throw mismatch(fn);
   }
   return value;
