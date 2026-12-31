@@ -129,9 +129,10 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
       previous = Application.fetch_env(:ssl, :protocol_version)
 
       on_exit(fn ->
-        with {:ok, versions} <- previous,
-             do: Application.put_env(:ssl, :protocol_version, versions),
-             else: (:error -> Application.delete_env(:ssl, :protocol_version))
+        case previous do
+          {:ok, versions} -> Application.put_env(:ssl, :protocol_version, versions)
+          :error -> Application.delete_env(:ssl, :protocol_version)
+        end
       end)
 
       Application.put_env(:ssl, :protocol_version, [:"tlsv1.1"])

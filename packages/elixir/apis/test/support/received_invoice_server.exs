@@ -19,6 +19,8 @@ defmodule BrasilInterface.Apis.ReceivedInvoiceServer do
   @san {2, 5, 29, 17}
   @basic_constraints {2, 5, 29, 19}
   @ecdsa_sha256 {1, 2, 840, 10_045, 4, 3, 2}
+  # The curve of the company key, in DER.
+  @p256 <<0x2A, 0x86, 0x48, 0xCE, 0x3D, 3, 1, 7>>
   @functions %{
     "listSince" => {:list_since, ListSinceRequest},
     "getByNsu" => {:get_by_nsu, GetByNsuRequest},
@@ -165,11 +167,15 @@ defmodule BrasilInterface.Apis.ReceivedInvoiceServer do
     pem_of(:PrivateKeyInfo, changed)
   end
 
+  # Its private value with another last bit, and its public value as it was.
+  defp damaged_key(%{key: key}) do
+    <<most::binary-size(31), last>> = secret = elem(key, 2)
+    changed_key(<<4, 32>> <> secret, <<4, 32, most::binary, Bitwise.bxor(last, 1)>>)
+  end
+
   defp make_pems do
     all = invented()
     version = <<0xA0, 3, 2, 1, 2>>
-    <<most::binary-size(31), last>> = secret = elem(all.company.key, 2)
-    curve = <<0x2A, 0x86, 0x48, 0xCE, 0x3D, 3, 1>>
 
     Map.merge(@cases["pemTexts"], %{
       "root" => pem(all.root),
@@ -178,9 +184,8 @@ defmodule BrasilInterface.Apis.ReceivedInvoiceServer do
       "stranger" => pem(all.stranger),
       "serverRoot" => pem(all.server_root),
       "companyKey" => key_pem(all.company),
-      "damagedKey" =>
-        changed_key(<<4, 32>> <> secret, <<4, 32>> <> most <> <<Bitwise.bxor(last, 1)>>),
-      "badCurveKey" => changed_key(curve <> <<7>>, curve <> <<9>>),
+      "damagedKey" => damaged_key(all.company),
+      "badCurveKey" => changed_key(@p256, binary_part(@p256, 0, 7) <> <<9>>),
       "strangerKey" => key_pem(all.stranger),
       "companyKeyEncrypted" => encrypted_pem(all.company),
       "rsaKey" => key_pem(%{key: rsa(2048)}),

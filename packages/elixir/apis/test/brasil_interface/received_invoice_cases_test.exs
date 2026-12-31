@@ -50,8 +50,12 @@ defmodule BrasilInterface.ReceivedInvoiceCasesTest do
 end
 
 # A module for each function: they run side by side.
-for {name, fun} <- [ListSince: "listSince", GetByNsu: "getByNsu", GetByKey: "getByKey"] do
-  defmodule Module.concat(BrasilInterface.ReceivedInvoiceRepliesTest, name) do
+for {module, fun} <- [
+      {BrasilInterface.ReceivedInvoiceRepliesTest.ListSince, "listSince"},
+      {BrasilInterface.ReceivedInvoiceRepliesTest.GetByNsu, "getByNsu"},
+      {BrasilInterface.ReceivedInvoiceRepliesTest.GetByKey, "getByKey"}
+    ] do
+  defmodule module do
     use ExUnit.Case, async: true
 
     import BrasilInterface.Apis.ReceivedInvoiceServer
