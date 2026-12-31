@@ -41,6 +41,10 @@ ifeq ($(filter 0/6 1/6 2/6 3/6 4/6 5/6,$(SHARD)),)
 $(error SHARD must be 0/6 to 5/6, not "$(SHARD)")
 endif
 endif
+# Heap limit of each .NET process of a mutation run: 3 GiB. The test hosts of a normal run stay near 2 GiB at most. A mutant that
+# eats memory without end gets an OutOfMemoryException, so its test fails and it is killed, not the whole runner. (Not ulimit -v:
+# .NET reserves far more address space than it uses.)
+HEAP_BYTES := 0xC0000000
 STRYKER := $(if $(filter 3/6 4/6 5/6,$(SHARD)),,stryker-config) $(if $(filter 0/6 1/6 2/6,$(SHARD)),,stryker-apis-config)
 STRYKER_SRC := $(if $(filter 3/6 4/6 5/6,$(SHARD)),apis/src/BrasilInterface.Apis,src/BrasilInterface)
 
@@ -50,7 +54,7 @@ STRYKER_FILES = $(if $(SHARD),$(shell cd $(STRYKER_SRC) && find . \( -name obj -
 
 mutation: ## Stryker.NET over src/ and apis/src (nightly); writes mutation.json {"killed", "total"} summed over both (of SHARD) for the ratchet
 	dotnet tool restore
-	for config in $(STRYKER); do dotnet stryker --config-file $$config.json --output reports/$$config $(STRYKER_FILES:%=--mutate %); done
+	for config in $(STRYKER); do DOTNET_GCHeapHardLimit=$(HEAP_BYTES) dotnet stryker --config-file $$config.json --output reports/$$config $(STRYKER_FILES:%=--mutate %); done
 	python3 -I -c 'import glob, json; m = [x for p in "$(STRYKER)".split() for r in [json.load(open(glob.glob(f"reports/{p}/**/mutation-report.json", recursive=True)[0]))] for f in r["files"].values() for x in f["mutants"] if x["status"] not in ("Ignored", "CompileError")]; json.dump({"killed": sum(x["status"] in ("Killed", "Timeout") for x in m), "total": len(m)}, open("mutation.json", "w"))'
 
 conformance: ## Shared runner (every case) for core and apis, then fresh-oracle fuzz
