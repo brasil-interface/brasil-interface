@@ -1,4 +1,9 @@
 import { Buffer } from "node:buffer";
+import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import type { ServerResponse } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import process from "node:process";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { issue } from "./certificates.js";
 import { company, FUNCTIONS, optionsOf, replyOf, requestOf } from "./receivedInvoiceCases.js";
@@ -89,11 +94,86 @@ describe("the options (R1)", () => {
     expect(server.seen).toEqual([]);
   });
 
-  it("stops at the time limit", async () => {
-    server.reply = { silent: true };
-    expect(await failure(() => list({}, { timeout: 200 }))).toEqual(["timeout", "C-ERR-2", null]);
-    expect(server.seen.length).toBeLessThanOrEqual(1);
+  it("checks the host name of the server", async () => {
+    const other = new FakeServer("127.0.0.2");
+    await other.start();
+    const got = await failure(() => list({}, { baseUrl: other.baseUrl }));
+    other.stop();
+    expect(got).toEqual(["network", "C-ERR-2", null]);
+    expect(other.seen).toEqual([]);
   });
+
+  it("uses no proxy", async () => {
+    for (const name of ["HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY"]) {
+      vi.stubEnv(name, "http://127.0.0.1:1");
+      vi.stubEnv(name.toLowerCase(), "http://127.0.0.1:1");
+    }
+    await list();
+    expect(server.seen).toHaveLength(1);
+  });
+});
+
+describe("the wire (R4)", () => {
+  /** Writes a space each 20 ms, after the head. */
+  function slowly(res: ServerResponse): void {
+    res.writeHead(200);
+    const timer = setInterval(() => res.write(" "), 20);
+    res.on("close", () => clearInterval(timer));
+  }
+
+  it.each([
+    ["says nothing", () => undefined],
+    ["sends a byte now and then", slowly],
+  ])("stops at the time limit a server that %s", async (_, stream) => {
+    server.reply = { stream };
+    const start = performance.now();
+    expect(await failure(() => list({}, { timeout: 500 }))).toEqual(["timeout", "C-ERR-2", null]);
+    expect(performance.now() - start).toBeLessThan(5000);
+    expect(server.seen).toHaveLength(1);
+  });
+
+  it("stops at 16 MiB of a reply with no end", async () => {
+    const part = Buffer.alloc(1024 * 1024, " ");
+    let sent = 0;
+    function endless(res: ServerResponse): void {
+      function next(error?: Error | null): void {
+        // 64 MiB is an end, for a client that does not stop.
+        if (sent === 64) {
+          res.end();
+        } else if (!error) {
+          sent += 1;
+          res.write(part, next);
+        }
+      }
+      res.on("error", () => undefined);
+      next();
+    }
+    server.reply = { stream: endless };
+    expect(await failure(() => list())).toEqual(["upstream", "C-ERR-2", null]);
+    // What the sockets hold comes on top of the 16.
+    expect(sent).toBeLessThan(32);
+    expect(server.seen).toHaveLength(1);
+  });
+
+  it("does not ask again after a closed connection", async () => {
+    server.reply = { stream: (res) => res.destroy() };
+    expect(await failure(() => list())).toEqual(["network", "C-ERR-2", null]);
+    expect(server.seen).toHaveLength(1);
+  });
+});
+
+it("writes no file and no log (R10)", async () => {
+  const folder = mkdtempSync(join(tmpdir(), "received-invoice-"));
+  vi.stubEnv("TMPDIR", folder);
+  vi.stubEnv("SSLKEYLOGFILE", join(folder, "keys"));
+  const outputs = [process.stdout, process.stderr].map((each) => vi.spyOn(each, "write"));
+  await list();
+  const written = outputs.flatMap((each) => each.mock.calls);
+  vi.restoreAllMocks();
+  const files = readdirSync(folder);
+  rmSync(folder, { recursive: true });
+  expect([written, files]).toEqual([[], []]);
+  expect(server.seen).toHaveLength(1);
 });
 
 it("words the wait of a 656 with the position", async () => {

@@ -11,6 +11,10 @@ const RULE = "receivedInvoice.R2";
 /** The most bytes of one document after gzip (receivedInvoice.R4). */
 const MAX_DOCUMENT = MEBIBYTE;
 
+/** A block of PEM, from its BEGIN to its own END, with no other BEGIN between them. */
+const BLOCK =
+  /-----BEGIN (?<label>[A-Z0-9 ]+)-----(?:(?!-----BEGIN ).)*?-----END \k<label>-----/gsu;
+
 /** The value `read` gives, or `invalid_argument`. The error of Node.js is dropped: it may quote the text (receivedInvoice.R10). */
 function readOr<T>(
   { fn, field, rule }: { fn: string; field: string; rule: string },
@@ -29,20 +33,14 @@ export function checkServerCa(fn: string, serverCaPem: string): void {
   readOr(
     { fn, field: "serverCaPem", rule: "receivedInvoice.R1" },
     "must be a certificate in PEM",
-    () => new X509Certificate(textOf(serverCaPem)),
+    () => firstOf(serverCaPem),
   );
 }
 
-/** The first certificate, the one of the company. The TLS reads the others too, so a bad one is refused here. */
+/** The first certificate, the one of the company. */
 export function certificateOf(fn: string, certificatePem: string): X509Certificate {
-  return readOr(
-    { fn, field: "certificatePem", rule: RULE },
-    "must be certificates in PEM that the TLS takes",
-    () => {
-      const certificate = new X509Certificate(textOf(certificatePem));
-      createSecureContext({ cert: certificatePem });
-      return certificate;
-    },
+  return readOr({ fn, field: "certificatePem", rule: RULE }, "must be certificates in PEM", () =>
+    firstOf(certificatePem),
   );
 }
 
@@ -60,22 +58,33 @@ export function tlsOf(
   pair: { certificate: X509Certificate; key: KeyObject },
   pem: { cert: string; key: string; ca: string | undefined },
 ): SecureContext {
+  if (!pair.certificate.checkPrivateKey(pair.key)) {
+    throw badArgument(fn, "privateKeyPem", RULE, "privateKeyPem is not the key of certificatePem");
+  }
+  // The two are a pair, so what the TLS can still refuse is the certificate, as one too weak.
   return readOr(
-    { fn, field: "privateKeyPem", rule: RULE },
-    "is not the key of certificatePem",
-    () => {
-      if (!pair.certificate.checkPrivateKey(pair.key)) {
-        throw new TypeError("another key");
-      }
-      return createSecureContext(pem);
-    },
+    { fn, field: "certificatePem", rule: RULE },
+    "has a certificate that the TLS refuses",
+    () => createSecureContext(pem),
   );
 }
 
-/** PEM is text. Node.js would also take DER bytes and key objects. */
+/** The first certificate, after a look at them all: Node.js skips a bad one after a good one. */
+function firstOf(pem: unknown): X509Certificate {
+  const text = textOf(pem);
+  const certificates = [...text.matchAll(BLOCK)]
+    .filter(([, label]) => label?.endsWith("CERTIFICATE"))
+    .map(([block]) => new X509Certificate(block));
+  return certificates[0] ?? new X509Certificate(text);
+}
+
+/** PEM is text. Node.js would also take DER bytes and key objects, and skip a block with no end. */
 function textOf(value: unknown): string {
   if (typeof value !== "string") {
     throw new TypeError("not text");
+  }
+  if (value.replace(BLOCK, " ").includes("-----BEGIN ")) {
+    throw new TypeError("a block with no end");
   }
   return value;
 }
