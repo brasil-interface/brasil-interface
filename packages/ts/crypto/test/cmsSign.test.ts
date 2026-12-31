@@ -1,0 +1,150 @@
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { signCms } from "../src/cmsSign.js";
+import { BrasilInterfaceCryptoError } from "../src/error.js";
+
+function makeTestPfx(bits: number, password: string): { pfx: Uint8Array; certPem: Uint8Array } {
+	const dir = mkdtempSync(join(tmpdir(), "ts-cms-"));
+	try {
+		const key = join(dir, "k.pem");
+		const crt = join(dir, "c.pem");
+		const pfx = join(dir, "a1.p12");
+		execFileSync("openssl", [
+			"req",
+			"-x509",
+			"-newkey",
+			`rsa:${bits}`,
+			"-nodes",
+			"-keyout",
+			key,
+			"-out",
+			crt,
+			"-subj",
+			"/CN=TEST-ONLY A1 Signer",
+			"-days",
+			"365",
+			"-set_serial",
+			"0x1234",
+			"-addext",
+			"keyUsage=critical,digitalSignature,nonRepudiation",
+		]);
+		execFileSync("openssl", [
+			"pkcs12",
+			"-export",
+			"-inkey",
+			key,
+			"-in",
+			crt,
+			"-out",
+			pfx,
+			"-passout",
+			`pass:${password}`,
+		]);
+		return { pfx: readFileSync(pfx), certPem: readFileSync(crt) };
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+}
+
+describe("cmsSign.sign", () => {
+	it("signs detached CMS and verifies with openssl", async () => {
+		const { pfx, certPem } = makeTestPfx(2048, "test-only-pass");
+		const content = Buffer.from("TEST-ONLY document payload for detached CMS signing");
+		const res = await signCms({ content, pfx, password: "test-only-pass" });
+		expect(res.format).toBe("cms_detached_der");
+		expect(res.hashAlgorithm).toBe("SHA-256");
+		expect(res.signerSubject).toBe("CN=TEST-ONLY A1 Signer");
+		expect(res.signerSerialNumber).toBe("1234");
+
+		const dir = mkdtempSync(join(tmpdir(), "ts-cms-ver-"));
+		try {
+			const doc = join(dir, "doc.bin");
+			const p7s = join(dir, "sig.p7s");
+			const ca = join(dir, "ca.pem");
+			const out = join(dir, "out.bin");
+			writeFileSync(doc, content);
+			writeFileSync(p7s, res.signature);
+			writeFileSync(ca, certPem);
+			execFileSync("openssl", [
+				"cms",
+				"-verify",
+				"-binary",
+				"-inform",
+				"DER",
+				"-in",
+				p7s,
+				"-content",
+				doc,
+				"-CAfile",
+				ca,
+				"-no_check_time",
+				"-out",
+				out,
+			]);
+
+			writeFileSync(doc, Buffer.from("TAMPERED"));
+			expect(() =>
+				execFileSync("openssl", [
+					"cms",
+					"-verify",
+					"-binary",
+					"-inform",
+					"DER",
+					"-in",
+					p7s,
+					"-content",
+					doc,
+					"-CAfile",
+					ca,
+					"-no_check_time",
+					"-out",
+					out,
+				]),
+			).toThrow();
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+
+	it("rejects bad inputs without leaking password", async () => {
+		const { pfx } = makeTestPfx(2048, "test-only-pass");
+		const secret = "super-secret-wrong-pass-999";
+		try {
+			await signCms({ content: Buffer.from("abc"), pfx, password: secret });
+			expect.fail("expected error");
+		} catch (err) {
+			expect(err).toBeInstanceOf(BrasilInterfaceCryptoError);
+			const ce = err as BrasilInterfaceCryptoError;
+			expect(ce.kind).toBe("invalid_input");
+			expect(ce.rule).toBe("cmsSign.R2");
+			expect(ce.message).not.toContain(secret);
+		}
+
+		try {
+			await signCms({
+				content: Buffer.from("abc"),
+				pfx,
+				password: "test-only-pass",
+				hashAlgorithm: "SHA-1" as "SHA-256",
+			});
+			expect.fail("expected error");
+		} catch (err) {
+			const ce = err as BrasilInterfaceCryptoError;
+			expect(ce.kind).toBe("invalid_argument");
+			expect(ce.rule).toBe("cmsSign.R4");
+		}
+
+		const { pfx: weak } = makeTestPfx(1024, "test-only-pass");
+		try {
+			await signCms({ content: Buffer.from("abc"), pfx: weak, password: "test-only-pass" });
+			expect.fail("expected error");
+		} catch (err) {
+			const ce = err as BrasilInterfaceCryptoError;
+			expect(ce.kind).toBe("invalid_input");
+			expect(ce.rule).toBe("cmsSign.R3");
+		}
+	});
+});

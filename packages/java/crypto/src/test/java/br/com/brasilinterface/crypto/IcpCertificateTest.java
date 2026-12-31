@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -165,6 +166,36 @@ final class IcpCertificateTest {
     thread.start();
     thread.join();
     assertEquals(List.of(), failures);
+  }
+
+  /** A new JVM, because an overflow while a class of a library loads would break it for the other tests. */
+  @Test
+  void aDeepCertificateOnASmallStackBreaksNothing() throws Exception {
+    Process java = new ProcessBuilder(
+        Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xint",
+        "-cp", System.getProperty("java.class.path"), SmallStack.class.getName())
+        .redirectErrorStream(true).start();
+    String out = new String(java.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+    assertEquals("[] true", out.strip());
+  }
+
+  static final class SmallStack {
+    public static void main(String[] args) throws Exception {
+      Path path = Path.of("../../../spec/domains/icpCertificate/nested.json");
+      JsonObject doc = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+      List<String> ca = List.of(doc.get("ca").getAsString());
+      Thread thread = new Thread(null, () -> {
+        List<String> failures = new ArrayList<>();
+        for (var entry : doc.getAsJsonObject("certificates").entrySet()) {
+          inspectNested(doc, entry.getValue().getAsString(), ca, entry.getKey(), failures);
+        }
+        System.out.println(failures + " " + IcpCertificate.inspect(
+            doc.get("leaf").getAsString(), new IcpCertificate.Options(
+                ca, List.of(doc.get("root").getAsString()), doc.get("now").getAsString(), null)).chainValid());
+      }, "small stack", 128 * 1024);
+      thread.start();
+      thread.join();
+    }
   }
 
   private static void inspectNested(JsonObject doc, String leaf, List<String> cas, String id, List<String> failures) {

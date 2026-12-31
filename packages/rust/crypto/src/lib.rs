@@ -3,7 +3,10 @@
 //! for parsed DER extension/attribute reading (never printed text). Kept out of `brasili` CLI (DEC-601).
 
 mod algorithms;
+pub mod cms_sign;
+mod pfx_limits;
 pub mod roots;
+mod subject_name;
 
 use std::collections::HashSet;
 

@@ -32,7 +32,7 @@ The kinds are `invalid_input`, `invalid_check_digit`, `invalid_argument`, `unsup
 
 ## No certificate or signature check
 
-This project cannot check an ICP-Brasil certificate or a signature in JavaScript or TypeScript, and has no function that looks as if it could. We found no library for it that is safe enough (`DEC-601`): use one of the other languages on your server.
+This project cannot check an ICP-Brasil certificate or a signature in JavaScript or TypeScript, and has no function that looks as if it could. We found no library for it that is safe enough (`DEC-601`): use one of the other languages on your server. `cmsSign.sign` signs a document and checks neither the certificate nor its dates.
 
 ## Test data only
 

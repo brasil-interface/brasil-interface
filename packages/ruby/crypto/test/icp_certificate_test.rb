@@ -139,8 +139,8 @@ class IcpCertificateTest < Minitest::Test
         [["root", inspect.call(doc["leaf"], [doc["ca"]], doc["nestedRoot"])]]
     end
     (Thread.new(&run).value + Fiber.new(&run).resume).each do |id, got|
-      assert(got == :invalid_input || got.is_a?(BrasilInterface::Crypto::IcpCertificate::Info), id)
-      assert got.chain_valid, id if id.start_with?("CA ") # it is left out, and the good copy next to it is used
+      assert(got == :invalid_input || got.is_a?(BrasilInterface::Crypto::IcpCertificate::Info), "case #{id}")
+      assert got.chain_valid, "case #{id}" if id.start_with?("CA ") # it is left out, and the good copy next to it is used
     end
   end
 
