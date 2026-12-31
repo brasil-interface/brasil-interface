@@ -63,7 +63,7 @@ public sealed record IcpCertificateOptions
     public CertificatePurpose Purpose { get; init; } = CertificatePurpose.Any;
 }
 
-/// <param name="Kind">The kind of certificate.</param>
+/// <summary>What the certificate says, and if its chain passes. Nobody checked if it was revoked (cancelled).</summary>
 /// <param name="FailureReason">
 /// Null when the chain passes. <c>chain_too_complex</c> says that the certificates ask for more checking work than the limit
 /// (icpCertificate.R3): the chain was not checked, so nothing was found out about the certificate. Try again with only the
