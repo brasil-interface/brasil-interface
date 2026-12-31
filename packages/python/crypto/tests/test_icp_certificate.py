@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import signal
 from datetime import UTC, datetime
@@ -18,11 +19,13 @@ from brasil_interface_crypto.icp_certificate import (
     inspect_certificate,
 )
 
-HOSTILE = json.loads(
-    (
-        Path(__file__).resolve().parents[4] / "spec/domains/icpCertificate/hostile-chains.json"
-    ).read_text(encoding="utf-8")
-)
+SPEC = Path(__file__).resolve().parents[4] / "spec/domains/icpCertificate"
+HOSTILE = [
+    {**hostile_set, "root": doc["root"], "now": doc["now"]}
+    for file in ("hostile-chains.json", "hostile-chains-signed.json")
+    for doc in [json.loads((SPEC / file).read_text(encoding="utf-8"))]
+    for hostile_set in doc["sets"]
+]
 
 
 def _make_chain(
@@ -148,9 +151,9 @@ def test_bad_cases() -> None:
         inspect_certificate(leaf_pem, purpose="bogus")
 
 
-@pytest.mark.parametrize("hostile", HOSTILE["sets"], ids=[s["id"] for s in HOSTILE["sets"]])
-@pytest.mark.parametrize("roots", [None, [HOSTILE["root"]]], ids=["default_roots", "own_root"])
-def test_hostile_chains_end_fast(hostile: dict, roots: list[str] | None) -> None:
+@pytest.mark.parametrize("hostile", HOSTILE, ids=[s["id"] for s in HOSTILE])
+@pytest.mark.parametrize("own_root", [False, True], ids=["default_roots", "own_root"])
+def test_hostile_chains_end_fast(hostile: dict, *, own_root: bool) -> None:
     def too_slow(*_: object) -> None:
         raise TimeoutError
 
@@ -160,11 +163,51 @@ def test_hostile_chains_end_fast(hostile: dict, roots: list[str] | None) -> None
         info = inspect_certificate(
             hostile["leaf"],
             intermediates_pem=hostile["intermediates"],
-            roots_pem=roots,
-            now=HOSTILE["now"],
+            roots_pem=[hostile["root"]] if own_root else None,
+            now=hostile["now"],
         )
     finally:
         signal.alarm(0)
         signal.signal(signal.SIGALRM, previous)
     assert info.chain_valid is False
     assert info.failure_reason == "unknown_root"
+
+
+def test_works_inside_a_running_event_loop() -> None:
+    ca_pem, leaf_pem = _make_chain(
+        datetime(2025, 1, 1, tzinfo=UTC), datetime(2028, 1, 1, tzinfo=UTC)
+    )
+
+    async def inside() -> str | None:
+        return inspect_certificate(leaf_pem, roots_pem=[ca_pem], now="2026-06-01").failure_reason
+
+    assert asyncio.run(inside()) is None
+
+
+def test_root_over_the_pem_limit_is_handled_as_a_malformed_one() -> None:
+    ca_pem, leaf_pem = _make_chain(
+        datetime(2025, 1, 1, tzinfo=UTC), datetime(2028, 1, 1, tzinfo=UTC)
+    )
+    for root in ("not-a-pem", ca_pem.ljust(65_537, "x")):
+        info = inspect_certificate(leaf_pem, roots_pem=[ca_pem, root], now="2026-06-01")
+        assert info.failure_reason == "invalid_chain"
+
+
+def test_malformed_san_is_invalid_input() -> None:
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "TEST-ONLY Holder")])
+    san = x509.UnrecognizedExtension(ObjectIdentifier("2.5.29.17"), b"\x30\x20\xa0")
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
+        .serial_number(3)
+        .not_valid_before(datetime(2025, 1, 1, tzinfo=UTC))
+        .not_valid_after(datetime(2028, 1, 1, tzinfo=UTC))
+        .add_extension(san, critical=False)
+        .sign(key, hashes.SHA256())
+    )
+    with pytest.raises(BrasilInterfaceCryptoError) as exc:
+        inspect_certificate(cert.public_bytes(serialization.Encoding.PEM).decode("utf-8"))
+    assert exc.value.kind == "invalid_input"

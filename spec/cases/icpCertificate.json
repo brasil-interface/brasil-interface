@@ -902,6 +902,32 @@
    }
   },
   {
+   "id": "icpCertificate.inspect.root_itself_next_to_another_root",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBRDCB66ADAgECAgID6DAKBggqhkjOPQQDAjAZMRcwFQYDVQQDDA5URVNULU9O\nTFkgUm9vdDAeFw0yNTAxMDEwMDAwMDBaFw00NTAxMDEwMDAwMDBaMBkxFzAVBgNV\nBAMMDlRFU1QtT05MWSBSb290MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAErxq4\nA2nJPotzPvLj752Z/2IRPgxaqU8WOE1dhILOQ0fzRELv0eAE7CM27/dpAahVKnnq\nSW7/xkY9xrKFmtffS6MjMCEwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMC\nAQYwCgYIKoZIzj0EAwIDSAAwRQIhAPxrYvbsHxOKoBjAJOEONz1adbAzC9PQMp0a\ntwqg/n3yAiBwJyhP14n5V0JbFrOrksL1cMqmWg1PnWJVhmDfFdLLKQ==\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBRDCB66ADAgECAgID6DAKBggqhkjOPQQDAjAZMRcwFQYDVQQDDA5URVNULU9O\nTFkgUm9vdDAeFw0yNTAxMDEwMDAwMDBaFw00NTAxMDEwMDAwMDBaMBkxFzAVBgNV\nBAMMDlRFU1QtT05MWSBSb290MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAErxq4\nA2nJPotzPvLj752Z/2IRPgxaqU8WOE1dhILOQ0fzRELv0eAE7CM27/dpAahVKnnq\nSW7/xkY9xrKFmtffS6MjMCEwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMC\nAQYwCgYIKoZIzj0EAwIDSAAwRQIhAPxrYvbsHxOKoBjAJOEONz1adbAzC9PQMp0a\ntwqg/n3yAiBwJyhP14n5V0JbFrOrksL1cMqmWg1PnWJVhmDfFdLLKQ==\n-----END CERTIFICATE-----\n",
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB76ADAgECAgIEJTAKBggqhkjOPQQDAjAbMRkwFwYDVQQDDBBURVNULU9O\nTFkgUm9vdCBCMB4XDTI1MDEwMTAwMDAwMFoXDTQ1MDEwMTAwMDAwMFowGzEZMBcG\nA1UEAwwQVEVTVC1PTkxZIFJvb3QgQjBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IA\nBEEN7Q/cttxyp2XTQTVYy+iR64lDZ/SEzTvnZrWe5VS0cpW5tVcxKFgWLt+ZXU7W\nhBLjIL2Su9tcFsZrta7oErajIzAhMA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0PAQH/\nBAQDAgEGMAoGCCqGSM49BAMCA0kAMEYCIQCawdfir7Y0599coTPfAn1Zt9PX8P99\nHhkiLmvCnx6XPgIhAInnqG8u+7GfiRkgdDNyqMzqfDjXqB74bVbuzGda3Jr9\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01"
+   },
+   "expect": {
+    "returns": {
+     "kind": "other",
+     "cpf": null,
+     "cnpj": null,
+     "chainValid": true,
+     "revocation": "not_checked",
+     "status": "chain_ok_revocation_unchecked",
+     "failureReason": null
+    }
+   }
+  },
+  {
    "id": "icpCertificate.inspect.leaf_among_intermediates",
    "fn": "icpCertificate.inspect",
    "args": [
@@ -1783,33 +1809,6 @@
    "fn": "icpCertificate.inspect",
    "args": [
     "-----BEGIN CERTIFICATE-----\nMIIBbDCCAROgAwIBAgICBBUwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIENBIDEwHhcNMjUwMTAxMDAwMDAwWhcNNDUwMTAxMDAwMDAwWjAbMRkwFwYD\nVQQDDBBURVNULU9OTFkgSG9sZGVyMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE\ndJt/mIi81fZ4cgiLXiGLBpSJX6YpFfSwuo20KIcVKpntYdeS1Iz4E0gkcDEPeeiC\nnr8/d4Dc78Jw+Lr6LnwlRaNJMEcwDgYDVR0PAQH/BAQDAgeAMDUGA1UdEQQuMCyg\nKgYFYEwBAwGgIQwfMDEwMTE5OTAxMjM0NTY3ODkwOTAwMDAwMDAwMDAwADAKBggq\nhkjOPQQDAgNHADBEAiBzoj9drFzi8ZPZsZflRZsPVK7fNiv+J4KXU9TJ0hEwSAIg\nA1V9+lhVzGvHksf9jUtk40W+kF+UgaH6CT/Cb+sGR1A=\n-----END CERTIFICATE-----\n"
-   ],
-   "options": {
-    "intermediatesPem": [
-     "-----BEGIN CERTIFICATE-----\nMIIBRTCB66ADAgECAgID6TAKBggqhkjOPQQDAjAZMRcwFQYDVQQDDA5URVNULU9O\nTFkgUm9vdDAeFw0yNTAxMDEwMDAwMDBaFw00NTAxMDEwMDAwMDBaMBkxFzAVBgNV\nBAMMDlRFU1QtT05MWSBDQSAxMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmeNz\nqsfczSVIm+W8kqOEIYKHTkPXBjuqDmU19OPDDG9ECeWN+pAeEsb193Bf4ANldmJI\nDqHodq7bpYqnChS1YaMjMCEwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMC\nAQYwCgYIKoZIzj0EAwIDSQAwRgIhAOQqkxvtIahrrBe+8bBzDr2VPhKLWRsBlgds\n2rMOsnQaAiEAjyXr2Y1KVDXWyW905dGYn09UL0CDV2tT96xoQ5Mtd2c=\n-----END CERTIFICATE-----\n"
-    ],
-    "rootsPem": [
-     "-----BEGIN CERTIFICATE-----\nMIIBRDCB66ADAgECAgID6DAKBggqhkjOPQQDAjAZMRcwFQYDVQQDDA5URVNULU9O\nTFkgUm9vdDAeFw0yNTAxMDEwMDAwMDBaFw00NTAxMDEwMDAwMDBaMBkxFzAVBgNV\nBAMMDlRFU1QtT05MWSBSb290MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAErxq4\nA2nJPotzPvLj752Z/2IRPgxaqU8WOE1dhILOQ0fzRELv0eAE7CM27/dpAahVKnnq\nSW7/xkY9xrKFmtffS6MjMCEwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMC\nAQYwCgYIKoZIzj0EAwIDSAAwRQIhAPxrYvbsHxOKoBjAJOEONz1adbAzC9PQMp0a\ntwqg/n3yAiBwJyhP14n5V0JbFrOrksL1cMqmWg1PnWJVhmDfFdLLKQ==\n-----END CERTIFICATE-----\n"
-    ],
-    "now": "2026-06-01"
-   },
-   "expect": {
-    "returns": {
-     "kind": "eCPF",
-     "cpf": "12345678909",
-     "cnpj": null,
-     "chainValid": true,
-     "revocation": "not_checked",
-     "status": "chain_ok_revocation_unchecked",
-     "failureReason": null
-    }
-   }
-  },
-  {
-   "id": "icpCertificate.inspect.san_not_utf8_after_the_cpf",
-   "fn": "icpCertificate.inspect",
-   "args": [
-    "-----BEGIN CERTIFICATE-----\nMIIBbjCCARSgAwIBAgICBBYwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIENBIDEwHhcNMjUwMTAxMDAwMDAwWhcNNDUwMTAxMDAwMDAwWjAbMRkwFwYD\nVQQDDBBURVNULU9OTFkgSG9sZGVyMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE\ndJt/mIi81fZ4cgiLXiGLBpSJX6YpFfSwuo20KIcVKpntYdeS1Iz4E0gkcDEPeeiC\nnr8/d4Dc78Jw+Lr6LnwlRaNKMEgwDgYDVR0PAQH/BAQDAgeAMDYGA1UdEQQvMC2g\nKwYFYEwBAwGgIgwgMDEwMTE5OTAxMjM0NTY3ODkwOTAwMDAwMDAwMDAw//4wCgYI\nKoZIzj0EAwIDSAAwRQIhAKZ9Sqbx9MvBH3ckGEkGWN4wgqTbiqCsUnh6l85Zyvog\nAiBo0a8uOFnV6/e2Wib2mCvXLTxBdz4hTJ0zAqM1s0FQcg==\n-----END CERTIFICATE-----\n"
    ],
    "options": {
     "intermediatesPem": [
