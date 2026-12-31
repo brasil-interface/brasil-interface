@@ -1,0 +1,1411 @@
+{
+  "$schema": "../../../spec/schema/contract.schema.json",
+  "domain": "cnesType",
+  "status": "draft",
+  "specVersion": "0.1.0",
+  "$comment": "Static 39-row CNES health facility type table from Ministério da Saúde Open Data API (/cnes/tipounidades). Inputs accept 1 or 2 ASCII digits and left-zero-pad 1-digit values to 2 digits (DEC-750). /cnes/estabelecimentos is excluded due to personal data risk.",
+  "title": {
+    "pt-BR": "Tipos de unidade CNES",
+    "en": "CNES facility types"
+  },
+  "summary": {
+    "pt-BR": "Tipos de unidade de saúde CNES: 1 ou 2 dígitos (preenchidos com zero à esquerda até 2 dígitos). 39 códigos da API de Dados Abertos do Ministério da Saúde.",
+    "en": "CNES health facility types: 1 or 2 digits (left-zero-padded to 2 digits). 39 codes from the Ministério da Saúde Open Data API."
+  },
+  "normalisation": {
+    "separators": [],
+    "alphabet": "digits",
+    "case": "none",
+    "length": [
+      2
+    ],
+    "padding": {
+      "from": [
+        1
+      ],
+      "to": 2,
+      "rule": "cnesType.R1"
+    },
+    "mask": null
+  },
+  "types": {
+    "CnesTypeInfo": {
+      "code": "string",
+      "description": "string"
+    }
+  },
+  "data": {
+    "cnesType": {
+      "table": "data.cnesType",
+      "rule": "cnesType.R2"
+    }
+  },
+  "rules": [
+    {
+      "id": "cnesType.R1",
+      "text": {
+        "pt-BR": "Após rejeitar não-texto (C-NORM-1), rejeitar entradas com mais de 256 pontos de código antes do trim (C-NORM-8) e remover espaços do começo e do fim (C-NORM-2), um código de tipo de unidade CNES tem 1 ou 2 dígitos ASCII (C-NORM-4). Um valor de 1 dígito recebe um zero à esquerda para 2 dígitos (ex.: `\"1\"` -> `\"01\"`; DEC-750)",
+        "en": "After rejecting non-strings (C-NORM-1), rejecting inputs longer than 256 code points before trim (C-NORM-8), and trimming leading and trailing whitespace (C-NORM-2), a CNES facility type code has 1 or 2 ASCII digits (C-NORM-4). A 1-digit value is left-zero-padded to 2 digits (e.g. `\"1\"` -> `\"01\"`; DEC-750)"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "ms-cnes-tipounidades",
+          "locator": "tipos_unidade[].codigo_tipo_unidade",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "cnesType.R2",
+      "text": {
+        "pt-BR": "Um valor é válido quando, depois de R1, é um dos 39 códigos de dois dígitos da tabela `data.cnesType` (`spec/data/cnesType.json`), de `\"01\"` a `\"85\"` (DEC-750)",
+        "en": "A value is valid when, after R1, it is one of the 39 two-digit codes in `data.cnesType` (`spec/data/cnesType.json`), from `\"01\"` to `\"85\"` (DEC-750)"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "ms-cnes-tipounidades",
+          "locator": "/cnes/tipounidades (39 registros)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "cnesType.R3",
+      "text": {
+        "pt-BR": "`get` devolve `{code, description}` com o código canônico de 2 dígitos e a descrição verbatim de `descricao_tipo_unidade`. Devolve `none` quando R1 ou R2 não valem (C-NULL-1)",
+        "en": "`get` returns `{code, description}` with the canonical 2-digit code and the verbatim `descricao_tipo_unidade`. It returns `none` when R1 or R2 does not hold (C-NULL-1)"
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "cnesType.R4",
+      "text": {
+        "pt-BR": "`list()` devolve os 39 registros `CnesTypeInfo` da tabela `data.cnesType` em ordem crescente de `code` (`\"01\"` a `\"85\"`). Nunca devolve lista vazia (C-NULL-2)",
+        "en": "`list()` returns all 39 `CnesTypeInfo` records from `data.cnesType` in ascending `code` order (`\"01\"` to `\"85\"`). Never empty (C-NULL-2)"
+      },
+      "provenance": "convention",
+      "sources": []
+    }
+  ],
+  "functions": {
+    "isValid": {
+      "kind": "predicate",
+      "summary": {
+        "pt-BR": "Diz se o valor é um dos 39 códigos de tipo de unidade CNES.",
+        "en": "Tells whether the value is one of the 39 CNES facility type codes."
+      },
+      "params": [
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "bool"
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2"
+      ],
+      "errors": []
+    },
+    "get": {
+      "kind": "lookup",
+      "summary": {
+        "pt-BR": "Registro do tipo de unidade CNES: código de 2 dígitos e descrição verbatim. `none` se o código não for válido.",
+        "en": "CNES facility type record: 2-digit code and verbatim description. `none` if the code is not valid."
+      },
+      "params": [
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "optional<record<CnesTypeInfo>>"
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2",
+        "cnesType.R3"
+      ],
+      "errors": [],
+      "tableLookup": {
+        "table": "cnesType",
+        "match": [
+          {
+            "param": "value",
+            "column": "code",
+            "fold": null
+          }
+        ],
+        "returns": "record<CnesTypeInfo>"
+      }
+    },
+    "list": {
+      "kind": "list",
+      "summary": {
+        "pt-BR": "Os 39 tipos de unidade CNES, em ordem crescente de código.",
+        "en": "The 39 CNES facility types, in ascending code order."
+      },
+      "params": [],
+      "returns": {
+        "type": "list<record<CnesTypeInfo>>"
+      },
+      "rules": [
+        "cnesType.R2",
+        "cnesType.R4"
+      ],
+      "errors": []
+    }
+  },
+  "cases": [
+    {
+      "id": "cnesType.isValid.0001",
+      "fn": "cnesType.isValid",
+      "args": [
+        "01"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "ms-cnes-tipounidades",
+        "locator": "codigo_tipo_unidade: 1"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0002",
+      "fn": "cnesType.isValid",
+      "args": [
+        "02"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "ms-cnes-tipounidades",
+        "locator": "codigo_tipo_unidade: 2"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0003",
+      "fn": "cnesType.isValid",
+      "args": [
+        "22"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "ms-cnes-tipounidades",
+        "locator": "codigo_tipo_unidade: 22"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0004",
+      "fn": "cnesType.isValid",
+      "args": [
+        "73"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "ms-cnes-tipounidades",
+        "locator": "codigo_tipo_unidade: 73"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0005",
+      "fn": "cnesType.isValid",
+      "args": [
+        "85"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "ms-cnes-tipounidades",
+        "locator": "codigo_tipo_unidade: 85"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0006",
+      "fn": "cnesType.isValid",
+      "args": [
+        "1"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "ms-cnes-tipounidades",
+        "locator": "codigo_tipo_unidade: 1"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0007",
+      "fn": "cnesType.isValid",
+      "args": [
+        "2"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "ms-cnes-tipounidades",
+        "locator": "codigo_tipo_unidade: 2"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0008",
+      "fn": "cnesType.isValid",
+      "args": [
+        "4"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "ms-cnes-tipounidades",
+        "locator": "codigo_tipo_unidade: 4"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0009",
+      "fn": "cnesType.isValid",
+      "args": [
+        "5"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "ms-cnes-tipounidades",
+        "locator": "codigo_tipo_unidade: 5"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0010",
+      "fn": "cnesType.isValid",
+      "args": [
+        "7"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "ms-cnes-tipounidades",
+        "locator": "codigo_tipo_unidade: 7"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0011",
+      "fn": "cnesType.isValid",
+      "args": [
+        " 01 "
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-2"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0012",
+      "fn": "cnesType.isValid",
+      "args": [
+        "\n73\n"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-2"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0013",
+      "fn": "cnesType.isValid",
+      "args": [
+        " 1 "
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-2"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0014",
+      "fn": "cnesType.isValid",
+      "args": [
+        "00"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cnesType.R2"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0015",
+      "fn": "cnesType.isValid",
+      "args": [
+        "03"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cnesType.R2"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0016",
+      "fn": "cnesType.isValid",
+      "args": [
+        "06"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cnesType.R2"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0017",
+      "fn": "cnesType.isValid",
+      "args": [
+        "99"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cnesType.R2"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0018",
+      "fn": "cnesType.isValid",
+      "args": [
+        "0"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cnesType.R2"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0019",
+      "fn": "cnesType.isValid",
+      "args": [
+        "3"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cnesType.R2"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0020",
+      "fn": "cnesType.isValid",
+      "args": [
+        "6"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cnesType.R2"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0021",
+      "fn": "cnesType.isValid",
+      "args": [
+        "9"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cnesType.R2"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0022",
+      "fn": "cnesType.isValid",
+      "args": [
+        ""
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cnesType.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-7"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0023",
+      "fn": "cnesType.isValid",
+      "args": [
+        "   "
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cnesType.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-2"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0024",
+      "fn": "cnesType.isValid",
+      "args": [
+        "001"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cnesType.R1"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cnesType.R1"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0025",
+      "fn": "cnesType.isValid",
+      "args": [
+        "0 1"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cnesType.R1"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cnesType.R1"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0026",
+      "fn": "cnesType.isValid",
+      "args": [
+        "1a"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cnesType.R1"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cnesType.R1"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0027",
+      "fn": "cnesType.isValid",
+      "args": [
+        "A1"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cnesType.R1"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cnesType.R1"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0028",
+      "fn": "cnesType.isValid",
+      "args": [
+        "01."
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cnesType.R1"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cnesType.R1"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0029",
+      "fn": "cnesType.isValid",
+      "args": [
+        "０１"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cnesType.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-4"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0030",
+      "fn": "cnesType.isValid",
+      "args": [
+        "٠١"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cnesType.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-4"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0031",
+      "fn": "cnesType.isValid",
+      "args": [
+        "１"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cnesType.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-4"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0032",
+      "fn": "cnesType.isValid",
+      "args": [
+        "01                                                                                                                                                                                                                                                              "
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-8"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0033",
+      "fn": "cnesType.isValid",
+      "args": [
+        "01                                                                                                                                                                                                                                                               "
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-8"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0034",
+      "fn": "cnesType.isValid",
+      "args": [
+        "1                                                                                                                                                                                                                                                               "
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-8"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0035",
+      "fn": "cnesType.isValid",
+      "args": [
+        "01                                                                                                                                                                                                                                                             😀"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cnesType.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-8"
+      }
+    },
+    {
+      "id": "cnesType.isValid.0036",
+      "fn": "cnesType.isValid",
+      "args": [
+        null
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-1"
+      },
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "cnesType.isValid.0037",
+      "fn": "cnesType.isValid",
+      "args": [
+        1
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-1"
+      },
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "cnesType.isValid.0038",
+      "fn": "cnesType.isValid",
+      "args": [
+        22
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-1"
+      },
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "cnesType.isValid.0039",
+      "fn": "cnesType.isValid",
+      "args": [
+        [
+          "01"
+        ]
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-1"
+      },
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "cnesType.get.0001",
+      "fn": "cnesType.get",
+      "args": [
+        "01"
+      ],
+      "expect": {
+        "returns": {
+          "code": "01",
+          "description": "POSTO DE SAUDE"
+        }
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2",
+        "cnesType.R3"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "ms-cnes-tipounidades",
+        "locator": "codigo_tipo_unidade: 1"
+      }
+    },
+    {
+      "id": "cnesType.get.0002",
+      "fn": "cnesType.get",
+      "args": [
+        "22"
+      ],
+      "expect": {
+        "returns": {
+          "code": "22",
+          "description": "CONSULTORIO ISOLADO"
+        }
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2",
+        "cnesType.R3"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "ms-cnes-tipounidades",
+        "locator": "codigo_tipo_unidade: 22"
+      }
+    },
+    {
+      "id": "cnesType.get.0003",
+      "fn": "cnesType.get",
+      "args": [
+        "73"
+      ],
+      "expect": {
+        "returns": {
+          "code": "73",
+          "description": "PRONTO ATENDIMENTO"
+        }
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2",
+        "cnesType.R3"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "ms-cnes-tipounidades",
+        "locator": "codigo_tipo_unidade: 73"
+      }
+    },
+    {
+      "id": "cnesType.get.0004",
+      "fn": "cnesType.get",
+      "args": [
+        "85"
+      ],
+      "expect": {
+        "returns": {
+          "code": "85",
+          "description": "CENTRO DE IMUNIZACAO"
+        }
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2",
+        "cnesType.R3"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "ms-cnes-tipounidades",
+        "locator": "codigo_tipo_unidade: 85"
+      }
+    },
+    {
+      "id": "cnesType.get.0005",
+      "fn": "cnesType.get",
+      "args": [
+        "1"
+      ],
+      "expect": {
+        "returns": {
+          "code": "01",
+          "description": "POSTO DE SAUDE"
+        }
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2",
+        "cnesType.R3"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "ms-cnes-tipounidades",
+        "locator": "codigo_tipo_unidade: 1"
+      }
+    },
+    {
+      "id": "cnesType.get.0006",
+      "fn": "cnesType.get",
+      "args": [
+        "7"
+      ],
+      "expect": {
+        "returns": {
+          "code": "07",
+          "description": "HOSPITAL ESPECIALIZADO"
+        }
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R2",
+        "cnesType.R3"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "ms-cnes-tipounidades",
+        "locator": "codigo_tipo_unidade: 7"
+      }
+    },
+    {
+      "id": "cnesType.get.0007",
+      "fn": "cnesType.get",
+      "args": [
+        " 01 "
+      ],
+      "expect": {
+        "returns": {
+          "code": "01",
+          "description": "POSTO DE SAUDE"
+        }
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-2"
+      }
+    },
+    {
+      "id": "cnesType.get.0008",
+      "fn": "cnesType.get",
+      "args": [
+        " 5 "
+      ],
+      "expect": {
+        "returns": {
+          "code": "05",
+          "description": "HOSPITAL GERAL"
+        }
+      },
+      "rules": [
+        "cnesType.R1",
+        "cnesType.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-2"
+      }
+    },
+    {
+      "id": "cnesType.get.0009",
+      "fn": "cnesType.get",
+      "args": [
+        "00"
+      ],
+      "expect": {
+        "returns": null
+      },
+      "rules": [
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cnesType.R2"
+      }
+    },
+    {
+      "id": "cnesType.get.0010",
+      "fn": "cnesType.get",
+      "args": [
+        "03"
+      ],
+      "expect": {
+        "returns": null
+      },
+      "rules": [
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cnesType.R2"
+      }
+    },
+    {
+      "id": "cnesType.get.0011",
+      "fn": "cnesType.get",
+      "args": [
+        "99"
+      ],
+      "expect": {
+        "returns": null
+      },
+      "rules": [
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cnesType.R2"
+      }
+    },
+    {
+      "id": "cnesType.get.0012",
+      "fn": "cnesType.get",
+      "args": [
+        "3"
+      ],
+      "expect": {
+        "returns": null
+      },
+      "rules": [
+        "cnesType.R2"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cnesType.R2"
+      }
+    },
+    {
+      "id": "cnesType.get.0013",
+      "fn": "cnesType.get",
+      "args": [
+        "001"
+      ],
+      "expect": {
+        "returns": null
+      },
+      "rules": [
+        "cnesType.R1"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cnesType.R1"
+      }
+    },
+    {
+      "id": "cnesType.get.0014",
+      "fn": "cnesType.get",
+      "args": [
+        "0 1"
+      ],
+      "expect": {
+        "returns": null
+      },
+      "rules": [
+        "cnesType.R1"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "cnesType.R1"
+      }
+    },
+    {
+      "id": "cnesType.get.0015",
+      "fn": "cnesType.get",
+      "args": [
+        ""
+      ],
+      "expect": {
+        "returns": null
+      },
+      "rules": [],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NULL-1"
+      }
+    },
+    {
+      "id": "cnesType.get.0016",
+      "fn": "cnesType.get",
+      "args": [
+        "   "
+      ],
+      "expect": {
+        "returns": null
+      },
+      "rules": [],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NULL-1"
+      }
+    },
+    {
+      "id": "cnesType.get.0017",
+      "fn": "cnesType.get",
+      "args": [
+        "０１"
+      ],
+      "expect": {
+        "returns": null
+      },
+      "rules": [],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-4"
+      }
+    },
+    {
+      "id": "cnesType.get.0018",
+      "fn": "cnesType.get",
+      "args": [
+        "01                                                                                                                                                                                                                                                               "
+      ],
+      "expect": {
+        "returns": null
+      },
+      "rules": [],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-8"
+      }
+    },
+    {
+      "id": "cnesType.get.0019",
+      "fn": "cnesType.get",
+      "args": [
+        null
+      ],
+      "expect": {
+        "returns": null
+      },
+      "rules": [],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NULL-1"
+      },
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "cnesType.get.0020",
+      "fn": "cnesType.get",
+      "args": [
+        1
+      ],
+      "expect": {
+        "returns": null
+      },
+      "rules": [],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NULL-1"
+      },
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "cnesType.list.0001",
+      "fn": "cnesType.list",
+      "args": [],
+      "expect": {
+        "returns": [
+          {
+            "code": "01",
+            "description": "POSTO DE SAUDE"
+          },
+          {
+            "code": "02",
+            "description": "CENTRO DE SAUDE/UNIDADE BASICA"
+          },
+          {
+            "code": "04",
+            "description": "POLICLINICA"
+          },
+          {
+            "code": "05",
+            "description": "HOSPITAL GERAL"
+          },
+          {
+            "code": "07",
+            "description": "HOSPITAL ESPECIALIZADO"
+          },
+          {
+            "code": "15",
+            "description": "UNIDADE MISTA"
+          },
+          {
+            "code": "20",
+            "description": "PRONTO SOCORRO GERAL"
+          },
+          {
+            "code": "21",
+            "description": "PRONTO SOCORRO ESPECIALIZADO"
+          },
+          {
+            "code": "22",
+            "description": "CONSULTORIO ISOLADO"
+          },
+          {
+            "code": "32",
+            "description": "UNIDADE MOVEL FLUVIAL"
+          },
+          {
+            "code": "36",
+            "description": "CLINICA/CENTRO DE ESPECIALIDADE"
+          },
+          {
+            "code": "39",
+            "description": "UNIDADE DE APOIO DIAGNOSE E TERAPIA (SADT ISOLADO)"
+          },
+          {
+            "code": "40",
+            "description": "UNIDADE MOVEL TERRESTRE"
+          },
+          {
+            "code": "42",
+            "description": "UNIDADE MOVEL DE NIVEL PRE-HOSPITALAR NA AREA DE URGENCIA"
+          },
+          {
+            "code": "43",
+            "description": "FARMACIA"
+          },
+          {
+            "code": "50",
+            "description": "UNIDADE DE VIGILANCIA EM SAUDE"
+          },
+          {
+            "code": "60",
+            "description": "COOPERATIVA OU EMPRESA DE CESSAO DE TRABALHADORES NA SAUDE"
+          },
+          {
+            "code": "61",
+            "description": "CENTRO DE PARTO NORMAL - ISOLADO"
+          },
+          {
+            "code": "62",
+            "description": "HOSPITAL/DIA - ISOLADO"
+          },
+          {
+            "code": "64",
+            "description": "CENTRAL DE REGULACAO DE SERVICOS DE SAUDE"
+          },
+          {
+            "code": "67",
+            "description": "LABORATORIO CENTRAL DE SAUDE PUBLICA LACEN"
+          },
+          {
+            "code": "68",
+            "description": "CENTRAL DE GESTAO EM SAUDE"
+          },
+          {
+            "code": "69",
+            "description": "CENTRO DE ATENCAO HEMOTERAPIA E OU HEMATOLOGICA"
+          },
+          {
+            "code": "70",
+            "description": "CENTRO DE ATENCAO PSICOSSOCIAL"
+          },
+          {
+            "code": "71",
+            "description": "CENTRO DE APOIO A SAUDE DA FAMILIA"
+          },
+          {
+            "code": "72",
+            "description": "UNIDADE DE ATENCAO A SAUDE INDIGENA"
+          },
+          {
+            "code": "73",
+            "description": "PRONTO ATENDIMENTO"
+          },
+          {
+            "code": "74",
+            "description": "POLO ACADEMIA DA SAUDE"
+          },
+          {
+            "code": "75",
+            "description": "TELESSAUDE"
+          },
+          {
+            "code": "76",
+            "description": "CENTRAL DE REGULACAO MEDICA DAS URGENCIAS"
+          },
+          {
+            "code": "77",
+            "description": "SERVICO DE ATENCAO DOMICILIAR ISOLADO(HOME CARE)"
+          },
+          {
+            "code": "78",
+            "description": "UNIDADE DE ATENCAO EM REGIME RESIDENCIAL"
+          },
+          {
+            "code": "79",
+            "description": "OFICINA ORTOPEDICA"
+          },
+          {
+            "code": "80",
+            "description": "LABORATORIO DE SAUDE PUBLICA"
+          },
+          {
+            "code": "81",
+            "description": "CENTRAL DE REGULACAO DO ACESSO"
+          },
+          {
+            "code": "82",
+            "description": "CENTRAL DE NOTIFICACAO,CAPTACAO E DISTRIB DE ORGAOS ESTADUAL"
+          },
+          {
+            "code": "83",
+            "description": "POLO DE PREVENCAO DE DOENCAS E AGRAVOS E PROMOCAO DA SAUDE"
+          },
+          {
+            "code": "84",
+            "description": "CENTRAL DE ABASTECIMENTO"
+          },
+          {
+            "code": "85",
+            "description": "CENTRO DE IMUNIZACAO"
+          }
+        ]
+      },
+      "rules": [
+        "cnesType.R2",
+        "cnesType.R4"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "ms-cnes-tipounidades",
+        "locator": "tipos_unidade (39 records sorted by code)"
+      }
+    }
+  ]
+}

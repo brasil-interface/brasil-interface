@@ -1,3 +1,4 @@
+export * as aneel from "./domains/aneel.js";
 export * as bcbFocus from "./domains/bcbFocus.js";
 export * as bcbPtax from "./domains/bcbPtax.js";
 export * as bcbRates from "./domains/bcbRates.js";

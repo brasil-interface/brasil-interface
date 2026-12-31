@@ -18,6 +18,29 @@ defmodule BrasilInterface.Apis.HttpTest do
     assert Http.json(~s({"v": 1}), false) == %{"v" => 1}
   end
 
+  test "a whole -0 keeps its sign, and a number inside a text stays (bcbFocus.R3, camara.R5)" do
+    escapes = String.duplicate("\\n", 100_000)
+    body = ~s([-0,0,-5,-0.5," -0,","#{escapes}",-0])
+
+    assert [first, 0, -5, -0.5, " -0,", _long, last] = Http.json(body, :signed)
+    assert is_float(first) and is_float(last)
+
+    assert [
+             {:number, "-0.0"},
+             {:number, "0"},
+             {:number, "-5"},
+             {:number, "-0.5"},
+             " -0,",
+             _long,
+             _last
+           ] =
+             Http.json(body, true)
+
+    assert [1.0, 1.0, a, b, c] = Http.json("[1e-0,1E-0,-0e-0,-0E-0,-0.0e-0]", :signed)
+    assert Enum.all?([a, b, c], &(&1 == 0))
+    for bad <- ["[1-0]", "[-01]", "[-00]", ~s(["-0)], do: assert(Http.json(bad, :signed) == nil)
+  end
+
   test "Retry-After gives the wait rounded up to a whole second, and no wait for year 0000 (C-NET-3)" do
     date = date_at(@now + 30)
     assert Http.retry_after(date, @now) == 30

@@ -20,10 +20,10 @@ public final class Bndes {
   private Bndes() {}
 
   /** Search parameters for BNDES CKAN datasets (bndes.R1). */
-  public record DatasetSearchQuery(String query, @Nullable Long page) {}
+  public record BndesDatasetSearchQuery(String query, @Nullable Long page) {}
 
   /** One dataset summary returned by {@link #searchDatasets} (bndes.R4). */
-  public record DatasetSummary(
+  public record BndesDatasetSummary(
       String id,
       String name,
       String title,
@@ -34,10 +34,10 @@ public final class Bndes {
       long resourceCount) {}
 
   /** One page of dataset search results (bndes.R4). */
-  public record DatasetPage(List<DatasetSummary> items, boolean hasMore) {}
+  public record BndesDatasetPage(List<BndesDatasetSummary> items, boolean hasMore) {}
 
-  /** One resource inside a {@link Dataset} (bndes.R5). */
-  public record DatasetResource(
+  /** One resource inside a {@link BndesDataset} (bndes.R5). */
+  public record BndesDatasetResource(
       String id,
       String name,
       String format,
@@ -47,7 +47,7 @@ public final class Bndes {
       Optional<String> lastModified) {}
 
   /** Full dataset metadata returned by {@link #getDataset} (bndes.R5). */
-  public record Dataset(
+  public record BndesDataset(
       String id,
       String name,
       String title,
@@ -57,16 +57,16 @@ public final class Bndes {
       Optional<String> licenseTitle,
       Optional<String> modifiedAt,
       List<String> tags,
-      List<DatasetResource> resources) {}
+      List<BndesDatasetResource> resources) {}
 
   /** Search public datasets in the BNDES CKAN v3 catalog (20 per page). */
-  public static DatasetPage searchDatasets(@Nullable DatasetSearchQuery query) {
+  public static BndesDatasetPage searchDatasets(@Nullable BndesDatasetSearchQuery query) {
     return searchDatasets(query, ClientOptions.builder().build());
   }
 
-  /** As {@link #searchDatasets(DatasetSearchQuery)}, with client options checked first. */
-  public static DatasetPage searchDatasets(
-      @Nullable DatasetSearchQuery query, ClientOptions options) {
+  /** As {@link #searchDatasets(BndesDatasetSearchQuery)}, with client options checked first. */
+  public static BndesDatasetPage searchDatasets(
+      @Nullable BndesDatasetSearchQuery query, ClientOptions options) {
     Http.Client client = Http.clientOf(FN_SEARCH, BASE, options);
     if (query == null) {
       throw Http.invalidArgument(FN_SEARCH, "query", "bndes.R1", FN_SEARCH + ": query is null");
@@ -87,17 +87,18 @@ public final class Bndes {
     Object body = Http.getJsonKeepingNumbers(client, path, "C-ERR-2");
     Item result = envelopeResult(FN_SEARCH, body);
     long count = wholeOf(FN_SEARCH, result, "count");
-    List<DatasetSummary> items = result.items("results").stream().map(Bndes::summaryOf).toList();
-    return new DatasetPage(items, start + items.size() < count);
+    List<BndesDatasetSummary> items =
+        result.items("results").stream().map(Bndes::summaryOf).toList();
+    return new BndesDatasetPage(items, start + items.size() < count);
   }
 
   /** Fetch metadata and resources for a BNDES dataset by slug or UUID; empty on HTTP 404. */
-  public static Optional<Dataset> getDataset(@Nullable String name) {
+  public static Optional<BndesDataset> getDataset(@Nullable String name) {
     return getDataset(name, ClientOptions.builder().build());
   }
 
   /** As {@link #getDataset(String)}, with client options checked first. */
-  public static Optional<Dataset> getDataset(@Nullable String name, ClientOptions options) {
+  public static Optional<BndesDataset> getDataset(@Nullable String name, ClientOptions options) {
     Http.Client client = Http.clientOf(FN_GET, BASE, options);
     String text = cleanText(FN_GET, "name", "bndes.R2", name, true);
     String path = "/api/3/action/package_show?id=" + encodeValue(text);
@@ -107,10 +108,10 @@ public final class Bndes {
     }
     Item result = envelopeResult(FN_GET, Json.parseKeepingNumbers(reply.text()));
     List<String> tags = result.items("tags").stream().map(t -> t.text("name")).toList();
-    List<DatasetResource> resources =
+    List<BndesDatasetResource> resources =
         result.items("resources").stream().map(Bndes::resourceOf).toList();
     return Optional.of(
-        new Dataset(
+        new BndesDataset(
             result.text("id"),
             result.text("name"),
             result.text("title"),
@@ -180,8 +181,8 @@ public final class Bndes {
     return item.optWhole(key).orElseThrow(() -> Http.mismatch(fn));
   }
 
-  private static DatasetSummary summaryOf(Item item) {
-    return new DatasetSummary(
+  private static BndesDatasetSummary summaryOf(Item item) {
+    return new BndesDatasetSummary(
         item.text("id"),
         item.text("name"),
         item.text("title"),
@@ -192,8 +193,8 @@ public final class Bndes {
         wholeOf(FN_SEARCH, item, "num_resources"));
   }
 
-  private static DatasetResource resourceOf(Item item) {
-    return new DatasetResource(
+  private static BndesDatasetResource resourceOf(Item item) {
+    return new BndesDatasetResource(
         item.text("id"),
         item.text("name"),
         item.text("format"),

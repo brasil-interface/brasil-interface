@@ -3,7 +3,6 @@ module BrasilInterface
     module Eval
       NO_ARGS: Array[untyped]
       NO_OPTIONS: Hash[String, untyped]
-      INT64: Range[Integer]
 
       def self?.run: (IO | StringIO input, IO | StringIO output) -> void
       def self?.respond: (String line) -> Hash[Symbol, untyped]

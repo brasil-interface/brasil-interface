@@ -1,0 +1,13 @@
+module BrasilInterface
+  module Freight
+    type row = [String, String, String, String, String, String, String, String]
+
+    private def self.metres_of: (value value) -> Integer?
+    private def metres_of: (value value) -> Integer?
+    private def self.row_for: (String date, FreightInput fields) -> row
+    private def row_for: (String date, FreightInput fields) -> row
+    FN: String
+    DISTANCE: Regexp
+    CENT: Integer
+  end
+end

@@ -197,6 +197,8 @@ const DOMAIN_TITLE_ES: Record<string, string> = {
   mdfeKey: 'Clave de acceso MDF-e',
   rg: 'RG (registro general)',
   licensePlate: 'Placa de vehículo',
+  freight: 'Piso mínimo de flete',
+  court: 'Tribunales por código CNJ',
   legalDeadline: 'Plazos procesales',
   rent: 'Alquiler',
   testPerson: 'Persona de prueba',

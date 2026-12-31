@@ -1,0 +1,61 @@
+[
+  {
+    "id": "court.get",
+    "domain": "court",
+    "op": "get",
+    "family": "legal-and-registries",
+    "kind": "lookup",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "official",
+    "sourceStatus": "read",
+    "sources": [
+      "cnj-res-65-2008-compilada",
+      "cnj-tribunais"
+    ],
+    "note": "Name and acronym of the court of a J.TR code; none for an unknown code."
+  },
+  {
+    "id": "court.isValid",
+    "domain": "court",
+    "op": "isValid",
+    "family": "legal-and-registries",
+    "kind": "predicate",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "official",
+    "sourceStatus": "read",
+    "sources": [
+      "cnj-res-65-2008-compilada"
+    ],
+    "note": "Whether a J.TR code is one of the 107 in the CNJ table."
+  },
+  {
+    "id": "court.list",
+    "domain": "court",
+    "op": "list",
+    "family": "legal-and-registries",
+    "kind": "list",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "official",
+    "sourceStatus": "read",
+    "sources": [
+      "cnj-res-65-2008-compilada",
+      "cnj-tribunais"
+    ],
+    "note": "The 107 courts and bodies, in code order."
+  }
+]

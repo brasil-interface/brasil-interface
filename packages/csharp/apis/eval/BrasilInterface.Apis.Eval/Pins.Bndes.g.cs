@@ -9,10 +9,10 @@ namespace BrasilInterface.Apis.Eval;
 
 // Signature pins: each delegate matches one public method of the library, so a drift in the
 // library fails to compile here.
-internal delegate Task<DatasetPage> PinBndesSearchDatasets(DatasetSearchQuery? query);
-internal delegate Task<DatasetPage> PinBndesSearchDatasetsWithOptions(DatasetSearchQuery? query, ClientOptions? options);
-internal delegate Task<Dataset?> PinBndesGetDataset(string? name);
-internal delegate Task<Dataset?> PinBndesGetDatasetWithOptions(string? name, ClientOptions? options);
+internal delegate Task<BndesDatasetPage> PinBndesSearchDatasets(BndesDatasetSearchQuery? query);
+internal delegate Task<BndesDatasetPage> PinBndesSearchDatasetsWithOptions(BndesDatasetSearchQuery? query, ClientOptions? options);
+internal delegate Task<BndesDataset?> PinBndesGetDataset(string? name);
+internal delegate Task<BndesDataset?> PinBndesGetDatasetWithOptions(string? name, ClientOptions? options);
 
 internal static partial class Pins
 {

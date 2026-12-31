@@ -8,6 +8,7 @@ module BrasilInterface
   end
 end
 
+require_relative "registry/aneel"
 require_relative "registry/bcb_focus"
 require_relative "registry/bcb_ptax"
 require_relative "registry/bcb_rates"

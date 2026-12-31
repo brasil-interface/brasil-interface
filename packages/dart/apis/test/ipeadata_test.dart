@@ -29,6 +29,28 @@ Future<void> _expectUpstream(
 }
 
 void main() {
+  test('zeros inside a number take no time', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(server.close);
+    final number = '1.${'0' * 60000}1';
+    server.listen((req) {
+      req.response
+        ..headers.contentType = ContentType.json
+        ..write(
+          '{"value":[{"SERCODIGO":"S","VALDATA":"1980-01-01",'
+          '"VALVALOR":${number}00,"NIVNOME":"","TERCODIGO":""}]}',
+        );
+      unawaited(req.response.close());
+    });
+    final watch = Stopwatch()..start();
+    final rows = await ipeadata.getValues(
+      'S',
+      baseUrl: 'http://127.0.0.1:${server.port}',
+    );
+    expect(rows.single.value, number);
+    expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
+  });
+
   test('encodes quotes and expands scientific notation', () async {
     final seen = <String>[];
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);

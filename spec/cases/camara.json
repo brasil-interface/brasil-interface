@@ -88,6 +88,31 @@
    "tags": []
   },
   {
+   "id": "camara.getBill.0004",
+   "fn": "camara.getBill",
+   "args": [
+    2196833
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "camara.R7"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "camara.R7"
+   },
+   "fixture": "negative-zero-bill-year-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
    "id": "camara.getDeputy.0001",
    "fn": "camara.getDeputy",
    "args": [
@@ -231,6 +256,31 @@
    },
    "fixture": "sem-requisicao",
    "tags": []
+  },
+  {
+   "id": "camara.getDeputy.0006",
+   "fn": "camara.getDeputy",
+   "args": [
+    204554
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "camara.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "camara.R6"
+   },
+   "fixture": "negative-zero-deputy-legislature-synthetic",
+   "tags": [
+    "network"
+   ]
   },
   {
    "id": "camara.listBills.0001",
@@ -1934,6 +1984,60 @@
    }
   },
   {
+   "id": "camara.listBills.0016",
+   "fn": "camara.listBills",
+   "args": [
+    "PEC",
+    2023,
+    1
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "camara.R7"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "camara.R7"
+   },
+   "fixture": "negative-zero-bill-number-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "camara.listBills.0017",
+   "fn": "camara.listBills",
+   "args": [
+    "PEC",
+    2023,
+    1
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "camara.R7"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "camara.R7"
+   },
+   "fixture": "leading-zero-number-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
    "id": "camara.listDeputies.0001",
    "fn": "camara.listDeputies",
    "args": [
@@ -2201,6 +2305,31 @@
    "fixture": "sem-requisicao",
    "tags": [
     "unknown-option"
+   ]
+  },
+  {
+   "id": "camara.listDeputies.0006",
+   "fn": "camara.listDeputies",
+   "args": [
+    "RR"
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "camara.R5"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "camara.R5"
+   },
+   "fixture": "negative-zero-legislature-synthetic",
+   "tags": [
+    "network"
    ]
   }
  ]

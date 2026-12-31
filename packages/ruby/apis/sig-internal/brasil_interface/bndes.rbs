@@ -18,9 +18,9 @@ module BrasilInterface
     private def opt_whole: (String fn, untyped obj, String key) -> Integer?
     private def self.org_title: (String fn, untyped obj) -> String?
     private def org_title: (String fn, untyped obj) -> String?
-    private def self.summary_of: (String fn, untyped raw, String number_key) -> DatasetSummary
-    private def summary_of: (String fn, untyped raw, String number_key) -> DatasetSummary
-    private def self.resource_of: (String fn, untyped raw, String number_key) -> DatasetResource
-    private def resource_of: (String fn, untyped raw, String number_key) -> DatasetResource
+    private def self.summary_of: (String fn, untyped raw, String number_key) -> BndesDatasetSummary
+    private def summary_of: (String fn, untyped raw, String number_key) -> BndesDatasetSummary
+    private def self.resource_of: (String fn, untyped raw, String number_key) -> BndesDatasetResource
+    private def resource_of: (String fn, untyped raw, String number_key) -> BndesDatasetResource
   end
 end

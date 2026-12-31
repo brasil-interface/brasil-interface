@@ -1,0 +1,1005 @@
+ 
+ (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+ new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+ 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+ })(window,document,'script','dataLayer','GTM-NHZSKTD'); 
+ {
+ "@context": "https://schema.org",
+ "@type": "Organization",
+ "url": "https://www.gov.br/receitafederal",
+ "logo": "https://www.gov.br/receitafederal/logo.png"
+ } 
+ {
+ "@context": "https://schema.org",
+ "@type": "WebSite",
+ "url": "https://www.gov.br/receitafederal",
+ "potentialAction": {
+ "@type": "SearchAction",
+ "target": "https://www.gov.br/receitafederal/search?SearchableText={search_term_string}",
+ "query-input": "required name=search_term_string"
+ }
+ } 
+ (function() {
+ var po = document.createElement('script');
+ po.async = true;
+ po.src = document.location.protocol + '//connect.facebook.net/pt_BR/all.js#xfbml=1';
+ var head = document.getElementsByTagName('head')[0];
+ head.appendChild(po);
+ }());
+ @import url(https://www.gov.br/receitafederal/portal_css/Sunburst%20Theme/resourceplone.app.jquerytools.dateinput-cachekey-134ae89c8cda66fca37068a178be531d.css); 
+ @import url(https://www.gov.br/receitafederal/portal_css/Sunburst%20Theme/jquery.autocomplete-cachekey-86b91eec23b8e9392dc93de760b069b5.css); 
+ @import url(https://www.gov.br/receitafederal/portal_css/Sunburst%20Theme/resourcecollective.pollscsscollective.polls-cachekey-a813b868a95cfa9f3107c35e3758e78a.css); 
+ @import url(https://www.gov.br/receitafederal/portal_css/Sunburst%20Theme/resourcepas.plugins.loginunicologinunico-cachekey-0db7c0a1db7d85a69832ecce91d17537.css); 
+ Tributação de 2026 — Receita Federal 
+ jQuery(function($){
+ if (typeof($.datepicker) != "undefined"){
+ $.datepicker.setDefaults(
+ jQuery.extend($.datepicker.regional['pt-BR'],
+ {dateFormat: 'dd/mm/yy'}));
+ }
+ });
+ body.userrole-authenticated .btn.btn-success.fileinput-button span:after {
+ content: "Adicionar Arquivos" !important;
+ }
+ Ir para o 
+ Conteúdo
+ 1 
+ Ir para a 
+ Página Inicial
+ 2 
+ Ir para o menu de 
+ Navegação
+ 3 
+ Ir para a 
+ Busca
+ 4 
+ Ir para o 
+ Mapa do site
+ 5 
+ Atenção! 
+ Seu navegador não pode executar javascript. Alguns recursos podem não funcionar corretamente. 
+ --> 
+ Abrir menu principal de navegação 
+ Nome do site -->
+ Receita Federal 
+ Termos mais buscados
+ Desenrola Brasil
+ mei
+ assinatura
+ enem
+ imposto de renda
+ Termos mais buscados
+ Desenrola Brasil
+ mei
+ assinatura
+ $(document).ready(function() { 
+ $('#searchtext-label button').appendTo(".aa-InputWrapperPrefix");
+ $('#searchtext-label').remove();
+ });
+ Assuntos 
+ Catálogo de Serviços
+ Notícias
+ Todas as notícias
+ Arrecadação e Cobrança
+ Cidadania Fiscal
+ Combate ao contrabando
+ Combate à corrupção
+ Combate à sonegação
+ Institucional
+ Serviços
+ Tributação
+ • Acordos, Pagamentos e Parcelamentos
+ Consultar dívidas e pendências
+ Pagar impostos
+ Alterar pagamentos
+ Consultar pagamentos
+ Parcelar dívidas
+ Consultar parcelamentos
+ Fazer acordo de transação
+ Revisar débitos e pendências
+ • Aduana e Comércio Exterior
+ Acessar o portal Aduana e Comércio Exterior
+ Acessar sistemas aduaneiros
+ AFRMM - Adicional ao Frete para Renovação da Marinha Mercante
+ Bagagem
+ Carga
+ Despachante Aduaneiro e Ajudante Despachante Aduaneiro
+ e-DMOV - Declaração de Movimentação Internacional de Valores
+ Exportação
+ Habilitação para Operar no Comércio Exterior
+ Importação
+ OEA - Operador Econômico Autorizado
+ Obter laudo pericial de mercadoria importada ou exportada
+ Recof
+ Remessa Expressa e Postal
+ Trânsito Aduaneiro
+ Regimes Aduaneiros Especiais
+ • Agenda Tributária
+ 2027
+ • Auditorias Fiscais
+ Consultar procedimentos fiscais
+ Responder notificações
+ Obter laudo fiscal
+ • Cadastros e Registros Especiais
+ Cidadão (CPF/CAEPF)
+ Pessoa Jurídica (CNPJ)
+ Imóvel Rural
+ Obra de Construção Civil
+ Grandes Contribuintes
+ Registros Especiais
+ • Certidões e Atestados
+ Consultar certidões emitidas
+ Emitir certidão
+ Anular certidão
+ Obter atestado fiscal
+ • Comunicações Eletrônicas
+ Compartilhar dados fiscais
+ Consultar correio eletrônico
+ Consultar editais e ADEs
+ Optar pelo DTE
+ • Declarações e Escriturações
+ Consultar informações
+ Entregar escrituração
+ Entregar declaração
+ Entregar documentos de malha
+ Cancelar declaração
+ Obter cópias de declarações
+ Simular cálculos
+ • Defesas e Recursos
+ • Interpretação da Legislação e Diálogo com Contribuinte
+ Consultar normas da RFB
+ Consultar soluções da RFB
+ Formalizar consulta de NCM
+ Formalizar consulta da legislação
+ • Isenções e Regimes Especiais
+ • Processos Digitais
+ Consultar processos
+ Juntar documentos a processo
+ Validar e assinar documentos
+ • Procurações (Autorizações de Acesso)
+ Cadastrar ou cancelar procuração
+ Restringir procuração
+ • Restituições e Compensações
+ Consultar restituição
+ Obter restituição
+ Compensar impostos
+ • Reforma Tributária
+ Aderir ao Piloto da Reforma Tributária da Contribuição sobre Bens e Serviços (CBS)
+ Emitir Nota Fiscal de Serviço Eletrônica (NFS-e)
+ Consultar Nota Fiscal de Serviço Eletrônica (NFS-e)
+ Escolher Regime de Apuração de IBS e CBS
+ Utilizar créditos de PIS/Pasep e Cofins para compensar a CBS
+ Apresentar Manifestação Técnica de Conformidade sobre IBS e CBS na Receita Federal
+ • Serviços para Conveniados e Parceiros
+ Estados e Municípios
+ Rede Arrecadadora
+ Casa da Moeda
+ Outras Entidades
+ Taxas de Juros
+ Mais Orientações Aduaneiras
+ Portal Aduana e Comércio Exterior
+ Atendimento via e-CAC
+ Classificação Fiscal de Mercadorias
+ Controle de Carga e Trânsito (CCT)
+ Como Importar ou Exportar
+ Compras Internacionais
+ Guia do Viajante
+ Exportação
+ Importação
+ Intervenientes no Comércio Exterior
+ Manuais Aduaneiros
+ Operador Econômico Autorizado (OEA)
+ Regimes Aduaneiros Especiais
+ Remessas Internacionais
+ Serviços - Aduana
+ Siscomex
+ Notícias Aduaneiras
+ Mais Orientações Tributárias
+ Benefícios Fiscais
+ Cadastros
+ Cobranças e Intimações
+ Controles Fiscais Especiais
+ CPF
+ Construção Civil
+ Declarações e Demonstrativos
+ Empresas e Negócios
+ Fiscalização
+ Julgamento Administrativo
+ Leilão e Doação
+ Pagamentos e Parcelamentos
+ Processos Digitais
+ Restituição, Ressarcimento, Reembolso e Compensação
+ Senhas de acesso
+ Sigilo Fiscal
+ Transação Tributária
+ Tributos
+ Acesso à Informação 
+ Institucional
+ Estrutura
+ Quem é Quem
+ Cadeia de Valor
+ Competências
+ História da Receita Federal
+ Planejamento Estratégico
+ Relações Internacionais
+ Ações e Programas
+ Ações, Atividades, Obras, Programas e Projetos
+ Governança
+ Carta de Serviços
+ Cidadania Fiscal
+ Confia
+ CNPJ
+ Devedor Contumaz
+ É Golpe?
+ Isenções e Outros Benefícios
+ Operador Econômico Autorizado
+ Painel Receita
+ Prêmio de Criatividade e Inovação (PCI)
+ Receita Sintonia
+ Reforma Tributária do Consumo
+ Remessa Conforme
+ Participação Social
+ Audiências e Consultas Públicas
+ Conselhos e Órgãos Colegiados
+ Congressos
+ Ouvidoria
+ Auditorias
+ Convênios e Transferências
+ Receitas e Despesas
+ Licitações, Contratos e Chamamentos Públicos
+ Avisos de Edital de Leilao
+ Contratos
+ Licitações
+ Anexos
+ Chamamentos Públicos
+ Servidores
+ Concursos Públicos
+ Serviço de Informação ao Cidadão (SIC)
+ Relatórios
+ Autoridade de Monitoramento
+ Perguntas Frequentes
+ Benefícios Fiscais
+ Cadastros
+ Compartilhamento de Dados
+ Concursos Públicos
+ CAFIR e CNIR
+ Construção Civil
+ Declaração de Serviços Médicos e de Saúde
+ Imposto de Renda
+ Isenção para compra de carro
+ Piloto da Reforma Tributária do Consumo
+ Programa Nacional de Apoio às Microempresas e Empresas de Pequeno Porte
+ Receita de Consenso
+ Serviços Digitais
+ Transação Tributária
+ Sped
+ Dados Abertos
+ Sanções Administrativas
+ Decisões de Processo Administrativo de Responsabilização
+ Notificações e Intimações em Processo Administrativo de Responsabilização
+ Privacidade e Proteção de Dados
+ Boas Práticas
+ Encarregado
+ Relatórios de Auditoria
+ Termo de Uso e Política de Privacidade
+ Legislação e Jurisprudência
+ Legislação
+ Jurisprudência
+ Processos Seletivos
+ Canais de Atendimento 
+ Digital
+ Portal e-CAC
+ Presencial
+ E-mail
+ Online (Chat)
+ Fale Conosco
+ Conveniados
+ Alfândegas
+ Imprensa
+ Ouvidoria
+ Centrais de Conteúdo 
+ Atas e Pautas
+ Comitê Gestor do Programa de Produtividade da Receita Federal
+ Turmas Recursais - Atas e Pautas de Julgamento
+ Câmaras Recursais – Atas e Pautas de Julgamento
+ Comitê de Governança Institucional
+ Editais
+ Editais Eletrônicos
+ Transação Tributária
+ Notificações e Intimações em Processo Administrativo de Responsabilização (PAR)
+ Formulários
+ Cadastros
+ Certidões
+ Comércio Exterior
+ Declarações
+ Regimes Especiais
+ Outros Processos
+ Modelos de Documentos
+ Reforma Tributária
+ Imagens
+ Fotos do IV Congresso de Direito Tributário e Aduaneiro
+ Planilhas
+ Painéis
+ Aduana e Comércio Exterior
+ Arrecadação e Cobrança
+ Benefícios Fiscais
+ Cadastros
+ Conformidade
+ Fiscalização
+ Programas e Aplicativos
+ Apps para Celular e Tablet
+ Programas de Declaração
+ Programas do SPED
+ Restituição e Compensação
+ Receitanet
+ Validador de arquivos
+ Publicações
+ Acordos de Cooperação
+ Apresentações
+ Documentos
+ eBooks
+ Estudos Tributários e Aduaneiros
+ Cartilhas e Folhetos
+ Guias e Roteiros
+ Manuais
+ Materiais Didáticos
+ Modelos de Documentos
+ Passo a Passos
+ Perguntas e Respostas
+ Relatórios
+ Representações Fiscais
+ Revistas
+ Redes Sociais
+ Vídeos
+ É golpe?
+ Concurso Público
+ Sinter
+ TV Receita Federal
+ Histórias de Trabalho
+ Portais Relacionados 
+ Empresas e Negócios
+ ENAT
+ eSocial
+ ITR Orientações para celebração de convênios
+ Nota Fiscal de Serviço Eletrônica (NFS-e)
+ Nota Fiscal Eletrônica
+ Nota Fiscal Eletrônica do Ouro (NF-e Ouro)
+ Portal CNIR
+ Procuradoria da Fazenda (PGFN)
+ Registrato
+ Simples Nacional
+ Sinter
+ Siscomex
+ Sped
+ Vice-Presidência Regional da OMA para as Américas e o Caribe
+ Sobre
+ Vice-Presidência Regional
+ Membros
+ Oficina Regional de Fortalecimento de Capacidades
+ Agenda e eventos
+ Documentos e publicações
+ Contato
+ Galeria
+ Notícias da OMA
+ teste
+ Galeria
+ Serviços 
+ Catálogo de Serviços da Receita Federal
+ Serviços de A a Z
+ Composição 
+ GOV.BR 
+ Serviços 
+ Buscar serviços por 
+ Categorias 
+ Órgãos 
+ Estados 
+ Serviços por público alvo 
+ Cidadãos 
+ Empresas 
+ Órgãos e Entidades Públicas 
+ Demais segmentos (ONGs, organizações sociais, etc) 
+ Servidor Público 
+ Temas em Destaque 
+ Orçamento Nacional 
+ Redes de Atendimento da Administração Pública Federal 
+ Proteção de Dados Pessoais 
+ Serviços para Imigrantes 
+ Política e Orçamento Educacionais 
+ Educação Profissional e Tecnológica 
+ Educação Profissional para Jovens e Adultos 
+ Trabalho e Emprego 
+ Serviços para Pessoas com Deficiência 
+ Combate à Discriminação Racial 
+ Política de Proteção Social 
+ Política para Mulheres 
+ Saúde Reprodutiva da Mulher 
+ Cuidados na Primeira Infância 
+ Habitação Popular 
+ Controle de Poluição e Resíduos Sólidos 
+ Notícias 
+ Saúde 
+ Agricultura e Pecuária 
+ Cidadania e Assistência Social 
+ Ciência e Tecnologia 
+ Comunicação 
+ Cultura e Esporte 
+ Economia e Gestão Pública 
+ Educação e Pesquisa 
+ Energia 
+ Forças Armadas e Defesa Civil 
+ Infraestrutura 
+ Justiça e Segurança 
+ Meio Ambiente 
+ Trabalho e Previdência 
+ FGTS 
+ Direitos do Trabalhador 
+ Turismo 
+ Direitos do Viajante 
+ Viaje o Brasil 
+ Galeria de Aplicativos 
+ Acompanhe o Planalto 
+ Navegação 
+ Acessibilidade 
+ Mapa do Site 
+ Termo de Uso e Aviso de Privacidade 
+ Consultar minhas solicitações 
+ Órgãos do Governo 
+ Por dentro do Gov.br 
+ Dúvidas Frequentes em relação ao Portal gov.br 
+ Dúvidas Frequentes da conta gov.br 
+ Ajuda para Navegar o Portal 
+ Conheça os elementos do Portal 
+ Política de e-participação 
+ Termos de Uso 
+ Governo Digital 
+ Guia de Edição de Serviços do Portal Gov.br 
+ Canais do Executivo Federal 
+ Dados da Administração Pública Federal 
+ Dados Abertos 
+ Painel Estatístico de Pessoal 
+ Painel de Compras da Administração Pública Federal 
+ Acesso à Informação 
+ Empresas e Negócios 
+ Links Úteis 
+ Órgãos do Governo 
+ -->
+ Galeria de Aplicativos 
+ Participe 
+ Órgãos do Governo 
+ Galeria de Aplicativos 
+ Legislação 
+ Acesso à Informação 
+ Participe 
+ Ajude a melhorar o gov.br 
+ Redes sociais 
+ Facebook 
+ Instagram 
+ Linkedin 
+ Twitter 
+ YouTube 
+ Você está aqui: 
+ Página Inicial 
+ Assuntos 
+ Meu Imposto de Renda 
+ Tabelas 
+ Tributação de 2026 
+ --> 
+ {"@context": "http://schema.org", "itemListElement": [{"position": 1, "@type": "ListItem", "item": "https://www.gov.br/receitafederal/pt-br/assuntos", "name": "Assuntos"}, {"position": 2, "@type": "ListItem", "item": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda", "name": "Meu Imposto de Renda"}, {"position": 3, "@type": "ListItem", "item": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas", "name": "Tabelas"}, {"position": 4, "@type": "ListItem", "item": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026", "name": "Tributa\u00e7\u00e3o de 2026"}], "@type": "BreadcrumbList"} 
+ Info 
+ Tributação de 2026 
+ Tabelas de incidência e deduções para cálculo do imposto sobre a renda das pessoas físicas (IRPF) em 2026. 
+ Compartilhe: 
+ Compartilhe por Facebook 
+ Compartilhe por Twitter 
+ Compartilhe por LinkedIn 
+ Compartilhe por WhatsApp 
+ link para Copiar para área de transferência 
+ new ClipboardJS('.link-clipboard', {
+ text: function(trigger) {
+ return trigger.getAttribute('href');
+ }
+ });
+ Publicado em 
+ 12/09/2025 14h49 
+ Atualizado em 
+ 27/04/2026 17h14 
+ Incidência Mensal 
+ Tabela de Incidência Mensal 
+ A partir de janeiro de 2026. 
+ Base de cálculo Alíquota Dedução 
+ Até R$ 2.428,80 
+ - 
+ - 
+ De R$ 2.428,81 até R$ 2.826,65 
+ 7,5% 
+ R$ 182,16 
+ De R$ 2.826,66 até R$ 3.751,05 
+ 15,0% 
+ R$ 394,16 
+ De R$ 3.751,06 até R$ 4.664,68 
+ 22,5% 
+ R$ 675,49 
+ Acima de R$ 4.664,68 
+ 27,5% 
+ R$ 908,73 
+ Rendimentos previdenciários isentos para maiores de 65 anos: R$ 1.903,98 Dedução mensal por dependente: R$ 189,59 Limite mensal de desconto simplificado: R$ 607,20 
+ Lei nº 15.191, de 11 de agosto de 2025 
+ Tabela de Redução Mensal 
+ A partir janeiro de 2026. 
+ Rendimentos Tributáveis Redução do Imposto 
+ até R$ 5.000,00 
+ até R$ 312,89 de modo que o imposto devido seja zero 
+ de R$ 5.000,01 até R$ 7.350,00 
+ R$ 978,62 - (0,133145 x rendimentos tributáveis sujeitos à incidência mensal) de modo que a redução do imposto seja decrescente linearmente até zerar para rendimentos a partir de R$ 7.350,00 
+ Lei nº 15.270, de 26 de novembro de 2025 
+ Entenda!   Veja exemplos de aplicação da tabela de redução . 
+ Incidência Anual 
+ Tabela de Incidência Anual 
+ A partir do exercício 2027 (ano-calendário 2026). 
+ Base de cálculo Alíquota Dedução 
+ Até R$ 29.145,60 
+ - 
+ - 
+ De R$ 29.145,61 até R$ 33.919,80 
+ 7,5% 
+ R$ 2.185,92 
+ De R$ 33.919,81 até R$ 45.012,60 
+ 15,0% 
+ R$ 4.729,91 
+ De R$ 45.012,61 até R$ 55.976,16 
+ 22,5% 
+ R$ 8.105,85 
+ Acima de R$ 55.976,16 
+ 27,5% 
+ R$ 10.904,66 
+ Dedução anual por dependente: R$ 2.275,08 Limite anual de despesa com instrução: R$ 3.561,50 Limite anual de desconto simplificado: R$ 17.640,00 
+ Tabela de Redução Anual 
+ A partir do exercício 2027 (ane-calendário 2026). 
+ Rendimentos Tributáveis Redução do Imposto 
+ até R$ 60.000,00 
+ até R$ 2.694,15 de modo que o imposto devido seja zero 
+ de R$ 60.000,01 até R$ 88.200,00 
+ R$ 8.429,73 - (0,095575 x rendimentos tributáveis sujeitos ao ajuste anual) de modo que a redução do imposto seja decrescente linearmente até zerar para rendimentos a partir deR$ 88.200,00 
+ Lei nº 15.270, de 26 de novembro de 2025 
+ Entenda!   Veja exemplos de aplicação da tabela de redução . 
+ Rendimentos de Capital 
+ Fundos de longo prazo e aplicações de renda fixa em geral. 
+ Alíquota Prazo 
+ 22,5% 
+ até 180 dias 
+ 20,0% 
+ de 180 a 360 dias 
+ 17,5% 
+ de 361 a 720 dias 
+ 15,0% 
+ acima de 720 dias 
+ Fundos de curto prazo 
+ Alíquota Prazo 
+ 22,5% 
+ até 180 dias 
+ 20,0% 
+ acima de 180 dias 
+ Fundos de ações 
+ 15% 
+ Aplicações em renda variável 
+ 0,005% 
+ Participação nos Lucros ou Resultados 
+ A partir de maio de 2025 
+ PLR anual Alíquota Dedução 
+ De R$ 0,00 a R$ 8.214,40 
+ - 
+ - 
+ De R$ 8.214,41 a R$ 9.922,28 
+ 7,5% 
+ R$ 616,08 
+ De R$ 9.922,29 a R$ 13.167,00 
+ 15,0% 
+ R$ 1.360,25 
+ De R$ 13.167,01 a R$ 16.380,38 
+ 22,5% 
+ R$ 2.347,78 
+ Acima de R$ 16.380,38 
+ 27,5% 
+ R$ 3.166,80 
+ De janeiro a abril de 2025 
+ PLR anual Alíquota Dedução 
+ De R$ 0,00 a R$ 7.640,80 
+ - 
+ - 
+ De R$ 7.640,81 a R$ 9.922,28 
+ 7,5% 
+ R$ 573,06 
+ De R$ 9.922,29 a R$ 13.167,00 
+ 15,0% 
+ R$ 1.317,23 
+ De R$ 13.167,01 a R$ 16.380,38 
+ 22,5% 
+ R$ 2.304,76 
+ Acima de R$ 16.380,38 
+ 27,5% 
+ R$ 3.123,78 
+ Remessas ao exterior 
+ Alíquota Tipo 
+ 25% 
+ rendimentos do trabalho e da prestação de serviços, pagos, creditados, entregues, empregados ou remetidos a não residentes 
+ tabela progressiva 
+ (mensal ou anual) 
+ rendimentos de aposentadoria e de pensão por morte ou invalidez 
+ não incidência 
+ rendimentos de pensão alimentícia decorrente do direito de família 
+ 15% 
+ demais rendimentos de fontes situadas no Brasil 
+ Outros rendimentos 
+ Alíquota Tipo 
+ 30% 
+ prêmios e sorteios em dinheiro 
+ 20% 
+ prêmios e sorteios sob a forma de bens e serviços 
+ 15% 
+ prêmios líquidos obtidos em apostas na loteria de apostas de quota fixa de que trata o art. 31 da Lei nº 14.790, de 2023 
+ 1,5% 
+ serviços de propaganda e remuneração de serviços profissionais 
+ Compartilhe: 
+ Compartilhe por Facebook 
+ Compartilhe por Twitter 
+ Compartilhe por LinkedIn 
+ Compartilhe por WhatsApp 
+ link para Copiar para área de transferência 
+ new ClipboardJS('.link-clipboard', {
+ text: function(trigger) {
+ return trigger.getAttribute('href');
+ }
+ });
+ -->
+ Assuntos 
+ Catálogo de Serviços
+ Notícias
+ Todas as notícias
+ Arrecadação e Cobrança
+ Cidadania Fiscal
+ Combate ao contrabando
+ Combate à corrupção
+ Combate à sonegação
+ Institucional
+ Serviços
+ Tributação
+ • Acordos, Pagamentos e Parcelamentos
+ Consultar dívidas e pendências
+ Pagar impostos
+ Alterar pagamentos
+ Consultar pagamentos
+ Parcelar dívidas
+ Consultar parcelamentos
+ Fazer acordo de transação
+ Revisar débitos e pendências
+ • Aduana e Comércio Exterior
+ Acessar o portal Aduana e Comércio Exterior
+ Acessar sistemas aduaneiros
+ AFRMM - Adicional ao Frete para Renovação da Marinha Mercante
+ Bagagem
+ Carga
+ Despachante Aduaneiro e Ajudante Despachante Aduaneiro
+ e-DMOV - Declaração de Movimentação Internacional de Valores
+ Exportação
+ Habilitação para Operar no Comércio Exterior
+ Importação
+ OEA - Operador Econômico Autorizado
+ Obter laudo pericial de mercadoria importada ou exportada
+ Recof
+ Remessa Expressa e Postal
+ Trânsito Aduaneiro
+ Regimes Aduaneiros Especiais
+ • Agenda Tributária
+ 2027
+ • Auditorias Fiscais
+ Consultar procedimentos fiscais
+ Responder notificações
+ Obter laudo fiscal
+ • Cadastros e Registros Especiais
+ Cidadão (CPF/CAEPF)
+ Pessoa Jurídica (CNPJ)
+ Imóvel Rural
+ Obra de Construção Civil
+ Grandes Contribuintes
+ Registros Especiais
+ • Certidões e Atestados
+ Consultar certidões emitidas
+ Emitir certidão
+ Anular certidão
+ Obter atestado fiscal
+ • Comunicações Eletrônicas
+ Compartilhar dados fiscais
+ Consultar correio eletrônico
+ Consultar editais e ADEs
+ Optar pelo DTE
+ • Declarações e Escriturações
+ Consultar informações
+ Entregar escrituração
+ Entregar declaração
+ Entregar documentos de malha
+ Cancelar declaração
+ Obter cópias de declarações
+ Simular cálculos
+ • Defesas e Recursos
+ • Interpretação da Legislação e Diálogo com Contribuinte
+ Consultar normas da RFB
+ Consultar soluções da RFB
+ Formalizar consulta de NCM
+ Formalizar consulta da legislação
+ • Isenções e Regimes Especiais
+ • Processos Digitais
+ Consultar processos
+ Juntar documentos a processo
+ Validar e assinar documentos
+ • Procurações (Autorizações de Acesso)
+ Cadastrar ou cancelar procuração
+ Restringir procuração
+ • Restituições e Compensações
+ Consultar restituição
+ Obter restituição
+ Compensar impostos
+ • Reforma Tributária
+ Aderir ao Piloto da Reforma Tributária da Contribuição sobre Bens e Serviços (CBS)
+ Emitir Nota Fiscal de Serviço Eletrônica (NFS-e)
+ Consultar Nota Fiscal de Serviço Eletrônica (NFS-e)
+ Escolher Regime de Apuração de IBS e CBS
+ Utilizar créditos de PIS/Pasep e Cofins para compensar a CBS
+ Apresentar Manifestação Técnica de Conformidade sobre IBS e CBS na Receita Federal
+ • Serviços para Conveniados e Parceiros
+ Estados e Municípios
+ Rede Arrecadadora
+ Casa da Moeda
+ Outras Entidades
+ Taxas de Juros
+ Mais Orientações Aduaneiras
+ Portal Aduana e Comércio Exterior
+ Atendimento via e-CAC
+ Classificação Fiscal de Mercadorias
+ Controle de Carga e Trânsito (CCT)
+ Como Importar ou Exportar
+ Compras Internacionais
+ Guia do Viajante
+ Exportação
+ Importação
+ Intervenientes no Comércio Exterior
+ Manuais Aduaneiros
+ Operador Econômico Autorizado (OEA)
+ Regimes Aduaneiros Especiais
+ Remessas Internacionais
+ Serviços - Aduana
+ Siscomex
+ Notícias Aduaneiras
+ Mais Orientações Tributárias
+ Benefícios Fiscais
+ Cadastros
+ Cobranças e Intimações
+ Controles Fiscais Especiais
+ CPF
+ Construção Civil
+ Declarações e Demonstrativos
+ Empresas e Negócios
+ Fiscalização
+ Julgamento Administrativo
+ Leilão e Doação
+ Pagamentos e Parcelamentos
+ Processos Digitais
+ Restituição, Ressarcimento, Reembolso e Compensação
+ Senhas de acesso
+ Sigilo Fiscal
+ Transação Tributária
+ Tributos
+ Acesso à Informação 
+ Institucional
+ Estrutura
+ Quem é Quem
+ Cadeia de Valor
+ Competências
+ História da Receita Federal
+ Planejamento Estratégico
+ Relações Internacionais
+ Ações e Programas
+ Ações, Atividades, Obras, Programas e Projetos
+ Governança
+ Carta de Serviços
+ Cidadania Fiscal
+ Confia
+ CNPJ
+ Devedor Contumaz
+ É Golpe?
+ Isenções e Outros Benefícios
+ Operador Econômico Autorizado
+ Painel Receita
+ Prêmio de Criatividade e Inovação (PCI)
+ Receita Sintonia
+ Reforma Tributária do Consumo
+ Remessa Conforme
+ Participação Social
+ Audiências e Consultas Públicas
+ Conselhos e Órgãos Colegiados
+ Congressos
+ Ouvidoria
+ Auditorias
+ Convênios e Transferências
+ Receitas e Despesas
+ Licitações, Contratos e Chamamentos Públicos
+ Avisos de Edital de Leilao
+ Contratos
+ Licitações
+ Anexos
+ Chamamentos Públicos
+ Servidores
+ Concursos Públicos
+ Serviço de Informação ao Cidadão (SIC)
+ Relatórios
+ Autoridade de Monitoramento
+ Perguntas Frequentes
+ Benefícios Fiscais
+ Cadastros
+ Compartilhamento de Dados
+ Concursos Públicos
+ CAFIR e CNIR
+ Construção Civil
+ Declaração de Serviços Médicos e de Saúde
+ Imposto de Renda
+ Isenção para compra de carro
+ Piloto da Reforma Tributária do Consumo
+ Programa Nacional de Apoio às Microempresas e Empresas de Pequeno Porte
+ Receita de Consenso
+ Serviços Digitais
+ Transação Tributária
+ Sped
+ Dados Abertos
+ Sanções Administrativas
+ Decisões de Processo Administrativo de Responsabilização
+ Notificações e Intimações em Processo Administrativo de Responsabilização
+ Privacidade e Proteção de Dados
+ Boas Práticas
+ Encarregado
+ Relatórios de Auditoria
+ Termo de Uso e Política de Privacidade
+ Legislação e Jurisprudência
+ Legislação
+ Jurisprudência
+ Processos Seletivos
+ Canais de Atendimento 
+ Digital
+ Portal e-CAC
+ Presencial
+ E-mail
+ Online (Chat)
+ Fale Conosco
+ Conveniados
+ Alfândegas
+ Imprensa
+ Ouvidoria
+ Centrais de Conteúdo 
+ Atas e Pautas
+ Comitê Gestor do Programa de Produtividade da Receita Federal
+ Turmas Recursais - Atas e Pautas de Julgamento
+ Câmaras Recursais – Atas e Pautas de Julgamento
+ Comitê de Governança Institucional
+ Editais
+ Editais Eletrônicos
+ Transação Tributária
+ Notificações e Intimações em Processo Administrativo de Responsabilização (PAR)
+ Formulários
+ Cadastros
+ Certidões
+ Comércio Exterior
+ Declarações
+ Regimes Especiais
+ Outros Processos
+ Modelos de Documentos
+ Reforma Tributária
+ Imagens
+ Fotos do IV Congresso de Direito Tributário e Aduaneiro
+ Planilhas
+ Painéis
+ Aduana e Comércio Exterior
+ Arrecadação e Cobrança
+ Benefícios Fiscais
+ Cadastros
+ Conformidade
+ Fiscalização
+ Programas e Aplicativos
+ Apps para Celular e Tablet
+ Programas de Declaração
+ Programas do SPED
+ Restituição e Compensação
+ Receitanet
+ Validador de arquivos
+ Publicações
+ Acordos de Cooperação
+ Apresentações
+ Documentos
+ eBooks
+ Estudos Tributários e Aduaneiros
+ Cartilhas e Folhetos
+ Guias e Roteiros
+ Manuais
+ Materiais Didáticos
+ Modelos de Documentos
+ Passo a Passos
+ Perguntas e Respostas
+ Relatórios
+ Representações Fiscais
+ Revistas
+ Redes Sociais
+ Vídeos
+ É golpe?
+ Concurso Público
+ Sinter
+ TV Receita Federal
+ Histórias de Trabalho
+ Portais Relacionados 
+ Empresas e Negócios
+ ENAT
+ eSocial
+ ITR Orientações para celebração de convênios
+ Nota Fiscal de Serviço Eletrônica (NFS-e)
+ Nota Fiscal Eletrônica
+ Nota Fiscal Eletrônica do Ouro (NF-e Ouro)
+ Portal CNIR
+ Procuradoria da Fazenda (PGFN)
+ Registrato
+ Simples Nacional
+ Sinter
+ Siscomex
+ Sped
+ Vice-Presidência Regional da OMA para as Américas e o Caribe
+ Sobre
+ Vice-Presidência Regional
+ Membros
+ Oficina Regional de Fortalecimento de Capacidades
+ Agenda e eventos
+ Documentos e publicações
+ Contato
+ Galeria
+ Notícias da OMA
+ teste
+ Galeria
+ Serviços 
+ Catálogo de Serviços da Receita Federal
+ Serviços de A a Z
+ Composição 
+ -->
+ Redefinir Cookies 
+ Redes sociais 
+ Facebook 
+ Instagram 
+ Linkedin 
+ Twitter 
+ YouTube 
+ Acesso à Informação 
+ Todo o conteúdo deste site está publicado sob a licença Creative Commons Atribuição-SemDerivações 3.0 Não Adaptada .
+ Voltar ao topo da página 
+ Rejeitar 
+ Fale Agora 
+ Refazer a busca
+ Ajude a melhorar o gov.br 
+ Ao compartilhar sua opinião, você nos ajuda a identificar problemas e a melhorar a navegação para você. 
+ Agora não 
+ Responder pesquisa 
+ Não exibir esta mensagem novamente. 
+ window.onbeforeunload = null;
+ new window.VLibras.Widget('https://vlibras.gov.br/app', 'https://vlibras.gov.br/config/default_logo.json');
+ window.addEventListener('troca-contraste', function() { 
+ if ($("body").hasClass("contraste")) {
+ setCookie("contraste", "");
+ $("body").removeClass("contraste");
+ $("barra-govbr").attr('contrastActive', 'false');
+ } else {
+ setCookie("contraste", "on");
+ $("body").addClass("contraste");
+ $("barra-govbr").attr('contrastActive', 'true');
+ }
+ return false;
+ });
+ window.addEventListener('abrir-cookie-config', function() {
+ _redefinirCookies(); return false;
+ });
+ window.addEventListener('ACCESSTOKEN_ERROR', function() {
+ window.location.href = "/govbrportal/logout.html";
+ });
+ 

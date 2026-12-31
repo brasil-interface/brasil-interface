@@ -13,6 +13,7 @@ final class Pins
     public static function check(): array
     {
         return [
+            ...AneelPins::check(),
             ...BcbFocusPins::check(),
             ...BcbPtaxPins::check(),
             ...BcbRatesPins::check(),

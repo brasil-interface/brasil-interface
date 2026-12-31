@@ -25,10 +25,12 @@ pub mod cfop;
 pub mod cid10;
 pub mod class_trib;
 pub mod cnae;
+pub mod cnes_type;
 pub mod cnh;
 pub mod cno;
 pub mod cnpj;
 pub mod cns;
+pub mod court;
 pub mod cpf;
 pub mod credit_card;
 pub mod csosn;
@@ -41,6 +43,7 @@ pub mod document_scan;
 pub mod email;
 #[doc(hidden)]
 pub mod explain;
+pub mod freight;
 pub mod gtin;
 pub mod iban;
 pub mod ibs_cbs;
@@ -61,6 +64,7 @@ pub mod nfse_dps;
 pub mod nfse_key;
 pub mod number;
 pub mod passport;
+pub mod payroll;
 pub mod phone;
 pub mod pis;
 pub mod pix_automatic;
@@ -104,8 +108,14 @@ pub mod generated_class_trib_class_trib;
 #[doc(hidden)]
 pub mod generated_cnae_cnae;
 #[doc(hidden)]
+pub mod generated_cnes_type_cnes_type;
+#[doc(hidden)]
+pub mod generated_court_court;
+#[doc(hidden)]
 pub mod generated_cst_ibs_cbs_cst_ibs_cbs;
 mod generated_data;
+#[doc(hidden)]
+pub mod generated_freight_freight;
 #[doc(hidden)]
 pub mod generated_legal_nature_legal_nature;
 #[doc(hidden)]
