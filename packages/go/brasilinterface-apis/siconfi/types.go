@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/jsonnum"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/strictjson"
 )
 
 // StatementType selects the standard or simplified RREO/RGF statement (DEC-523).
@@ -106,7 +107,7 @@ func (r *reader) raw(key string) json.RawMessage {
 func (r *reader) text(key string) string {
 	raw := r.raw(key)
 	var s string
-	ok := len(raw) > 0 && raw[0] == '"' && json.Unmarshal(raw, &s) == nil
+	ok := len(raw) > 0 && raw[0] == '"' && strictjson.Unmarshal(raw, &s) == nil
 	r.ok = r.ok && ok
 	return s
 }
@@ -117,7 +118,7 @@ func (r *reader) optText(key string) *string {
 		return nil
 	}
 	var s string
-	ok := len(raw) > 0 && raw[0] == '"' && json.Unmarshal(raw, &s) == nil
+	ok := len(raw) > 0 && raw[0] == '"' && strictjson.Unmarshal(raw, &s) == nil
 	r.ok = r.ok && ok
 	return &s
 }

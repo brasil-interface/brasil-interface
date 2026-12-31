@@ -78,7 +78,7 @@ final class Pncp
         if ($reply->status === 404) {
             return null;
         }
-        $body = \json_decode($reply->body);
+        $body = Http::decode($reply->body);
         if (!$body instanceof \stdClass) {
             throw Http::upstream($fn, 'the reply has an unknown shape');
         }

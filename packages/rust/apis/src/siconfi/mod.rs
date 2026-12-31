@@ -13,7 +13,7 @@ use serde_json::value::RawValue;
 use types::{Page, RawDca, RawEntity, RawRgf, RawRreo};
 
 use crate::http::Client;
-use crate::{ApiError, ApiErrorKind, ClientOptions, text};
+use crate::{ApiError, ApiErrorKind, ClientOptions, strict_json, text};
 
 const BASE_URL: &str = "https://apidatalake.tesouro.gov.br";
 const PREFIX: &str = "/ords/siconfi/tt";
@@ -133,7 +133,7 @@ fn fetch_all(
             format!("{path}{sep}offset={offset}")
         };
         let body = client.get_body_or_404(&page_path, None, "siconfi.R9")?;
-        let page: Page = serde_json::from_str(&body).map_err(|_| {
+        let page: Page = strict_json::from_str(&body).map_err(|_| {
             ApiError::new(
                 ApiErrorKind::Upstream,
                 fn_name,

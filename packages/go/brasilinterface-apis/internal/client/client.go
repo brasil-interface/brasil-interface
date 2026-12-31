@@ -4,7 +4,6 @@ package client
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -20,6 +19,7 @@ import (
 	"unicode/utf8"
 
 	apis "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/strictjson"
 )
 
 const (
@@ -323,7 +323,7 @@ func (c *Client) Body(ctx context.Context, path string) ([]byte, error) {
 
 // Decode reads body as JSON into v. A body of another shape is upstream.
 func (c *Client) Decode(body []byte, v any) error {
-	if err := json.Unmarshal(body, v); err != nil {
+	if err := strictjson.Unmarshal(body, v); err != nil {
 		return c.Shape()
 	}
 	return nil

@@ -237,7 +237,7 @@ pub fn get_address_info_with(
     match provider {
         Provider::ViaCep => {
             let body = client.get_body(&format!("/ws/{key}/json/"), None)?;
-            if is_not_found(&client.read::<Value>(&body)?) {
+            if is_not_found(&client.read_untyped::<Value>(&body)?) {
                 return Ok(None);
             }
             client

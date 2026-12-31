@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -107,11 +108,14 @@ final class IpeadataTest {
     }
   }
 
-  /** BigDecimal needs minutes for these: its time is quadratic in the digits. */
+  /**
+   * Many rows of the longest number a reply may have (DEC-800). BigDecimal is too slow for them:
+   * its time is quadratic in the digits.
+   */
   @Test
   void expandsLongDecimalsInTime() {
-    String digits = "9".repeat(1 << 20);
-    String zeros = "0".repeat(1 << 20);
+    String digits = "9".repeat(9_998);
+    String zeros = "0".repeat(9_998);
     assertTimeoutPreemptively(
         Duration.ofSeconds(5),
         () -> {
@@ -123,14 +127,22 @@ final class IpeadataTest {
         });
   }
 
-  /** The value of a reply with this number. */
+  @Test
+  void longerNumberIsUpstream() {
+    BrasilInterfaceApiException error =
+        assertThrows(BrasilInterfaceApiException.class, () -> valueOf("0." + "9".repeat(9_999)));
+    assertEquals(ApiErrorKind.UPSTREAM, error.getKind());
+  }
+
+  /** The value in a reply of 400 rows, all with this number. */
   private static String valueOf(String number) throws Exception {
-    String payload =
-        "{\"value\":[{\"SERCODIGO\":\"S\",\"VALDATA\":\"1980-01-01\",\"VALVALOR\":"
+    String row =
+        "{\"SERCODIGO\":\"S\",\"VALDATA\":\"1980-01-01\",\"VALVALOR\":"
             + number
-            + ",\"NIVNOME\":\"\",\"TERCODIGO\":\"\"}]}";
+            + ",\"NIVNOME\":\"\",\"TERCODIGO\":\"\"}";
+    String payload = "{\"value\":[" + String.join(",", Collections.nCopies(400, row)) + "]}";
     try (LocalServer server = new LocalServer(LocalServer.reply(ok(payload)))) {
-      return Ipeadata.getValues("S", at(server)).get(0).value().orElseThrow();
+      return Ipeadata.getValues("S", at(server)).get(399).value().orElseThrow();
     }
   }
 
