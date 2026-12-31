@@ -210,6 +210,8 @@ pub fn exchange_code_with(
     let form = Form {
         authorization: Some(format!("Basic {}", STANDARD.encode(credential))),
         content_type: "application/x-www-form-urlencoded",
+        accept: "application/json",
+        soap_action: None,
         body: form_of(&[
             ("grant_type", "authorization_code"),
             ("code", &request.code),

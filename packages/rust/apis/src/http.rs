@@ -6,6 +6,7 @@ use std::thread;
 use std::time::{Duration, SystemTime};
 
 use serde::de::DeserializeOwned;
+use ureq::tls::TlsConfig;
 
 use crate::{ApiError, ApiErrorKind, ClientOptions, calendar};
 
@@ -39,6 +40,7 @@ pub struct Client {
     function: &'static str,
     base_url: String,
     agent: ureq::Agent,
+    tls: Option<TlsConfig>,
 }
 
 /// A reply that is not a 429. The body is read only when the status is 2xx or 404.
@@ -52,6 +54,9 @@ pub struct Reply {
 pub struct Form {
     pub authorization: Option<String>,
     pub content_type: &'static str,
+    pub accept: &'static str,
+    /// The `SOAPAction` header, with its quotes.
+    pub soap_action: Option<&'static str>,
     pub body: String,
 }
 
@@ -173,7 +178,17 @@ impl Client {
             function,
             base_url: base_url.strip_suffix('/').unwrap_or(&base_url).to_owned(),
             agent,
+            tls: None,
         })
+    }
+
+    /// The same client at another address, with its own TLS and no proxy.
+    pub fn secured(self, base_url: String, tls: TlsConfig) -> Self {
+        Self {
+            base_url,
+            tls: Some(tls),
+            ..self
+        }
     }
 
     /// An error of this call.
@@ -205,13 +220,24 @@ impl Client {
         max_body: u64,
     ) -> Result<Reply, (ApiError, bool)> {
         let url = format!("{}{path}", self.base_url);
-        let json = "application/json";
         let sent = match form {
-            None => self.agent.get(url).header("accept", json).call(),
+            None => self
+                .agent
+                .get(url)
+                .header("accept", "application/json")
+                .call(),
             Some(form) => {
-                let post = self.agent.post(url).header("accept", json);
+                let post = self.agent.post(url).header("accept", form.accept);
                 let post = match &form.authorization {
                     Some(value) => post.header("authorization", value),
+                    None => post,
+                };
+                let post = match form.soap_action {
+                    Some(value) => post.header("soapaction", value),
+                    None => post,
+                };
+                let post = match &self.tls {
+                    Some(tls) => post.config().tls_config(tls.clone()).proxy(None).build(),
                     None => post,
                 };
                 post.content_type(form.content_type).send(&form.body)
@@ -274,6 +300,8 @@ impl Client {
         let form = Form {
             authorization: None,
             content_type: "application/json",
+            accept: "application/json",
+            soap_action: None,
             body: body.to_owned(),
         };
         self.send(path, Some(&form), MAX_BODY)

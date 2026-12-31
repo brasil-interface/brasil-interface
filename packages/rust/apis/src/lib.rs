@@ -1,6 +1,7 @@
 //! Clients for Brazilian public APIs and services: Banco Central time series ([`bcb_sgs`]), PTAX
 //! ([`bcb_ptax`]) and Focus ([`bcb_focus`]), IBGE localities and CNAE ([`ibge`]), `BrasilAPI`
-//! ([`brasil_api`]), addresses by CEP ([`cep`]) and the gov.br login ([`govbr`]). Calls are blocking (`ureq`, C-NET-1).
+//! ([`brasil_api`]), addresses by CEP ([`cep`]), the gov.br login ([`govbr`]) and the invoices that a company received
+//! ([`received_invoice`]). Calls are blocking (`ureq`, C-NET-1).
 //!
 //! Every function has a `_with` form that takes [`ClientOptions`]:
 //!
@@ -28,6 +29,7 @@ pub mod cep;
 pub mod govbr;
 pub mod ibge;
 pub mod ipeadata;
+pub mod received_invoice;
 pub mod senado;
 pub mod siconfi;
 pub mod tcu;

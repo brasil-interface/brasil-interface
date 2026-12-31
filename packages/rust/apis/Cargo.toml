@@ -22,7 +22,10 @@ workspace = true
 [dependencies]
 aws-lc-rs = "1.20.0"
 base64 = "0.23"
+flate2 = "1"
 jsonwebtoken = { version = "12.0.0", default-features = false, features = ["aws_lc_rs"] }
+roxmltree = { version = "0.21", default-features = false, features = ["std"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.157", features = ["raw_value"] }
 ureq = "3"
