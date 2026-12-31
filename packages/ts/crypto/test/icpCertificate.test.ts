@@ -208,6 +208,20 @@ describe("icpCertificate.inspect", () => {
     }
   });
 
+  it("limits the size of all intermediates together, before it reads the certificate", async () => {
+    const atTheLimit = Array.from({ length: 8 }, () => "x".repeat(65_536));
+    await expect(inspect("not-a-pem", { intermediatesPem: atTheLimit })).rejects.toMatchObject({
+      kind: "invalid_input",
+    });
+    await expect(
+      inspect("not-a-pem", { intermediatesPem: [...atTheLimit, "x"] }),
+    ).rejects.toMatchObject({
+      kind: "invalid_argument",
+      rule: "icpCertificate.R1",
+      field: "intermediatesPem",
+    });
+  });
+
   it("handles a root over the PEM limit as a malformed one", async () => {
     const [caPem, leafPem] = makeChain(
       "20260101000000Z",

@@ -60,6 +60,18 @@ export interface IcpCertificateInfo {
 const OID_SAN = "2.5.29.17";
 const OID_KU = "2.5.29.15";
 const OID_EKU = "2.5.29.37";
+const OID_NAME_CONSTRAINTS = "2.5.29.30";
+/** The critical extensions that pkijs or this file handles (icpCertificate.R3). */
+const HANDLED_CRITICAL = new Set([
+  OID_SAN,
+  OID_KU,
+  OID_EKU,
+  "2.5.29.19", // basicConstraints
+  "2.5.29.32", // certificatePolicies
+  "2.5.29.33", // policyMappings
+  "2.5.29.36", // policyConstraints
+  "2.5.29.54", // inhibitAnyPolicy
+]);
 const OID_CLIENT_AUTH = "1.3.6.1.5.5.7.3.2";
 const OID_ICP_CPF = "2.16.76.1.3.1";
 const OID_ICP_CNPJ = "2.16.76.1.3.3";
@@ -82,6 +94,8 @@ const MAX_ISSUER_LOOKUPS = 100;
 const MAX_SIGNATURE_CHECKS = 500;
 /** icpCertificate.R1: the longest PEM text that is read. */
 const MAX_PEM_CHARS = 65_536;
+/** icpCertificate.R1: the most characters all intermediates can have together. */
+const MAX_INTERMEDIATES_CHARS = 524_288;
 
 /** ChainValidationCode of pkijs, and the codes of its basicCheck, that have a reason of their own. */
 const PKIJS_REASONS = new Map([
@@ -174,6 +188,20 @@ function breaksPathLen(path: pkijs.Certificate[]): boolean {
   return false;
 }
 
+/**
+ * An extension that pkijs does not hold the path to: a critical one it does not know, which it lets
+ * pass, or nameConstraints, which it does not compare with the directoryName and otherName of a SAN.
+ */
+function hasUnhandledExtension(path: pkijs.Certificate[]): boolean {
+  return path
+    .slice(0, -1) // the root is trusted as it is
+    .flatMap((certificate) => certificate.extensions ?? [])
+    .some(
+      ({ extnID, critical }) =>
+        extnID === OID_NAME_CONSTRAINTS || (critical && !HANDLED_CRITICAL.has(extnID)),
+    );
+}
+
 export async function inspect(
   certPem: string,
   options: IcpCertificateOptions = {},
@@ -190,13 +218,23 @@ export async function inspect(
   }
 
   const checkDate = parseNow(options.now);
+  const intermediatesPem = options.intermediatesPem ?? [];
+  if (intermediatesPem.reduce((sum, pem) => sum + pem.length, 0) > MAX_INTERMEDIATES_CHARS) {
+    throw new BrasilInterfaceCryptoError(
+      "invalid_argument",
+      "icpCertificate.inspect",
+      "intermediatesPem too long",
+      "icpCertificate.R1",
+      "intermediatesPem",
+    );
+  }
   const [cert, pkiCert] = parseCert(certPem);
   const { kind, cpf, cnpj } = extractIcpHolder(pkiCert);
   const purposes = extractPurposes(pkiCert);
   const { chainValid, failureReason } = await verifyChain(
     cert,
     pkiCert,
-    options.intermediatesPem ?? [],
+    intermediatesPem,
     options.rootsPem,
     checkDate,
     purpose,
@@ -334,7 +372,9 @@ async function verifyChain(
     if (!first?.equals(cert.raw) || !roots.some((root) => last && raws.get(root)?.equals(last))) {
       return { chainValid: false, failureReason: "unknown_root" };
     }
-    if (breaksPathLen(built)) return { chainValid: false, failureReason: "invalid_chain" };
+    if (breaksPathLen(built) || hasUnhandledExtension(built)) {
+      return { chainValid: false, failureReason: "invalid_chain" };
+    }
     for (let i = 0; i < built.length; i++) {
       const c = built[i];
       const isRoot = i === built.length - 1;
