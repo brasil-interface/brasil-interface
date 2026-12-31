@@ -104,6 +104,8 @@ public static partial class IcpCertificate
     /// <summary>icpCertificate.R1: the most characters all intermediates can have together.</summary>
     private const int MaxIntermediatesChars = 524_288;
 
+    /// <summary>Reads a certificate and checks its chain offline; revocation is not checked.</summary>
+    /// <remarks>On macOS a chain with an RSA-PSS signature is refused, as the system does not check it for .NET.</remarks>
     public static IcpCertificateInfo Inspect(string certPem, IcpCertificateOptions? options = null)
     {
         var purpose = options?.Purpose ?? CertificatePurpose.Any;

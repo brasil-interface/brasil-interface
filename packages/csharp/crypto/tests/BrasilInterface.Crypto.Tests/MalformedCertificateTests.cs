@@ -114,6 +114,7 @@ public sealed class MalformedCertificateTests
     public void ACaFromTheSystemStoreIsHeldToTheAlgorithmList()
     {
         if (OperatingSystem.IsMacOS()) return; // no CA can be added to its store from here
+        if (Environment.GetEnvironmentVariable("CI") is null) return; // it writes to the user's own store
         var weak = Read("cases/icpCertificate.json").GetProperty("cases").EnumerateArray()
             .Single(c => c.GetProperty("id").GetString() == "icpCertificate.inspect.ca_key_rsa_1024");
         var options = weak.GetProperty("options");
