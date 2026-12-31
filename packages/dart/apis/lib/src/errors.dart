@@ -20,7 +20,7 @@ enum ErrorKind {
   /// HTTP 429. Carries `retryAfter` when the reply gave one.
   rateLimited,
 
-  /// Missing or rejected key. No API here uses one.
+  /// A rejected credential: gov.br refused the client id and secret.
   auth,
 
   /// HTTP 5xx, any 3xx, another status, or a body of the wrong shape.

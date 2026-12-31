@@ -1,7 +1,7 @@
 # Copyright 2023-2026 Pietro Bondioli
 defmodule BrasilInterface.Apis.Transport do
   @moduledoc false
-  # One try of a GET over Mint (C-NET-2, C-NET-6): HTTP/1.1, passive mode, one connection per request,
+  # One try of a request over Mint (C-NET-2, C-NET-6): HTTP/1.1, passive mode, one connection per request,
   # closed after the reply in every path. One deadline covers DNS, connect, TLS, send and the reading of
   # the reply. The try runs in a process of its own, which the caller kills at the deadline (DEC-370).
   # The retries are in BrasilInterface.Apis.Http. Nothing here calls a live service.
@@ -9,8 +9,7 @@ defmodule BrasilInterface.Apis.Transport do
   alias BrasilInterface.Apis.Error
   alias BrasilInterface.Apis.Http
 
-  # DEC-340: a 2xx or 404 body is read up to this many bytes, and must be UTF-8 (DEC-341).
-  @max_body 32 * 1024 * 1024
+  @mebibyte 1024 * 1024
   # DEC-370: the kernel receive buffer of a connection (Linux doubles it). It sets the TCP window, so an 11 MiB
   # body on a 100 ms link takes 5 s with 160 KiB and 13 s with 64 KiB. It also caps the response terms one read
   # makes: without a limit 1 MB in 1-byte chunks peaks at 147 MiB, and at 160 KiB about 26 MiB.
@@ -18,9 +17,12 @@ defmodule BrasilInterface.Apis.Transport do
   # DEC-348: chars the transport refuses in a base URL, and a % not starting an escape.
   @refused ~r/["<>\\^`{|}\[\]]|%(?![0-9A-Fa-f]{2})/
 
-  @doc "One try: the reply with a 2xx, 404 or other status, or the error it ends in (C-ERR-2)."
-  @spec request(map(), String.t()) :: {:ok, map()} | {:error, Error.t()}
-  def request(client, path) do
+  @typedoc "The headers and the body of a POST."
+  @type post :: {[{String.t(), String.t()}], String.t()}
+
+  @doc "One try, a GET or the given `post`: the reply with a 2xx, 404 or other status, or the error it ends in (C-ERR-2)."
+  @spec request(map(), String.t(), post() | nil) :: {:ok, map()} | {:error, Error.t()}
+  def request(client, path, post \\ nil) do
     deadline = System.monotonic_time(:millisecond) + client.timeout
     caller = self()
     ref = make_ref()
@@ -30,7 +32,7 @@ defmodule BrasilInterface.Apis.Transport do
     {pid, mref} =
       spawn_monitor(fn ->
         watch(caller)
-        send(caller, {ref, attempt(client, path)})
+        send(caller, {ref, attempt(client, path, post)})
       end)
 
     outcome = await(pid, mref, deadline)
@@ -86,7 +88,7 @@ defmodule BrasilInterface.Apis.Transport do
   # The try: the connection, the request and the reply. It has no timeout of its own: the caller's kill at the
   # deadline ends every step, the name lookup included (request/2). The connection is closed on every path
   # (C-NET-2). A crash is not rescued, so a bug shows in the log, and the caller gets network.
-  defp attempt(client, path) do
+  defp attempt(client, path, post) do
     uri =
       client.base_url
       |> wire()
@@ -95,7 +97,7 @@ defmodule BrasilInterface.Apis.Transport do
     case connect(uri) do
       {:ok, conn} ->
         try do
-          exchange(conn, client, (uri.path || "") <> path)
+          exchange(conn, client, (uri.path || "") <> path, post)
         after
           Mint.HTTP.close(conn)
         end
@@ -139,20 +141,25 @@ defmodule BrasilInterface.Apis.Transport do
     :error, {:failed_load_cacerts, _reason} -> :error
   end
 
-  # Sends the GET and reads the reply: the status decides once its headers are in, and only a 2xx or
+  # Sends the request and reads the reply: the status decides once its headers are in, and only a 2xx or
   # 404 body is read (DEC-340). Returns the reply, or the error it ends in.
-  defp exchange(conn, client, target) do
+  defp exchange(conn, client, target, post) do
+    {method, more, body} = method(post)
+
     headers = [
       {"accept", "application/json"},
       {"connection", "close"},
-      {"user-agent", client.user_agent}
+      {"user-agent", client.user_agent} | more
     ]
 
-    case Mint.HTTP.request(conn, "GET", target, headers, nil) do
+    case Mint.HTTP.request(conn, method, target, headers, body) do
       {:ok, conn, _ref} -> read(conn, client, :waiting)
       {:error, _conn, _reason} -> {:error, network(client)}
     end
   end
+
+  defp method(nil), do: {"GET", [], nil}
+  defp method({headers, body}), do: {"POST", headers, body}
 
   # Reads until the reply is decided. A read has no timeout of its own: the caller's kill ends it.
   defp read(conn, client, state) do
@@ -212,8 +219,10 @@ defmodule BrasilInterface.Apis.Transport do
     do: {:more, state}
 
   defp response({:data, _ref, piece}, client, {:body, code, text}) do
-    if byte_size(text) + byte_size(piece) > @max_body,
-      do: {:done, {:error, broken(client, "reply body is over 32 MiB")}},
+    if byte_size(text) + byte_size(piece) > client.max_body,
+      do:
+        {:done,
+         {:error, broken(client, "reply body is over #{div(client.max_body, @mebibyte)} MiB")}},
       else: {:more, {:body, code, text <> piece}}
   end
 
