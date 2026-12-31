@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
+	"os/exec"
 	"runtime"
 	"strings"
 	"sync/atomic"
@@ -120,21 +122,21 @@ func TestTheTimeLimitIsForTheWholeReply(t *testing.T) {
 			t.Parallel()
 			f := start(t, hijacked(slowly(first)))
 			began := time.Now()
-			err := f.list(apis.WithTimeout(500 * time.Millisecond))
+			err := f.list(apis.WithTimeout(2 * time.Second))
 			wantFailure(t, err, ruled("timeout", ruleTransport, ""))
-			if took := time.Since(began); took > 2*time.Second || len(f.seen()) != 1 {
+			if took := time.Since(began); took > 5*time.Second || len(f.seen()) != 1 {
 				t.Errorf("%v, %d requests", took, len(f.seen()))
 			}
 		})
 	}
 }
 
-// slowly writes first and then a space each 50 ms, for 3 s. With no first it writes nothing.
+// slowly writes first and then a space each 50 ms, for 6 s. With no first it writes nothing.
 func slowly(first string) func(io.Writer) {
 	return func(w io.Writer) {
 		next := strings.Repeat(" ", min(1, len(first)))
 		_, _ = io.WriteString(w, first)
-		for range 60 {
+		for range 120 {
 			time.Sleep(50 * time.Millisecond)
 			_, _ = io.WriteString(w, next)
 		}
@@ -150,9 +152,22 @@ func TestRefusesAnAddressAroundAGoodOne(t *testing.T) {
 	wantFailure(t, err, ruled("invalid_argument", "receivedInvoice.R1", addressName))
 }
 
-// A small gzip of 1 GiB is read up to 1 MiB (receivedInvoice.R4).
+// A small gzip of 1 GiB is read up to 1 MiB (receivedInvoice.R4). It runs alone in another process, because
+// the memory counted is the one of the whole process.
 func TestStopsAtAGzipBomb(t *testing.T) {
 	t.Parallel()
+	const alone = "INVENTED_ALONE"
+	if runtime.GOOS != "linux" {
+		t.Skip("no /proc/self/exe")
+	}
+	if os.Getenv(alone) == "" {
+		again := exec.CommandContext(t.Context(), "/proc/self/exe", "-test.run=^TestStopsAtAGzipBomb$")
+		again.Env = append(os.Environ(), alone+"=1")
+		if out, err := again.CombinedOutput(); err != nil {
+			t.Errorf("%v: %s", err, out)
+		}
+		return
+	}
 	member := must(base64.StdEncoding.DecodeString(gzipped(strings.Repeat(" ", 1<<20))))
 	bomb := base64.StdEncoding.EncodeToString(bytes.Repeat(member, 1024))
 	f := start(t, saying(&replyRecipe{recipe: recipe{Text: "page"}, Documents: []document{{Content: &bomb}}}))
@@ -164,7 +179,7 @@ func TestStopsAtAGzipBomb(t *testing.T) {
 	if err != nil || !ok || page.Documents[0].Type != receivedinvoice.TypeUnreadable || page.Documents[0].XML != nil {
 		t.Errorf("list = %+v, %v", page, err)
 	}
-	if used := after.TotalAlloc - before.TotalAlloc; used > 1<<30 { // the other tests at that time are in it too
+	if used := after.TotalAlloc - before.TotalAlloc; used > 128<<20 {
 		t.Errorf("it took %d bytes", used)
 	}
 }

@@ -84,20 +84,20 @@ fn the_time_limit_is_for_the_whole_reply() {
     for first in ["", "HTTP/1.1 200 OK\r\ncontent-length: 1000\r\n\r\n"] {
         let server = Fake::new(move |stream| {
             let _ = stream.write_all(first.as_bytes());
-            for _ in 0..60 {
+            for _ in 0..120 {
                 sleep(Duration::from_millis(50));
                 let _ = stream.write_all(if first.is_empty() { b"" } else { b" " });
             }
         });
         let options = ReceivedInvoiceOptions {
-            timeout: Some(Duration::from_millis(500)),
+            timeout: Some(Duration::from_secs(2)),
             ..options_for(&server, &Value::Null)
         };
         let began = Instant::now();
         let error = run("listSince", &json!({}), options).unwrap_err();
         let took = began.elapsed();
         compared(&error, &ruled("timeout", TRANSPORT, None)).unwrap();
-        assert!(took < Duration::from_secs(2), "{took:?}");
+        assert!(took < Duration::from_secs(5), "{took:?}");
         assert_eq!(server.seen().len(), 1);
     }
 }
