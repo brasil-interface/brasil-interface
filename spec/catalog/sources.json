@@ -1788,6 +1788,15 @@
    "status": "read",
    "url": "https://www.nfe.fazenda.gov.br/portal/webServices.aspx?tipoConteudo=OUC/YVNWZfo=",
    "note": "Read 2026-12-31: https://www1.nfe.fazenda.gov.br/NFeDistribuicaoDFe/NFeDistribuicaoDFe.asmx. The test portal hom.nfe.fazenda.gov.br lists the same path on hom1.nfe.fazenda.gov.br. Both hosts present a GlobalSign chain."
+  },
+  {
+   "id": "nfe-dist-dfe-wsdl-nfelib",
+   "title": "WSDL of NFeDistribuicaoDFe, the copy in nfelib",
+   "issuer": "akretion/nfelib (MIT)",
+   "tier": 2,
+   "status": "read",
+   "url": "https://github.com/akretion/nfelib/blob/c157e4bd4396ac3a5068a41150448c6003cdc860/nfelib/nfe/wsdl/v4_0/nfedistribuicaodfe.wsdl",
+   "note": "Read at commit c157e4b. Fetched 2026-12-30, sha256 0888ac8bdbe5f231f2ee37e2cc8afdd08a529b83ace521bab135278258ad3e0a. A third-party copy of the service description, used only for the SOAPAction, which the official note does not give. The copies in JuniorPolegato/pole, SilverCard/NFeSharp and adempierelbr have the same value. Not bundled."
   }
  ]
 }
