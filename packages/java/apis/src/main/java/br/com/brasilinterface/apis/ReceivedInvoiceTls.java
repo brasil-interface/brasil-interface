@@ -123,7 +123,7 @@ final class ReceivedInvoiceTls {
     return readOr(
         field,
         "must be a PKCS 8 key in PEM (BEGIN PRIVATE KEY), not encrypted. To make one from another"
-            + " key: openssl pkcs8 -topk8 -nodes -in key.pem -out key8.pem",
+            + " key: openssl pkcs8 -topk8 -nocrypt -in key.pem -out key8.pem",
         () -> {
           PKCS8EncodedKeySpec encoded = new PKCS8EncodedKeySpec(bytesOf("PRIVATE KEY", pem).get(0));
           InvalidKeySpecException refusal = new InvalidKeySpecException();

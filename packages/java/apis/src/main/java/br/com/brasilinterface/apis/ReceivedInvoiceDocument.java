@@ -5,7 +5,6 @@ import br.com.brasilinterface.apis.ReceivedInvoice.DocumentType;
 import br.com.brasilinterface.apis.ReceivedInvoice.EventSummary;
 import br.com.brasilinterface.apis.ReceivedInvoice.InvoiceStatus;
 import br.com.brasilinterface.apis.ReceivedInvoice.InvoiceSummary;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -15,7 +14,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
-import java.util.zip.GZIPInputStream;
 import org.jspecify.annotations.Nullable;
 import org.w3c.dom.Attr;
 import org.w3c.dom.Element;
@@ -95,37 +93,10 @@ final class ReceivedInvoiceDocument {
       return null;
     }
     try {
-      byte[] bytes = gunzip(Base64.getDecoder().decode(base64));
+      byte[] bytes = Gzip.textOf(Base64.getDecoder().decode(base64), MAX_DOCUMENT);
       return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
     } catch (IOException | IllegalArgumentException e) {
       return null;
-    }
-  }
-
-  /** The text of a gzip of one or more members. It stops at the limit, before a gzip bomb ends. */
-  private static byte[] gunzip(byte[] packed) throws IOException {
-    try (Gzip gzip = new Gzip(packed)) {
-      byte[] text = gzip.readNBytes(MAX_DOCUMENT + 1);
-      // The JDK reads a first header with reserved flags (RFC 1952, 2.3.1.2).
-      if (text.length > MAX_DOCUMENT || gzip.goesOn() || (packed[3] & 0xe0) != 0) {
-        throw new IOException("over the limit, bytes after the end or unknown flags");
-      }
-      return text;
-    }
-  }
-
-  /** The gzip of the JDK, which skips bytes after the end that are not gzip, and this tells it. */
-  private static final class Gzip extends GZIPInputStream {
-    private static final int TRAILER = 8;
-
-    /** The buffer takes the whole text at once, so what is left over is all in the inflater. */
-    Gzip(byte[] packed) throws IOException {
-      super(new ByteArrayInputStream(packed), packed.length);
-    }
-
-    /** At the end: whether more than the trailer of the last member comes after its content. */
-    boolean goesOn() {
-      return inf.getRemaining() != TRAILER;
     }
   }
 

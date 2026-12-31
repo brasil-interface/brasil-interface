@@ -58,7 +58,7 @@ public abstract sealed class ReceivedInvoiceRequest
     /**
      * The key of the certificate: PKCS 8 in PEM ({@code BEGIN PRIVATE KEY}), not encrypted. Keep it
      * as you keep a password. To turn another kind of key into this one: {@code openssl pkcs8
-     * -topk8 -nodes -in key.pem -out key8.pem}.
+     * -topk8 -nocrypt -in key.pem -out key8.pem}.
      */
     public B privateKeyPem(@Nullable String value) {
       this.privateKeyPem = value;

@@ -217,7 +217,8 @@ class ReceivedInvoiceTest {
       var error = failure(server.baseUrl(), Map.of("privateKeyPem", pem));
       badArgument(error, "privateKeyPem");
       assertTrue(
-          Objects.requireNonNull(error.getMessage()).contains("openssl pkcs8 -topk8 -nodes"));
+          Objects.requireNonNull(error.getMessage())
+              .contains("openssl pkcs8 -topk8 -nocrypt -in key.pem -out key8.pem"));
     }
   }
 
