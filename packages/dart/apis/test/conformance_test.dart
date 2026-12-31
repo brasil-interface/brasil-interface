@@ -41,6 +41,7 @@ List<Map<String, Object?>> _loadCases() {
       'bcbPtax',
       'bcbSgs',
       'brasilApi',
+      'camara',
       'cep.apis',
       'ibge',
       'ipeadata',
@@ -50,6 +51,7 @@ List<Map<String, Object?>> _loadCases() {
     'tools/replay/cases': [
       'bcbSgs',
       'brasilApi',
+      'camara',
       'cep',
       'ibge',
       'ipeadata',

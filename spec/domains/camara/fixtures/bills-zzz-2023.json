@@ -1,0 +1,23 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=ZZZ&ano=2023&pagina=1&itens=100&ordem=ASC&ordenarPor=id"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "dados": [],
+        "links": [
+          {
+            "rel": "self",
+            "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=ZZZ&ano=2023&pagina=1&itens=100&ordem=ASC&ordenarPor=id"
+          }
+        ]
+      }
+    }
+  }
+]

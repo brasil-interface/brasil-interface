@@ -4,6 +4,7 @@ import 'package:brasil_interface_apis/src/generated/registry/bcb_focus.dart';
 import 'package:brasil_interface_apis/src/generated/registry/bcb_ptax.dart';
 import 'package:brasil_interface_apis/src/generated/registry/bcb_sgs.dart';
 import 'package:brasil_interface_apis/src/generated/registry/brasil_api.dart';
+import 'package:brasil_interface_apis/src/generated/registry/camara.dart';
 import 'package:brasil_interface_apis/src/generated/registry/cep.dart';
 import 'package:brasil_interface_apis/src/generated/registry/ibge.dart';
 import 'package:brasil_interface_apis/src/generated/registry/ipeadata.dart';
@@ -40,6 +41,7 @@ const Map<String, List<String>> declared = {
   ...bcbPtaxDeclared,
   ...bcbSgsDeclared,
   ...brasilApiDeclared,
+  ...camaraDeclared,
   ...cepDeclared,
   ...ibgeDeclared,
   ...ipeadataDeclared,
@@ -53,6 +55,7 @@ const Map<String, List<String>> params = {
   ...bcbPtaxParams,
   ...bcbSgsParams,
   ...brasilApiParams,
+  ...camaraParams,
   ...cepParams,
   ...ibgeParams,
   ...ipeadataParams,
@@ -132,6 +135,7 @@ final Map<String, Entry> registry = {
   ...bcbPtaxEntries,
   ...bcbSgsEntries,
   ...brasilApiEntries,
+  ...camaraEntries,
   ...cepEntries,
   ...ibgeEntries,
   ...ipeadataEntries,

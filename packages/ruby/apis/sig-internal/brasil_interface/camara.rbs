@@ -1,0 +1,36 @@
+module BrasilInterface
+  module Camara
+    private def self.page_arg: (String fn, untyped value) -> Integer
+    private def page_arg: (String fn, untyped value) -> Integer
+    private def self.has_next_link?: (String fn, Hash[String, untyped] body) -> bool
+    private def has_next_link?: (String fn, Hash[String, untyped] body) -> bool
+    private def self.check_int_arg: (String fn, String field, untyped value, Integer lo, Integer hi, String rule) -> Integer
+    private def check_int_arg: (String fn, String field, untyped value, Integer lo, Integer hi, String rule) -> Integer
+    private def self.bill_type_of: (String fn, untyped value) -> String
+    private def bill_type_of: (String fn, untyped value) -> String
+    private def self.dados_of: (String fn, String text) -> untyped
+    private def dados_of: (String fn, String text) -> untyped
+    private def self.req_int: (String fn, Hash[String, untyped] raw, String key, Integer lo) -> Integer
+    private def req_int: (String fn, Hash[String, untyped] raw, String key, Integer lo) -> Integer
+    private def self.opt_obj: (String fn, Hash[String, untyped] raw, String key) -> Hash[String, untyped]?
+    private def opt_obj: (String fn, Hash[String, untyped] raw, String key) -> Hash[String, untyped]?
+    private def self.deputy_summary_of: (String fn, untyped raw) -> DeputySummary
+    private def deputy_summary_of: (String fn, untyped raw) -> DeputySummary
+    private def self.deputy_of: (String fn, untyped raw) -> Deputy
+    private def deputy_of: (String fn, untyped raw) -> Deputy
+    private def self.bill_summary_of: (String fn, untyped raw) -> BillSummary
+    private def bill_summary_of: (String fn, untyped raw) -> BillSummary
+    private def self.bill_of: (String fn, untyped raw) -> Bill
+    private def bill_of: (String fn, untyped raw) -> Bill
+    BASE_URL: String
+    MAX_ID: Integer
+    MIN_YEAR: Integer
+    MAX_YEAR: Integer
+    BILL_TYPE: Regexp
+    DEPUTY_SUMMARY_FIELDS: Array[String]
+    DEPUTY_FIELDS: Array[String]
+    DEPUTY_STATUS_FIELDS: Array[String]
+    BILL_SUMMARY_FIELDS: Array[String]
+    BILL_FIELDS: Array[String]
+  end
+end

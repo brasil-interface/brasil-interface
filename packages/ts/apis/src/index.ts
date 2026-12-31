@@ -2,6 +2,7 @@ export * as bcbFocus from "./domains/bcbFocus.js";
 export * as bcbPtax from "./domains/bcbPtax.js";
 export * as bcbSgs from "./domains/bcbSgs.js";
 export * as brasilApi from "./domains/brasilApi.js";
+export * as camara from "./domains/camara.js";
 export * as cep from "./domains/cep.js";
 export * as govbr from "./domains/govbr.js";
 export * as ibge from "./domains/ibge.js";

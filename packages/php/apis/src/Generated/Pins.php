@@ -17,6 +17,7 @@ final class Pins
             ...BcbPtaxPins::check(),
             ...BcbSgsPins::check(),
             ...BrasilApiPins::check(),
+            ...CamaraPins::check(),
             ...CepPins::check(),
             ...IbgePins::check(),
             ...IpeadataPins::check(),

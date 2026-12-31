@@ -22,6 +22,10 @@ internal sealed class Item
     /// <summary>A field of this object as an object, or upstream.</summary>
     internal Item Obj(string name) => new(_fn, Field(name));
 
+    /// <summary>A field of this object as an object, or null when the reply sends null.</summary>
+    internal Item? OptObj(string name) =>
+        Field(name).ValueKind == JsonValueKind.Null ? null : new Item(_fn, Field(name));
+
     internal string Text(string name) => TextOf(_fn, Field(name));
 
     /// <summary>A text that is exactly count digits once the characters of drop are removed, or upstream (brasilApi.R4, R12).</summary>
