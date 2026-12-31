@@ -3,11 +3,10 @@
 # A program that changes a setting of OpenSSL, then sends two requests to a server with the asked certificate: one with a
 # secret and one without. Prints the outcome of each, and how many requests the server had by then. Run by
 # server_check_test.rb.
-require "brasil_interface/apis"
+require "openssl"
 require "socket"
 require_relative "invented_certificates"
 
-Http = BrasilInterface::Apis::Http
 Context = OpenSSL::SSL::SSLContext
 setting, certificate = ARGV
 
@@ -46,6 +45,10 @@ when "hostname" then Context::DEFAULT_PARAMS[:verify_hostname] = false
 when "callback" then Context::DEFAULT_PARAMS[:verify_callback] = ->(*) { true }
 end
 
+# Loaded after the change, so a constant that the library read instead of the number 1 would have the changed value.
+require "brasil_interface/apis"
+
+Http = BrasilInterface::Apis::Http
 client = Http.client("f", "https://127.0.0.1:#{tcp.addr[1]}")
 puts([true, false].flat_map do |secret|
   outcome = begin

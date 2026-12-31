@@ -23,8 +23,8 @@ Options: `base_url:`, `timeout:` (seconds, the whole request), `user_agent:`. Re
 never follow redirects, and retry network errors, timeouts, 502, 503 and 504 twice (after 1 s and 2 s).
 
 A change to `OpenSSL::SSL::VERIFY_PEER` or to `OpenSSL::SSL::SSLContext::DEFAULT_PARAMS` does not turn off the check of
-the server in `Govbr`; an authority from `SSL_CERT_FILE` or `DEFAULT_CERT_STORE` is still trusted, and `https_proxy` is
-still used.
+the server in `Govbr`; an authority from `SSL_CERT_FILE` or `DEFAULT_CERT_STORE` is still trusted, and the proxy of
+`http_proxy` is still used (`net/http` does not read `https_proxy`).
 
 Tests: `bundle exec rake test` from `packages/ruby` runs the unit tests and the shared conformance cases.
 Nothing calls a live service; the tests replay recorded cases.
