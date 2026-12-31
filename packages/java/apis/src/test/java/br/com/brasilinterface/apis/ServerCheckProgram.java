@@ -1,0 +1,125 @@
+package br.com.brasilinterface.apis;
+
+import com.sun.net.httpserver.HttpsConfigurator;
+import com.sun.net.httpserver.HttpsServer;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.KeyStore;
+import java.security.cert.Certificate;
+import java.security.cert.X509Certificate;
+import java.time.Duration;
+import java.util.concurrent.atomic.AtomicInteger;
+import javax.net.ssl.KeyManagerFactory;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLEngine;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.X509ExtendedTrustManager;
+
+/**
+ * A program that sends two requests to a server with the asked certificate: one with the client of
+ * the login and one with the shared client. Prints the outcome of each, and how many requests the
+ * server had by then. {@link ServerCheckTest} runs it in a process of its own.
+ */
+final class ServerCheckProgram {
+  private ServerCheckProgram() {}
+
+  /** Takes every certificate of every host. */
+  private static final class TrustsAll extends X509ExtendedTrustManager {
+    @Override
+    public void checkClientTrusted(X509Certificate[] chain, String type) {}
+
+    @Override
+    public void checkClientTrusted(X509Certificate[] chain, String type, Socket socket) {}
+
+    @Override
+    public void checkClientTrusted(X509Certificate[] chain, String type, SSLEngine engine) {}
+
+    @Override
+    public void checkServerTrusted(X509Certificate[] chain, String type) {}
+
+    @Override
+    public void checkServerTrusted(X509Certificate[] chain, String type, Socket socket) {}
+
+    @Override
+    public void checkServerTrusted(X509Certificate[] chain, String type, SSLEngine engine) {}
+
+    @Override
+    public X509Certificate[] getAcceptedIssuers() {
+      return new X509Certificate[0];
+    }
+  }
+
+  /** The TLS of a server. Its key stays in memory. */
+  private static SSLContext serverTls(Issued shown) throws Exception {
+    KeyStore store = KeyStore.getInstance("PKCS12");
+    store.load(null, null);
+    store.setKeyEntry(
+        "server", shown.keys().getPrivate(), new char[0], new Certificate[] {shown.certificate()});
+    KeyManagerFactory keys = KeyManagerFactory.getInstance("PKIX");
+    keys.init(store, new char[0]);
+    SSLContext context = SSLContext.getInstance("TLS");
+    context.init(keys.getKeyManagers(), null, null);
+    return context;
+  }
+
+  /** The certificates that this process trusts, in the file that the test named. */
+  private static void trust(Issued root) throws Exception {
+    KeyStore store = KeyStore.getInstance("PKCS12");
+    store.load(null, null);
+    store.setCertificateEntry("root", root.certificate());
+    try (var out = Files.newOutputStream(Path.of(System.getProperty("javax.net.ssl.trustStore")))) {
+      store.store(out, "invented".toCharArray());
+    }
+  }
+
+  /** The arguments: {@code trust-all} or {@code none}, then the certificate. */
+  public static void main(String[] args) throws Exception {
+    Issued root = Issued.root("Invented CA");
+    trust(root);
+    if ("trust-all".equals(args[0])) {
+      SSLContext all = SSLContext.getInstance("TLS");
+      all.init(null, new TrustManager[] {new TrustsAll()}, null);
+      SSLContext.setDefault(all);
+    }
+    Issued shown =
+        switch (args[1]) {
+          case "untrusted" -> Issued.root("Other CA").server(127, 0, 0, 1);
+          case "other-host" -> root.server(127, 0, 0, 2);
+          default -> root.server(127, 0, 0, 1);
+        };
+    AtomicInteger requests = new AtomicInteger();
+    HttpsServer server =
+        HttpsServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+    server.setHttpsConfigurator(new HttpsConfigurator(serverTls(shown)));
+    server.createContext(
+        "/",
+        exchange -> {
+          requests.incrementAndGet();
+          exchange.sendResponseHeaders(200, -1);
+          exchange.close();
+        });
+    server.start();
+    Http.Client client =
+        new Http.Client(
+            "f",
+            "https://127.0.0.1:" + server.getAddress().getPort(),
+            Duration.ofSeconds(10),
+            "invented");
+    Http.Send send = new Http.Send("/token", null, Http.MEBIBYTE);
+    StringBuilder out = new StringBuilder();
+    for (var via : new java.net.http.HttpClient[] {CheckedClient.SHARED, Http.transport}) {
+      String outcome;
+      try {
+        outcome = String.valueOf(Http.request(via, client, send).status());
+      } catch (BrasilInterfaceApiException e) {
+        outcome = e.getKind().name();
+      }
+      out.append(outcome).append(' ').append(requests.get()).append(' ');
+    }
+    server.stop(0);
+    System.out.println(out.toString().trim());
+  }
+}

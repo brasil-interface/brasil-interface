@@ -302,6 +302,11 @@ final class Http {
 
   /** One request, with no retry. A 429 raises here; any other status comes back. */
   static Reply request(Client client, Send send) {
+    return request(transport, client, send);
+  }
+
+  /** As {@link #request(Client, Send)}, through another client than the shared one. */
+  static Reply request(HttpClient via, Client client, Send send) {
     String fn = client.fn();
     Duration limit = client.timeout().compareTo(LONGEST) > 0 ? LONGEST : client.timeout();
     HttpRequest.Builder request =
@@ -319,7 +324,7 @@ final class Http {
     }
     // The deadline runs over the whole exchange, body included: the body handler completes last.
     CompletableFuture<HttpResponse<byte[]>> pending =
-        transport.sendAsync(request.build(), info -> ReplyBody.handlerFor(info, send.maxBody()));
+        via.sendAsync(request.build(), info -> ReplyBody.handlerFor(info, send.maxBody()));
     try {
       HttpResponse<byte[]> response = pending.get(limit.toNanos(), TimeUnit.NANOSECONDS);
       // One Retry-After header is read. Two or more give no wait (DEC-343).
