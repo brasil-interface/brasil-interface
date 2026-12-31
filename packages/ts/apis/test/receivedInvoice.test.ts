@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BrasilInterfaceApiError } from "../src/errors.js";
-import { receivedInvoice } from "../src/index.js";
+import * as receivedInvoice from "../src/domains/receivedInvoice.js";
 import { encryptedKey } from "./certificates.js";
 import { answer, KEY, keyOf, SUMMARY, soap, TAX_ID, WSDL, zip } from "./receivedInvoiceSamples.js";
 import {
@@ -113,6 +113,9 @@ describe("the request (R2, R3, R4)", () => {
     [{ taxId: "12ABC34501DE36" }, "invalid_input", "taxId"],
     [{ taxId: "11111111111" }, "invalid_input", "taxId"],
     [{ taxId: "" }, "invalid_input", "taxId"],
+    [{ taxId: "00000000000000" }, "invalid_input", "taxId"],
+    [{ taxId: "00.000.000/0000-00" }, "invalid_input", "taxId"],
+    [{ taxId: "00000000000" }, "invalid_input", "taxId"],
     [{ taxId: 12_345_678_909 }, "invalid_input", "taxId"],
     [{ afterNsu: "" }, "invalid_argument", "afterNsu"],
     [{ afterNsu: "1234567890123456" }, "invalid_argument", "afterNsu"],
@@ -203,12 +206,54 @@ describe("the reply (R4, R5, R6)", () => {
   });
 
   it.each([
+    ["000000000000042", "; the last NSU is 000000000000042"],
+    ["7", "; the last NSU is 7"],
+    ["", ""],
+    ["1234567890123456", ""],
+    ["12ABC34501DE35", ""],
+  ])("gives the position %j of a 656 to a list only", async (last, shown) => {
+    server.reply = { body: answer("656", [], { last }) };
+    const messages = await Promise.all(
+      [list, byNsu, byKey].map((run) =>
+        run().then(
+          () => "no error was raised",
+          (error: BrasilInterfaceApiError) => `${error.kind} ${error.message}`,
+        ),
+      ),
+    );
+    expect(messages).toEqual(
+      ["listSince", "getByNsu", "getByKey"].map((name, i) => {
+        const text = `receivedInvoice.${name}: cStat 656: too many queries, wait one hour`;
+        return `rate_limited ${text}${i === 0 ? shown : ""}`;
+      }),
+    );
+  });
+
+  it("raises for a 656 with no position", async () => {
+    server.reply = { body: soap("<cStat>656</cStat>") };
+    expect(await failure(() => list())).toEqual(["rate_limited", "receivedInvoice.R6", null]);
+  });
+
+  it("names the nsu for a 589 on one NSU", async () => {
+    server.reply = { body: answer("589") };
+    expect(await failure(byNsu)).toEqual(["invalid_input", "receivedInvoice.R6", "nsu"]);
+  });
+
+  it("raises rate_limited for HTTP 429, with one request", async () => {
+    server.reply = { status: 429, headers: { "retry-after": "60" }, body: answer("137") };
+    expect(await failure(() => list())).toEqual(["rate_limited", "C-ERR-2", null]);
+    expect(server.seen).toHaveLength(1);
+  });
+
+  it.each([
     ..."280 281 283 284 285 286 472 473 593".split(" ").map((code) => [code, "auth", null]),
+    ["489", "invalid_input", "taxId"],
+    ["490", "invalid_input", "taxId"],
     ["589", "invalid_input", "afterNsu"],
     ..."236 614 615 616 617 618 619 632 640 641 653 654"
       .split(" ")
       .map((code) => [code, "invalid_input", "key"]),
-    ..."108 109 214 215 252 279 287 489 613 620 655 999"
+    ..."108 109 214 215 252 279 287 488 491 613 620 655 999"
       .split(" ")
       .map((code) => [code, "upstream", null]),
   ])("raises for %s", async (code, kind, field) => {

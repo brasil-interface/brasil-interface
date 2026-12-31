@@ -8,7 +8,7 @@ const BYTE_ORDER_MARK = /^\uFEFF/u;
 export function rootOf(text: string): Element | null {
   try {
     // The parser knows only the five entities of XML itself, and it opens no address.
-    const parser = new xmldom.DOMParser({ onError: xmldom.onWarningStopParsing });
+    const parser = new xmldom.DOMParser({ onError: xmldom.onWarningStopParsing, locator: false });
     const parsed = parser.parseFromString(text.replace(BYTE_ORDER_MARK, ""), "text/xml");
     return parsed.doctype === null ? parsed.documentElement : null;
   } catch {

@@ -175,6 +175,22 @@ describe("documents (R8, R9)", () => {
     expect(await read(zipped)).toMatchObject([{ nsu: null, type: "invoiceSummary" }]);
   });
 
+  it("gives a null schema when there is none, and still reads the document", async () => {
+    const zipped = [zip(SUMMARY), zip("<a>")].map((text) => text.replace(SCHEMA_ATTRIBUTE, ""));
+    expect(await read(...zipped)).toMatchObject([
+      { schema: null, type: "invoiceSummary", key: KEY, xml: SUMMARY },
+      { schema: null, type: "unreadable", xml: null },
+    ]);
+  });
+
+  it("reads a document as UTF-8 whatever encoding it declares", async () => {
+    const xml = `<?xml version="1.0" encoding="ISO-8859-1"?>${SUMMARY.replace("&amp; Cia", "Irmãos")}`;
+    expect(await read(zip(xml), zip(Buffer.from(xml, "latin1")))).toMatchObject([
+      { type: "invoiceSummary", xml, invoice: { issuerName: "Empresa Inventada Irmãos" } },
+      { type: "unreadable", xml: null },
+    ]);
+  });
+
   it("takes base64 in lines, and up to 50 documents in order", async () => {
     const lines = zip(SUMMARY).replace(CONTENT, (_, text: string) => {
       return `>\r\n\t ${text.replace(/.{20}/gu, "$&\r\n")} <`;
@@ -206,6 +222,7 @@ describe("documents that cannot be read (R5, R8)", () => {
     ["text that is not UTF-8", zip(Buffer.from([0x3c, 0x61, 0x3e, 0xff, 0x3c, 0x2f, 0x61, 0x3e]))],
     ["an entity nobody defines", zip(SUMMARY.replace("&amp;", "&nbsp;"))],
     ["an attribute with no quotes", zip(SUMMARY.replace('"1.01"', "1.01"))],
+    ["UTF-16", zip(Buffer.from(`\uFEFF${SUMMARY}`, "utf16le"))],
     ["a DOCTYPE", zip(`<!DOCTYPE resNFe>${SUMMARY}`)],
     [
       "an entity of its own",
@@ -228,11 +245,6 @@ describe("documents that cannot be read (R5, R8)", () => {
     const documents = await read(zip(EVENT), zipped as string, zip(INVOICE));
     expect(documents.map(({ type }) => type)).toEqual(["event", "unreadable", "invoice"]);
     expect(documents[1]).toEqual(UNREADABLE);
-  });
-
-  it("gives a document with no schema as unreadable", async () => {
-    const zipped = zip(SUMMARY).replace(SCHEMA_ATTRIBUTE, "");
-    expect(await read(zipped)).toEqual([{ ...UNREADABLE, schema: null }]);
   });
 
   it("takes a document of 5 MiB", async () => {

@@ -56,7 +56,7 @@ export interface EventSummary {
 /** One document. Its XML signature is not checked (receivedInvoice.R9). */
 export interface ReceivedDocument {
   readonly nsu: string | null;
-  /** The schema the service names, e.g. `resNFe_v1.01.xsd`. */
+  /** The schema the service names, e.g. `resNFe_v1.01.xsd`, or null when it names none. */
   readonly schema: string | null;
   readonly type:
     | "invoice"

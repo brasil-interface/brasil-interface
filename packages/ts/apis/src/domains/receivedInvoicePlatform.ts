@@ -87,6 +87,6 @@ export async function withTls<T>(
 }
 
 /** The bytes inside a gzip. Throws for bad gzip, and stops at the limit, before a gzip bomb fills the memory. */
-export function gunzip(bytes: Uint8Array): Uint8Array {
+export function gunzip(bytes: Buffer): Buffer {
   return gunzipSync(bytes, { maxOutputLength: MAX_DOCUMENT });
 }

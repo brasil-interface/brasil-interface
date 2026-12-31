@@ -130,15 +130,15 @@ function contentOf(root: Element): Content | null {
   return read === undefined ? { type: "other", key: null, invoice: null, event: null } : read(root);
 }
 
-/** The text of a `docZip`, or null for bad base64, gzip or UTF-8, or a text over the limit. */
+/** The text of a `docZip`, or null for bad base64 or gzip, or a text over the limit. */
 function unzipped(base64: string): string | null {
   const text = base64.replace(XML_SPACES, "");
   if (!BASE64.test(text)) {
     return null;
   }
   try {
-    const bytes = gunzip(Buffer.from(text, "base64"));
-    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+    // A byte that is not UTF-8 becomes U+FFFD, which `rootOf` refuses. A byte order mark stays in the text.
+    return gunzip(Buffer.from(text, "base64")).toString("utf8");
   } catch {
     return null;
   }
@@ -149,7 +149,7 @@ export function documentOf(zipped: Element): ReceivedDocument {
   const nsu = zipped.getAttribute("NSU");
   const schema = zipped.getAttribute("schema");
   const xml = unzipped(String(zipped.textContent));
-  const root = xml === null || schema === null ? null : rootOf(xml);
+  const root = xml === null ? null : rootOf(xml);
   const content = root === null ? null : contentOf(root);
   return content === null
     ? { nsu, schema, type: "unreadable", xml: null, key: null, invoice: null, event: null }

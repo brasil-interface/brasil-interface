@@ -30,12 +30,14 @@ const FAKE_SERVER = /^https:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}\/$/u;
 const SOAP = "http://schemas.xmlsoap.org/soap/envelope/";
 const WSDL = "http://www.portalfiscal.inf.br/nfe/wsdl/NFeDistribuicaoDFe";
 const STATE = /^(?:1[1-7]|2[1-9]|3[1235]|4[123]|5[0123])$/u;
+const ZEROS = /^0+$/u;
 const NSU = /^[0-9]{1,15}$/u;
 const MODEL = "55";
 const PAGE_SIZE = 50;
 const HOUR = 3600;
 const STATUS = /^[0-9]{3}$/u;
 const AUTH = /^(?:28[0-6]|47[23]|593)$/u;
+const BAD_TAX_ID = /^(?:489|490)$/u;
 const BAD_KEY = /^(?:236|61[4-9]|632|64[01]|65[34])$/u;
 
 /** One of the three queries. `field` is the argument it is about. */
@@ -83,7 +85,8 @@ function addressOf(
 /** The `CNPJ` or `CPF` element (receivedInvoice.R3). */
 function taxIdXml(fn: string, taxId: string): string {
   const cnpj = cnpjOf(taxId);
-  if (cnpj !== undefined) {
+  // The check digits of an all-zero CNPJ are right, but no company has it. `cpfOf` refuses eleven equal digits.
+  if (cnpj !== undefined && !ZEROS.test(cnpj)) {
     return `<CNPJ>${cnpj}</CNPJ>`;
   }
   const cpf = cpfOf(taxId);
@@ -178,7 +181,9 @@ function answerOf(fn: string, field: string, text: string): Answer {
     return { answer, documents: [] };
   }
   if (status !== "138") {
-    throw refusal(fn, field, status);
+    // A caller who lost the position can start again from the one of a 656 (NT 2014.002, 3.11.4.1).
+    const last = status === "656" && field === "afterNsu" ? textAt(answer, "ultNSU")?.trim() : "";
+    throw refusal(fn, field, status, last);
   }
   const batch = elementAt(answer, NFE, "loteDistDFeInt");
   const documents = batch === null ? [] : childrenOf(batch, NFE, "docZip");
@@ -193,14 +198,14 @@ function badShape(fn: string): BrasilInterfaceApiError {
 }
 
 /** The error of a `cStat`, with our own text: the one of the server may quote the request (receivedInvoice.R6). */
-function refusal(fn: string, field: string, status: string): BrasilInterfaceApiError {
+function refusal(fn: string, field: string, status: string, last = ""): BrasilInterfaceApiError {
   const rule = "receivedInvoice.R6";
   const code = `${fn}: cStat ${status}`;
   if (status === "656") {
     return new BrasilInterfaceApiError(
       "rate_limited",
       fn,
-      `${code}: too many queries, wait one hour`,
+      `${code}: too many queries, wait one hour${NSU.test(last) ? `; the last NSU is ${last}` : ""}`,
       { rule, retryAfter: HOUR },
     );
   }
@@ -208,6 +213,9 @@ function refusal(fn: string, field: string, status: string): BrasilInterfaceApiE
     return new BrasilInterfaceApiError("auth", fn, `${code}: the certificate was refused`, {
       rule,
     });
+  }
+  if (BAD_TAX_ID.test(status)) {
+    return badInput(fn, "taxId", rule, `cStat ${status}: the taxId was refused`);
   }
   if (status === "589") {
     return badInput(fn, field, rule, `cStat ${status}: the NSU is over the last one`);
