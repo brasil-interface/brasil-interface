@@ -107,6 +107,29 @@ final class CmsSignatureTest {
     assertInvalidInput("cmsSignature.R2", "signature", () -> inspect(tc, tooMany));
   }
 
+  /** The limit is on the options, and a file that goes over it never raises it (cmsSignature.R7). */
+  @Test
+  void takesAsManyIntermediateCharactersAsAllowed() throws Exception {
+    JsonObject tc = sharedCase("as_many_intermediates_as_allowed");
+    byte[] content = CmsSignatureSharedCasesTest.bytes(tc, "contentBase64");
+    byte[] file = CmsSignatureSharedCasesTest.bytes(tc, "signatureBase64");
+    List<String> roots = CmsSignatureSharedCasesTest.options(tc).rootsPem();
+    CmsSignature.Options most = new CmsSignature.Options(List.of("x".repeat(524_288)), roots, "2026-06-01");
+    CmsSignature.Options over = new CmsSignature.Options(List.of("x".repeat(524_289)), roots, "2026-06-01");
+    assertRefuses(BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT, "cmsSignature.R7", "intermediatesPem",
+        () -> CmsSignature.inspect(null, null, over));
+
+    CmsSignature.Signer signer = CmsSignature.inspect(content, file, most).signers().get(0);
+    assertEquals("certificate_not_accepted", signer.failureReason());
+    assertEquals("unknown_root", signer.certificateFailure());
+    assertNull(signer.certificate());
+
+    // The certificate of the signer is not an intermediate, so a file with no other one adds nothing.
+    JsonObject alone = sharedCase("rsa_8192");
+    byte[] one = CmsSignatureSharedCasesTest.bytes(alone, "signatureBase64");
+    assertEquals(PASSED, CmsSignature.inspect(content, one, most).status());
+  }
+
   private static byte[] withCertificates(byte[] file, int count) throws Exception {
     ContentInfo info = ContentInfo.getInstance(file);
     SignedData data = SignedData.getInstance(info.getContent());

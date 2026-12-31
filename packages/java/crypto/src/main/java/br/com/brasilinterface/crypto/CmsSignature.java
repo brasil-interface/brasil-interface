@@ -16,7 +16,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
-import java.util.LinkedHashSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -152,6 +152,9 @@ public final class CmsSignature {
   public static Info inspect(byte[] content, byte[] signature, Options options) {
     Options opts = options == null ? new Options(null, null, null) : options;
     Instant now = IcpCertificate.parseNow(opts.now(), FUNCTION).truncatedTo(ChronoUnit.SECONDS);
+    if (IcpCertificate.tooManyIntermediates(opts.intermediatesPem())) {
+      throw badOption("intermediatesPem", "too long", "cmsSignature.R7");
+    }
     for (String root : opts.rootsPem()) {
       try {
         IcpCertificate.readPem(root);
@@ -305,10 +308,12 @@ public final class CmsSignature {
       return Outcome.failed("unsupported_algorithm");
     }
 
-    Set<X509CertificateHolder> named = named(signer.getSID(), certificates);
+    Map<String, X509CertificateHolder> named = named(signer.getSID(), certificates);
     if (named.isEmpty()) return Outcome.failed("signer_certificate_missing");
     if (named.size() > 1) return Outcome.failed("signer_certificate_ambiguous");
-    X509CertificateHolder certificate = named.iterator().next();
+    // Chosen once: the key below, the binding, the chain and the result are all of this one (cmsSignature.R7).
+    String certificatePem = named.keySet().iterator().next();
+    X509CertificateHolder certificate = named.get(certificatePem);
     if (!isAcceptedRsa(certificate.getSubjectPublicKeyInfo())) return Outcome.failed("unsupported_algorithm");
 
     if (!MessageDigest.isEqual(digest(hash, content), expected.getOctets())) {
@@ -321,12 +326,17 @@ public final class CmsSignature {
 
     List<String> intermediates = new ArrayList<>(opts.intermediatesPem());
     for (X509CertificateHolder other : certificates.getMatches(null)) {
-      if (!other.equals(certificate)) intermediates.add(toPem(other));
+      String pem = toPem(other);
+      if (!pem.equals(certificatePem)) intermediates.add(pem);
+    }
+    // The limit is for the options of the caller, checked before. Here the file went over it.
+    if (IcpCertificate.tooManyIntermediates(intermediates)) {
+      return new Outcome("certificate_not_accepted", "unknown_root", null, claimedTime);
     }
     IcpCertificate.Info info;
     try {
       info = IcpCertificate.inspect(
-          toPem(certificate),
+          certificatePem,
           new IcpCertificate.Options(intermediates, opts.rootsPem(), null, IcpCertificate.Purpose.SIGNING),
           now);
     } catch (RuntimeException ex) {
@@ -341,15 +351,15 @@ public final class CmsSignature {
     return new Outcome(null, null, info, claimedTime);
   }
 
-  /** The different certificates of the file that a signer names. */
-  private static Set<X509CertificateHolder> named(SignerId id, Store<X509CertificateHolder> certificates) {
-    Set<X509CertificateHolder> named = new LinkedHashSet<>();
+  /** The certificates of the file that a signer names, by their PEM: the library calls some different ones equal. */
+  private static Map<String, X509CertificateHolder> named(SignerId id, Store<X509CertificateHolder> certificates) {
+    Map<String, X509CertificateHolder> named = new HashMap<>();
     for (X509CertificateHolder certificate : certificates.getMatches(null)) {
       // For a certificate without the extension, the library compares a hash of its key instead.
       boolean computed = id.getSubjectKeyIdentifier() != null
           && certificate.getExtension(Extension.subjectKeyIdentifier) == null;
       try {
-        if (!computed && id.match(certificate)) named.add(certificate);
+        if (!computed && id.match(certificate)) named.put(toPem(certificate), certificate);
       } catch (RuntimeException ex) {
         // An identifier that cannot be read names no certificate.
       }
@@ -408,7 +418,7 @@ public final class CmsSignature {
     try {
       if (!PKCSObjectIdentifiers.rsaEncryption.equals(key.getAlgorithm().getAlgorithm())) return false;
       int bits = RSAPublicKey.getInstance(key.parsePublicKey()).getModulus().bitLength();
-      return bits >= 2048 && bits <= 16_384;
+      return bits >= 2048 && bits <= 8192;
     } catch (IOException | RuntimeException ex) {
       return false;
     }
@@ -464,11 +474,15 @@ public final class CmsSignature {
   }
 
   private static BrasilInterfaceCryptoException badOption(String field) {
+    return badOption(field, "must be PEM certificates", "C-OPT-2");
+  }
+
+  private static BrasilInterfaceCryptoException badOption(String field, String message, String rule) {
     return new BrasilInterfaceCryptoException(
         BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT,
         FUNCTION,
-        field + " must be PEM certificates",
-        "C-OPT-2",
+        field + " " + message,
+        rule,
         field);
   }
 }
