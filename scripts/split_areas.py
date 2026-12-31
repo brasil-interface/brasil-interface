@@ -15,7 +15,7 @@ writes no decision file, so a decision is never deleted or reverted.
   import.meta.glob.
 - packages/ts/src/index.ts: the domain exports sorted, one per line.
 - packages/python/pyproject.toml: the per-file ignore that names every domain, one line per domain.
-- packages/ruby/lib/brasil_interface.rb: the domain requires sorted.
+- packages/ruby/lib/brasil_interface.rb: the domain requires sorted, after the shared helpers they need.
 
 Usage: python3 -I scripts/split_areas.py (from anywhere)
 """
@@ -237,10 +237,12 @@ def split_python_ignores(root: Path) -> bool:
 
 
 RB_DOMAINS_AFTER = 'require_relative "brasil_interface/wire"'
+# Shared helpers after `wire`: pix_automatic and pix_charge need pix_fields to load, so both stay before every area.
+RB_HELPERS = {f'require_relative "brasil_interface/{x}"' for x in ("pix_body", "pix_fields")}
 
 
 def sort_ruby_requires(root: Path) -> bool:
-    """Sort the domain requires of the Ruby entry (the run after the shared helpers end with `wire`)."""
+    """Sort the domain requires of the Ruby entry (the run after `wire`), with the Pix helpers first."""
     path = root / "packages/ruby/lib/brasil_interface.rb"
     lines = path.read_text().splitlines()
     if RB_DOMAINS_AFTER not in lines:
@@ -248,7 +250,7 @@ def sort_ruby_requires(root: Path) -> bool:
     start = end = lines.index(RB_DOMAINS_AFTER) + 1
     while end < len(lines) and lines[end].startswith("require_relative "):
         end += 1
-    lines[start:end] = sorted(set(lines[start:end]))
+    lines[start:end] = sorted(set(lines[start:end]), key=lambda x: (x not in RB_HELPERS, x))
     return write(path, "\n".join(lines) + "\n")
 
 
