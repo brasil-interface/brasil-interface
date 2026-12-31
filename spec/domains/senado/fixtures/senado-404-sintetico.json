@@ -1,0 +1,19 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://legis.senado.leg.br/dadosabertos/senador/5672.json"
+    },
+    "response": {
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "status": 404,
+        "title": "Not Found",
+        "detail": "synthetic 404"
+      }
+    }
+  }
+]

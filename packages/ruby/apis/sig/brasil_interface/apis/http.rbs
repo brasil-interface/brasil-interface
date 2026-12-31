@@ -50,6 +50,7 @@ module BrasilInterface
       def self?.dot_segment?: (String path) -> bool
       def self?.option: (String fn, String name, untyped value, String default) -> String
       def self?.client: (String fn, String default_url, ?base_url: untyped, ?timeout: untyped, ?user_agent: untyped) -> Client
+      def self?.post: (Client client, String path, String body) -> Reply
       def self?.get: (Client client, String path, ?attempt: Integer, ?refusal: Refusal?) -> Reply
       def self?.status_error: (String fn, Integer status, Refusal? refusal) -> ApiError
       def self?.get_json: (Client client, String path, ?refusal: Refusal?, ?keep_numbers: bool) -> untyped
@@ -57,8 +58,8 @@ module BrasilInterface
       def self?.numbers_as_text: (String body, String key) -> String
       def self?.json_of: (String body, ?number_key: String?) -> untyped
       def self?.mismatch: (String fn) -> ApiError
-      def self?.fetch: (Client client, String path) -> Reply
-      def self?.send_request: (Client client, String path) -> Reply
+      def self?.fetch: (Client client, String path, ?body: String?) -> Reply
+      def self?.send_request: (Client client, String path, ?body: String?) -> Reply
       def self?.reply_of: (String fn, untyped response) -> Reply
       def self?.fetch_reply: (untyped http, untyped request, String fn) -> Reply
       def self?.retry_after: (untyped header, ?Time now) -> Integer?

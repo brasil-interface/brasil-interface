@@ -29,17 +29,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "reference"))  # -I lea
 import bcbsgs
 import boleto
 import brasilapi
+import camara
 import cep
 import currency
 import date
 import dfekey
 import focus
 import ibge
+import ipeadata
 import network
 import phone
 import pixcode
 import ptax
+import senado
 import siconfi
+import tcu
 from norm import CAP, CASE_OFFSET, WHITE, RefError, collapse, fold, trim
 from norm import uf as norm_uf
 
@@ -476,9 +480,13 @@ NETWORK: dict[str, Callable[[dict[str, Any], dict[str, Any], network.Http], obje
     "bcbPtax": ptax.answer,
     "bcbSgs": bcbsgs.answer,
     "brasilApi": brasilapi.answer,
+    "camara": camara.answer,
     "cep": cep.answer,
     "ibge": ibge.answer,
+    "ipeadata": ipeadata.answer,
+    "senado": senado.answer,
     "siconfi": siconfi.answer,
+    "tcu": tcu.answer,
 }
 
 

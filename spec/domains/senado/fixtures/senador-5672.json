@@ -1,0 +1,37 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://legis.senado.leg.br/dadosabertos/senador/5672.json"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "DetalheParlamentar": {
+          "Metadados": {
+            "Versao": "29/12/2026 20:31:54",
+            "VersaoServico": "6",
+            "DataVersaoServico": "2021-09-09",
+            "DescricaoDataSet": "Retorna os detalhes de um Senador informado no parâmetro."
+          },
+          "Parlamentar": {
+            "IdentificacaoParlamentar": {
+              "CodigoParlamentar": "5672",
+              "NomeParlamentar": "Alan Rick",
+              "NomeCompletoParlamentar": "Alan Rick Miranda",
+              "SexoParlamentar": "Masculino",
+              "SiglaPartidoParlamentar": "REPUBLICANOS",
+              "UfParlamentar": "AC",
+              "UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg",
+              "UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672",
+              "EmailParlamentar": "sen.alanrick@senado.leg.br"
+            }
+          }
+        }
+      }
+    }
+  }
+]

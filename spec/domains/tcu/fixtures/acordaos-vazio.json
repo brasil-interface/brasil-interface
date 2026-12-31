@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://dados-abertos.apps.tcu.gov.br/api/acordao/recupera-acordaos?inicio=999999&quantidade=1"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=UTF-8"
+      },
+      "body": []
+    }
+  }
+]

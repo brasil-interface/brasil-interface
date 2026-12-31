@@ -17,11 +17,13 @@ import (
 const (
 	listStates         = "ibge.listStates"
 	listMunicipalities = "ibge.listMunicipalities"
+	listDeputies       = "camara.listDeputies"
 	getInfoByAddress   = "cep.getInfoByAddress"
 	bcbSgs             = "bcbSgs.getSeries"
 	badOption          = `{"retries":1}`
 	day                = "2024-01-01"
 	nextDay            = "2024-01-02"
+	ipeadataSeries     = "PRECOS12_IPCA12"
 )
 
 // answer runs one request line through Serve and returns the one response, decoded.
@@ -94,11 +96,15 @@ func TestEveryFunctionRefusesABadOption(t *testing.T) {
 		"bcbSgs.cdi":                       {day, day},
 		"bcbPtax.getRate":                  {"USD", day},
 		"bcbFocus.getExpectations":         {"IPCA"},
+		"tcu.listRulings":                  {0, 1},
+		"tcu.listDebarredCompanies":        nil,
 		listStates:                         nil,
 		"ibge.listRegions":                 nil,
 		listMunicipalities:                 {"SP"},
 		"ibge.getMunicipality":             {"3550308"},
 		"ibge.getCnae":                     {"6201501"},
+		"ipeadata.getMetadata":             {ipeadataSeries},
+		"ipeadata.getValues":               {ipeadataSeries},
 		"brasilApi.banks":                  nil,
 		"brasilApi.cnpj":                   {"00344163000191"},
 		"brasilApi.ddd":                    {"11"},
@@ -110,6 +116,10 @@ func TestEveryFunctionRefusesABadOption(t *testing.T) {
 		"brasilApi.registroBrAvailability": {"exemplo.com.br"},
 		"brasilApi.rates":                  nil,
 		"brasilApi.cptec":                  {244},
+		listDeputies:                       {"RR"},
+		"camara.getDeputy":                 {220538},
+		"camara.listBills":                 {"PEC", 2023, 1},
+		"camara.getBill":                   {2196833},
 		"cep.getAddressInfo":               {"01001000"},
 		getInfoByAddress:                   {"SP", "São Paulo", "Paulista"},
 		"siconfi.listEntities":             nil,
@@ -117,7 +127,10 @@ func TestEveryFunctionRefusesABadOption(t *testing.T) {
 		fnGetRgf: {
 			map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 3550308, keyPower: "E"},
 		},
-		"siconfi.getDca": {map[string]any{keyYear: 2023, keyEntity: 3550308}},
+		"siconfi.getDca":      {map[string]any{keyYear: 2023, keyEntity: 3550308}},
+		"senado.listSenators": nil,
+		"senado.getSenator":   {5672},
+		"senado.getMatter":    {160000},
 	}
 	coverEveryFunction(t, cases)
 	for fn, args := range cases {
@@ -306,7 +319,7 @@ func TestSeriesCallUsesTheOptions(t *testing.T) {
 }
 
 // ufFirst are the functions whose first argument is a UF: a null UF is C-NORM-9, not a crash.
-var ufFirst = map[string]bool{listMunicipalities: true, getInfoByAddress: true}
+var ufFirst = map[string]bool{listMunicipalities: true, getInfoByAddress: true, listDeputies: true}
 
 // checkBrokenArg sets argument i of fn to null, which the library or the adapter refuses, and drops it with the ones
 // after it, which is a crash.
@@ -339,11 +352,15 @@ func TestEveryEntryChecksItsArguments(t *testing.T) {
 		"bcbSgs.cdi":                       {day, nextDay},
 		"bcbPtax.getRate":                  {"USD", day},
 		"bcbFocus.getExpectations":         {"IPCA"},
+		"tcu.listRulings":                  {0, 1},
+		"tcu.listDebarredCompanies":        {},
 		listStates:                         {},
 		"ibge.listRegions":                 {},
 		listMunicipalities:                 {"SP"},
 		"ibge.getMunicipality":             {"1302603"},
 		"ibge.getCnae":                     {"4929902"},
+		"ipeadata.getMetadata":             {ipeadataSeries},
+		"ipeadata.getValues":               {ipeadataSeries},
 		"brasilApi.banks":                  {},
 		"brasilApi.cnpj":                   {"00344163000191"},
 		"brasilApi.ddd":                    {"11"},
@@ -355,6 +372,10 @@ func TestEveryEntryChecksItsArguments(t *testing.T) {
 		"brasilApi.registroBrAvailability": {"exemplo.com.br"},
 		"brasilApi.rates":                  {},
 		"brasilApi.cptec":                  {244},
+		listDeputies:                       {"RR"},
+		"camara.getDeputy":                 {220538},
+		"camara.listBills":                 {"PEC", 2023, 1},
+		"camara.getBill":                   {2196833},
 		"cep.getAddressInfo":               {"01001000"},
 		getInfoByAddress:                   {"SP", "São Paulo", "Paulista"},
 		"siconfi.listEntities":             nil,
@@ -362,7 +383,10 @@ func TestEveryEntryChecksItsArguments(t *testing.T) {
 		fnGetRgf: {
 			map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 3550308, keyPower: "E"},
 		},
-		"siconfi.getDca": {map[string]any{keyYear: 2023, keyEntity: 3550308}},
+		"siconfi.getDca":      {map[string]any{keyYear: 2023, keyEntity: 3550308}},
+		"senado.listSenators": {},
+		"senado.getSenator":   {5672},
+		"senado.getMatter":    {160000},
 	}
 	coverEveryFunction(t, entries)
 	for fn, args := range entries {

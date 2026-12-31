@@ -1,0 +1,21 @@
+module BrasilInterface
+  module Tcu
+    private def self.check_int: (String fn, String field, String rule, untyped value, Integer min, Integer max) -> Integer
+    private def check_int: (String fn, String field, String rule, untyped value, Integer min, Integer max) -> Integer
+    private def self.br_date: (String fn, Apis::Item row, String name) -> String
+    private def br_date: (String fn, Apis::Item row, String name) -> String
+    private def self.ruling_of: (String fn, untyped raw) -> Ruling
+    private def ruling_of: (String fn, untyped raw) -> Ruling
+    private def self.debarred_of: (String fn, untyped raw) -> DebarredCompany?
+    private def debarred_of: (String fn, untyped raw) -> DebarredCompany?
+    RULINGS_BASE: String
+    RULINGS_PATH: String
+    DEBARRED_BASE: String
+    DEBARRED_PATH: String
+    MAX_OFFSET: Integer
+    MAX_LIMIT: Integer
+    BR_DATE: Regexp
+    RULING_FIELDS: Array[String]
+    DEBARRED_FIELDS: Array[String]
+  end
+end

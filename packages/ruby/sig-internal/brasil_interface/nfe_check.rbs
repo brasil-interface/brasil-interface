@@ -1,0 +1,12 @@
+module BrasilInterface
+  module NfeCheck
+    private def self.non_negative_int: (value value) -> Integer?
+    private def non_negative_int: (value value) -> Integer?
+    private def self.parse_decimal_scaled: (value value, Integer max_int, Integer max_frac) -> Integer?
+    private def parse_decimal_scaled: (value value, Integer max_int, Integer max_frac) -> Integer?
+    private def self.round_half_even_div: (Integer numerator, Integer denom) -> Integer
+    private def round_half_even_div: (Integer numerator, Integer denom) -> Integer
+    ITEM_SCALE: Integer
+    DECIMAL_FORM: Regexp
+  end
+end

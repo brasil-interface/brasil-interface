@@ -13,6 +13,7 @@ mod bcb_sgs;
 mod boleto;
 mod brasil_api;
 mod caepf;
+mod camara;
 mod cbo;
 mod cei;
 mod cep;
@@ -39,7 +40,9 @@ mod email;
 mod gtin;
 mod iban;
 mod ibge;
+mod ibs_cbs;
 mod ie;
+mod ipeadata;
 mod isbn;
 mod legal_deadline;
 mod legal_nature;
@@ -49,8 +52,10 @@ mod mdfe_key;
 mod municipality;
 mod nbs;
 mod ncm;
+mod nfe_check;
 mod nfe_key;
 mod nfe_rejection;
+mod nfse_dps;
 mod nfse_key;
 mod number;
 mod passport;
@@ -64,10 +69,12 @@ mod pix_payment;
 mod renavam;
 mod rent;
 mod rg;
+mod senado;
 mod service_item;
 mod siconfi;
 mod state;
 mod suframa;
+mod tcu;
 mod test_person;
 mod text;
 mod vin;
@@ -150,6 +157,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     boleto::DOMAINS,
     brasil_api::DOMAINS,
     caepf::DOMAINS,
+    camara::DOMAINS,
     cbo::DOMAINS,
     cei::DOMAINS,
     cep::DOMAINS,
@@ -176,7 +184,9 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     gtin::DOMAINS,
     iban::DOMAINS,
     ibge::DOMAINS,
+    ibs_cbs::DOMAINS,
     ie::DOMAINS,
+    ipeadata::DOMAINS,
     isbn::DOMAINS,
     legal_deadline::DOMAINS,
     legal_nature::DOMAINS,
@@ -186,8 +196,10 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     municipality::DOMAINS,
     nbs::DOMAINS,
     ncm::DOMAINS,
+    nfe_check::DOMAINS,
     nfe_key::DOMAINS,
     nfe_rejection::DOMAINS,
+    nfse_dps::DOMAINS,
     nfse_key::DOMAINS,
     number::DOMAINS,
     passport::DOMAINS,
@@ -201,10 +213,12 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     renavam::DOMAINS,
     rent::DOMAINS,
     rg::DOMAINS,
+    senado::DOMAINS,
     service_item::DOMAINS,
     siconfi::DOMAINS,
     state::DOMAINS,
     suframa::DOMAINS,
+    tcu::DOMAINS,
     test_person::DOMAINS,
     text::DOMAINS,
     vin::DOMAINS,
@@ -220,6 +234,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     boleto::COMMANDS,
     brasil_api::COMMANDS,
     caepf::COMMANDS,
+    camara::COMMANDS,
     cbo::COMMANDS,
     cei::COMMANDS,
     cep::COMMANDS,
@@ -246,7 +261,9 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     gtin::COMMANDS,
     iban::COMMANDS,
     ibge::COMMANDS,
+    ibs_cbs::COMMANDS,
     ie::COMMANDS,
+    ipeadata::COMMANDS,
     isbn::COMMANDS,
     legal_deadline::COMMANDS,
     legal_nature::COMMANDS,
@@ -256,8 +273,10 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     municipality::COMMANDS,
     nbs::COMMANDS,
     ncm::COMMANDS,
+    nfe_check::COMMANDS,
     nfe_key::COMMANDS,
     nfe_rejection::COMMANDS,
+    nfse_dps::COMMANDS,
     nfse_key::COMMANDS,
     number::COMMANDS,
     passport::COMMANDS,
@@ -271,10 +290,12 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     renavam::COMMANDS,
     rent::COMMANDS,
     rg::COMMANDS,
+    senado::COMMANDS,
     service_item::COMMANDS,
     siconfi::COMMANDS,
     state::COMMANDS,
     suframa::COMMANDS,
+    tcu::COMMANDS,
     test_person::COMMANDS,
     text::COMMANDS,
     vin::COMMANDS,
@@ -290,6 +311,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     boleto::MCP_MEMBERS,
     brasil_api::MCP_MEMBERS,
     caepf::MCP_MEMBERS,
+    camara::MCP_MEMBERS,
     cbo::MCP_MEMBERS,
     cei::MCP_MEMBERS,
     cep::MCP_MEMBERS,
@@ -316,7 +338,9 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     gtin::MCP_MEMBERS,
     iban::MCP_MEMBERS,
     ibge::MCP_MEMBERS,
+    ibs_cbs::MCP_MEMBERS,
     ie::MCP_MEMBERS,
+    ipeadata::MCP_MEMBERS,
     isbn::MCP_MEMBERS,
     legal_deadline::MCP_MEMBERS,
     legal_nature::MCP_MEMBERS,
@@ -326,8 +350,10 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     municipality::MCP_MEMBERS,
     nbs::MCP_MEMBERS,
     ncm::MCP_MEMBERS,
+    nfe_check::MCP_MEMBERS,
     nfe_key::MCP_MEMBERS,
     nfe_rejection::MCP_MEMBERS,
+    nfse_dps::MCP_MEMBERS,
     nfse_key::MCP_MEMBERS,
     number::MCP_MEMBERS,
     passport::MCP_MEMBERS,
@@ -341,10 +367,12 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     renavam::MCP_MEMBERS,
     rent::MCP_MEMBERS,
     rg::MCP_MEMBERS,
+    senado::MCP_MEMBERS,
     service_item::MCP_MEMBERS,
     siconfi::MCP_MEMBERS,
     state::MCP_MEMBERS,
     suframa::MCP_MEMBERS,
+    tcu::MCP_MEMBERS,
     test_person::MCP_MEMBERS,
     text::MCP_MEMBERS,
     vin::MCP_MEMBERS,
@@ -437,9 +465,6 @@ fn mcp_tool(header: &McpHeader) -> McpTool {
     let schemas: Vec<&str> = outputs.iter().map(|m| m.output).collect();
     let output_schema = match outputs.as_slice() {
         [only] => only.output.to_string(),
-        many if many.iter().all(|m| m.object) => {
-            format!(r#"{{"type":"object","oneOf":[{}]}}"#, schemas.join(","))
-        }
         _ => format!(r#"{{"oneOf":[{}]}}"#, schemas.join(",")),
     };
     McpTool {
@@ -464,6 +489,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "boleto" => boleto::call(op, request),
         "brasilApi" => brasil_api::call(op, request),
         "caepf" => caepf::call(op, request),
+        "camara" => camara::call(op, request),
         "cbo" => cbo::call(op, request),
         "cei" => cei::call(op, request),
         "cep" => cep::call(op, request),
@@ -490,7 +516,9 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "gtin" => gtin::call(op, request),
         "iban" => iban::call(op, request),
         "ibge" => ibge::call(op, request),
+        "ibsCbs" => ibs_cbs::call(op, request),
         "ie" => ie::call(op, request),
+        "ipeadata" => ipeadata::call(op, request),
         "isbn" => isbn::call(op, request),
         "legalDeadline" => legal_deadline::call(op, request),
         "legalNature" => legal_nature::call(op, request),
@@ -500,8 +528,10 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "municipality" => municipality::call(op, request),
         "nbs" => nbs::call(op, request),
         "ncm" => ncm::call(op, request),
+        "nfeCheck" => nfe_check::call(op, request),
         "nfeKey" => nfe_key::call(op, request),
         "nfeRejection" => nfe_rejection::call(op, request),
+        "nfseDps" => nfse_dps::call(op, request),
         "nfseKey" => nfse_key::call(op, request),
         "number" => number::call(op, request),
         "passport" => passport::call(op, request),
@@ -515,10 +545,12 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "renavam" => renavam::call(op, request),
         "rent" => rent::call(op, request),
         "rg" => rg::call(op, request),
+        "senado" => senado::call(op, request),
         "serviceItem" => service_item::call(op, request),
         "siconfi" => siconfi::call(op, request),
         "state" => state::call(op, request),
         "suframa" => suframa::call(op, request),
+        "tcu" => tcu::call(op, request),
         "testPerson" => test_person::call(op, request),
         "text" => text::call(op, request),
         "vin" => vin::call(op, request),

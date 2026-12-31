@@ -1,0 +1,36 @@
+module BrasilInterface
+  module Senado
+    class Senator < Data
+      attr_reader code: String
+      attr_reader name: String
+      attr_reader full_name: String
+      attr_reader gender: String
+      attr_reader party: String?
+      attr_reader uf: String
+      attr_reader photo: String?
+      attr_reader page: String?
+      attr_reader email: String?
+
+      def self.new: (code: String, name: String, full_name: String, gender: String, party: String?, uf: String, photo: String?, page: String?, email: String?) -> instance
+    end
+
+    class Matter < Data
+      attr_reader id: Integer
+      attr_reader code: Integer
+      attr_reader identification: String
+      attr_reader in_progress: bool
+      attr_reader document_type: String?
+      attr_reader summary: String?
+      attr_reader author: String?
+      attr_reader presented_on: String?
+      attr_reader current_status: String?
+      attr_reader document: String?
+
+      def self.new: (id: Integer, code: Integer, identification: String, in_progress: bool, document_type: String?, summary: String?, author: String?, presented_on: String?, current_status: String?, document: String?) -> instance
+    end
+
+    def self?.list_senators: (?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Array[Senator]
+    def self?.get_senator: (untyped code, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Senator?
+    def self?.get_matter: (untyped code, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Matter?
+  end
+end

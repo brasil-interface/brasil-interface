@@ -119,6 +119,14 @@ module BrasilInterface
         path.split("/").any? { |segment| %w[. ..].include?(segment.gsub("%2e", ".").gsub("%2E", ".")) }
       end
 
+      # POST JSON with no retry (C-NET-3). Gives the reply of a 2xx or 404 status, and raises for any other.
+      def post(client, path, body)
+        reply = fetch(client, path, body:)
+        return reply if reply.status == 404 || reply.status.between?(200, 299)
+
+        raise status_error(client.fn, reply.status, nil)
+      end
+
       # GET with the retries of C-NET-3. Gives the reply of a 2xx or 404 status, and raises for any other.
       def get(client, path, attempt: 0, refusal: nil)
         failure = nil
@@ -188,9 +196,9 @@ module BrasilInterface
       end
 
       # One request with no retry. A 429 raises here; any other status comes back.
-      def fetch(client, path)
+      def fetch(client, path, body: nil)
         fn = client.fn
-        reply = Timeout.timeout(client.timeout) { send_request(client, path) }
+        reply = Timeout.timeout(client.timeout) { send_request(client, path, body:) }
         raise ApiError.new(:rate_limited, fn, "C-ERR-2", "#{fn}: HTTP 429", retry_after: retry_after(reply.retry_after)) if reply.status == 429
 
         reply
@@ -202,12 +210,19 @@ module BrasilInterface
         raise ApiError.new(:network, client.fn, "C-ERR-2", "#{client.fn}: network error")
       end
 
-      # The whole reply to one GET. Net::HTTP does not follow a redirect, so a 3xx is the reply.
-      def send_request(client, path)
+      # The whole reply to one GET or POST. Net::HTTP does not follow a redirect, so a 3xx is the reply.
+      def send_request(client, path, body: nil)
         uri = URI.parse(encoded("#{client.base_url}#{path}")) #: URI::HTTP
 
         # A path, not the URI: Net::HTTP would rewrite the URI's host, and an IPv6 host fails there (uri 1.1.4).
-        request = Net::HTTP::Get.new(uri.request_uri, "accept" => "application/json", "user-agent" => client.user_agent)
+        headers = {"accept" => "application/json", "user-agent" => client.user_agent}
+        if body
+          headers["content-type"] = "application/json"
+          request = Net::HTTP::Post.new(uri.request_uri, headers)
+          request.body = body
+        else
+          request = Net::HTTP::Get.new(uri.request_uri, headers)
+        end
         # max_retries = 0: Net::HTTP would retry a dropped GET once on its own; the retries of C-NET-3 are ours.
         # ignore_eof = false: a body shorter than Content-Length raises EOFError, which is network (DEC-340).
         Net::HTTP.start(uri.hostname.to_s, uri.port, use_ssl: uri.scheme == "https") do |http|

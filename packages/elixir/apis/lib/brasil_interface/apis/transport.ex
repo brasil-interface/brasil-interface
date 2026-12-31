@@ -19,8 +19,9 @@ defmodule BrasilInterface.Apis.Transport do
   @refused ~r/["<>\\^`{|}\[\]]|%(?![0-9A-Fa-f]{2})/
 
   @doc "One try: the reply with a 2xx, 404 or other status, or the error it ends in (C-ERR-2)."
-  @spec request(map(), String.t()) :: {:ok, map()} | {:error, Error.t()}
-  def request(client, path) do
+  @spec request(map(), String.t(), String.t(), String.t() | nil) ::
+          {:ok, map()} | {:error, Error.t()}
+  def request(client, path, method \\ "GET", body \\ nil) do
     deadline = System.monotonic_time(:millisecond) + client.timeout
     caller = self()
     ref = make_ref()
@@ -30,7 +31,7 @@ defmodule BrasilInterface.Apis.Transport do
     {pid, mref} =
       spawn_monitor(fn ->
         watch(caller)
-        send(caller, {ref, attempt(client, path)})
+        send(caller, {ref, attempt(client, path, method, body)})
       end)
 
     outcome = await(pid, mref, deadline)
@@ -86,7 +87,7 @@ defmodule BrasilInterface.Apis.Transport do
   # The try: the connection, the request and the reply. It has no timeout of its own: the caller's kill at the
   # deadline ends every step, the name lookup included (request/2). The connection is closed on every path
   # (C-NET-2). A crash is not rescued, so a bug shows in the log, and the caller gets network.
-  defp attempt(client, path) do
+  defp attempt(client, path, method, body) do
     uri =
       client.base_url
       |> wire()
@@ -95,7 +96,7 @@ defmodule BrasilInterface.Apis.Transport do
     case connect(uri) do
       {:ok, conn} ->
         try do
-          exchange(conn, client, (uri.path || "") <> path)
+          exchange(conn, client, (uri.path || "") <> path, method, body)
         after
           Mint.HTTP.close(conn)
         end
@@ -139,16 +140,21 @@ defmodule BrasilInterface.Apis.Transport do
     :error, {:failed_load_cacerts, _reason} -> :error
   end
 
-  # Sends the GET and reads the reply: the status decides once its headers are in, and only a 2xx or
+  # Sends the GET or POST and reads the reply: the status decides once its headers are in, and only a 2xx or
   # 404 body is read (DEC-340). Returns the reply, or the error it ends in.
-  defp exchange(conn, client, target) do
-    headers = [
+  defp exchange(conn, client, target, method, body) do
+    base_headers = [
       {"accept", "application/json"},
       {"connection", "close"},
       {"user-agent", client.user_agent}
     ]
 
-    case Mint.HTTP.request(conn, "GET", target, headers, nil) do
+    headers =
+      if is_nil(body),
+        do: base_headers,
+        else: [{"content-type", "application/json"} | base_headers]
+
+    case Mint.HTTP.request(conn, method, target, headers, body) do
       {:ok, conn, _ref} -> read(conn, client, :waiting)
       {:error, _conn, _reason} -> {:error, network(client)}
     end

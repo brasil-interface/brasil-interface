@@ -1,0 +1,40 @@
+[
+  {
+    "id": "ipeadata.getMetadata",
+    "domain": "ipeadata",
+    "op": "getMetadata",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "ipeadata-odata4-metadata"
+    ],
+    "note": "DEC-530. IPEADATA OData v4 Metadados('{seriesCode}'). Endpoint discovery referenced github.com/Mcp-Brasil/mcp-brasil (MIT); verified live against ipeadata.gov.br on 2026-12-29."
+  },
+  {
+    "id": "ipeadata.getValues",
+    "domain": "ipeadata",
+    "op": "getValues",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "ipeadata-odata4-metadata"
+    ],
+    "note": "DEC-530. IPEADATA OData v4 ValoresSerie(SERCODIGO='{seriesCode}'). Endpoint discovery referenced github.com/Mcp-Brasil/mcp-brasil (MIT); verified live against ipeadata.gov.br on 2026-12-29."
+  }
+]

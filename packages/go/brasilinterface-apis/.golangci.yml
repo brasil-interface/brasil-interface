@@ -34,6 +34,10 @@ linters:
   settings:
     gocritic:
       enable-all: true
+    misspell:
+      # Official TCU API path segment (Portuguese: /api/publico/responsaveis-inidoneos). Approved by bob.
+      ignore-rules:
+        - responsaveis
     nolintlint:
       require-explanation: true
       require-specific: true

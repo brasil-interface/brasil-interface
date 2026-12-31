@@ -1,0 +1,19 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://www.ipeadata.gov.br/api/odata4/Metadados('PRECOS12%27%27X')"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; odata.metadata=minimal"
+      },
+      "body": {
+  "@odata.context":"http://www.ipeadata.gov.br/api/odata4/$metadata#Metadados","value":[
+    
+  ]
+}
+    }
+  }
+]

@@ -4,9 +4,13 @@ import 'package:brasil_interface_apis/src/generated/registry/bcb_focus.dart';
 import 'package:brasil_interface_apis/src/generated/registry/bcb_ptax.dart';
 import 'package:brasil_interface_apis/src/generated/registry/bcb_sgs.dart';
 import 'package:brasil_interface_apis/src/generated/registry/brasil_api.dart';
+import 'package:brasil_interface_apis/src/generated/registry/camara.dart';
 import 'package:brasil_interface_apis/src/generated/registry/cep.dart';
 import 'package:brasil_interface_apis/src/generated/registry/ibge.dart';
+import 'package:brasil_interface_apis/src/generated/registry/ipeadata.dart';
+import 'package:brasil_interface_apis/src/generated/registry/senado.dart';
 import 'package:brasil_interface_apis/src/generated/registry/siconfi.dart';
+import 'package:brasil_interface_apis/src/generated/registry/tcu.dart';
 
 /// One eval call: the JSON arguments and options in, the result out.
 typedef Entry = Future<Object?> Function(List<Object?> a, Options o);
@@ -38,9 +42,13 @@ const Map<String, List<String>> declared = {
   ...bcbPtaxDeclared,
   ...bcbSgsDeclared,
   ...brasilApiDeclared,
+  ...camaraDeclared,
   ...cepDeclared,
   ...ibgeDeclared,
+  ...ipeadataDeclared,
+  ...senadoDeclared,
   ...siconfiDeclared,
+  ...tcuDeclared,
 };
 
 /// The arguments of each function, in order.
@@ -49,9 +57,13 @@ const Map<String, List<String>> params = {
   ...bcbPtaxParams,
   ...bcbSgsParams,
   ...brasilApiParams,
+  ...camaraParams,
   ...cepParams,
   ...ibgeParams,
+  ...ipeadataParams,
+  ...senadoParams,
   ...siconfiParams,
+  ...tcuParams,
 };
 
 /// Argument [index] is not text, which a Dart `String` cannot hold (C-NORM-1).
@@ -126,7 +138,11 @@ final Map<String, Entry> registry = {
   ...bcbPtaxEntries,
   ...bcbSgsEntries,
   ...brasilApiEntries,
+  ...camaraEntries,
   ...cepEntries,
   ...ibgeEntries,
+  ...ipeadataEntries,
+  ...senadoEntries,
   ...siconfiEntries,
+  ...tcuEntries,
 };

@@ -1,42 +1,82 @@
 [
   {
-    "id": "camara.deputies",
+    "id": "camara.listDeputies",
     "domain": "camara",
-    "op": "deputies",
+    "op": "listDeputies",
     "family": "apis",
     "kind": "network",
     "package": "apis",
     "inBrazilianUtils": false,
-    "status": "hold",
-    "hold": {
-      "decision": "DEC-68",
-      "reason": "v1.1."
-    },
+    "status": "ship",
+    "hold": null,
     "partialHolds": [],
-    "doc": "pending",
-    "provenance": "unverified",
-    "sourceStatus": null,
-    "sources": [],
-    "note": ""
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "camara-dados-abertos-api",
+      "mcp-brasil-camara"
+    ],
+    "note": "DEC-500. GET /api/v2/deputados?siglaUf={UF}&itens=100&ordem=ASC&ordenarPor=nome."
   },
   {
-    "id": "camara.bills",
+    "id": "camara.getDeputy",
     "domain": "camara",
-    "op": "bills",
+    "op": "getDeputy",
     "family": "apis",
     "kind": "network",
     "package": "apis",
     "inBrazilianUtils": false,
-    "status": "hold",
-    "hold": {
-      "decision": "DEC-68",
-      "reason": "v1.1."
-    },
+    "status": "ship",
+    "hold": null,
     "partialHolds": [],
-    "doc": "pending",
-    "provenance": "unverified",
-    "sourceStatus": null,
-    "sources": [],
-    "note": ""
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "camara-dados-abertos-api",
+      "mcp-brasil-camara"
+    ],
+    "note": "DEC-500, DEC-501. GET /api/v2/deputados/{id}; 404 returns none; omits cpf and dataNascimento."
+  },
+  {
+    "id": "camara.listBills",
+    "domain": "camara",
+    "op": "listBills",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "camara-dados-abertos-api",
+      "mcp-brasil-camara"
+    ],
+    "note": "DEC-500. GET /api/v2/proposicoes?siglaTipo={BILLTYPE}&ano={year}&pagina={page}&itens=100&ordem=ASC&ordenarPor=id."
+  },
+  {
+    "id": "camara.getBill",
+    "domain": "camara",
+    "op": "getBill",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "camara-dados-abertos-api",
+      "mcp-brasil-camara"
+    ],
+    "note": "DEC-500. GET /api/v2/proposicoes/{id}; 404 returns none."
   }
 ]

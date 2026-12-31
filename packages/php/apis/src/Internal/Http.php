@@ -130,6 +130,28 @@ final class Http
     }
 
     /**
+     * One POST JSON with no retry (C-NET-3). Gives a 2xx or a 404 reply, and raises for any other status.
+     */
+    public static function post(Client $client, string $path, string $body): Reply
+    {
+        $reply = self::send($client, $path, $body);
+        if ($reply->status === 429) {
+            throw new BrasilInterfaceApiException(
+                ApiErrorKind::RateLimited,
+                $client->fn,
+                "{$client->fn}: HTTP 429",
+                rule: 'C-ERR-2',
+                retryAfter: self::retryAfterOf($reply->retryAfter),
+            );
+        }
+        if (($reply->status >= 200 && $reply->status < 300) || $reply->status === 404) {
+            return $reply;
+        }
+
+        throw self::upstream($client->fn, "HTTP {$reply->status}");
+    }
+
+    /**
      * One GET with the C-NET-3 retries. Gives a 2xx or a 404 reply, and raises for any other status. A 400 raises
      * invalid_input when the call has a refusal (brasilApi.R2).
      */
@@ -267,14 +289,14 @@ final class Http
     }
 
     /** The request itself. Only a network error or a timeout is raised here; every status comes back. */
-    private static function send(Client $client, string $path): Reply
+    private static function send(Client $client, string $path, ?string $body = null): Reply
     {
         $url = self::wire($client->baseUrl) . $path;
         if (self::$transport !== null) {
             return (self::$transport)($url, $client);
         }
 
-        return self::curl($client, $url);
+        return self::curl($client, $url, $body);
     }
 
     /**
@@ -282,17 +304,16 @@ final class Http
      * Only a 2xx or 404 body is kept, up to the limit; any other body is read and dropped (DEC-340). A 2xx or 404 body that is
      * not UTF-8 is upstream (DEC-341).
      */
-    private static function curl(Client $client, string $url): Reply
+    private static function curl(Client $client, string $url, ?string $requestBody = null): Reply
     {
         /** @var list<string> $retryAfter */
         $retryAfter = [];
         $headersDone = false;
         $body = '';
         $tooBig = false;
-        $curl = \curl_init($url);
-        \curl_setopt_array($curl, [
+        $headers = ['accept: application/json'];
+        $options = [
             CURLOPT_FOLLOWLOCATION => false,
-            CURLOPT_HTTPHEADER => ['accept: application/json'],
             CURLOPT_USERAGENT => $client->userAgent,
             CURLOPT_TIMEOUT_MS => $client->timeoutMs,
             CURLOPT_HEADERFUNCTION => static function (\CurlHandle $handle, string $line) use (&$retryAfter, &$headersDone): int {
@@ -318,7 +339,15 @@ final class Http
 
                 return \strlen($chunk);
             },
-        ]);
+        ];
+        if ($requestBody !== null) {
+            $headers[] = 'content-type: application/json';
+            $options[CURLOPT_POST] = true;
+            $options[CURLOPT_POSTFIELDS] = $requestBody;
+        }
+        $options[CURLOPT_HTTPHEADER] = $headers;
+        $curl = \curl_init($url);
+        \curl_setopt_array($curl, $options);
         $done = \curl_exec($curl);
         $status = \curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
         // One Retry-After header is read; two or more give no wait (DEC-343).

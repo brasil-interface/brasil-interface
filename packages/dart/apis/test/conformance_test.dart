@@ -41,11 +41,25 @@ List<Map<String, Object?>> _loadCases() {
       'bcbPtax',
       'bcbSgs',
       'brasilApi',
+      'camara',
       'cep.apis',
       'ibge',
+      'ipeadata',
+      'senado',
       'siconfi',
+      'tcu',
     ],
-    'tools/replay/cases': ['bcbSgs', 'brasilApi', 'cep', 'ibge', 'siconfi'],
+    'tools/replay/cases': [
+      'bcbSgs',
+      'brasilApi',
+      'camara',
+      'cep',
+      'ibge',
+      'ipeadata',
+      'senado',
+      'siconfi',
+      'tcu',
+    ],
   };
   for (final dir in stems.keys) {
     for (final stem in stems[dir]!) {

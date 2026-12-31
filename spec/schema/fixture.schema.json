@@ -21,11 +21,15 @@
     "properties": {
      "method": {
       "enum": [
-       "GET"
+       "GET",
+       "POST"
       ]
      },
      "url": {
       "type": "string"
+     },
+     "body": {
+      "description": "JSON request body for POST requests."
      }
     }
    },

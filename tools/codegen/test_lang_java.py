@@ -213,6 +213,22 @@ def test_record_input_reads_an_optional_field_as_text_and_the_rest_as_fields() -
     ]
 
 
+def test_record_input_reads_an_int_field_as_whole() -> None:
+    d = make_domain(
+        [make_fn(params=[{"name": "nums", "type": "record<Nums>", "rule": "demo.R1"}])],
+        types={"Nums": {"a": "int", "b": "int"}},
+    )
+    assert java.record_input(d, "Nums") == [
+        "  private static Demo.Nums nums(String fn, List<?> args, int index) {",
+        '    var json = Adapter.object(fn, args, index, Demo.Nums.class, "demo.R1");',
+        "    return new Demo.Nums(",
+        '        Adapter.intField(json, fn, "a"),',
+        '        Adapter.intField(json, fn, "b"));',
+        "  }",
+        "",
+    ]
+
+
 def test_dispatch_file_has_the_switch_and_only_the_records_in_use() -> None:
     d = make_domain(
         [make_fn(params=[{"name": "info", "type": "record<Info>", "rule": "demo.R1"}], returns="record<Out>")],

@@ -1,0 +1,87 @@
+W16-10
+
+Modelo
+55/65
+
+W16-20
+
+55
+
+W16-30
+
+65
+
+W16-40
+
+65
+
+W16-50
+
+65
+
+W16-60
+
+65
+
+Regra de Validação
+-Total do vNF (id:W16) difere do somatório de:
+(+) vProd (id:W07)
+(-) vDesc (id:W10)
+(-) vICMSDeson (id:W04a)
+(+) vST (id:W06)
+(+) vFCPST (id:W06a)
+(+) vFrete (id:W08)
+(+) vSeg (id:W09)
+(+) vOutro (id:W15)
+(+) vII (id:W11)
+(+) vIPI (id:W12)
+(+) vIPIDevol (id: W12a)
+(+) vServ (id:W18) (*3) (NT 2011/005)
+Exceção 1: Faturamento direto de veículos novos:
+Se informada operação de Faturamento Direto para veículos novos (tpOp = 2,
+id:J02):
+– Total do vNF (id:W16) difere do somatório de:
+(+) vProd (id:W07)
+(-) vDesc (id:W10)
+(-) vICMSDeson (id:W04a)
+(+) vFrete (id:W08)
+(+) vSeg (id:W09)
+(+) vOutro (id:W15)
+(+) vII (id:W11)
+(+) vIPI (id:W12)
+(+) vServ (id:W18) (*3) (NT 2011/005)
+Exceção 2: Esta regra não se aplica nas operações de importação (CFOP inicia
+com “3”).
+Exceção 3 (NT 2013/005 v 1.22): Esta regra de validação não deverá causar
+rejeição caso não tenha sido subtraído o valor do ICMS Desonerado
+(vICMSDeson) do valor total da NF-e. ) (NT 2016.002)
+Valor total da NF-e superior ao valor limite estabelecido pela SEFAZ (valor
+limite parametrizável por UF) (NT 2011/004)
+Valor total da NFC-e é superior ao valor limite estabelecido pela SEFAZ (valor
+parametrizável por UF)
+Observação: O valor máximo default para a NFC-e é de R$200.000,00
+NFC-e com valor total superior a R$ 10.000,00:
+– Código do Destinatário não informado (tag:dest/CNPJ, dest/CPF ou
+dest/idEstrang). (NT 2015.002)
+NFC-e com valor total superior a R$ 10.000,00:
+– Nome do Destinatário não informado (tag:dest/xNome)
+Observação: Regra de Validação opcional, a critério da UF. (NT 2015.002)
+NFC-e com valor total superior a R$ 10.000,00:
+– Endereço do Destinatário não informado (tag:dest/enderDest)
+Observação: Regra de Validação opcional, a critério da UF. (NT 2015.002)
+
+Aplic.
+Facul.
+
+Msg
+610
+
+Efeito
+Descrição Erro
+Rej. Rejeição: Total da NF difere do somatório dos Valores compõe o valor Total
+da NF.
+
+Facul.
+
+628
+

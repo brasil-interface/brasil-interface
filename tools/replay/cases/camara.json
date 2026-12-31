@@ -1,0 +1,293 @@
+{
+  "$comment": "Error replies and odd bodies for camara. Read by tools/conformance/run.py and served by tools/replay/server.py.",
+  "domain": "camara",
+  "package": "apis",
+  "fixtures": {
+    "listDeputies-x001": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/deputados?siglaUf=RR&itens=100&ordem=ASC&ordenarPor=nome"
+        },
+        "response": {
+          "status": 429,
+          "headers": {
+            "retry-after": "30"
+          },
+          "body": ""
+        }
+      }
+    ],
+    "listDeputies-x002": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/deputados?siglaUf=RR&itens=100&ordem=ASC&ordenarPor=nome"
+        },
+        "response": {
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "status": 404
+          }
+        }
+      }
+    ],
+    "listDeputies-x003": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/deputados?siglaUf=RR&itens=100&ordem=ASC&ordenarPor=nome"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "dados": "bad"
+          }
+        }
+      }
+    ],
+    "listBills-x001": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PEC&ano=2023&pagina=1&itens=100&ordem=ASC&ordenarPor=id"
+        },
+        "response": {
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "status": 404
+          }
+        }
+      }
+    ],
+    "getDeputy-x001": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/deputados/220538"
+        },
+        "response": {
+          "status": 400,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "status": 400
+          }
+        }
+      }
+    ],
+    "getBill-x001": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "dados": {
+              "id": 2196833
+            }
+          }
+        }
+      }
+    ],
+    "listBills-x002": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PEC&ano=2023&pagina=1&itens=100&ordem=ASC&ordenarPor=id"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "dados": []
+          }
+        }
+      }
+    ],
+    "listBills-x003": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PEC&ano=2023&pagina=1&itens=100&ordem=ASC&ordenarPor=id"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "dados": [],
+            "links": [
+              {
+                "rel": 1
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "camara.listDeputies.x001",
+      "fn": "camara.listDeputies",
+      "args": [
+        "RR"
+      ],
+      "expect": {
+        "error": {
+          "kind": "rate_limited",
+          "rule": "C-ERR-2",
+          "retryAfter": 30
+        }
+      },
+      "rules": [
+        "camara.R8"
+      ],
+      "fixture": "listDeputies-x001"
+    },
+    {
+      "id": "camara.listDeputies.x002",
+      "fn": "camara.listDeputies",
+      "args": [
+        "RR"
+      ],
+      "expect": {
+        "error": {
+          "kind": "not_found",
+          "rule": "camara.R8"
+        }
+      },
+      "rules": [
+        "camara.R8"
+      ],
+      "fixture": "listDeputies-x002"
+    },
+    {
+      "id": "camara.listDeputies.x003",
+      "fn": "camara.listDeputies",
+      "args": [
+        "RR"
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R5"
+      ],
+      "fixture": "listDeputies-x003"
+    },
+    {
+      "id": "camara.listBills.x001",
+      "fn": "camara.listBills",
+      "args": [
+        "PEC",
+        2023,
+        1
+      ],
+      "expect": {
+        "error": {
+          "kind": "not_found",
+          "rule": "camara.R8"
+        }
+      },
+      "rules": [
+        "camara.R8"
+      ],
+      "fixture": "listBills-x001"
+    },
+    {
+      "id": "camara.getDeputy.x001",
+      "fn": "camara.getDeputy",
+      "args": [
+        220538
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R8"
+      ],
+      "fixture": "getDeputy-x001"
+    },
+    {
+      "id": "camara.getBill.x001",
+      "fn": "camara.getBill",
+      "args": [
+        2196833
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R7"
+      ],
+      "fixture": "getBill-x001"
+    },
+    {
+      "id": "camara.listBills.x002",
+      "fn": "camara.listBills",
+      "args": [
+        "PEC",
+        2023,
+        1
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R7"
+      ],
+      "fixture": "listBills-x002"
+    },
+    {
+      "id": "camara.listBills.x003",
+      "fn": "camara.listBills",
+      "args": [
+        "PEC",
+        2023,
+        1
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R7"
+      ],
+      "fixture": "listBills-x003"
+    }
+  ]
+}

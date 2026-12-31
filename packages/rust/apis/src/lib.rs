@@ -21,9 +21,13 @@ pub mod bcb_focus;
 pub mod bcb_ptax;
 pub mod bcb_sgs;
 pub mod brasil_api;
+pub mod camara;
 pub mod cep;
 pub mod ibge;
+pub mod ipeadata;
+pub mod senado;
 pub mod siconfi;
+pub mod tcu;
 
 mod calendar;
 mod http;

@@ -35,10 +35,10 @@ func (r recordArg[T]) arg(a []any, i int) (T, error) {
 	}
 	rec, ok := a[i].(map[string]any)
 	if !ok {
-		return none, invalidArgError{field: recordArgName, rule: r.rule, message: "fields is not an object"}
+		return none, invalidArgError{field: recordArgName, rule: r.rule, message: msgFieldsNotObject}
 	}
 	if key, unknown := r.unknownKey(rec); unknown {
-		return none, invalidArgError{field: key, rule: ruleUnknownOption, message: "unknown field"}
+		return none, invalidArgError{field: key, rule: ruleUnknownOption, message: msgUnknownField}
 	}
 	text, first := r.texts(rec)
 	in := r.read(text)

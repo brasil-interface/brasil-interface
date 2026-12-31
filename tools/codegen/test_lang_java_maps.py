@@ -63,6 +63,6 @@ def test_a_map_wider_than_a_line_has_one_entry_per_line() -> None:
 def test_a_map_entry_wider_than_a_line_breaks_after_its_bracket() -> None:
     keys = f'Set.of("{"k" * 70}")'
     assert java.map_field("Set<String>", "KEYS", [("demo.x", keys)])[2:] == [
-        f'          Map.entry(\n              "demo.x", {keys}));',
+        f'          Map.entry(\n              "demo.x",\n              {keys}));',
         "",
     ]

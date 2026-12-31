@@ -1,0 +1,43 @@
+[
+  {
+    "id": "tcu.listRulings",
+    "domain": "tcu",
+    "op": "listRulings",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "read",
+    "sources": [
+      "tcu-webservices-docs",
+      "tcu-dados-abertos-acordaos"
+    ],
+    "note": "DEC-541. GET /api/acordao/recupera-acordaos with offset and limit pagination."
+  },
+  {
+    "id": "tcu.listDebarredCompanies",
+    "domain": "tcu",
+    "op": "listDebarredCompanies",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "read",
+    "sources": [
+      "tcu-webservices-docs",
+      "tcu-certidoes-inidoneos",
+      "mcp-brasil-tcu"
+    ],
+    "note": "DEC-540. POST /api/publico/responsaveis-inidoneos filtered to CNPJ legal entities only."
+  }
+]
