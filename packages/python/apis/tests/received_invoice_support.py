@@ -317,6 +317,7 @@ class FakeServer(ThreadingHTTPServer):
         self.seen: list[Seen] = []
         (folder / "own.pem").write_text(own.pem + own.key_pem())
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.load_cert_chain(folder / "own.pem")
         context.load_verify_locations(cadata=ROOT.pem)
         context.verify_mode = ssl.CERT_REQUIRED

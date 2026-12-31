@@ -118,7 +118,8 @@ class ReceivedInvoiceTest < Minitest::Test
     # The point of the key is not on the curve: its first byte says 04, and 09 is no form of a point.
     refuses("certificatePem", InventedCertificates.damaged(PAIRS[:company].first.to_der, "03420004", "03420009"))
     # OpenSSL would ask for its password on the terminal.
-    refuses("certificatePem", PEMS["company"].sub("\n", "\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-256-CBC,00112233445566778899AABBCCDDEEFF\n\n"))
+    encrypted = "Proc-Type: 4,ENCRYPTED\nDEK-Info: AES-256-CBC,00112233445566778899AABBCCDDEEFF\n\n"
+    refuses("certificatePem", PEMS["company"].lines.insert(1, encrypted).join)
     refuses("certificatePem", PEMS["company"].encode("UTF-16LE"))
     refuses("certificatePem", nil)
   end
