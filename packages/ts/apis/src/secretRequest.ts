@@ -99,19 +99,21 @@ export function sendSecret(url: string, { body, headers, ...init }: Sent): Promi
         return;
       }
       const parts = plain(reply, codings)[Symbol.asyncIterator]();
-      const read = async (): Promise<Part> => {
-        const part = await parts.next();
-        // With no length, a body that the timeout cut looks like one that ended.
-        init.signal.throwIfAborted();
-        return part;
-      };
       resolve({
         status: reply.statusCode as number,
         // Not `headers`: that one drops the second Retry-After, and two give no wait (DEC-343).
         headers: { get: (name) => reply.headersDistinct[name]?.join(", ") ?? null },
         body: {
           cancel: () => reply.destroy(),
-          getReader: () => ({ read, cancel: () => reply.destroy() }),
+          getReader: () => ({
+            read: async () => {
+              const part = await parts.next();
+              // With no length, a body that the timeout cut looks like one that ended.
+              init.signal.throwIfAborted();
+              return part;
+            },
+            cancel: () => reply.destroy(),
+          }),
         },
       });
     })
@@ -121,3 +123,5 @@ export function sendSecret(url: string, { body, headers, ...init }: Sent): Promi
       .end(body);
   });
 }
+
+export type SendSecret = typeof sendSecret;

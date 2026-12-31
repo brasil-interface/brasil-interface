@@ -23,6 +23,8 @@ fmt: ## Biome format check (writes nothing)
 #   useExportsLast: exported types come first, and generated pins pair each type with its value.
 #   noTernary: style only.
 #   The two eval.ts and tests may import Node modules; vitest.config.ts must default-export.
+#   apis/src/secretRequest.ts may import Node modules: fetch cannot promise the check of the server certificate, and
+#     http.ts loads that file only for a request with a secret. Approved by bob, the coordinator.
 lint: ## Biome lint, then tsc type check (no emit)
 	$(BIN)/biome lint --error-on-warnings .
 	$(BIN)/tsc --noEmit -p tsconfig.json

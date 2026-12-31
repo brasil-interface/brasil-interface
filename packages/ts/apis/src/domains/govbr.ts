@@ -178,7 +178,7 @@ export async function exchangeCode(
   const reply = await request(client, "/token", {
     method: "POST",
     headers: {
-      authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`,
+      authorization: `Basic ${btoa(String.fromCharCode(...new TextEncoder().encode(`${clientId}:${clientSecret}`)))}`,
       "content-type": "application/x-www-form-urlencoded",
     },
     body: new URLSearchParams({

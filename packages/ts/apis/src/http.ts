@@ -1,6 +1,6 @@
 import { BrasilInterfaceApiError, badArgument } from "./errors.js";
 import { Item, NUMBER_KEY } from "./reply.js";
-import { type Answer, sendSecret } from "./secretRequest.js";
+import type { Answer, SendSecret } from "./secretRequest.js";
 
 /** Options of every client (C-NET-2). */
 export interface ClientOptions {
@@ -182,6 +182,21 @@ export interface RequestInitial {
   readonly secret?: boolean;
 }
 
+/**
+ * `sendSecret`, loaded only when a request has a secret: it needs Node.js, and the other clients do not. The load is in
+ * the time of the request. With no such module the request fails, and never goes with `fetch` (govbr.R5).
+ */
+async function loadSendSecret(fn: string, signal: AbortSignal): Promise<SendSecret> {
+  const late = new Promise<never>((_, reject) => {
+    signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+  });
+  const load = import("./secretRequest.js").catch((cause: unknown) => {
+    const message = `${fn}: this function needs Node.js (node:https), which did not load`;
+    throw new BrasilInterfaceApiError("network", fn, message, { rule: "C-ERR-2", cause });
+  });
+  return (await Promise.race([load, late])).sendSecret;
+}
+
 /** One request, with no retry and no redirect. A 429 raises here; any other status comes back. */
 export async function request(
   client: Client,
@@ -191,7 +206,8 @@ export async function request(
   const { fn, baseUrl, timeout, userAgent } = client;
   const signal = AbortSignal.timeout(Math.min(timeout, LONGEST_TIMER));
   try {
-    const response: Answer = await (secret ? sendSecret : fetch)(baseUrl + path, {
+    const send = secret ? await loadSendSecret(fn, signal) : fetch;
+    const response: Answer = await send(baseUrl + path, {
       ...init,
       headers: { accept: "application/json", "user-agent": userAgent, ...headers },
       redirect: "manual",
