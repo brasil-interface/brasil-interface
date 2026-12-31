@@ -122,6 +122,55 @@ public sealed class CmsSignatureTests
     }
 
     [Fact]
+    public void RefusesACertificateWithAFourthPart()
+    {
+        var parts = new AsnReader(Person.RawData, AsnEncodingRules.DER).ReadSequence();
+        var fourParts = Encode(w =>
+        {
+            using (w.PushSequence())
+            {
+                while (parts.HasData) w.WriteEncodedValue(parts.ReadEncodedValue().Span);
+                w.WriteNull();
+            }
+        });
+        AssertInvalidFile(() => new CmsFileBuilder { Certificates = [fourParts] }.Inspect());
+    }
+
+    [Fact]
+    public void ACopyWithAnotherLengthInsideIsNeverTakenAsTheSame()
+    {
+        // The algorithm after the signed part, with one length in one more byte. Linux shows the bytes of the original.
+        var parts = new AsnReader(Person.RawData, AsnEncodingRules.DER).ReadSequence();
+        var signed = parts.ReadEncodedValue().ToArray();
+        var algorithm = parts.ReadEncodedValue().ToArray();
+        byte[] rest = [.. signed, 0x30, (byte)(algorithm[1] + 1), 6, 0x81, .. algorithm[3..], .. parts.ReadEncodedValue().Span];
+        byte[] copy = [0x30, 0x82, (byte)(rest.Length >> 8), (byte)rest.Length, .. rest];
+        CmsSignatureInfo? info = null;
+        var refused = Record.Exception(() => info = new CmsFileBuilder { Certificates = [Person.RawData, copy] }.Inspect());
+        if (refused is null) AssertFails("signer_certificate_ambiguous", info!);
+        else AssertInvalidFile(() => throw refused);
+    }
+
+    [Theory]
+    [InlineData(0x80, 20, true)] // and a leading zero
+    [InlineData(0x01, 21, true)]
+    [InlineData(0x80, 21, false)]
+    [InlineData(0x01, 22, false)]
+    public void RefusesASerialNumberOver21Bytes(byte first, int length, bool accepted)
+    {
+        // SignedCms looks a certificate up in a time that grows with the square of its serial number.
+        byte[] serial = [first, .. new byte[length - 1]];
+        using var certificate = Issue(Key, serial);
+        var file = new CmsFileBuilder { Certificates = [certificate.RawData], Id = IssuerAndSerial(certificate) };
+        if (accepted) Assert.Equal(Passed, file.Inspect().Status);
+        else AssertInvalidFile(() => file.Inspect());
+        // Also one that no signer names.
+        var other = new CmsFileBuilder { Certificates = [Person.RawData, certificate.RawData] };
+        if (accepted) Assert.Equal(Passed, other.Inspect().Status);
+        else AssertInvalidFile(() => other.Inspect());
+    }
+
+    [Fact]
     public void TheIssuerAndTheSerialNumberAreBothCompared()
     {
         byte[] Named(string issuer, params byte[] end) => Encode(w =>

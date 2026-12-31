@@ -26,6 +26,14 @@ public sealed class CmsSignatureSharedCasesTests
         }.Select(name => "cmsSignature.inspect." + name),
         StringComparer.Ordinal);
 
+    /// <summary>macOS does not load a certificate with a value inside that is not DER, so R1 lets it refuse the file.</summary>
+    private static readonly HashSet<string> RefusedOnMacOs = new(
+        [
+            "cmsSignature.inspect.copy_that_differs_in_one_byte",
+            "cmsSignature.inspect.copy_that_differs_in_one_byte_other_order",
+        ],
+        StringComparer.Ordinal);
+
     private static readonly JsonSerializerOptions CamelCase = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
     private static readonly Dictionary<string, JsonElement> ById = Read();
@@ -75,6 +83,16 @@ public sealed class CmsSignatureSharedCasesTests
             Assert.Equal(error.GetProperty("rule").GetString(), ex.Rule);
             Assert.Equal(error.GetProperty("field").GetString(), ex.Field);
             Assert.Equal("cmsSignature.inspect", ex.Function);
+            return;
+        }
+        if (OperatingSystem.IsMacOS()
+            && RefusedOnMacOs.Contains(id)
+            && Record.Exception(() => CmsSignature.Inspect(Content(tc), Signature(tc), Options(tc))) is { } refused)
+        {
+            var ex = Assert.IsType<BrasilInterfaceCryptoException>(refused);
+            Assert.Equal(CryptoErrorKind.InvalidInput, ex.Kind);
+            Assert.Equal("cmsSignature.R1", ex.Rule);
+            Assert.Equal("signature", ex.Field);
             return;
         }
         // The whole result, so that a name or a CPF that comes out of a signer that failed is seen.

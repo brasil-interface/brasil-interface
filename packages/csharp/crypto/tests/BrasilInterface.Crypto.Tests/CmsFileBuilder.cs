@@ -42,12 +42,15 @@ internal sealed class CmsFileBuilder
         return request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-9), DateTimeOffset.UtcNow.AddDays(9));
     }
 
-    public static X509Certificate2 Issue(RSA key, params X509Extension[] extensions)
+    public static X509Certificate2 Issue(RSA key, params X509Extension[] extensions) =>
+        Issue(key, RandomNumberGenerator.GetBytes(8), extensions);
+
+    public static X509Certificate2 Issue(RSA key, byte[] serial, params X509Extension[] extensions)
     {
         var request = new CertificateRequest("CN=TEST-ONLY PERSON", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
         request.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.DigitalSignature, true));
         foreach (var extension in extensions) request.CertificateExtensions.Add(extension);
-        return request.Create(Root, DateTimeOffset.UtcNow.AddDays(-8), DateTimeOffset.UtcNow.AddDays(8), RandomNumberGenerator.GetBytes(8));
+        return request.Create(Root, DateTimeOffset.UtcNow.AddDays(-8), DateTimeOffset.UtcNow.AddDays(8), serial);
     }
 
     public static byte[] Encode(Action<AsnWriter> write, AsnEncodingRules rules = AsnEncodingRules.DER)

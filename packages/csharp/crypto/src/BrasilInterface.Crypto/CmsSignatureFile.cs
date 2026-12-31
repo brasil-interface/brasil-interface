@@ -26,6 +26,7 @@ internal sealed class CmsSignatureFile : IDisposable
     private const string SignedData = "1.2.840.113549.1.7.2";
     private const string Data = "1.2.840.113549.1.7.1";
     private const int MaxDepth = 50;
+    private const int MaxSerialBytes = 21; // RFC 5280 allows 20, and a leading zero is one more
 
     private static readonly Asn1Tag Tag0 = new(TagClass.ContextSpecific, 0);
     private static readonly Asn1Tag Tag1 = new(TagClass.ContextSpecific, 1);
@@ -105,12 +106,28 @@ internal sealed class CmsSignatureFile : IDisposable
 
         foreach (var der in certificates)
         {
+            CheckCertificate(der);
             var certificate = X509CertificateLoader.LoadCertificate(der.Span);
             _certificates.Add(certificate);
             // Every comparison is of these bytes, so they are the ones of the file.
             if (!certificate.RawDataMemory.Span.SequenceEqual(der.Span)) throw new CryptographicException("not DER");
         }
         return infos.ConvertAll(ReadSigner);
+    }
+
+    /// <summary>
+    /// Before anything uses a certificate, its shell must be DER and its serial number short (cmsSignature.R1). Windows
+    /// loads one with a shell that is not DER, and SignedCms takes a time that grows with the square of the serial number.
+    /// </summary>
+    private static void CheckCertificate(ReadOnlyMemory<byte> der)
+    {
+        var certificate = new AsnReader(der, AsnEncodingRules.DER).ReadSequence();
+        var signed = certificate.ReadSequence();
+        certificate.ReadSequence(); // the algorithm
+        certificate.ReadBitString(out _);
+        certificate.ThrowIfNotEmpty();
+        if (signed.PeekTag().HasSameClassAndValue(Tag0)) signed.ReadEncodedValue(); // the version
+        if (signed.ReadIntegerBytes().Length > MaxSerialBytes) throw new AsnContentException("serial number too long");
     }
 
     private static CmsFileSigner ReadSigner(ReadOnlyMemory<byte> encoded)
