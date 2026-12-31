@@ -316,8 +316,11 @@ defmodule BrasilInterface.Apis.ReceivedInvoiceServer do
 
   # What a call must give, with the text of each document in the place of "sent".
   @spec returns(map(), term()) :: term()
-  def returns(%{"documents" => sent}, %{"documents" => documents} = page),
-    do: %{page | "documents" => Enum.zip_with(documents, sent, &filled/2)}
+  def returns(%{"documents" => sent}, %{"documents" => documents} = page) do
+    # A document that the text of the reply has itself comes after these.
+    more = List.duplicate(nil, length(documents) - length(sent))
+    %{page | "documents" => Enum.zip_with(documents, sent ++ more, &filled/2)}
+  end
 
   def returns(%{"documents" => [sent | _more]}, %{} = document), do: filled(document, sent)
   # A reply that is a text has no document as sent.

@@ -55,9 +55,10 @@ defmodule BrasilInterface.ReceivedInvoice.Query do
   defp with_tls(client, url, chain, key) do
     {roots, client} = Map.pop!(client, :roots)
 
+    # In TLS 1.3 OTP leaves out a chain when the server names none of its issuers. It sends the certificate alone.
     # No session is kept: one of a company could be used for the next one. OTP logs its alerts by default.
     options = [
-      certs_keys: [%{cert: chain, key: key}],
+      certs_keys: [%{cert: chain, key: key}, %{cert: [hd(chain)], key: key}],
       reuse_sessions: false,
       log_level: :none
     ]

@@ -329,6 +329,19 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
       end
     end
 
+    test "a TLS 1.3 server that names other authorities still gets the certificate" do
+      port =
+        serve_reply(@empty,
+          versions: [:"tlsv1.3"],
+          cacerts: [issue("Another CA").der],
+          verify_fun: {fn _certificate, _event, state -> {:valid, state} end, nil}
+        )
+
+      assert {:ok, _page} = list(port)
+      assert_received {:request, %{client: name}}
+      assert name == company()
+    end
+
     test "a certificate that the TLS refuses comes last" do
       %{company: own, middle: middle} = invented()
       # An X25519 key signs nothing, and :ssl crashes on a signature it does not know.

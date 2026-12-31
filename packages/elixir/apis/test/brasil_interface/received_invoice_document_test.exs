@@ -49,6 +49,21 @@ defmodule BrasilInterface.ReceivedInvoiceDocumentTest do
       assert :erlang.memory(:total) - before < 128 * @mebibyte
     end
 
+    test "spaces around a base64 take little memory" do
+      zipped = :zlib.gzip("<a/>")
+      content = String.duplicate(" ", 15 * @mebibyte) <> Base.encode64(zipped)
+      # In words. A process over it is killed.
+      limit = %{size: div(64 * @mebibyte, 8), kill: true, error_logger: false}
+
+      {pid, ref} =
+        :erlang.spawn_opt(
+          fn -> exit({:read, Document.read(%Xml{attributes: %{}, text: content}).type}) end,
+          [:monitor, max_heap_size: limit]
+        )
+
+      assert_receive {:DOWN, ^ref, :process, ^pid, {:read, :other}}, 10_000
+    end
+
     test "hostile XML takes neither the memory nor the time" do
       many = fn part, size -> String.duplicate(part, div(size, byte_size(part))) end
       half = div(@mebibyte, 2)

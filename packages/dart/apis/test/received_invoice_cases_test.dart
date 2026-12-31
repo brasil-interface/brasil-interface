@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:brasil_interface_apis/src/http.dart' show ownClient;
 import 'package:test/test.dart';
 
 import 'received_invoice_certificates.dart';
@@ -28,17 +29,8 @@ bool _runs(Fields c) {
 }
 
 /// Keeps what a call asks of its HTTP client, and sends nothing.
-final class _NoNetwork extends HttpOverrides {
-  final List<String> urls = [];
-
-  @override
-  HttpClient createHttpClient(SecurityContext? context) => _NoClient(urls);
-}
-
 final class _NoClient implements HttpClient {
-  new(this.urls);
-
-  final List<String> urls;
+  final List<String> urls = [];
 
   @override
   Future<HttpClientRequest> postUrl(Uri url) {
@@ -106,15 +98,15 @@ void main() {
       test(c['id'], () async {
         final request = requestOf('listSince', c['request']! as Fields);
         final expected = c['expect']! as Fields;
-        final network = _NoNetwork();
+        final client = _NoClient();
+        final before = ownClient;
+        addTearDown(() => ownClient = before);
+        ownClient = (_) => client;
         await expectFailure(
-          HttpOverrides.runWithHttpOverrides(
-            () => call(request, c['options']! as Fields),
-            network,
-          ),
+          Future.sync(() => call(request, c['options']! as Fields)),
           expected['error'] as Fields? ?? const {'kind': 'network'},
         );
-        expect(network.urls, [?expected['url']]);
+        expect(client.urls, [?expected['url']]);
       });
     }
   });

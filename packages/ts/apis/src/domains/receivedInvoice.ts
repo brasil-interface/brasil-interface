@@ -44,15 +44,15 @@ const PAGE_SIZE = 50;
 const OWN_OPTIONS = ["serverCaPem"];
 /** The fields of every request. */
 const FIELDS = ["certificatePem", "privateKeyPem", "taxId", "environment", "stateCode"];
-/** The most bytes of a reply (receivedInvoice.R4). */
 /** The most `<` in a reply (receivedInvoice.R5). */
 const MAX_TAGS = 1000;
+/** The most bytes of a reply (receivedInvoice.R4). */
 const MAX_REPLY = 16 * MEBIBYTE;
 /** What a reply has at most once, with `cStat` and what is around it (receivedInvoice.R6). */
 const ONCE = ["ultNSU", "maxNSU", "loteDistDFeInt"];
 const HOUR = 3600;
 const DIGITS = /^[0-9]+$/u;
-const SPACES_AROUND = /^[ \t\r\n]+|[ \t\r\n]+$/gu;
+const SPACES_AROUND = /^[ \t\r\n]+|(?<![ \t\r\n])[ \t\r\n]+$/gu; // the lookbehind keeps a long run inside linear
 const STATUS = /^[0-9]{3}$/u;
 const AUTH = /^(?:28[0-6]|47[23]|593)$/u;
 const BAD_TAX_ID = /^(?:489|490)$/u;

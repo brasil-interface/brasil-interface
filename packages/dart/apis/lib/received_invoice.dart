@@ -11,6 +11,7 @@ import 'package:brasil_interface_apis/src/http.dart';
 import 'package:brasil_interface_apis/src/received_invoice_document.dart';
 import 'package:brasil_interface_apis/src/received_invoice_tls.dart';
 import 'package:brasil_interface_apis/src/received_invoice_types.dart';
+import 'package:brasil_interface_apis/src/text.dart';
 import 'package:brasil_interface_apis/src/xml.dart';
 
 export 'package:brasil_interface_apis/src/errors.dart'
@@ -33,11 +34,11 @@ const int _maxReply = 16 * mebibyte; // receivedInvoice.R4
 final RegExp _fakeServer = RegExp(r'^https://127\.0\.0\.1:([1-9][0-9]{0,4})/$');
 final RegExp _state = RegExp(r'^(?:1[1-7]|2[1-9]|3[1235]|4[123]|5[0123])$');
 final RegExp _nsu = RegExp(r'^[0-9]{1,15}$');
-final RegExp _digits = RegExp(r'^[0-9]+$');
+// Not `[0-9]+`: that overflows the stack on some millions of digits.
+final RegExp _digits = RegExp(r'^[0-9][0-9]*$');
 final RegExp _allZeros = RegExp(r'^0+$');
-final RegExp _zerosBefore = RegExp('^0+');
+final RegExp _zerosBefore = RegExp('^0*');
 final RegExp _status = RegExp(r'^[0-9]{3}$');
-final RegExp _spacesAround = RegExp(r'^[ \t\r\n]+|[ \t\r\n]+$');
 final RegExp _refusedCertificate = RegExp(r'^(?:28[0-6]|47[23]|593)$');
 final RegExp _refusedTaxId = RegExp(r'^(?:489|490)$');
 final RegExp _refusedKey = RegExp(r'^(?:236|61[4-9]|632|64[01]|65[34])$');
@@ -251,6 +252,7 @@ Future<_Answer> _ask(
     _path,
     post: (headers: _headers, body: body),
     maxBody: _maxReply,
+    hasSecret: true,
     tls: tls,
   );
   if (reply.status != HttpStatus.ok) {
@@ -407,7 +409,7 @@ BrasilInterfaceApiException _refusal(String fn, String field, String status) {
 /// An NSU of the reply without the XML spaces around it, or null when it is not
 /// one (receivedInvoice.R6).
 String? _positionAt(Element answer, String name) {
-  final nsu = textAt(answer, [name]).replaceAll(_spacesAround, '');
+  final nsu = withoutSpacesAround(textAt(answer, [name]));
   return _nsu.hasMatch(nsu) ? nsu : null;
 }
 

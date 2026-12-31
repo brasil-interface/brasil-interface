@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:brasil_interface_apis/received_invoice.dart';
+import 'package:brasil_interface_apis/src/http.dart' show ownClient;
 
 /// Takes each request to a port of this computer, whatever its address.
 final class _ToPort extends HttpOverrides {
@@ -40,10 +41,10 @@ Future<void> main() async {
     serverCaPem: given['serverCaPem'] as String?,
   );
   try {
-    await switch (given['port']) {
-      final int port => HttpOverrides.runWithHttpOverrides(ask, _ToPort(port)),
-      _ => ask(),
-    };
+    if (given['port'] case final int port) {
+      ownClient = _ToPort(port).createHttpClient;
+    }
+    await ask();
     stdout.write('done');
   } on BrasilInterfaceApiException catch (error) {
     stdout.write(error.kind.name);

@@ -39,6 +39,21 @@ String trim(String s) {
   return String.fromCharCodes(runes.sublist(start, end));
 }
 
+/// [s] without the spaces, tabs and line breaks (CR, LF) at its ends. Not a
+/// pattern: `[ ]+$` takes quadratic time for spaces inside a text.
+String withoutSpacesAround(String s) {
+  bool isSpace(int at) => ' \t\r\n'.contains(s[at]);
+  var start = 0;
+  var end = s.length;
+  while (start < end && isSpace(start)) {
+    start++;
+  }
+  while (end > start && isSpace(end - 1)) {
+    end--;
+  }
+  return s.substring(start, end);
+}
+
 /// [s] itself when it has at most 256 code points, counted before [trim]. A
 /// longer value is [kind] (`invalid_argument` by default) naming [rule], the
 /// domain's rule for the parameter (DEC-345). A string that is not well-formed

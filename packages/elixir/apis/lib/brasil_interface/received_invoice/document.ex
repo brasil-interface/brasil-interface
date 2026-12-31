@@ -163,7 +163,8 @@ defmodule BrasilInterface.ReceivedInvoice.Document do
 
   # The text of a docZip, or nil for bad base64, gzip or UTF-8, or a text over the limit.
   defp unzipped(content) do
-    packed = String.replace(content, [" ", "\t", "\r", "\n"], "")
+    # Not String.replace/3: it makes a list of every space first, some gigabytes for a hostile text.
+    packed = for <<byte <- content>>, byte not in ~c" \t\r\n", into: "", do: <<byte>>
 
     with {:ok, zipped} <- Base.decode64(packed),
          {:ok, text} <- inflated(zipped),
