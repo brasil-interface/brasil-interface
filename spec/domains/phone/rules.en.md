@@ -48,7 +48,7 @@ R13 to R16 give the rules of the other three predicates, and R19 the `asOf` opti
 - C-NORM-1, C-NORM-4, C-NORM-7 and C-NORM-8 apply. C-NORM-2 (trim) applies first.
 - Separators (C-NORM-3, convention, DEC-11): `(`, `)`, `-` and ASCII space, at any position, any number of times. `+` is never a separator (C-NORM-3, DEC-32); a leading `+55` is handled by R9.
 - Alphabet: ASCII digits `0`-`9` only. No letters.
-- Length after normalisation: 10 digits (fixed) or 11 digits (mobile). No padding.
+- Length after normalisation: 10 digits (fixed) or 11 digits (mobile or SCM). No padding.
 - Canonical form (C-NORM-6): DDD followed by the subscriber number, digits only. `1133333333` (fixed), `11999999999` (mobile).
 - Display mask (convention): `DD NNNN-NNNN` for fixed, `DD NNNNN-NNNN` for mobile. `dr-a11` shows `11 3333-3333` and `11 99999-9999` as examples. The parenthesised form `(11) 99999-9999` is not in any source we have.
 
@@ -56,7 +56,7 @@ R13 to R16 give the rules of the other three predicates, and R19 the `asOf` opti
 
 | Rule id | Statement | Applies to | Source (id + locator) | Provenance | Status |
 |---|---|---|---|---|---|
-| `phone.R1` | After normalisation, the value is 10 digits (fixed) or 11 digits (mobile): a 2-digit DDD and a subscriber number. Any other length is invalid | all | `dr-a11` (8 and 9 digits after DDD), C-NORM-7 | consensus | cited |
+| `phone.R1` | After normalisation, the value is 10 digits (fixed) or 11 digits (mobile or SCM): a 2-digit DDD and a subscriber number. Any other length is invalid | all | `dr-a11` (8 and 9 digits after DDD), C-NORM-7 | consensus | cited |
 | `phone.R2` | Separators are `(`, `)`, `-` and space, any position, any number of times. A `+` is not a separator: it is accepted only as the leading `+55` removed by R9. Any other `+`, and any other symbol, makes the value invalid for `isValid`, `format` and `parse` | all | C-NORM-3 (see Open point 2) | convention | n/a |
 | `phone.R3` | The DDD (the first 2 digits of the canonical form) must be one of the 67 codes in the table `areaCodes`, with the UF of each code | isValid, isValidLandline, isValidMobile | `anatel-pgcn` (`CN` of the current rows, read 2026-12-20; see `areaCode.R1`); `dr-a11` (same 67 codes; Res. 749 contains no DDD list) | official | read |
 | `phone.R4` | Mobile subscriber: 9 digits that start with a `mobile` prefix of the table in R17 | isValid, isValidMobile, format, parse, generate | `anatel-res-749-2022` art. 12 I a; `anatel-res-777-2025` art. 22, `dr-a11` (2016 date) | official | cited (2016 date) |
@@ -197,7 +197,7 @@ Round-trip properties (C-SIG-3): for every `x` where `parse(x)` succeeds, `parse
 2. **`+` is not a separator (DEC-32).** `+` is accepted only as the leading `+55` (R9), so `+1 (2)99999-9999` is invalid.
 3. **Bare `55`.** R9 does not remove a bare `55`, because DDD 55 (RS) is real. Open: confirm this.
 4. **Trunk `0` and carrier codes.** Long-distance dialing (`0` plus carrier code plus DDD) is not in any source we have. Such values are invalid today. Open: does v1 need it? If so, a source is needed.
-5. **`isValid` scope.** R6 makes `isValid` = landline or mobile, and rejects service numbers. This is convention. Open: confirm this scope.
+5. **`isValid` scope.** R6 makes `isValid` = landline, mobile or SCM, and rejects service numbers. This is convention. Open: confirm this scope.
 6. **Display mask.** Decided: the form of R10 (`DD NNNN-NNNN` and `DD NNNNN-NNNN`, with a space and a hyphen). It is the output the ten languages give today in the `phone.format` cases. The parenthesised form `(11) 99999-9999` is not in those cases and is not used.
 7. **Anatel read, DDD gap.** `anatel-res-749-2022` and `anatel-res-777-2025` are `read` (`spec/evidence`), but Res. 749 has no DDD list and no `06/11/2016` date. The 67 codes were confirmed against the `CN` column of `pgcn.zip` on 2026-12-22 (`areaCode.R1`), so `phone.R3` is `official`.
 8. **Utility codes.** R7 gives the structure (3 digits, possible extensions), while art. 14 leaves the list of valid codes to specific Anatel acts. Open: which utility codes are valid? Needed before `isValidService` gets a doc.

@@ -1,6 +1,6 @@
 // What a JavaScript caller can pass where TypeScript would stop a typed one (C-OPT-1, C-OPT-2).
 import { describe, expect, it } from "vitest";
-import { BrasilInterfaceError, cnpj, cpf, voterId } from "../src/index.js";
+import { BrasilInterfaceError, cnpj, cpf, phone, voterId } from "../src/index.js";
 import { thrown } from "./helpers.js";
 
 const CNPJ = "12ABC34501DE35";
@@ -30,6 +30,16 @@ describe("a function with no options", () => {
   it("works in map and filter, which pass the index", () => {
     expect([CNPJ, CNPJ].map(cnpj.format)).toEqual(["12.ABC.345/01DE-35", "12.ABC.345/01DE-35"]);
     expect([CNPJ, "x"].filter(cnpj.isValid)).toEqual([CNPJ]);
+  });
+});
+
+describe("a predicate that got an option after its release", () => {
+  it("still works in map and filter, which pass the index (DEC-802)", () => {
+    const values = ["1133333333", "11999999999", "x"];
+    expect(values.filter(phone.isValid)).toEqual(["1133333333", "11999999999"]);
+    expect(values.map(phone.isValidLandline)).toEqual([true, false, false]);
+    expect(values.map(phone.isValidMobile)).toEqual([false, true, false]);
+    expect(thrown(() => phone.isValid("1133333333", "2027-03-01" as never))).toMatchObject(BAD);
   });
 });
 

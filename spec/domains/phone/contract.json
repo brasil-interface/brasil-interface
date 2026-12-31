@@ -8,8 +8,8 @@
     "en": "Phone"
   },
   "summary": {
-    "pt-BR": "Telefone brasileiro pelo plano de numeração da Anatel: DDD e assinante fixo (8 dígitos) ou móvel (9 dígitos).",
-    "en": "Brazilian phone number under the Anatel numbering plan: DDD and a fixed (8 digits) or mobile (9 digits) subscriber number."
+    "pt-BR": "Telefone brasileiro pelo plano de numeração da Anatel: DDD e assinante fixo (8 dígitos) ou móvel e SCM (9 dígitos).",
+    "en": "Brazilian phone number under the Anatel numbering plan: DDD and a fixed (8 digits) or mobile and SCM (9 digits) subscriber number."
   },
   "normalisation": {
     "separators": [
@@ -176,8 +176,8 @@
     {
       "id": "phone.R1",
       "text": {
-        "pt-BR": "Depois da normalização, o valor tem 10 dígitos (fixo) ou 11 dígitos (móvel): um DDD de 2 dígitos e um número de assinante. Qualquer outro tamanho é inválido",
-        "en": "After normalisation, the value is 10 digits (fixed) or 11 digits (mobile): a 2-digit DDD and a subscriber number. Any other length is invalid"
+        "pt-BR": "Depois da normalização, o valor tem 10 dígitos (fixo) ou 11 dígitos (móvel ou SCM): um DDD de 2 dígitos e um número de assinante. Qualquer outro tamanho é inválido",
+        "en": "After normalisation, the value is 10 digits (fixed) or 11 digits (mobile or SCM): a 2-digit DDD and a subscriber number. Any other length is invalid"
       },
       "provenance": "consensus",
       "sources": [

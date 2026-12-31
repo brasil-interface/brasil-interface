@@ -7,7 +7,7 @@ use serde_json::Value;
 
 pub const DOMAINS: &[DomainSpec] = &[DomainSpec {
     cli_domain: "phone",
-    summary: "Brazilian phone number under the Anatel numbering plan: DDD and a fixed (8 digits) or mobile (9 digits) subscriber number.",
+    summary: "Brazilian phone number under the Anatel numbering plan: DDD and a fixed (8 digits) or mobile and SCM (9 digits) subscriber number.",
 }];
 
 pub const COMMANDS: &[CommandSpec] = &[

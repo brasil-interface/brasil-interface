@@ -85,6 +85,9 @@ def pins(d: model.Domain, f: model.Function) -> list[tuple[str, str]]:
     """
     if f.id not in ADDED_OPTIONS:
         return [pin(d, f)]
+    if [go_type(d, o.type) for o in f.options] != ["string"]:
+        msg = f"go backend: {f.id} is in addedOptions, which takes one option of a text type"
+        raise SystemExit(msg)
     params = [param_type(d, p["type"]) for p in f.params]
     name = f"{pkg(d)}.{names.pascal(f.op)}"
     return [

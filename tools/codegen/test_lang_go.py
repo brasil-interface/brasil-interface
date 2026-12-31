@@ -171,6 +171,12 @@ def test_an_option_added_after_the_release_has_a_function_of_its_own() -> None:
     ]
 
 
+def test_an_added_option_must_be_one_text() -> None:
+    f = fn(id="phone.isValid", op="isValid", options=[model.Option("strict", "bool", default=False)])
+    with pytest.raises(SystemExit, match="is in addedOptions"):
+        go.pins(make_domain([f], domain_id="phone"), f)
+
+
 def test_pin_block_pads_every_signature_to_one_width() -> None:
     short = make_domain([check_fn()], domain_id="a")
     long = make_domain([fn(kind="generate", returns="string", errors=["demo.E1"])], domain_id="b")

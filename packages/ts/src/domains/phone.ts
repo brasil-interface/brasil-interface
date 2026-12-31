@@ -67,12 +67,16 @@ function shapeOrThrow(fn: string, value: unknown): string {
   return s;
 }
 
-/** The kind of subscriber of a valid number (R1, R2, R3 and a prefix that holds); undefined otherwise. Reads `asOf` first (R19). */
+/**
+ * The kind of subscriber of a valid number (R1, R2, R3 and a prefix that holds); undefined otherwise. Reads `asOf`
+ * first (R19). A number in place of the options is the index `filter` and `map` pass, and is ignored (DEC-100).
+ */
 function validKind(
   fn: string,
   value: unknown,
-  options: { asOf?: string } | undefined,
+  given: { asOf?: string } | undefined,
 ): string | undefined {
+  const options = typeof given === "number" ? undefined : given;
   rejectUndeclared(fn, ["asOf"], options);
   const asOf = options?.asOf;
   if (!isAbsent(asOf) && parseDay(asOf) === undefined) {
@@ -93,16 +97,25 @@ function mask(s: string): string {
  * that holds on `asOf`, or before or after 1 March 2027 without it (R1-R6, R8, R17). Never throws because of the
  * value; a non-string value gives `false`.
  */
+export function isValid(value: string, options: IsValidOptions | undefined): boolean;
+export function isValid(value: string): boolean;
 export function isValid(value: string, options?: IsValidOptions): boolean {
   return validKind("phone.isValid", value, options) !== undefined;
 }
 
 /** Tells whether the value is a valid fixed (landline) number (R13), on `asOf` when given. */
+export function isValidLandline(
+  value: string,
+  options: IsValidLandlineOptions | undefined,
+): boolean;
+export function isValidLandline(value: string): boolean;
 export function isValidLandline(value: string, options?: IsValidLandlineOptions): boolean {
   return validKind("phone.isValidLandline", value, options) === "landline";
 }
 
 /** Tells whether the value is a valid mobile number (R14), on `asOf` when given. */
+export function isValidMobile(value: string, options: IsValidMobileOptions | undefined): boolean;
+export function isValidMobile(value: string): boolean;
 export function isValidMobile(value: string, options?: IsValidMobileOptions): boolean {
   return validKind("phone.isValidMobile", value, options) === "mobile";
 }

@@ -41,14 +41,14 @@ Citações erradas, revogadas ou sem apoio, não readicionar:
 | `phone.isValidService` | predicate | `(value: string) -> bool` | nenhuma | nenhum (devolve `false`) |
 | `phone.parse` | parse | `(value: string) -> string` | nenhuma | `invalid_input` (R11) |
 
-As linhas sem doc de comportamento ainda estão aqui para o conjunto ficar completo. R6 e R7 dizem as regras que elas precisam.
+As regras R13 a R16 são as dos outros três predicados, e a R19 a da opção `asOf`. A R11 é a de `parse`.
 
 ## Normalização
 
 - C-NORM-1, C-NORM-4, C-NORM-7 e C-NORM-8 valem. C-NORM-2 (trim) vale antes de tudo.
 - Separadores (C-NORM-3, convenção, DEC-11): `(`, `)`, `-` e espaço ASCII, em qualquer posição, quantas vezes for. `+` nunca é separador (C-NORM-3, DEC-32); um `+55` inicial é tratado pela R9.
 - Alfabeto: dígitos ASCII `0`-`9` só. Sem letras.
-- Tamanho depois da normalização: 10 dígitos (fixo) ou 11 dígitos (móvel). Sem preenchimento.
+- Tamanho depois da normalização: 10 dígitos (fixo) ou 11 dígitos (móvel ou SCM). Sem preenchimento.
 - Forma canônica (C-NORM-6): DDD seguido do número do assinante, só dígitos. `1133333333` (fixo), `11999999999` (móvel).
 - Máscara de exibição (convenção): `DD NNNN-NNNN` para fixo, `DD NNNNN-NNNN` para móvel. O `dr-a11` mostra `11 3333-3333` e `11 99999-9999` como exemplos. A forma com parênteses `(11) 99999-9999` não está em nenhuma fonte que temos.
 
@@ -56,7 +56,7 @@ As linhas sem doc de comportamento ainda estão aqui para o conjunto ficar compl
 
 | Id | Enunciado | Vale para | Fonte (id + localização) | Proveniência | Status |
 |---|---|---|---|---|---|
-| `phone.R1` | Depois da normalização, o valor tem 10 dígitos (fixo) ou 11 dígitos (móvel): um DDD de 2 dígitos e um número de assinante. Qualquer outro tamanho é inválido | todos | `dr-a11` (8 e 9 dígitos depois do DDD), C-NORM-7 | consensus | cited |
+| `phone.R1` | Depois da normalização, o valor tem 10 dígitos (fixo) ou 11 dígitos (móvel ou SCM): um DDD de 2 dígitos e um número de assinante. Qualquer outro tamanho é inválido | todos | `dr-a11` (8 e 9 dígitos depois do DDD), C-NORM-7 | consensus | cited |
 | `phone.R2` | Separadores são `(`, `)`, `-` e espaço, em qualquer posição, quantas vezes for. O `+` não é separador: só é aceito como o `+55` inicial removido pela R9. Qualquer outro `+`, e qualquer outro símbolo, torna o valor inválido para `isValid`, `format` e `parse` | todos | C-NORM-3 (ver Ponto em aberto 2) | convention | n/a |
 | `phone.R3` | O DDD (os 2 primeiros dígitos da forma canônica) tem de ser um dos 67 códigos da tabela `areaCodes`, com a UF de cada código | isValid, isValidLandline, isValidMobile | `anatel-pgcn` (coluna `CN` das linhas vigentes, lido em 2026-12-20; ver `areaCode.R1`); `dr-a11` (mesmos 67 códigos; a Res. 749 não contém lista de DDDs) | official | read |
 | `phone.R4` | Assinante móvel: 9 dígitos que começam com um prefixo `mobile` da tabela da R17 | isValid, isValidMobile, format, parse, generate | `anatel-res-749-2022` art. 12 I a; `anatel-res-777-2025` art. 22, `dr-a11` (data de 2016) | official | cited (data de 2016) |
@@ -197,7 +197,7 @@ Propriedades de ida e volta (C-SIG-3): para todo `x` em que `parse(x)` funciona,
 2. **`+` não é separador (DEC-32).** `+` só é aceito como `+55` inicial (R9), então `+1 (2)99999-9999` é inválido.
 3. **`55` sem `+`.** A R9 não remove um `55` sem `+`, porque o DDD 55 (RS) existe. Em aberto: confirmar.
 4. **Zero de tronco e códigos de operadora.** A discagem de longa distância (`0` mais código de operadora mais DDD) não está em nenhuma fonte que temos. Esses valores são inválidos hoje. Em aberto: a v1 precisa disso? Se precisar, falta uma fonte.
-5. **Escopo do `isValid`.** A R6 faz `isValid` = fixo ou móvel, e rejeita números de serviço. Isso é convenção. Em aberto: confirmar esse escopo.
+5. **Escopo do `isValid`.** A R6 faz `isValid` = fixo, móvel ou SCM, e rejeita números de serviço. Isso é convenção. Em aberto: confirmar esse escopo.
 6. **Máscara de exibição.** Decidida: a forma da R10 (`DD NNNN-NNNN` e `DD NNNNN-NNNN`, com espaço e hífen). É a saída que as dez linguagens dão hoje nos casos de `phone.format`. A forma com parênteses `(11) 99999-9999` não está nesses casos e não é usada.
 7. **Anatel lida, lacuna de DDDs.** `anatel-res-749-2022` e `anatel-res-777-2025` estão em `read` (`spec/evidence`), mas a Res. 749 não tem lista de DDDs nem a data de 06/11/2016. Os 67 códigos foram conferidos contra a coluna `CN` do `pgcn.zip` em 2026-12-22 (`areaCode.R1`), então `phone.R3` é `official`.
 8. **Códigos de utilidade.** A R7 dá a estrutura (3 dígitos, possíveis extensões), mas o art. 14 delega a lista de códigos válidos a atos específicos da Anatel. Em aberto: quais códigos de utilidade são válidos? Precisa existir antes de `isValidService` ter doc.

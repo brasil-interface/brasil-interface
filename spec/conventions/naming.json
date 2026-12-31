@@ -390,7 +390,7 @@
   },
   "valueParam": "value",
   "addedOptions": {
-    "$comment": "DEC-802, C-NAME-4. Released predicates that got an option that can hold a bad value after their release. Go keeps {op:pascal}(value) bool and adds {op:pascal}{option:pascal}(value, option) (bool, error). Rust keeps {op:snake}(value) bool, and {op:snake}_with(value, options) returns Result<bool, Error>. Other languages take the option on the function itself.",
+    "$comment": "DEC-802, C-NAME-4. Released predicates that got an option that can hold a bad value after their release. Go keeps {op:pascal}(value) bool and adds {op:pascal}{option:pascal}(value, option) (bool, error). Rust keeps {op:snake}(value) bool, and {op:snake}_with(value, options) returns Result<bool, Error>. TypeScript takes the options in an overload and ignores a number in their place, the index filter and map pass. Other languages take the option on the function itself.",
     "functions": [
       "phone.isValid",
       "phone.isValidLandline",
