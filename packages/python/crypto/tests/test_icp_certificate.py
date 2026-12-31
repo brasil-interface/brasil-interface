@@ -16,6 +16,7 @@ from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID, ObjectIdentifier
 
 from brasil_interface_crypto.icp_certificate import (
     BrasilInterfaceCryptoError,
+    _string_value,
     inspect_certificate,
 )
 
@@ -211,3 +212,9 @@ def test_malformed_san_is_invalid_input() -> None:
     with pytest.raises(BrasilInterfaceCryptoError) as exc:
         inspect_certificate(cert.public_bytes(serialization.Encoding.PEM).decode("utf-8"))
     assert exc.value.kind == "invalid_input"
+
+
+def test_constructed_value_is_skipped() -> None:
+    digits = b"010119901234567890900000000000"
+    assert _string_value(bytes([0x04, len(digits)]) + digits) == digits
+    assert _string_value(bytes([0x24, len(digits)]) + digits) == b""

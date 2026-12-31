@@ -23,12 +23,28 @@ module BrasilInterface
       OID_ICP_CPF = "2.16.76.1.3.1"
       OID_ICP_CNPJ = "2.16.76.1.3.3"
       OID_ICP_CPF_RESP = "2.16.76.1.3.4"
+      # icpCertificate.R1: the longest PEM text that is read.
+      MAX_PEM_CHARS = 65_536
+      # icpCertificate.R2: the types a value can have. Only spaces are dropped around it, and the eight
+      # characters before the CPF are printable ASCII, so another one in front never shifts the digits.
+      VALUE_TYPES = [
+        OpenSSL::ASN1::OctetString, OpenSSL::ASN1::PrintableString,
+        OpenSSL::ASN1::UTF8String, OpenSSL::ASN1::IA5String
+      ].freeze
+      CPF_VALUE = /\A *[\x21-\x7e][\x20-\x7e]{7}([0-9]{11})/n
+      CNPJ_VALUE = /\A *([0-9A-Za-z]{12}[0-9]{2}) *\z/n
 
       module_function
 
+      def read_pem(pem)
+        raise OpenSSL::X509::CertificateError, "PEM text too long" if pem.length > MAX_PEM_CHARS
+
+        OpenSSL::X509::Certificate.new(pem)
+      end
+
       def parse_optional_certs(pems)
         pems.filter_map do |pem|
-          OpenSSL::X509::Certificate.new(pem)
+          read_pem(pem)
         rescue OpenSSL::X509::CertificateError
           nil
         end
@@ -73,7 +89,7 @@ module BrasilInterface
         return [nil, nil] unless san
 
         seq = OpenSSL::ASN1.decode(OpenSSL::ASN1.decode(san.to_der).value.last.value)
-        parse_other_names(seq.value)
+        seq.is_a?(OpenSSL::ASN1::Sequence) ? parse_other_names(seq.value) : [nil, nil]
       end
 
       def parse_other_names(entries)
@@ -81,20 +97,25 @@ module BrasilInterface
         entries.each do |elem|
           next unless elem.tag_class == :CONTEXT_SPECIFIC && elem.tag.zero?
 
-          oid = elem.value[0].value
-          value = match_oid(oid, elem.value[1].value[0].value.to_s.strip)
-          found[oid] = value if value
+          oid, wrap = elem.value
+          next unless oid.is_a?(OpenSSL::ASN1::ObjectId) && wrap&.value.is_a?(Array)
+
+          value = match_oid(oid.oid, string_value(wrap.value[0]))
+          found[oid.oid] = value if value
         end
         [found[OID_ICP_CPF] || found[OID_ICP_CPF_RESP], found[OID_ICP_CNPJ]]
       end
 
+      # The content of a value, or "" for a type R2 does not allow.
+      def string_value(node)
+        VALUE_TYPES.include?(node.class) ? node.value.b : ""
+      end
+
       def match_oid(oid, raw)
-        if [OID_ICP_CPF, OID_ICP_CPF_RESP].include?(oid) && raw.length >= 19
-          cand = raw[8, 11]
-          cand if cand.match?(/\A\d{11}\z/)
+        if [OID_ICP_CPF, OID_ICP_CPF_RESP].include?(oid)
+          raw[CPF_VALUE, 1]
         elsif oid == OID_ICP_CNPJ
-          up = raw.upcase
-          up if up.match?(/\A[0-9A-Z]{12}\d{2}\z/)
+          raw[CNPJ_VALUE, 1]&.upcase
         end
       end
     end

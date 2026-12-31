@@ -72,7 +72,7 @@ module BrasilInterface
       def parse_cert(cert_pem)
         raise TypeError unless cert_pem.is_a?(String) && cert_pem.include?("BEGIN CERTIFICATE")
 
-        OpenSSL::X509::Certificate.new(cert_pem)
+        IcpAttributes.read_pem(cert_pem)
       rescue OpenSSL::X509::CertificateError, TypeError
         raise Error.new(
           kind: :invalid_input, function: "icpCertificate.inspect",
@@ -101,16 +101,20 @@ module BrasilInterface
       def run_store_verify(cert, intermediates_pem, roots_pem, check_time)
         store = OpenSSL::X509::Store.new
         store.time = check_time
-        (roots_pem || Roots::DEFAULT_PEM).each { |r| store.add_cert(OpenSSL::X509::Certificate.new(r)) }
+        roots = (roots_pem || Roots::DEFAULT_PEM).map { |r| IcpAttributes.read_pem(r) }
+        roots.each { |r| store.add_cert(r) }
         intermediates = IcpAttributes.parse_optional_certs(intermediates_pem)
         ctx = OpenSSL::X509::StoreContext.new(store, cert, intermediates)
         return [false, map_store_error(ctx.error)] unless ctx.verify
 
-        check_built_chain(ctx.chain || [])
+        check_built_chain(ctx.chain || [], cert, roots)
       end
 
-      def check_built_chain(built)
+      def check_built_chain(built, cert, roots)
         return [false, "unknown_root"] if built.length > MAX_CHAIN_CAS + 2 # the certificate, the CAs and the root
+        # Both ends are compared byte by byte, whatever the library says.
+        return [false, "unknown_root"] unless built.first&.to_der == cert.to_der
+        return [false, "unknown_root"] unless roots.any? { |r| r.to_der == built.last.to_der }
 
         built.each_with_index do |c, idx|
           return [false, "weak_algorithm"] if weak_cert?(c, check_sig: idx < built.length - 1)

@@ -8,14 +8,17 @@ require_relative "../lib/brasil_interface/crypto/icp_certificate"
 
 # Unit tests for ICP-Brasil certificate inspection.
 class IcpCertificateTest < Minitest::Test
-  HOSTILE_PATH = File.expand_path("../../../../spec/domains/icpCertificate/hostile-chains.json", __dir__)
-  HOSTILE = JSON.parse(File.read(HOSTILE_PATH))
+  SPEC_DIR = File.expand_path("../../../../spec/domains/icpCertificate", __dir__)
+  HOSTILE = %w[hostile-chains.json hostile-chains-signed.json].flat_map do |file|
+    doc = JSON.parse(File.read(File.join(SPEC_DIR, file)))
+    doc["sets"].product([nil, [doc["root"]]], [doc["now"]])
+  end
 
-  HOSTILE["sets"].product([nil, [HOSTILE["root"]]]).each do |set, roots|
+  HOSTILE.each do |set, roots, now|
     define_method("test_hostile_#{set["id"]}_#{roots ? "own" : "default"}_root_ends_fast") do
       info = Timeout.timeout(2) do
         BrasilInterface::Crypto::IcpCertificate.inspect_certificate(
-          set["leaf"], intermediates_pem: set["intermediates"], roots_pem: roots, now: HOSTILE["now"]
+          set["leaf"], intermediates_pem: set["intermediates"], roots_pem: roots, now: now
         )
       end
 
@@ -78,6 +81,35 @@ class IcpCertificateTest < Minitest::Test
     assert_equal %w[eCPF 12345678909], [info.kind, info.cpf]
     assert info.chain_valid
     assert_equal %w[chain_ok_revocation_unchecked not_checked], [info.status, info.revocation]
+  end
+
+  def test_root_over_the_pem_limit_is_handled_as_a_malformed_one
+    ca_key, issuer = make_ca
+    leaf = make_leaf(ca_key, issuer, dates: [Time.utc(2025, 1, 1), Time.utc(2028, 1, 1)], key_usage: "digitalSignature")
+    ["not-a-pem", issuer.to_pem.ljust(65_537, "x")].each do |root|
+      info = BrasilInterface::Crypto::IcpCertificate.inspect_certificate(
+        leaf.to_pem, roots_pem: [issuer.to_pem, root], now: "2026-06-01"
+      )
+
+      assert_equal "invalid_chain", info.failure_reason
+    end
+  end
+
+  # Shapes that are not a SAN: a string, a cut sequence, then otherNames in hex with no value, an empty [0], nothing,
+  # a value outside [0], a string for the OID, and a primitive [0].
+  def test_malformed_san_gives_no_holder
+    oid = "0605604c010301"
+    names = ["a007#{oid}", "a009#{oid}a000", "a000", "a00a#{oid}0c0130", "a0050c0130a000", "8003616263"]
+    sans = names.map { |hex| format("30%02x%s", hex.length / 2, hex) } + %w[0c0178 3020a0]
+    ca_key, issuer = make_ca
+    sans.each do |san|
+      leaf = make_leaf(ca_key, issuer, dates: [Time.utc(2025, 1, 1), Time.utc(2028, 1, 1)], key_usage: "digitalSignature")
+      leaf.add_extension(OpenSSL::X509::Extension.new("2.5.29.17", [san].pack("H*"), false))
+      leaf.sign(ca_key, OpenSSL::Digest.new("SHA256"))
+      info = BrasilInterface::Crypto::IcpCertificate.inspect_certificate(leaf.to_pem, roots_pem: [issuer.to_pem])
+
+      assert_equal ["other", nil, nil], [info.kind, info.cpf, info.cnpj], san
+    end
   end
 
   def test_expired_alnum_ecnpj
