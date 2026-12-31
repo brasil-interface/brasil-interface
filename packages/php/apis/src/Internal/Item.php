@@ -28,6 +28,20 @@ final readonly class Item
         return new self($this->fn, $this->field($name), $this->numberKey);
     }
 
+    /** The object of one field, or null when the reply sends null. */
+    public function optItem(string $name): ?self
+    {
+        $value = $this->field($name);
+        if ($value === null) {
+            return null;
+        }
+        if (!$value instanceof \stdClass) {
+            throw Http::upstream($this->fn, 'the reply has an unknown shape');
+        }
+
+        return new self($this->fn, $value, $this->numberKey);
+    }
+
     /**
      * One result per element of a list reply, each read by `$read`. A value that is not a list is upstream.
      *

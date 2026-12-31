@@ -18,7 +18,7 @@ defmodule BrasilInterface.Apis.HttpTest do
     assert Http.json(~s({"v": 1}), false) == %{"v" => 1}
   end
 
-  test "a whole -0 keeps its sign, and a number inside a text stays (bcbFocus.R3, camara.R5)" do
+  test "a whole -0 keeps its sign, and a number inside a text stays (bcbFocus.R3, bndes.R4)" do
     escapes = String.duplicate("\\n", 100_000)
     body = ~s([-0,0,-5,-0.5," -0,","#{escapes}",-0])
 

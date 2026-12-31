@@ -233,7 +233,7 @@ final class Http
     }
 
     /**
-     * Decodes JSON where a whole -0 is the float -0.0, so a reader of whole numbers refuses it (bndes.R4, camara.R5).
+     * Decodes JSON where a whole -0 is the float -0.0, so a reader of whole numbers refuses it (bndes.R4).
      * json_decode reads it as the int 0.
      */
     public static function decodeSigned(string $body): mixed

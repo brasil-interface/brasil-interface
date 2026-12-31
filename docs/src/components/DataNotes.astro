@@ -1,0 +1,74 @@
+---
+// The period and the date of the data behind a function. Table dates come from spec/data; scripts/test_docs_facts.py checks the payroll year.
+import { Aside } from '@astrojs/starlight/components';
+import type { FunctionData, Locale } from '../lib/catalog';
+import tables from '../data/generated/tables.json';
+
+interface Props {
+  locale: Locale;
+  fn: FunctionData;
+}
+
+interface Table {
+  id: string;
+  version: string;
+  validUntil: string | null;
+}
+
+const { locale, fn } = Astro.props;
+const used = (tables as Record<string, Table[]>)[fn.id] ?? [];
+const ends = used.find((t) => t.validUntil !== null)?.validUntil;
+const isMonthly = fn.domain === 'payroll' && fn.errors.some((e) => e.kind === 'out_of_range');
+
+const labels =
+  locale === 'en'
+    ? {
+        table: 'Version of the data in the library:',
+        dated: 'It is the date of the source, or the day it was read when the source has none.',
+        law: 'It is the date of the law; the text includes the changes of Complementary Law 157/2016.',
+        ends: (day: string) => `The last official table in the library is valid until ${day}. A later date raises out_of_range until a new version of the library brings the next table. ANTT can publish a new table before that day, when the price of diesel changes by 5% or more.`,
+        payroll: 'Covers the months of 2026 only. Any other month raises out_of_range: the library never uses the table of another year.',
+        cbs: 'You give the rates; the library does not choose them. For 2027 the reference rate of the CBS is 10.5%',
+        cut: 'For 2027 and 2028 the law takes 0.1 percentage point off it, except for fuels, so the general rate in 2027 is 10.4% (104000)',
+        start: 'Charging starts on 1 March 2027, by an agreement already in effect that the full Supreme Court still has to confirm. Until then the CBS and IBS amounts on invoices are a test and are not due, while PIS/Cofins, IPI and IOF on insurance are still charged',
+        notice: 'notice of the Ministry of Finance',
+      }
+    : locale === 'es'
+      ? {
+          table: 'Versión de los datos en la biblioteca:',
+          dated: 'Es la fecha de la fuente, o el día en que se leyó cuando la fuente no tiene fecha.',
+          law: 'Es la fecha de la ley; el texto incluye los cambios de la Ley Complementaria 157/2016.',
+          ends: (day: string) => `La última tabla oficial de la biblioteca vale hasta ${day}. Una fecha posterior lanza out_of_range hasta que una nueva versión de la biblioteca traiga la tabla siguiente. La ANTT puede publicar una tabla nueva antes de ese día, cuando el precio del diésel cambia un 5% o más.`,
+          payroll: 'Cubre solo los meses de 2026. Cualquier otro mes lanza out_of_range: la biblioteca nunca usa la tabla de otro año.',
+          cbs: 'Tú indicas las alícuotas; la biblioteca no las elige. Para 2027 la alícuota de referencia de la CBS es del 10,5%',
+          cut: 'En 2027 y 2028 la ley le resta 0,1 punto porcentual, salvo para los combustibles, así que la alícuota general en 2027 es del 10,4% (104000)',
+          start: 'El cobro empieza el 1 de marzo de 2027, por un acuerdo ya vigente que el pleno del Supremo Tribunal Federal todavía debe confirmar. Hasta entonces los valores de CBS e IBS en las facturas son una prueba y no se pagan, mientras que PIS/Cofins, IPI e IOF sobre seguros se siguen cobrando',
+          notice: 'comunicado del Ministerio de Hacienda',
+        }
+      : {
+          table: 'Versão dos dados na biblioteca:',
+          dated: 'É a data da fonte, ou o dia em que foi lida quando a fonte não tem data.',
+          law: 'É a data da lei; o texto inclui as mudanças da Lei Complementar 157/2016.',
+          ends: (day: string) => `A última tabela oficial na biblioteca vale até ${day}. Uma data posterior gera out_of_range até que uma nova versão da biblioteca traga a próxima tabela. A ANTT pode publicar uma tabela nova antes desse dia, quando o preço do diesel muda 5% ou mais.`,
+          payroll: 'Cobre só os meses de 2026. Qualquer outro mês gera out_of_range: a biblioteca nunca usa a tabela de outro ano.',
+          cbs: 'Você informa as alíquotas; a biblioteca não as escolhe. Para 2027 a alíquota de referência da CBS é de 10,5%',
+          cut: 'Em 2027 e 2028 a lei tira 0,1 ponto percentual dela, exceto para combustíveis, então a alíquota geral em 2027 é de 10,4% (104000)',
+          start: 'A cobrança começa em 1º de março de 2027, por um acordo já em vigor que o Plenário do STF ainda precisa confirmar. Até lá, os valores de CBS e IBS nas notas são um teste e não são devidos, enquanto PIS/Cofins, IPI e IOF sobre seguros continuam a ser cobrados',
+          notice: 'comunicado do Ministério da Fazenda',
+        };
+---
+
+{ends && <Aside type="caution">{labels.ends(ends)}</Aside>}
+{isMonthly && <Aside type="caution">{labels.payroll}</Aside>}
+{fn.domain === 'ibsCbs' && (
+  <Aside>
+    {labels.cbs} (<a href="https://legis.senado.leg.br/norma/44612226/publicacao/44616287">Resolução do Senado Federal 61/2026</a>).
+    {labels.cut} (<a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm">Lei Complementar 214/2025, art. 347</a>).
+    {labels.start} (<a href="https://www.gov.br/fazenda/pt-br/canais_atendimento/imprensa/notas-conjuntas/comite-gestor-do-IBS-e-receita-federal-emitem-comunicado-conjunto-sobre-adiamento-da-reforma-tributaria">{labels.notice}</a>).
+  </Aside>
+)}
+{used.length > 0 && (
+  <p class="bi-muted">
+    {labels.table} {used.map((t, i) => <>{i > 0 && ', '}<code>{t.id}</code> {t.version}</>)}. {fn.domain === 'serviceItem' ? labels.law : labels.dated}
+  </p>
+)}
