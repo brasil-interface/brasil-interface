@@ -153,7 +153,7 @@ defmodule BrasilInterface.Apis.Http do
     error in Error -> {:error, error}
   end
 
-  @doc "The JSON of a reply body, or nil when it is not JSON or not readable: no reply shape accepts nil. `keep_numbers` true reads each number as its text (brasilApi.R18), and `:signed` reads a whole `-0` as the float -0.0, so a reader of whole numbers refuses it (bndes.R4, camara.R5)."
+  @doc "The JSON of a reply body, or nil when it is not JSON or not readable: no reply shape accepts nil. `keep_numbers` true reads each number as its text (brasilApi.R18), and `:signed` reads a whole `-0` as the float -0.0, so a reader of whole numbers refuses it (bndes.R4)."
   @spec json(String.t(), boolean() | :signed) :: term()
   def json(text, keep_numbers \\ false)
 

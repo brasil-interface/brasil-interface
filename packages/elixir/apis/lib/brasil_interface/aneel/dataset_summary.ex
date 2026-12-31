@@ -2,7 +2,6 @@
 defmodule BrasilInterface.Aneel.DatasetSummary do
   @moduledoc "One public ANEEL dataset summary (aneel.R6)."
 
-  alias BrasilInterface.Aneel.TariffFlagPage
   alias BrasilInterface.Apis.Shape
 
   defstruct [
@@ -35,7 +34,7 @@ defmodule BrasilInterface.Aneel.DatasetSummary do
       title: Shape.text(fun, raw, "title"),
       notes: opt_text(fun, raw, "notes"),
       organization: org_title(fun, raw),
-      resource_count: TariffFlagPage.read_int(fun, raw, "num_resources"),
+      resource_count: Shape.whole(fun, raw, "num_resources", 0),
       modified_at: opt_text(fun, raw, "metadata_modified"),
       license_title: opt_text(fun, raw, "license_title")
     }
