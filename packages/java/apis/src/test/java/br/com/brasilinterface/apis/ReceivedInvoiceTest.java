@@ -137,14 +137,18 @@ class ReceivedInvoiceTest {
   }
 
   /** With no root of its own, the call trusts what the platform does: here, the fake server. */
-  @Test
-  void trustsWhatThePlatformTrusts(@TempDir Path folder) throws Exception {
+  @ParameterizedTest
+  @ValueSource(booleans = {true, false})
+  void trustsWhatThePlatformTrusts(boolean whole, @TempDir Path folder) throws Exception {
     Path file = folder.resolve("roots.p12");
     KeyStore store = KeyStore.getInstance("PKCS12");
     store.load(null, null);
     store.setCertificateEntry("root", SERVER_ROOT.certificate());
     try (OutputStream out = Files.newOutputStream(file)) {
       store.store(out, "invented".toCharArray());
+    }
+    if (!whole) {
+      Files.write(file, new byte[] {1}); // damaged: then it trusts no server
     }
     Map<String, String> usual = new HashMap<>();
     Map<String, String> roots =
@@ -161,7 +165,11 @@ class ReceivedInvoiceTest {
           Http.clientOf("fn", "", ClientOptions.builder().baseUrl(server.baseUrl()).build());
       var send = new Http.Send("/", new Http.Form("", Map.of(), true), Http.MEBIBYTE);
       try (var via = ReceivedInvoiceTls.clientOf(platform)) {
-        assertEquals(200, Http.request(via, client, send).status());
+        if (whole) {
+          assertEquals(200, Http.request(via, client, send).status());
+        } else {
+          network(refused(() -> Http.request(via, client, send)));
+        }
       }
     } finally {
       usual.forEach(
