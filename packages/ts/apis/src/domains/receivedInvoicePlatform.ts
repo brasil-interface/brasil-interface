@@ -1,6 +1,6 @@
 /** All that `receivedInvoice` takes from Node.js itself: keys, TLS and gzip. */
 
-import { createPrivateKey, X509Certificate } from "node:crypto";
+import { createPrivateKey, type KeyObject, X509Certificate } from "node:crypto";
 import { createSecureContext, type SecureContext } from "node:tls";
 import { gunzipSync } from "node:zlib";
 import { Agent, fetch as fetchWith } from "undici";
@@ -24,40 +24,51 @@ function readOr<T>(
   }
 }
 
-/** The TLS of the company: its certificate, its key and, for the fake server, the only root it trusts. */
-export function tlsOf(
-  fn: string,
-  certificatePem: string,
-  privateKeyPem: string,
-  serverCaPem?: string,
-): SecureContext {
-  if (serverCaPem !== undefined) {
-    readOr(
-      { fn, field: "serverCaPem", rule: "receivedInvoice.R1" },
-      "must be a certificate in PEM",
-      () => new X509Certificate(textOf(serverCaPem)),
-    );
-  }
-  const certificate = readOr(
-    { fn, field: "certificatePem", rule: RULE },
+/** Refuses a root of the fake server that is not a certificate (receivedInvoice.R1). */
+export function checkServerCa(fn: string, serverCaPem: string): void {
+  readOr(
+    { fn, field: "serverCaPem", rule: "receivedInvoice.R1" },
     "must be a certificate in PEM",
-    () => new X509Certificate(textOf(certificatePem)),
+    () => new X509Certificate(textOf(serverCaPem)),
   );
-  const key = readOr(
+}
+
+/** The first certificate, the one of the company. The TLS reads the others too, so a bad one is refused here. */
+export function certificateOf(fn: string, certificatePem: string): X509Certificate {
+  return readOr(
+    { fn, field: "certificatePem", rule: RULE },
+    "must be certificates in PEM that the TLS takes",
+    () => {
+      const certificate = new X509Certificate(textOf(certificatePem));
+      createSecureContext({ cert: certificatePem });
+      return certificate;
+    },
+  );
+}
+
+export function privateKeyOf(fn: string, privateKeyPem: string): KeyObject {
+  return readOr(
     { fn, field: "privateKeyPem", rule: RULE },
     "must be a key in PEM, not encrypted",
     () => createPrivateKey(textOf(privateKeyPem)),
   );
-  if (!certificate.checkPrivateKey(key)) {
-    throw badArgument(fn, "privateKeyPem", RULE, "privateKeyPem is not the key of certificatePem");
-  }
-  // Also reads the intermediate certificates.
-  return readOr({ fn, field: "certificatePem", rule: RULE }, "is refused by the TLS", () =>
-    createSecureContext({
-      cert: certificatePem,
-      key: privateKeyPem,
-      ...(serverCaPem !== undefined && { ca: serverCaPem }),
-    }),
+}
+
+/** The TLS of the company: its certificates, its key and, for the fake server, the only root it trusts. */
+export function tlsOf(
+  fn: string,
+  pair: { certificate: X509Certificate; key: KeyObject },
+  pem: { cert: string; key: string; ca: string | undefined },
+): SecureContext {
+  return readOr(
+    { fn, field: "privateKeyPem", rule: RULE },
+    "is not the key of certificatePem",
+    () => {
+      if (!pair.certificate.checkPrivateKey(pair.key)) {
+        throw new TypeError("another key");
+      }
+      return createSecureContext(pem);
+    },
   );
 }
 

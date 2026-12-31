@@ -3,12 +3,20 @@ import * as xmldom from "@xmldom/xmldom";
 export type Element = xmldom.Element;
 
 const BYTE_ORDER_MARK = /^\uFEFF/u;
+const REPLACEMENT_WARNING = "Unicode replacement character detected";
+
+/** Stops at all the parser reports, but for its warning about U+FFFD, a character as any other (receivedInvoice.R5). */
+function stopParsing(level: string, message: string): void {
+  if (level !== "warning" || !message.startsWith(REPLACEMENT_WARNING)) {
+    xmldom.onWarningStopParsing();
+  }
+}
 
 /** The root element, or null for text that is not well-formed XML or that has a DOCTYPE (receivedInvoice.R5). */
 export function rootOf(text: string): Element | null {
   try {
     // The parser knows only the five entities of XML itself, and it opens no address.
-    const parser = new xmldom.DOMParser({ onError: xmldom.onWarningStopParsing, locator: false });
+    const parser = new xmldom.DOMParser({ onError: stopParsing, locator: false });
     const parsed = parser.parseFromString(text.replace(BYTE_ORDER_MARK, ""), "text/xml");
     return parsed.doctype === null ? parsed.documentElement : null;
   } catch {

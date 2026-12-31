@@ -35,6 +35,8 @@ const NSU_ATTRIBUTE = / NSU="[0-9]+"/u;
 const CONTENT = />(?<text>[^<]+)</u;
 const ID_ATTRIBUTE = / Id="[^"]+"/u;
 const EVENT_REPLY = /<retEvento.*<\/retEvento>/u;
+const EVENT_INFO = /<infEvento Id.*?<\/infEvento>/u;
+const REPLY_INFO = /<infEvento><cStat.*?<\/infEvento>/u;
 const SCHEMA_ATTRIBUTE = / schema="[^"]+"/u;
 const NSU = "000000000000007";
 const SCHEMA = "x_v1.01.xsd";
@@ -318,6 +320,73 @@ describe("documents with a bad field (R5, R8, R9)", () => {
       { type: "invoice", key: null, invoice: null },
       { type: "invoiceSummary", key: null, invoice: { total: "1234.50" } },
     ]);
+  });
+
+  it.each(["", "nfe", "CTe", "xNFe"])(
+    "gives a null key to an Id that starts with %j",
+    async (start) => {
+      const xml = INVOICE.replace(`Id="NFe`, `Id="${start}`);
+      expect(await read(zip(xml))).toMatchObject([
+        { type: "invoice", xml, key: null, invoice: { total: "10.00" } },
+      ]);
+    },
+  );
+
+  it.each([
+    ["invoice", INVOICE, ["NFe", "infNFe", "ide", "emit", "total", "ICMSTot"]],
+    ["event", EVENT, ["evento", "detEvento", "retEvento"]],
+  ] as const)(
+    "gives null for the fields of an %s with a path that comes twice",
+    async (type, xml, names) => {
+      const changed = names.map((name) =>
+        xml.replace(new RegExp(`<${name}[ >].*?</${name}>`, "u"), "$&$&"),
+      );
+      // The two `infEvento` are in different parents, each with its own path.
+      if (type === "event") {
+        changed.push(...[EVENT_INFO, REPLY_INFO].map((info) => xml.replace(info, "$&$&")));
+      }
+      for (const each of changed) {
+        expect(each).not.toBe(xml);
+      }
+      expect(await read(...changed.map((each) => zip(each)))).toMatchObject(
+        changed.map((each) => ({ type, xml: each, invoice: null, event: null })),
+      );
+    },
+  );
+
+  it.each(["protNFe", "infProt", "cStat"])("gives a null status for %s twice", async (name) => {
+    const xml = INVOICE.replace(new RegExp(`<${name}[ >].*</${name}>`, "u"), "$&$&");
+    expect(await read(zip(xml))).toMatchObject([
+      { type: "invoice", key: KEY, invoice: { total: "10.00", status: null } },
+    ]);
+  });
+
+  it("gives a null key when it comes twice", async () => {
+    const twice = [SUMMARY, EVENT, EVENT_SUMMARY].map((xml) =>
+      xml.replace(`<chNFe>${KEY}</chNFe>`, "$&$&"),
+    );
+    expect(await read(...twice.map((xml) => zip(xml)))).toMatchObject([
+      { key: null, invoice: { total: "1234.50" } },
+      { key: null, event: { code: "110111" } },
+      { key: null, event: { code: "110110" } },
+    ]);
+  });
+
+  it("takes U+FFFD as any other character", async () => {
+    const xml = SUMMARY.replace("Inventada", "Inventad\uFFFD");
+    const [good] = await read(zip(SUMMARY));
+    expect(await read(zip(xml))).toEqual([
+      { ...good, xml, invoice: { ...good?.invoice, issuerName: "Empresa Inventad\uFFFD & Cia" } },
+    ]);
+  });
+
+  it.each([
+    ["an attribute with no quotes", SUMMARY.replace('"1.01"', "1.01")],
+    ["an entity nobody defines", SUMMARY.replace("&amp;", "&nbsp;")],
+    ["no end", SUMMARY.replace("</resNFe>", "")],
+  ])("still refuses %s next to a U+FFFD", async (_, bad) => {
+    const xml = bad.replace("Inventada", "Inventad\uFFFD");
+    expect(await read(zip(xml))).toEqual([{ ...UNREADABLE, xml }]);
   });
 
   it("joins text and CDATA, without comments", async () => {

@@ -2,7 +2,7 @@ import type { ClientOptions } from "../http.js";
 
 /** What the three functions of `receivedInvoice` need. */
 export interface ReceivedInvoiceRequest {
-  /** The certificate of the company or person in PEM, then any intermediate ones. */
+  /** The certificate of the company or person in PEM, then any others of its chain, in any order. */
   certificatePem: string;
   /** The key of the certificate in PEM, not encrypted. Keep it as you keep a password. */
   privateKeyPem: string;

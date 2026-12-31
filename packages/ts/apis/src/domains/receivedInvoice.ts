@@ -5,10 +5,16 @@
 
 import { cnpjOf, cpfOf, nfeKeyOf } from "../documentNumbers.js";
 import { BrasilInterfaceApiError, badArgument, badInput } from "../errors.js";
-import { type Client, clientOf, MEBIBYTE, optionsOf, request } from "../http.js";
+import { type Client, clientOf, MEBIBYTE, optionsOf, readOnce, request } from "../http.js";
 import { childrenOf, type Element, elementAt, isNamed, rootOf } from "../xml.js";
 import { documentOf, NFE, textAt } from "./receivedInvoiceDocument.js";
-import { tlsOf, withTls } from "./receivedInvoicePlatform.js";
+import {
+  certificateOf,
+  checkServerCa,
+  privateKeyOf,
+  tlsOf,
+  withTls,
+} from "./receivedInvoicePlatform.js";
 import type {
   GetByKeyRequest,
   GetByNsuRequest,
@@ -21,8 +27,9 @@ import type {
 
 export type * from "./receivedInvoiceTypes.js";
 
+const PRODUCTION = { root: "https://www1.nfe.fazenda.gov.br", code: "1" };
 const ENVIRONMENTS = new Map([
-  ["production", { root: "https://www1.nfe.fazenda.gov.br", code: "1" }],
+  ["production", PRODUCTION],
   ["test", { root: "https://hom1.nfe.fazenda.gov.br", code: "2" }],
 ]);
 const PATH = "/NFeDistribuicaoDFe/NFeDistribuicaoDFe.asmx";
@@ -35,46 +42,54 @@ const NSU = /^[0-9]{1,15}$/u;
 const MODEL = "55";
 const PAGE_SIZE = 50;
 const OWN_OPTIONS = ["serverCaPem"];
+/** The fields of every request. */
+const FIELDS = ["certificatePem", "privateKeyPem", "taxId", "environment", "stateCode"];
 /** The most bytes of a reply (receivedInvoice.R4). */
 const MAX_REPLY = 16 * MEBIBYTE;
 /** What a reply has at most once, with `cStat` and what is around it (receivedInvoice.R6). */
 const ONCE = ["ultNSU", "maxNSU", "loteDistDFeInt"];
 const HOUR = 3600;
+const DIGITS = /^[0-9]+$/u;
 const STATUS = /^[0-9]{3}$/u;
 const AUTH = /^(?:28[0-6]|47[23]|593)$/u;
 const BAD_TAX_ID = /^(?:489|490)$/u;
 const BAD_KEY = /^(?:236|61[4-9]|632|64[01]|65[34])$/u;
 
-/** One of the three queries. `field` is the argument it is about. */
+type Field = "afterNsu" | "nsu" | "key";
+type Given = ReceivedInvoiceRequest & { [K in Field]?: string };
+
+/** One of the three queries. `field` is the argument it is about, and `check` gives its value as it is sent. */
 interface Query {
   readonly fn: string;
-  readonly xml: string;
-  readonly field: string;
+  readonly field: Field;
+  readonly check: (fn: string, field: string, value: unknown) => string;
+  readonly xmlOf: (value: string) => string;
 }
 
 /** The `retDistDFeInt` of a reply, and its documents: none for 137 and 217. */
-interface Answer {
+interface Reply {
   readonly answer: Element;
   readonly documents: ReceivedDocument[];
+}
+
+/** A reply, and the value asked for as it was sent. */
+interface Answer extends Reply {
+  readonly asked: string;
 }
 
 function upstream(fn: string, rule: string, what: string): BrasilInterfaceApiError {
   return new BrasilInterfaceApiError("upstream", fn, `${fn}: ${what}`, { rule });
 }
 
-/** The address, or `invalid_argument` for any address out of the closed list (receivedInvoice.R1). */
-function addressOf(
+/** The options, or `invalid_argument` for any address out of the closed list (receivedInvoice.R1). */
+function clientFor(
   fn: string,
-  environment: unknown,
   options: ReceivedInvoiceOptions | null | undefined,
-): { client: Client; code: string; serverCaPem: string | undefined } {
+): { client: Client; serverCaPem: string | undefined } {
   const rule = "receivedInvoice.R1";
-  const known = ENVIRONMENTS.get(environment as string);
-  if (known === undefined) {
-    throw badArgument(fn, "environment", rule, "environment must be production or test");
-  }
   const given = optionsOf(fn, options, OWN_OPTIONS);
-  const client = clientOf(fn, known.root, given, OWN_OPTIONS);
+  // Without `baseUrl` the address is the one of the environment, which is a field, checked after the options.
+  const client = clientOf(fn, PRODUCTION.root, given, OWN_OPTIONS);
   const baseUrl = given.baseUrl ?? undefined;
   const serverCaPem = given.serverCaPem ?? undefined;
   if (baseUrl !== undefined && !FAKE_SERVER.test(baseUrl)) {
@@ -83,14 +98,23 @@ function addressOf(
   if ((baseUrl === undefined) !== (serverCaPem === undefined)) {
     throw badArgument(fn, "serverCaPem", rule, "baseUrl and serverCaPem go together");
   }
-  return { client, code: known.code, serverCaPem };
+  if (serverCaPem !== undefined) {
+    checkServerCa(fn, serverCaPem);
+  }
+  return { client, serverCaPem };
 }
 
-/** Refuses a request that is null or not an object (receivedInvoice.R3). */
-function checkRequest(fn: string, given: unknown): void {
-  if (Object.prototype.toString.call(given) !== "[object Object]") {
-    throw badArgument(fn, "request", "receivedInvoice.R3", "request must be an object");
+function environmentOf(fn: string, environment: string | null | undefined): typeof PRODUCTION {
+  const known = ENVIRONMENTS.get(environment ?? "production");
+  if (known === undefined) {
+    throw badArgument(
+      fn,
+      "environment",
+      "receivedInvoice.R1",
+      "environment must be production or test",
+    );
   }
+  return known;
 }
 
 /** The `CNPJ` or `CPF` element (receivedInvoice.R3). */
@@ -122,30 +146,49 @@ function stateXml(fn: string, stateCode: string | null | undefined): string {
   return `<cUFAutor>${stateCode}</cUFAutor>`;
 }
 
-function nsuOf(fn: string, field: string, value: string): string {
+function nsuOf(fn: string, field: string, value: unknown): string {
   if (typeof value !== "string" || !NSU.test(value)) {
     throw badArgument(fn, field, "receivedInvoice.R3", `${field} must be text of 1 to 15 digits`);
   }
   return value.padStart(15, "0");
 }
 
-/** Sends one query and reads the status of the reply (receivedInvoice.R4, receivedInvoice.R6). */
+function askedKeyOf(fn: string, field: string, value: unknown): string {
+  const key = nfeKeyOf(value);
+  if (key?.slice(20, 22) !== MODEL) {
+    throw badInput(fn, field, "receivedInvoice.R3", "key is not a valid NF-e key of model 55");
+  }
+  return key;
+}
+
+/** Checks the arguments in the order of C-SIG-12, sends one query and reads the reply (receivedInvoice.R3, R4, R6). */
 async function ask(
-  { fn, xml, field }: Query,
-  { certificatePem, privateKeyPem, taxId, environment, stateCode }: ReceivedInvoiceRequest,
+  { fn, field, check, xmlOf }: Query,
+  query: Given,
   options: ReceivedInvoiceOptions | undefined,
 ): Promise<Answer> {
-  const { client, code, serverCaPem } = addressOf(fn, environment ?? "production", options);
-  const tls = tlsOf(fn, certificatePem, privateKeyPem, serverCaPem);
+  const { client, serverCaPem: ca } = clientFor(fn, options);
+  const names = [...FIELDS, field];
+  const given = readOnce<Given>(fn, query, names, { what: "request", rule: "receivedInvoice.R3" });
+  const { certificatePem: cert, privateKeyPem, taxId, environment, stateCode } = given;
+  const certificate = certificateOf(fn, cert);
+  const key = privateKeyOf(fn, privateKeyPem);
+  const company = taxIdXml(fn, taxId);
+  const asked = check(fn, field, given[field]);
+  const { root, code } = environmentOf(fn, environment);
+  const state = stateXml(fn, stateCode);
+  const target = ca === undefined ? { ...client, baseUrl: root } : client;
+  // It needs two fields, so it comes after all of them (C-SIG-12).
+  const tls = tlsOf(fn, { certificate, key }, { cert, key: privateKeyPem, ca });
   // Every value here has passed a pattern of digits and capital letters, so none needs an escape.
   const body = [
     `<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="${SOAP}"><soap:Body>`,
     `<nfeDistDFeInteresse xmlns="${WSDL}"><nfeDadosMsg><distDFeInt xmlns="${NFE}" versao="1.01">`,
-    `<tpAmb>${code}</tpAmb>${stateXml(fn, stateCode)}${taxIdXml(fn, taxId)}${xml}`,
+    `<tpAmb>${code}</tpAmb>${state}${company}${xmlOf(asked)}`,
     "</distDFeInt></nfeDadosMsg></nfeDistDFeInteresse></soap:Body></soap:Envelope>",
   ].join("");
   const reply = await withTls(tls, (send) =>
-    request(client, PATH, {
+    request(target, PATH, {
       method: "POST",
       headers: {
         accept: "text/xml",
@@ -162,11 +205,11 @@ async function ask(
   if (reply.status !== 200) {
     throw upstream(fn, "receivedInvoice.R6", `HTTP ${reply.status}`);
   }
-  return answerOf(fn, field, reply.text);
+  return { ...answerOf(fn, field, reply.text), asked };
 }
 
 /** The answer in a SOAP reply, else `upstream`. */
-function answerOf(fn: string, field: string, text: string): Answer {
+function answerOf(fn: string, field: string, text: string): Reply {
   const root = rootOf(text);
   const answer = elementAt(
     elementAt(
@@ -262,19 +305,24 @@ function nsuAt(fn: string, answer: Element, name: string): string {
 /**
  * The next documents after an NSU, at most 50. Keep `lastNsu` and send it as the next `afterNsu`. When `hasMore` is
  * false, wait one hour: a call before that, or out of order, blocks the CNPJ for one hour, and each call during the
- * block starts the hour again. After 60 days without a call the service stops giving NSU to the CNPJ, and what came in
- * between never gets one (receivedInvoice.R7).
+ * block starts the hour again. After 60 days without a call for a CPF or a base CNPJ (its first 8 characters) the
+ * service stops giving it NSU, and what comes until the next call never gets one (receivedInvoice.R7).
  */
 export async function listSince(
   query: ListSinceRequest,
   options?: ReceivedInvoiceOptions,
 ): Promise<ReceivedInvoicePage> {
   const fn = "receivedInvoice.listSince";
-  const field = "afterNsu";
-  checkRequest(fn, query);
-  const after = nsuOf(fn, field, query.afterNsu ?? "0");
-  const xml = `<distNSU><ultNSU>${after}</ultNSU></distNSU>`;
-  const { answer, documents } = await ask({ fn, field, xml }, query, options);
+  const { answer, documents } = await ask(
+    {
+      fn,
+      field: "afterNsu",
+      check: (name, field, value) => nsuOf(name, field, value ?? "0"),
+      xmlOf: (nsu) => `<distNSU><ultNSU>${nsu}</ultNSU></distNSU>`,
+    },
+    query,
+    options,
+  );
   const lastNsu = nsuAt(fn, answer, "ultNSU");
   const maxNsu = nsuAt(fn, answer, "maxNSU");
   // Only a 138 has documents: after a 137 the caller waits, whatever its numbers.
@@ -282,33 +330,50 @@ export async function listSince(
   return { documents, lastNsu, maxNsu, hasMore };
 }
 
-/** The document of one NSU, or null. The service allows 20 calls an hour (receivedInvoice.R7). */
+/**
+ * The document of one NSU, or null. The service allows 20 calls an hour: count the ones of `getByNsu` and `getByKey`
+ * together (receivedInvoice.R7).
+ */
 export async function getByNsu(
   query: GetByNsuRequest,
   options?: ReceivedInvoiceOptions,
 ): Promise<ReceivedDocument | null> {
   const fn = "receivedInvoice.getByNsu";
-  const field = "nsu";
-  checkRequest(fn, query);
-  const asked = nsuOf(fn, field, query.nsu);
-  const xml = `<consNSU><NSU>${asked}</NSU></consNSU>`;
-  const { documents } = await ask({ fn, field, xml }, query, options);
-  return oneOf(fn, documents, ({ nsu }) => nsu === null || Number(nsu) === Number(asked));
+  const { documents, asked } = await ask(
+    {
+      fn,
+      field: "nsu",
+      check: nsuOf,
+      xmlOf: (nsu) => `<consNSU><NSU>${nsu}</NSU></consNSU>`,
+    },
+    query,
+    options,
+  );
+  return oneOf(
+    fn,
+    documents,
+    ({ nsu }) => nsu === null || (DIGITS.test(nsu) && Number(nsu) === Number(asked)),
+  );
 }
 
-/** The invoice of one key, or null. The service allows 20 calls an hour (receivedInvoice.R7). */
+/**
+ * The invoice of one key, or null. The service allows 20 calls an hour: count the ones of `getByNsu` and `getByKey`
+ * together (receivedInvoice.R7).
+ */
 export async function getByKey(
   query: GetByKeyRequest,
   options?: ReceivedInvoiceOptions,
 ): Promise<ReceivedDocument | null> {
   const fn = "receivedInvoice.getByKey";
-  const field = "key";
-  checkRequest(fn, query);
-  const key = nfeKeyOf(query.key);
-  if (key?.slice(20, 22) !== MODEL) {
-    throw badInput(fn, field, "receivedInvoice.R3", "key is not a valid NF-e key of model 55");
-  }
-  const xml = `<consChNFe><chNFe>${key}</chNFe></consChNFe>`;
-  const { documents } = await ask({ fn, field, xml }, query, options);
-  return oneOf(fn, documents, (document) => document.key === null || document.key === key);
+  const { documents, asked } = await ask(
+    {
+      fn,
+      field: "key",
+      check: askedKeyOf,
+      xmlOf: (key) => `<consChNFe><chNFe>${key}</chNFe></consChNFe>`,
+    },
+    query,
+    options,
+  );
+  return oneOf(fn, documents, ({ key }) => key === null || key === asked);
 }

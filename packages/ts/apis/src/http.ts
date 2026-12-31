@@ -77,17 +77,27 @@ export function optionsOf<T extends ClientOptions>(
   options: T | null | undefined,
   extra: readonly string[],
 ): T {
-  const given: unknown = options ?? {}; // null is no options (DEC-334)
+  // null is no options (DEC-334)
+  const names = [...DECLARED, ...extra];
+  return readOnce(fn, options ?? ({} as T), names, { what: "options", rule: "C-OPT-1" });
+}
+
+/** The values of these names, each read once. `invalid_argument` for what is not an object or has another name. */
+export function readOnce<T extends object>(
+  fn: string,
+  given: T,
+  names: readonly string[],
+  { what, rule }: { what: string; rule: string },
+): T {
   if (Object.prototype.toString.call(given) !== "[object Object]") {
-    throw badArgument(fn, "options", "C-OPT-1", "options must be an object");
+    throw badArgument(fn, what, rule, `${what} must be an object`);
   }
   const own = given as Record<string, unknown>;
-  const names = [...DECLARED, ...extra];
   const bad = Object.keys(own).find((key) => !names.includes(key));
   if (bad !== undefined) {
-    throw badArgument(fn, bad, "C-OPT-1", `unknown option ${bad}`);
+    throw badArgument(fn, bad, rule, `unknown name ${bad} in ${what}`);
   }
-  return Object.fromEntries(names.map((name) => [name, own[name]])) as unknown as T;
+  return Object.fromEntries(names.map((name) => [name, own[name]])) as T;
 }
 
 /**

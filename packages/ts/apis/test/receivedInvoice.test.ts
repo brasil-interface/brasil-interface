@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from "node:crypto";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BrasilInterfaceApiError } from "../src/errors.js";
 import * as receivedInvoice from "../src/domains/receivedInvoice.js";
@@ -14,6 +15,14 @@ import {
   stranger,
 } from "./receivedInvoiceServer.js";
 
+/** `cStat`, and what is around it. */
+const AROUND = [
+  "soap:Body",
+  "nfeDistDFeInteresseResponse",
+  "nfeDistDFeInteresseResult",
+  "retDistDFeInt",
+  "cStat",
+];
 const LAST = /<ultNSU>.*<\/ultNSU>/u;
 const MAX = /<maxNSU>.*<\/maxNSU>/u;
 const FIRST_BYTES = /\n.{20}/u;
@@ -40,6 +49,15 @@ function watched<T extends object>(target: T, reads: Map<string, number>): T {
     return [name, { enumerable: true, get }];
   });
   return Object.defineProperties({} as T, Object.fromEntries(getters));
+}
+
+/** The reply with one element changed, as `String.replace` does it. */
+function withElement(reply: string, name: string, by: string): string {
+  const changed = reply.replace(new RegExp(`<${name}[ >].*</${name}>`, "u"), by);
+  if (changed === reply) {
+    throw new Error(`the reply has no ${name}`);
+  }
+  return changed;
 }
 
 function refused(field: string): unknown[] {
@@ -137,6 +155,10 @@ describe("the request (R2, R3, R4)", () => {
     expect(server.seen[0]?.client).toBe(company.name);
   });
 
+  // The TLS itself does not see that a key of another type is not the one of the certificate.
+  const rsaKey = generateKeyPairSync("rsa", { modulusLength: 2048 })
+    .privateKey.export({ type: "pkcs8", format: "pem" })
+    .toString();
   const broken = company.certPem + companyMiddle.certPem.replace(FIRST_BYTES, "\nAAAA");
   it.each([
     [{ certificatePem: "" }, "certificatePem"],
@@ -148,6 +170,7 @@ describe("the request (R2, R3, R4)", () => {
     [{ privateKeyPem: company.certPem }, "privateKeyPem"],
     [{ privateKeyPem: encryptedKey(company) }, "privateKeyPem"],
     [{ privateKeyPem: stranger.keyPem }, "privateKeyPem"],
+    [{ privateKeyPem: rsaKey }, "privateKeyPem"],
   ])("refuses a bad certificate or key %#", async (change, field) => {
     expect(await failure(() => list(change))).toEqual([
       "invalid_argument",
@@ -245,6 +268,14 @@ describe("the reply (R4, R5, R6)", () => {
     expect(await byKey()).toMatchObject({ key: null, type: "unreadable" });
   });
 
+  it.each(["0x7", "7.0", "7e0", " 7", "+7", "", "\u0667"])(
+    "refuses a document of the NSU %j, which is no number of digits",
+    async (nsu) => {
+      server.reply = { body: answer("138", [zip(SUMMARY, nsu)]) };
+      expect(await failure(byNsu)).toEqual(["upstream", "receivedInvoice.R6", null]);
+    },
+  );
+
   it("refuses a document of another NSU or key", async () => {
     server.reply = { body: answer("138", [zip(SUMMARY, "000000000000008")]) };
     expect(await failure(byNsu)).toEqual(["upstream", "receivedInvoice.R6", null]);
@@ -262,6 +293,28 @@ describe("the reply (R4, R5, R6)", () => {
   ])("reads the position %s of %s", async (last, max, hasMore) => {
     server.reply = { body: answer("138", [zip(SUMMARY)], { last, max }) };
     expect(await list()).toMatchObject({ lastNsu: last, maxNsu: max, hasMore });
+  });
+
+  it("gives the position as sent, without the spaces around it", async () => {
+    const position = { last: "\n 0042\t", max: " 43 " };
+    for (const reply of [answer("138", [zip(SUMMARY)], position), answer("137", [], position)]) {
+      server.reply = { body: reply };
+      expect(await list()).toMatchObject({ lastNsu: "0042", maxNsu: "43" });
+    }
+  });
+
+  it("keeps the meaning of a reply with U+FFFD in its motive", async () => {
+    function marked(...args: Parameters<typeof answer>): { body: string } {
+      return { body: answer(...args).replace("server motive", "server motive \uFFFD") };
+    }
+    server.reply = marked("137");
+    expect(await list()).toEqual({ ...EMPTY, hasMore: false });
+    server.reply = marked("138", [zip(SUMMARY)]);
+    expect(await list()).toMatchObject({ documents: [{ key: KEY }] });
+    server.reply = marked("656");
+    expect(await failure(() => list())).toEqual(["rate_limited", "receivedInvoice.R6", null]);
+    server.reply = { body: marked("656").body.replace("</xMotivo>", "") };
+    expect(await failure(() => list())).toEqual(["upstream", "receivedInvoice.R6", null]);
   });
 
   it("says to wait one hour for 656", async () => {
@@ -299,13 +352,24 @@ describe("the reply (R4, R5, R6)", () => {
     );
   });
 
-  it.each(["", "<ultNSU>7</ultNSU><ultNSU>8</ultNSU>"])(
-    "raises for a 656 with the position %j",
-    async (position) => {
-      server.reply = { body: soap(`<cStat>656</cStat>${position}`) };
-      expect(await failure(() => list())).toEqual(["rate_limited", "receivedInvoice.R6", null]);
+  const limited = answer("656", [zip(SUMMARY)]);
+  it.each(["ultNSU", "maxNSU", "loteDistDFeInt"])(
+    "raises rate_limited for a 656 with %s absent or twice",
+    async (name) => {
+      for (const by of ["", "$&$&"]) {
+        server.reply = { body: withElement(limited, name, by) };
+        for (const run of [list, byNsu, byKey]) {
+          const got = await failure(() => run());
+          expect(got).toEqual(["rate_limited", "receivedInvoice.R6", null]);
+        }
+      }
     },
   );
+
+  it.each(AROUND)("raises upstream for a 656 with %s twice", async (name) => {
+    server.reply = { body: withElement(limited, name, "$&$&") };
+    expect(await failure(() => list())).toEqual(["upstream", "receivedInvoice.R6", null]);
+  });
 
   it("raises rate_limited for HTTP 429, with one request", async () => {
     server.reply = { status: 429, headers: { "retry-after": "60" }, body: answer("137") };
@@ -381,19 +445,9 @@ describe("the reply (R4, R5, R6)", () => {
     expect(await failure(() => list())).toEqual(["upstream", "receivedInvoice.R6", null]);
   });
 
-  it.each([
-    "soap:Body",
-    "nfeDistDFeInteresseResponse",
-    "nfeDistDFeInteresseResult",
-    "retDistDFeInt",
-    "cStat",
-    "ultNSU",
-    "maxNSU",
-    "loteDistDFeInt",
-  ])("refuses a reply with %s twice", async (name) => {
-    const twice = good.replace(new RegExp(`<${name}[ >].*</${name}>`, "u"), "$&$&");
-    expect(twice).not.toBe(good);
-    server.reply = { body: twice };
+  const once = [...AROUND, "ultNSU", "maxNSU", "loteDistDFeInt"];
+  it.each(once)("refuses a reply with %s twice", async (name) => {
+    server.reply = { body: withElement(good, name, "$&$&") };
     for (const run of [list, byNsu, byKey]) {
       expect(await failure(() => run())).toEqual(["upstream", "receivedInvoice.R6", null]);
     }

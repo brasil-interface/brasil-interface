@@ -8,7 +8,7 @@ export const NFE = "http://www.portalfiscal.inf.br/nfe";
 const XML_SPACES = /[ \t\r\n]+/gu;
 const BASE64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/u;
 const KEY = /^[0-9]{6}[0-9A-Z]{12}[0-9]{26}$/u;
-const KEY_ID = /^NFe/u;
+const KEY_ID = "NFe";
 
 type Status = InvoiceSummary["status"];
 type Content = Pick<ReceivedDocument, "type" | "key" | "invoice" | "event">;
@@ -39,8 +39,8 @@ export function textAt(from: Element | null, ...path: readonly string[]): string
 }
 
 /** A key, or null for a text of another shape (receivedInvoice.R8). */
-function keyOf(text: string | null | undefined): string | null {
-  return typeof text === "string" && KEY.test(text) ? text : null;
+function keyOf(text: string | null): string | null {
+  return text !== null && KEY.test(text) ? text : null;
 }
 
 /** The fields, or null when one of them has no value (receivedInvoice.R9). */
@@ -67,9 +67,10 @@ function taxIdAt(from: Element | null): string | null {
 function readInvoice(root: Element): Content {
   const info = elementAt(root, NFE, "NFe", "infNFe");
   const issuer = elementAt(info, NFE, "emit");
+  const id = info?.getAttribute("Id") ?? "";
   return {
     type: "invoice",
-    key: keyOf(info?.getAttribute("Id")?.replace(KEY_ID, "")),
+    key: keyOf(id.startsWith(KEY_ID) ? id.slice(KEY_ID.length) : null),
     invoice: invoiceOf(
       {
         issuerTaxId: taxIdAt(issuer),
