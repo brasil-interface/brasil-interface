@@ -10,7 +10,7 @@ help: ## List targets
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
 
 install: ## Install exact dependencies from package-lock.json
-	npm ci && (cd crypto && npm ci)
+	npm ci
 
 fmt: ## Biome format check (writes nothing)
 	$(BIN)/biome format .
@@ -45,10 +45,6 @@ mutation: install ## Stryker over src/ (nightly); writes mutation.json {"killed"
 pack: build ## Pack both packages; fail if a runner or test module would ship (scripts/pack_check.py)
 	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; npm pack --pack-destination "$$tmp" && (cd apis && npm pack --pack-destination "$$tmp") && python3 -I $(ROOT)/scripts/pack_check.py "$$tmp"/*.tgz
 
-crypto: ## Run @brasil-interface/crypto typecheck, tests and pack check
-	cd crypto && ./node_modules/.bin/tsc --noEmit && ./node_modules/.bin/vitest run
-	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; (cd crypto && npm pack --pack-destination "$$tmp") && python3 -I $(ROOT)/scripts/pack_check.py "$$tmp"/*.tgz
+ci: install fmt lint test conformance pack ## Everything CI runs for this unit
 
-ci: install fmt lint test crypto conformance pack ## Everything CI runs for this unit
-
-.PHONY: help pack install fmt lint test crypto build conformance mutation ci
+.PHONY: help pack install fmt lint test build conformance mutation ci
