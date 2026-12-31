@@ -158,3 +158,35 @@ fn rejects_impossible_dates_and_reads_san_othername() {
         .is_err()
     );
 }
+
+#[test]
+fn hostile_chains_end_fast() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../spec/domains/icpCertificate/hostile-chains.json");
+    let doc: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let text = |v: &serde_json::Value| v.as_str().unwrap().to_string();
+    for set in doc["sets"].as_array().unwrap() {
+        for roots_pem in [vec![], vec![text(&doc["root"])]] {
+            let start = std::time::Instant::now();
+            let info = inspect(
+                &text(&set["leaf"]),
+                &Options {
+                    intermediates_pem: set["intermediates"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(text)
+                        .collect(),
+                    roots_pem,
+                    now: Some(text(&doc["now"])),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            assert!(start.elapsed() < std::time::Duration::from_secs(2));
+            assert!(!info.chain_valid);
+            assert_eq!(info.failure_reason.as_deref(), Some("unknown_root"));
+        }
+    }
+}

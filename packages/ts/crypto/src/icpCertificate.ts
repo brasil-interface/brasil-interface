@@ -74,6 +74,35 @@ const WEAK_SIG_OIDS = new Set([
   "1.2.840.10045.4.1",
 ]);
 
+/** icpCertificate.R3: the most CA certificates allowed between the certificate and the root. */
+const MAX_CHAIN_CAS = 3;
+
+/**
+ * Issuer lookup for one pkijs validation. pkijs has no limit on the length of a path and no guard
+ * against loops, so this hook counts the CAs. A certificate given back as its own issuer ends that
+ * path; pkijs then drops it, because it has no trusted root.
+ */
+function limitedFindIssuer(): pkijs.FindIssuerCallback {
+  const depths = new WeakMap<pkijs.Certificate, number>();
+  const known = new Map<string, Promise<pkijs.Certificate[]>>();
+  return async (certificate, engine, crypto) => {
+    const key = Buffer.from(certificate.tbsView).toString("base64");
+    const issuers = known.get(key) ?? engine.defaultFindIssuer(certificate, engine, crypto);
+    known.set(key, issuers);
+    const depth = depths.get(certificate) ?? 0;
+    const next = (await issuers)
+      .filter((c) => depth < MAX_CHAIN_CAS || engine.trustedCerts.includes(c))
+      .map((c) => {
+        if (engine.trustedCerts.includes(c)) return c;
+        // A copy, because the same CA can be at another depth of another path.
+        const copy = new pkijs.Certificate({ schema: c.toSchema() });
+        depths.set(copy, depth + 1);
+        return copy;
+      });
+    return next.length > 0 ? next : [certificate];
+  };
+}
+
 export async function inspect(
   certPem: string,
   options: IcpCertificateOptions = {},
@@ -202,6 +231,7 @@ async function verifyChain(
       trustedCerts: roots,
       certs: [...inters, pkiCert],
       checkDate,
+      findIssuer: limitedFindIssuer(),
     });
     const res = await engine.verify();
     if (!res.result) {
@@ -279,6 +309,7 @@ function extractIcpHolder(pkiCert: pkijs.Certificate): {
   cnpj: string | null;
 } {
   let cpf: string | null = null;
+  let cpfResp: string | null = null;
   let cnpj: string | null = null;
   const sanExt = pkiCert.extensions?.find((e) => e.extnID === OID_SAN);
   if (sanExt) {
@@ -296,7 +327,10 @@ function extractIcpHolder(pkiCert: pkijs.Certificate): {
             const raw = decodeAsn1String(vals[1]);
             if ((oid === OID_ICP_CPF || oid === OID_ICP_CPF_RESP) && raw.length >= 19) {
               const cand = raw.slice(8, 19);
-              if (/^\d{11}$/.test(cand)) cpf = cand;
+              if (/^\d{11}$/.test(cand)) {
+                if (oid === OID_ICP_CPF) cpf = cand;
+                else cpfResp = cand;
+              }
             } else if (oid === OID_ICP_CNPJ) {
               const up = raw.toUpperCase();
               if (/^[0-9A-Z]{12}\d{2}$/.test(up)) cnpj = up;
@@ -306,6 +340,7 @@ function extractIcpHolder(pkiCert: pkijs.Certificate): {
       }
     }
   }
+  cpf ??= cpfResp;
   if (cnpj !== null) return { kind: "eCNPJ", cpf, cnpj };
   if (cpf !== null) return { kind: "eCPF", cpf, cnpj: null };
   return { kind: "other", cpf: null, cnpj: null };

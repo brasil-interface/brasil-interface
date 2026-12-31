@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BrasilInterfaceCryptoError, inspect } from "../src/icpCertificate.js";
 
@@ -143,4 +143,31 @@ describe("icpCertificate.inspect", () => {
 
     await expect(inspect("not-a-pem")).rejects.toThrow(BrasilInterfaceCryptoError);
   });
+
+  const hostile = JSON.parse(
+    readFileSync(
+      resolve(
+        import.meta.dirname,
+        "../../../../spec/domains/icpCertificate/hostile-chains.json",
+      ),
+      "utf8",
+    ),
+  ) as {
+    now: string;
+    root: string;
+    sets: { id: string; leaf: string; intermediates: string[] }[];
+  };
+  for (const set of hostile.sets) {
+    for (const rootsPem of [[], [hostile.root]]) {
+      it(`ends fast on hostile CAs: ${set.id}, ${rootsPem.length} own roots`, async () => {
+        const info = await inspect(set.leaf, {
+          intermediatesPem: set.intermediates,
+          rootsPem,
+          now: hostile.now,
+        });
+        expect(info.chainValid).toBe(false);
+        expect(info.failureReason).toBe("unknown_root");
+      }, 2000);
+    }
+  }
 });

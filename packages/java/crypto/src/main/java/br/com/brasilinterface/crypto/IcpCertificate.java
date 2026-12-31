@@ -46,6 +46,9 @@ public final class IcpCertificate {
       "1.2.840.10045.4.1"
   );
 
+  /** icpCertificate.R3: the most CA certificates allowed between the certificate and the root. */
+  private static final int MAX_CHAIN_CAS = 3;
+
   public enum Purpose { ANY, SIGNING, CLIENT_AUTH }
 
   public record Options(List<String> intermediatesPem, List<String> rootsPem, String now, Purpose purpose) {
@@ -178,6 +181,7 @@ public final class IcpCertificate {
       params.addCertStore(CertStore.getInstance("Collection", new CollectionCertStoreParameters(storeCerts)));
       params.setRevocationEnabled(false);
       params.setDate(Date.from(now));
+      params.setMaxPathLength(MAX_CHAIN_CAS);
       PKIXCertPathBuilderResult res;
       try {
         res = (PKIXCertPathBuilderResult) CertPathBuilder.getInstance("PKIX").build(params);
@@ -190,6 +194,8 @@ public final class IcpCertificate {
         }
         throw ex;
       }
+      // setMaxPathLength does not count CAs that have the same subject and issuer name.
+      if (res.getCertPath().getCertificates().size() > MAX_CHAIN_CAS + 1) return "unknown_root";
       for (var cObj : res.getCertPath().getCertificates()) {
         X509Certificate c = (X509Certificate) cObj;
         if (WEAK_SIG_OIDS.contains(c.getSigAlgOID())) return "weak_algorithm";
@@ -263,6 +269,7 @@ public final class IcpCertificate {
 
   private static String[] extractIcpHolder(X509Certificate cert) {
     String cpf = null;
+    String cpfResp = null;
     String cnpj = null;
     byte[] extVal = cert.getExtensionValue(OID_SAN);
     if (extVal != null) {
@@ -281,7 +288,10 @@ public final class IcpCertificate {
                 : inner instanceof ASN1String s ? s.getString().trim() : "";
             if ((OID_ICP_CPF.equals(oid) || OID_ICP_CPF_RESP.equals(oid)) && raw.length() >= 19) {
               String cand = raw.substring(8, 19);
-              if (cand.matches("\\d{11}")) cpf = cand;
+              if (cand.matches("\\d{11}")) {
+                if (OID_ICP_CPF.equals(oid)) cpf = cand;
+                else cpfResp = cand;
+              }
             } else if (OID_ICP_CNPJ.equals(oid)) {
               String up = raw.toUpperCase();
               if (up.matches("[0-9A-Z]{12}\\d{2}")) cnpj = up;
@@ -292,6 +302,7 @@ public final class IcpCertificate {
         // ignore malformed SAN
       }
     }
+    if (cpf == null) cpf = cpfResp;
     if (cnpj != null) return new String[] {"eCNPJ", cpf, cnpj};
     if (cpf != null) return new String[] {"eCPF", cpf, null};
     return new String[] {"other", null, null};

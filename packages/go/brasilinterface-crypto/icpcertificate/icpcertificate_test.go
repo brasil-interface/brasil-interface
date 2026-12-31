@@ -6,8 +6,11 @@ import (
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/asn1"
+	"encoding/json"
 	"encoding/pem"
 	"math/big"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -140,5 +143,36 @@ func TestInspectBadCases(t *testing.T) {
 	// Invalid purpose option
 	if _, err := Inspect(leafPem, &Options{Purpose: "bogus"}); err == nil {
 		t.Fatal("expected error for invalid purpose")
+	}
+}
+
+func TestInspectHostileChainsEndFast(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "spec", "domains", "icpCertificate", "hostile-chains.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Now  string `json:"now"`
+		Root string `json:"root"`
+		Sets []struct {
+			ID            string   `json:"id"`
+			Leaf          string   `json:"leaf"`
+			Intermediates []string `json:"intermediates"`
+		} `json:"sets"`
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	for _, set := range doc.Sets {
+		for _, roots := range [][]string{nil, {doc.Root}} {
+			start := time.Now()
+			info, err := Inspect(set.Leaf, &Options{IntermediatesPem: set.Intermediates, RootsPem: roots, Now: doc.Now})
+			if err != nil || info.ChainValid || info.FailureReason != "unknown_root" {
+				t.Fatalf("%s: expected unknown_root, got %+v err=%v", set.ID, info, err)
+			}
+			if took := time.Since(start); took > 2*time.Second {
+				t.Fatalf("%s: took %s", set.ID, took)
+			}
+		}
 	}
 }

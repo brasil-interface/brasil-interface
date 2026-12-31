@@ -8,6 +8,7 @@ import (
 	"encoding/pem"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 )
@@ -80,6 +81,9 @@ var (
 		x509.ECDSAWithSHA1: true,
 	}
 )
+
+// maxChainCAs is the most CA certificates allowed between the certificate and the root (icpCertificate.R3).
+const maxChainCAs = 3
 
 // Inspect parses a PEM-encoded X.509 certificate, extracts ICP-Brasil holder attributes from SAN otherName OIDs,
 // and performs offline RFC 5280 path validation against ICP-Brasil v5/v12 roots (or custom RootsPem).
@@ -210,7 +214,8 @@ func verifyChain(cert *x509.Certificate, intermediatesPem, rootsPem []string, no
 			return false, "weak_algorithm"
 		}
 		var unknown x509.UnknownAuthorityError
-		if errors.As(err, &unknown) {
+		// crypto/x509 stops after 100 signature checks, with an error that has no type of its own.
+		if errors.As(err, &unknown) || strings.Contains(err.Error(), "signature check attempts limit") {
 			return false, "unknown_root"
 		}
 		var invalid x509.CertificateInvalidError
@@ -218,6 +223,12 @@ func verifyChain(cert *x509.Certificate, intermediatesPem, rootsPem []string, no
 			return false, "expired"
 		}
 		return false, "invalid_chain"
+	}
+	chains = slices.DeleteFunc(chains, func(chain []*x509.Certificate) bool {
+		return len(chain) > maxChainCAs+2 // the certificate, the CAs and the root
+	})
+	if len(chains) == 0 {
+		return false, "unknown_root"
 	}
 	for _, chain := range chains {
 		for i, c := range chain {
@@ -276,7 +287,7 @@ type otherName struct {
 }
 
 func extractIcpHolder(cert *x509.Certificate) (string, string, string) {
-	var cpf, cnpj string
+	var cpf, cpfResp, cnpj string
 	for _, ext := range cert.Extensions {
 		if !ext.Id.Equal(oidSAN) {
 			continue
@@ -304,7 +315,11 @@ func extractIcpHolder(cert *x509.Certificate) (string, string, string) {
 			if (on.TypeID.Equal(oidIcpCpf) || on.TypeID.Equal(oidIcpCpfResp)) && len(val) >= 19 {
 				cand := val[8:19]
 				if isDigits(cand, 11) {
-					cpf = cand
+					if on.TypeID.Equal(oidIcpCpf) {
+						cpf = cand
+					} else {
+						cpfResp = cand
+					}
 				}
 			} else if on.TypeID.Equal(oidIcpCnpj) {
 				up := strings.ToUpper(val)
@@ -313,6 +328,9 @@ func extractIcpHolder(cert *x509.Certificate) (string, string, string) {
 				}
 			}
 		}
+	}
+	if cpf == "" {
+		cpf = cpfResp
 	}
 	if cnpj != "" {
 		return "eCNPJ", cpf, cnpj

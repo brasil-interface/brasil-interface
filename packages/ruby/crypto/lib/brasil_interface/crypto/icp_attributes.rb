@@ -77,25 +77,25 @@ module BrasilInterface
       end
 
       def parse_other_names(entries)
-        cpf = nil
-        cnpj = nil
+        found = {}
         entries.each do |elem|
           next unless elem.tag_class == :CONTEXT_SPECIFIC && elem.tag.zero?
 
-          cpf, cnpj = match_oid(elem.value[0].value, elem.value[1].value[0].value.to_s.strip, cpf, cnpj)
+          oid = elem.value[0].value
+          value = match_oid(oid, elem.value[1].value[0].value.to_s.strip)
+          found[oid] = value if value
         end
-        [cpf, cnpj]
+        [found[OID_ICP_CPF] || found[OID_ICP_CPF_RESP], found[OID_ICP_CNPJ]]
       end
 
-      def match_oid(oid, raw, cpf, cnpj)
+      def match_oid(oid, raw)
         if [OID_ICP_CPF, OID_ICP_CPF_RESP].include?(oid) && raw.length >= 19
           cand = raw[8, 11]
-          cpf = cand if cand.match?(/\A\d{11}\z/)
+          cand if cand.match?(/\A\d{11}\z/)
         elsif oid == OID_ICP_CNPJ
           up = raw.upcase
-          cnpj = up if up.match?(/\A[0-9A-Z]{12}\d{2}\z/)
+          up if up.match?(/\A[0-9A-Z]{12}\d{2}\z/)
         end
-        [cpf, cnpj]
       end
     end
   end

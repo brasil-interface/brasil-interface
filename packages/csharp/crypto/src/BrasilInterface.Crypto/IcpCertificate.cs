@@ -86,6 +86,9 @@ public static class IcpCertificate
     private const string OidIcpCpfResp = "2.16.76.1.3.4";
     private const string OidClientAuth = "1.3.6.1.5.5.7.3.2";
 
+    /// <summary>icpCertificate.R3: the most CA certificates allowed between the certificate and the root.</summary>
+    private const int MaxChainCas = 3;
+
     private static readonly HashSet<string> WeakSigOids = new(StringComparer.Ordinal)
     {
         "1.2.840.113549.1.1.2", // md2WithRSAEncryption
@@ -235,6 +238,10 @@ public static class IcpCertificate
             return (false, "invalid_chain");
         }
 
+        if (chain.ChainElements.Count > MaxChainCas + 2) // the certificate, the CAs and the root
+        {
+            return (false, "unknown_root");
+        }
         for (int i = 0; i < chain.ChainElements.Count; i++)
         {
             var c = chain.ChainElements[i].Certificate;
@@ -294,6 +301,7 @@ public static class IcpCertificate
     private static (string Kind, string? Cpf, string? Cnpj) ExtractIcpHolder(X509Certificate2 cert)
     {
         string? cpf = null;
+        string? cpfResp = null;
         string? cnpj = null;
         var san = cert.Extensions[OidSan];
         if (san is not null)
@@ -319,7 +327,11 @@ public static class IcpCertificate
                         if ((oid == OidIcpCpf || oid == OidIcpCpfResp) && text.Length >= 19)
                         {
                             var cand = text.Substring(8, 11);
-                            if (IsDigits(cand, 11)) cpf = cand;
+                            if (IsDigits(cand, 11))
+                            {
+                                if (oid == OidIcpCpf) cpf = cand;
+                                else cpfResp = cand;
+                            }
                         }
                         else if (oid == OidIcpCnpj)
                         {
@@ -338,6 +350,7 @@ public static class IcpCertificate
                 // Ignore malformed SAN
             }
         }
+        cpf ??= cpfResp;
         if (cnpj is not null) return ("eCNPJ", cpf, cnpj);
         if (cpf is not null) return ("eCPF", cpf, null);
         return ("other", null, null);

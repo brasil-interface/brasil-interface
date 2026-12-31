@@ -1,11 +1,28 @@
 # frozen_string_literal: true
 
+require "json"
 require "minitest/autorun"
 require "openssl"
+require "timeout"
 require_relative "../lib/brasil_interface/crypto/icp_certificate"
 
 # Unit tests for ICP-Brasil certificate inspection.
 class IcpCertificateTest < Minitest::Test
+  HOSTILE_PATH = File.expand_path("../../../../spec/domains/icpCertificate/hostile-chains.json", __dir__)
+  HOSTILE = JSON.parse(File.read(HOSTILE_PATH))
+
+  HOSTILE["sets"].product([nil, [HOSTILE["root"]]]).each do |set, roots|
+    define_method("test_hostile_#{set["id"]}_#{roots ? "own" : "default"}_root_ends_fast") do
+      info = Timeout.timeout(2) do
+        BrasilInterface::Crypto::IcpCertificate.inspect_certificate(
+          set["leaf"], intermediates_pem: set["intermediates"], roots_pem: roots, now: HOSTILE["now"]
+        )
+      end
+
+      assert_equal [false, "unknown_root"], [info.chain_valid, info.failure_reason]
+    end
+  end
+
   def make_ca
     key = OpenSSL::PKey::RSA.new(2048)
     ca = build_cert(1, "/CN=TEST-ONLY ICP-Brasil Root", key.public_key, Time.utc(2020, 1, 1), Time.utc(2035, 1, 1))

@@ -11,6 +11,8 @@ module BrasilInterface
     module IcpCertificate
       WEAK_ALGOS = %w[md2WithRSAEncryption md5WithRSAEncryption sha1WithRSAEncryption ecdsa-with-SHA1
         dsaWithSHA1].freeze
+      # icpCertificate.R3: the most CA certificates allowed between the certificate and the root.
+      MAX_CHAIN_CAS = 3
       VALID_PURPOSES = %i[any signing client_auth].freeze
       UNKNOWN_ROOT_CODES = [
         OpenSSL::X509::V_ERR_DEPTH_ZERO_SELF_SIGNED_CERT,
@@ -108,6 +110,8 @@ module BrasilInterface
       end
 
       def check_built_chain(built)
+        return [false, "unknown_root"] if built.length > MAX_CHAIN_CAS + 2 # the certificate, the CAs and the root
+
         built.each_with_index do |c, idx|
           return [false, "weak_algorithm"] if weak_cert?(c, check_sig: idx < built.length - 1)
         end

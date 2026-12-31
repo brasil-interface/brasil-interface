@@ -25,6 +25,9 @@ const OID_ICP_CPF: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.16.76.1.3.
 const OID_ICP_CNPJ: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.16.76.1.3.3");
 const OID_ICP_CPF_RESP: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.16.76.1.3.4");
 
+/// icpCertificate.R3: the most CA certificates allowed between the certificate and the root.
+const MAX_CHAIN_CAS: i32 = 3;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Purpose {
     Any,
@@ -141,15 +144,16 @@ fn verify_chain(
         Ok(b) => b,
         Err(_) => return (false, Some("invalid_chain".to_string())),
     };
+    let mut param = match X509VerifyParam::new() {
+        Ok(p) => p,
+        Err(_) => return (false, Some("invalid_chain".to_string())),
+    };
+    param.set_depth(MAX_CHAIN_CAS);
     if let Some(epoch) = check_epoch {
-        let mut param = match X509VerifyParam::new() {
-            Ok(p) => p,
-            Err(_) => return (false, Some("invalid_chain".to_string())),
-        };
         param.set_time(epoch);
-        if store_builder.set_param(&param).is_err() {
-            return (false, Some("invalid_chain".to_string()));
-        }
+    }
+    if store_builder.set_param(&param).is_err() {
+        return (false, Some("invalid_chain".to_string()));
     }
 
     let roots_src: Vec<&str> = if opts.roots_pem.is_empty() {
@@ -185,7 +189,7 @@ fn verify_chain(
             let reason = match code {
                 10 => "expired",
                 9 => "not_yet_valid",
-                18..=20 => "unknown_root",
+                18..=20 | 22 => "unknown_root", // 22: the chain is longer than the depth
                 _ => "invalid_chain",
             };
             return Ok((false, Some(reason.to_string())));

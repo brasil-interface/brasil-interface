@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from enum import StrEnum
@@ -13,7 +14,9 @@ from cryptography import x509
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import ExtendedKeyUsageOID, ExtensionOID, ObjectIdentifier
 from pyhanko_certvalidator import CertificateValidator, ValidationContext
+from pyhanko_certvalidator.authority import TrustAnchor
 from pyhanko_certvalidator.errors import PathBuildingError, PathValidationError
+from pyhanko_certvalidator.registry import CertificateRegistry, TrustManager
 
 from brasil_interface_crypto.roots import DEFAULT_ROOTS_PEM
 
@@ -22,6 +25,11 @@ OID_ICP_CNPJ = ObjectIdentifier("2.16.76.1.3.3")
 OID_ICP_CPF_RESP = ObjectIdentifier("2.16.76.1.3.4")
 WEAK_HASHES = {"md2", "md5", "sha1"}
 VALID_PURPOSES = {"any", "signing", "clientAuth"}
+
+# icpCertificate.R3: the most CA certificates allowed between the certificate and the root.
+MAX_CHAIN_CAS = 3
+# pyhanko-certvalidator follows names without a limit, so its search stops after this many lookups.
+MAX_ISSUER_LOOKUPS = 100
 
 
 class CryptoErrorKind(StrEnum):
@@ -62,6 +70,22 @@ class IcpCertificateInfo:
     revocation: str
     status: str
     failure_reason: str | None
+
+
+class _LimitedRegistry(CertificateRegistry):
+    """Certificate registry that ends the search for a path after too many issuer lookups."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._lookups = 0
+
+    def find_potential_issuers(
+        self, cert: asn1_x509.Certificate, trust_manager: TrustManager
+    ) -> Iterator[TrustAnchor | asn1_x509.Certificate]:
+        self._lookups += 1
+        if self._lookups > MAX_ISSUER_LOOKUPS:
+            raise PathBuildingError("too many issuer lookups")
+        return super().find_potential_issuers(cert, trust_manager)
 
 
 def inspect_certificate(
@@ -207,11 +231,14 @@ def _verify_chain(
             moment=check_time,
             allow_fetching=False,
             revocation_mode="soft-fail",
+            certificate_registry=_LimitedRegistry(),
         )
         validator = CertificateValidator(
             leaf_asn1, intermediate_certs=inters, validation_context=ctx
         )
         path = asyncio.run(validator.async_validate_usage(key_usage=set()))
+        if len(list(path)) > MAX_CHAIN_CAS + 2:  # the certificate, the CAs and the root
+            return False, "unknown_root"
         for idx, c_asn1 in enumerate(path):
             c_crypto = x509.load_der_x509_certificate(c_asn1.dump())
             is_root = idx == 0
@@ -285,6 +312,7 @@ def _extract_purposes(cert: x509.Certificate) -> list[str]:
 
 def _extract_icp_holder(cert: x509.Certificate) -> tuple[str, str | None, str | None]:
     cpf: str | None = None
+    cpf_resp: str | None = None
     cnpj: str | None = None
     try:
         san = cert.extensions.get_extension_for_oid(ExtensionOID.SUBJECT_ALTERNATIVE_NAME).value
@@ -293,7 +321,10 @@ def _extract_icp_holder(cert: x509.Certificate) -> tuple[str, str | None, str | 
             if other.type_id in (OID_ICP_CPF, OID_ICP_CPF_RESP) and len(raw) >= 19:
                 cand = raw[8:19]
                 if len(cand) == 11 and cand.isdigit():
-                    cpf = cand
+                    if other.type_id == OID_ICP_CPF:
+                        cpf = cand
+                    else:
+                        cpf_resp = cand
             elif other.type_id == OID_ICP_CNPJ:
                 up = raw.upper()
                 if (
@@ -304,6 +335,7 @@ def _extract_icp_holder(cert: x509.Certificate) -> tuple[str, str | None, str | 
                     cnpj = up
     except x509.ExtensionNotFound:
         pass
+    cpf = cpf or cpf_resp
     if cnpj is not None:
         return "eCNPJ", cpf, cnpj
     if cpf is not None:

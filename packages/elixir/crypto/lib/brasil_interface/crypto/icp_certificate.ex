@@ -160,7 +160,8 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     end)
   end
 
-  @max_chain_depth 8
+  # icpCertificate.R3: the most CA certificates allowed between the certificate and the root.
+  @max_chain_depth 3
   @max_chains 64
 
   defp build_chains(cur_der, cur_otp, inters, acc) do
@@ -301,25 +302,31 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
   defp extract_icp_holder(otp_cert) do
     san = get_ext(otp_cert, @oid_san) || []
 
-    {cpf, cnpj} =
-      Enum.reduce(san, {nil, nil}, fn
-        {:otherName, {_tag, oid, raw}}, {c, j} when oid in [@oid_icp_cpf, @oid_icp_cpf_resp] ->
+    found =
+      Enum.reduce(san, %{}, fn
+        {:otherName, {_tag, oid, raw}}, acc when oid in [@oid_icp_cpf, @oid_icp_cpf_resp] ->
           text = decode_asn1_str(raw)
 
           if byte_size(text) >= 19 do
             cand = binary_part(text, 8, 11)
-            if Regex.match?(~r/^\d{11}$/, cand), do: {cand, j}, else: {c, j}
+            if Regex.match?(~r/^\d{11}$/, cand), do: Map.put(acc, oid, cand), else: acc
           else
-            {c, j}
+            acc
           end
 
-        {:otherName, {_tag, @oid_icp_cnpj, raw}}, {c, j} ->
+        {:otherName, {_tag, @oid_icp_cnpj, raw}}, acc ->
           text = String.upcase(decode_asn1_str(raw))
-          if Regex.match?(~r/^[0-9A-Z]{12}\d{2}$/, text), do: {c, text}, else: {c, j}
+
+          if Regex.match?(~r/^[0-9A-Z]{12}\d{2}$/, text),
+            do: Map.put(acc, @oid_icp_cnpj, text),
+            else: acc
 
         _, acc ->
           acc
       end)
+
+    cpf = found[@oid_icp_cpf] || found[@oid_icp_cpf_resp]
+    cnpj = found[@oid_icp_cnpj]
 
     cond do
       cnpj != nil -> {"eCNPJ", cpf, cnpj}

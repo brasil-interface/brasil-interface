@@ -2,8 +2,13 @@ package br.com.brasilinterface.crypto;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -61,6 +66,25 @@ final class IcpCertificateTest {
     assertTrue(info.chainValid());
     assertEquals("chain_ok_revocation_unchecked", info.status());
     assertEquals("not_checked", info.revocation());
+  }
+
+  @Test
+  void hostileChainsEndFast() throws Exception {
+    Path path = Path.of("../../../spec/domains/icpCertificate/hostile-chains.json");
+    JsonObject doc = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+    for (JsonElement el : doc.getAsJsonArray("sets")) {
+      JsonObject set = el.getAsJsonObject();
+      List<String> intermediates = new ArrayList<>();
+      for (JsonElement pem : set.getAsJsonArray("intermediates")) intermediates.add(pem.getAsString());
+      for (List<String> roots : List.of(List.<String>of(), List.of(doc.get("root").getAsString()))) {
+        IcpCertificate.Options opts = new IcpCertificate.Options(
+            intermediates, roots, doc.get("now").getAsString(), IcpCertificate.Purpose.ANY);
+        IcpCertificate.Info info = assertTimeoutPreemptively(
+            Duration.ofSeconds(2), () -> IcpCertificate.inspect(set.get("leaf").getAsString(), opts));
+        assertFalse(info.chainValid());
+        assertEquals("unknown_root", info.failureReason(), set.get("id").getAsString());
+      }
+    }
   }
 
   @Test

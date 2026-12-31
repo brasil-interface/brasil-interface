@@ -5,6 +5,30 @@ defmodule BrasilInterface.Crypto.IcpCertificateTest do
 
   alias BrasilInterface.Crypto.IcpCertificate
 
+  @hostile Path.expand(
+             "../../../../spec/domains/icpCertificate/hostile-chains.json",
+             __DIR__
+           )
+           |> File.read!()
+           |> :json.decode()
+
+  for set <- @hostile["sets"], roots <- [nil, [@hostile["root"]]] do
+    @set set
+    @roots roots
+    @tag timeout: 2000
+    test "hostile CAs end fast: #{set["id"]}, own root #{roots != nil}" do
+      assert {:ok, info} =
+               IcpCertificate.inspect_certificate(@set["leaf"],
+                 intermediates_pem: @set["intermediates"],
+                 roots_pem: @roots,
+                 now: @hostile["now"]
+               )
+
+      assert info.chain_valid == false
+      assert info.failure_reason == "unknown_root"
+    end
+  end
+
   defp make_chain(not_before, not_after, ku, eku, icp_oid, icp_val) do
     dir = Path.join(System.tmp_dir!(), "ex_icp_#{System.unique_integer([:positive])}")
     File.mkdir_p!(dir)

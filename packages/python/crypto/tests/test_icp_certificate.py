@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import json
+import signal
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 from cryptography import x509
@@ -13,6 +16,12 @@ from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID, ObjectIdentifier
 from brasil_interface_crypto.icp_certificate import (
     BrasilInterfaceCryptoError,
     inspect_certificate,
+)
+
+HOSTILE = json.loads(
+    (
+        Path(__file__).resolve().parents[4] / "spec/domains/icpCertificate/hostile-chains.json"
+    ).read_text(encoding="utf-8")
 )
 
 
@@ -137,3 +146,25 @@ def test_bad_cases() -> None:
         inspect_certificate("not-a-pem")
     with pytest.raises(BrasilInterfaceCryptoError):
         inspect_certificate(leaf_pem, purpose="bogus")
+
+
+@pytest.mark.parametrize("hostile", HOSTILE["sets"], ids=[s["id"] for s in HOSTILE["sets"]])
+@pytest.mark.parametrize("roots", [None, [HOSTILE["root"]]], ids=["default_roots", "own_root"])
+def test_hostile_chains_end_fast(hostile: dict, roots: list[str] | None) -> None:
+    def too_slow(*_: object) -> None:
+        raise TimeoutError
+
+    previous = signal.signal(signal.SIGALRM, too_slow)
+    signal.alarm(2)
+    try:
+        info = inspect_certificate(
+            hostile["leaf"],
+            intermediates_pem=hostile["intermediates"],
+            roots_pem=roots,
+            now=HOSTILE["now"],
+        )
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, previous)
+    assert info.chain_valid is False
+    assert info.failure_reason == "unknown_root"

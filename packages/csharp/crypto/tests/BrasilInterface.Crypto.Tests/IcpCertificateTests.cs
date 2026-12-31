@@ -1,7 +1,9 @@
+using System.Diagnostics;
 using System.Formats.Asn1;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Text.Json;
 using Xunit;
 
 namespace BrasilInterface.Crypto.Tests;
@@ -68,6 +70,32 @@ public sealed class IcpCertificateTests
         Assert.True(info.ChainValid);
         Assert.Equal("chain_ok_revocation_unchecked", info.Status);
         Assert.Equal("not_checked", info.Revocation);
+    }
+
+    [Fact]
+    public void HostileChainsEndFast()
+    {
+        var path = Path.Combine(
+            AppContext.BaseDirectory, "../../../../../../../../spec/domains/icpCertificate/hostile-chains.json");
+        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        var root = doc.RootElement.GetProperty("root").GetString()!;
+        foreach (var set in doc.RootElement.GetProperty("sets").EnumerateArray())
+        {
+            var intermediates = set.GetProperty("intermediates").EnumerateArray().Select(x => x.GetString()!).ToList();
+            foreach (var roots in new[] { Array.Empty<string>(), new[] { root } })
+            {
+                var watch = Stopwatch.StartNew();
+                var info = IcpCertificate.Inspect(set.GetProperty("leaf").GetString()!, new IcpCertificateOptions
+                {
+                    IntermediatesPem = intermediates,
+                    RootsPem = roots,
+                    Now = doc.RootElement.GetProperty("now").GetString(),
+                });
+                Assert.True(watch.Elapsed < TimeSpan.FromSeconds(2));
+                Assert.False(info.ChainValid);
+                Assert.Equal("unknown_root", info.FailureReason);
+            }
+        }
     }
 
     [Fact]
