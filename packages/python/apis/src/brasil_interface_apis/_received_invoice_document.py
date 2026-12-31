@@ -20,6 +20,7 @@ from brasil_interface_apis.http import MEBIBYTE
 NFE: Final = "http://www.portalfiscal.inf.br/nfe"
 """The namespace of the reply and of every document."""
 _MAX_DOCUMENT: Final = MEBIBYTE  # after gzip (receivedInvoice.R4)
+_MAX_TAGS: Final = 150_000
 _GZIP: Final = 16 + zlib.MAX_WBITS
 _CHUNK: Final = 4096
 _XML_SPACES: Final = re.compile(r"[ \t\r\n]+")
@@ -181,7 +182,7 @@ def _unzipped(content: str | None) -> str | None:
 def document_of(zipped: Element) -> ReceivedDocument:
     """Return the document of a docZip. One that cannot be read is `unreadable`, with no error."""
     xml = _unzipped(text_of(zipped))
-    root = None if xml is None else root_of(xml)
+    root = None if xml is None else root_of(xml, _MAX_TAGS)
     content: _Content = "unreadable", None, None, None
     if root is not None:
         read = _READERS.get(root.tag)
