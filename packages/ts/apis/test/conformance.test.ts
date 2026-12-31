@@ -29,6 +29,7 @@ const FILES = [
     "pncp",
     "senado",
     "siconfi",
+    "tceSp",
     "tcu",
   ].map((stem) => `spec/cases/${stem}.json`),
   ...[
@@ -43,6 +44,7 @@ const FILES = [
     "pncp",
     "senado",
     "siconfi",
+    "tceSp",
     "tcu",
   ].map((stem) => `tools/replay/cases/${stem}.json`),
 ];

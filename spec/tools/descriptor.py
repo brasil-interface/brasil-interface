@@ -46,6 +46,7 @@ import pncp
 import ptax
 import senado
 import siconfi
+import tce_sp
 import tcu
 from norm import CAP, CASE_OFFSET, WHITE, RefError, collapse, fold, trim
 from norm import uf as norm_uf
@@ -493,6 +494,7 @@ NETWORK: dict[str, Callable[[dict[str, Any], dict[str, Any], network.Http], obje
     "siconfi": siconfi.answer,
     "tcu": tcu.answer,
     "pncp": pncp.answer,
+    "tceSp": tce_sp.answer,
 }
 
 

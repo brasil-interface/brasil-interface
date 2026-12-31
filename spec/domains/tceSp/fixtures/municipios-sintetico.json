@@ -1,0 +1,28 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://transparencia.tce.sp.gov.br/api/json/municipios"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": [
+        {
+          "municipio": "vila-verde",
+          "municipio_extenso": "Vila Verde"
+        },
+        {
+          "municipio": "aguas-de-teste",
+          "municipio_extenso": "Águas de Teste"
+        },
+        {
+          "municipio": "municipio-alfa",
+          "municipio_extenso": "Município Alfa"
+        }
+      ]
+    }
+  }
+]

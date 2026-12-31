@@ -30,6 +30,7 @@ pub mod ipeadata;
 pub mod pncp;
 pub mod senado;
 pub mod siconfi;
+pub mod tce_sp;
 pub mod tcu;
 
 mod calendar;

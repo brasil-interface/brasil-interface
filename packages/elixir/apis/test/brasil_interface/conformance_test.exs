@@ -23,6 +23,7 @@ defmodule BrasilInterface.Apis.ConformanceTest do
       "pncp",
       "senado",
       "siconfi",
+      "tceSp",
       "tcu"
     ],
     "tools/replay/cases" => [
@@ -37,6 +38,7 @@ defmodule BrasilInterface.Apis.ConformanceTest do
       "pncp",
       "senado",
       "siconfi",
+      "tceSp",
       "tcu"
     ]
   }

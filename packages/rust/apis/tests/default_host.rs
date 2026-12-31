@@ -9,7 +9,7 @@ use std::thread;
 
 use brasil_interface_apis::{
     ApiError, ApiErrorKind, bcb_focus, bcb_ptax, bcb_rates, bcb_sgs, brasil_api, cep, ibge,
-    ipeadata, senado, siconfi, tcu,
+    ipeadata, senado, siconfi, tce_sp, tcu,
 };
 
 type TestResult = Result<(), Box<dyn Error>>;
@@ -63,6 +63,7 @@ fn the_default_host_is_the_public_one() -> TestResult {
             "CONNECT legis.senado.leg.br:443 HTTP/1.1\r\n",
             "CONNECT olinda.bcb.gov.br:443 HTTP/1.1\r\n",
             "CONNECT servicodados.ibge.gov.br:443 HTTP/1.1\r\n",
+            "CONNECT transparencia.tce.sp.gov.br:443 HTTP/1.1\r\n",
             "CONNECT viacep.com.br:443 HTTP/1.1\r\n",
             "CONNECT www.ipeadata.gov.br:443 HTTP/1.1\r\n",
         ]
@@ -75,7 +76,7 @@ fn the_default_host_is_the_public_one() -> TestResult {
 fn calls_without_options() {
     // Without the proxy these would reach the live services.
     assert!(std::env::var_os("ALL_PROXY").is_some());
-    let calls: [fn() -> Option<ApiError>; 33] = [
+    let calls: [fn() -> Option<ApiError>; 35] = [
         || bcb_sgs::get_series(433, "2024-01-01", "2024-01-01").err(),
         || bcb_sgs::selic("2024-01-01", "2024-01-01").err(),
         || bcb_sgs::ipca("2024-01-01", "2024-01-01").err(),
@@ -107,6 +108,15 @@ fn calls_without_options() {
         || senado::list_senators().err(),
         || senado::get_senator(1).err(),
         || senado::get_matter(1).err(),
+        || tce_sp::list_municipalities().err(),
+        || {
+            tce_sp::list_revenues(&tce_sp::RevenueQuery {
+                municipality: "alfa".to_owned(),
+                year: 2024,
+                month: 1,
+            })
+            .err()
+        },
         || tcu::list_rulings(0, 1).err(),
         || tcu::list_debarred_companies().err(),
     ];
@@ -115,5 +125,5 @@ fn calls_without_options() {
         .into_iter()
         .map(|call| call.join().ok().flatten().map(|error| error.kind))
         .collect();
-    assert_eq!(kinds, [Some(ApiErrorKind::Network); 33]);
+    assert_eq!(kinds, [Some(ApiErrorKind::Network); 35]);
 }

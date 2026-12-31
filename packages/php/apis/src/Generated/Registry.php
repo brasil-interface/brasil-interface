@@ -25,6 +25,7 @@ final class Registry
             ...PncpRegistry::calls(),
             ...SenadoRegistry::calls(),
             ...SiconfiRegistry::calls(),
+            ...TceSpRegistry::calls(),
             ...TcuRegistry::calls(),
         ];
     }
@@ -46,6 +47,7 @@ final class Registry
             ...PncpRegistry::options(),
             ...SenadoRegistry::options(),
             ...SiconfiRegistry::options(),
+            ...TceSpRegistry::options(),
             ...TcuRegistry::options(),
         ];
     }
@@ -84,6 +86,7 @@ final class Registry
             ...PncpRegistry::params(),
             ...SenadoRegistry::params(),
             ...SiconfiRegistry::params(),
+            ...TceSpRegistry::params(),
             ...TcuRegistry::params(),
         ];
 

@@ -28,6 +28,7 @@ internal static class Registry
             PncpRegistry.DeclaredOptions,
             SenadoRegistry.DeclaredOptions,
             SiconfiRegistry.DeclaredOptions,
+            TceSpRegistry.DeclaredOptions,
             TcuRegistry.DeclaredOptions
         );
 
@@ -47,6 +48,7 @@ internal static class Registry
             PncpRegistry.Params,
             SenadoRegistry.Params,
             SiconfiRegistry.Params,
+            TceSpRegistry.Params,
             TcuRegistry.Params
         );
 
@@ -65,6 +67,7 @@ internal static class Registry
             PncpRegistry.Calls,
             SenadoRegistry.Calls,
             SiconfiRegistry.Calls,
+            TceSpRegistry.Calls,
             TcuRegistry.Calls
         );
 

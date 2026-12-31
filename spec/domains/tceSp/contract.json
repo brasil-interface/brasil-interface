@@ -1,0 +1,856 @@
+{
+  "$schema": "../../../spec/schema/contract.schema.json",
+  "domain": "tceSp",
+  "status": "draft",
+  "specVersion": "0.1.0",
+  "title": {
+    "pt-BR": "TCE-SP (municípios e receitas)",
+    "en": "TCE-SP (municipalities and revenues)"
+  },
+  "summary": {
+    "pt-BR": "Municípios e receitas mensais da API de Transparência do TCE-SP (sem despesas). Valores monetários permanecem literalmente no formato brasileiro (ex.: \"3.792,38\"). Cliente de rede (apis): sem chave.",
+    "en": "Municipalities and monthly revenues from the TCE-SP Transparência API (no expenses). Monetary amounts stay verbatim in Brazilian format (e.g. \"3.792,38\"). Network client (apis): no key."
+  },
+  "types": {
+    "TceSpMunicipality": {
+      "slug": "string",
+      "name": "string"
+    },
+    "RevenueQuery": {
+      "municipality": "string",
+      "year": "int",
+      "month": "int"
+    },
+    "Revenue": {
+      "agency": "string",
+      "month": "string",
+      "source": "string",
+      "application": "string",
+      "heading": "string",
+      "subheading": "string",
+      "amount": "string"
+    }
+  },
+  "rules": [
+    {
+      "id": "tceSp.R1",
+      "text": {
+        "pt-BR": "Os clientes chamam a API pública do TCE-SP em `{baseUrl}/api/json` (padrão `https://transparencia.tce.sp.gov.br`), sem chave: `listMunicipalities` faz `GET {baseUrl}/api/json/municipios` e `listRevenues` faz `GET {baseUrl}/api/json/receitas/{municipality}/{year}/{month}`. Despesas municipais ficam de fora porque misturam favorecidos `PESSOA FÍSICA` (dados pessoais) e chegam a ~2,9 MB por mês (DEC-680). Descoberta de endpoints via `github.com/Mcp-Brasil/mcp-brasil` (MIT), sem cópia de código.",
+        "en": "Clients call the public TCE-SP API at `{baseUrl}/api/json` (default `https://transparencia.tce.sp.gov.br`), with no key: `listMunicipalities` calls `GET {baseUrl}/api/json/municipios` and `listRevenues` calls `GET {baseUrl}/api/json/receitas/{municipality}/{year}/{month}`. Municipal expenses are excluded because payloads mix in `PESSOA FÍSICA` payees (private-citizen PII) and average ~2.9 MB per month (DEC-680). Endpoint discovery used `github.com/Mcp-Brasil/mcp-brasil` (MIT) with no code copied."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "tce-sp-api-live",
+          "locator": "URL /api/json/municipios e /api/json/receitas/{municipio}/{ano}/{mes} (verificado ao vivo em 2026-12-30)",
+          "status": "read"
+        },
+        {
+          "id": "mcp-brasil-tce-sp",
+          "locator": "referência para descoberta de endpoints apenas",
+          "status": "cited"
+        }
+      ]
+    },
+    {
+      "id": "tceSp.R2",
+      "text": {
+        "pt-BR": "`query` de `listRevenues` é um objeto `RevenueQuery` com exatamente `municipality`, `year` e `month`. Não ser objeto, campo ausente/nulo ou tipo errado gera `invalid_argument` (`tceSp.R2`); chave desconhecida gera `invalid_argument` (`C-OPT-1`). Os campos são checados na ordem declarada (DEC-366, DEC-682): `municipality` (texto com até 256 pontos de código antes de aparar, aparado e convertido para minúsculas ASCII, casando `^[a-z0-9]+(-[a-z0-9]+)*$`, evitando injeção de caminho), `year` (inteiro de `2014` a `2100`) e `month` (inteiro de `1` a `12`). Qualquer falha ocorre antes da requisição (DEC-683).",
+        "en": "`query` of `listRevenues` is a `RevenueQuery` object with exactly `municipality`, `year`, and `month`. A non-object, missing/null field, or wrong field type raises `invalid_argument` (`tceSp.R2`); an unknown key raises `invalid_argument` (`C-OPT-1`). Fields are checked in declaration order (DEC-366, DEC-682): `municipality` (string up to 256 code points before trimming, trimmed and ASCII-lowercased, matching `^[a-z0-9]+(-[a-z0-9]+)*$`, preventing path injection), `year` (integer `2014..2100`), and `month` (integer `1..12`). All checks run before any HTTP request (DEC-683)."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "tceSp.R3",
+      "text": {
+        "pt-BR": "`listMunicipalities` espera uma lista JSON de objetos `{municipio, municipio_extenso}` (ambos textos) e mapeia para `TceSpMunicipality {slug, name}`. A lista é ordenada em ordem crescente de `slug` (C-NULL-2, DEC-684).",
+        "en": "`listMunicipalities` expects a JSON array of `{municipio, municipio_extenso}` objects (both strings) and maps each to `TceSpMunicipality {slug, name}`. Results are sorted ascending by `slug` (C-NULL-2, DEC-684)."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "tce-sp-api-live",
+          "locator": "/api/json/municipios (644 itens verificados ao vivo em 2026-12-30)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "tceSp.R4",
+      "text": {
+        "pt-BR": "`listRevenues` espera uma lista JSON de objetos `{orgao, mes, ds_fonte_recurso, ds_cd_aplicacao_fixo, ds_alinea, ds_subalinea, vl_arrecadacao}` (todos textos) e mapeia para `Revenue {agency, month, source, application, heading, subheading, amount}`. Mantém a ordem do servidor e preserva todos os textos literalmente, inclusive `ds_subalinea` vazio (`\"\"`), entidades HTML (`&quot;`) e o valor monetário `amount` **exatamente no formato brasileiro** (ex.: `\"3.792,38\"`, `\"-2.214.853,95\"`), sem conversão numérica (DEC-681, DEC-684).",
+        "en": "`listRevenues` expects a JSON array of `{orgao, mes, ds_fonte_recurso, ds_cd_aplicacao_fixo, ds_alinea, ds_subalinea, vl_arrecadacao}` objects (all strings) and maps each to `Revenue {agency, month, source, application, heading, subheading, amount}`. Preserves server row order and keeps every string verbatim, including empty `ds_subalinea` (`\"\"`), upstream HTML entities (`&quot;`), and **exact Brazilian-format `amount` text** (e.g. `\"3.792,38\"`, `\"-2.214.853,95\"`) without numeric conversion (DEC-681, DEC-684)."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "tce-sp-api-live",
+          "locator": "/api/json/receitas/{municipio}/{ano}/{mes} (verificado ao vivo em 2026-12-30 para 2014, 2024 e 2025)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "tceSp.R5",
+      "text": {
+        "pt-BR": "Lista vazia `[]` retorna lista vazia (C-NULL-2). Na API ao vivo, municípios fora da jurisdição do TCE-SP (como `sao-paulo`, fiscalizado pelo TCM-SP) ou períodos sem receita publicada devolvem HTTP 200 com `[]`.",
+        "en": "An empty array `[]` returns an empty list (C-NULL-2). On the live API, municipalities outside TCE-SP jurisdiction (such as `sao-paulo`, audited by TCM-SP) or periods with no published revenues return HTTP 200 with `[]`."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "tce-sp-api-live",
+          "locator": "checagem ao vivo em 2026-12-30: /api/json/receitas/sao-paulo/2024/1 retornou []",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "tceSp.R6",
+      "text": {
+        "pt-BR": "Erros (C-ERR-2): falha de conexão ou DNS gera `network`; tempo esgotado gera `timeout`; 404 gera `not_found`; 429 gera `rate_limited` com `retryAfter` de `Retry-After` (segundos ou data HTTP); 5xx, 400, 3xx (sem seguir redirecionamento, C-NET-6) e corpo fora da forma de R3/R4 (JSON inválido, não lista, campo ausente ou não texto) geram `upstream`.",
+        "en": "Errors (C-ERR-2): connection or DNS failure raises `network`; timeout raises `timeout`; 404 raises `not_found`; 429 raises `rate_limited` with `retryAfter` from `Retry-After` (seconds or HTTP date); 5xx, 400, 3xx (redirects are never followed, C-NET-6), and any body outside the R3/R4 shape (invalid JSON, non-array, missing field, or non-string field) raise `upstream`."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "tceSp.R7",
+      "text": {
+        "pt-BR": "GET tenta de novo no máximo 2 vezes, apenas em `network`, `timeout`, 502, 503 e 504, esperando 1 s e depois 2 s (C-NET-3).",
+        "en": "GET retries at most 2 times, only on `network`, `timeout`, 502, 503, and 504, waiting 1 s and then 2 s (C-NET-3)."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "tceSp.R8",
+      "text": {
+        "pt-BR": "Opções de cliente (C-NET-2, C-OPT-1): `baseUrl` (padrão `https://transparencia.tce.sp.gov.br`), `timeout` (padrão 10 s) e `userAgent` (padrão `brasil-interface/<version>`). As opções são checadas antes de `query` (C-SIG-12). Opção desconhecida ou inválida gera `invalid_argument` antes de qualquer requisição.",
+        "en": "Client options (C-NET-2, C-OPT-1): `baseUrl` (default `https://transparencia.tce.sp.gov.br`), `timeout` (default 10 s), and `userAgent` (default `brasil-interface/<version>`). Options are checked before `query` (C-SIG-12). Unknown or invalid options raise `invalid_argument` before any request."
+      },
+      "provenance": "convention",
+      "sources": []
+    }
+  ],
+  "functions": {
+    "listMunicipalities": {
+      "kind": "network",
+      "summary": {
+        "pt-BR": "Lista os municípios paulistas fiscalizados pelo TCE-SP, ordenados por slug.",
+        "en": "Lists São Paulo municipalities audited by TCE-SP, sorted by slug."
+      },
+      "params": [],
+      "options": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "default": "https://transparencia.tce.sp.gov.br",
+          "rule": "tceSp.R8"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "default": 10,
+          "rule": "tceSp.R8"
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "default": "brasil-interface/<version>",
+          "rule": "tceSp.R8"
+        }
+      ],
+      "returns": {
+        "type": "list<TceSpMunicipality>"
+      },
+      "rules": [
+        "tceSp.R1",
+        "tceSp.R3",
+        "tceSp.R5",
+        "tceSp.R6",
+        "tceSp.R7",
+        "tceSp.R8"
+      ],
+      "errors": [
+        "invalid_argument",
+        "network",
+        "timeout",
+        "not_found",
+        "rate_limited",
+        "upstream"
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{baseUrl}/api/json/municipios"
+      },
+      "response": {
+        "noResult": "empty JSON array [] returns an empty list",
+        "fields": {
+          "slug": "municipio",
+          "name": "municipio_extenso"
+        }
+      }
+    },
+    "listRevenues": {
+      "kind": "network",
+      "summary": {
+        "pt-BR": "Lista as receitas mensais de um município do TCE-SP. O campo amount mantém literalmente o formato brasileiro (ex.: \"3.792,38\"), sem conversão numérica.",
+        "en": "Lists monthly revenues of a TCE-SP municipality. The amount field stays verbatim in Brazilian format (e.g. \"3.792,38\") without numeric conversion."
+      },
+      "params": [
+        {
+          "name": "query",
+          "type": "record<RevenueQuery>",
+          "rule": "tceSp.R2"
+        }
+      ],
+      "options": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "default": "https://transparencia.tce.sp.gov.br",
+          "rule": "tceSp.R8"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "default": 10,
+          "rule": "tceSp.R8"
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "default": "brasil-interface/<version>",
+          "rule": "tceSp.R8"
+        }
+      ],
+      "returns": {
+        "type": "list<Revenue>"
+      },
+      "rules": [
+        "tceSp.R1",
+        "tceSp.R2",
+        "tceSp.R4",
+        "tceSp.R5",
+        "tceSp.R6",
+        "tceSp.R7",
+        "tceSp.R8"
+      ],
+      "errors": [
+        "invalid_argument",
+        "network",
+        "timeout",
+        "not_found",
+        "rate_limited",
+        "upstream"
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{baseUrl}/api/json/receitas/{municipality}/{year}/{month}"
+      },
+      "response": {
+        "noResult": "empty JSON array [] returns an empty list",
+        "fields": {
+          "agency": "orgao",
+          "month": "mes",
+          "source": "ds_fonte_recurso",
+          "application": "ds_cd_aplicacao_fixo",
+          "heading": "ds_alinea",
+          "subheading": "ds_subalinea",
+          "amount": "vl_arrecadacao"
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "tceSp.listMunicipalities.0001",
+      "fn": "tceSp.listMunicipalities",
+      "args": [],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "slug": "aguas-de-teste",
+            "name": "Águas de Teste"
+          },
+          {
+            "slug": "municipio-alfa",
+            "name": "Município Alfa"
+          },
+          {
+            "slug": "vila-verde",
+            "name": "Vila Verde"
+          }
+        ]
+      },
+      "rules": [
+        "tceSp.R1",
+        "tceSp.R3"
+      ],
+      "source": {
+        "kind": "derived",
+        "id": "tce-sp-api-live",
+        "locator": "fixture municipios-sintetico (sintética)",
+        "rule": "tceSp.R3"
+      },
+      "fixture": "municipios-sintetico"
+    },
+    {
+      "id": "tceSp.listMunicipalities.0002",
+      "fn": "tceSp.listMunicipalities",
+      "args": [],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "tceSp.R6",
+        "tceSp.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tceSp.R7"
+      },
+      "fixture": "municipios-503-synthetic"
+    },
+    {
+      "id": "tceSp.listMunicipalities.0003",
+      "fn": "tceSp.listMunicipalities",
+      "args": [],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "tceSp.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tceSp.R6"
+      },
+      "fixture": "municipios-302-synthetic"
+    },
+    {
+      "id": "tceSp.listMunicipalities.0004",
+      "fn": "tceSp.listMunicipalities",
+      "args": [],
+      "options": {
+        "timeout": 0
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-NET-2"
+        }
+      },
+      "rules": [
+        "tceSp.R8"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tceSp.R8"
+      },
+      "fixture": "sem-requisicao"
+    },
+    {
+      "id": "tceSp.listMunicipalities.0005",
+      "fn": "tceSp.listMunicipalities",
+      "args": [],
+      "options": {
+        "baseUrl": "transparencia.tce.sp.gov.br"
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-NET-2"
+        }
+      },
+      "rules": [
+        "tceSp.R8"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tceSp.R8"
+      },
+      "fixture": "sem-requisicao"
+    },
+    {
+      "id": "tceSp.listRevenues.0001",
+      "fn": "tceSp.listRevenues",
+      "args": [
+        {
+          "municipality": "municipio-alfa",
+          "year": 2024,
+          "month": 1
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "agency": "PREFEITURA MUNICIPAL DE ALFA",
+            "month": "Janeiro",
+            "source": "01 - TESOURO",
+            "application": "110 - GERAL",
+            "heading": "12415000 - Contribuição para Custeio de Iluminação Pública",
+            "subheading": "",
+            "amount": "3.792,38"
+          },
+          {
+            "agency": "PREFEITURA MUNICIPAL DE ALFA",
+            "month": "Janeiro",
+            "source": "01 - TESOURO",
+            "application": "110 - GERAL",
+            "heading": "95171151 - Dedução Sintética de Transferência",
+            "subheading": "",
+            "amount": "-1.234,56"
+          },
+          {
+            "agency": "AUTARQUIA DE TESTE DE ALFA",
+            "month": "Janeiro",
+            "source": "04 - RECURSOS PRÓPRIOS DA ADMINISTRAÇÃO INDIRETA",
+            "application": "100 - GERAL TOTAL",
+            "heading": "11125300 - Imposto sobre Transmissão &quot;Inter Vivos&quot; de Bens Imóveis",
+            "subheading": "11125301 - Principal",
+            "amount": "12.345.678,90"
+          }
+        ]
+      },
+      "rules": [
+        "tceSp.R1",
+        "tceSp.R2",
+        "tceSp.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "id": "tce-sp-api-live",
+        "locator": "fixture receitas-sintetico (sintética)",
+        "rule": "tceSp.R4"
+      },
+      "fixture": "receitas-sintetico"
+    },
+    {
+      "id": "tceSp.listRevenues.0002",
+      "fn": "tceSp.listRevenues",
+      "args": [
+        {
+          "municipality": "  MUNICIPIO-ALFA  ",
+          "year": 2024,
+          "month": 1
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "agency": "PREFEITURA MUNICIPAL DE ALFA",
+            "month": "Janeiro",
+            "source": "01 - TESOURO",
+            "application": "110 - GERAL",
+            "heading": "12415000 - Contribuição para Custeio de Iluminação Pública",
+            "subheading": "",
+            "amount": "3.792,38"
+          },
+          {
+            "agency": "PREFEITURA MUNICIPAL DE ALFA",
+            "month": "Janeiro",
+            "source": "01 - TESOURO",
+            "application": "110 - GERAL",
+            "heading": "95171151 - Dedução Sintética de Transferência",
+            "subheading": "",
+            "amount": "-1.234,56"
+          },
+          {
+            "agency": "AUTARQUIA DE TESTE DE ALFA",
+            "month": "Janeiro",
+            "source": "04 - RECURSOS PRÓPRIOS DA ADMINISTRAÇÃO INDIRETA",
+            "application": "100 - GERAL TOTAL",
+            "heading": "11125300 - Imposto sobre Transmissão &quot;Inter Vivos&quot; de Bens Imóveis",
+            "subheading": "11125301 - Principal",
+            "amount": "12.345.678,90"
+          }
+        ]
+      },
+      "rules": [
+        "tceSp.R2",
+        "tceSp.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tceSp.R2"
+      },
+      "fixture": "receitas-sintetico"
+    },
+    {
+      "id": "tceSp.listRevenues.0003",
+      "fn": "tceSp.listRevenues",
+      "args": [
+        {
+          "municipality": "sao-paulo",
+          "year": 2024,
+          "month": 1
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "tceSp.R1",
+        "tceSp.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "id": "tce-sp-api-live",
+        "locator": "fixture receitas-vazio (sintética; capital sob TCM-SP)",
+        "rule": "tceSp.R5"
+      },
+      "fixture": "receitas-vazio"
+    },
+    {
+      "id": "tceSp.listRevenues.0004",
+      "fn": "tceSp.listRevenues",
+      "args": [
+        {
+          "municipality": "../admin",
+          "year": 2024,
+          "month": 1
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "tceSp.R2"
+        }
+      },
+      "rules": [
+        "tceSp.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tceSp.R2"
+      },
+      "fixture": "sem-requisicao"
+    },
+    {
+      "id": "tceSp.listRevenues.0005",
+      "fn": "tceSp.listRevenues",
+      "args": [
+        {
+          "municipality": "municipio-alfa",
+          "year": 2013,
+          "month": 1
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "tceSp.R2"
+        }
+      },
+      "rules": [
+        "tceSp.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tceSp.R2"
+      },
+      "fixture": "sem-requisicao"
+    },
+    {
+      "id": "tceSp.listRevenues.0006",
+      "fn": "tceSp.listRevenues",
+      "args": [
+        {
+          "municipality": "municipio-alfa",
+          "year": 2024,
+          "month": 13
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "tceSp.R2"
+        }
+      },
+      "rules": [
+        "tceSp.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tceSp.R2"
+      },
+      "fixture": "sem-requisicao"
+    },
+    {
+      "id": "tceSp.listRevenues.0007",
+      "fn": "tceSp.listRevenues",
+      "args": [
+        {
+          "municipality": "municipio-alfa",
+          "year": 2024,
+          "month": 0
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "tceSp.R2"
+        }
+      },
+      "rules": [
+        "tceSp.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tceSp.R2"
+      },
+      "fixture": "sem-requisicao"
+    },
+    {
+      "id": "tceSp.listRevenues.0008",
+      "fn": "tceSp.listRevenues",
+      "args": [
+        {
+          "municipality": "municipio-alfa",
+          "year": 2024,
+          "month": 1,
+          "extra": "nope"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-1"
+        }
+      },
+      "rules": [
+        "tceSp.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tceSp.R2"
+      },
+      "fixture": "sem-requisicao"
+    },
+    {
+      "id": "tceSp.listRevenues.0009",
+      "fn": "tceSp.listRevenues",
+      "args": [
+        "nope"
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "tceSp.R2",
+          "field": "query"
+        }
+      },
+      "rules": [
+        "tceSp.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tceSp.R2"
+      },
+      "fixture": "sem-requisicao"
+    },
+    {
+      "id": "tceSp.listRevenues.0010",
+      "fn": "tceSp.listRevenues",
+      "args": [
+        {
+          "municipality": "municipio-alfa　",
+          "year": 2024,
+          "month": 1
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "agency": "PREFEITURA MUNICIPAL DE ALFA",
+            "month": "Janeiro",
+            "source": "01 - TESOURO",
+            "application": "110 - GERAL",
+            "heading": "12415000 - Contribuição para Custeio de Iluminação Pública",
+            "subheading": "",
+            "amount": "3.792,38"
+          },
+          {
+            "agency": "PREFEITURA MUNICIPAL DE ALFA",
+            "month": "Janeiro",
+            "source": "01 - TESOURO",
+            "application": "110 - GERAL",
+            "heading": "95171151 - Dedução Sintética de Transferência",
+            "subheading": "",
+            "amount": "-1.234,56"
+          },
+          {
+            "agency": "AUTARQUIA DE TESTE DE ALFA",
+            "month": "Janeiro",
+            "source": "04 - RECURSOS PRÓPRIOS DA ADMINISTRAÇÃO INDIRETA",
+            "application": "100 - GERAL TOTAL",
+            "heading": "11125300 - Imposto sobre Transmissão &quot;Inter Vivos&quot; de Bens Imóveis",
+            "subheading": "11125301 - Principal",
+            "amount": "12.345.678,90"
+          }
+        ]
+      },
+      "rules": [
+        "tceSp.R2",
+        "tceSp.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tceSp.R2"
+      },
+      "fixture": "receitas-sintetico"
+    },
+    {
+      "id": "tceSp.listRevenues.0011",
+      "fn": "tceSp.listRevenues",
+      "args": [
+        {
+          "municipality": "﻿itu",
+          "year": 2024,
+          "month": 1
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "tceSp.R2"
+        }
+      },
+      "rules": [
+        "tceSp.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tceSp.R2"
+      },
+      "fixture": "sem-requisicao"
+    },
+    {
+      "id": "tceSp.listRevenues.0012",
+      "fn": "tceSp.listRevenues",
+      "args": [
+        {
+          "municipality": "\u001citu",
+          "year": 2024,
+          "month": 1
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "tceSp.R2"
+        }
+      },
+      "rules": [
+        "tceSp.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tceSp.R2"
+      },
+      "fixture": "sem-requisicao"
+    },
+    {
+      "id": "tceSp.listRevenues.0013",
+      "fn": "tceSp.listRevenues",
+      "args": [
+        {
+          "municipality": "K",
+          "year": 2024,
+          "month": 1
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "tceSp.R2"
+        }
+      },
+      "rules": [
+        "tceSp.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tceSp.R2"
+      },
+      "fixture": "sem-requisicao"
+    },
+    {
+      "id": "tceSp.listRevenues.0014",
+      "fn": "tceSp.listRevenues",
+      "args": [
+        {
+          "municipality": "İtu",
+          "year": 2024,
+          "month": 1
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "tceSp.R2"
+        }
+      },
+      "rules": [
+        "tceSp.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tceSp.R2"
+      },
+      "fixture": "sem-requisicao"
+    },
+    {
+      "id": "tceSp.listRevenues.0015",
+      "fn": "tceSp.listRevenues",
+      "args": [
+        {
+          "municipality": "\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\nitu",
+          "year": 2024,
+          "month": 1
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "tceSp.R2"
+        }
+      },
+      "rules": [
+        "tceSp.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tceSp.R2"
+      },
+      "fixture": "sem-requisicao"
+    }
+  ]
+}
