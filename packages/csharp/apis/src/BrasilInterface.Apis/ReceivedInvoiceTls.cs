@@ -14,8 +14,6 @@ internal sealed class ReceivedInvoiceTls(string fn) : IDisposable
     private static readonly string[] KeyLabels = ["PRIVATE KEY", "RSA PRIVATE KEY", "EC PRIVATE KEY"];
     private static readonly Regex Begin = new("-----BEGIN ", RegexOptions.CultureInvariant);
     private static readonly Regex Block = new(@"-----BEGIN (?<label>[A-Z0-9 ]+)-----.*?-----END \k<label>-----", RegexOptions.CultureInvariant | RegexOptions.Singleline);
-    // Whatever the settings of the machine allow (receivedInvoice.R1). Read from text because CA5398 wants the choice left to the machine.
-    private static readonly SslProtocols Versions = Enum.Parse<SslProtocols>("Tls12, Tls13");
     private readonly List<IDisposable> _held = [];
 
     /// <summary>
@@ -88,7 +86,7 @@ internal sealed class ReceivedInvoiceTls(string fn) : IDisposable
         }
 
         // With TLS resumption .NET would keep the certificate and its key in a cache after the call.
-        return new SslClientAuthenticationOptions { EnabledSslProtocols = Versions, ClientCertificateContext = context, CertificateChainPolicy = policy, AllowTlsResume = false };
+        return new SslClientAuthenticationOptions { EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13, ClientCertificateContext = context, CertificateChainPolicy = policy, AllowTlsResume = false };
     }
 
     /// <summary>The certificate with its key, or invalid_argument when the key is of another one.</summary>

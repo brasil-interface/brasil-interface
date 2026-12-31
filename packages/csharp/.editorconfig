@@ -35,3 +35,8 @@ dotnet_diagnostic.CA1056.severity = none
 # (the generated eval calls Text.Capitalize), so this one file is exempt. Approved by bob, the coordinator.
 [src/BrasilInterface/Text.cs]
 dotnet_diagnostic.CA1724.severity = none
+
+# CA5398 wants the TLS versions left to the machine. An OPENSSL_CONF that allows TLS 1.0 or 1.1 would then send the certificate
+# of the company over it, and receivedInvoice.R1 asks for TLS 1.2 or later. Approved by bob, the coordinator.
+[ReceivedInvoiceTls.cs]
+dotnet_diagnostic.CA5398.severity = none
