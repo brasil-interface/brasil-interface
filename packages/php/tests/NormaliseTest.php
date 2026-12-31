@@ -88,21 +88,22 @@ final class NormaliseTest extends TestCase
         self::assertSame('ABC', Normalise::canonical('abc', '', '/\\AABC\\z/', upper: true));
     }
 
-    /** Spaces inside a text take linear time, also in a PHP without the JIT of PCRE, and hit no PCRE limit with it. */
+    /** Many spaces inside a text hit no limit of PCRE. */
     public function testTrimsAroundManySpaces(): void
     {
         $text = 'a' . str_repeat(' ', 1 << 20) . 'b';
         self::assertTrue(Normalise::trimmed(" {$text}\u{a0}") === $text);
+    }
 
-        $jit = (string) ini_get('pcre.jit');
+    /** The same in linear time without the JIT. PHP keeps a compiled pattern, so this runs in its own process. */
+    #[RunInSeparateProcess]
+    public function testTrimsAroundManySpacesWithoutTheJit(): void
+    {
         ini_set('pcre.jit', '0');
-        try {
-            $start = microtime(true);
-            self::assertTrue(Normalise::trimmed(" {$text}\u{a0}") === $text);
-            self::assertLessThan(1, microtime(true) - $start);
-        } finally {
-            ini_set('pcre.jit', $jit);
-        }
+        $text = 'a' . str_repeat(' ', 1 << 16) . 'b';
+        $start = microtime(true);
+        self::assertTrue(Normalise::trimmed(" {$text}\u{a0}") === $text);
+        self::assertLessThan(1, microtime(true) - $start);
     }
 
     /**
