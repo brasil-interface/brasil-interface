@@ -64,6 +64,7 @@ final class SharedCasesTest {
     assertEquals(want.get("chainValid").getAsBoolean(), info.chainValid(), id);
     assertEquals(want.get("revocation").getAsString(), info.revocation(), id);
     assertEquals(want.get("status").getAsString(), info.status(), id);
+    if (want.has("purposes")) assertEquals(toList(want.getAsJsonArray("purposes")), info.purposes(), id);
     JsonElement reason = want.get("failureReason");
     if (reason.isJsonArray()) { // the reasons the rule allows (icpCertificate.R3)
       assertTrue(toList(reason.getAsJsonArray()).contains(info.failureReason()), id + ": " + info.failureReason());
