@@ -1,9 +1,9 @@
 import { Buffer } from "node:buffer";
-import { generateKeyPairSync } from "node:crypto";
+import { generateKeyPairSync, X509Certificate } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { getByKey, getByNsu, listSince } from "../src/domains/receivedInvoice.js";
-import { encryptedKey, issue } from "./certificates.js";
+import { encryptedKey, issue, pemOf } from "./certificates.js";
 import { repoRoot } from "./replay.js";
 
 // The cases that every language must answer alike: how to read them is in `about`, at the top of the file.
@@ -24,6 +24,7 @@ export interface Failure {
 interface Text {
   readonly text?: string;
   readonly replace?: readonly (readonly [string, string])[];
+  readonly fill?: readonly [string, string, number];
   readonly padTo?: number;
 }
 
@@ -43,6 +44,7 @@ interface ReplyText extends Text {
 export interface ArgumentCase {
   readonly id: string;
   readonly fn: Fn;
+  readonly needs?: readonly string[];
   readonly request: Fields | null;
   readonly options?: Fields;
   readonly expect: { readonly error?: Failure; readonly sends?: string };
@@ -87,7 +89,12 @@ interface Cases {
 type Run = (request: unknown, options?: unknown) => Promise<unknown>;
 
 const FILE = new URL("spec/domains/receivedInvoice/cases.json", repoRoot());
-export const cases = JSON.parse(readFileSync(FILE, "utf8")) as Cases;
+const all = JSON.parse(readFileSync(FILE, "utf8")) as Cases;
+/** All but the ones that OpenSSL, and so Node.js, answers in another way. */
+export const cases: Cases = {
+  ...all,
+  arguments: all.arguments.filter(({ needs = [] }) => !needs.includes("checksVersion")),
+};
 export const FUNCTIONS = { listSince, getByNsu, getByKey } as Record<Fn, Run>;
 
 const root = issue("Invented Company Root", "ca");
@@ -96,6 +103,14 @@ export const company = issue("EMPRESA INVENTADA:12ABC34501DE35", "client", middl
 const stranger = issue("OUTRA EMPRESA INVENTADA", "client", middle);
 export const serverRoot = issue("Invented Server Root", "ca");
 export const companyRootPem = root.certPem;
+const weak = issue(
+  "EMPRESA FRACA INVENTADA",
+  "client",
+  middle,
+  generateKeyPairSync("rsa", { modulusLength: 1024 }),
+);
+
+const TBS = /^(?<head>.{8})30/u;
 const FIRST_BYTES = /\n.{20}/u;
 const PEMS: Record<string, string> = {
   ...cases.pemTexts,
@@ -104,6 +119,14 @@ const PEMS: Record<string, string> = {
   company: company.certPem,
   serverRoot: serverRoot.certPem,
   brokenMiddle: middle.certPem.replace(FIRST_BYTES, "\nAAAA"),
+  damaged: pemOf(
+    Buffer.from(
+      new X509Certificate(company.certPem).raw.toString("hex").replace(TBS, "$<head>31"),
+      "hex",
+    ),
+  ),
+  weak: weak.certPem,
+  weakKey: weak.keyPem,
   companyKey: company.keyPem,
   strangerKey: stranger.keyPem,
   companyKeyEncrypted: encryptedKey(company),
@@ -142,13 +165,17 @@ export function addressOptions(change: Fields): Fields {
   return filled(change);
 }
 
-function textOf({ text = "", replace = [], padTo = 0 }: Text): string {
+function textOf({ text = "", replace = [], fill, padTo = 0 }: Text): string {
   let made = cases.texts[text] ?? text;
   for (const [from, to] of replace) {
     if (!made.includes(from)) {
       throw new Error(`the text has no ${from}`);
     }
     made = made.replace(from, () => to);
+  }
+  if (fill !== undefined) {
+    const [mark, by, times] = fill;
+    made = made.replace(mark, () => by.repeat(times));
   }
   return made + " ".repeat(Math.max(0, padTo - Buffer.byteLength(made)));
 }

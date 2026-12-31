@@ -28,12 +28,12 @@ const OID = 0x06;
 const TRUE = hex("0101ff");
 const ECDSA_SHA256 = der(SEQUENCE, der(OID, hex("2a8648ce3d040302")));
 const CA_ONLY = der(SEQUENCE, der(OID, hex("551d13")), TRUE, der(OCTETS, der(SEQUENCE, TRUE)));
-/** The subject alternative name 127.0.0.1. */
-const LOCAL_HOST = der(
-  SEQUENCE,
-  der(OID, hex("551d11")),
-  der(OCTETS, der(SEQUENCE, der(0x87, Buffer.from([127, 0, 0, 1])))),
-);
+
+/** The subject alternative name of an IPv4 address. */
+function hostOf(address: string): Buffer {
+  const bytes = Buffer.from(address.split(".").map(Number));
+  return der(SEQUENCE, der(OID, hex("551d11")), der(OCTETS, der(SEQUENCE, der(0x87, bytes))));
+}
 
 function named(name: string): Buffer {
   const text = der(0x0c, Buffer.from(name));
@@ -42,11 +42,24 @@ function named(name: string): Buffer {
 
 let serial = 0;
 
-/** A P-256 certificate from `issuer`, or a self-signed one. */
-export function issue(name: string, use: "ca" | "server" | "client", issuer?: Issued): Issued {
-  const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
+/** A certificate in PEM, from its DER. */
+export function pemOf(bytes: Buffer): string {
+  const lines = bytes.toString("base64").match(/.{1,64}/gu) ?? [];
+  return ["-----BEGIN CERTIFICATE-----", ...lines, "-----END CERTIFICATE-----", ""].join("\n");
+}
+
+/** A certificate from `issuer`, or a self-signed one. The name of a server is its address. */
+export function issue(
+  name: string,
+  use: "ca" | "server" | "client",
+  issuer?: Issued,
+  pair = generateKeyPairSync("ec", { namedCurve: "P-256" }),
+): Issued {
+  const { privateKey, publicKey } = pair;
   serial += 1;
-  const extension = { ca: [CA_ONLY], server: [LOCAL_HOST], client: [] }[use];
+  const extension = { ca: [CA_ONLY], server: use === "server" ? [hostOf(name)] : [], client: [] }[
+    use
+  ];
   const content = der(
     SEQUENCE,
     der(0xa0, der(0x02, Buffer.from([2]))),
@@ -60,10 +73,9 @@ export function issue(name: string, use: "ca" | "server" | "client", issuer?: Is
   );
   const signature = sign("sha256", content, issuer?.key ?? privateKey);
   const bytes = der(SEQUENCE, content, ECDSA_SHA256, der(0x03, Buffer.from([0]), signature));
-  const lines = bytes.toString("base64").match(/.{1,64}/gu) ?? [];
   return {
     name,
-    certPem: ["-----BEGIN CERTIFICATE-----", ...lines, "-----END CERTIFICATE-----", ""].join("\n"),
+    certPem: pemOf(bytes),
     keyPem: privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
     key: privateKey,
   };
