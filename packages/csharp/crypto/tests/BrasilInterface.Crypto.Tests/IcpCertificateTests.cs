@@ -1,7 +1,9 @@
+using System.Diagnostics;
 using System.Formats.Asn1;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Text.Json;
 using Xunit;
 
 namespace BrasilInterface.Crypto.Tests;
@@ -68,6 +70,89 @@ public sealed class IcpCertificateTests
         Assert.True(info.ChainValid);
         Assert.Equal("chain_ok_revocation_unchecked", info.Status);
         Assert.Equal("not_checked", info.Revocation);
+    }
+
+    [Theory]
+    [InlineData("hostile-chains.json")]
+    [InlineData("hostile-chains-signed.json")]
+    public void HostileChainsEndFast(string file)
+    {
+        var path = Path.Combine(
+            AppContext.BaseDirectory, "../../../../../../../../spec/domains/icpCertificate", file);
+        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        var root = doc.RootElement.GetProperty("root").GetString()!;
+        foreach (var set in doc.RootElement.GetProperty("sets").EnumerateArray())
+        {
+            var intermediates = set.GetProperty("intermediates").EnumerateArray().Select(x => x.GetString()!).ToList();
+            foreach (var roots in new[] { Array.Empty<string>(), new[] { root } })
+            {
+                var watch = Stopwatch.StartNew();
+                var info = IcpCertificate.Inspect(set.GetProperty("leaf").GetString()!, new IcpCertificateOptions
+                {
+                    IntermediatesPem = intermediates,
+                    RootsPem = roots,
+                    Now = doc.RootElement.GetProperty("now").GetString(),
+                });
+                Assert.True(watch.Elapsed < TimeSpan.FromSeconds(2));
+                Assert.False(info.ChainValid);
+                Assert.True(info.FailureReason is "invalid_chain" or "unknown_root", info.FailureReason);
+            }
+        }
+    }
+
+    [Fact]
+    public void ManyHostileCasGiveAFailure()
+    {
+        var path = Path.Combine(
+            AppContext.BaseDirectory, "../../../../../../../../spec/domains/icpCertificate/hostile-chains-signed.json");
+        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        var set = doc.RootElement.GetProperty("sets")[0];
+        var cas = set.GetProperty("intermediates").EnumerateArray().Select(x => x.GetString()!).ToList();
+        var copies = Enumerable.Range(0, 128).Select(i =>
+        {
+            using var ca = X509Certificate2.CreateFromPem(cas[i % cas.Count]);
+            var der = ca.RawData;
+            der[14] = (byte)(0x10 + (i / cas.Count)); // the serial number
+            return PemEncoding.WriteString("CERTIFICATE", der);
+        }).ToList();
+        var watch = Stopwatch.StartNew();
+        var info = IcpCertificate.Inspect(set.GetProperty("leaf").GetString()!, new IcpCertificateOptions
+        {
+            IntermediatesPem = copies,
+            Now = doc.RootElement.GetProperty("now").GetString(),
+        });
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(2));
+        Assert.False(info.ChainValid);
+        Assert.True(info.FailureReason is "invalid_chain" or "unknown_root", info.FailureReason);
+    }
+
+    [Fact]
+    public void SizeOfAllIntermediatesIsLimitedBeforeTheCertificateIsRead()
+    {
+        var pems = Enumerable.Repeat(new string('x', 65_536), 8).ToList();
+        var ex = Assert.Throws<BrasilInterfaceCryptoException>(
+            () => IcpCertificate.Inspect("not-a-pem", new IcpCertificateOptions { IntermediatesPem = pems }));
+        Assert.Equal(CryptoErrorKind.InvalidInput, ex.Kind);
+        pems.Add("x");
+        ex = Assert.Throws<BrasilInterfaceCryptoException>(
+            () => IcpCertificate.Inspect("not-a-pem", new IcpCertificateOptions { IntermediatesPem = pems }));
+        Assert.Equal(CryptoErrorKind.InvalidArgument, ex.Kind);
+        Assert.Equal("icpCertificate.R1", ex.Rule);
+        Assert.Equal("intermediatesPem", ex.Field);
+    }
+
+    [Fact]
+    public void RootOverThePemLimitIsHandledAsAMalformedOne()
+    {
+        var (caPem, leafPem) = MakeChain(
+            new DateTimeOffset(2025, 1, 1, 0, 0, 0, TimeSpan.Zero),
+            new DateTimeOffset(2028, 1, 1, 0, 0, 0, TimeSpan.Zero),
+            X509KeyUsageFlags.DigitalSignature, null, null, null);
+        foreach (var root in new[] { "not-a-pem", caPem.PadRight(65_537, 'x') })
+        {
+            var info = IcpCertificate.Inspect(leafPem, new IcpCertificateOptions { RootsPem = new[] { caPem, root }, Now = "2026-06-01" });
+            Assert.Equal("invalid_chain", info.FailureReason);
+        }
     }
 
     [Fact]

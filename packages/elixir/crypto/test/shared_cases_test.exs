@@ -37,7 +37,9 @@ defmodule BrasilInterface.Crypto.SharedCasesTest do
           assert info.chain_valid == want["chainValid"]
           assert info.revocation == want["revocation"]
           assert info.status == want["status"]
-          assert info.failure_reason == norm.(want["failureReason"])
+          assert info.purposes == Map.get(want, "purposes", info.purposes)
+          # A list holds the reasons the rule allows (icpCertificate.R3).
+          assert info.failure_reason in Enum.map(List.wrap(want["failureReason"]), norm)
       end
     end
   end

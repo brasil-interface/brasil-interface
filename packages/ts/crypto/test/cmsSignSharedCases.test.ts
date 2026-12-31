@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import * as pkijs from "pkijs";
 import { describe, expect, it } from "vitest";
 import { signCms } from "../src/cmsSign.js";
-import { BrasilInterfaceCryptoError } from "../src/icpCertificate.js";
+import { BrasilInterfaceCryptoError } from "../src/error.js";
 
 interface SharedCase {
 	id: string;

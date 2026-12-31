@@ -102,13 +102,13 @@ fn call_nfe_check_expected_total(request: &Request) -> Result<Value, Failure> {
 }
 
 fn call_nfe_check_check(request: &Request) -> Result<Value, Failure> {
-    let fields = &nfe_check_nfe_check_input(&request.record(0, "nfeCheck.R3")?)?;
+    let fields = &nfe_check_nfe_check_input(&request.record(0, "fields", "nfeCheck.R3")?)?;
     let result = nfe_check::check(fields);
     Ok(Value::from(result))
 }
 
 fn call_nfe_check_check_item(request: &Request) -> Result<Value, Failure> {
-    let fields = &nfe_check_nfe_check_item_input(&request.record(0, "nfeCheck.R4")?)?;
+    let fields = &nfe_check_nfe_check_item_input(&request.record(0, "fields", "nfeCheck.R4")?)?;
     let result = nfe_check::check_item(fields);
     Ok(Value::from(result))
 }

@@ -1,0 +1,48 @@
+module BrasilInterface
+  module TceSp
+    BASE_URL: String
+    SLUG_RE: Regexp
+    YEAR_MIN: Integer
+    YEAR_MAX: Integer
+    MONTH_MIN: Integer
+    MONTH_MAX: Integer
+
+    class TceSpMunicipality < Data
+      attr_reader slug: String
+      attr_reader name: String
+
+      def self.new: (slug: String, name: String) -> instance
+    end
+
+    class RevenueQuery < Data
+      attr_reader municipality: untyped
+      attr_reader year: untyped
+      attr_reader month: untyped
+
+      def self.new: (municipality: untyped, year: untyped, month: untyped) -> instance
+    end
+
+    class Revenue < Data
+      attr_reader agency: String
+      attr_reader month: String
+      attr_reader source: String
+      attr_reader application: String
+      attr_reader heading: String
+      attr_reader subheading: String
+      attr_reader amount: String
+
+      def self.new: (agency: String, month: String, source: String, application: String, heading: String, subheading: String, amount: String) -> instance
+    end
+
+    def self?.list_municipalities: (?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Array[TceSpMunicipality]
+    def self?.list_revenues: (untyped query, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Array[Revenue]
+
+    private
+
+    def self?.validate_query: (String fn, untyped query) -> [String, Integer, Integer]
+    def self?.validate_municipality: (String fn, untyped raw) -> String
+    def self?.validate_int: (String fn, untyped raw, String field, Integer lo, Integer hi) -> Integer
+    def self?.municipality_of: (untyped raw) -> TceSpMunicipality
+    def self?.revenue_of: (untyped raw) -> Revenue
+  end
+end

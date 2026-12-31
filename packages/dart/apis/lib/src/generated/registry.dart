@@ -2,15 +2,21 @@
 import 'package:brasil_interface_apis/src/errors.dart';
 import 'package:brasil_interface_apis/src/generated/registry/bcb_focus.dart';
 import 'package:brasil_interface_apis/src/generated/registry/bcb_ptax.dart';
+import 'package:brasil_interface_apis/src/generated/registry/bcb_rates.dart';
 import 'package:brasil_interface_apis/src/generated/registry/bcb_sgs.dart';
+import 'package:brasil_interface_apis/src/generated/registry/bndes.dart';
 import 'package:brasil_interface_apis/src/generated/registry/brasil_api.dart';
 import 'package:brasil_interface_apis/src/generated/registry/camara.dart';
 import 'package:brasil_interface_apis/src/generated/registry/cep.dart';
 import 'package:brasil_interface_apis/src/generated/registry/ibge.dart';
+import 'package:brasil_interface_apis/src/generated/registry/ibge_sidra.dart';
 import 'package:brasil_interface_apis/src/generated/registry/ipeadata.dart';
+import 'package:brasil_interface_apis/src/generated/registry/pncp.dart';
 import 'package:brasil_interface_apis/src/generated/registry/senado.dart';
 import 'package:brasil_interface_apis/src/generated/registry/siconfi.dart';
+import 'package:brasil_interface_apis/src/generated/registry/tce_sp.dart';
 import 'package:brasil_interface_apis/src/generated/registry/tcu.dart';
+import 'package:brasil_interface_apis/src/generated/registry/transferegov.dart';
 
 /// One eval call: the JSON arguments and options in, the result out.
 typedef Entry = Future<Object?> Function(List<Object?> a, Options o);
@@ -40,30 +46,42 @@ final class Options {
 const Map<String, List<String>> declared = {
   ...bcbFocusDeclared,
   ...bcbPtaxDeclared,
+  ...bcbRatesDeclared,
   ...bcbSgsDeclared,
+  ...bndesDeclared,
   ...brasilApiDeclared,
   ...camaraDeclared,
   ...cepDeclared,
   ...ibgeDeclared,
+  ...ibgeSidraDeclared,
   ...ipeadataDeclared,
+  ...pncpDeclared,
   ...senadoDeclared,
   ...siconfiDeclared,
+  ...tceSpDeclared,
   ...tcuDeclared,
+  ...transferegovDeclared,
 };
 
 /// The arguments of each function, in order.
 const Map<String, List<String>> params = {
   ...bcbFocusParams,
   ...bcbPtaxParams,
+  ...bcbRatesParams,
   ...bcbSgsParams,
+  ...bndesParams,
   ...brasilApiParams,
   ...camaraParams,
   ...cepParams,
   ...ibgeParams,
+  ...ibgeSidraParams,
   ...ipeadataParams,
+  ...pncpParams,
   ...senadoParams,
   ...siconfiParams,
+  ...tceSpParams,
   ...tcuParams,
+  ...transferegovParams,
 };
 
 /// Argument [index] is not text, which a Dart `String` cannot hold (C-NORM-1).
@@ -96,20 +114,34 @@ String readUf(List<Object?> a, int i) {
 /// function takes, so the library's own rule answers (DEC-336).
 int readInt(Object? value) => switch (value) {
   final int whole => whole,
-  final double real when real == real.truncateToDouble() => real.toInt(),
+  final double real when real % 1 == 0 => real.toInt(),
   _ => -1,
 };
 
-/// A record argument of [fn]. One that is not an object breaks [rule].
-Map<String, Object?> readRecord(Object? value, String fn, String rule) =>
-    value is Map<String, Object?>
+/// Option [key], a time in seconds above 0. It is refused here, before the
+/// arguments are read (C-NET-2, C-SIG-12).
+Duration readSeconds(Options o, String key, int fallback) {
+  final seconds = o.read(key, fallback);
+  if (seconds > 0) return Duration(seconds: seconds);
+  throw badArgument(o.fn, key, 'C-NET-2', '$key must be above 0');
+}
+
+/// The record argument [name] of [fn]. One that is not an object breaks [rule].
+Map<String, Object?> readRecord(
+  Object? value,
+  String fn,
+  String name,
+  String rule,
+) => value is Map<String, Object?>
     ? value
-    : throw badArgument(fn, 'fields', rule, 'not an object');
+    : throw badArgument(fn, name, rule, 'not an object');
 
 /// Field [key] of a record argument of [fn]. One that is not a [T] breaks
-/// [rule]: missing or null when it is required, or not text.
+/// [rule]: missing or null when it is required, or not text. A whole number
+/// written `2.0` is an int (DEC-336).
 T readField<T>(Map<String, Object?> r, String key, String fn, String rule) {
-  final value = r[key];
+  final raw = r[key];
+  final value = raw is double ? readInt(raw) : raw;
   if (value is T) return value;
   throw badArgument(fn, key, rule, 'bad $key');
 }
@@ -132,17 +164,37 @@ E? readEnum<E extends Enum>(
   throw badArgument(fn, key, rule, 'bad $key');
 }
 
+/// Optional list field [key] of a record argument of [fn].
+List<T>? readFieldList<T>(
+  Map<String, Object?> r,
+  String key,
+  String fn,
+  T Function(Object?) item,
+  String rule,
+) {
+  final value = r[key];
+  if (value == null) return null;
+  if (value is List<Object?>) return [for (final x in value) item(x)];
+  throw badArgument(fn, key, rule, 'bad $key');
+}
+
 /// Every public function by id, as the eval program dispatches it.
 final Map<String, Entry> registry = {
   ...bcbFocusEntries,
   ...bcbPtaxEntries,
+  ...bcbRatesEntries,
   ...bcbSgsEntries,
+  ...bndesEntries,
   ...brasilApiEntries,
   ...camaraEntries,
   ...cepEntries,
   ...ibgeEntries,
+  ...ibgeSidraEntries,
   ...ipeadataEntries,
+  ...pncpEntries,
   ...senadoEntries,
   ...siconfiEntries,
+  ...tceSpEntries,
   ...tcuEntries,
+  ...transferegovEntries,
 };

@@ -30,6 +30,10 @@ try {
 
 The kinds are `invalid_input`, `invalid_check_digit`, `invalid_argument`, `unsupported` and `out_of_range`. Match on `kind`, not on the message.
 
+## No certificate or signature check
+
+This project cannot check an ICP-Brasil certificate or a signature in JavaScript or TypeScript, and has no function that looks as if it could. We found no library for it that is safe enough (`DEC-601`): use one of the other languages on your server. `cmsSign.sign` signs a document and checks neither the certificate nor its dates.
+
 ## Test data only
 
 `generate()` functions (`cpf.generate`, `cnpj.generate`, `pis.generate`, `cnh.generate`, `renavam.generate`, `voterId.generate`) return values that pass `isValid`. They are **test data only**: a generated number can belong to a real person or vehicle. Do not use them to fill real records.

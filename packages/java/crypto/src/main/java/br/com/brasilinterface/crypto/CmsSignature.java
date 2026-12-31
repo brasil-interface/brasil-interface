@@ -5,6 +5,7 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
+import java.security.cert.CertificateException;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -153,8 +154,8 @@ public final class CmsSignature {
     Instant now = IcpCertificate.parseNow(opts.now(), FUNCTION).truncatedTo(ChronoUnit.SECONDS);
     for (String root : opts.rootsPem()) {
       try {
-        IcpCertificate.parseCert(root);
-      } catch (BrasilInterfaceCryptoException ex) {
+        IcpCertificate.readPem(root);
+      } catch (CertificateException | RuntimeException ex) {
         throw badOption("rootsPem");
       }
     }

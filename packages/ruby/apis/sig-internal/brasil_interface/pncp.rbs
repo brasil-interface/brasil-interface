@@ -1,0 +1,28 @@
+module BrasilInterface
+  module Pncp
+    private def self.parse_query: (String fn, untyped query) -> [String, String, Integer, Integer]
+    private def parse_query: (String fn, untyped query) -> [String, String, Integer, Integer]
+    private def self.parse_date: (String fn, String field, untyped value) -> Integer
+    private def parse_date: (String fn, String field, untyped value) -> Integer
+    private def self.parse_int: (String fn, String field, untyped value, Integer max) -> Integer
+    private def parse_int: (String fn, String field, untyped value, Integer max) -> Integer
+    private def self.cnpj_of: (String fn, untyped value) -> String
+    private def cnpj_of: (String fn, untyped value) -> String
+    private def self.tender_of: (String fn, untyped row, String number_key) -> Tender
+    private def tender_of: (String fn, untyped row, String number_key) -> Tender
+    private def self.has_more_of: (String fn, Hash[String, untyped] body, String number_key) -> bool
+    private def has_more_of: (String fn, Hash[String, untyped] body, String number_key) -> bool
+    private def self.whole_of: (String fn, untyped value, String number_key) -> Integer
+    private def whole_of: (String fn, untyped value, String number_key) -> Integer
+    private def self.opt_str: (Hash[String, untyped] row, Apis::Item item, String key) -> String?
+    private def opt_str: (Hash[String, untyped] row, Apis::Item item, String key) -> String?
+    private def self.bool_of: (String fn, Hash[String, untyped] row, String key) -> bool
+    private def bool_of: (String fn, Hash[String, untyped] row, String key) -> bool
+    BASE_URL: String
+    PAGE_SIZE: Integer
+    MODALITY_MAX: Integer
+    WHOLE_MAX: Integer
+    ISO_DATE: Regexp
+    CNPJ_DIGITS: Regexp
+  end
+end

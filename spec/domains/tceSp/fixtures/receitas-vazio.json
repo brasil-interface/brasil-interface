@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://transparencia.tce.sp.gov.br/api/json/receitas/sao-paulo/2024/1"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": []
+    }
+  }
+]

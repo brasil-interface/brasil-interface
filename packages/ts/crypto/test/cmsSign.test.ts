@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { signCms } from "../src/cmsSign.js";
-import { BrasilInterfaceCryptoError } from "../src/icpCertificate.js";
+import { BrasilInterfaceCryptoError } from "../src/error.js";
 
 function makeTestPfx(bits: number, password: string): { pfx: Uint8Array; certPem: Uint8Array } {
 	const dir = mkdtempSync(join(tmpdir(), "ts-cms-"));

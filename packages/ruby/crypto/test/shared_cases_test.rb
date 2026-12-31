@@ -34,12 +34,15 @@ class IcpCertificateSharedCasesTest < Minitest::Test
   end
 
   def assert_case_result(info, want)
-    got = [info.kind, info.cpf, info.cnpj, info.chain_valid, info.revocation, info.status, info.failure_reason]
+    got = [info.kind, info.cpf, info.cnpj, info.chain_valid, info.revocation, info.status]
     expected = [
       want["kind"], want["cpf"], want["cnpj"], want["chainValid"],
-      want["revocation"], want["status"], want["failureReason"]
+      want["revocation"], want["status"]
     ]
 
     assert_equal expected, got
+    assert_equal want["purposes"], info.purposes if want.key?("purposes")
+    # A list holds the reasons the rule allows (icpCertificate.R3).
+    assert_includes [want["failureReason"]].flatten, info.failure_reason
   end
 end

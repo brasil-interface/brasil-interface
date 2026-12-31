@@ -149,7 +149,7 @@ def test_option_lines_read_a_bool_with_its_default() -> None:
 def test_option_lines_read_a_time_in_seconds_as_a_duration() -> None:
     opt = model.Option("timeout", "int", default=10)
     lines = dart.option_lines(make_domain([]), make_fn(options=[opt]), opt)
-    assert lines == ["final timeout = Duration(seconds: o.read('timeout', 10));"]
+    assert lines == ["final timeout = readSeconds(o, 'timeout', 10);"]
 
 
 def test_option_lines_read_any_other_option_as_a_nullable_string() -> None:
@@ -265,7 +265,7 @@ def test_record_helper_checks_each_key_and_keeps_a_short_helper_on_one_line() ->
     domain = make_domain([make_fn(params=[INFO_PARAM])], {"Info": {"uf": "optional<string>"}})
     assert dart.record_helper(domain, "Info") == [
         "demo.Info _info(Object? value, String fn) {",
-        "  final r = readRecord(value, fn, 'demo.R1');",
+        "  final r = readRecord(value, fn, 'fields', 'demo.R1');",
         "  const keys = ['uf'];",
         "  for (final key in r.keys) {",
         "    if (!keys.contains(key)) {",

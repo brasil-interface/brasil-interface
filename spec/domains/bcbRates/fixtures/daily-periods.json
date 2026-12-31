@@ -1,0 +1,29 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/ConsultaDatas?$filter=tipoModalidade%20eq%20%27D%27&$orderby=inicioPeriodo%20desc&$format=json"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=UTF-8;odata.metadata=minimal"
+      },
+      "body": {
+        "@odata.context": "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/$metadata#ConsultaDatas",
+        "value": [
+          {
+            "inicioPeriodo": "2026-12-08",
+            "fimPeriodo": "2026-12-14",
+            "tipoModalidade": "D"
+          },
+          {
+            "inicioPeriodo": "2026-12-07",
+            "fimPeriodo": "2026-12-11",
+            "tipoModalidade": "D"
+          }
+        ]
+      }
+    }
+  }
+]
