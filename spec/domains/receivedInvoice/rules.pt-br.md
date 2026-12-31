@@ -15,6 +15,8 @@
 > Quando o OpenSSL 3 diz que RC2 ou o algoritmo não é suportado, o arquivo é antigo: ponha `-legacy` depois de `pkcs12` nos três comandos.
 >
 > **`key.pem` é um segredo e não é cifrado.** Quem o tem pode agir como a empresa. Deixe-o legível só para o usuário que roda o seu programa (`chmod 600 key.pem`) ou em um cofre de segredos, nunca o coloque em um repositório, e apague-o da máquina onde foi feito.
+>
+> **Mantenha o OpenSSL atualizado.** Em C#, PHP, Python, Ruby e TypeScript, o OpenSSL lê o certificado do servidor durante o handshake TLS, antes do nosso código e de qualquer conferência. Numa versão sem a correção da CVE-2026-35189, um servidor que se passa pela SEFAZ pode usar com ele toda a memória do seu programa. A correção está nas versões 3.0.23, 3.4.8, 3.5.9, 3.6.5 e 4.0.3, e nas atualizações de muitos sistemas com um número mais antigo. Isso vale para qualquer cliente HTTPS sobre esse OpenSSL.
 
 ## Funções
 
