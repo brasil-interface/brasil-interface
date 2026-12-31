@@ -147,7 +147,6 @@ final class Camara
 
     private static function deputySummaryOf(Item $row): DeputySummary
     {
-
         return new DeputySummary(
             id: self::reqInt($row, 'id', 1),
             name: $row->text('nome'),
@@ -187,7 +186,6 @@ final class Camara
 
     private static function billSummaryOf(Item $row): BillSummary
     {
-
         return new BillSummary(
             id: self::reqInt($row, 'id', 1),
             billType: $row->text('siglaTipo'),
