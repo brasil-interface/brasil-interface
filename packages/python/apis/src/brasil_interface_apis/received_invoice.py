@@ -5,6 +5,7 @@ They come from `NFeDistribuicaoDFe`, which needs the company's own ICP-Brasil ce
 """
 
 import re
+import ssl
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Final
@@ -92,7 +93,7 @@ class _Options:
     """The client, and the roots of the fake server when it is the one to ask."""
 
     client: Client
-    server_ca: str | None
+    server_ca: ssl.SSLContext | None
 
 
 @dataclass(frozen=True, slots=True)
