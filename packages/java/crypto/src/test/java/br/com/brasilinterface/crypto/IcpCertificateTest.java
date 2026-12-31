@@ -11,6 +11,8 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 final class IcpCertificateTest {
   private static String[] makeChain(String notBefore, String notAfter, String ku, String eku, String oid, String val)
@@ -68,9 +70,10 @@ final class IcpCertificateTest {
     assertEquals("not_checked", info.revocation());
   }
 
-  @Test
-  void hostileChainsEndFast() throws Exception {
-    Path path = Path.of("../../../spec/domains/icpCertificate/hostile-chains.json");
+  @ParameterizedTest
+  @ValueSource(strings = {"hostile-chains.json", "hostile-chains-signed.json"})
+  void hostileChainsEndFast(String file) throws Exception {
+    Path path = Path.of("../../../spec/domains/icpCertificate", file);
     JsonObject doc = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
     for (JsonElement el : doc.getAsJsonArray("sets")) {
       JsonObject set = el.getAsJsonObject();
@@ -84,6 +87,16 @@ final class IcpCertificateTest {
         assertFalse(info.chainValid());
         assertEquals("unknown_root", info.failureReason(), set.get("id").getAsString());
       }
+    }
+  }
+
+  @Test
+  void rootOverThePemLimitIsHandledAsAMalformedOne() throws Exception {
+    String[] chain = makeChain("20250101000000Z", "20280101000000Z", "digitalSignature", null, null, null);
+    for (String root : List.of("not-a-pem", chain[0] + "x".repeat(65_537 - chain[0].length()))) {
+      IcpCertificate.Info info = IcpCertificate.inspect(chain[1], new IcpCertificate.Options(
+          List.of(), List.of(chain[0], root), "2027-06-01", IcpCertificate.Purpose.ANY));
+      assertEquals("invalid_chain", info.failureReason());
     }
   }
 

@@ -4,7 +4,9 @@ import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.cert.CertPathBuilder;
 import java.security.cert.CertPathBuilderException;
+import java.security.cert.CertPathValidatorException;
 import java.security.cert.CertStore;
+import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.CollectionCertStoreParameters;
@@ -21,16 +23,25 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.bouncycastle.asn1.ASN1Encodable;
+import org.bouncycastle.asn1.ASN1IA5String;
 import org.bouncycastle.asn1.ASN1OctetString;
 import org.bouncycastle.asn1.ASN1Primitive;
+import org.bouncycastle.asn1.ASN1PrintableString;
 import org.bouncycastle.asn1.ASN1Sequence;
 import org.bouncycastle.asn1.ASN1String;
 import org.bouncycastle.asn1.ASN1TaggedObject;
 import org.bouncycastle.asn1.ASN1ObjectIdentifier;
+import org.bouncycastle.asn1.ASN1UTF8String;
+import org.bouncycastle.asn1.BEROctetString;
 
 public final class IcpCertificate {
   private static final String OID_SAN = "2.5.29.17";
@@ -48,6 +59,16 @@ public final class IcpCertificate {
 
   /** icpCertificate.R3: the most CA certificates allowed between the certificate and the root. */
   private static final int MAX_CHAIN_CAS = 3;
+
+  /** icpCertificate.R1: the longest PEM text that is read. */
+  private static final int MAX_PEM_CHARS = 65_536;
+
+  /**
+   * icpCertificate.R2: only spaces are dropped around a value, and the eight characters before the CPF are printable
+   * ASCII, so another character in front never shifts the digits.
+   */
+  private static final Pattern CPF_VALUE = Pattern.compile("^ *[\\x21-\\x7e][\\x20-\\x7e]{7}([0-9]{11})");
+  private static final Pattern CNPJ_VALUE = Pattern.compile("^ *([0-9A-Za-z]{12}[0-9]{2}) *\\z");
 
   public enum Purpose { ANY, SIGNING, CLIENT_AUTH }
 
@@ -121,7 +142,7 @@ public final class IcpCertificate {
   }
 
   private static X509Certificate parseCert(String pem) {
-    if (pem == null || !pem.contains("BEGIN CERTIFICATE")) {
+    if (pem == null || pem.length() > MAX_PEM_CHARS || !pem.contains("BEGIN CERTIFICATE")) {
       throw new BrasilInterfaceCryptoException(
           BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT,
           "icpCertificate.inspect",
@@ -196,6 +217,8 @@ public final class IcpCertificate {
       }
       // setMaxPathLength does not count CAs that have the same subject and issuer name.
       if (res.getCertPath().getCertificates().size() > MAX_CHAIN_CAS + 1) return "unknown_root";
+      X509Certificate root = res.getTrustAnchor().getTrustedCert();
+      if (!endsMatch(res.getCertPath().getCertificates(), root, cert, anchors)) return "unknown_root";
       for (var cObj : res.getCertPath().getCertificates()) {
         X509Certificate c = (X509Certificate) cObj;
         if (WEAK_SIG_OIDS.contains(c.getSigAlgOID())) return "weak_algorithm";
@@ -203,33 +226,35 @@ public final class IcpCertificate {
           return "weak_algorithm";
         }
       }
-      X509Certificate root = res.getTrustAnchor().getTrustedCert();
-      if (root != null) {
-        if (root.getPublicKey() instanceof RSAPublicKey rsa && rsa.getModulus().bitLength() < 2048) {
-          return "weak_algorithm";
-        }
-        if (now.isAfter(root.getNotAfter().toInstant())) {
-          return "expired";
-        }
-        if (now.isBefore(root.getNotBefore().toInstant())) {
-          return "not_yet_valid";
-        }
+      if (root.getPublicKey() instanceof RSAPublicKey rsa && rsa.getModulus().bitLength() < 2048) {
+        return "weak_algorithm";
       }
+      if (now.isAfter(root.getNotAfter().toInstant())) return "expired";
+      if (now.isBefore(root.getNotBefore().toInstant())) return "not_yet_valid";
       return null;
     } catch (CertPathBuilderException ex) {
       for (Throwable t = ex; t != null; t = t.getCause()) {
-        String msg = t.getMessage() == null ? "" : t.getMessage().toLowerCase();
-        if (msg.contains("expired") || msg.contains("timestamp") || msg.contains("notafter")) return "expired";
-        if (msg.contains("notbefore") || msg.contains("not yet valid")) return "not_yet_valid";
+        if (t instanceof CertPathValidatorException invalid) {
+          if (invalid.getReason() == CertPathValidatorException.BasicReason.EXPIRED) return "expired";
+          if (invalid.getReason() == CertPathValidatorException.BasicReason.NOT_YET_VALID) return "not_yet_valid";
+        }
       }
-      String msg = ex.getMessage() == null ? "" : ex.getMessage().toLowerCase();
-      if (msg.contains("trust anchor") || msg.contains("issuer") || msg.contains("unable to find valid certification path")) {
-        return "unknown_root";
-      }
-      return "invalid_chain";
+      return "unknown_root";
     } catch (Exception ex) {
       return "invalid_chain";
     }
+  }
+
+  /** Compares both ends of the chain byte by byte, whatever the library says (icpCertificate.R3). */
+  private static boolean endsMatch(
+      List<? extends Certificate> path, X509Certificate root, X509Certificate cert, Set<TrustAnchor> anchors)
+      throws CertificateException {
+    Certificate first = path.isEmpty() ? root : path.get(0); // the path is empty when the given certificate is a root
+    if (!Arrays.equals(first.getEncoded(), cert.getEncoded())) return false;
+    for (TrustAnchor anchor : anchors) {
+      if (Arrays.equals(anchor.getTrustedCert().getEncoded(), root.getEncoded())) return true;
+    }
+    return false;
   }
 
   private static boolean matchesPurpose(X509Certificate cert, Purpose purpose) {
@@ -277,26 +302,12 @@ public final class IcpCertificate {
         ASN1OctetString oct = ASN1OctetString.getInstance(ASN1Primitive.fromByteArray(extVal));
         ASN1Sequence seq = ASN1Sequence.getInstance(ASN1Primitive.fromByteArray(oct.getOctets()));
         for (int i = 0; i < seq.size(); i++) {
-          ASN1TaggedObject tagged = ASN1TaggedObject.getInstance(seq.getObjectAt(i));
-          if (tagged.getTagNo() == 0) {
-            ASN1Sequence on = ASN1Sequence.getInstance(tagged, false);
-            String oid = ASN1ObjectIdentifier.getInstance(on.getObjectAt(0)).getId();
-            ASN1TaggedObject valTag = ASN1TaggedObject.getInstance(on.getObjectAt(1));
-            ASN1Primitive inner = valTag.getBaseObject().toASN1Primitive();
-            String raw = inner instanceof ASN1OctetString os
-                ? new String(os.getOctets(), StandardCharsets.UTF_8).trim()
-                : inner instanceof ASN1String s ? s.getString().trim() : "";
-            if ((OID_ICP_CPF.equals(oid) || OID_ICP_CPF_RESP.equals(oid)) && raw.length() >= 19) {
-              String cand = raw.substring(8, 19);
-              if (cand.matches("\\d{11}")) {
-                if (OID_ICP_CPF.equals(oid)) cpf = cand;
-                else cpfResp = cand;
-              }
-            } else if (OID_ICP_CNPJ.equals(oid)) {
-              String up = raw.toUpperCase();
-              if (up.matches("[0-9A-Z]{12}\\d{2}")) cnpj = up;
-            }
-          }
+          String[] name = otherName(seq.getObjectAt(i));
+          Matcher cpfMatch = CPF_VALUE.matcher(name[1]);
+          Matcher cnpjMatch = CNPJ_VALUE.matcher(name[1]);
+          if (OID_ICP_CPF.equals(name[0]) && cpfMatch.find()) cpf = cpfMatch.group(1);
+          else if (OID_ICP_CPF_RESP.equals(name[0]) && cpfMatch.find()) cpfResp = cpfMatch.group(1);
+          else if (OID_ICP_CNPJ.equals(name[0]) && cnpjMatch.find()) cnpj = cnpjMatch.group(1).toUpperCase(Locale.ROOT);
         }
       } catch (Exception ignored) {
         // ignore malformed SAN
@@ -306,5 +317,23 @@ public final class IcpCertificate {
     if (cnpj != null) return new String[] {"eCNPJ", cpf, cnpj};
     if (cpf != null) return new String[] {"eCPF", cpf, null};
     return new String[] {"other", null, null};
+  }
+
+  /** The OID and the value of an otherName, which is "" for a type icpCertificate.R2 does not allow. */
+  private static String[] otherName(ASN1Encodable generalName) {
+    try {
+      ASN1TaggedObject tagged = ASN1TaggedObject.getInstance(generalName);
+      if (tagged.getTagNo() != 0) return new String[] {"", ""};
+      ASN1Sequence name = ASN1Sequence.getInstance(tagged, false);
+      String oid = ASN1ObjectIdentifier.getInstance(name.getObjectAt(0)).getId();
+      ASN1Primitive value = ASN1TaggedObject.getInstance(name.getObjectAt(1)).getBaseObject().toASN1Primitive();
+      if (value instanceof ASN1OctetString octets && !(value instanceof BEROctetString)) {
+        return new String[] {oid, new String(octets.getOctets(), StandardCharsets.ISO_8859_1)};
+      }
+      boolean allowed = value instanceof ASN1PrintableString || value instanceof ASN1UTF8String || value instanceof ASN1IA5String;
+      return new String[] {oid, allowed ? ((ASN1String) value).getString() : ""};
+    } catch (RuntimeException malformed) {
+      return new String[] {"", ""}; // it does not hide the other names
+    }
   }
 }
