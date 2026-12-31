@@ -127,19 +127,6 @@ final class Aneel
         return (int) $text;
     }
 
-    private static function optText(string $fn, \stdClass $obj, string $key): ?string
-    {
-        if (!\property_exists($obj, $key)) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
-        }
-        $value = $obj->{$key};
-        if ($value !== null && !\is_string($value)) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
-        }
-
-        return $value;
-    }
-
     private static function isoDate(string $fn, Item $row, string $key): string
     {
         $text = $row->text($key);
@@ -166,20 +153,11 @@ final class Aneel
         );
     }
 
-    private static function orgTitle(string $fn, \stdClass $raw): ?string
+    private static function orgTitle(\stdClass $raw, Item $row): ?string
     {
-        if (!\property_exists($raw, 'organization')) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
-        }
-        $org = $raw->organization;
-        if ($org === null) {
-            return null;
-        }
-        if (!$org instanceof \stdClass) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
-        }
+        $org = $row->item('organization');
 
-        return self::optText($fn, $org, 'title');
+        return $raw->organization === null ? null : $org->optText('title');
     }
 
     private static function datasetOf(string $fn, mixed $raw, string $numberKey): AneelDatasetSummary
@@ -193,11 +171,11 @@ final class Aneel
             id: $row->text('id'),
             name: $row->text('name'),
             title: $row->text('title'),
-            notes: self::optText($fn, $raw, 'notes'),
-            organization: self::orgTitle($fn, $raw),
+            notes: $row->optText('notes'),
+            organization: self::orgTitle($raw, $row),
             resourceCount: self::wholeOf($fn, $row, 'num_resources'),
-            modifiedAt: self::optText($fn, $raw, 'metadata_modified'),
-            licenseTitle: self::optText($fn, $raw, 'license_title'),
+            modifiedAt: $row->optText('metadata_modified'),
+            licenseTitle: $row->optText('license_title'),
         );
     }
 }
