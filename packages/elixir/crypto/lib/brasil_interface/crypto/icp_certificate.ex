@@ -28,6 +28,8 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
 
   # icpCertificate.R1: the longest PEM text that is read.
   @max_pem_chars 65_536
+  # icpCertificate.R1: the most characters all intermediates can have together.
+  @max_intermediates_chars 524_288
 
   # icpCertificate.R2: the types a value can have, OCTET STRING, UTF8String, PrintableString and
   # IA5String. Only spaces are dropped around it, and the eight characters before the CPF are
@@ -49,6 +51,17 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     end
 
     now = parse_now(Keyword.get(opts, :now))
+    intermediates_pem = Keyword.get(opts, :intermediates_pem, [])
+
+    if longer_than?(intermediates_pem, @max_intermediates_chars) do
+      raise Error,
+        kind: :invalid_argument,
+        function: "icpCertificate.inspect",
+        message: "intermediates_pem too long",
+        rule: "icpCertificate.R1",
+        field: "intermediatesPem"
+    end
+
     {der, otp_cert} = parse_cert(cert_pem)
     {kind, cpf, cnpj} = extract_icp_holder(otp_cert)
     purposes = extract_purposes(otp_cert)
@@ -58,7 +71,7 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
       verify_chain(
         der,
         otp_cert,
-        Keyword.get(opts, :intermediates_pem, []),
+        intermediates_pem,
         Keyword.get(opts, :roots_pem),
         now,
         purpose
@@ -100,10 +113,13 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
   end
 
   defp pem_decode(pem) do
-    too_long =
-      byte_size(pem) > @max_pem_chars and length(String.codepoints(pem)) > @max_pem_chars
+    if longer_than?([pem], @max_pem_chars), do: [], else: :public_key.pem_decode(pem)
+  end
 
-    if too_long, do: [], else: :public_key.pem_decode(pem)
+  # Bytes are quick to count, and there are never fewer of them than characters.
+  defp longer_than?(texts, limit) do
+    Enum.sum_by(texts, &byte_size/1) > limit and
+      Enum.sum_by(texts, &length(String.codepoints(&1))) > limit
   end
 
   defp parse_cert(pem) when is_binary(pem) do
@@ -223,6 +239,8 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
       {fn
          _cert, {:bad_cert, :cert_expired}, state -> {:valid, state}
          _cert, {:bad_cert, _} = reason, _state -> {:fail, reason}
+         # OTP leaves extKeyUsage to its caller; the purpose option reads it.
+         _cert, {:extension, {:Extension, @oid_eku, _, _}}, state -> {:valid, state}
          _cert, {:extension, _}, state -> {:unknown, state}
          _cert, :valid, state -> {:valid, state}
          _cert, :valid_peer, state -> {:valid, state}
@@ -256,6 +274,9 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
                 :ok
             end
 
+          {:error, {:bad_cert, :unknown_critical_extension}} ->
+            {:error, :critical_extension}
+
           _ ->
             {:error, :unknown}
         end
@@ -266,6 +287,7 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
       {:error, :weak} in results -> {false, "weak_algorithm"}
       {:error, :expired} in results -> {false, "expired"}
       {:error, :not_yet_valid} in results -> {false, "not_yet_valid"}
+      {:error, :critical_extension} in results -> {false, "invalid_chain"}
       true -> {false, "unknown_root"}
     end
   end

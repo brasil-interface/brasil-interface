@@ -195,4 +195,17 @@ defmodule BrasilInterface.Crypto.IcpCertificateTest do
     assert {:error, %{kind: :invalid_argument}} =
              IcpCertificate.inspect_certificate(leaf_pem, purpose: :bogus)
   end
+
+  test "limits the size of all intermediates together, before it reads the certificate" do
+    at_the_limit = List.duplicate(String.duplicate("x", 65_536), 8)
+
+    assert {:error, %{kind: :invalid_input}} =
+             IcpCertificate.inspect_certificate("not-a-pem", intermediates_pem: at_the_limit)
+
+    assert {:error,
+            %{kind: :invalid_argument, rule: "icpCertificate.R1", field: "intermediatesPem"}} =
+             IcpCertificate.inspect_certificate("not-a-pem",
+               intermediates_pem: ["x" | at_the_limit]
+             )
+  end
 end
