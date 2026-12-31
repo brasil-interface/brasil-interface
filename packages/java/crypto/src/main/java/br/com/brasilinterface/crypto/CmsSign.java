@@ -74,7 +74,7 @@ public final class CmsSign {
 
     PfxFile.Contents file;
     // For an empty password, OpenSSL derives keys from the final NUL alone and BouncyCastle from
-    // nothing. Both key derivations pad with zeros, so one NUL here gives the keys of OpenSSL.
+    // nothing. PBKDF2 and the PKCS#12 derivation pad with zeros, so one NUL here gives the keys of OpenSSL.
     char[] chars = pw.isEmpty() ? new char[1] : pw.toCharArray();
     try {
       file = PfxFile.open(input.pfx(), chars);

@@ -135,6 +135,9 @@ final class PfxFile {
       if (!algorithm.getAlgorithm().equals(PKCSObjectIdentifiers.id_PBKDF2)) {
         throw new IllegalArgumentException("unknown key derivation");
       }
+    } else if (!algorithm.getAlgorithm().on(PKCSObjectIdentifiers.pkcs_12PbeIds)) {
+      // PKCS#5 PBES1: it would read the NUL that CmsSign passes for an empty password as a password.
+      throw new IllegalArgumentException("unknown encryption");
     }
     return ASN1Integer.getInstance(ASN1Sequence.getInstance(algorithm.getParameters()).getObjectAt(1)).getValue();
   }
