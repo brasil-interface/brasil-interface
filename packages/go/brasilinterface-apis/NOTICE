@@ -194,3 +194,13 @@ https://apidadosabertos.saude.gov.br/cnes/tipounidades
 
 Terms: Federal open public data (LAI Law 12.527/2011 / Decree 8.777/2016). No licence is stated in the API response. Credit: Ministério da Saúde.
 Changes: Zero-padded `codigo_tipo_unidade` to 2 ASCII digits (`01`..`85`), kept `descricao_tipo_unidade` verbatim, sorted ascending by `code` (39 rows).
+
+
+---
+
+data.freight (spec/data/freight.json, DEC-751)
+
+Fonte: ANTT, Portaria SUROC nº 22, de 28 de setembro de 2026, Tabelas A–D:
+https://anttlegis.antt.gov.br/action/UrlPublicasAction.php?acao=abrirAtoPublico&num_ato=00000022&sgl_tipo=POR&sgl_orgao=SUROC/ANTT/MT&vlr_ano=2026&seq_ato=000&cod_modulo=623&cod_menu=9230
+
+Terms: no licence is stated in the file. Credit: ANTT.

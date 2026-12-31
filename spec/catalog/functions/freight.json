@@ -1,0 +1,23 @@
+[
+ {
+  "id": "freight.calculate",
+  "domain": "freight",
+  "op": "calculate",
+  "family": "transport",
+  "kind": "convert",
+  "package": "core",
+  "inBrazilianUtils": false,
+  "status": "ship",
+  "hold": null,
+  "partialHolds": [],
+  "doc": "written",
+  "provenance": "official",
+  "sourceStatus": "read",
+  "sources": [
+   "antt-portaria-suroc-22-2026",
+   "antt-res-5867-2020",
+   "lei-13703-2018"
+  ],
+  "note": ""
+ }
+]

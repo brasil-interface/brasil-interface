@@ -42,6 +42,7 @@ final class Generated {
       case "date" -> GeneratedBrDate.dispatch(fn, args, o);
       case "documentScan" -> GeneratedDocumentScan.dispatch(fn, args, o);
       case "email" -> GeneratedEmail.dispatch(fn, args, o);
+      case "freight" -> GeneratedFreight.dispatch(fn, args, o);
       case "gtin" -> GeneratedGtin.dispatch(fn, args, o);
       case "iban" -> GeneratedIban.dispatch(fn, args, o);
       case "ibsCbs" -> GeneratedIbsCbs.dispatch(fn, args, o);
@@ -117,6 +118,7 @@ final class Generated {
       case "date" -> GeneratedBrDate.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "documentScan" -> GeneratedDocumentScan.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "email" -> GeneratedEmail.OPTION_KEYS.getOrDefault(fn, Set.of());
+      case "freight" -> GeneratedFreight.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "gtin" -> GeneratedGtin.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "iban" -> GeneratedIban.OPTION_KEYS.getOrDefault(fn, Set.of());
       case "ibsCbs" -> GeneratedIbsCbs.OPTION_KEYS.getOrDefault(fn, Set.of());
@@ -192,6 +194,7 @@ final class Generated {
       case "date" -> Optional.ofNullable(GeneratedBrDate.PARAMS.get(fn));
       case "documentScan" -> Optional.ofNullable(GeneratedDocumentScan.PARAMS.get(fn));
       case "email" -> Optional.ofNullable(GeneratedEmail.PARAMS.get(fn));
+      case "freight" -> Optional.ofNullable(GeneratedFreight.PARAMS.get(fn));
       case "gtin" -> Optional.ofNullable(GeneratedGtin.PARAMS.get(fn));
       case "iban" -> Optional.ofNullable(GeneratedIban.PARAMS.get(fn));
       case "ibsCbs" -> Optional.ofNullable(GeneratedIbsCbs.PARAMS.get(fn));

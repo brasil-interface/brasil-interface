@@ -28,6 +28,7 @@ import 'package:brasil_interface/src/generated/registry/currency.dart';
 import 'package:brasil_interface/src/generated/registry/date.dart';
 import 'package:brasil_interface/src/generated/registry/document_scan.dart';
 import 'package:brasil_interface/src/generated/registry/email.dart';
+import 'package:brasil_interface/src/generated/registry/freight.dart';
 import 'package:brasil_interface/src/generated/registry/gtin.dart';
 import 'package:brasil_interface/src/generated/registry/iban.dart';
 import 'package:brasil_interface/src/generated/registry/ibs_cbs.dart';
@@ -123,6 +124,7 @@ const Map<String, List<String>> declared = {
   ...dateDeclared,
   ...documentScanDeclared,
   ...emailDeclared,
+  ...freightDeclared,
   ...gtinDeclared,
   ...ibanDeclared,
   ...ibsCbsDeclared,
@@ -195,6 +197,7 @@ const Map<String, List<String>> params = {
   ...dateParams,
   ...documentScanParams,
   ...emailParams,
+  ...freightParams,
   ...gtinParams,
   ...ibanParams,
   ...ibsCbsParams,
@@ -329,6 +332,7 @@ final Map<String, Entry> registry = {
   ...dateEntries,
   ...documentScanEntries,
   ...emailEntries,
+  ...freightEntries,
   ...gtinEntries,
   ...ibanEntries,
   ...ibsCbsEntries,
