@@ -49,7 +49,7 @@ final class Http
     /**
      * Test seam: answers a call without the network. Null in production.
      *
-     * @var (\Closure(string, Client): Reply)|null
+     * @var (\Closure(string, Client, array<int, mixed>): Reply)|null
      */
     public static ?\Closure $transport = null;
 
@@ -276,6 +276,7 @@ final class Http
      *
      * @param array<string, string>|string $form a form, or a JSON text
      * @param ?string               $basic the user and the password of Basic authorization, with a `:` between them
+     * @param array<int, mixed>     $curl  curl options that take the place of the ones here
      */
     public static function send(
         Client $client,
@@ -285,11 +286,13 @@ final class Http
         array|string $form = [],
         #[\SensitiveParameter]
         ?string $basic = null,
+        #[\SensitiveParameter]
+        array $curl = [],
     ): Reply {
         $url = self::wire($client->baseUrl) . $path;
         $reply = self::$transport !== null
-            ? (self::$transport)($url, $client)
-            : self::curl($client, $url, $maxBody, $form, $basic);
+            ? (self::$transport)($url, $client, $curl)
+            : self::curl($client, $url, $maxBody, $form, $basic, $curl);
         if ($reply->status === 429) {
             throw new BrasilInterfaceApiException(
                 ApiErrorKind::RateLimited,
@@ -309,6 +312,7 @@ final class Http
      * not UTF-8 is upstream (DEC-341).
      *
      * @param array<string, string>|string $form a form, or a JSON text
+     * @param array<int, mixed>            $more curl options that take the place of the ones here
      */
     private static function curl(
         Client $client,
@@ -318,6 +322,8 @@ final class Http
         array|string $form,
         #[\SensitiveParameter]
         ?string $basic,
+        #[\SensitiveParameter]
+        array $more,
     ): Reply {
         /** @var list<string> $retryAfter */
         $retryAfter = [];
@@ -358,7 +364,8 @@ final class Http
                 return \strlen($chunk);
             },
         ] + ($form === [] ? [] : [CURLOPT_POSTFIELDS => \is_string($form) ? $form : \http_build_query($form, '', '&')]));
-        $done = \curl_exec($curl);
+        // After an option that this curl does not take, the ones that follow it are not set.
+        $done = \curl_setopt_array($curl, $more) && \curl_exec($curl) === true;
         $status = \curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
         // One Retry-After header is read; two or more give no wait (DEC-343).
         $retryAfterHeader = \count($retryAfter) === 1 ? $retryAfter[0] : null;
@@ -368,7 +375,11 @@ final class Http
         if ($tooBig) {
             throw self::upstream($client->fn, 'reply body is over ' . $maxBody / self::MEBIBYTE . ' MiB');
         }
-        if ($done !== true) {
+        // The key matches the certificate, so what the TLS can still refuse is the certificate, as one too weak. Nothing was sent.
+        if (\curl_errno($curl) === CURLE_SSL_CERTPROBLEM) {
+            throw BrasilInterfaceApiException::badArgument($client->fn, 'certificatePem', 'receivedInvoice.R2', 'certificatePem has a certificate that the TLS refuses');
+        }
+        if (!$done) {
             $kind = \curl_errno($curl) === CURLE_OPERATION_TIMEDOUT ? ApiErrorKind::Timeout : ApiErrorKind::Network;
             throw new BrasilInterfaceApiException($kind, $client->fn, "{$client->fn}: {$kind->value}", rule: 'C-ERR-2');
         }
