@@ -19,6 +19,9 @@ module BrasilInterface
       MAX_BODY = 32 * MEBIBYTE # a 2xx or 404 body over this, after any gzip the HTTP library undoes, is upstream (DEC-340)
       WAITS = [1, 2].freeze # seconds before the first and the second retry (C-NET-3)
       RETRY_STATUS = [502, 503, 504].freeze
+      # The TLS options of a request with a secret, all given, so no default that the program changed is used (govbr.R5).
+      # The mode is a number: `OpenSSL::SSL::VERIFY_PEER = OpenSSL::SSL::VERIFY_NONE` is a common way to turn the check off.
+      CHECKED = {verify_mode: 1, verify_hostname: true, verify_callback: ->(ok, _) { ok }}.freeze
       # Printable ASCII and not only spaces: a line break would start another header (C-NET-2).
       AGENT = /\A *[!-~][ -~]*\z/
       # The clock of an HTTP date: hour, minute and second. A leap second (60) names no instant here (DEC-344).
@@ -197,9 +200,10 @@ module BrasilInterface
       end
 
       # One request with no retry: a POST when it has a body, else a GET. A 429 raises here; any other status comes back.
-      def fetch(client, path, body: nil, headers: {}, max_body: MAX_BODY)
+      # With `secret`, the server is checked whatever the program changed in OpenSSL.
+      def fetch(client, path, body: nil, headers: {}, max_body: MAX_BODY, secret: false)
         fn = client.fn
-        reply = Timeout.timeout(client.timeout) { send_request(client, path, body:, headers:, max_body:) }
+        reply = Timeout.timeout(client.timeout) { send_request(client, path, body:, headers:, max_body:, secret:) }
         raise ApiError.new(:rate_limited, fn, "C-ERR-2", "#{fn}: HTTP 429", retry_after: retry_after(reply.retry_after)) if reply.status == 429
 
         reply
@@ -212,16 +216,17 @@ module BrasilInterface
       end
 
       # The whole reply to one request. Net::HTTP does not follow a redirect, so a 3xx is the reply.
-      def send_request(client, path, body: nil, headers: {}, max_body: MAX_BODY)
+      def send_request(client, path, body: nil, headers: {}, max_body: MAX_BODY, secret: false)
         uri = URI.parse(encoded("#{client.base_url}#{path}")) #: URI::HTTP
 
         # A path, not the URI: Net::HTTP would rewrite the URI's host, and an IPv6 host fails there (uri 1.1.4).
         sent = {"accept" => "application/json", "user-agent" => client.user_agent, **headers}
         request = (body ? Net::HTTP::Post : Net::HTTP::Get).new(uri.request_uri, sent)
         request.body = body
+        tls = secret ? CHECKED : {} #: Hash[Symbol, untyped]
         # max_retries = 0: Net::HTTP would retry a dropped GET once on its own; the retries of C-NET-3 are ours.
         # ignore_eof = false: a body shorter than Content-Length raises EOFError, which is network (DEC-340).
-        Net::HTTP.start(uri.hostname.to_s, uri.port, use_ssl: uri.scheme == "https") do |http|
+        Net::HTTP.start(uri.hostname.to_s, uri.port, use_ssl: uri.scheme == "https", **tls) do |http|
           http.max_retries = 0
           http.ignore_eof = false
           fetch_reply(http, request, client.fn, max_body)
