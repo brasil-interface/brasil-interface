@@ -13,8 +13,19 @@ defmodule BrasilInterface.ReceivedInvoice.Client do
   # receivedInvoice.R4
   @max_reply 16 * 1024 * 1024
 
+  @typedoc "What Transport.request/4 needs, and the only roots to trust, or nil for the ones of the platform."
+  @type t :: %{
+          accept: String.t(),
+          base_url: String.t(),
+          function: String.t(),
+          max_body: pos_integer(),
+          roots: [binary()] | nil,
+          timeout: pos_integer(),
+          user_agent: String.t()
+        }
+
   @doc "The checked options."
-  @spec new(String.t(), term()) :: {:ok, map()} | {:error, Error.t()}
+  @spec new(String.t(), keyword()) :: {:ok, t()} | {:error, Error.t()}
   def new(fun, opts) do
     {root, opts} =
       if Keyword.keyword?(opts), do: Keyword.pop(opts, :server_ca_pem), else: {nil, opts}

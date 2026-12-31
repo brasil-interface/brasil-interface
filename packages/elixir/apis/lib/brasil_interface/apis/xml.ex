@@ -5,7 +5,7 @@ defmodule BrasilInterface.Apis.Xml do
   # each name, and atoms are never freed. XML with a DOCTYPE is refused, so no entity is expanded and no address
   # in it is opened (receivedInvoice.R5).
 
-  defstruct [:namespace, :name, :attributes, children: [], text: []]
+  defstruct [:namespace, :name, :attributes, children: [], text: ""]
 
   @typedoc "An element. Its text is empty when it has a child element."
   @type t :: %__MODULE__{
@@ -78,7 +78,7 @@ defmodule BrasilInterface.Apis.Xml do
   # Text of only spaces has an event of its own.
   defp event({kind, text}, _place, [element | open])
        when kind in [:characters, :ignorableWhitespace],
-       do: [%{element | text: [element.text | List.to_string(text)]} | open]
+       do: [%{element | text: element.text <> List.to_string(text)} | open]
 
   defp event(_other, _place, state), do: state
 
@@ -98,9 +98,7 @@ defmodule BrasilInterface.Apis.Xml do
     }
   end
 
-  defp closed(%__MODULE__{children: []} = element),
-    do: %{element | text: IO.iodata_to_binary(element.text)}
-
+  defp closed(%__MODULE__{children: []} = element), do: element
   defp closed(element), do: %{element | children: Enum.reverse(element.children), text: ""}
 
   @doc "Whether an element is there and has this name."

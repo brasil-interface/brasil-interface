@@ -1,6 +1,7 @@
 # Copyright 2023-2026 Pietro Bondioli
 defmodule BrasilInterface.ReceivedInvoiceCasesTest do
-  # The shared cases of receivedInvoice, which every language must answer alike.
+  # The shared cases of receivedInvoice, which every language must answer alike: the arguments here, the replies
+  # below.
   use ExUnit.Case, async: true
 
   import BrasilInterface.Apis.ReceivedInvoiceServer
@@ -46,25 +47,35 @@ defmodule BrasilInterface.ReceivedInvoiceCasesTest do
       end
     end
   end
+end
 
-  for given <- @cases["replies"], {fun, expect} <- given["expect"] do
-    @given given
+# A module for each function: they run side by side.
+for {name, fun} <- [ListSince: "listSince", GetByNsu: "getByNsu", GetByKey: "getByKey"] do
+  defmodule Module.concat(BrasilInterface.ReceivedInvoiceRepliesTest, name) do
+    use ExUnit.Case, async: true
+
+    import BrasilInterface.Apis.ReceivedInvoiceServer
+
     @fun fun
-    @expect expect
-    test "replies #{given["id"]} #{fun}" do
-      port = serve_reply(@given["reply"])
-      result = call(@fun, request(@fun, @given["request"] || %{}), options_for(port))
 
-      case @expect do
-        %{"error" => error} ->
-          assert_error(result, error)
+    for %{"expect" => %{^fun => expect}} = given <- cases()["replies"] do
+      @given given
+      @expect expect
+      test "replies #{given["id"]} #{fun}" do
+        port = serve_reply(@given["reply"])
+        result = call(@fun, request(@fun, @given["request"] || %{}), options_for(port))
 
-        %{"returns" => wanted} ->
-          assert {:ok, value} = result
-          assert plain(value) == returns(@given["reply"], wanted)
+        case @expect do
+          %{"error" => error} ->
+            assert_error(result, error)
+
+          %{"returns" => wanted} ->
+            assert {:ok, value} = result
+            assert plain(value) == returns(@given["reply"], wanted)
+        end
+
+        assert requests() == 1
       end
-
-      assert requests() == 1
     end
   end
 end
