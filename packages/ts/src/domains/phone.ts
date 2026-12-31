@@ -37,6 +37,11 @@ const SHAPE: Shape = {
   rule: "phone.R1",
   steps: { symbol: "phone.R2", alphabet: "phone.R1", length: "phone.R1", chars: /[0-9]/u },
 };
+/*
+ * isValid, isValidLandline and isValidMobile have a one-argument overload for `filter` and `map`, which pass the index.
+ * One signature with an optional parameter would not compile there (DEC-802).
+ */
+
 const DDDS: readonly string[] = Object.keys(phoneAreaCodes);
 
 /** CNG service numbers (R15): 10 digits, series 300, 303, 500, 800 or 900. */
