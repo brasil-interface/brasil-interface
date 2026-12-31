@@ -20,6 +20,7 @@ module BrasilInterface
       MAX_NAMESPACES: Integer
       MAX_QUOTES: Integer
       MAX_DEPTH: Integer
+      LONG_NAMESPACE: Regexp
       NONE: Array[untyped]
       XML_NAMESPACE: String
       BAD_REFERENCE: Regexp

@@ -282,6 +282,22 @@ class ReceivedInvoiceTest < Minitest::Test
     assert_operator time, :<, 10
   end
 
+  # REXML hashes the namespace of each attribute that uses it, so a long one takes seconds in each element (receivedInvoice.R5).
+  def test_refuses_a_long_namespace_in_little_time
+    used = "<b #{(1..990).map { |n| "p:a#{n}=''" }.join(" ")}/>" * 60
+    long = "u" * (MIB / 2)
+    time = seconds { ["<a xmlns:p='#{long}'>#{used}</a>", "<a>#{used.sub("<b", "<b xmlns:p='#{long * 30}'")}</a>"].each { |text| assert_nil Xml.root_of(text) } }
+
+    assert_operator time, :<, 1
+  end
+
+  def test_refuses_a_namespace_over_256_characters
+    ["xmlns=", "xmlns:p=", "\nxmlns:unused\t= \n"].product(%w[' "]) do |name, quote|
+      assert_nil Xml.root_of("<a #{name}#{quote}#{"é" * 257}#{quote}/>"), name
+      refute_nil Xml.root_of("<a #{name}#{quote}#{"é" * 256}#{quote}/>"), name
+    end
+  end
+
   # REXML alone takes each of these.
   def test_refuses_what_rexml_lets_through
     ["<a/><b/>", "<a>&nbsp;</a>", "<a b='&nbsp;'/>", "<a>&#xD800;</a>", "<a>&#xFFFFFFFFF;</a>", "<a><b xmlns:x='u'/><x:c/></a>"].each do |text|
