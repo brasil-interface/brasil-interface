@@ -247,7 +247,7 @@ pub fn get_address_info_with(
         }
         Provider::BrasilApi => {
             let reply = client.get(&format!("/api/cep/v2/{key}"), None)?;
-            if reply.not_found() {
+            if reply.not_found {
                 return Ok(None);
             }
             client

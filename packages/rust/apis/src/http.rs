@@ -44,13 +44,8 @@ pub struct Client {
 /// A reply that is not a 429. The body is read only when the status is 2xx or 404.
 pub struct Reply {
     pub status: u16,
+    pub not_found: bool,
     pub body: String,
-}
-
-impl Reply {
-    pub const fn not_found(&self) -> bool {
-        self.status == NOT_FOUND
-    }
 }
 
 /// What a POST sends.
@@ -240,9 +235,13 @@ impl Client {
                 false,
             ));
         }
-        if !(200..300).contains(&status) && status != NOT_FOUND {
-            let body = String::new();
-            return Ok(Reply { status, body });
+        let not_found = status == NOT_FOUND;
+        if !(200..300).contains(&status) && !not_found {
+            return Ok(Reply {
+                status,
+                not_found,
+                body: String::new(),
+            });
         }
         // At most `max_body` bytes, and valid UTF-8 (DEC-340, DEC-341).
         let bytes = reply
@@ -257,7 +256,11 @@ impl Client {
                 false,
             )
         })?;
-        Ok(Reply { status, body })
+        Ok(Reply {
+            status,
+            not_found,
+            body,
+        })
     }
 
     /// One GET, with its status checked.
@@ -338,7 +341,7 @@ impl Client {
         rule: &'static str,
     ) -> Result<String, ApiError> {
         let reply = self.get(path, refusal)?;
-        if reply.not_found() {
+        if reply.not_found {
             return Err(ApiError {
                 rule,
                 ..self.error(ApiErrorKind::NotFound, "HTTP 404")
