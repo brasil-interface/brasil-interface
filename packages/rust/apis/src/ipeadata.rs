@@ -1,7 +1,5 @@
 //! IPEADATA `OData` v4 client: series metadata and observations (`ipeadata.R1`-`ipeadata.R8`).
 
-use std::fmt::Write as _;
-
 use serde::Deserialize;
 use serde_json::value::RawValue;
 
@@ -137,15 +135,7 @@ fn series_code_of<'a>(function: &'static str, value: &'a str) -> Result<&'a str,
 }
 
 fn encode_literal(value: &str) -> String {
-    let mut out = String::new();
-    for byte in value.replace('\'', "''").bytes() {
-        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_' | b'~') {
-            out.push(char::from(byte));
-        } else {
-            let _ = write!(out, "%{byte:02X}");
-        }
-    }
-    out
+    text::percent_encoded(&value.replace('\'', "''"))
 }
 
 fn opt_bool(client: &Client, raw: &RawValue) -> Result<Option<bool>, ApiError> {

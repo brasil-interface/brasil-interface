@@ -1,6 +1,6 @@
 # brasil_interface_apis
 
-Blocking clients for Brazilian public APIs and services: Banco Central time series (`bcb_sgs`), PTAX rates (`bcb_ptax`) and Focus expectations (`bcb_focus`), IBGE localities and CNAE (`ibge`), BrasilAPI (`brasil_api`) and addresses by CEP from ViaCEP or BrasilAPI (`cep`).
+Blocking clients for Brazilian public APIs and services: Banco Central time series (`bcb_sgs`), PTAX rates (`bcb_ptax`) and Focus expectations (`bcb_focus`), IBGE localities and CNAE (`ibge`), BrasilAPI (`brasil_api`), addresses by CEP from ViaCEP or BrasilAPI (`cep`) and the gov.br login, for public bodies only (`govbr`).
 
 ```rust
 use std::time::Duration;
@@ -12,5 +12,7 @@ let ipca = bcb_sgs::get_series_with(433, "2024-01-01", "2024-03-31", options)?;
 ```
 
 Failures are `ApiError` with an `ApiErrorKind`. A GET is tried again after 1 and 2 seconds on network errors, timeouts and HTTP 502, 503 and 504. On HTTP 429, `retry_after` says how long the API asked to wait.
+
+`govbr::authorization_url` builds the address of the login page and `govbr::exchange_code` returns who logged in, after `jsonwebtoken` checks the token. Neither is tried again. `brasili govbr-server` is a fake server to test with.
 
 The crate has no Cargo features: `serde` only reads the replies. The core crate, `brasil_interface`, has no dependencies at all. `SPEC_VERSION` is the spec version this crate implements.
