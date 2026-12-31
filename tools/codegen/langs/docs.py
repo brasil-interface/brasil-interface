@@ -11,14 +11,7 @@ from typing import Any, NotRequired, TypedDict, cast
 
 from tools.codegen import model, names
 from tools.codegen.langs._docs_cli_mcp import build_cli_mcp
-from tools.codegen.langs._docs_snippets import (
-    LANG_SPECS,
-    SEPARATOR,
-    Snippet,
-    SnippetCtx,
-    build_examples,
-    build_snippets,
-)
+from tools.codegen.langs._docs_snippets import LANG_SPECS, SEPARATOR, Snippet, build_examples, build_snippets
 
 
 class LangNaming(TypedDict):
@@ -269,13 +262,17 @@ def rule_anchor(rule_id: str) -> str:
 
 def function_snippets(d: model.Domain, fn: model.Function, all_cases: list[model.Case]) -> list[Snippet]:
     """Return the example of a function in each language."""
-    ctx: SnippetCtx = {
-        "naming": cast("dict[str, Any]", NAMING),
-        "call_name_fn": call_name,
-        "ns_fn": namespace,
-        "cli_cmd": fill(CLI_COMMAND, fn.domain, fn.op),
-    }
-    return build_snippets(d, fn, all_cases, ctx)
+    return build_snippets(
+        d,
+        fn,
+        all_cases,
+        {
+            "naming": cast("dict[str, Any]", NAMING),
+            "call_name_fn": call_name,
+            "ns_fn": namespace,
+            "cli_cmd": fill(CLI_COMMAND, fn.domain, fn.op),
+        },
+    )
 
 
 def _build_function_data(d: model.Domain, fn: model.Function, all_cases: list[model.Case]) -> dict[str, Any]:
