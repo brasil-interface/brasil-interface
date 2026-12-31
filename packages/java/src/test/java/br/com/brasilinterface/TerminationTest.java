@@ -163,7 +163,7 @@ class TerminationTest {
   }
 
   @Test
-  void handlesDismissalForCauseIndemnifiedAndLeapDayClamping() {
+  void handlesDismissalForCauseIndemnifiedAndLeapDayAdmission() {
     Termination.TerminationResult causeIndemnified =
         Termination.calculate(
             new Termination.TerminationInput(

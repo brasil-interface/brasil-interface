@@ -190,22 +190,20 @@ public static class Termination
 
     private static BigInteger ComputeProportionalVacation(BigInteger gross, Ymd adm, Ymd term, Ymd effEnd)
     {
-        int yearsAtTerm = CompletedYears(adm, term);
-        int yearsAtEnd = CompletedYears(adm, effEnd);
-        Ymd anniv = AddYearsClamped(adm, yearsAtEnd);
-        int months = ((effEnd.Year - anniv.Year) * 12) + (effEnd.Month - anniv.Month);
-        if (effEnd.Day < anniv.Day)
+        int months = ((effEnd.Year - adm.Year) * 12) + effEnd.Month - adm.Month;
+        if (effEnd.Day < adm.Day)
         {
             months--;
         }
 
-        int totalMonths = anniv.Month - 1 + months;
-        int ny = anniv.Year + (totalMonths / 12);
-        int nm = (totalMonths % 12) + 1;
-        int nd = Math.Min(anniv.Day, DaysInMonth(ny, nm));
-        long remDays = ToEpochDays(effEnd) - ToEpochDays(new Ymd(ny, nm, nd)) + 1;
-        int avosVac = ((yearsAtEnd - yearsAtTerm) * 12) + months + (remDays >= 15 ? 1 : 0);
-        return DivHalfUp(gross * avosVac, 12);
+        // A month of service starts on the day of the admission,
+        // or on the 1st of the next month when its month lacks that day (termination.R6).
+        int totalMonths = adm.Month - 1 + months;
+        int year = adm.Year + (totalMonths / 12);
+        int month = (totalMonths % 12) + 1;
+        long start = ToEpochDays(new Ymd(year, month, 1)) + Math.Min(adm.Day - 1, DaysInMonth(year, month));
+        int avos = months + (ToEpochDays(effEnd) - start + 1 >= 15 ? 1 : 0) - (CompletedYears(adm, term) * 12);
+        return DivHalfUp(gross * avos, 12);
     }
 
     private static bool IsLeap(int year) => (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
@@ -277,13 +275,6 @@ public static class Termination
         }
 
         return Math.Max(0, years);
-    }
-
-    private static Ymd AddYearsClamped(Ymd date, int years)
-    {
-        int year = date.Year + years;
-        int maxDay = DaysInMonth(year, date.Month);
-        return new Ymd(year, date.Month, Math.Min(date.Day, maxDay));
     }
 
     private static BigInteger ParseCents(string? value, string field)

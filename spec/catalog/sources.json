@@ -1916,6 +1916,15 @@
    "note": "Official text fetched from Senado; art. 1º (30 days + 3 days/year up to 90 days) verified."
   },
   {
+   "id": "lei-810-1949",
+   "title": "Lei nº 810/1949 — Define o ano civil",
+   "issuer": "Câmara dos Deputados",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www2.camara.leg.br/legin/fed/lei/1940-1949/lei-810-6-setembro-1949-364059-publicacaooriginal-1-pl.html",
+   "note": "Official text fetched from Câmara; arts. 1º to 3º (year, month and a due month without the start day) verified."
+  },
+  {
    "id": "lei-4090-1962",
    "title": "Lei nº 4.090/1962 — Gratificação de Natal (13º salário, texto compilado)",
    "issuer": "Senado Federal",
