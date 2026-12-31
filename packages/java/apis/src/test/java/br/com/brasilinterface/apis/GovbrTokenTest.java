@@ -138,6 +138,7 @@ class GovbrTokenTest {
     changes.put("null exp", members("exp", null));
     changes.put("exp as text", members("exp", "9999999999"));
     changes.put("not valid yet", members("nbf", now() + 60));
+    changes.put("not valid for ages", members("nbf", 1e300));
     changes.put("null nbf", members("nbf", null));
     changes.put("no sub", members("sub", REMOVED));
     changes.put("blank sub", members("sub", " "));

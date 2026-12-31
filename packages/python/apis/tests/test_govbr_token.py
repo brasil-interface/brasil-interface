@@ -149,6 +149,12 @@ def test_refuses_the_keys(fake: Fake, keys: list[object]) -> None:
     assert refused(fake.exchange) == ["upstream", "govbr.R6", None]
 
 
+def test_skips_a_key_of_the_same_name_for_another_algorithm(fake: Fake) -> None:
+    """Only an RS256 key counts as the key of that name (govbr.R6)."""
+    fake.serve_keys(jwk_of(OTHER, alg="RS512"), jwk_of(KEY))
+    fake.exchange()
+
+
 def test_refuses_a_key_of_2047_bits(fake: Fake, monkeypatch: pytest.MonkeyPatch) -> None:
     """The RSA key has at least 2048 bits (govbr.R6). The rest of the token is good."""
     header = b64(b'{"alg":"RS256","kid":"rsa1"}')

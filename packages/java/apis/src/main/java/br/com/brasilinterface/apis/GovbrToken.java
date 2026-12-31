@@ -49,7 +49,7 @@ final class GovbrToken {
       if (!(claims.get("sub") instanceof String sub)
           || Text.trimmed(sub).isEmpty()
           || !expected.clientId().equals(claims.getOrDefault("azp", expected.clientId()))
-          || (claims.containsKey("nbf") && set.getNotBeforeTime() == null)) {
+          || (claims.containsKey("nbf") && !reached(claims.get("nbf")))) {
         return Optional.empty();
       }
       return Optional.of(
@@ -67,6 +67,12 @@ final class GovbrToken {
     } catch (ParseException | JOSEException | BadJOSEException | RuntimeException e) {
       return Optional.empty();
     }
+  }
+
+  /** Whether nbf has come, read as sent: a huge one overflows the Date of the library. */
+  private static boolean reached(@Nullable Object time) {
+    return time instanceof Number seconds
+        && seconds.doubleValue() <= System.currentTimeMillis() / 1000.0;
   }
 
   /**

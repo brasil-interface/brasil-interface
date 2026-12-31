@@ -407,6 +407,18 @@ describe("exchangeCode", () => {
       "govbr.R1",
       "baseUrl",
     ]);
+    let reads = 0;
+    const changing = {
+      get baseUrl() {
+        reads += 1;
+        return reads > 1 ? issuer : undefined;
+      },
+    };
+    expect(await failure(() => exchange({ issuer: STAGING_ISSUER }, changing))).toEqual([
+      "invalid_argument",
+      "govbr.R1",
+      "baseUrl",
+    ]);
     expect(requests).toEqual([]);
   });
 

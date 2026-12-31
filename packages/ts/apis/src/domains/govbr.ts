@@ -166,10 +166,12 @@ export async function exchangeCode(
   });
   requireVerifier(fn, codeVerifier);
   // The type stops only an object literal, and the client secret goes to this address (govbr.R1).
-  if (((options as ClientOptions | null)?.baseUrl ?? null) !== null) {
+  const given = ((options as ClientOptions | null)?.baseUrl ?? null) !== null;
+  const client = given ? null : clientOf(fn, root, options);
+  // A getter may answer the second read with another address.
+  if (client?.baseUrl !== root.slice(0, -1)) {
     throw badArgument(fn, "baseUrl", "govbr.R1", "baseUrl is not an option here: use issuer");
   }
-  const client = clientOf(fn, root, options);
   if (state !== expectedState) {
     throw badInput(fn, "state", "govbr.R4", "state is not the one of this session");
   }
