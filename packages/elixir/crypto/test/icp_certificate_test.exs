@@ -5,14 +5,13 @@ defmodule BrasilInterface.Crypto.IcpCertificateTest do
 
   alias BrasilInterface.Crypto.IcpCertificate
 
-  @hostile Path.expand(
-             "../../../../spec/domains/icpCertificate/hostile-chains.json",
-             __DIR__
-           )
-           |> File.read!()
-           |> :json.decode()
+  @spec_dir Path.expand("../../../../spec/domains/icpCertificate", __DIR__)
 
-  for set <- @hostile["sets"], roots <- [nil, [@hostile["root"]]] do
+  for file <- ["hostile-chains.json", "hostile-chains-signed.json"],
+      hostile = @spec_dir |> Path.join(file) |> File.read!() |> :json.decode(),
+      set <- hostile["sets"],
+      roots <- [nil, [hostile["root"]]] do
+    @now hostile["now"]
     @set set
     @roots roots
     @tag timeout: 2000
@@ -21,7 +20,7 @@ defmodule BrasilInterface.Crypto.IcpCertificateTest do
                IcpCertificate.inspect_certificate(@set["leaf"],
                  intermediates_pem: @set["intermediates"],
                  roots_pem: @roots,
-                 now: @hostile["now"]
+                 now: @now
                )
 
       assert info.chain_valid == false
@@ -147,6 +146,16 @@ defmodule BrasilInterface.Crypto.IcpCertificateTest do
     assert info.chain_valid == true
     assert info.status == "chain_ok_revocation_unchecked"
     assert info.revocation == "not_checked"
+  end
+
+  test "a root over the PEM limit is ignored as a malformed one" do
+    {ca_pem, leaf_pem} =
+      make_chain("20250101000000Z", "20280101000000Z", "digitalSignature", nil, nil, nil)
+
+    for root <- ["not-a-pem", String.pad_trailing(ca_pem, 65_537, "x")] do
+      assert {:ok, %{failure_reason: "unknown_root"}} =
+               IcpCertificate.inspect_certificate(leaf_pem, roots_pem: [root], now: "2026-06-01")
+    end
   end
 
   test "bad cases: expired, unknown root, wrong purpose, malformed" do

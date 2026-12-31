@@ -26,6 +26,16 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     {1, 2, 840, 10_045, 4, 1}
   ]
 
+  # icpCertificate.R1: the longest PEM text that is read.
+  @max_pem_chars 65_536
+
+  # icpCertificate.R2: the types a value can have, OCTET STRING, UTF8String, PrintableString and
+  # IA5String. Only spaces are dropped around it, and the eight characters before the CPF are
+  # printable ASCII, so another character in front never shifts the digits.
+  @value_tags [4, 12, 19, 22]
+  @cpf_value ~r/\A *[\x21-\x7e][\x20-\x7e]{7}([0-9]{11})/
+  @cnpj_value ~r/\A *([0-9A-Za-z]{12}[0-9]{2}) *\z/
+
   def inspect_certificate(cert_pem, opts \\ []) do
     purpose = Keyword.get(opts, :purpose, :any)
 
@@ -89,8 +99,15 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     end
   end
 
+  defp pem_decode(pem) do
+    too_long =
+      byte_size(pem) > @max_pem_chars and length(String.codepoints(pem)) > @max_pem_chars
+
+    if too_long, do: [], else: :public_key.pem_decode(pem)
+  end
+
   defp parse_cert(pem) when is_binary(pem) do
-    case :public_key.pem_decode(pem) do
+    case pem_decode(pem) do
       [{:Certificate, der, :not_encrypted} | _] ->
         {der, :public_key.pkix_decode_cert(der, :otp)}
 
@@ -147,7 +164,7 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
   defp parse_optional_ders(pems) do
     Enum.flat_map(pems, fn pem ->
       try do
-        case :public_key.pem_decode(pem) do
+        case pem_decode(pem) do
           [{:Certificate, der, :not_encrypted} | _] ->
             [{der, :public_key.pkix_decode_cert(der, :otp)}]
 
@@ -213,6 +230,7 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
 
     results =
       for chain_pairs <- chains, {root_der, root_otp} <- roots do
+        # public_key gives no chain back: it checks this one, from this root to the given certificate.
         chain_ders = Enum.map(chain_pairs, &elem(&1, 0))
 
         case :public_key.pkix_path_validation(root_der, chain_ders, verify_fun: verify_fun) do
@@ -305,21 +323,10 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     found =
       Enum.reduce(san, %{}, fn
         {:otherName, {_tag, oid, raw}}, acc when oid in [@oid_icp_cpf, @oid_icp_cpf_resp] ->
-          text = decode_asn1_str(raw)
-
-          if byte_size(text) >= 19 do
-            cand = binary_part(text, 8, 11)
-            if Regex.match?(~r/^\d{11}$/, cand), do: Map.put(acc, oid, cand), else: acc
-          else
-            acc
-          end
+          put_match(acc, oid, Regex.run(@cpf_value, string_value(raw)))
 
         {:otherName, {_tag, @oid_icp_cnpj, raw}}, acc ->
-          text = String.upcase(decode_asn1_str(raw))
-
-          if Regex.match?(~r/^[0-9A-Z]{12}\d{2}$/, text),
-            do: Map.put(acc, @oid_icp_cnpj, text),
-            else: acc
+          put_match(acc, @oid_icp_cnpj, Regex.run(@cnpj_value, string_value(raw)))
 
         _, acc ->
           acc
@@ -335,20 +342,20 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     end
   end
 
-  defp decode_asn1_str({:asn1_OPENTYPE, bin}), do: decode_asn1_str(bin)
+  defp put_match(found, _oid, nil), do: found
+  defp put_match(found, oid, [_, value]), do: Map.put(found, oid, String.upcase(value, :ascii))
 
-  defp decode_asn1_str(bin) when is_binary(bin) do
-    # Strip DER OCTET STRING / UTF8String / PrintableString tag + length if present
-    case bin do
-      <<tag, len, rest::binary-size(len)>> when tag in [0x04, 0x0C, 0x13, 0x16] ->
-        String.trim(rest)
+  # The content of a DER value, or "" for a type R2 does not allow. A constructed value is a list.
+  defp string_value({:asn1_OPENTYPE, der}), do: string_value(der)
 
-      _ ->
-        String.trim(bin)
+  defp string_value(der) when is_binary(der) do
+    case :asn1rt_nif.decode_ber_tlv(der) do
+      {{tag, value}, _rest} when tag in @value_tags and is_binary(value) -> value
+      _ -> ""
     end
   end
 
-  defp decode_asn1_str(_), do: ""
+  defp string_value(_), do: ""
 
   defp validity_dates(otp_cert) do
     {nb, na} = validity_datetimes(otp_cert)
