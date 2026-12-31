@@ -1,0 +1,15 @@
+module BrasilInterface
+  module Apis
+    module JsonLimits
+      MAX_DEPTH: Integer
+      STRING: Regexp
+      LONG_NUMBER: Regexp
+      SURROGATE: Regexp
+      ESCAPE: Regexp
+
+      def self?.readable?: (String body) -> bool
+      def self?.lone_surrogate?: (String bytes) -> bool
+      def self?.shallow?: (String brackets) -> bool
+    end
+  end
+end

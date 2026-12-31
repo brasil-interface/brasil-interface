@@ -1,4 +1,5 @@
 import { BrasilInterfaceApiError, badArgument } from "./errors.js";
+import { readable } from "./json.js";
 import { Item, NUMBER_KEY } from "./reply.js";
 
 /** Options of every client (C-NET-2). */
@@ -323,8 +324,11 @@ export function numbersAsText(text: string): string {
   );
 }
 
-/** The JSON of a reply body, or undefined when it is not JSON: no reply shape accepts undefined. */
+/** The JSON of a reply body, or undefined when it is not JSON or not readable: no reply shape accepts undefined. */
 export function jsonOf(text: string, keepNumbers = false): unknown {
+  if (!readable(text)) {
+    return undefined;
+  }
   try {
     return JSON.parse(keepNumbers ? numbersAsText(text) : text);
   } catch {

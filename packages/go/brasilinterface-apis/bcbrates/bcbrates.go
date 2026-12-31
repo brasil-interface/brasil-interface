@@ -14,6 +14,7 @@ import (
 	apis "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/client"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/jsonnum"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/strictjson"
 )
 
 const (
@@ -147,7 +148,7 @@ type reader struct{ ok bool }
 
 func (r *reader) text(raw json.RawMessage) string {
 	var s string
-	ok := len(raw) > 0 && raw[0] == '"' && json.Unmarshal(raw, &s) == nil
+	ok := len(raw) > 0 && raw[0] == '"' && strictjson.Unmarshal(raw, &s) == nil
 	r.ok = r.ok && ok
 	return s
 }
@@ -166,7 +167,7 @@ func (r *reader) count(raw json.RawMessage) int64 {
 
 func parseHomeRow(raw json.RawMessage) (HomeLoanRate, bool) {
 	var row rawHomeRow
-	if len(raw) == 0 || raw[0] != '{' || json.Unmarshal(raw, &row) != nil {
+	if len(raw) == 0 || raw[0] != '{' || strictjson.Unmarshal(raw, &row) != nil {
 		return HomeLoanRate{}, false
 	}
 	r := reader{ok: true}

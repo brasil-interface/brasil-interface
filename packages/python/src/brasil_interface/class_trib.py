@@ -1,5 +1,5 @@
 # Copyright 2023-2026 Pietro Bondioli
-"""classTrib, the cClassTrib code: 6 digits, 173 codes on the SVRS page (classTrib.R1 to R3)."""
+"""classTrib, the cClassTrib code: 6 digits, 182 codes on the SVRS page (classTrib.R1 to R3)."""
 
 import re
 from dataclasses import dataclass
@@ -28,12 +28,12 @@ _BY_CODE: Final = {row.code: row for row in CLASS_TRIB_CLASS_TRIB}
 
 
 def is_valid(value: str) -> bool:
-    """Return whether `value` is one of the 173 codes of the table, after R1 (R2)."""
+    """Return whether `value` is one of the 182 codes of the table, after R1 (R2)."""
     return get(value) is not None
 
 
 def get(value: str) -> ClassTribInfo | None:
-    """Return the record of a code, or None if it is not one of the 173 codes (R3, C-NULL-1)."""
+    """Return the record of a code, or None if it is not one of the 182 codes (R3, C-NULL-1)."""
     s = canonical(value, _SHAPE)
     row = None if s is None else _BY_CODE.get(s)
     if row is None:

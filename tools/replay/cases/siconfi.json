@@ -197,6 +197,175 @@
      }
     }
    }
+  ],
+  "getDca-x001": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/dca?an_exercicio=2023&id_ente=1"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"items\":[{\"exercicio\":2023,\"instituicao\":\"Prefeitura Municipal de São Paulo - SP\",\"cod_ibge\":3550308,\"uf\":\"SP\",\"anexo\":\"DCA-Anexo I-AB\",\"rotulo\":\"Padrão\",\"coluna\":\"31/12/2023\",\"cod_conta\":\"P1.0.0.0.0.00.00\",\"conta\":\"1.0.0.0.0.00.00 - Ativo\",\"valor\":235549991023.74,\"populacao\":12396372}],\"hasMore\":true,\"limit\":5000,\"offset\":0,\"count\":1,\"links\":[{\"rel\":\"next\",\"href\":\"https://host-5hrds-scan.prosubnet.vcndados.oraclevcn.com/ords/cdwhprd/siconfi/tt/dca?an_exercicio=2023&id_ente=1&offset=1\"}]}"
+    }
+   }
+  ],
+  "getDca-x002": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/dca?an_exercicio=2023&id_ente=1"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"zz\":1e999,\"items\":[{\"exercicio\":2023,\"instituicao\":\"Prefeitura Municipal de São Paulo - SP\",\"cod_ibge\":3550308,\"uf\":\"SP\",\"anexo\":\"DCA-Anexo I-AB\",\"rotulo\":\"Padrão\",\"coluna\":\"31/12/2023\",\"cod_conta\":\"P1.0.0.0.0.00.00\",\"conta\":\"1.0.0.0.0.00.00 - Ativo\",\"valor\":235549991023.74,\"populacao\":12396372}],\"hasMore\":true,\"limit\":5000,\"offset\":0,\"count\":1,\"links\":[{\"rel\":\"next\",\"href\":\"https://host-5hrds-scan.prosubnet.vcndados.oraclevcn.com/ords/cdwhprd/siconfi/tt/dca?an_exercicio=2023&id_ente=1&offset=1\"}]}"
+    }
+   },
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/dca?an_exercicio=2023&id_ente=1&offset=1"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "items": [
+       {
+        "exercicio": 2023,
+        "instituicao": "Prefeitura Municipal de São Paulo - SP",
+        "cod_ibge": 3550308,
+        "uf": "SP",
+        "anexo": "DCA-Anexo I-AB",
+        "rotulo": "Padrão",
+        "coluna": "31/12/2023",
+        "cod_conta": "P2.3.0.0.0.00.00",
+        "conta": "2.3.0.0.0.00.00 - Patrimônio Liquido",
+        "valor": -74889232981.02,
+        "populacao": 12396372
+       }
+      ],
+      "hasMore": false,
+      "limit": 5000,
+      "offset": 1,
+      "count": 1,
+      "links": []
+     }
+    }
+   }
+  ],
+  "getRgf-x001": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rgf?an_exercicio=2024&in_periodicidade=S&nr_periodo=1&co_tipo_demonstrativo=RGF%20Simplificado&co_poder=E&id_ente=4305371"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"items\":[{\"exercicio\":2024,\"periodo\":1,\"periodicidade\":\"S\",\"instituicao\":\"Prefeitura Municipal de Charrua - RS\",\"cod_ibge\":4305371,\"uf\":\"RS\",\"co_poder\":\"E\",\"populacao\":3345,\"anexo\":\"RGF-Anexo 01\",\"esfera\":\"M\",\"rotulo\":\"Padrão\",\"coluna\":\"<MR-11>\",\"cod_conta\":\"DespesaComPessoalBruta\",\"conta\":\"DESPESA BRUTA COM PESSOAL (I)\",\"valor\":807767.24}],\"hasMore\":false,\"limit\":5000,\"offset\":0,\"count\":1,\"links\":[]}"
+    }
+   }
+  ],
+  "getRgf-x002": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rgf?an_exercicio=2024&in_periodicidade=S&nr_periodo=1&co_tipo_demonstrativo=RGF%20Simplificado&co_poder=E&id_ente=4305371"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"zz\":1e999,\"items\":[{\"exercicio\":2024,\"periodo\":1,\"periodicidade\":\"S\",\"instituicao\":\"Prefeitura Municipal de Charrua - RS\",\"cod_ibge\":4305371,\"uf\":\"RS\",\"co_poder\":\"E\",\"populacao\":3345,\"anexo\":\"RGF-Anexo 01\",\"esfera\":\"M\",\"rotulo\":\"Padrão\",\"coluna\":\"<MR-11>\",\"cod_conta\":\"DespesaComPessoalBruta\",\"conta\":\"DESPESA BRUTA COM PESSOAL (I)\",\"valor\":807767.24}],\"hasMore\":false,\"limit\":5000,\"offset\":0,\"count\":1,\"links\":[]}"
+    }
+   }
+  ],
+  "getRreo-x004": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2024&nr_periodo=1&co_tipo_demonstrativo=RREO&id_ente=3550308&no_anexo=RREO-Anexo%2001"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"items\":[{\"exercicio\":2024,\"demonstrativo\":\"RREO\",\"periodo\":1,\"periodicidade\":\"B\",\"instituicao\":\"Prefeitura Municipal de São Paulo - SP\",\"cod_ibge\":3550308,\"uf\":\"SP\",\"populacao\":12200180,\"anexo\":\"RREO-Anexo 01\",\"esfera\":\"M\",\"rotulo\":\"Padrão\",\"coluna\":\"PREVISÃO INICIAL\",\"cod_conta\":\"ReceitasExcetoIntraOrcamentarias\",\"conta\":\"RECEITAS (EXCETO INTRA-ORÇAMENTÁRIAS) (I)\",\"valor\":101399617833}],\"hasMore\":false,\"limit\":5000,\"offset\":0,\"count\":1,\"links\":[]}"
+    }
+   }
+  ],
+  "getRreo-x005": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2024&nr_periodo=1&co_tipo_demonstrativo=RREO&id_ente=3550308&no_anexo=RREO-Anexo%2001"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"zz\":1e999,\"items\":[{\"exercicio\":2024,\"demonstrativo\":\"RREO\",\"periodo\":1,\"periodicidade\":\"B\",\"instituicao\":\"Prefeitura Municipal de São Paulo - SP\",\"cod_ibge\":3550308,\"uf\":\"SP\",\"populacao\":12200180,\"anexo\":\"RREO-Anexo 01\",\"esfera\":\"M\",\"rotulo\":\"Padrão\",\"coluna\":\"PREVISÃO INICIAL\",\"cod_conta\":\"ReceitasExcetoIntraOrcamentarias\",\"conta\":\"RECEITAS (EXCETO INTRA-ORÇAMENTÁRIAS) (I)\",\"valor\":101399617833}],\"hasMore\":false,\"limit\":5000,\"offset\":0,\"count\":1,\"links\":[]}"
+    }
+   }
+  ],
+  "listEntities-x006": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/entes"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "[[{\"cod_ibge\":1,\"ente\":\"União\",\"capital\":\"0  \",\"regiao\":\"BR\",\"uf\":null,\"esfera\":\"U\",\"exercicio\":2027,\"populacao\":8569324,\"cnpj\":\"00394411000109\"},{\"cod_ibge\":35,\"ente\":\"São Paulo\",\"capital\":\"0  \",\"regiao\":\"SE\",\"uf\":\"BR\",\"esfera\":\"E\",\"exercicio\":2027,\"populacao\":46024937,\"cnpj\":\"46379400000150\"},{\"cod_ibge\":3550308,\"ente\":\"São Paulo\",\"capital\":\"1  \",\"regiao\":\"SE\",\"uf\":\"SP\",\"esfera\":\"M\",\"exercicio\":2027,\"populacao\":11904961,\"cnpj\":\"46395000000139\"},{\"cod_ibge\":4305371,\"ente\":\"Charrua\",\"capital\":\"0  \",\"regiao\":\"SU\",\"uf\":\"RS\",\"esfera\":\"M\",\"exercicio\":2027,\"populacao\":2800,\"cnpj\":\"92450733000146\"}],false]"
+    }
+   }
+  ],
+  "listEntities-x007": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/entes"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"items\":[{\"cod_ibge\":1,\"ente\":\"União\",\"capital\":\"0  \",\"regiao\":\"BR\",\"uf\":null,\"esfera\":\"U\",\"exercicio\":2027,\"populacao\":8569324,\"cnpj\":\"00394411000109\"},{\"cod_ibge\":35,\"ente\":\"São Paulo\",\"capital\":\"0  \",\"regiao\":\"SE\",\"uf\":\"BR\",\"esfera\":\"E\",\"exercicio\":2027,\"populacao\":46024937,\"cnpj\":\"46379400000150\"},{\"cod_ibge\":3550308,\"ente\":\"São Paulo\",\"capital\":\"1  \",\"regiao\":\"SE\",\"uf\":\"SP\",\"esfera\":\"M\",\"exercicio\":2027,\"populacao\":11904961,\"cnpj\":\"46395000000139\"},{\"cod_ibge\":4305371,\"ente\":\"Charrua\",\"capital\":\"0  \",\"regiao\":\"SU\",\"uf\":\"RS\",\"esfera\":\"M\",\"exercicio\":2027,\"populacao\":2800,\"cnpj\":\"92450733000146\"}],\"hasMore\":false,\"limit\":6000,\"offset\":0,\"count\":4,\"links\":[]}"
+    }
+   }
+  ],
+  "listEntities-x008": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/entes"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"zz\":1e999,\"items\":[{\"cod_ibge\":1,\"ente\":\"União\",\"capital\":\"0  \",\"regiao\":\"BR\",\"uf\":null,\"esfera\":\"U\",\"exercicio\":2027,\"populacao\":8569324,\"cnpj\":\"00394411000109\"},{\"cod_ibge\":35,\"ente\":\"São Paulo\",\"capital\":\"0  \",\"regiao\":\"SE\",\"uf\":\"BR\",\"esfera\":\"E\",\"exercicio\":2027,\"populacao\":46024937,\"cnpj\":\"46379400000150\"},{\"cod_ibge\":3550308,\"ente\":\"São Paulo\",\"capital\":\"1  \",\"regiao\":\"SE\",\"uf\":\"SP\",\"esfera\":\"M\",\"exercicio\":2027,\"populacao\":11904961,\"cnpj\":\"46395000000139\"},{\"cod_ibge\":4305371,\"ente\":\"Charrua\",\"capital\":\"0  \",\"regiao\":\"SU\",\"uf\":\"RS\",\"esfera\":\"M\",\"exercicio\":2027,\"populacao\":2800,\"cnpj\":\"92450733000146\"}],\"hasMore\":false,\"limit\":6000,\"offset\":0,\"count\":4,\"links\":[]}"
+    }
+   }
   ]
  },
  "cases": [
@@ -345,6 +514,279 @@
    "rules": [
     "siconfi.R8"
    ]
+  },
+  {
+   "id": "siconfi.getDca.x001",
+   "fn": "siconfi.getDca",
+   "args": [
+    {
+     "year": 2023,
+     "entityCode": 1
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "siconfi.R2"
+    }
+   },
+   "rules": [
+    "siconfi.R2"
+   ],
+   "fixture": "getDca-x001"
+  },
+  {
+   "id": "siconfi.getDca.x002",
+   "fn": "siconfi.getDca",
+   "args": [
+    {
+     "year": 2023,
+     "entityCode": 1
+    }
+   ],
+   "expect": {
+    "returns": [
+     {
+      "year": 2023,
+      "institution": "Prefeitura Municipal de São Paulo - SP",
+      "ibgeCode": 3550308,
+      "uf": "SP",
+      "annex": "DCA-Anexo I-AB",
+      "label": "Padrão",
+      "column": "31/12/2023",
+      "accountCode": "P1.0.0.0.0.00.00",
+      "account": "1.0.0.0.0.00.00 - Ativo",
+      "value": "235549991023.74",
+      "population": 12396372
+     },
+     {
+      "year": 2023,
+      "institution": "Prefeitura Municipal de São Paulo - SP",
+      "ibgeCode": 3550308,
+      "uf": "SP",
+      "annex": "DCA-Anexo I-AB",
+      "label": "Padrão",
+      "column": "31/12/2023",
+      "accountCode": "P2.3.0.0.0.00.00",
+      "account": "2.3.0.0.0.00.00 - Patrimônio Liquido",
+      "value": "-74889232981.02",
+      "population": 12396372
+     }
+    ]
+   },
+   "rules": [
+    "siconfi.R2"
+   ],
+   "fixture": "getDca-x002"
+  },
+  {
+   "id": "siconfi.getRgf.x001",
+   "fn": "siconfi.getRgf",
+   "args": [
+    {
+     "year": 2024,
+     "period": 1,
+     "entityCode": 4305371,
+     "power": "E",
+     "periodicity": "semestral",
+     "statementType": "simplified"
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "siconfi.R2"
+    }
+   },
+   "rules": [
+    "siconfi.R2"
+   ],
+   "fixture": "getRgf-x001"
+  },
+  {
+   "id": "siconfi.getRgf.x002",
+   "fn": "siconfi.getRgf",
+   "args": [
+    {
+     "year": 2024,
+     "period": 1,
+     "entityCode": 4305371,
+     "power": "E",
+     "periodicity": "semestral",
+     "statementType": "simplified"
+    }
+   ],
+   "expect": {
+    "returns": [
+     {
+      "year": 2024,
+      "period": 1,
+      "periodicity": "S",
+      "institution": "Prefeitura Municipal de Charrua - RS",
+      "ibgeCode": 4305371,
+      "uf": "RS",
+      "power": "E",
+      "population": 3345,
+      "annex": "RGF-Anexo 01",
+      "sphere": "M",
+      "label": "Padrão",
+      "column": "<MR-11>",
+      "accountCode": "DespesaComPessoalBruta",
+      "account": "DESPESA BRUTA COM PESSOAL (I)",
+      "value": "807767.24"
+     }
+    ]
+   },
+   "rules": [
+    "siconfi.R5"
+   ],
+   "fixture": "getRgf-x002"
+  },
+  {
+   "id": "siconfi.getRreo.x004",
+   "fn": "siconfi.getRreo",
+   "args": [
+    {
+     "year": 2024,
+     "period": 1,
+     "entityCode": 3550308,
+     "annex": "  RREO-Anexo 01 "
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "siconfi.R2"
+    }
+   },
+   "rules": [
+    "siconfi.R2"
+   ],
+   "fixture": "getRreo-x004"
+  },
+  {
+   "id": "siconfi.getRreo.x005",
+   "fn": "siconfi.getRreo",
+   "args": [
+    {
+     "year": 2024,
+     "period": 1,
+     "entityCode": 3550308,
+     "annex": "  RREO-Anexo 01 "
+    }
+   ],
+   "expect": {
+    "returns": [
+     {
+      "year": 2024,
+      "statementType": "RREO",
+      "period": 1,
+      "periodicity": "B",
+      "institution": "Prefeitura Municipal de São Paulo - SP",
+      "ibgeCode": 3550308,
+      "uf": "SP",
+      "population": 12200180,
+      "annex": "RREO-Anexo 01",
+      "sphere": "M",
+      "label": "Padrão",
+      "column": "PREVISÃO INICIAL",
+      "accountCode": "ReceitasExcetoIntraOrcamentarias",
+      "account": "RECEITAS (EXCETO INTRA-ORÇAMENTÁRIAS) (I)",
+      "value": "101399617833"
+     }
+    ]
+   },
+   "rules": [
+    "siconfi.R4"
+   ],
+   "fixture": "getRreo-x005"
+  },
+  {
+   "id": "siconfi.listEntities.x006",
+   "fn": "siconfi.listEntities",
+   "args": [],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "siconfi.R2"
+    }
+   },
+   "rules": [
+    "siconfi.R2"
+   ],
+   "fixture": "listEntities-x006"
+  },
+  {
+   "id": "siconfi.listEntities.x007",
+   "fn": "siconfi.listEntities",
+   "args": [],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "siconfi.R2"
+    }
+   },
+   "rules": [
+    "siconfi.R2"
+   ],
+   "fixture": "listEntities-x007"
+  },
+  {
+   "id": "siconfi.listEntities.x008",
+   "fn": "siconfi.listEntities",
+   "args": [],
+   "expect": {
+    "returns": [
+     {
+      "ibgeCode": 1,
+      "name": "União",
+      "isCapital": false,
+      "region": "BR",
+      "uf": null,
+      "sphere": "U",
+      "year": 2027,
+      "population": 8569324,
+      "cnpj": "00394411000109"
+     },
+     {
+      "ibgeCode": 35,
+      "name": "São Paulo",
+      "isCapital": false,
+      "region": "SE",
+      "uf": "BR",
+      "sphere": "E",
+      "year": 2027,
+      "population": 46024937,
+      "cnpj": "46379400000150"
+     },
+     {
+      "ibgeCode": 3550308,
+      "name": "São Paulo",
+      "isCapital": true,
+      "region": "SE",
+      "uf": "SP",
+      "sphere": "M",
+      "year": 2027,
+      "population": 11904961,
+      "cnpj": "46395000000139"
+     },
+     {
+      "ibgeCode": 4305371,
+      "name": "Charrua",
+      "isCapital": false,
+      "region": "SU",
+      "uf": "RS",
+      "sphere": "M",
+      "year": 2027,
+      "population": 2800,
+      "cnpj": "92450733000146"
+     }
+    ]
+   },
+   "rules": [
+    "siconfi.R1"
+   ],
+   "fixture": "listEntities-x008"
   }
  ]
 }

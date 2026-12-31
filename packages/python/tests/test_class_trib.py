@@ -48,5 +48,5 @@ def test_get_returns_the_record_with_its_cst() -> None:
 
 @pytest.mark.parametrize("value", ["000007", "000-001", "", cast("str", None)])
 def test_get_gives_none_for_an_unknown_code_or_a_malformed_key(value: str) -> None:
-    """Get never raises for its key: none for anything outside the 173 codes (C-NULL-1)."""
+    """Get never raises for its key: none for anything outside the 182 codes (C-NULL-1)."""
     assert class_trib.get(value) is None

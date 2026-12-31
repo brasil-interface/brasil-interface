@@ -12,6 +12,7 @@ import (
 	apis "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/calendar"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/client"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/strictjson"
 )
 
 const (
@@ -150,9 +151,9 @@ func window(ctx context.Context, c *client.Client, path string) ([]SeriesPoint, 
 // hasErro reports whether body is a JSON object whose erro key is an object.
 func hasErro(body []byte) bool {
 	var b struct {
-		Erro map[string]any `json:"erro"`
+		Erro map[string]json.RawMessage `json:"erro"`
 	}
-	return json.Unmarshal(body, &b) == nil && b.Erro != nil
+	return strictjson.Unmarshal(body, &b) == nil && b.Erro != nil
 }
 
 // point converts a reply value. Its date is dd/mm/yyyy, and its value must be a decimal (bcbSgs.R4, R5).

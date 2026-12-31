@@ -6,6 +6,7 @@ defmodule BrasilInterface.Apis.Http do
   # calls a live service: the tests point `base_url` at a replay.
 
   alias BrasilInterface.Apis.Error
+  alias BrasilInterface.Apis.JsonLimits
   alias BrasilInterface.Apis.RetryAfter
   alias BrasilInterface.Apis.Transport
 
@@ -152,15 +153,19 @@ defmodule BrasilInterface.Apis.Http do
     error in Error -> {:error, error}
   end
 
-  @doc "The JSON of a reply body, or nil when it is not JSON: no reply shape accepts nil. `keep_numbers` true reads each number as its text (brasilApi.R18), and `:signed` reads a whole `-0` as the float -0.0, so a reader of whole numbers refuses it (bndes.R4, camara.R5)."
+  @doc "The JSON of a reply body, or nil when it is not JSON or not readable: no reply shape accepts nil. `keep_numbers` true reads each number as its text (brasilApi.R18), and `:signed` reads a whole `-0` as the float -0.0, so a reader of whole numbers refuses it (bndes.R4, camara.R5)."
   @spec json(String.t(), boolean() | :signed) :: term()
   def json(text, keep_numbers \\ false)
 
-  def json(text, true),
-    do: decode(signed(text), integer: &number_text/1, float: &number_text/1)
+  def json(text, false), do: JsonLimits.decode(text)
 
-  def json(text, :signed), do: decode(signed(text), [])
-  def json(text, false), do: decode(text, [])
+  def json(text, keep_numbers) do
+    text = signed(text)
+
+    if keep_numbers == :signed,
+      do: JsonLimits.decode(text),
+      else: JsonLimits.decode(text, integer: &number_text/1, float: &number_text/1)
+  end
 
   # The decoder reads a whole -0 as 0 and drops its sign, so it is written -0.0 first. It is a scan and not a regex,
   # because a regex gives up on a very long string. Only a -0 outside a string that is a full number changes.
@@ -185,13 +190,6 @@ defmodule BrasilInterface.Apis.Http do
   defp inside(<<?", rest::binary>>, acc), do: outside(rest, <<acc::binary, ?">>)
   defp inside(<<byte, rest::binary>>, acc), do: inside(rest, <<acc::binary, byte>>)
   defp inside(<<>>, acc), do: acc
-
-  defp decode(text, decoders) do
-    case JSON.decode(text, nil, decoders) do
-      {value, _acc, ""} -> value
-      _not_json -> nil
-    end
-  end
 
   # The text of a number, in a tuple. No JSON string is a tuple, so a reply cannot forge a number (brasilApi.R18).
   # The decoder gives the digits as they are, except that an exponent is written out (1e3 is 1.0e3), and such a

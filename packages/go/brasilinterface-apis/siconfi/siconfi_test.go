@@ -58,7 +58,7 @@ func TestListEntitiesErrors(t *testing.T) {
 	}{
 		{http.StatusOK, `{"items":[],"hasMore":true}`, apis.KindUpstream, ruleR2},
 		{http.StatusOK, `{"items":[]}`, apis.KindUpstream, ruleR2},
-		{http.StatusOK, `not-json`, apis.KindUpstream, ruleErr2},
+		{http.StatusOK, `not-json`, apis.KindUpstream, ruleR2},
 		{http.StatusNotFound, `{}`, apis.KindNotFound, "siconfi.R9"},
 		{http.StatusInternalServerError, `{}`, apis.KindUpstream, ruleErr2},
 		{http.StatusOK, `{"items":[1],"hasMore":false}`, apis.KindUpstream, ruleErr2},

@@ -187,11 +187,11 @@
   {
    "id": "bcb-participantes-str",
    "status": "present",
-   "fetched": "2026-12-20",
+   "fetched": "2026-12-31",
    "parts": [
     {
      "url": "https://www.bcb.gov.br/content/estabilidadefinanceira/str1/ParticipantesSTR.csv",
-     "sha256": "ed73b4593286b21448bd5120531b7bb6d458e790a565e4061924db07ea35f563",
+     "sha256": "ac91fbb0408f311e08f1eeb53eb8cea74a5eb1ea134d5532f51f97d8f66610f0",
      "format": "csv",
      "files": [
       "bcb-participantes-str.csv"
@@ -2103,11 +2103,11 @@
   {
    "id": "svrs-cclasstrib",
    "status": "present",
-   "fetched": "2026-12-20",
+   "fetched": "2026-12-31",
    "parts": [
     {
      "url": "https://dfe-portal.svrs.rs.gov.br/DFE/TabelaClassificacaoTributaria",
-     "sha256": "ec25840e74f1b220d2b4f5c4a1bcd20a53cca4c225186a07ceba3b91feffbd6e",
+     "sha256": "abe5d654c07374db232ecfecf8928987f7571dd012835b210eaf3523fcc8a03a",
      "format": "html",
      "files": [
       "svrs-cclasstrib.txt"

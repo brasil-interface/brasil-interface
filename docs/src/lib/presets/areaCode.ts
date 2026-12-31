@@ -9,5 +9,5 @@ export default (_c: Record<string, string>): Record<string, PresetChip[]> => ({
     { label: '11', patch: { value: '11' } },
     { label: '61', patch: { value: '61' } },
   ],
-  'areaCode.listByState': [{ label: 'SP', patch: { uf: 'SP' } }],
+  'areaCode.listByState': [{ label: 'SP', patch: { value: 'SP' } }],
 });

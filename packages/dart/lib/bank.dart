@@ -81,7 +81,7 @@ BankInfo? getByIspb(String ispb) {
   return null;
 }
 
-/// All 474 participants, in ascending ISPB order (bank.R7).
+/// All 473 participants, in ascending ISPB order (bank.R7).
 List<BankInfo> list() => [for (final row in bankBanks) _info(row)];
 
 BankInfo _info((String, String, String?, String, String, String, String) row) =>

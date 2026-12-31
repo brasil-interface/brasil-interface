@@ -202,6 +202,66 @@
           "body": "not json"
         }
       }
+    ],
+    "listTariffFlags-x006": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.aneel.gov.br/api/3/action/datastore_search?resource_id=0591b8f6-fe54-437b-b72b-1aa2efd46e42&limit=50&offset=450"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json;charset=utf-8"
+          },
+          "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"help\":\"https://dadosabertos.aneel.gov.br/api/3/action/help_show?name=datastore_search\",\"success\":true,\"result\":{\"include_next_page\":false,\"include_total\":true,\"limit\":50,\"offset\":450,\"records_format\":\"objects\",\"resource_id\":\"0591b8f6-fe54-437b-b72b-1aa2efd46e42\",\"records\":[],\"total\":52}}"
+        }
+      }
+    ],
+    "listTariffFlags-x007": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.aneel.gov.br/api/3/action/datastore_search?resource_id=0591b8f6-fe54-437b-b72b-1aa2efd46e42&limit=50&offset=450"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json;charset=utf-8"
+          },
+          "body": "{\"zz\":1e999,\"help\":\"https://dadosabertos.aneel.gov.br/api/3/action/help_show?name=datastore_search\",\"success\":true,\"result\":{\"include_next_page\":false,\"include_total\":true,\"limit\":50,\"offset\":450,\"records_format\":\"objects\",\"resource_id\":\"0591b8f6-fe54-437b-b72b-1aa2efd46e42\",\"records\":[],\"total\":52}}"
+        }
+      }
+    ],
+    "searchDatasets-x005": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.aneel.gov.br/api/3/action/package_search?q=inexistente&rows=20&start=0"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json;charset=utf-8"
+          },
+          "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"help\":\"https://dadosabertos.aneel.gov.br/api/3/action/help_show?name=package_search\",\"success\":true,\"result\":{\"count\":0,\"facets\":{},\"results\":[]}}"
+        }
+      }
+    ],
+    "searchDatasets-x006": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.aneel.gov.br/api/3/action/package_search?q=inexistente&rows=20&start=0"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json;charset=utf-8"
+          },
+          "body": "{\"zz\":1e999,\"help\":\"https://dadosabertos.aneel.gov.br/api/3/action/help_show?name=package_search\",\"success\":true,\"result\":{\"count\":0,\"facets\":{},\"results\":[]}}"
+        }
+      }
     ]
   },
   "cases": [
@@ -366,6 +426,80 @@
         "aneel.R6"
       ],
       "fixture": "searchDatasets-x004"
+    },
+    {
+      "id": "aneel.listTariffFlags.x006",
+      "fn": "aneel.listTariffFlags",
+      "args": [
+        10
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "aneel.R2"
+      ],
+      "fixture": "listTariffFlags-x006"
+    },
+    {
+      "id": "aneel.listTariffFlags.x007",
+      "fn": "aneel.listTariffFlags",
+      "args": [
+        10
+      ],
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "aneel.R2"
+      ],
+      "fixture": "listTariffFlags-x007"
+    },
+    {
+      "id": "aneel.searchDatasets.x005",
+      "fn": "aneel.searchDatasets",
+      "args": [
+        {
+          "query": "inexistente",
+          "page": 1
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "aneel.R5"
+      ],
+      "fixture": "searchDatasets-x005"
+    },
+    {
+      "id": "aneel.searchDatasets.x006",
+      "fn": "aneel.searchDatasets",
+      "args": [
+        {
+          "query": "inexistente",
+          "page": 1
+        }
+      ],
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "aneel.R5"
+      ],
+      "fixture": "searchDatasets-x006"
     }
   ]
 }

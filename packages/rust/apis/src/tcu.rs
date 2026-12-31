@@ -252,7 +252,7 @@ pub fn list_debarred_companies_with(
             ..client.error(ApiErrorKind::NotFound, "HTTP 404")
         });
     }
-    let rows: Vec<serde_json::Value> = client.read(&reply.body)?;
+    let rows: Vec<serde_json::Value> = client.read_untyped(&reply.body)?;
     let mut out = Vec::new();
     for row in rows {
         if let Some(company) = debarred_of(&client, row)? {
