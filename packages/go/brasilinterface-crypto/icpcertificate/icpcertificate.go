@@ -294,7 +294,7 @@ func hasDataAfter(ext pkix.Extension) bool {
 	var fields []asn1.RawValue
 	rest, err := asn1.Unmarshal(ext.Value, &fields)
 	for _, tag := range []int{asn1.TagBoolean, asn1.TagInteger} { // cA and pathLenConstraint, both optional
-		if len(fields) > 0 && fields[0].Tag == tag {
+		if len(fields) > 0 && fields[0].FullBytes[0] == byte(tag) { // the class and form too
 			fields = fields[1:]
 		}
 	}
