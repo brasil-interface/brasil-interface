@@ -258,7 +258,7 @@ BrasilInterfaceApiException _refused(
 
 /// One request, whose reply has at most 1 MiB (govbr.R5).
 Future<Reply> _send(Client client, String path, {Post? post}) =>
-    request(client, path, post: post, maxBody: mebibyte);
+    request(client, path, post: post, maxBody: mebibyte, hasSecret: true);
 
 /// The ID token that gov.br gives for the code. A code works once, so there is
 /// no retry (govbr.R5).

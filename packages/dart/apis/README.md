@@ -18,6 +18,8 @@ final points = await bcb_sgs.getSeries(433, '2024-01-01', '2024-03-31');
 
 Every function takes the named options `baseUrl`, `timeout` (a `Duration`, default 10 s, covers the whole request, body included, for each try) and `userAgent` (default `brasil-interface/1.1.0`). A zero or negative timeout raises `invalid_argument`. One final `/` on `baseUrl` is dropped. `govbr` takes `issuer`, from a closed list, in place of `baseUrl`.
 
+`govbr` does not use the `HttpOverrides` of the program, so one that takes every certificate does not expose the client secret and the login. The other clients do use them.
+
 ## Errors
 
 Every error is a `BrasilInterfaceApiException` with a `kind` (`ErrorKind`): `invalidArgument` and `invalidInput` are checked before any request; `network`, `timeout`, `notFound`, `rateLimited` (with `retryAfter`, a `Duration`), `auth`, `upstream` are network errors. Clients never follow a redirect, and retry only on connection failures, timeouts, 502, 503 and 504, after 1 s and 2 s. `govbr` never retries.
