@@ -109,10 +109,12 @@ public class ConformanceTests
         {
             JsonNode? seen = got["error"];
             bool kindOk = seen?["kind"]?.GetValue<string>() == error.GetProperty("kind").GetString() && seen?["function"]?.GetValue<string>() == c.Fn;
+            bool ruleOk = seen?["rule"]?.GetValue<string>() == error.GetProperty("rule").GetString()
+                && (!error.TryGetProperty("field", out JsonElement field) || seen?["field"]?.GetValue<string>() == field.GetString());
             JsonNode? seenWait = seen?["retryAfter"];
             bool waitOk = !error.TryGetProperty("retryAfter", out JsonElement want)
                 || (want.ValueKind == JsonValueKind.Number ? seenWait is not null && Math.Abs(seenWait.GetValue<long>() - want.GetInt64()) <= 2 : seenWait is null);
-            return kindOk && waitOk && FiveFields(seen) && got.Count == 1 ? null : $"want error {error}, got {got}";
+            return kindOk && ruleOk && waitOk && FiveFields(seen) && got.Count == 1 ? null : $"want error {error}, got {got}";
         }
 
         if (expect.TryGetProperty("matches", out JsonElement matches))
@@ -131,7 +133,8 @@ public class ConformanceTests
         && e.ContainsKey("rule") && e["rule"] is not null
         && e.ContainsKey("field")
         && !string.IsNullOrEmpty(e["message"]?.GetValue<string>())
-        && (e["kind"]?.GetValue<string>() != "invalid_argument" || e["field"] is not null);
+        && (e["kind"]?.GetValue<string>() != "invalid_argument" || e["field"] is not null)
+        && e["field"]?.GetValue<string>() != "";
 
     private static (Process, string) StartReplay()
     {
