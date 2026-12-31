@@ -88,7 +88,7 @@ ibge_sidra.SidraQuery _sidraQuery(Object? value, String fn) {
 final Map<String, Entry> ibgeSidraEntries = {
   'ibgeSidra.query': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = _sidraQuery(a[0], 'ibgeSidra.query');
     final result = await ibge_sidra.query(

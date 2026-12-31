@@ -3,6 +3,16 @@
 from tools.codegen import model
 
 
+def above_zero(error: str) -> list[str]:
+    """Return the check of a time in seconds that is 0 or less: the options come before the arguments (C-SIG-12)."""
+    return [
+        "            if ($value <= 0) {",
+        f'                throw {error}($fn, $name, "C-NET-2", "{{$name}} must be above 0");',
+        "            }",
+        "",
+    ]
+
+
 def record_extra_readers(ns: str, error_cls: str, types: set[str]) -> list[str]:
     """Return int and optional-enum record field readers when a package's input records use them."""
     error = f"\\{ns}\\{error_cls}::badArgument"

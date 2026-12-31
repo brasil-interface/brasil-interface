@@ -1,0 +1,21 @@
+[
+  {
+    "id": "transferegov.listActionPlans",
+    "domain": "transferegov",
+    "op": "listActionPlans",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "official",
+    "sourceStatus": "read",
+    "sources": [
+      "transferegov-especiais-openapi"
+    ],
+    "note": "DEC-665, DEC-666, DEC-667, DEC-668. TransfereGov PostgREST /transferenciasespeciais/plano_acao_especial; excludes all bank, branch and account fields; lookahead limit=101 pagination. Endpoint discovery credited to github.com/Mcp-Brasil/mcp-brasil (MIT)."
+  }
+]

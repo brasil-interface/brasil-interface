@@ -79,5 +79,6 @@ mod tce_sp;
 mod tcu;
 mod test_person;
 mod text;
+mod transferegov;
 mod vin;
 mod voter_id;

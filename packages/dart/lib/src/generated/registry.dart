@@ -263,7 +263,7 @@ List<String> readTexts(Object? value, String fn, String name, String rule) {
 /// function takes, so the library's own rule answers (DEC-336).
 int readInt(Object? value) => switch (value) {
   final int whole => whole,
-  final double real when real == real.truncateToDouble() => real.toInt(),
+  final double real when real % 1 == 0 => real.toInt(),
   _ => -1,
 };
 
@@ -278,9 +278,11 @@ Map<String, Object?> readRecord(
     : throw badArgument(fn, name, rule, 'not an object');
 
 /// Field [key] of a record argument of [fn]. One that is not a [T] breaks
-/// [rule]: missing or null when it is required, or not text.
+/// [rule]: missing or null when it is required, or not text. A whole number
+/// written `2.0` is an int (DEC-336).
 T readField<T>(Map<String, Object?> r, String key, String fn, String rule) {
-  final value = r[key];
+  final raw = r[key];
+  final value = raw is double ? readInt(raw) : raw;
   if (value is T) return value;
   throw badArgument(fn, key, rule, 'bad $key');
 }

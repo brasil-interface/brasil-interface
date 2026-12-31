@@ -58,6 +58,10 @@ final class Readers
         $value = array_key_exists($name, $given) ? $given[$name] : $default;
 
         if (is_int($value) || is_float($value)) {
+            if ($value <= 0) {
+                throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $name, "C-NET-2", "{$name} must be above 0");
+            }
+
             return $value;
         }
 

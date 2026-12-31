@@ -353,10 +353,12 @@ impl<'a> Request<'a> {
 
     /// A time in whole seconds, `None` when absent.
     pub fn seconds(&self, name: &str) -> Result<Option<Duration>, Failure> {
-        self.given(name).map_or(Ok(None), |value| {
-            let seconds = value.as_u64().map(|s| Some(Duration::from_secs(s)));
-            seconds.ok_or_else(|| self.refuse_option(name, "C-OPT-2", "is not a number of seconds"))
-        })
+        self.given(name)
+            .map_or(Ok(None), |value| match value.as_u64() {
+                None => Err(self.refuse_option(name, "C-OPT-2", "is not a number of seconds")),
+                Some(0) => Err(self.refuse_option(name, "C-NET-2", "must be above 0")),
+                Some(seconds) => Ok(Some(Duration::from_secs(seconds))),
+            })
     }
 }
 

@@ -12,7 +12,7 @@ Hand-written domain code is not generated.
 from dataclasses import dataclass
 
 from tools.codegen import model, names
-from tools.codegen.langs._php_records import record_extra_readers
+from tools.codegen.langs._php_records import above_zero, record_extra_readers
 from tools.codegen.langs._php_tables import KEYED, group_lines, grouped, lit, table_lines
 from tools.codegen.langs._record_lists import has_record_list, php_record_list_reader
 
@@ -146,6 +146,7 @@ def helper_lines(p: Package, name: str) -> list[str]:
         "        $value = array_key_exists($name, $given) ? $given[$name] : $default;",
         "",
         f"        if ({test}) {{",
+        *(above_zero(f"\\{p.ns}\\{p.error}::badArgument") if name == "seconds" else []),
         "            return $value;",
         "        }",
         "",

@@ -31,6 +31,7 @@ READERS = {
     "pncp.TenderQuery": "argTenderQuery",
     "*ibgesidra.SidraQuery": "argSidraQuery",
     "tcesp.RevenueQuery": "argRevenueQuery",
+    "transferegov.ActionPlanQuery": "argActionPlanQuery",
     "*nfecheck.Input": "argNfeCheckInput",
     "*nfecheck.ItemInput": "argNfeCheckItemInput",
     "ibscbs.Input": "argIbsCbsInput",

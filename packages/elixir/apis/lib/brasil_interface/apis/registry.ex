@@ -24,7 +24,8 @@ defmodule BrasilInterface.Apis.Registry do
     "senado" => "Senado",
     "siconfi" => "Siconfi",
     "tceSp" => "TceSp",
-    "tcu" => "Tcu"
+    "tcu" => "Tcu",
+    "transferegov" => "Transferegov"
   }
   @domains Map.new(@names, fn {id, name} -> {id, Module.concat(__MODULE__, name)} end)
 

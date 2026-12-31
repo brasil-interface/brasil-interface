@@ -28,6 +28,7 @@ final class Registry
             ...SiconfiRegistry::calls(),
             ...TceSpRegistry::calls(),
             ...TcuRegistry::calls(),
+            ...TransferegovRegistry::calls(),
         ];
     }
 
@@ -51,6 +52,7 @@ final class Registry
             ...SiconfiRegistry::options(),
             ...TceSpRegistry::options(),
             ...TcuRegistry::options(),
+            ...TransferegovRegistry::options(),
         ];
     }
 
@@ -91,6 +93,7 @@ final class Registry
             ...SiconfiRegistry::params(),
             ...TceSpRegistry::params(),
             ...TcuRegistry::params(),
+            ...TransferegovRegistry::params(),
         ];
 
         return $areas[$fn] ?? throw new \LogicException("unknown function: {$fn}");

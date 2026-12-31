@@ -90,8 +90,9 @@ func governmentArgs() map[string][]any {
 		"pncp.listTenders": {
 			map[string]any{"startDate": day, "endDate": nextDay, "modality": float64(6)},
 		},
-		"pncp.getOrgan":            {"11222333000181"},
-		"tceSp.listMunicipalities": {},
-		"tceSp.listRevenues":       {map[string]any{"municipality": tceSpSlug, "year": 2024, "month": 1}},
+		"pncp.getOrgan":                {"11222333000181"},
+		"tceSp.listMunicipalities":     {},
+		"tceSp.listRevenues":           {map[string]any{"municipality": tceSpSlug, "year": 2024, "month": 1}},
+		"transferegov.listActionPlans": {map[string]any{}},
 	}
 }

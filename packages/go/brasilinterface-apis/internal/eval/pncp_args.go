@@ -12,7 +12,7 @@ func argTenderQuery(a []any, i int) (pncp.TenderQuery, error) {
 	q := openQuery(a, i, rulePncpR2, []string{fieldStartDate, fieldEndDate, fieldModality, fieldPage})
 	out := pncp.TenderQuery{
 		StartDate: q.reqStr(fieldStartDate), EndDate: q.reqStr(fieldEndDate),
-		Modality: q.reqInt(fieldModality), Page: q.optPage(rulePncpR2),
+		Modality: q.reqInt(fieldModality), Page: q.optInt(fieldPage),
 	}
 	return out, q.err
 }

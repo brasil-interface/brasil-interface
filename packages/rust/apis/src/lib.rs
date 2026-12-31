@@ -33,6 +33,7 @@ pub mod senado;
 pub mod siconfi;
 pub mod tce_sp;
 pub mod tcu;
+pub mod transferegov;
 
 mod calendar;
 mod http;
