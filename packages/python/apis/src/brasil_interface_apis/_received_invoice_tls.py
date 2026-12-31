@@ -40,6 +40,7 @@ _UNREADABLE: Final = (
 )
 
 # A process that forks while a pipe is open keeps the end that writes, and the reader waits for it.
+# One that forks while OpenSSL works in another thread may have a lock of it that nobody opens.
 _LOADING: Final = threading.Lock()
 # Windows has no fork: there `dict` takes the three names and does nothing.
 getattr(os, "register_at_fork", dict)(
@@ -177,9 +178,9 @@ def _load(context: ssl.SSLContext, chain: bytes, key: PrivateKeyTypes) -> None:
     """Give both to the TLS. Python takes a client certificate only by a path."""
     # A password for this one use: the key is never outside this process in the clear.
     password = secrets.token_hex(32)
-    lock = BestAvailableEncryption(password.encode())
-    locked = key.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, lock)
     with _LOADING:
+        lock = BestAvailableEncryption(password.encode())
+        locked = key.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, lock)
         path_of = _pipe_of if _has_paths_of_pipes() else _file_of
         with path_of(chain) as first, path_of(locked) as second:
             context.load_cert_chain(first, second, password)

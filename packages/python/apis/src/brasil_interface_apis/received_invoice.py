@@ -57,6 +57,7 @@ __all__ = [
     "list_since",
 ]
 
+_MAX_TAGS: Final = 1000
 _ENVIRONMENTS: Final = {
     "production": ("https://www1.nfe.fazenda.gov.br", "1"),
     "test": ("https://hom1.nfe.fazenda.gov.br", "2"),
@@ -227,7 +228,7 @@ def _ask(fn: str, options: _Options, request: ReceivedInvoiceRequest, query: _Qu
 
 def _read(fn: str, field: str, text: str) -> tuple[Element, tuple[ReceivedDocument, ...]]:
     """Return the answer in a SOAP reply and its documents, or raise its error (R5, R6)."""
-    root = root_of(text)
+    root = root_of(text, _MAX_TAGS)
     if root is None or root.tag != f"{_SOAP} Envelope":
         raise _bad_shape(fn)
     body = element_at(root, _SOAP, "Body")

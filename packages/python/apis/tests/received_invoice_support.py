@@ -132,6 +132,20 @@ def damaged(old: str, new: str, start: int = 0) -> str:
     return ssl.DER_cert_to_PEM_cert(changed)
 
 
+def _key_with(old: str, new: str) -> str:
+    """Return the key of the company with these bytes of its DER, in hex, changed."""
+    der = COMPANY.key.private_bytes(Encoding.DER, PrivateFormat.PKCS8, NoEncryption()).hex()
+    assert old in der
+    changed = base64.encodebytes(bytes.fromhex(der.replace(old, new, 1))).decode()
+    return f"-----BEGIN PRIVATE KEY-----\n{changed}-----END PRIVATE KEY-----\n"
+
+
+def _damaged_key() -> str:
+    """Return the key of the company with the last bit of its private value changed."""
+    value = cast("ec.EllipticCurvePrivateKey", COMPANY.key).private_numbers().private_value
+    return _key_with(f"0420{value:064x}", f"0420{value ^ 1:064x}")
+
+
 PEMS: Final[dict[str, str]] = CASES["pemTexts"] | {
     "root": ROOT.pem,
     "middle": MIDDLE.pem,
@@ -140,6 +154,8 @@ PEMS: Final[dict[str, str]] = CASES["pemTexts"] | {
     "brokenMiddle": re.sub(r"\n.{20}", "\nAAAA", MIDDLE.pem, count=1),
     "damaged": damaged("30", "31", 4),
     "badVersion": damaged("a003020102", "a003020109"),
+    "damagedKey": _damaged_key(),
+    "badCurveKey": _key_with("2a8648ce3d030107", "2a8648ce3d030109"),
     "weak": WEAK.pem,
     "weakKey": WEAK.key_pem(),
     "companyKey": COMPANY.key_pem(),

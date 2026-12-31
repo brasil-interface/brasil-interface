@@ -145,6 +145,15 @@ def test_stops_reading_at_the_limit(tax_authority: FakeServer) -> None:
     assert sum(sent) < 32 * MEBIBYTE  # what the sockets hold comes on top of the 16
 
 
+@pytest.mark.parametrize(("size", "kind"), [(256, "other"), (257, "unreadable")])
+def test_a_long_namespace_is_not_read(tax_authority: FakeServer, size: int, kind: str) -> None:
+    """Expat copies it into the name of each element: a small text would take minutes (R5)."""
+    text = f"<a xmlns='{'x' * size}'/>"
+    tax_authority.reply = reply_of({"text": "page", "documents": [{"text": text}]})
+    page: Any = call(LIST, tax_authority.base_url)
+    assert [(each.type, each.xml) for each in page.documents] == [(kind, text)]
+
+
 @pytest.mark.parametrize("first", [b"", HEAD + b"Content-Length: 1000\r\n\r\n"])
 def test_the_time_limit_is_for_the_whole_reply(tax_authority: FakeServer, first: bytes) -> None:
     """A server that says nothing, or a byte now and then, is a timeout, with one request (R4)."""

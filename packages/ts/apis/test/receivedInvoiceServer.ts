@@ -1,7 +1,7 @@
 import type { IncomingHttpHeaders, ServerResponse } from "node:http";
 import { createServer, type Server } from "node:https";
 import type { AddressInfo } from "node:net";
-import type { TLSSocket } from "node:tls";
+import type { TLSSocket, TlsOptions } from "node:tls";
 import { inspect } from "node:util";
 import type { BrasilInterfaceApiError } from "../src/errors.js";
 import { issue } from "./certificates.js";
@@ -30,7 +30,7 @@ export class FakeServer {
   readonly #server: Server;
 
   /** The host is the name in its certificate. It always listens on 127.0.0.1. */
-  constructor(host = "127.0.0.1") {
+  constructor(host = "127.0.0.1", tls: TlsOptions = {}) {
     const own = issue(host, "server", serverRoot);
     this.#server = createServer(
       {
@@ -39,6 +39,7 @@ export class FakeServer {
         ca: companyRootPem,
         requestCert: true,
         rejectUnauthorized: true,
+        ...tls,
       },
       (req, res) => {
         const parts: Buffer[] = [];

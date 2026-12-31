@@ -1,6 +1,6 @@
 /** All that `receivedInvoice` takes from Node.js itself: keys, TLS and gzip. */
 
-import { createPrivateKey, type KeyObject, X509Certificate } from "node:crypto";
+import { createPrivateKey, type KeyObject, sign, verify, X509Certificate } from "node:crypto";
 import { createSecureContext, type SecureContext } from "node:tls";
 import { gunzipSync } from "node:zlib";
 import { Agent, fetch as fetchWith } from "undici";
@@ -8,6 +8,8 @@ import { badArgument } from "../errors.js";
 import { MEBIBYTE } from "../http.js";
 
 const RULE = "receivedInvoice.R2";
+/** What the key signs, to see that it is the one of the certificate. */
+const PROBE = Buffer.alloc(32);
 /** The most bytes of one document after gzip (receivedInvoice.R4). */
 const MAX_DOCUMENT = MEBIBYTE;
 
@@ -37,10 +39,12 @@ export function checkServerCa(fn: string, serverCaPem: string): void {
   );
 }
 
-/** The first certificate, the one of the company. */
-export function certificateOf(fn: string, certificatePem: string): X509Certificate {
-  return readOr({ fn, field: "certificatePem", rule: RULE }, "must be certificates in PEM", () =>
-    firstOf(certificatePem),
+/** The public key in the first certificate, the one of the company. */
+export function publicKeyOf(fn: string, certificatePem: string): KeyObject {
+  return readOr(
+    { fn, field: "certificatePem", rule: RULE },
+    "must be certificates in PEM",
+    () => firstOf(certificatePem).publicKey,
   );
 }
 
@@ -55,17 +59,29 @@ export function privateKeyOf(fn: string, privateKeyPem: string): KeyObject {
 /** The TLS of the company: its certificates, its key and, for the fake server, the only root it trusts. */
 export function tlsOf(
   fn: string,
-  pair: { certificate: X509Certificate; key: KeyObject },
+  pair: { publicKey: KeyObject; key: KeyObject },
   pem: { cert: string; key: string; ca: string | undefined },
 ): SecureContext {
-  if (!pair.certificate.checkPrivateKey(pair.key)) {
-    throw badArgument(fn, "privateKeyPem", RULE, "privateKeyPem is not the key of certificatePem");
-  }
+  readOr(
+    { fn, field: "privateKeyPem", rule: RULE },
+    "is not the key of certificatePem, or is damaged",
+    () => {
+      // Not checkPrivateKey: that one reads only the public part of the key.
+      if (!verify(null, PROBE, pair.publicKey, sign(null, PROBE, pair.key))) {
+        throw new TypeError("another key");
+      }
+    },
+  );
   // The two are a pair, so what the TLS can still refuse is the certificate, as one too weak.
   return readOr(
     { fn, field: "certificatePem", rule: RULE },
     "has a certificate that the TLS refuses",
-    () => createSecureContext(pem),
+    () =>
+      createSecureContext({
+        ...pem,
+        // Whatever the settings of the machine allow (receivedInvoice.R1).
+        minVersion: "TLSv1.2",
+      }),
   );
 }
 

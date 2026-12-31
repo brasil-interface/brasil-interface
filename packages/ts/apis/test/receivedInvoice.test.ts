@@ -4,6 +4,7 @@ import type { ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
+import tls from "node:tls";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { issue } from "./certificates.js";
 import { company, FUNCTIONS, optionsOf, replyOf, requestOf } from "./receivedInvoiceCases.js";
@@ -98,6 +99,23 @@ describe("the options (R1)", () => {
     const other = new FakeServer("127.0.0.2");
     await other.start();
     const got = await failure(() => list({}, { baseUrl: other.baseUrl }));
+    other.stop();
+    expect(got).toEqual(["network", "C-ERR-2", null]);
+    expect(other.seen).toEqual([]);
+  });
+
+  it("takes no TLS before 1.2, whatever the machine allows", async () => {
+    const old = {
+      minVersion: "TLSv1.1",
+      maxVersion: "TLSv1.1",
+      ciphers: "ALL:@SECLEVEL=0",
+    } as const;
+    const other = new FakeServer("127.0.0.1", old);
+    await other.start();
+    const { DEFAULT_MIN_VERSION: version, DEFAULT_CIPHERS: ciphers } = tls;
+    Object.assign(tls, { DEFAULT_MIN_VERSION: "TLSv1.1", DEFAULT_CIPHERS: "ALL:@SECLEVEL=0" });
+    const got = await failure(() => list({}, { baseUrl: other.baseUrl }));
+    Object.assign(tls, { DEFAULT_MIN_VERSION: version, DEFAULT_CIPHERS: ciphers });
     other.stop();
     expect(got).toEqual(["network", "C-ERR-2", null]);
     expect(other.seen).toEqual([]);

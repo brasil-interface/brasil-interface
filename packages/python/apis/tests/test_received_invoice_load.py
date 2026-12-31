@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, Final, NoReturn
 
 import pytest
+from cryptography.hazmat.primitives.serialization import BestAvailableEncryption
 
 from brasil_interface_apis.errors import BrasilInterfaceApiError
 from tests.received_invoice_support import (
@@ -26,6 +27,7 @@ from tests.received_invoice_support import (
 )
 
 LIST: Final[dict[str, Any]] = {"fn": "listSince"}
+MODULE: Final = "brasil_interface_apis._received_invoice_tls"
 NETWORK: Final = {"kind": "network", "rule": "C-ERR-2", "field": None}
 CLOSED: Final = "https://127.0.0.1:1/"
 """Nothing listens there."""
@@ -87,6 +89,37 @@ def test_no_thread_is_network(monkeypatch: pytest.MonkeyPatch, nth: int) -> None
     assert _open_now() == before
 
 
+def call_an_old_server() -> None:
+    """Call it in a process that read the settings of OpenSSL at its start."""
+    request = {"certificatePem": os.environ["CHAIN"], "privateKeyPem": os.environ["KEY"]}
+    case = {**LIST, "request": request, "options": {"serverCaPem": os.environ["ROOT"]}}
+    check_error(refused(lambda: call(case, os.environ["ADDRESS"])), NETWORK)
+
+
+def test_no_older_tls_whatever_the_machine_allows(
+    tax_authority: FakeServer,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """TLS 1.2 or later (receivedInvoice.R1)."""
+    config = tmp_path / "openssl.cnf"
+    config.write_text(
+        "openssl_conf = a\n[a]\nssl_conf = b\n[b]\nsystem_default = c\n"
+        "[c]\nMinProtocol = TLSv1\nCipherString = ALL:@SECLEVEL=0\n",
+    )
+    monkeypatch.setenv("OPENSSL_CONF", str(config))
+    tax_authority.tls.set_ciphers("ALL:@SECLEVEL=0")
+    tax_authority.tls.minimum_version = ssl.TLSVersion.MINIMUM_SUPPORTED
+    with pytest.warns(DeprecationWarning, match="TLSv1"):
+        tax_authority.tls.maximum_version = ssl.TLSVersion.TLSv1_1
+    monkeypatch.setenv("ADDRESS", tax_authority.base_url)
+    monkeypatch.setenv("ROOT", SERVER_ROOT.pem)
+    monkeypatch.setenv("CHAIN", PEMS["company"] + MIDDLE.pem)
+    monkeypatch.setenv("KEY", PEMS["companyKey"])
+    assert _exit_code_of(call_an_old_server) == 0
+    assert tax_authority.seen == []
+
+
 class _StopError(Exception):
     """What the signal handler raises."""
 
@@ -139,6 +172,7 @@ def fork_in_a_load() -> None:
     real: Any = ssl.SSLContext.load_cert_chain
     times: list[float] = []
     children: list[int] = []
+    waited: list[bool] = []
 
     def fork() -> None:
         """Make a process that does nothing."""
@@ -147,6 +181,14 @@ def fork_in_a_load() -> None:
             time.sleep(LIFE)
             os._exit(0)
         children.append(child)
+
+    def encrypt(password: bytes) -> object:
+        """Start the encryption of the key, when the other thread wants to fork."""
+        thread = threading.Thread(target=fork)
+        thread.start()
+        thread.join(0.3)
+        waited.append(thread.is_alive())
+        return BestAvailableEncryption(password)
 
     def load(*given: object) -> None:
         """Load, after the other thread had the time to fork."""
@@ -157,7 +199,9 @@ def fork_in_a_load() -> None:
         real(*given)
         times.append(time.monotonic() - start)
 
-    pytest.MonkeyPatch().setattr(ssl.SSLContext, "load_cert_chain", load)
+    patch = pytest.MonkeyPatch()
+    patch.setattr(ssl.SSLContext, "load_cert_chain", load)
+    patch.setattr(f"{MODULE}.BestAvailableEncryption", encrypt)
     # Too long for a pipe, so one end is still written during the fork.
     case = {**LIST, "request": {"certificatePem": PEMS["company"] + MIDDLE.pem * 300}}
     for _ in range(2):  # the lock is free again after a fork
@@ -166,7 +210,8 @@ def fork_in_a_load() -> None:
         except BrasilInterfaceApiError as error:
             check_error(error, NETWORK)
     assert [each < LIFE / 2 for each in times] == [True, True]
-    while len(children) < len(times):
+    assert waited == [True, True]  # else the new process may have a lock of OpenSSL
+    while len(children) < len(times) + len(waited):
         time.sleep(0.01)
     for child in children:
         os.kill(child, signal.SIGKILL)
