@@ -8,12 +8,13 @@ Network clients for the Brazilian public APIs, for Elixir. Core rules live in th
 - `BrasilInterface.Ibge`: states, regions, municipalities and CNAE subclasses from IBGE.
 - `BrasilInterface.BrasilApi`: CNPJ, banks, DDD, holidays, FIPE brands, ISBN, NCM, Pix participants, `.br` availability, rates and CPTEC forecasts from BrasilAPI.
 - `BrasilInterface.Cep`: addresses by CEP (`get_address_info/2`, with `provider: :viaCep` or `:brasilApi`) and the ViaCEP search by UF, city and street.
+- `BrasilInterface.Govbr`: the gov.br login, for public bodies only: the login address (`authorization_url/1`) and who logged in (`exchange_code/2`). It takes `timeout` and `user_agent`, and the issuer in place of `base_url`. On Erlang/OTP 26 and older, [jose](https://hex.pm/packages/jose) needs a JSON library such as `jason` in your deps.
 
 Each function takes its options as a keyword list: `base_url`, `timeout` (milliseconds, default 10 000), `user_agent`. Unknown options are `invalid_argument`.
 
-Functions return `{:ok, value}` or `{:error, %BrasilInterface.Apis.Error{}}`. The `!` twins raise the error. Errors carry a `kind`: `network`, `timeout`, `not_found`, `rate_limited` (with `retry_after` in seconds), `upstream`, `invalid_argument` or `invalid_input`.
+Functions return `{:ok, value}` or `{:error, %BrasilInterface.Apis.Error{}}`. The `!` twins raise the error. Errors carry a `kind`: `network`, `timeout`, `not_found`, `rate_limited` (with `retry_after` in seconds), `auth`, `upstream`, `invalid_argument` or `invalid_input`.
 
-Requests use [Mint](https://hex.pm/packages/mint) over HTTP/1.1, one connection per request, with TLS peer verification against the OS trust store. Each try runs in a short-lived process that the call ends at its deadline; no pool or app starts. They never follow redirects, and retry at most twice (1 s, then 2 s) on network errors, timeouts, 502, 503 and 504.
+Requests use [Mint](https://hex.pm/packages/mint) over HTTP/1.1, one connection per request, with TLS peer verification against the OS trust store. Each try runs in a short-lived process that the call ends at its deadline; no pool starts. They never follow redirects, and retry at most twice (1 s, then 2 s) on network errors, timeouts, 502, 503 and 504. `Govbr` never retries.
 
 ```sh
 nix develop .#elixir -c make -C packages/elixir/apis ci

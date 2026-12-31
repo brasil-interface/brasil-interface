@@ -1,7 +1,7 @@
 # Copyright 2023-2026 Pietro Bondioli
 defmodule BrasilInterface.Apis.Http do
   @moduledoc false
-  # The GET client of every network function (C-NET-2 to C-NET-6): the URL and the options are checked
+  # The client of every network function (C-NET-2 to C-NET-6): the URL and the options are checked
   # here, the retries are here, and each try is `BrasilInterface.Apis.Transport.request/2`. Nothing here
   # calls a live service: the tests point `base_url` at a replay.
 
@@ -14,6 +14,8 @@ defmodule BrasilInterface.Apis.Http do
   # Longer timeouts are clamped: a timer takes a 32-bit count of milliseconds.
   @longest 2_147_483_647
   @waits [1000, 2000]
+  # DEC-340: a 2xx or 404 body is read up to this many bytes.
+  @max_body 32 * 1024 * 1024
   @retry_status [502, 503, 504]
   @declared [:base_url, :timeout, :user_agent]
 
@@ -41,7 +43,8 @@ defmodule BrasilInterface.Apis.Http do
            function: function,
            base_url: Regex.replace(~r{/\z}, base_url, ""),
            timeout: min(timeout, @longest),
-           user_agent: user_agent
+           user_agent: user_agent,
+           max_body: @max_body
          }}
 
       {field, rule, message} ->
