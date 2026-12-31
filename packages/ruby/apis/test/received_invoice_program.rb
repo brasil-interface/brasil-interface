@@ -2,7 +2,6 @@
 
 # A program that changes a setting of OpenSSL, then asks invented servers for the invoices of a company. Prints a line for
 # each server: its name, the outcome and the requests that came to it. Run by received_invoice_check_test.rb.
-require "brasil_interface/apis"
 require "json"
 require_relative "invented_certificates"
 require_relative "received_invoice_server"
@@ -32,6 +31,8 @@ when "callback" then defaults[:verify_callback] = ->(*) { true }
 when "version" then defaults.update(min_version: :TLS1_1, ciphers: "ALL:@SECLEVEL=0")
 when "store" then OpenSSL::SSL::SSLContext::DEFAULT_CERT_STORE.add_cert(stranger.first)
 end
+# After the change: a constant that the library reads when it loads would be the changed one.
+require "brasil_interface/apis"
 
 cases = JSON.parse(File.read(File.expand_path("../../../../spec/domains/receivedInvoice/cases.json", __dir__)))
 servers.each do |name, server|

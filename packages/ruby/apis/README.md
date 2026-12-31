@@ -21,7 +21,9 @@ parser that comes with Ruby, which reads the received invoices.
   company's own certificate and key, in PEM), `tax_id:`, `environment:` (`:production` or `:test`) and `state_code:`.
   Keep `last_nsu`, and when `has_more` is false wait one hour, or the service blocks the CNPJ. Nothing is retried.
   A change to `OpenSSL::SSL::VERIFY_PEER` or to the checks in `OpenSSL::SSL::SSLContext::DEFAULT_PARAMS` does not turn off
-  the check of the server; an authority that the program adds to `DEFAULT_CERT_STORE` or `DEFAULT_PARAMS` is still trusted.
+  the check of the server; an authority that the program adds to `DEFAULT_CERT_STORE` or `DEFAULT_PARAMS` is still trusted,
+  and the other settings of that store, such as its date, count too. A `debug_output` in
+  `Net::HTTP.default_configuration` prints the request with the CNPJ, but not the key.
 - Every error is `BrasilInterface::ApiError`, with `kind`, `function` and, for `rate_limited`,
   `retry_after` in seconds. Kinds follow the spec (`invalid_argument`, `invalid_input`, `not_found`,
   `rate_limited`, `auth`, `timeout`, `network`, `upstream`).
