@@ -127,6 +127,21 @@ public sealed class IcpCertificateTests
     }
 
     [Fact]
+    public void SizeOfAllIntermediatesIsLimitedBeforeTheCertificateIsRead()
+    {
+        var pems = Enumerable.Repeat(new string('x', 65_536), 8).ToList();
+        var ex = Assert.Throws<BrasilInterfaceCryptoException>(
+            () => IcpCertificate.Inspect("not-a-pem", new IcpCertificateOptions { IntermediatesPem = pems }));
+        Assert.Equal(CryptoErrorKind.InvalidInput, ex.Kind);
+        pems.Add("x");
+        ex = Assert.Throws<BrasilInterfaceCryptoException>(
+            () => IcpCertificate.Inspect("not-a-pem", new IcpCertificateOptions { IntermediatesPem = pems }));
+        Assert.Equal(CryptoErrorKind.InvalidArgument, ex.Kind);
+        Assert.Equal("icpCertificate.R1", ex.Rule);
+        Assert.Equal("intermediatesPem", ex.Field);
+    }
+
+    [Fact]
     public void RootOverThePemLimitIsHandledAsAMalformedOne()
     {
         var (caPem, leafPem) = MakeChain(

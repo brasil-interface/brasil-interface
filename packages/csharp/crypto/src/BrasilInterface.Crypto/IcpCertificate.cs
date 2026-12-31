@@ -93,6 +93,9 @@ public static partial class IcpCertificate
     /// <summary>icpCertificate.R1: the longest PEM text that is read.</summary>
     private const int MaxPemChars = 65_536;
 
+    /// <summary>icpCertificate.R1: the most characters all intermediates can have together.</summary>
+    private const int MaxIntermediatesChars = 524_288;
+
     private static readonly HashSet<string> WeakSigOids = new(StringComparer.Ordinal)
     {
         "1.2.840.113549.1.1.2", // md2WithRSAEncryption
@@ -121,6 +124,12 @@ public static partial class IcpCertificate
                 throw new BrasilInterfaceCryptoException(
                     CryptoErrorKind.InvalidArgument, "icpCertificate.inspect", "now must be YYYY-MM-DD", "C-SIG-10", "now");
             }
+        }
+
+        if (options?.IntermediatesPem?.Sum(pem => (long)pem.Length) > MaxIntermediatesChars)
+        {
+            throw new BrasilInterfaceCryptoException(
+                CryptoErrorKind.InvalidArgument, "icpCertificate.inspect", "IntermediatesPem too long", "icpCertificate.R1", "intermediatesPem");
         }
 
         X509Certificate2 cert;
