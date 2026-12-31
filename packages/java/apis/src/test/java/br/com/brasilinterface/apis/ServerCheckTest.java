@@ -73,7 +73,7 @@ class ServerCheckTest {
   }
 
   @Test
-  void makesAClientWithATrustStoreThatCannotBeRead(@TempDir Path folder) throws IOException {
+  void makesClientWithBrokenTrustStore(@TempDir Path folder) throws IOException {
     String name = "javax.net.ssl.trustStore";
     String before = System.getProperty(name);
     System.setProperty(name, Files.writeString(folder.resolve("broken"), "broken").toString());

@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { type AddressInfo, createServer as createTcpServer, type Server } from "node:net";
 import { brotliCompressSync, deflateRawSync, deflateSync, gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
+import { exchangeCode } from "../src/domains/govbr.js";
 import { type Client, clientOf, request } from "../src/http.js";
 
 const TEXT = "invented ".repeat(1000);
@@ -125,5 +126,22 @@ describe("a request with a secret", () => {
     const other = { ...client, baseUrl: client.baseUrl.replace("127.0.0.1", "127.0.0.2") };
     await expect(request(other, "/x", { secret: true })).rejects.toMatchObject({ kind: "network" });
     expect(await request(client, "/x", { secret: true })).toEqual({ status: 200, text: "{}" });
+  });
+
+  it("gives a documented error for a client secret that no server takes", async () => {
+    const { baseUrl: issuer } = await rawClient("HTTP/1.1 431 X\r\nContent-Length: 0\r\n\r\n");
+    const result = exchangeCode({
+      clientId: "test-client.example",
+      clientSecret: "é".repeat(200_000),
+      redirectUri: "https://app.example/back",
+      code: "invented-code",
+      state: "s",
+      expectedState: "s",
+      expectedNonce: "n",
+      codeVerifier: "invented-verifier-0123456789-0123456789-abcdef",
+      issuer,
+    });
+    // The server closes before it has read all, so its answer may be lost.
+    await expect(result).rejects.toMatchObject({ kind: expect.stringMatching("network|upstream") });
   });
 });
