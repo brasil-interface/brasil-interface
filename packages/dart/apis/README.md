@@ -19,7 +19,7 @@ final points = await bcb_sgs.getSeries(433, '2024-01-01', '2024-03-31');
 
 Every function takes the named options `baseUrl`, `timeout` (a `Duration`, default 10 s, covers the whole request, body included, for each try) and `userAgent` (default `brasil-interface/1.1.0`). A zero or negative timeout raises `invalid_argument`. One final `/` on `baseUrl` is dropped. `govbr` takes `issuer`, from a closed list, in place of `baseUrl`. `received_invoice` takes `baseUrl` only for a fake server, `https://127.0.0.1:<port>/`, together with `serverCaPem`.
 
-`govbr` and `received_invoice` do not use the `HttpOverrides` of the program, so one that takes every certificate does not expose the secret they send. The other clients do use them.
+`govbr` and `received_invoice` do not use the client of the program's `HttpOverrides` (`createHttpClient`), so one that takes every certificate does not expose the secret they send. `govbr` still uses the proxy of its `findProxyFromEnvironment`; `received_invoice` never uses a proxy. The other clients use both.
 
 In `received_invoice`, `timeout` covers the request and its reply, not the reading of the documents: that blocks the isolate, for some seconds with many large invoices. In an app with a screen, call it in another isolate (`Isolate.run`).
 

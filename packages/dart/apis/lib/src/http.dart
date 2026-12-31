@@ -249,7 +249,7 @@ typedef Post = ({Map<String, String> headers, String body});
 final class _NoOverrides extends HttpOverrides;
 
 /// Makes the client of a call that shows a secret: the one of the SDK. The
-/// [HttpOverrides] of the program are not used: one that takes every
+/// client of the program's [HttpOverrides] is not used: one that takes every
 /// certificate is common, and would give the secret to anyone. The tests
 /// replace it, so that none reaches a real address.
 HttpClient Function(SecurityContext? tls) ownClient =
