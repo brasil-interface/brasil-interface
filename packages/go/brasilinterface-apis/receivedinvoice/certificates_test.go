@@ -1,6 +1,7 @@
 package receivedinvoice_test
 
 import (
+	"bytes"
 	"crypto"
 	"crypto/aes"
 	"crypto/cipher"
@@ -18,6 +19,7 @@ import (
 	"math/big"
 	"net"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -145,18 +147,33 @@ var invented = sync.OnceValue(func() *authority {
 	a.serverRoot = issue("Invented Server CA", newECKey(), nil, "")
 	a.server = issue(localhost, newECKey(), a.serverRoot, localhost)
 	rsaKey := &issued{key: newRSAKey(2048)}
+	weak := issue(companyName, newRSAKey(1024), a.middle, "")
 	firstBytes := regexp.MustCompile(`(BEGIN CERTIFICATE-{5}\n).{20}`)
 	a.pems = map[string]string{
 		"root": a.root.pem(), "middle": a.middle.pem(), "company": a.company.pem(), "serverRoot": a.serverRoot.pem(),
 		"brokenMiddle": firstBytes.ReplaceAllString(a.middle.pem(), "${1}AAAA"),
 		"companyKey":   a.company.keyPem(), "strangerKey": a.stranger.keyPem(),
 		"companyKeyEncrypted": encryptedPem(a.company.key), "rsaKey": rsaKey.keyPem(),
+		"weak": weak.pem(), "weakKey": weak.keyPem(), "damaged": damaged(a.company, 4),
+		"badVersion": badVersion(a.company),
 	}
 	for name, text := range shared().PemTexts {
 		a.pems[name] = text
 	}
 	return a
 })
+
+// damaged is a certificate with another byte at i.
+func damaged(from *issued, i int) string {
+	der := slices.Clone(from.certificate.Raw)
+	der[i] ^= 1
+	return pemOf("CERTIFICATE", der)
+}
+
+func badVersion(from *issued) string {
+	der := bytes.Replace(from.certificate.Raw, []byte{0xa0, 3, 2, 1, 2}, []byte{0xa0, 3, 2, 1, 9}, 1)
+	return pemOf("CERTIFICATE", der)
+}
 
 // secrets are the texts no error shows: those of the cases, and a line of each key and certificate.
 func secrets() []string {

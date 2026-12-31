@@ -148,13 +148,6 @@ func TestADamagedCertificateIsABadArgument(t *testing.T) {
 	}
 }
 
-// damaged is a certificate with another byte at i.
-func damaged(from *issued, i int) string {
-	der := slices.Clone(from.certificate.Raw)
-	der[i] ^= 0xff
-	return pemOf("CERTIFICATE", der)
-}
-
 func wantBadArgument(t *testing.T, err error, names ...string) {
 	t.Helper()
 	var e *apis.Error
@@ -163,16 +156,12 @@ func wantBadArgument(t *testing.T, err error, names ...string) {
 	}
 }
 
-func TestACertificateOfABadVersionIsRefused(t *testing.T) {
+// The key is read in its turn, before the tax id, and not with its certificate at the end (receivedInvoice.R3).
+func TestAKeyThatCannotBeReadComesBeforeTheTaxId(t *testing.T) {
 	t.Parallel()
-	a := invented()
-	for name, from := range map[string]*issued{certificateName: a.company, rootName: a.serverRoot} {
-		der := bytes.Replace(from.certificate.Raw, []byte{0xa0, 3, 2, 1, 2}, []byte{0xa0, 3, 2, 1, 9}, 1)
-		change := fields{name: pemOf("CERTIFICATE", der)}
-		opts := merged(fields{addressName: "https://127.0.0.1:8443/"}, shared().Base["options"], change).options()
-		_, _, err := receivedinvoice.Prepared(context.Background(), listRequest(change), opts...)
-		wantFailure(t, err, &failure{Kind: "invalid_argument", Field: name})
-	}
+	request := listRequest(fields{keyName: encryptedPem(invented().company.key), "taxId": "bad"})
+	_, _, err := receivedinvoice.Prepared(context.Background(), request)
+	wantFailure(t, err, ruled("invalid_argument", ruleKey, keyName))
 }
 
 // The TLS of Go refuses an RSA key of fewer than 1024 bits. It is told before any request (receivedInvoice.R2).

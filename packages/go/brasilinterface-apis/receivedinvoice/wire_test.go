@@ -150,11 +150,11 @@ func TestRefusesAnAddressAroundAGoodOne(t *testing.T) {
 	wantFailure(t, err, ruled("invalid_argument", "receivedInvoice.R1", addressName))
 }
 
-// A small gzip of 512 MiB is read up to 1 MiB (receivedInvoice.R4).
+// A small gzip of 1 GiB is read up to 1 MiB (receivedInvoice.R4).
 func TestStopsAtAGzipBomb(t *testing.T) {
 	t.Parallel()
 	member := must(base64.StdEncoding.DecodeString(gzipped(strings.Repeat(" ", 1<<20))))
-	bomb := base64.StdEncoding.EncodeToString(bytes.Repeat(member, 512))
+	bomb := base64.StdEncoding.EncodeToString(bytes.Repeat(member, 1024))
 	f := start(t, saying(&replyRecipe{recipe: recipe{Text: "page"}, Documents: []document{{Content: &bomb}}}))
 	var before, after runtime.MemStats
 	runtime.ReadMemStats(&before)
@@ -164,7 +164,7 @@ func TestStopsAtAGzipBomb(t *testing.T) {
 	if err != nil || !ok || page.Documents[0].Type != receivedinvoice.TypeUnreadable || page.Documents[0].XML != nil {
 		t.Errorf("list = %+v, %v", page, err)
 	}
-	if used := after.TotalAlloc - before.TotalAlloc; used > 512<<20 { // the other tests are in it too
+	if used := after.TotalAlloc - before.TotalAlloc; used > 1<<30 { // the other tests at that time are in it too
 		t.Errorf("it took %d bytes", used)
 	}
 }

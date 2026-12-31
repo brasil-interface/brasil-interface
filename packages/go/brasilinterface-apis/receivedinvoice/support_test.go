@@ -61,6 +61,7 @@ type expected struct {
 type recipe struct {
 	Text    string
 	Replace [][2]string
+	Fill    []any
 	PadTo   int
 }
 
@@ -118,9 +119,12 @@ var shared = sync.OnceValue(func() *sharedCases {
 	return cases
 })
 
-// runs reports whether Go can pass what a case needs. The compiler refuses another type and a name out of a signature.
+// runs reports whether Go can do what a case needs. The compiler refuses another type and a name out of a signature,
+// and crypto/tls takes a key of 1024 bits: TestRefusesAWeakKey has a weaker one.
 func runs(c *argumentCase) bool {
-	return !slices.Contains(c.Needs, "wrongType") && !slices.Contains(c.Needs, "unknownName")
+	return !slices.ContainsFunc(c.Needs, func(need string) bool {
+		return need == "wrongType" || need == "unknownName" || need == "refusesWeakKey"
+	})
 }
 
 // merged is the maps one after the other; a later value wins.
@@ -231,6 +235,13 @@ func (r recipe) make() string {
 			panic("the text has no " + change[0])
 		}
 		text = strings.Replace(text, change[0], change[1], 1)
+	}
+	if len(r.Fill) == 3 { // the mark, the text and how many times
+		times, ok := r.Fill[2].(float64)
+		if !ok {
+			panic("fill has no number")
+		}
+		text = strings.Replace(text, fmt.Sprint(r.Fill[0]), strings.Repeat(fmt.Sprint(r.Fill[1]), int(times)), 1)
 	}
 	return text + strings.Repeat(" ", max(0, r.PadTo-len(text)))
 }
