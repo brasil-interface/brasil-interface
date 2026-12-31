@@ -46,6 +46,7 @@ List<Map<String, Object?>> _loadCases() {
       'camara',
       'cep.apis',
       'ibge',
+      'ibgeSidra',
       'ipeadata',
       'pncp',
       'senado',

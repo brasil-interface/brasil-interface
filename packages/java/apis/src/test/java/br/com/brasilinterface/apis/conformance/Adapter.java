@@ -4,11 +4,13 @@ import br.com.brasilinterface.apis.Boundary;
 import br.com.brasilinterface.apis.ClientOptions;
 import java.math.BigInteger;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
@@ -138,9 +140,14 @@ final class Adapter {
 
   /** The JSON object of a record argument, rejecting any undeclared key (C-OPT-1). */
   static Map<?, ?> object(String fn, List<?> args, int index, Class<?> type, String rule) {
-    Object value = args.get(index);
+    return object(fn, "query", args.get(index), type, rule);
+  }
+
+  /** The JSON object of the record {@code name}, rejecting any undeclared key (C-OPT-1). */
+  static Map<?, ?> object(
+      String fn, String name, @Nullable Object value, Class<?> type, String rule) {
     if (!(value instanceof Map<?, ?> map)) {
-      throw Boundary.invalid(fn, "query", rule, "query must be an object");
+      throw Boundary.invalid(fn, name, rule, name + " must be an object");
     }
     Set<String> allowed =
         Arrays.stream(type.getRecordComponents())
@@ -152,6 +159,23 @@ final class Adapter {
       }
     }
     return map;
+  }
+
+  /** An optional field of a record argument that lists records, each built by {@code reader}. */
+  static <T> Optional<List<T>> recordList(
+      Map<?, ?> json, String fn, String key, String rule, Function<Object, T> reader) {
+    Object value = json.get(key);
+    if (value == null) {
+      return Optional.empty();
+    }
+    if (!(value instanceof List<?> items)) {
+      throw Boundary.invalid(fn, key, rule, key + " must be a list");
+    }
+    List<T> out = new ArrayList<>(items.size());
+    for (Object item : items) {
+      out.add(reader.apply(item));
+    }
+    return Optional.of(out);
   }
 
   /** A required integer field of a record argument. */

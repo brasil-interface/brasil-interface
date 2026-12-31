@@ -42,6 +42,7 @@ mod email;
 mod gtin;
 mod iban;
 mod ibge;
+mod ibge_sidra;
 mod ibs_cbs;
 mod ie;
 mod ipeadata;
@@ -190,6 +191,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     gtin::DOMAINS,
     iban::DOMAINS,
     ibge::DOMAINS,
+    ibge_sidra::DOMAINS,
     ibs_cbs::DOMAINS,
     ie::DOMAINS,
     ipeadata::DOMAINS,
@@ -271,6 +273,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     gtin::COMMANDS,
     iban::COMMANDS,
     ibge::COMMANDS,
+    ibge_sidra::COMMANDS,
     ibs_cbs::COMMANDS,
     ie::COMMANDS,
     ipeadata::COMMANDS,
@@ -352,6 +355,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     gtin::MCP_MEMBERS,
     iban::MCP_MEMBERS,
     ibge::MCP_MEMBERS,
+    ibge_sidra::MCP_MEMBERS,
     ibs_cbs::MCP_MEMBERS,
     ie::MCP_MEMBERS,
     ipeadata::MCP_MEMBERS,
@@ -534,6 +538,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "gtin" => gtin::call(op, request),
         "iban" => iban::call(op, request),
         "ibge" => ibge::call(op, request),
+        "ibgeSidra" => ibge_sidra::call(op, request),
         "ibsCbs" => ibs_cbs::call(op, request),
         "ie" => ie::call(op, request),
         "ipeadata" => ipeadata::call(op, request),

@@ -291,14 +291,30 @@ def record_name(t: str) -> str | None:
     return name if name[0].isupper() else None
 
 
+def record_list_item(t: str) -> str | None:
+    """Return the record `optional<list<Record>>` holds, or None when `t` is not such a list."""
+    items = inner(inner(t, "optional") or "", "list")
+    return record_name(items) if items is not None else None
+
+
 def record_param(d: "Domain", record: str) -> Param:
-    """Return the parameter that takes a record: its name and its rules."""
+    """Return the parameter that takes a record, or takes the record holding a list of it: its name and its rules."""
     for f in d.functions:
         for p in f.params:
-            if record_name(p["type"]) == record and "rule" in p:
+            top = record_name(p["type"])
+            if top is None or "rule" not in p:
+                continue
+            if record in (top, *(record_list_item(t) for t in d.types.get(top, {}).values())):
                 return p
     msg = f"{d.id}: the record parameter {record} names no rule"
     raise SystemExit(msg)
+
+
+def record_arg(d: "Domain", record: str) -> str:
+    """Return the name an error gives to a record that is not an object: its parameter, or the list that holds it."""
+    p = record_param(d, record)
+    top = record_name(p["type"]) or ""
+    return next((k for k, t in d.types[top].items() if record_list_item(t) == record), p["name"])
 
 
 def record_rule(d: "Domain", record: str, field: str | None = None) -> str:

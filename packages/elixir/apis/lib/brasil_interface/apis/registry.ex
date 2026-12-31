@@ -18,6 +18,7 @@ defmodule BrasilInterface.Apis.Registry do
     "camara" => "Camara",
     "cep" => "Cep",
     "ibge" => "Ibge",
+    "ibgeSidra" => "IbgeSidra",
     "ipeadata" => "Ipeadata",
     "pncp" => "Pncp",
     "senado" => "Senado",

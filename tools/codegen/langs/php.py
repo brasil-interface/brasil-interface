@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from tools.codegen import model, names
 from tools.codegen.langs._php_records import record_extra_readers
 from tools.codegen.langs._php_tables import KEYED, group_lines, grouped, lit, table_lines
+from tools.codegen.langs._record_lists import has_record_list, php_record_list_reader
 
 
 @dataclass(frozen=True)
@@ -191,6 +192,9 @@ def record_lines(p: Package, d: model.Domain, record: str) -> list[str]:
         if opt is not None and opt.startswith("enum<"):
             ec = f"\\{p.ns}\\{names.pascal(name)}::class"
             rows.append(f"            {name}: {shared(p)}::optionalEnumField($fn, $given, '{name}', {ec}, '{fr}'),")
+        elif (item := model.record_list_item(t)) is not None:
+            read = f"static fn(mixed $item) => self::{names.camel(item)}($fn, '{name}', $item)"
+            rows.append(f"            {name}: {shared(p)}::optionalRecordList($fn, $given, '{name}', '{fr}', {read}),")
         else:
             rd = ("optional" if opt is not None else "required") + ("IntField" if "int" in (t, opt) else "Field")
             rows.append(f"            {name}: {shared(p)}::{rd}($fn, $given, '{name}', '{fr}'),")
@@ -276,6 +280,7 @@ def readers(p: Package, domains: list[model.Domain]) -> str:
         *(line for name in HELPERS if name in used for line in helper_lines(p, name)),
         *(record_field_readers(p, has_opt_int="optional<int>" in record_types) if records else []),
         *(record_extra_readers(p.ns, p.error, record_types) if records else []),
+        *(php_record_list_reader(f"\\{p.ns}\\{p.error}::badArgument") if has_record_list(domains) else []),
     ]
     return file(p, ["final class Readers", "{", *body])
 

@@ -38,6 +38,7 @@ import date
 import dfekey
 import focus
 import ibge
+import ibge_sidra
 import ipeadata
 import network
 import phone
@@ -495,6 +496,7 @@ NETWORK: dict[str, Callable[[dict[str, Any], dict[str, Any], network.Http], obje
     "tcu": tcu.answer,
     "pncp": pncp.answer,
     "tceSp": tce_sp.answer,
+    "ibgeSidra": ibge_sidra.answer,
 }
 
 

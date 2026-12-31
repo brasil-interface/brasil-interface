@@ -1,0 +1,27 @@
+module BrasilInterface
+  module IbgeSidra
+    FN: String
+    BASE_URL: String
+    MAX_CLASSIFICATIONS: Integer
+    HEADER_NC: String
+    HEADER_V: String
+    FILTER_KEYS: Array[String]
+    DIGITS: Regexp
+    TERRITORY: Regexp
+    VARIABLE: Regexp
+    PERIOD: Regexp
+    DECIMAL: Regexp
+    RANGE_CODE: Regexp
+    DIM_NAME: Regexp
+    SPECIAL_MARKS: Hash[String, String]
+
+    def self?.check_text: (String field, untyped value, Regexp pattern) -> String
+    def self?.check_classifications: (untyped raw) -> Array[[String, String]]
+    def self?.check_filter: (untyped item) -> [String, String]
+    def self?.req_str: (Hash[String, untyped] row, String key) -> String
+    def self?.opt_str: (Hash[String, untyped] row, String key) -> String?
+    def self?.classification_slots: (Hash[String, untyped] header) -> Array[[Integer, String]]
+    def self?.parse_body: (untyped body) -> Array[SidraValue]
+    def self?.parse_row: (untyped row, Array[[Integer, String]] slots) -> SidraValue
+  end
+end

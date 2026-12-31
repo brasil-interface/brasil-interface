@@ -25,6 +25,7 @@ const FILES = [
     "camara",
     "cep.apis",
     "ibge",
+    "ibgeSidra",
     "ipeadata",
     "pncp",
     "senado",
