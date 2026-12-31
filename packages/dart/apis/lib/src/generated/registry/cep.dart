@@ -37,7 +37,7 @@ final Map<String, Entry> cepEntries = {
     }
     final provider = cep.Provider.values.byName(providerName);
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = readText(a, 0);
     final result = await cep.getAddressInfo(
@@ -51,7 +51,7 @@ final Map<String, Entry> cepEntries = {
   },
   'cep.getInfoByAddress': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = readUf(a, 0);
     final arg1 = readText(a, 1);

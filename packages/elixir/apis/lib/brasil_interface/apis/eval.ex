@@ -28,6 +28,7 @@ defmodule BrasilInterface.Apis.Eval do
       {:ok, {call, params, spec}} -> run(id, call, params, request, spec)
     end
   rescue
+    e in Error -> error_reply(e)
     e -> %{"crash" => Exception.format(:error, e, __STACKTRACE__)}
   end
 

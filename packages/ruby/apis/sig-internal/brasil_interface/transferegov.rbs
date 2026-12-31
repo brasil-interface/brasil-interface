@@ -1,0 +1,23 @@
+module BrasilInterface
+  module Transferegov
+    private def self.check_query: (String fn, untyped query) -> [Integer?, String?, Integer]
+    private def check_query: (String fn, untyped query) -> [Integer?, String?, Integer]
+    private def self.whole_in: (String fn, String field, untyped value, Integer min, Integer max) -> Integer
+    private def whole_in: (String fn, String field, untyped value, Integer min, Integer max) -> Integer
+    private def self.normalize_cnpj: (String fn, untyped value) -> String
+    private def normalize_cnpj: (String fn, untyped value) -> String
+    private def self.row_of: (String fn, untyped raw, String number_key) -> ActionPlan
+    private def row_of: (String fn, untyped raw, String number_key) -> ActionPlan
+    private def self.count_of: (String fn, Apis::Item row, String name) -> Integer
+    private def count_of: (String fn, Apis::Item row, String name) -> Integer
+    BASE_URL: String
+    PATH: String
+    PAGE_SIZE: Integer
+    YEAR_MIN: Integer
+    YEAR_MAX: Integer
+    PAGE_MAX: Integer
+    COUNT_MAX: Integer
+    SELECT: String
+    FIELDS: Array[String]
+  end
+end

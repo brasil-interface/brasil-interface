@@ -105,7 +105,8 @@ public static partial class IcpCertificate
     private const int MaxIntermediatesChars = 524_288;
 
     /// <summary>Reads a certificate and checks its chain offline; revocation is not checked.</summary>
-    /// <remarks>On macOS a chain with an RSA-PSS signature is refused, as the system does not check it for .NET.</remarks>
+    /// <remarks>On macOS a chain with an RSA-PSS signature is refused, as the system does not check it for .NET.
+    /// On every system .NET also takes CAs from the certificate store of the machine: one there can make a good chain fail.</remarks>
     public static IcpCertificateInfo Inspect(string certPem, IcpCertificateOptions? options = null)
     {
         var purpose = options?.Purpose ?? CertificatePurpose.Any;
@@ -173,6 +174,10 @@ public static partial class IcpCertificate
     /// <summary>Reads every field that is returned. The result of the chain is filled in later.</summary>
     private static IcpCertificateInfo ReadInfo(X509Certificate2 cert)
     {
+        if (cert.Extensions.DistinctBy(e => e.Oid?.Value).Count() != cert.Extensions.Count)
+        {
+            throw new CryptographicException("an extension twice");
+        }
         var (kind, cpf, cnpj) = ExtractIcpHolder(cert);
         return new IcpCertificateInfo(
             Kind: kind,
@@ -251,6 +256,7 @@ public static partial class IcpCertificate
             foreach (var r in roots)
             {
                 chain.ChainPolicy.CustomTrustStore.Add(ReadPem(r));
+                ReadInfo(chain.ChainPolicy.CustomTrustStore[^1]);
             }
         }
         catch (Exception ex) when (IsMalformed(ex))

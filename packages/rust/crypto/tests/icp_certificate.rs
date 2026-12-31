@@ -234,6 +234,28 @@ fn deep_nesting_gives_invalid_input_or_a_result_on_a_small_stack() {
 }
 
 #[test]
+fn an_extension_that_cannot_be_read_does_not_pass_signing() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../spec/domains/icpCertificate/signing.json"
+    );
+    let doc: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let opts = Options {
+        intermediates_pem: vec![doc["ca"].as_str().unwrap().to_string()],
+        roots_pem: vec![doc["root"].as_str().unwrap().to_string()],
+        now: doc["now"].as_str().map(String::from),
+        purpose: Some(Purpose::Signing),
+    };
+    for (id, pem) in doc["refused"].as_object().unwrap() {
+        match inspect(pem.as_str().unwrap(), &opts) {
+            Err(err) => assert_eq!(err.kind, "invalid_input", "{id}"),
+            Ok(info) => assert!(!info.chain_valid, "{id}"),
+        }
+    }
+}
+
+#[test]
 fn the_roots_of_the_package_pass() {
     let opts = Options {
         now: Some("2026-06-01".to_string()),
@@ -245,7 +267,7 @@ fn the_roots_of_the_package_pass() {
 }
 
 #[test]
-fn root_over_the_pem_limit_is_ignored_as_a_malformed_one() {
+fn root_over_the_pem_limit_is_handled_as_a_malformed_one() {
     let (ca, leaf) = make_chain(
         "/CN=TEST-ONLY Holder of a long root",
         "20260101000000Z",
@@ -262,7 +284,7 @@ fn root_over_the_pem_limit_is_ignored_as_a_malformed_one() {
             ..Default::default()
         };
         let info = inspect(&leaf, &opts).unwrap();
-        assert_eq!(info.failure_reason.as_deref(), Some("unknown_root"));
+        assert_eq!(info.failure_reason.as_deref(), Some("invalid_chain"));
     }
 }
 

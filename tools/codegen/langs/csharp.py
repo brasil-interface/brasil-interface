@@ -109,7 +109,8 @@ def argument(d: model.Domain, x: model.Param, i: int) -> str:
     """Return the expression that reads argument i. A uf that is not text gives the rule of its domain (DEC-333)."""
     record = model.record_name(x["type"])
     if record is not None:
-        return f'Args.Record<{record}>(r, {i}, "{model.record_rule(d, record)}")'
+        own = "".join(f', ("{k}", "{rule}")' for k, rule in x.get("fieldRules", {}).items())
+        return f'Args.Record<{record}>(r, {i}, "{model.record_rule(d, record)}"{own})'
     if (rule := model.list_rule(x)) is not None:
         return f'Args.Texts(r, {i}, "{x["name"]}", "{rule}")'
     if x["name"] == "uf":

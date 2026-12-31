@@ -82,7 +82,7 @@ Map<String, Object?> _jsonDcaEntry(siconfi.DcaEntry r) => {
 };
 
 siconfi.RreoQuery _rreoQuery(Object? value, String fn) {
-  final r = readRecord(value, fn, 'siconfi.R4');
+  final r = readRecord(value, fn, 'query', 'siconfi.R4');
   const keys = ['annex', 'entityCode', 'period', 'statementType', 'year'];
   for (final key in r.keys) {
     if (!keys.contains(key)) {
@@ -105,7 +105,7 @@ siconfi.RreoQuery _rreoQuery(Object? value, String fn) {
 }
 
 siconfi.RgfQuery _rgfQuery(Object? value, String fn) {
-  final r = readRecord(value, fn, 'siconfi.R5');
+  final r = readRecord(value, fn, 'query', 'siconfi.R5');
   const keys = [
     'annex',
     'entityCode',
@@ -144,7 +144,7 @@ siconfi.RgfQuery _rgfQuery(Object? value, String fn) {
 }
 
 siconfi.DcaQuery _dcaQuery(Object? value, String fn) {
-  final r = readRecord(value, fn, 'siconfi.R6');
+  final r = readRecord(value, fn, 'query', 'siconfi.R6');
   const keys = ['annex', 'entityCode', 'year'];
   for (final key in r.keys) {
     if (!keys.contains(key)) {
@@ -162,7 +162,7 @@ siconfi.DcaQuery _dcaQuery(Object? value, String fn) {
 final Map<String, Entry> siconfiEntries = {
   'siconfi.listEntities': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final result = await siconfi.listEntities(
       baseUrl: baseUrl,
@@ -173,7 +173,7 @@ final Map<String, Entry> siconfiEntries = {
   },
   'siconfi.getRreo': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = _rreoQuery(a[0], 'siconfi.getRreo');
     final result = await siconfi.getRreo(
@@ -186,7 +186,7 @@ final Map<String, Entry> siconfiEntries = {
   },
   'siconfi.getRgf': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = _rgfQuery(a[0], 'siconfi.getRgf');
     final result = await siconfi.getRgf(
@@ -199,7 +199,7 @@ final Map<String, Entry> siconfiEntries = {
   },
   'siconfi.getDca': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = _dcaQuery(a[0], 'siconfi.getDca');
     final result = await siconfi.getDca(

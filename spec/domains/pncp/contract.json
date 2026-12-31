@@ -1,0 +1,1202 @@
+{
+  "$schema": "../../../spec/schema/contract.schema.json",
+  "domain": "pncp",
+  "status": "draft",
+  "specVersion": "0.1.0",
+  "title": {
+    "pt-BR": "PNCP (Portal Nacional de Contratações Públicas)",
+    "en": "PNCP (National Public Procurement Portal)"
+  },
+  "summary": {
+    "pt-BR": "Contratações públicas por data de publicação e órgãos públicos por CNPJ da API pública do PNCP. Cliente de rede (apis): sem chave.",
+    "en": "Public procurement notices by publication date and government organs by CNPJ from the public PNCP API. Network client (apis): no key."
+  },
+  "types": {
+    "TenderQuery": {
+      "startDate": "date",
+      "endDate": "date",
+      "modality": "int",
+      "page": "optional<int>"
+    },
+    "Tender": {
+      "controlNumber": "string",
+      "purchaseNumber": "string",
+      "year": "int",
+      "process": "optional<string>",
+      "organCnpj": "string",
+      "organName": "string",
+      "unitName": "string",
+      "municipality": "string",
+      "uf": "string",
+      "modalityId": "int",
+      "modalityName": "string",
+      "status": "string",
+      "description": "string",
+      "estimatedTotal": "optional<decimal>",
+      "publishedAt": "string"
+    },
+    "TenderPage": {
+      "items": "list<record<Tender>>",
+      "hasMore": "bool"
+    },
+    "Organ": {
+      "cnpj": "string",
+      "legalName": "string",
+      "tradeName": "optional<string>",
+      "legalNatureCode": "optional<string>",
+      "legalNature": "optional<string>",
+      "sphere": "optional<string>",
+      "power": "optional<string>",
+      "status": "optional<string>",
+      "active": "bool",
+      "validated": "bool"
+    }
+  },
+  "rules": [
+    {
+      "id": "pncp.R1",
+      "text": {
+        "pt-BR": "Os clientes acessam a API pública do PNCP em `{baseUrl}` (padrão `https://pncp.gov.br`), sem chave. A descoberta dos endpoints usou `github.com/Mcp-Brasil/mcp-brasil` (MIT) como referência, sem cópia de código; URLs, parâmetros e campos foram verificados nas especificações OpenAPI oficiais e na API ao vivo (DEC-550). Contratos, adjudicações, fornecedores, CPF, `usuarioNome` e URLs de origem/processo ficam fora do escopo (DEC-551).",
+        "en": "Clients call the public PNCP API at `{baseUrl}` (default `https://pncp.gov.br`), with no key. Endpoint discovery used `github.com/Mcp-Brasil/mcp-brasil` (MIT) as a reference only, with no code copied; URLs, parameters and fields were verified against the official OpenAPI specs and live API (DEC-550). Contracts, awards, suppliers, CPFs, `usuarioNome`, and raw source/process URLs are excluded (DEC-551)."
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "pncp-consulta-openapi",
+          "locator": "paths",
+          "status": "read"
+        },
+        {
+          "id": "pncp-pncp-openapi",
+          "locator": "paths",
+          "status": "read"
+        },
+        {
+          "id": "mcp-brasil-pncp",
+          "locator": "discovery only",
+          "status": "cited"
+        }
+      ]
+    },
+    {
+      "id": "pncp.R2",
+      "text": {
+        "pt-BR": "`query` de `listTenders` é um objeto com apenas `startDate`, `endDate`, `modality` e `page` opcional; objeto inválido ou chave desconhecida gera `invalid_argument`. Campos obrigatórios ausentes ou com tipo errado (`startDate`/`endDate` não texto, `modality` não inteiro ou booleano, `page` presente e não inteiro/booleano) geram `invalid_argument` com o nome do campo. `startDate` e `endDate` são datas ISO (`YYYY-MM-DD`, C-SIG-10); texto que não é data real gera `invalid_input` (campo `startDate` ou `endDate`). `startDate > endDate` gera `invalid_argument` (campo `endDate`). `modality` deve ser inteiro entre 1 e 9999; fora disso gera `invalid_argument` (campo `modality`). `page` ausente ou nulo vale `1`; deve ser inteiro entre 1 e `2^53 - 1`, senão `invalid_argument` (campo `page`) (DEC-552).",
+        "en": "`query` in `listTenders` is an object with only `startDate`, `endDate`, `modality` and optional `page`; a non-object or unknown key raises `invalid_argument`. Missing or wrong-typed fields (`startDate`/`endDate` not text, `modality` not an integer or boolean, present non-null `page` not an integer or boolean) raise `invalid_argument` naming the field. `startDate` and `endDate` are ISO dates (`YYYY-MM-DD`, C-SIG-10); a text that is not a real date raises `invalid_input` (field `startDate` or `endDate`). `startDate > endDate` raises `invalid_argument` (field `endDate`). `modality` must be an integer in `[1, 9999]`, else `invalid_argument` (field `modality`). Missing or null `page` defaults to `1`; it must be an integer in `[1, 2^53 - 1]`, else `invalid_argument` (field `page`) (DEC-552)."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "pncp-consulta-openapi",
+          "locator": "/v1/contratacoes/publicacao parameters",
+          "status": "read"
+        },
+        {
+          "id": "pncp-api-live",
+          "locator": "2026-12-30",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "pncp.R3",
+      "text": {
+        "pt-BR": "`listTenders` faz um GET a `{baseUrl}/api/consulta/v1/contratacoes/publicacao` com query `dataInicial={YYYYMMDD}&dataFinal={YYYYMMDD}&codigoModalidadeContratacao={modality}&pagina={page}&tamanhoPagina=10`. O tamanho de página 10 é o mínimo aceito pela API ao vivo (`5` retorna HTTP 400) (DEC-552).",
+        "en": "`listTenders` sends GET `{baseUrl}/api/consulta/v1/contratacoes/publicacao` with query `dataInicial={YYYYMMDD}&dataFinal={YYYYMMDD}&codigoModalidadeContratacao={modality}&pagina={page}&tamanhoPagina=10`. Page size 10 is the minimum accepted by the live API (`5` returns HTTP 400) (DEC-552)."
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "pncp-consulta-openapi",
+          "locator": "/v1/contratacoes/publicacao",
+          "status": "read"
+        },
+        {
+          "id": "pncp-api-live",
+          "locator": "tamanhoPagina=5 -> 400",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "pncp.R4",
+      "text": {
+        "pt-BR": "Na resposta de `listTenders`, HTTP 204 (corpo vazio) retorna `TenderPage { items: [], hasMore: false }` (DEC-553). HTTP 200 exige um objeto JSON com `data` (lista de contratações; lista vazia dá `items: []`). `hasMore` é `paginasRestantes > 0` quando `paginasRestantes` está presente (inteiro >= 0, não booleano); se ausente, `numeroPagina < totalPaginas` (ambos inteiros >= 0, não booleanos); fora disso gera `upstream`. Cada item vira `Tender`: `controlNumber` (`numeroControlePNCP`), `purchaseNumber` (`numeroCompra`), `year` (`anoCompra`, inteiro >= 0), `process` (`processo`, texto opcional), `organCnpj` (`orgaoEntidade.cnpj`), `organName` (`orgaoEntidade.razaoSocial`), `unitName` (`unidadeOrgao.nomeUnidade`), `municipality` (`unidadeOrgao.municipioNome`), `uf` (`unidadeOrgao.ufSigla`), `modalityId` (`modalidadeId`, inteiro >= 0), `modalityName` (`modalidadeNome`), `status` (`situacaoCompraNome`), `description` (`objetoCompra`), `estimatedTotal` (`valorTotalEstimado`, decimal opcional: texto do número JSON sem zeros à direita na fração nem ponto final; expoente gera `upstream`) e `publishedAt` (`dataPublicacaoPncp`). Chave obrigatória ausente ou tipo errado gera `upstream`. A ordem do serviço é mantida.",
+        "en": "For `listTenders`, HTTP 204 (empty body) returns `TenderPage { items: [], hasMore: false }` (DEC-553). HTTP 200 requires a JSON object with `data` (list of tenders; empty list gives `items: []`). `hasMore` is `paginasRestantes > 0` when `paginasRestantes` is present (integer >= 0, not bool); when absent, `numeroPagina < totalPaginas` (both integers >= 0, not bool); otherwise `upstream`. Each item maps to `Tender`: `controlNumber` (`numeroControlePNCP`), `purchaseNumber` (`numeroCompra`), `year` (`anoCompra`, integer >= 0), `process` (`processo`, optional text), `organCnpj` (`orgaoEntidade.cnpj`), `organName` (`orgaoEntidade.razaoSocial`), `unitName` (`unidadeOrgao.nomeUnidade`), `municipality` (`unidadeOrgao.municipioNome`), `uf` (`unidadeOrgao.ufSigla`), `modalityId` (`modalidadeId`, integer >= 0), `modalityName` (`modalidadeNome`), `status` (`situacaoCompraNome`), `description` (`objetoCompra`), `estimatedTotal` (`valorTotalEstimado`, optional decimal: JSON number text with no trailing fraction zeros or trailing dot; exponent raises `upstream`) and `publishedAt` (`dataPublicacaoPncp`). Missing required keys or wrong types raise `upstream`. Service order is kept."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "pncp-consulta-openapi",
+          "locator": "PaginaRetornoRecuperarCompraPublicacaoDTO",
+          "status": "read"
+        },
+        {
+          "id": "pncp-api-live",
+          "locator": "2026-12-30",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "pncp.R5",
+      "text": {
+        "pt-BR": "`cnpj` de `getOrgan` é um texto (C-NORM-1; outro valor ou surrogate isolado gera `invalid_input`, campo `cnpj`). Mais de 256 pontos de código antes de `trim` gera `invalid_argument` (campo `cnpj`, C-NORM-8). Tira espaços das pontas (C-NORM-2) e remove `.`, `/`, `-` e espaços ASCII (C-NORM-3). Letras minúsculas ASCII (`a`-`z`) são dobradas para maiúsculas (`A`-`Z`, C-NORM-5, DEC-13, `cnpj.R3`). Deve sobrar exatamente 14 caracteres: 12 em `0`-`9`/`A`-`Z` seguidos de 2 dígitos `0`-`9` (`cnpj.R1`, DEC-554); caracteres fora do ASCII, letras nos DVs ou outro tamanho geram `invalid_argument` (campo `cnpj`) antes de qualquer requisição. A biblioteca não verifica dígitos verificadores localmente (C-SIG-2); HTTP 400 da API gera `invalid_input`.",
+        "en": "`cnpj` in `getOrgan` is a string (C-NORM-1; non-string or lone surrogate raises `invalid_input`, field `cnpj`). More than 256 code points before trim raises `invalid_argument` (field `cnpj`, C-NORM-8). Trim (C-NORM-2) and remove `.`, `/`, `-` and ASCII spaces (C-NORM-3). Fold ASCII lowercase (`a`-`z`) to uppercase (`A`-`Z`, C-NORM-5, DEC-13, `cnpj.R3`). Exactly 14 characters must remain: 12 in `0`-`9`/`A`-`Z` followed by 2 digits `0`-`9` (`cnpj.R1`, DEC-554); non-ASCII characters, letters in the check-digit positions, or any other length raise `invalid_argument` (field `cnpj`) before any request. The library does not verify check digits locally (C-SIG-2); HTTP 400 from the API raises `invalid_input`."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "pncp.R6",
+      "text": {
+        "pt-BR": "`getOrgan` faz um GET a `{baseUrl}/api/pncp/v1/orgaos/{cnpj}`. HTTP 404 retorna `none` (C-NULL-1). HTTP 400 gera `invalid_input`. HTTP 200 exige um objeto JSON convertido em `Organ`: `cnpj` (`cnpj`), `legalName` (`razaoSocial`), `tradeName` (`nomeFantasia`, texto opcional), `legalNatureCode` (`codigoNaturezaJuridica`, texto opcional), `legalNature` (`descricaoNaturezaJuridica`, texto opcional), `sphere` (`esferaId`, texto opcional), `power` (`poderId`, texto opcional), `status` (`situacaoCadastral`, texto opcional), `active` (`statusAtivo`, booleano) e `validated` (`validado`, booleano). Chave obrigatória ausente ou tipo errado gera `upstream`.",
+        "en": "`getOrgan` sends GET `{baseUrl}/api/pncp/v1/orgaos/{cnpj}`. HTTP 404 returns `none` (C-NULL-1). HTTP 400 raises `invalid_input`. HTTP 200 requires a JSON object mapped to `Organ`: `cnpj` (`cnpj`), `legalName` (`razaoSocial`), `tradeName` (`nomeFantasia`, optional text), `legalNatureCode` (`codigoNaturezaJuridica`, optional text), `legalNature` (`descricaoNaturezaJuridica`, optional text), `sphere` (`esferaId`, optional text), `power` (`poderId`, optional text), `status` (`situacaoCadastral`, optional text), `active` (`statusAtivo`, bool) and `validated` (`validado`, bool). Missing required keys or wrong types raise `upstream`."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "pncp-pncp-openapi",
+          "locator": "OrgaoConsultaDTO",
+          "status": "read"
+        },
+        {
+          "id": "pncp-api-live",
+          "locator": "2026-12-30",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "pncp.R7",
+      "text": {
+        "pt-BR": "Erros (C-ERR-2): falha de conexão ou DNS gera `network`; tempo esgotado gera `timeout`; 429 gera `rate_limited` com `retryAfter` do cabeçalho `Retry-After`; `getOrgan` retorna `none` em 404 e gera `invalid_input` em 400; `listTenders` gera `not_found` em 404; 3xx (nunca seguido, C-NET-6), 5xx, qualquer outro status e corpo fora da forma geram `upstream`.",
+        "en": "Errors (C-ERR-2): connection or DNS failure raises `network`; timeout raises `timeout`; 429 raises `rate_limited` with `retryAfter` from `Retry-After`; `getOrgan` returns `none` on 404 and raises `invalid_input` on 400; `listTenders` raises `not_found` on 404; 3xx (never followed, C-NET-6), 5xx, any other status and malformed bodies raise `upstream`."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "pncp.R8",
+      "text": {
+        "pt-BR": "GET tenta de novo no máximo 2 vezes, só em `network`, `timeout`, 502, 503 e 504, esperando 1 s e depois 2 s (C-NET-3). Opções (C-NET-2, C-OPT-1): `baseUrl` (padrão `https://pncp.gov.br`), `timeout` (padrão 10 s) e `userAgent` (padrão `brasil-interface/<version>`). Opção desconhecida ou valor ruim gera `invalid_argument` antes de qualquer requisição.",
+        "en": "GET retries at most 2 times on `network`, `timeout`, 502, 503 and 504, waiting 1 s then 2 s (C-NET-3). Options (C-NET-2, C-OPT-1): `baseUrl` (default `https://pncp.gov.br`), `timeout` (default 10 s) and `userAgent` (default `brasil-interface/<version>`). Unknown option or bad value raises `invalid_argument` before any request."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "pncp.R9",
+      "text": {
+        "pt-BR": "Ordem de checagem (C-SIG-12): opções primeiro, depois o argumento (`query` em `listTenders` na ordem `startDate`, `endDate`, `modality`, `page`, e por fim `startDate <= endDate`; `cnpj` em `getOrgan`). A primeira falha decide o erro.",
+        "en": "Check order (C-SIG-12): options first, then the argument (`query` in `listTenders` in field order `startDate`, `endDate`, `modality`, `page`, then `startDate <= endDate`; `cnpj` in `getOrgan`). First failure decides the error."
+      },
+      "provenance": "convention",
+      "sources": []
+    }
+  ],
+  "functions": {
+    "listTenders": {
+      "kind": "network",
+      "summary": {
+        "pt-BR": "Lista uma página de contratações públicas publicadas no PNCP.",
+        "en": "Lists one page of public procurement notices published on PNCP."
+      },
+      "params": [
+        {
+          "name": "query",
+          "type": "record<TenderQuery>",
+          "rule": "pncp.R2"
+        }
+      ],
+      "options": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "default": "https://pncp.gov.br",
+          "rule": "pncp.R8"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "default": 10,
+          "rule": "pncp.R8"
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "default": "brasil-interface/<version>",
+          "rule": "pncp.R8"
+        }
+      ],
+      "returns": {
+        "type": "record<TenderPage>"
+      },
+      "rules": [
+        "pncp.R1",
+        "pncp.R2",
+        "pncp.R3",
+        "pncp.R4",
+        "pncp.R7",
+        "pncp.R8",
+        "pncp.R9"
+      ],
+      "errors": [
+        "invalid_argument",
+        "invalid_input",
+        "network",
+        "timeout",
+        "not_found",
+        "rate_limited",
+        "upstream"
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{baseUrl}/api/consulta/v1/contratacoes/publicacao",
+        "query": {
+          "dataInicial": "{startDate, yyyyMMdd}",
+          "dataFinal": "{endDate, yyyyMMdd}",
+          "codigoModalidadeContratacao": "{modality}",
+          "pagina": "{page}",
+          "tamanhoPagina": "10"
+        }
+      },
+      "response": {
+        "fields": {
+          "items": "list of Tender mapped from `data`",
+          "hasMore": "true when paginasRestantes > 0 (or numeroPagina < totalPaginas)"
+        }
+      }
+    },
+    "getOrgan": {
+      "kind": "network",
+      "summary": {
+        "pt-BR": "Consulta os dados públicos de um órgão pelo CNPJ no PNCP, ou none quando não cadastrado.",
+        "en": "Looks up public metadata for a government organ by CNPJ on PNCP, or none when not registered."
+      },
+      "params": [
+        {
+          "name": "cnpj",
+          "type": "string"
+        }
+      ],
+      "options": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "default": "https://pncp.gov.br",
+          "rule": "pncp.R8"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "default": 10,
+          "rule": "pncp.R8"
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "default": "brasil-interface/<version>",
+          "rule": "pncp.R8"
+        }
+      ],
+      "returns": {
+        "type": "optional<record<Organ>>"
+      },
+      "rules": [
+        "pncp.R1",
+        "pncp.R5",
+        "pncp.R6",
+        "pncp.R7",
+        "pncp.R8",
+        "pncp.R9"
+      ],
+      "errors": [
+        "invalid_argument",
+        "invalid_input",
+        "network",
+        "timeout",
+        "rate_limited",
+        "upstream"
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{baseUrl}/api/pncp/v1/orgaos/{cnpj}"
+      },
+      "response": {
+        "noResult": "HTTP 404 returns none (R6).",
+        "fields": {
+          "cnpj": "cnpj",
+          "legalName": "razaoSocial",
+          "tradeName": "nomeFantasia (optional)",
+          "legalNatureCode": "codigoNaturezaJuridica (optional)",
+          "legalNature": "descricaoNaturezaJuridica (optional)",
+          "sphere": "esferaId (optional)",
+          "power": "poderId (optional)",
+          "status": "situacaoCadastral (optional)",
+          "active": "statusAtivo",
+          "validated": "validado"
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "pncp.listTenders.0001",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 6
+        }
+      ],
+      "options": {},
+      "fixture": "tenders-page1",
+      "expect": {
+        "returns": {
+          "items": [
+            {
+              "controlNumber": "11222333000181-1-000001/2026",
+              "purchaseNumber": "PE-001",
+              "year": 2026,
+              "process": "PROC-001/2026",
+              "organCnpj": "11222333000181",
+              "organName": "PREFEITURA EXEMPLO",
+              "unitName": "SECRETARIA EXEMPLO DE COMPRAS",
+              "municipality": "Vila Exemplo",
+              "uf": "SP",
+              "modalityId": 6,
+              "modalityName": "Pregão - Eletrônico",
+              "status": "Divulgada no PNCP",
+              "description": "Aquisição de material de escritório.",
+              "estimatedTotal": "125000.5",
+              "publishedAt": "2026-12-01T09:00:00"
+            },
+            {
+              "controlNumber": "11444777000161-1-000002/2026",
+              "purchaseNumber": "PE-002",
+              "year": 2026,
+              "process": null,
+              "organCnpj": "11444777000161",
+              "organName": "AUTARQUIA MODELO",
+              "unitName": "DEPARTAMENTO DE LOGISTICA",
+              "municipality": "Cidade Modelo",
+              "uf": "MG",
+              "modalityId": 6,
+              "modalityName": "Pregão - Eletrônico",
+              "status": "Divulgada no PNCP",
+              "description": "Serviços de manutenção predial.",
+              "estimatedTotal": null,
+              "publishedAt": "2026-12-02T14:30:00"
+            }
+          ],
+          "hasMore": true
+        }
+      },
+      "tags": [
+        "happy"
+      ],
+      "rules": [
+        "pncp.R1",
+        "pncp.R2",
+        "pncp.R3",
+        "pncp.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R1"
+      }
+    },
+    {
+      "id": "pncp.listTenders.0002",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 6,
+          "page": 3
+        }
+      ],
+      "options": {},
+      "fixture": "tenders-last-page",
+      "expect": {
+        "returns": {
+          "items": [
+            {
+              "controlNumber": "11222333000181-1-000003/2026",
+              "purchaseNumber": "PE-003",
+              "year": 2026,
+              "process": "PROC-003/2026",
+              "organCnpj": "11222333000181",
+              "organName": "PREFEITURA EXEMPLO",
+              "unitName": "SECRETARIA EXEMPLO DE SAUDE",
+              "municipality": "Vila Exemplo",
+              "uf": "SP",
+              "modalityId": 6,
+              "modalityName": "Pregão - Eletrônico",
+              "status": "Divulgada no PNCP",
+              "description": "Aquisição de equipamentos laboratoriais.",
+              "estimatedTotal": "80000",
+              "publishedAt": "2026-12-02T22:10:00"
+            }
+          ],
+          "hasMore": false
+        }
+      },
+      "tags": [
+        "happy",
+        "pagination"
+      ],
+      "rules": [
+        "pncp.R2",
+        "pncp.R3",
+        "pncp.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R2"
+      }
+    },
+    {
+      "id": "pncp.listTenders.0003",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2099-01-01",
+          "endDate": "2099-01-02",
+          "modality": 6
+        }
+      ],
+      "options": {},
+      "fixture": "tenders-empty-204",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "tags": [
+        "edge",
+        "empty"
+      ],
+      "rules": [
+        "pncp.R2",
+        "pncp.R3",
+        "pncp.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R2"
+      }
+    },
+    {
+      "id": "pncp.listTenders.0004",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-01",
+          "modality": 8
+        }
+      ],
+      "options": {},
+      "fixture": "tenders-empty-200",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "tags": [
+        "edge",
+        "empty"
+      ],
+      "rules": [
+        "pncp.R2",
+        "pncp.R3",
+        "pncp.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R2"
+      }
+    },
+    {
+      "id": "pncp.listTenders.0005",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 6
+        }
+      ],
+      "options": {},
+      "fixture": "tenders-fallback-hasmore",
+      "expect": {
+        "returns": {
+          "items": [
+            {
+              "controlNumber": "11222333000181-1-000010/2026",
+              "purchaseNumber": "PE-010",
+              "year": 2026,
+              "process": "PROC-010/2026",
+              "organCnpj": "11222333000181",
+              "organName": "PREFEITURA EXEMPLO",
+              "unitName": "SECRETARIA EXEMPLO",
+              "municipality": "Vila Exemplo",
+              "uf": "SP",
+              "modalityId": 6,
+              "modalityName": "Pregão - Eletrônico",
+              "status": "Divulgada no PNCP",
+              "description": "Serviços de limpeza.",
+              "estimatedTotal": "50000.25",
+              "publishedAt": "2026-12-01T10:00:00"
+            }
+          ],
+          "hasMore": true
+        }
+      },
+      "tags": [
+        "edge",
+        "pagination"
+      ],
+      "rules": [
+        "pncp.R2",
+        "pncp.R3",
+        "pncp.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R2"
+      }
+    },
+    {
+      "id": "pncp.listTenders.0006",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 999
+        }
+      ],
+      "options": {},
+      "fixture": "tenders-404",
+      "expect": {
+        "error": {
+          "kind": "not_found",
+          "rule": "pncp.R7"
+        }
+      },
+      "tags": [
+        "error"
+      ],
+      "rules": [
+        "pncp.R3",
+        "pncp.R7"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R7"
+      }
+    },
+    {
+      "id": "pncp.listTenders.0007",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 6
+        }
+      ],
+      "options": {},
+      "fixture": "tenders-bad-shape",
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "tags": [
+        "error"
+      ],
+      "rules": [
+        "pncp.R2",
+        "pncp.R3",
+        "pncp.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R2"
+      }
+    },
+    {
+      "id": "pncp.listTenders.0008",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-05",
+          "endDate": "2026-12-01",
+          "modality": 6
+        }
+      ],
+      "options": {},
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "pncp.R2",
+          "field": "endDate"
+        }
+      },
+      "tags": [
+        "error",
+        "input"
+      ],
+      "rules": [
+        "pncp.R2",
+        "pncp.R3",
+        "pncp.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R2"
+      }
+    },
+    {
+      "id": "pncp.listTenders.0009",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-02-30",
+          "endDate": "2026-03-01",
+          "modality": 6
+        }
+      ],
+      "options": {},
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "pncp.R2",
+          "field": "startDate"
+        }
+      },
+      "tags": [
+        "error",
+        "input"
+      ],
+      "rules": [
+        "pncp.R2",
+        "pncp.R3",
+        "pncp.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R2"
+      }
+    },
+    {
+      "id": "pncp.listTenders.0010",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 0
+        }
+      ],
+      "options": {},
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "pncp.R2",
+          "field": "modality"
+        }
+      },
+      "tags": [
+        "error",
+        "input"
+      ],
+      "rules": [
+        "pncp.R2",
+        "pncp.R3",
+        "pncp.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R2"
+      }
+    },
+    {
+      "id": "pncp.listTenders.0011",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 6,
+          "page": 0
+        }
+      ],
+      "options": {},
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "pncp.R2",
+          "field": "page"
+        }
+      },
+      "tags": [
+        "error",
+        "input"
+      ],
+      "rules": [
+        "pncp.R2",
+        "pncp.R3",
+        "pncp.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R2"
+      }
+    },
+    {
+      "id": "pncp.listTenders.0012",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 6,
+          "extra": 1
+        }
+      ],
+      "options": {},
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-1",
+          "field": "extra"
+        }
+      },
+      "tags": [
+        "error",
+        "input"
+      ],
+      "rules": [
+        "pncp.R2",
+        "pncp.R3",
+        "pncp.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R2"
+      }
+    },
+    {
+      "id": "pncp.listTenders.0013",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 6
+        }
+      ],
+      "options": {
+        "baseUrl": "not-a-url"
+      },
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-NET-2",
+          "field": "baseUrl"
+        }
+      },
+      "tags": [
+        "error",
+        "option"
+      ],
+      "rules": [
+        "pncp.R2",
+        "pncp.R8",
+        "pncp.R9"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R2"
+      }
+    },
+    {
+      "id": "pncp.listTenders.0014",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 6
+        }
+      ],
+      "options": {},
+      "fixture": "tenders-strips-pii",
+      "expect": {
+        "returns": {
+          "items": [
+            {
+              "controlNumber": "11222333000181-1-000099/2026",
+              "purchaseNumber": "PE-099",
+              "year": 2026,
+              "process": "PROC-099/2026",
+              "organCnpj": "11222333000181",
+              "organName": "PREFEITURA EXEMPLO",
+              "unitName": "SECRETARIA EXEMPLO DE COMPRAS",
+              "municipality": "Vila Exemplo",
+              "uf": "SP",
+              "modalityId": 6,
+              "modalityName": "Pregão - Eletrônico",
+              "status": "Divulgada no PNCP",
+              "description": "Material de expediente.",
+              "estimatedTotal": "1000.5",
+              "publishedAt": "2026-12-01T12:00:00"
+            }
+          ],
+          "hasMore": false
+        }
+      },
+      "tags": [
+        "edge",
+        "privacy"
+      ],
+      "rules": [
+        "pncp.R1",
+        "pncp.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R1"
+      }
+    },
+    {
+      "id": "pncp.listTenders.0015",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "0050-01-01",
+          "endDate": "0050-01-02",
+          "modality": 8
+        }
+      ],
+      "options": {},
+      "fixture": "tenders-year-50",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "tags": [
+        "edge",
+        "empty"
+      ],
+      "rules": [
+        "pncp.R2",
+        "pncp.R3",
+        "pncp.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R2"
+      }
+    },
+    {
+      "id": "pncp.getOrgan.0001",
+      "fn": "pncp.getOrgan",
+      "args": [
+        "11.222.333/0001-81"
+      ],
+      "options": {},
+      "fixture": "organ-found",
+      "expect": {
+        "returns": {
+          "cnpj": "11222333000181",
+          "legalName": "PREFEITURA EXEMPLO",
+          "tradeName": "EXEMPLO",
+          "legalNatureCode": "1015",
+          "legalNature": "Órgão Público do Poder Executivo Federal",
+          "sphere": "F",
+          "power": "E",
+          "status": null,
+          "active": true,
+          "validated": true
+        }
+      },
+      "tags": [
+        "happy"
+      ],
+      "rules": [
+        "pncp.R5",
+        "pncp.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R5"
+      }
+    },
+    {
+      "id": "pncp.getOrgan.0002",
+      "fn": "pncp.getOrgan",
+      "args": [
+        "11444777000161"
+      ],
+      "options": {},
+      "fixture": "organ-404",
+      "expect": {
+        "returns": null
+      },
+      "tags": [
+        "edge",
+        "not-found"
+      ],
+      "rules": [
+        "pncp.R5",
+        "pncp.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R5"
+      }
+    },
+    {
+      "id": "pncp.getOrgan.0003",
+      "fn": "pncp.getOrgan",
+      "args": [
+        "00000000000000"
+      ],
+      "options": {},
+      "fixture": "organ-400",
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "pncp.R5",
+          "field": "cnpj"
+        }
+      },
+      "tags": [
+        "error"
+      ],
+      "rules": [
+        "pncp.R5",
+        "pncp.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R5"
+      }
+    },
+    {
+      "id": "pncp.getOrgan.0004",
+      "fn": "pncp.getOrgan",
+      "args": [
+        "11222333000181"
+      ],
+      "options": {},
+      "fixture": "organ-bad-shape",
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "tags": [
+        "error"
+      ],
+      "rules": [
+        "pncp.R5",
+        "pncp.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R5"
+      }
+    },
+    {
+      "id": "pncp.getOrgan.0005",
+      "fn": "pncp.getOrgan",
+      "args": [
+        "123"
+      ],
+      "options": {},
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "pncp.R5",
+          "field": "cnpj"
+        }
+      },
+      "tags": [
+        "error",
+        "input"
+      ],
+      "rules": [
+        "pncp.R5",
+        "pncp.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R5"
+      }
+    },
+    {
+      "id": "pncp.getOrgan.0006",
+      "fn": "pncp.getOrgan",
+      "args": [
+        "12ABC34501DE35"
+      ],
+      "options": {},
+      "fixture": "organ-alpha-404",
+      "expect": {
+        "returns": null
+      },
+      "tags": [
+        "edge",
+        "alphanumeric",
+        "not-found"
+      ],
+      "rules": [
+        "pncp.R5",
+        "pncp.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R5"
+      }
+    },
+    {
+      "id": "pncp.getOrgan.0009",
+      "fn": "pncp.getOrgan",
+      "args": [
+        "12abc34501de35"
+      ],
+      "options": {},
+      "fixture": "organ-alpha-404",
+      "expect": {
+        "returns": null
+      },
+      "tags": [
+        "edge",
+        "alphanumeric",
+        "case"
+      ],
+      "rules": [
+        "pncp.R5",
+        "pncp.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R5"
+      }
+    },
+    {
+      "id": "pncp.getOrgan.0010",
+      "fn": "pncp.getOrgan",
+      "args": [
+        "000000000000AA"
+      ],
+      "options": {},
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "pncp.R5",
+          "field": "cnpj"
+        }
+      },
+      "tags": [
+        "error",
+        "input"
+      ],
+      "rules": [
+        "pncp.R5",
+        "pncp.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R5"
+      }
+    },
+    {
+      "id": "pncp.getOrgan.0007",
+      "fn": "pncp.getOrgan",
+      "args": [
+        123
+      ],
+      "options": {},
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "pncp.R5",
+          "field": "cnpj"
+        }
+      },
+      "tags": [
+        "error",
+        "input",
+        "dynamic-only"
+      ],
+      "rules": [
+        "pncp.R5",
+        "pncp.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R5"
+      }
+    },
+    {
+      "id": "pncp.getOrgan.0008",
+      "fn": "pncp.getOrgan",
+      "args": [
+        "11222333000181"
+      ],
+      "options": {},
+      "fixture": "organ-strips-pii",
+      "expect": {
+        "returns": {
+          "cnpj": "11222333000181",
+          "legalName": "PREFEITURA EXEMPLO",
+          "tradeName": "EXEMPLO",
+          "legalNatureCode": "1015",
+          "legalNature": "Órgão Público do Poder Executivo Federal",
+          "sphere": "F",
+          "power": "E",
+          "status": null,
+          "active": true,
+          "validated": true
+        }
+      },
+      "tags": [
+        "edge",
+        "privacy"
+      ],
+      "rules": [
+        "pncp.R1",
+        "pncp.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pncp.R1"
+      }
+    }
+  ]
+}

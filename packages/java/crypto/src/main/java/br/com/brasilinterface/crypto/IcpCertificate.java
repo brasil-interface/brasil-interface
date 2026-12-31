@@ -50,12 +50,14 @@ import org.bouncycastle.asn1.ASN1TaggedObject;
 import org.bouncycastle.asn1.ASN1ObjectIdentifier;
 import org.bouncycastle.asn1.ASN1UTF8String;
 import org.bouncycastle.asn1.BEROctetString;
+import org.bouncycastle.asn1.x509.BasicConstraints;
 
 public final class IcpCertificate {
   private static final String OID_SAN = "2.5.29.17";
   private static final String OID_ICP_CPF = "2.16.76.1.3.1";
   private static final String OID_ICP_CNPJ = "2.16.76.1.3.3";
   private static final String OID_ICP_CPF_RESP = "2.16.76.1.3.4";
+  private static final String OID_BASIC_CONSTRAINTS = "2.5.29.19";
   private static final String OID_SERVER_AUTH = "1.3.6.1.5.5.7.3.1";
   private static final String OID_CLIENT_AUTH = "1.3.6.1.5.5.7.3.2";
   /** icpCertificate.R3: the most CA certificates allowed between the certificate and the root. */
@@ -358,12 +360,17 @@ public final class IcpCertificate {
     };
   }
 
-  /** The certificates that icpCertificate.R5 keeps out of signing. */
+  /** The certificates that icpCertificate.R5 keeps out of signing. An extension that cannot be read counts as one. */
   private static boolean isCaOrWebsite(X509Certificate cert) {
     try {
       List<String> eku = cert.getExtendedKeyUsage();
-      return cert.getBasicConstraints() >= 0 || (eku != null && eku.contains(OID_SERVER_AUTH));
-    } catch (CertificateException unreadable) {
+      if (eku != null && eku.contains(OID_SERVER_AUTH)) return true;
+      // getBasicConstraints() gives -1 for one it cannot read, the same as for a certificate that is not a CA.
+      byte[] value = cert.getExtensionValue(OID_BASIC_CONSTRAINTS);
+      if (value == null) return false;
+      byte[] constraints = ASN1OctetString.getInstance(ASN1Primitive.fromByteArray(value)).getOctets();
+      return BasicConstraints.getInstance(ASN1Primitive.fromByteArray(constraints)).isCA();
+    } catch (Exception unreadable) {
       return true;
     }
   }

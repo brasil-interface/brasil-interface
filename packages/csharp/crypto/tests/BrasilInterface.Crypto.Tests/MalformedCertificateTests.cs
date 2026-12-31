@@ -16,7 +16,8 @@ public sealed class MalformedCertificateTests
         return doc.RootElement.Clone();
     }
 
-    private static IcpCertificateInfo? InspectOrInvalidInput(string leaf, string ca, string root, string now)
+    private static IcpCertificateInfo? InspectOrInvalidInput(
+        string leaf, string ca, string root, string now, CertificatePurpose purpose = CertificatePurpose.Any)
     {
         try
         {
@@ -25,6 +26,7 @@ public sealed class MalformedCertificateTests
                 IntermediatesPem = [ca],
                 RootsPem = [root],
                 Now = now,
+                Purpose = purpose,
             });
         }
         catch (BrasilInterfaceCryptoException ex)
@@ -79,6 +81,19 @@ public sealed class MalformedCertificateTests
                 ? InspectOrInvalidInput(leaf, pem, root, now)
                 : InspectOrInvalidInput(pem, ca, root, now);
             Assert.False(info is { ChainValid: true } && !der.AsSpan().SequenceEqual(cert.RawData), pem);
+        }
+    }
+
+    [Fact]
+    public void AnExtensionThatCannotBeReadDoesNotPassSigning()
+    {
+        var doc = Read("domains/icpCertificate/signing.json");
+        foreach (var entry in doc.GetProperty("refused").EnumerateObject())
+        {
+            var info = InspectOrInvalidInput(
+                entry.Value.GetString()!, doc.GetProperty("ca").GetString()!, doc.GetProperty("root").GetString()!,
+                doc.GetProperty("now").GetString()!, CertificatePurpose.Signing);
+            Assert.False(info is { ChainValid: true }, entry.Name);
         }
     }
 

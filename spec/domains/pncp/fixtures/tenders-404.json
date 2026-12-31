@@ -1,0 +1,19 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261202&codigoModalidadeContratacao=999&pagina=1&tamanhoPagina=10"
+    },
+    "response": {
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "status": "404",
+        "error": "404 NOT_FOUND",
+        "message": "Modalidade de contratação não encontrada."
+      }
+    }
+  }
+]

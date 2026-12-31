@@ -1,0 +1,111 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://apisidra.ibge.gov.br/values/t/9514/n1/all/v/93/p/2022/c2/4,5/c287/93070,93084"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": [
+        {
+          "NC": "Nível Territorial (Código)",
+          "NN": "Nível Territorial",
+          "MC": "Unidade de Medida (Código)",
+          "MN": "Unidade de Medida",
+          "V": "Valor",
+          "D1C": "Brasil (Código)",
+          "D1N": "Brasil",
+          "D2C": "Variável (Código)",
+          "D2N": "Variável",
+          "D3C": "Ano (Código)",
+          "D3N": "Ano",
+          "D4C": "Sexo (Código)",
+          "D4N": "Sexo",
+          "D5C": "Idade (Código)",
+          "D5N": "Idade",
+          "D6C": "Forma de declaração da idade (Código)",
+          "D6N": "Forma de declaração da idade"
+        },
+        {
+          "NC": "1",
+          "NN": "Brasil",
+          "MC": "45",
+          "MN": "Pessoas",
+          "V": "6461689",
+          "D1C": "1",
+          "D1N": "Brasil",
+          "D2C": "93",
+          "D2N": "População residente",
+          "D3C": "2022",
+          "D3N": "2022",
+          "D4C": "4",
+          "D4N": "Homens",
+          "D5C": "93070",
+          "D5N": "0 a 4 anos",
+          "D6C": "113635",
+          "D6N": "Total"
+        },
+        {
+          "NC": "1",
+          "NN": "Brasil",
+          "MC": "45",
+          "MN": "Pessoas",
+          "V": "7011282",
+          "D1C": "1",
+          "D1N": "Brasil",
+          "D2C": "93",
+          "D2N": "População residente",
+          "D3C": "2022",
+          "D3N": "2022",
+          "D4C": "4",
+          "D4N": "Homens",
+          "D5C": "93084",
+          "D5N": "5 a 9 anos",
+          "D6C": "113635",
+          "D6N": "Total"
+        },
+        {
+          "NC": "1",
+          "NN": "Brasil",
+          "MC": "45",
+          "MN": "Pessoas",
+          "V": "6243171",
+          "D1C": "1",
+          "D1N": "Brasil",
+          "D2C": "93",
+          "D2N": "População residente",
+          "D3C": "2022",
+          "D3N": "2022",
+          "D4C": "5",
+          "D4N": "Mulheres",
+          "D5C": "93070",
+          "D5N": "0 a 4 anos",
+          "D6C": "113635",
+          "D6N": "Total"
+        },
+        {
+          "NC": "1",
+          "NN": "Brasil",
+          "MC": "45",
+          "MN": "Pessoas",
+          "V": "6738158",
+          "D1C": "1",
+          "D1N": "Brasil",
+          "D2C": "93",
+          "D2N": "População residente",
+          "D3C": "2022",
+          "D3N": "2022",
+          "D4C": "5",
+          "D4N": "Mulheres",
+          "D5C": "93084",
+          "D5N": "5 a 9 anos",
+          "D6C": "113635",
+          "D6N": "Total"
+        }
+      ]
+    }
+  }
+]

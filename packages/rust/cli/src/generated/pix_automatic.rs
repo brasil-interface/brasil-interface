@@ -175,19 +175,22 @@ fn call_pix_automatic_get_recurrence_info(request: &Request) -> Result<Value, Fa
 }
 
 fn call_pix_automatic_build_recurrence(request: &Request) -> Result<Value, Failure> {
-    let fields = &pix_automatic_recurrence_input(&request.record(0, "pixAutomatic.R3")?)?;
+    let fields =
+        &pix_automatic_recurrence_input(&request.record(0, "fields", "pixAutomatic.R3")?)?;
     let result = pix_automatic::build_recurrence(fields)?;
     Ok(Value::from(result))
 }
 
 fn call_pix_automatic_build_confirmation(request: &Request) -> Result<Value, Failure> {
-    let fields = &pix_automatic_confirmation_input(&request.record(0, "pixAutomatic.R3")?)?;
+    let fields =
+        &pix_automatic_confirmation_input(&request.record(0, "fields", "pixAutomatic.R3")?)?;
     let result = pix_automatic::build_confirmation(fields)?;
     Ok(Value::from(result))
 }
 
 fn call_pix_automatic_build_charge(request: &Request) -> Result<Value, Failure> {
-    let fields = &pix_automatic_recurring_charge_input(&request.record(0, "pixAutomatic.R3")?)?;
+    let fields =
+        &pix_automatic_recurring_charge_input(&request.record(0, "fields", "pixAutomatic.R3")?)?;
     let result = pix_automatic::build_charge(fields)?;
     Ok(Value::from(result))
 }

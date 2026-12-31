@@ -23,6 +23,13 @@ final class Item {
   /// The object at [name].
   Item item(String name) => Item(_fn, _fields[name], _numberKey);
 
+  /// The object at [name], or null when the reply sends null.
+  Item? optItem(String name) {
+    _present(name);
+    final value = _fields[name];
+    return value == null ? null : Item(_fn, value, _numberKey);
+  }
+
   /// The text at [name].
   String text(String name) => _textOf(_fn, _fields[name]);
 

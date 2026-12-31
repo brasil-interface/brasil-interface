@@ -1,0 +1,30 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://pncp.gov.br/api/pncp/v1/orgaos/11222333000181"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "cnpj": "11222333000181",
+        "razaoSocial": "PREFEITURA EXEMPLO",
+        "nomeFantasia": "EXEMPLO",
+        "codigoNaturezaJuridica": "1015",
+        "descricaoNaturezaJuridica": "Órgão Público do Poder Executivo Federal",
+        "esferaId": "F",
+        "poderId": "E",
+        "situacaoCadastral": null,
+        "statusAtivo": true,
+        "validado": true,
+        "usuarioNome": "Pessoa Ficticia Exemplo",
+        "niFornecedor": "00000000191",
+        "nomeRazaoSocialFornecedor": "Fornecedor Ficticio Exemplo",
+        "cpf": "00000000191"
+      }
+    }
+  }
+]

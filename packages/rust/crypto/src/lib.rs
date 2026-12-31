@@ -8,6 +8,8 @@ mod pfx_limits;
 pub mod roots;
 mod subject_name;
 
+use std::collections::HashSet;
+
 use openssl::stack::Stack;
 use openssl::x509::store::X509StoreBuilder;
 use openssl::x509::verify::{X509VerifyFlags, X509VerifyParam};
@@ -103,9 +105,7 @@ pub fn inspect(cert_pem: &str, opts: &Options) -> Result<Info, Error> {
         });
     }
 
-    let cert = read_pem(cert_pem).ok_or_else(invalid_pem_err)?;
-    let der = cert.to_der().map_err(|_| invalid_pem_err())?;
-    let parsed = ParsedCert::from_der(&der).map_err(|_| invalid_pem_err())?;
+    let (cert, der, parsed) = read_cert(cert_pem).ok_or_else(invalid_pem_err)?;
     let allowed = algorithms::read(&der).map_err(|_| invalid_pem_err())?;
 
     let (kind, cpf, cnpj) = extract_icp_holder(&parsed);
@@ -161,19 +161,27 @@ fn read_pem(pem: &str) -> Option<X509> {
     X509::from_pem(block.as_bytes()).ok()
 }
 
+/// OpenSSL reads some fields only when they are used, and takes an extension it does not know twice.
+fn read_cert(pem: &str) -> Option<(X509, Vec<u8>, ParsedCert)> {
+    let cert = read_pem(pem)?;
+    let der = cert.to_der().ok()?;
+    let parsed = ParsedCert::from_der(&der).ok()?;
+    let mut seen = HashSet::new();
+    let mut extensions = parsed.tbs_certificate.extensions.iter().flatten();
+    let unique = extensions.all(|ext| seen.insert(ext.extn_id));
+    unique.then_some((cert, der, parsed))
+}
+
 /// An intermediate that cannot be read, or with an algorithm outside the list of icpCertificate.R3, is left out. OpenSSL
 /// fails the whole chain on policies it cannot read, also when a good copy of the CA is next to that one.
 fn read_intermediate(pem: &str) -> Option<X509> {
-    let cert = read_pem(pem)?;
-    let der = cert.to_der().ok()?;
+    let (cert, der, parsed) = read_cert(pem)?;
     let allowed = algorithms::read(&der).ok()?;
-    let bad_policies = ParsedCert::from_der(&der).is_ok_and(|parsed| {
-        let mut extensions = parsed.tbs_certificate.extensions.iter().flatten();
-        extensions.any(|ext| {
-            ext.extn_id == OID_POLICIES
-                && !AnyRef::from_der(ext.extn_value.as_bytes())
-                    .is_ok_and(|value| value.tag() == Tag::Sequence)
-        })
+    let mut extensions = parsed.tbs_certificate.extensions.iter().flatten();
+    let bad_policies = extensions.any(|ext| {
+        ext.extn_id == OID_POLICIES
+            && !AnyRef::from_der(ext.extn_value.as_bytes())
+                .is_ok_and(|value| value.tag() == Tag::Sequence)
     });
     (allowed.signature && allowed.key && !bad_policies).then_some(cert)
 }
@@ -223,7 +231,14 @@ fn verify_chain(
     } else {
         opts.roots_pem.iter().map(String::as_str).collect()
     };
-    let roots: Vec<X509> = roots_src.into_iter().filter_map(read_pem).collect();
+    let read_root = |pem| read_cert(pem).map(|(root, _, _)| root);
+    let Some(roots) = roots_src
+        .into_iter()
+        .map(read_root)
+        .collect::<Option<Vec<X509>>>()
+    else {
+        return (false, Some("invalid_chain".to_string()));
+    };
     for root in &roots {
         let _ = store_builder.add_cert(root.clone());
     }

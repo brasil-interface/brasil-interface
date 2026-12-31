@@ -1,0 +1,35 @@
+module BrasilInterface
+  module Termination
+    FN: String
+    DECIMAL_RE: Regexp
+    TERMINATION_TYPES: Array[String]
+    NOTICE_MODES: Array[String]
+
+    private def self.parse_cents: (String field, value value) -> Integer
+    private def parse_cents: (String field, value value) -> Integer
+    private def self.parse_date: (String field, value value) -> Integer
+    private def parse_date: (String field, value value) -> Integer
+    private def self.check_enum: (String field, value value, Array[String] allowed) -> String
+    private def check_enum: (String field, value value, Array[String] allowed) -> String
+    private def self.parse_periods: (value value) -> Integer
+    private def parse_periods: (value value) -> Integer
+    private def self.div_half_up: (Integer num, Integer den) -> Integer
+    private def div_half_up: (Integer num, Integer den) -> Integer
+    private def self.format_cents: (Integer cents) -> String
+    private def format_cents: (Integer cents) -> String
+    private def self.completed_years: (untyped adm, untyped finish) -> Integer
+    private def completed_years: (untyped adm, untyped finish) -> Integer
+    private def self.add_years_clamped: (untyped dt, Integer years) -> untyped
+    private def add_years_clamped: (untyped dt, Integer years) -> untyped
+    private def self.compute_notice: (String ttype, String notice_mode, Integer gross, untyped adm, untyped term) -> [Integer, Integer, untyped]
+    private def compute_notice: (String ttype, String notice_mode, Integer gross, untyped adm, untyped term) -> [Integer, Integer, untyped]
+    private def self.compute_accruals: (String ttype, Integer gross, untyped adm, untyped term, untyped eff_end) -> [Integer, Integer]
+    private def compute_accruals: (String ttype, Integer gross, untyped adm, untyped term, untyped eff_end) -> [Integer, Integer]
+    private def self.avos_13: (untyped adm, untyped term, untyped eff_end) -> Integer
+    private def avos_13: (untyped adm, untyped term, untyped eff_end) -> Integer
+    private def self.avos_vac: (untyped adm, untyped term, untyped eff_end) -> Integer
+    private def avos_vac: (untyped adm, untyped term, untyped eff_end) -> Integer
+    private def self.compute_fgts_fine: (String ttype, Integer fgts_balance) -> Integer
+    private def compute_fgts_fine: (String ttype, Integer fgts_balance) -> Integer
+  end
+end

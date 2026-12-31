@@ -58,6 +58,10 @@ final class Readers
         $value = array_key_exists($name, $given) ? $given[$name] : $default;
 
         if (is_int($value) || is_float($value)) {
+            if ($value <= 0) {
+                throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $name, "C-NET-2", "{$name} must be above 0");
+            }
+
             return $value;
         }
 
@@ -82,6 +86,18 @@ final class Readers
         $value = $given[$name] ?? null;
 
         if ($value === null || is_string($value)) {
+            return $value;
+        }
+
+        throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $name, $rule, "bad {$name}");
+    }
+
+    /** @param array<mixed> $given */
+    public static function optionalIntField(string $fn, array $given, string $name, string $rule): ?int
+    {
+        $value = $given[$name] ?? null;
+
+        if ($value === null || is_int($value)) {
             return $value;
         }
 
@@ -120,5 +136,28 @@ final class Readers
         $case = is_string($value) ? $enum::tryFrom($value) : null;
 
         return $case ?? throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $name, $rule, "bad {$name}");
+    }
+
+    /**
+     * @template T
+     * @param array<mixed> $given
+     * @param \Closure(mixed): T $reader
+     * @return list<T>|null
+     */
+    public static function optionalRecordList(string $fn, array $given, string $name, string $rule, \Closure $reader): ?array
+    {
+        $value = $given[$name] ?? null;
+        if ($value === null) {
+            return null;
+        }
+        if (!\is_array($value) || !\array_is_list($value)) {
+            throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $name, $rule, "bad {$name}");
+        }
+        $out = [];
+        foreach ($value as $item) {
+            $out[] = $reader($item);
+        }
+
+        return $out;
     }
 }

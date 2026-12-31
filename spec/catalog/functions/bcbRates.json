@@ -1,0 +1,64 @@
+[
+  {
+    "id": "bcbRates.listHomeLoanRates",
+    "domain": "bcbRates",
+    "op": "listHomeLoanRates",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "bcb-olinda-taxajuros-metadata",
+      "bcb-txjuros-methodology",
+      "mcp-brasil-endpoint-discovery"
+    ],
+    "note": "DEC-560..DEC-563. Renamed from listMonthlyRates. Olinda taxaJuros v2 TaxasJurosMensalPorMes covers only the 6 home-loan modalities (tipoModalidade = 'M'); historical weighted averages per institution, not a credit offer."
+  },
+  {
+    "id": "bcbRates.listDailyRates",
+    "domain": "bcbRates",
+    "op": "listDailyRates",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "bcb-olinda-taxajuros-metadata",
+      "bcb-txjuros-methodology",
+      "mcp-brasil-endpoint-discovery"
+    ],
+    "note": "DEC-561..DEC-564. Olinda taxaJuros v2 TaxasJurosDiariaPorInicioPeriodo (PascalCase InicioPeriodo, uppercase Segmento, codigoSegmento/codigoModalidade omitted); pageSize=100 ($top=101); historical weighted averages per institution, not a credit offer."
+  },
+  {
+    "id": "bcbRates.listDailyPeriods",
+    "domain": "bcbRates",
+    "op": "listDailyPeriods",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "bcb-olinda-taxajuros-metadata",
+      "mcp-brasil-endpoint-discovery"
+    ],
+    "note": "DEC-565. Olinda taxaJuros v2 ConsultaDatas filtered on lowercase tipoModalidade eq 'D', ordered by inicioPeriodo desc."
+  }
+]

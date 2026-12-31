@@ -9,15 +9,21 @@ from typing import Any, Final
 from brasil_interface_apis import (
     _registry_bcb_focus,
     _registry_bcb_ptax,
+    _registry_bcb_rates,
     _registry_bcb_sgs,
+    _registry_bndes,
     _registry_brasil_api,
     _registry_camara,
     _registry_cep,
     _registry_ibge,
+    _registry_ibge_sidra,
     _registry_ipeadata,
+    _registry_pncp,
     _registry_senado,
     _registry_siconfi,
+    _registry_tce_sp,
     _registry_tcu,
+    _registry_transferegov,
 )
 
 
@@ -33,13 +39,19 @@ class Entry:
 REGISTRY: Final[Mapping[str, Entry]] = {
     **{k: Entry(*v) for k, v in _registry_bcb_focus.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_bcb_ptax.ENTRIES.items()},
+    **{k: Entry(*v) for k, v in _registry_bcb_rates.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_bcb_sgs.ENTRIES.items()},
+    **{k: Entry(*v) for k, v in _registry_bndes.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_brasil_api.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_camara.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_cep.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_ibge.ENTRIES.items()},
+    **{k: Entry(*v) for k, v in _registry_ibge_sidra.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_ipeadata.ENTRIES.items()},
+    **{k: Entry(*v) for k, v in _registry_pncp.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_senado.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_siconfi.ENTRIES.items()},
+    **{k: Entry(*v) for k, v in _registry_tce_sp.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_tcu.ENTRIES.items()},
+    **{k: Entry(*v) for k, v in _registry_transferegov.ENTRIES.items()},
 }

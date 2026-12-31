@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://transparencia.tce.sp.gov.br/api/json/municipios"
+    },
+    "response": {
+      "status": 302,
+      "headers": {
+        "location": "http://127.0.0.1/redirected"
+      },
+      "body": ""
+    }
+  }
+]

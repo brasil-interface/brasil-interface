@@ -1,0 +1,32 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosDiariaPorInicioPeriodo?$filter=InicioPeriodo%20eq%20%272026-12-01%27%20and%20Segmento%20eq%20%27PESSOA%20F%C3%8DSICA%27%20and%20Modalidade%20eq%20%27Cheque%20especial%20-%20Prefixado%27&$top=101&$skip=0&$format=json"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=UTF-8;odata.metadata=minimal"
+      },
+      "body": {
+        "@odata.context": "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/$metadata#TaxasJurosDiariaPorInicioPeriodo",
+        "value": [
+          {
+            "InicioPeriodo": "2026-12-01",
+            "FimPeriodo": "2026-12-07",
+            "codigoSegmento": null,
+            "Segmento": "PESSOA FÍSICA",
+            "codigoModalidade": null,
+            "Modalidade": "Cheque especial - Prefixado",
+            "Posicao": 1,
+            "InstituicaoFinanceira": "BANCO EXEMPLO S.A.",
+            "TaxaJurosAoMes": 2.5,
+            "TaxaJurosAoAno": 34.49,
+            "cnpj8": "00000001"
+          }
+        ]
+      }
+    }
+  }
+]

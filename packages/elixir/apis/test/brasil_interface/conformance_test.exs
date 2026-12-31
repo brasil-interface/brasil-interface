@@ -12,15 +12,21 @@ defmodule BrasilInterface.Apis.ConformanceTest do
     "spec/cases" => [
       "bcbFocus",
       "bcbPtax",
+      "bcbRates",
       "bcbSgs",
+      "bndes",
       "brasilApi",
       "camara",
       "cep.apis",
       "ibge",
+      "ibgeSidra",
       "ipeadata",
+      "pncp",
       "senado",
       "siconfi",
-      "tcu"
+      "tceSp",
+      "tcu",
+      "transferegov"
     ],
     "tools/replay/cases" => [
       "bcbFocus",
@@ -31,9 +37,12 @@ defmodule BrasilInterface.Apis.ConformanceTest do
       "cep",
       "ibge",
       "ipeadata",
+      "pncp",
       "senado",
       "siconfi",
-      "tcu"
+      "tceSp",
+      "tcu",
+      "transferegov"
     ]
   }
 

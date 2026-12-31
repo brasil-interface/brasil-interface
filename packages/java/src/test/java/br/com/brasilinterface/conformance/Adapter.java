@@ -115,6 +115,20 @@ final class Adapter {
     return option(fn, options, key, String.class);
   }
 
+  /** An optional integer field, or empty when the request leaves it out or sends null. */
+  static Optional<Long> optionalLong(Map<?, ?> json, String fn, String key, String rule) {
+    Object value = json.get(key);
+    if (value == null) {
+      return Optional.empty();
+    }
+    if (value instanceof Long
+        || value instanceof BigInteger
+        || (value instanceof Double real && real.doubleValue() == Math.rint(real.doubleValue()))) {
+      return Optional.of(asLong(value));
+    }
+    throw Boundary.invalid(fn, key, rule, key + " is not an integer");
+  }
+
   /**
    * The UF argument at {@code index}. One that is not text becomes the empty text, so the library
    * refuses it by its own rule (DEC-333).

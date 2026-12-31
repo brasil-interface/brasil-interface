@@ -144,6 +144,19 @@ class IcpCertificateTest < Minitest::Test
     end
   end
 
+  def test_an_extension_that_cannot_be_read_does_not_pass_signing
+    doc = JSON.parse(File.read(File.expand_path("../../../../spec/domains/icpCertificate/signing.json", __dir__)))
+    doc["refused"].each do |id, pem|
+      info = BrasilInterface::Crypto::IcpCertificate.inspect_certificate(
+        pem, intermediates_pem: [doc["ca"]], roots_pem: [doc["root"]], now: doc["now"], purpose: :signing
+      )
+
+      refute info.chain_valid, id
+    rescue BrasilInterface::Crypto::Error => e
+      assert_equal :invalid_input, e.kind, id
+    end
+  end
+
   def test_the_roots_of_the_package_pass
     BrasilInterface::Crypto::Roots::DEFAULT_PEM.each do |root|
       assert BrasilInterface::Crypto::IcpCertificate.inspect_certificate(root, now: "2026-06-01").chain_valid

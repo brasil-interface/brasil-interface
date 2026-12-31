@@ -1,0 +1,38 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://api.transferegov.gestao.gov.br/transferenciasespeciais/plano_acao_especial?select=id_plano_acao,codigo_plano_acao,ano_plano_acao,modalidade_plano_acao,situacao_plano_acao,cnpj_beneficiario_plano_acao,nome_beneficiario_plano_acao,uf_beneficiario_plano_acao,nome_parlamentar_emenda_plano_acao,ano_emenda_parlamentar_plano_acao,codigo_parlamentar_emenda_plano_acao,sequencial_emenda_parlamentar_plano_acao,numero_emenda_parlamentar_plano_acao,codigo_emenda_parlamentar_formatado_plano_acao,codigo_descricao_areas_politicas_publicas_plano_acao,descricao_programacao_orcamentaria_plano_acao,motivo_impedimento_plano_acao,valor_custeio_plano_acao,valor_investimento_plano_acao,id_programa&cnpj_beneficiario_plano_acao=eq.12ABC34501DE35&order=id_plano_acao.asc&limit=101&offset=0"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": [
+        {
+          "id_plano_acao": 1003,
+          "codigo_plano_acao": "09032026-001003",
+          "ano_plano_acao": 2026,
+          "modalidade_plano_acao": "Especial",
+          "situacao_plano_acao": "CIENTE",
+          "cnpj_beneficiario_plano_acao": "12ABC34501DE35",
+          "nome_beneficiario_plano_acao": "MUNICIPIO ALFA EXEMPLO",
+          "uf_beneficiario_plano_acao": "SP",
+          "nome_parlamentar_emenda_plano_acao": "Deputado Alfa",
+          "ano_emenda_parlamentar_plano_acao": "2026",
+          "codigo_parlamentar_emenda_plano_acao": "9003",
+          "sequencial_emenda_parlamentar_plano_acao": 1,
+          "numero_emenda_parlamentar_plano_acao": "202690030001",
+          "codigo_emenda_parlamentar_formatado_plano_acao": "202690030001-Deputado Alfa",
+          "codigo_descricao_areas_politicas_publicas_plano_acao": "15-Urbanismo / 451-Infraestrutura Urbana",
+          "descricao_programacao_orcamentaria_plano_acao": "PAVIMENTACAO EXEMPLO",
+          "motivo_impedimento_plano_acao": null,
+          "valor_custeio_plano_acao": 1000.0,
+          "valor_investimento_plano_acao": 2000.0,
+          "id_programa": 30
+        }
+      ]
+    }
+  }
+]

@@ -136,4 +136,33 @@ void main() {
     );
     expect(e.toString(), contains('invalidArgument'));
   });
+
+  test('a bad record argument or field is invalid_argument', () async {
+    expect(
+      await respond('{"fn": "bcbRates.listHomeLoanRates", "args": ["nope"]}'),
+      {
+        'error': {
+          'kind': 'invalid_argument',
+          'function': 'bcbRates.listHomeLoanRates',
+          'message': isNotEmpty,
+          'rule': 'bcbRates.R1',
+          'field': 'query',
+        },
+      },
+    );
+    expect(
+      await respond(
+        '{"fn": "bcbRates.listHomeLoanRates", "args": [{"yearMonth": 123}]}',
+      ),
+      {
+        'error': {
+          'kind': 'invalid_argument',
+          'function': 'bcbRates.listHomeLoanRates',
+          'message': isNotEmpty,
+          'rule': 'bcbRates.R1',
+          'field': 'yearMonth',
+        },
+      },
+    );
+  });
 }

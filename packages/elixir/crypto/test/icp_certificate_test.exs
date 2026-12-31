@@ -148,12 +148,12 @@ defmodule BrasilInterface.Crypto.IcpCertificateTest do
     assert info.revocation == "not_checked"
   end
 
-  test "a root over the PEM limit is ignored as a malformed one" do
+  test "a root over the PEM limit is handled as a malformed one" do
     {ca_pem, leaf_pem} =
       make_chain("20250101000000Z", "20280101000000Z", "digitalSignature", nil, nil, nil)
 
     for root <- ["not-a-pem", String.pad_trailing(ca_pem, 65_537, "x")] do
-      assert {:ok, %{failure_reason: "unknown_root"}} =
+      assert {:ok, %{failure_reason: "invalid_chain"}} =
                IcpCertificate.inspect_certificate(leaf_pem, roots_pem: [root], now: "2026-06-01")
     end
   end
@@ -211,6 +211,27 @@ defmodule BrasilInterface.Crypto.IcpCertificateTest do
         {:error, error} -> assert error.kind == :invalid_input, id
       end
     end
+  end
+
+  test "an extension that cannot be read does not pass signing" do
+    doc = @spec_dir |> Path.join("signing.json") |> File.read!() |> :json.decode()
+
+    opts = [
+      intermediates_pem: [doc["ca"]],
+      roots_pem: [doc["root"]],
+      now: doc["now"],
+      purpose: :signing
+    ]
+
+    for {id, pem} <- doc["refused"] do
+      case IcpCertificate.inspect_certificate(pem, opts) do
+        {:ok, info} -> refute info.chain_valid, id
+        {:error, error} -> assert error.kind == :invalid_input, id
+      end
+    end
+
+    assert {:ok, %{chain_valid: true}} =
+             IcpCertificate.inspect_certificate(doc["falseWrittenOut"], opts)
   end
 
   test "malformed certificates give invalid_input or a result" do

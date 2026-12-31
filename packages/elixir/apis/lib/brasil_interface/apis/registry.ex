@@ -11,15 +11,21 @@ defmodule BrasilInterface.Apis.Registry do
   @names %{
     "bcbFocus" => "BcbFocus",
     "bcbPtax" => "BcbPtax",
+    "bcbRates" => "BcbRates",
     "bcbSgs" => "BcbSgs",
+    "bndes" => "Bndes",
     "brasilApi" => "BrasilApi",
     "camara" => "Camara",
     "cep" => "Cep",
     "ibge" => "Ibge",
+    "ibgeSidra" => "IbgeSidra",
     "ipeadata" => "Ipeadata",
+    "pncp" => "Pncp",
     "senado" => "Senado",
     "siconfi" => "Siconfi",
-    "tcu" => "Tcu"
+    "tceSp" => "TceSp",
+    "tcu" => "Tcu",
+    "transferegov" => "Transferegov"
   }
   @domains Map.new(@names, fn {id, name} -> {id, Module.concat(__MODULE__, name)} end)
 

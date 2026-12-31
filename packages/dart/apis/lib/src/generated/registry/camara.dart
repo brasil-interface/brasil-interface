@@ -79,7 +79,7 @@ Map<String, Object?> _jsonBillPage(camara.BillPage r) => {
 final Map<String, Entry> camaraEntries = {
   'camara.listDeputies': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = readUf(a, 0);
     final result = await camara.listDeputies(
@@ -92,7 +92,7 @@ final Map<String, Entry> camaraEntries = {
   },
   'camara.getDeputy': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = readInt(a[0]);
     final result = await camara.getDeputy(
@@ -105,7 +105,7 @@ final Map<String, Entry> camaraEntries = {
   },
   'camara.listBills': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = readText(a, 0);
     final arg1 = readInt(a[1]);
@@ -122,7 +122,7 @@ final Map<String, Entry> camaraEntries = {
   },
   'camara.getBill': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = readInt(a[0]);
     final result = await camara.getBill(

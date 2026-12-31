@@ -58,10 +58,16 @@ conformance: ## Shared runner (every case of core, then of apis), then fresh-ora
 	cd $(ROOT) && python3 -E -s -m tools.conformance.run $(CURDIR)/apis
 	cd $(ROOT) && python3 -E -s -m tools.conformance.fuzz $(CURDIR) --n 10000
 
+# The development packages bring polyfills (symfony/polyfill-php85), so a function PHP 8.4 lacks works in every other
+# step and crashes for a user. apis has no development packages, so the conformance step already runs it as a user does.
+conformance-no-dev: ## Every shared case of core again, with an autoload that has no development packages
+	COMPOSER_VENDOR_DIR=build/no-dev composer install --no-dev --no-interaction --no-progress
+	cd $(ROOT) && EVAL_AUTOLOAD=$(CURDIR)/build/no-dev/autoload.php python3 -E -s -m tools.conformance.run $(CURDIR)
+
 # Packagist ships the GitHub archive of the tag: git archive of the committed tree, minus export-ignore.
 pack: ## Archive both packages as Packagist would; fail if a runner or test module would ship (scripts/pack_check.py)
 	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; git -C $(ROOT) archive --format=tar -o "$$tmp/core.tar" HEAD:packages/php && git -C $(ROOT) archive --format=tar -o "$$tmp/apis.tar" HEAD:packages/php/apis && python3 -I $(ROOT)/scripts/pack_check.py "$$tmp"/*.tar
 
-ci: install validate fmt lint test conformance pack ## Everything CI runs for this unit
+ci: install validate fmt lint test conformance conformance-no-dev pack ## Everything CI runs for this unit
 
-.PHONY: help pack install validate fmt lint test mutation infection-coverage conformance ci
+.PHONY: help pack install validate fmt lint test mutation infection-coverage conformance conformance-no-dev ci

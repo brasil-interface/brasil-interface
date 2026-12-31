@@ -4,11 +4,13 @@ import br.com.brasilinterface.apis.Boundary;
 import br.com.brasilinterface.apis.ClientOptions;
 import java.math.BigInteger;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
@@ -74,10 +76,18 @@ final class Adapter {
     ClientOptions.Builder builder = ClientOptions.builder();
     option(fn, options, "baseUrl", String.class).ifPresent(builder::baseUrl);
     option(fn, options, "timeout", Number.class)
-        .map(seconds -> Duration.ofNanos(Math.round(seconds.doubleValue() * 1e9)))
+        .map(seconds -> timeout(fn, seconds.doubleValue()))
         .ifPresent(builder::timeout);
     option(fn, options, "userAgent", String.class).ifPresent(builder::userAgent);
     return builder.build();
+  }
+
+  /** A timeout above 0, refused before the arguments are read (C-NET-2, C-SIG-12). */
+  private static Duration timeout(String fn, double seconds) {
+    if (seconds <= 0) {
+      throw Boundary.invalid(fn, "timeout", "C-NET-2", "timeout must be above 0");
+    }
+    return Duration.ofNanos(Math.round(seconds * 1e9));
   }
 
   /**
@@ -138,9 +148,14 @@ final class Adapter {
 
   /** The JSON object of a record argument, rejecting any undeclared key (C-OPT-1). */
   static Map<?, ?> object(String fn, List<?> args, int index, Class<?> type, String rule) {
-    Object value = args.get(index);
+    return object(fn, "query", args.get(index), type, rule);
+  }
+
+  /** The JSON object of the record {@code name}, rejecting any undeclared key (C-OPT-1). */
+  static Map<?, ?> object(
+      String fn, String name, @Nullable Object value, Class<?> type, String rule) {
     if (!(value instanceof Map<?, ?> map)) {
-      throw Boundary.invalid(fn, "query", rule, "query must be an object");
+      throw Boundary.invalid(fn, name, rule, name + " must be an object");
     }
     Set<String> allowed =
         Arrays.stream(type.getRecordComponents())
@@ -154,8 +169,25 @@ final class Adapter {
     return map;
   }
 
+  /** An optional field of a record argument that lists records, each built by {@code reader}. */
+  static <T> Optional<List<T>> recordList(
+      Map<?, ?> json, String fn, String key, String rule, Function<Object, T> reader) {
+    Object value = json.get(key);
+    if (value == null) {
+      return Optional.empty();
+    }
+    if (!(value instanceof List<?> items)) {
+      throw Boundary.invalid(fn, key, rule, key + " must be a list");
+    }
+    List<T> out = new ArrayList<>(items.size());
+    for (Object item : items) {
+      out.add(reader.apply(item));
+    }
+    return Optional.of(out);
+  }
+
   /** A required integer field of a record argument. */
-  static long intField(Map<?, ?> json, String fn, String key) {
+  static long intField(Map<?, ?> json, String fn, String key, String rule) {
     Object value = json.get(key);
     if (value instanceof Long whole) {
       return whole;
@@ -163,7 +195,7 @@ final class Adapter {
     if (value instanceof Double real && real.doubleValue() == Math.rint(real.doubleValue())) {
       return (long) real.doubleValue();
     }
-    throw Boundary.invalid(fn, key, "C-OPT-2", key + " must be an integer");
+    throw Boundary.invalid(fn, key, rule, key + " must be an integer");
   }
 
   /** A required string field of a record argument. */
@@ -184,5 +216,20 @@ final class Adapter {
   /** The JSON value of an optional library value: its content, or null when it is empty. */
   static <T> @Nullable T orNull(Optional<T> value) {
     return value.orElse(null);
+  }
+
+  /** An optional integer field, or empty when the request leaves it out or sends null. */
+  static Optional<Long> optionalLong(Map<?, ?> json, String fn, String key, String rule) {
+    Object value = json.get(key);
+    if (value == null) {
+      return Optional.empty();
+    }
+    if (value instanceof Long whole) {
+      return Optional.of(whole);
+    }
+    if (value instanceof Double real && real.doubleValue() == Math.rint(real.doubleValue())) {
+      return Optional.of((long) real.doubleValue());
+    }
+    throw Boundary.invalid(fn, key, rule, key + " must be an integer");
   }
 }
