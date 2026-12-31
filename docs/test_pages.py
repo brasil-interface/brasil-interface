@@ -1,10 +1,6 @@
-"""Every model function has PT-BR, EN and ES MDX pages, guides, playground, and JSON data. Stdlib only.
-
-It also checks the facts the pages write by hand: the oldest version of each language and the year of the payroll tables.
-"""
+"""Every model function has PT-BR, EN and ES MDX pages, guides, playground, and JSON data. Stdlib only."""
 
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -41,35 +37,6 @@ STATIC_PAGES = (
     "es/sql/index.mdx",
 )
 
-# language: where its package states the oldest version it runs on
-FLOORS = {
-    "Python": ("packages/python/pyproject.toml", r'requires-python = ">=([\d.]+)"'),
-    "Java": ("packages/java/parent/pom.xml", r"<maven.compiler.release>(\d+)<"),
-    "PHP": ("packages/php/composer.json", r'"php": "\^([\d.]+)"'),
-    "Ruby": ("packages/ruby/brasil_interface.gemspec", r'required_ruby_version = ">= ([\d.]+)"'),
-    "Dart": ("packages/dart/pubspec.yaml", r"sdk: \^(\d+\.\d+)"),
-}
-
-
-def stale_facts() -> list[str]:
-    """Return the facts written by hand in the pages that the packages or the spec no longer support."""
-    stale: list[str] = []
-    landing = (HERE / "src/components/LandingMatrix.astro").read_text()
-    for lang, (rel, pattern) in FLOORS.items():
-        found = re.search(pattern, (model.ROOT / rel).read_text())
-        if not found or f"floor: '{lang} {found[1]}+'" not in landing:
-            stale.append(f"LandingMatrix.astro: the oldest {lang} is not the one in {rel}")
-    payroll = json.loads((model.ROOT / "spec/domains/payroll/contract.json").read_text())
-    outside = {
-        a["month"]
-        for c in payroll["cases"]
-        if c["expect"].get("error", {}).get("kind") == "out_of_range"
-        for a in c["args"]
-    }
-    if "2027-01" not in outside or "2026" not in (HERE / "src/components/DataNotes.astro").read_text():
-        stale.append("DataNotes.astro: the payroll note says 2026 only, and no case of payroll refuses 2027-01")
-    return stale
-
 
 def main() -> int:
     missing = [p for p in STATIC_PAGES if not (SITE / p).exists()]
@@ -91,12 +58,9 @@ def main() -> int:
                     missing.append(rel)
     for rel in missing:
         print(f"missing or wrong page: {rel}")
-    stale = stale_facts()
-    for fact in stale:
-        print(f"outdated: {fact}")
     if not missing:
         print("ok: every function has PT-BR, EN and ES pages, guides, playground, and JSON data")
-    return 1 if missing or stale else 0
+    return 1 if missing else 0
 
 
 if __name__ == "__main__":

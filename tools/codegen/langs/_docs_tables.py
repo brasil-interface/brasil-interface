@@ -5,10 +5,15 @@ from typing import Any, cast
 
 from tools.codegen import model
 
+# These read their area's tables, besides the functions that name the rule of the table.
+READING_KINDS = {"lookup", "list", "inspect"}
+# Functions that read a table neither their kind nor their rules point to.
+OTHER_READERS = {"cid10.isValid": "cid10", "municipality.listByAreaCode": "areaCodes"}
+
 
 def tables(domains: list[model.Domain]) -> dict[str, list[dict[str, str | None]]]:
-    """Return the tables behind each function: the ones whose rule the function follows."""
-    by_rule: dict[str, list[dict[str, str | None]]] = {}
+    """Return the tables each function reads: those its rules name, or those of its area for a lookup."""
+    all_tables: list[tuple[str, dict[str, str | None]]] = []
     for path in sorted((model.ROOT / "spec/data").glob("*.json")):
         table = cast("dict[str, Any]", json.loads(path.read_text()))
         columns = table["columns"]
@@ -19,6 +24,16 @@ def tables(domains: list[model.Domain]) -> dict[str, list[dict[str, str | None]]
         days = [day for day in ends if day is not None]
         last = max(days) if len(days) == len(ends) else None
         entry = {"id": path.stem, "version": table["dataVersion"], "validUntil": last}
-        by_rule.setdefault(table["rule"], []).append(entry)
-    found = {fn.id: [t for rule in fn.rules for t in by_rule.get(rule, [])] for d in domains for fn in d.functions}
+        all_tables.append((table["rule"], entry))
+    found = {
+        fn.id: [
+            entry
+            for rule, entry in all_tables
+            if rule in fn.rules
+            or (fn.kind in READING_KINDS and rule.split(".")[0] == d.id)
+            or OTHER_READERS.get(fn.id) == entry["id"]
+        ]
+        for d in domains
+        for fn in d.functions
+    }
     return {fn_id: entries for fn_id, entries in found.items() if entries}
