@@ -5,8 +5,10 @@ use openssl::pkey::Id;
 use openssl::provider::Provider;
 use openssl::stack::Stack;
 use openssl::x509::X509;
+use x509_cert::Certificate;
+use x509_cert::der::Decode;
 
-use crate::{Error, pfx_limits, subject_name};
+use crate::{Error, has_relative_crl_name, pfx_limits, subject_name};
 
 pub const MAX_PFX_BYTES: usize = 262_144;
 pub const MAX_PASSWORD_BYTES: usize = 1_024;
@@ -155,6 +157,20 @@ pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignResult, Error> {
     })?;
 
     let parsed = open_pkcs12(&pkcs12, input.password)?;
+    let mut in_file = parsed.cert.iter().map(|cert| cert.to_der());
+    let mut others = parsed.ca.iter().flatten().map(|cert| cert.to_der());
+    let refused = |der: Result<Vec<u8>, ErrorStack>| {
+        !der.is_ok_and(|der| Certificate::from_der(&der).is_ok_and(|c| !has_relative_crl_name(&c)))
+    };
+    if in_file.any(refused) || others.any(refused) {
+        return Err(Error {
+            kind: "invalid_input",
+            function: "cmsSign.sign",
+            field: Some("pfx"),
+            rule: "cmsSign.R2",
+            message: "PKCS#12 has a certificate that cannot be read".to_string(),
+        });
+    }
 
     let pkey = parsed.pkey.ok_or_else(|| Error {
         kind: "invalid_input",

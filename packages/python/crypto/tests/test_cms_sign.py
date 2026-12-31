@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import datetime
+import json
 import subprocess
 import tempfile
 from pathlib import Path
@@ -20,7 +21,11 @@ from brasil_interface_crypto import (
 )
 
 
-def _make_test_pfx(key_size: int = 2048, password: str = "test-only-pass") -> tuple[bytes, bytes]:
+def _make_test_pfx(
+    key_size: int = 2048,
+    password: str = "test-only-pass",
+    others: list[x509.Certificate] | None = None,
+) -> tuple[bytes, bytes]:
     key = rsa.generate_private_key(public_exponent=65537, key_size=key_size)
     subject = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "TEST-ONLY A1 Signer")])
     now = datetime.datetime(2026, 1, 1, tzinfo=datetime.UTC)
@@ -52,7 +57,7 @@ def _make_test_pfx(key_size: int = 2048, password: str = "test-only-pass") -> tu
         b"test-a1",
         key,
         cert,
-        None,
+        others,
         serialization.BestAvailableEncryption(password.encode("utf-8")),
     )
     cert_pem = cert.public_bytes(serialization.Encoding.PEM)
@@ -154,3 +159,22 @@ def test_sign_cms_rejects_bad_inputs_without_leaking_password() -> None:
         sign_cms(CmsSignInput(content=b"abc", pfx=weak_pfx, password="test-only-pass"))
     assert exc_weak.value.kind == CryptoErrorKind.INVALID_INPUT
     assert exc_weak.value.rule == "cmsSign.R3"
+
+
+@pytest.mark.parametrize(
+    ("name", "accepted"), [("crl_full_urls", True), ("crl_relative_name", False)]
+)
+def test_refuses_a_file_with_a_relative_crl_name(name: str, accepted: bool) -> None:
+    """Put a certificate next to the signer's. The key is made here, so that none is saved."""
+    path = Path(__file__).parents[4] / "spec/cases/icpCertificate.json"
+    cases = {c["id"]: c for c in json.loads(path.read_text(encoding="utf-8"))["cases"]}
+    pem = cases[f"icpCertificate.inspect.{name}"]["args"][0]
+    pfx, _ = _make_test_pfx(others=[x509.load_pem_x509_certificate(pem.encode())])
+    data = CmsSignInput(content=b"abc", pfx=pfx, password="test-only-pass")
+    if accepted:
+        assert sign_cms(data).signature
+        return
+    with pytest.raises(BrasilInterfaceCryptoError) as exc:
+        sign_cms(data)
+    assert exc.value.kind == CryptoErrorKind.INVALID_INPUT
+    assert exc.value.rule == "cmsSign.R2"

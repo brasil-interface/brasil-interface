@@ -233,7 +233,10 @@ public static partial class IcpCertificate
         {
             throw new CryptographicException("no PEM certificate");
         }
-        return X509Certificate2.CreateFromPem(pem.AsSpan(start, end + PemEnd.Length - start));
+        var block = pem.AsSpan(start, end + PemEnd.Length - start);
+        var der = Convert.FromBase64String(block[PemEncoding.Find(block).Base64Data].ToString());
+        CrlNames.Check(der);
+        return X509CertificateLoader.LoadCertificate(der);
     }
 
     private static bool SameBytes(X509Certificate2 a, X509Certificate2 b) =>

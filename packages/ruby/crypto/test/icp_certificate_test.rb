@@ -203,4 +203,18 @@ class IcpCertificateTest < Minitest::Test
     assert_equal %w[unknown_root wrong_purpose], [unk.failure_reason, wrong.failure_reason]
     assert_raises(BrasilInterface::Crypto::Error) { BrasilInterface::Crypto::IcpCertificate.inspect_certificate("bad") }
   end
+
+  # Ruby looks for PEM text in what it cannot read as DER, and the check before it does not see that certificate.
+  def test_never_reads_pem_inside_a_certificate
+    ca_key, issuer = make_ca
+    leaf = make_leaf(ca_key, issuer, dates: [Time.utc(2025, 1, 1), Time.utc(2028, 1, 1)], key_usage: "digitalSignature")
+    empty = OpenSSL::ASN1::Sequence.new([OpenSSL::ASN1::Null.new(nil)])
+    hidden = OpenSSL::ASN1::Sequence.new([empty, OpenSSL::ASN1::OctetString.new("\n#{leaf.to_pem}")]).to_der
+    pem = "-----BEGIN CERTIFICATE-----\n#{[hidden].pack("m0")}\n-----END CERTIFICATE-----\n"
+
+    err = assert_raises(BrasilInterface::Crypto::Error) do
+      BrasilInterface::Crypto::IcpCertificate.inspect_certificate(pem)
+    end
+    assert_equal :invalid_input, err.kind
+  end
 end
