@@ -35,7 +35,7 @@ class BankTest {
 
   @Test
   void listHasAllParticipantsInIspbOrder() {
-    assertEquals(474, Bank.list().size());
+    assertEquals(473, Bank.list().size());
     assertEquals("00000000", Bank.list().get(0).ispb());
   }
 }

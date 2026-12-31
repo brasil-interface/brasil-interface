@@ -6,19 +6,19 @@
 
 ## O que é
 
-O cClassTrib (Código de Classificação Tributária) é um código de seis dígitos que dá o tratamento tributário de IBS e CBS de um item no layout do documento fiscal eletrônico. O portal da SVRS lista 173 códigos. Os três primeiros dígitos de cada código são um código CST (ver `cstIbsCbs`). Todo código arquivado mantém essa estrutura.
+O cClassTrib (Código de Classificação Tributária) é um código de seis dígitos que dá o tratamento tributário de IBS e CBS de um item no layout do documento fiscal eletrônico. O portal da SVRS lista 182 códigos. Os três primeiros dígitos de cada código são um código CST (ver `cstIbsCbs`). Todo código arquivado mantém essa estrutura.
 
 ## Fontes
 
 | Id | Fonte | Tier | Localização | Status | Notas |
 |---|---|---|---|---|---|
-| `svrs-cclasstrib` | Portal da SVRS, Classificação Tributária (listas de CST e de cClassTrib) | 2 | a lista de cClassTrib (173 códigos) e a lista de CST (18) | read | Cópia da página do portal, 2026-12-20. A página não traz versão nem licença |
+| `svrs-cclasstrib` | Portal da SVRS, Classificação Tributária (listas de CST e de cClassTrib) | 2 | a lista de cClassTrib (182 códigos) e a lista de CST (18) | read | Cópia da página do portal, 2026-12-31. A página não traz versão nem licença |
 | `svrs-informe-tecnico` | Informe Técnico 2025.002 v1.71 (outubro de 2026), cópia de terceiro | 1 | o histórico de versões (seção 07) | read | Lido em 2026-12-22 em reformatributaria.com, não no SVRS. O texto não traz a lista de códigos; as tabelas estão em planilha e no portal. Dá o portal SVRS como local oficial |
 | `lc-214-2025` | LC 214/2025 | 1 | o texto sobre o regime de IBS e CBS | read | Nomeia o regime, não os códigos |
 
-Dados: licença não declarada na página (DEC-133). Versão: a cópia tem todos os códigos que a v1.70 criou (000006, 200055, 200056, 400003, 400004, 550026 a 550029), então é a v1.70 ou posterior. A v1.71 muda indicadores (indDIR em 410003 e 410999), que a cópia não traz; por isso v1.70 e v1.71 não se distinguem. dataVersion: 2026-12-20, a data da cópia (DEC-132).
+Dados: licença não declarada na página (DEC-133). Versão: a cópia tem todos os códigos que a v1.70 criou (000006, 200055, 200056, 400003, 400004, 550026 a 550029), e mais nove (200057 a 200059, 410038, 410039, 510002, 550030, 550031 e 820010) que a página data de 2026-12-01, depois da v1.71 (outubro de 2026). Então ela é posterior à v1.71. dataVersion: 2026-12-31, a data da cópia (DEC-132).
 
-O que a fonte não resolve: a versão exata (v1.70 ou v1.71) e a lista de códigos da planilha do Informe, que não foi arquivada. Sem a planilha ou uma cópia oficial, o rótulo é `consensus`, não `official` (DEC-128).
+O que a fonte não resolve: a versão exata (posterior à v1.71) e a lista de códigos da planilha do Informe, que não foi arquivada. Sem a planilha ou uma cópia oficial, o rótulo é `consensus`, não `official` (DEC-128).
 
 ## Funções
 
@@ -43,7 +43,7 @@ Um registro é `{code, description, cst, validFrom, validUntil}`: o código de s
 | Id da regra | Enunciado | Aplica-se a | Fonte (id + localização) | Proveniência | Status |
 |---|---|---|---|---|---|
 | `classTrib.R1` | Um código cClassTrib tem seis dígitos. Os três primeiros são um código CST da tabela `cstIbsCbs`, então todo código começa por um dos 18 códigos CST (DEC-129) | get, isValid | `svrs-cclasstrib`, lista de cClassTrib e lista de CST | consensus | read |
-| `classTrib.R2` | Um valor é válido quando, depois de R1, é um dos 173 códigos da lista do portal SVRS (DEC-128) | isValid | `svrs-cclasstrib`, lista de cClassTrib | consensus | read |
+| `classTrib.R2` | Um valor é válido quando, depois de R1, é um dos 182 códigos da lista do portal SVRS (DEC-128) | isValid | `svrs-cclasstrib`, lista de cClassTrib | consensus | read |
 | `classTrib.R3` | `get` devolve `code` (seis dígitos), `description` (como impressa no portal), `cst` (os três primeiros dígitos) e a vigência: `validFrom` (a data de início da página) e `validUntil` (a data de fim, nula enquanto o registro está em vigor). Um registro que terminou continua válido (C-SIG-11, DEC-245). Devolve `none` quando R1 ou R2 não valem (C-NULL-1) | get | `svrs-cclasstrib`, lista de cClassTrib | convention | n/a |
 
 ## Casos de borda
@@ -69,6 +69,6 @@ Um registro é `{code, description, cst, validFrom, validUntil}`: o código de s
 ## Pontos em aberto
 
 1. **Planilha e cópia oficial.** O Informe lido é v1.71, de terceiro. A planilha com as tabelas não foi arquivada. Para rotular como `official`, arquivar a planilha ou a cópia do portal e conferir a versão (DEC-128).
-2. **Retrato.** A página é um retrato de 2026-12-20. Mudanças depois dessa data não foram conferidas.
+2. **Retrato.** A página é um retrato de 2026-12-31. Mudanças depois dessa data não foram conferidas.
 3. **Estrutura.** R1 usa o prefixo do código. Não é uma consulta separada ao CST, que a visão agrupada da página daria (DEC-129).
 4. **Licença.** A página não declara nenhuma (DEC-133).

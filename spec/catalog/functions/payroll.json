@@ -55,7 +55,8 @@
     "sources": [
       "esocial-mos",
       "inss-tabela-2026",
-      "rfb-tabelas-irpf-2026"
+      "rfb-tabelas-irpf-2026",
+      "sipec-comunica-566295"
     ],
     "note": "DEC-700: Monthly IRRF withholding with automatic legal-vs-simplified deduction choice and Lei 15.270/2025 monthly reduction."
   },
@@ -76,7 +77,8 @@
     "sources": [
       "inss-tabela-2026",
       "lei-8036-1990",
-      "rfb-tabelas-irpf-2026"
+      "rfb-tabelas-irpf-2026",
+      "sipec-comunica-566295"
     ],
     "note": "DEC-700: Combined monthly salary calculation returning gross, INSS, IRPF, net salary (gross - INSS - IRPF only), and employer FGTS deposit."
   }

@@ -16,7 +16,7 @@
     "sources": [
       "svrs-cclasstrib"
     ],
-    "note": "SVRS portal (snapshot 2026-12-20), 173 cClassTrib codes, all v1.70 codes present (v1.70 or later). Informe Técnico v1.71 read from a third-party copy; its spreadsheet is not archived (DEC-128, DEC-129)."
+    "note": "SVRS portal (snapshot 2026-12-31), 182 cClassTrib codes, with nine new codes dated 2026-12-01 (later than v1.71). Informe Técnico v1.71 read from a third-party copy; its spreadsheet is not archived (DEC-128, DEC-129)."
   },
   {
     "id": "classTrib.isValid",
@@ -35,6 +35,6 @@
     "sources": [
       "svrs-cclasstrib"
     ],
-    "note": "SVRS portal (snapshot 2026-12-20), 173 cClassTrib codes, all v1.70 codes present (v1.70 or later). Informe Técnico v1.71 read from a third-party copy; its spreadsheet is not archived (DEC-128, DEC-129)."
+    "note": "SVRS portal (snapshot 2026-12-31), 182 cClassTrib codes, with nine new codes dated 2026-12-01 (later than v1.71). Informe Técnico v1.71 read from a third-party copy; its spreadsheet is not archived (DEC-128, DEC-129)."
   }
 ]

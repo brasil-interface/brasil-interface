@@ -910,11 +910,11 @@ BANK_BANKS: Final[tuple[BankBanksRow, ...]] = (
     ),
     BankBanksRow(
         "09512542",
-        "CODEPE CVC S.A.",
+        "CODEPE CTVM S.A.",
         "127",
         "Não",
         "Internet",
-        "Codepe Corretora de Valores e Câmbio S.A.",
+        "CODEPE CORRETORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A.",
         "2012-11-09",
     ),
     BankBanksRow(
@@ -1090,7 +1090,7 @@ BANK_BANKS: Final[tuple[BankBanksRow, ...]] = (
         "BMP SCMEPP LTDA - EM LIQUIDAÇÃO EXTRAJUDICIAL",
         "274",
         "Não",
-        "RSFN",
+        "Internet",
         (
             "BMP SOCIEDADE DE CRÉDITO AO MICROEMPREENDEDOR E A EMPRESA DE PEQUENO PORTE LTDA. - "
             "EM LIQUIDAÇÃO EXTRAJUDICIAL"
@@ -1156,7 +1156,7 @@ BANK_BANKS: Final[tuple[BankBanksRow, ...]] = (
         "CONTA PRONTA IP - EM LIQUIDAÇÃO EXTRAJUDICIAL",
         "569",
         "Não",
-        "RSFN",
+        "Internet",
         "CONTA PRONTA INSTITUICAO DE PAGAMENTO LTDA - EM LIQUIDAÇÃO EXTRAJUDICIAL",
         "2023-10-31",
     ),
@@ -2254,7 +2254,7 @@ BANK_BANKS: Final[tuple[BankBanksRow, ...]] = (
         "BMP SCD S.A. - EM LIQUIDAÇÃO EXTRAJUDICIAL",
         "531",
         "Não",
-        "RSFN",
+        "Internet",
         "BMP SOCIEDADE DE CRÉDITO DIRETO S.A - EM LIQUIDAÇÃO EXTRAJUDICIAL",
         "2023-05-22",
     ),
@@ -3099,15 +3099,6 @@ BANK_BANKS: Final[tuple[BankBanksRow, ...]] = (
         "2026-01-13",
     ),
     BankBanksRow(
-        "47593544",
-        "RED SCD S.A.",
-        "522",
-        "Não",
-        "RSFN",
-        "RED SOCIEDADE DE CRÉDITO DIRETO S.A.",
-        "2023-03-27",
-    ),
-    BankBanksRow(
         "47873449",
         "SER FINANCE SCD S.A.",
         "530",
@@ -3836,7 +3827,7 @@ BANK_BANKS: Final[tuple[BankBanksRow, ...]] = (
         "62109566",
         "CREDISAN CC",
         "089",
-        "Sim",
+        "Não",
         "RSFN",
         "CREDISAN COOPERATIVA DE CRÉDITO",
         "2010-08-30",

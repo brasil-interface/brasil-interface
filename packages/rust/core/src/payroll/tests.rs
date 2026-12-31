@@ -147,7 +147,7 @@ fn calculates_irpf_reduction_and_deductions() {
         other_deductions: None,
     })
     .unwrap();
-    assert_eq!(fade_7000.reduction, "46.61");
+    assert_eq!(fade_7000.reduction, "46.60");
 
     let fade_end = calculate_irpf(&IrpfInput {
         gross_salary: "7350.00".to_owned(),

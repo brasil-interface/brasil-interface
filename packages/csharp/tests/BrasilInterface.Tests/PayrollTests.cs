@@ -99,7 +99,7 @@ public class PayrollTests
         Assert.False(fade.UsedSimplified);
 
         IrpfResult fadeRounding = Payroll.CalculateIrpf(new IrpfInput { GrossSalary = "7000.00", Month = "2026-06" });
-        Assert.Equal("46.61", fadeRounding.Reduction);
+        Assert.Equal("46.60", fadeRounding.Reduction);
 
         IrpfResult full = Payroll.CalculateIrpf(new IrpfInput { GrossSalary = "10000.00", Month = "2026-06" });
         Assert.Equal("1569.55", full.Tax);

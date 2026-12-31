@@ -278,14 +278,9 @@ public final class Payroll {
     if (gross.compareTo(table.reductionZeroUpTo()) <= 0) {
       reduction = taxBeforeReduction.min(table.reductionMax());
     } else if (gross.compareTo(table.reductionFadeUpTo()) <= 0) {
-      BigInteger num =
-          table
-              .reductionIntercept()
-              .multiply(table.reductionSlopeDen())
-              .subtract(gross.multiply(table.reductionSlopeNum()))
-              .max(BigInteger.ZERO);
-      BigInteger rawReduction = divHalfUp(num, table.reductionSlopeDen());
-      reduction = taxBeforeReduction.min(rawReduction);
+      BigInteger slope =
+          divHalfUp(gross.multiply(table.reductionSlopeNum()), table.reductionSlopeDen());
+      reduction = taxBeforeReduction.min(table.reductionIntercept().subtract(slope));
     }
 
     BigInteger tax = taxBeforeReduction.subtract(reduction);
