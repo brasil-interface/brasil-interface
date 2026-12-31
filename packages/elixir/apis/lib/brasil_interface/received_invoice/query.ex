@@ -56,9 +56,13 @@ defmodule BrasilInterface.ReceivedInvoice.Query do
     {roots, client} = Map.pop!(client, :roots)
 
     # In TLS 1.3 OTP leaves out a chain when the server names none of its issuers. It sends the certificate alone.
+    # OTP tries the entries in this order for an RSA key, and from the last to the first for an EC or EdDSA one. The
+    # chain must come first, since many servers name no authority and need it. So it is at both ends.
+    whole = %{cert: chain, key: key}
+
     # No session is kept: one of a company could be used for the next one. OTP logs its alerts by default.
     options = [
-      certs_keys: [%{cert: chain, key: key}, %{cert: [hd(chain)], key: key}],
+      certs_keys: [whole, %{cert: [hd(chain)], key: key}, whole],
       reuse_sessions: false,
       log_level: :none
     ]
