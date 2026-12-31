@@ -107,18 +107,18 @@ class DefaultHostTest {
 
     Canned(String body) {
       this.body = body;
-      this.saved = Http.transport;
+      this.saved = SharedClient.transport;
     }
 
     /** Makes this the shared client until it is closed. */
     Canned install() {
-      Http.transport = this;
+      SharedClient.transport = this;
       return this;
     }
 
     @Override
     public void close() {
-      Http.transport = saved;
+      SharedClient.transport = saved;
     }
 
     @Override
