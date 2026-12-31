@@ -12,7 +12,7 @@ import (
 // read is the answer in a SOAP reply and its documents, or its error (receivedInvoice.R5, receivedInvoice.R6). field is
 // the argument the query is about.
 func read(c *client.Client, field, text string) (*xmltree.Element, []Document, error) {
-	root, ok := xmltree.Parse(text)
+	root, ok := xmltree.Parse(text, maxReplyTags)
 	if !ok || !root.Is(soap, "Envelope") {
 		return nil, nil, badShape(c)
 	}

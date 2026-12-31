@@ -13,6 +13,8 @@ use crate::{ApiError, ApiErrorKind};
 
 const SOAP: &str = "http://schemas.xmlsoap.org/soap/envelope/";
 const PAGE_SIZE: usize = 50;
+/// The most `<` that are read in a reply (`receivedInvoice.R5`).
+const MAX_TAGS: usize = 1000;
 const HOUR: Duration = Duration::from_hours(1);
 const RULE: &str = "receivedInvoice.R6";
 
@@ -25,7 +27,7 @@ pub struct Answer {
 
 pub fn read(query: Query, text: &str) -> Result<Answer, ApiError> {
     let bad = || bad_shape(query);
-    let tree = parse(text).ok_or_else(bad)?;
+    let tree = parse(text, MAX_TAGS).ok_or_else(bad)?;
     let root = Some(tree.root_element()).filter(|root| root.has_tag_name((SOAP, "Envelope")));
     let result = ["nfeDistDFeInteresseResponse", "nfeDistDFeInteresseResult"];
     let body = at(at(root, SOAP, &["Body"]), WSDL, &result);

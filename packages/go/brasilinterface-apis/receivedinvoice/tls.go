@@ -27,9 +27,15 @@ const (
 // (receivedInvoice.R10).
 var errPEM = errors.New("bad PEM")
 
+// withoutMark is a PEM text without the U+FEFF that some editors write at its start: pem.Decode would skip the block.
+func withoutMark(text string) string {
+	return strings.TrimPrefix(text, "\ufeff")
+}
+
 // blocksOf reads all the blocks of a PEM text. pem.Decode skips one that it cannot read or that does not end, and a
 // chain would go without it, so that is an error here.
 func blocksOf(text string) ([]*pem.Block, error) {
+	text = withoutMark(text)
 	var found []*pem.Block
 	for block, rest := pem.Decode([]byte(text)); block != nil; block, rest = pem.Decode(rest) {
 		found = append(found, block)
@@ -87,7 +93,7 @@ func checkKey(text string) error {
 // tlsOf is the TLS that shows the certificate of the company. It checks the server against roots, or against those the
 // platform trusts when roots is nil. The key stays in memory.
 func tlsOf(function string, company *Company, roots *x509.CertPool) (*tls.Config, error) {
-	pair, err := tls.X509KeyPair([]byte(company.CertificatePem), []byte(company.PrivateKeyPem))
+	pair, err := tls.X509KeyPair(company.CertificatePem.pem(), company.PrivateKeyPem.pem())
 	if err != nil {
 		return nil, client.Refuse(function, apis.KindInvalidArgument, keyField, ruleCertificate,
 			"privateKeyPem is not the key of certificatePem")

@@ -135,6 +135,24 @@ impl Key {
         pem("RSA PRIVATE KEY", &self.pkcs8[head..])
     }
 
+    /// The PKCS 8 with the byte `skip` after the start of `of` changed.
+    fn changed(&self, of: &[u8], skip: usize, change: u8) -> String {
+        let mut bytes = self.pkcs8.clone();
+        let found = bytes.windows(of.len()).position(|part| part == of);
+        bytes[found.unwrap() + skip] ^= change;
+        pem("PRIVATE KEY", &bytes)
+    }
+
+    /// Another private value, and the public one as it was.
+    fn damaged_pem(&self) -> String {
+        self.changed(&[OCTETS, 32], 2 + 31, 1)
+    }
+
+    /// The curve has the OID of P-256 with 9 in place of the last 7: no known one.
+    fn bad_curve_pem(&self) -> String {
+        self.changed(&[0x2a, 0x86, 0x48, 0xce, 0x3d, 3, 1, 7], 7, 7 ^ 9)
+    }
+
     /// PKCS 8 with a password: PBES2 with PBKDF2 and AES-256-CBC (RFC 8018).
     fn encrypted_pem(&self) -> String {
         let (salt, mut key) = (random::<16>(), [0; 32]);
@@ -283,6 +301,8 @@ pub static INVENTED: LazyLock<Authority> = LazyLock::new(|| {
         ("stranger", stranger.pem()),
         ("serverRoot", server_root.pem()),
         ("companyKey", company.key.pem()),
+        ("damagedKey", company.key.damaged_pem()),
+        ("badCurveKey", company.key.bad_curve_pem()),
         ("companyKeyEncrypted", company.key.encrypted_pem()),
         ("strangerKey", stranger.key.pem()),
         ("rsaKey", Key::rsa().pem()),

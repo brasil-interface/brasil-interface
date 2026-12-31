@@ -156,6 +156,7 @@ var invented = sync.OnceValue(func() *authority {
 		"companyKeyEncrypted": encryptedPem(a.company.key), "rsaKey": rsaKey.keyPem(),
 		"weak": weak.pem(), "weakKey": weak.keyPem(), "damaged": damaged(a.company, 4),
 		"badVersion": badVersion(a.company),
+		"damagedKey": damagedKey(a.company), "badCurveKey": badCurveKey(a.company),
 	}
 	for name, text := range shared().PemTexts {
 		a.pems[name] = text
@@ -173,6 +174,19 @@ func damaged(from *issued, i int) string {
 func badVersion(from *issued) string {
 	der := bytes.Replace(from.certificate.Raw, []byte{0xa0, 3, 2, 1, 2}, []byte{0xa0, 3, 2, 1, 9}, 1)
 	return pemOf("CERTIFICATE", der)
+}
+
+// damagedKey is the PKCS 8 key with another private value, and its public one as it was.
+func damagedKey(from *issued) string {
+	der := must(x509.MarshalPKCS8PrivateKey(from.key))
+	der[bytes.Index(der, []byte{4, 32})+2+31] ^= 1
+	return pemOf("PRIVATE KEY", der)
+}
+
+func badCurveKey(from *issued) string {
+	curve := []byte{0x2a, 0x86, 0x48, 0xce, 0x3d, 3, 1, 7}
+	unknown := append(slices.Clone(curve[:7]), 9)
+	return pemOf("PRIVATE KEY", bytes.Replace(must(x509.MarshalPKCS8PrivateKey(from.key)), curve, unknown, 1))
 }
 
 // secrets are the texts no error shows: those of the cases, and a line of each key and certificate.

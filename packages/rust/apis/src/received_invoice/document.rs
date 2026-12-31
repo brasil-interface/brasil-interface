@@ -10,13 +10,16 @@ use roxmltree::Node;
 
 use super::number::has_key_shape;
 use super::types::{DocumentType, EventSummary, InvoiceStatus, InvoiceSummary, ReceivedDocument};
-use super::xml::{at, children, parse, text_of};
+use super::xml::{at, attribute, children, parse, text_of};
 use crate::http::MEBIBYTE;
 
 /// The namespace of the reply and of every document (`receivedInvoice.R5`).
 pub const NFE: &str = "http://www.portalfiscal.inf.br/nfe";
 /// The spaces of XML 1.0.
 pub const XML_SPACES: [char; 4] = [' ', '\t', '\r', '\n'];
+
+/// The most `<` that are read in a document (`receivedInvoice.R5`).
+const MAX_TAGS: usize = 150_000;
 
 /// Bits left over before the `=` do not matter (`receivedInvoice.R8`).
 const BASE64: GeneralPurpose = GeneralPurpose::new(
@@ -39,8 +42,8 @@ pub fn document_of(zipped: Node<'_, '_>) -> ReceivedDocument {
     let (r#type, (key, invoice, event)) =
         read.unwrap_or((DocumentType::Unreadable, (None, None, None)));
     ReceivedDocument {
-        nsu: zipped.attribute("NSU").map(str::to_owned),
-        schema: zipped.attribute("schema").map(str::to_owned),
+        nsu: attribute(zipped, "NSU").map(str::to_owned),
+        schema: attribute(zipped, "schema").map(str::to_owned),
         r#type,
         xml,
         key: key.filter(|key| has_key_shape(key)),
@@ -64,7 +67,7 @@ fn unzipped(content: &str) -> Option<String> {
 }
 
 fn content_of(xml: &str) -> Option<(DocumentType, Content)> {
-    let tree = parse(xml)?;
+    let tree = parse(xml, MAX_TAGS)?;
     let root = tree.root_element();
     let name = root.tag_name();
     Some(match (name.namespace(), name.name()) {
@@ -78,7 +81,7 @@ fn content_of(xml: &str) -> Option<(DocumentType, Content)> {
 
 fn invoice(root: Node<'_, '_>) -> Content {
     let info = at(Some(root), NFE, &["NFe", "infNFe"]);
-    let id = info.and_then(|info| info.attribute("Id"));
+    let id = info.and_then(|info| attribute(info, "Id"));
     let key = id.and_then(|id| id.strip_prefix("NFe")).map(str::to_owned);
     // MOC 7.0, Anexo I, 4.4.1 and 4.4.3.
     let status = text_at(Some(root), &["protNFe", "infProt", "cStat"]);

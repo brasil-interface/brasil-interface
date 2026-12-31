@@ -8,10 +8,17 @@ import (
 	"io"
 	"slices"
 	"strings"
+	"unicode/utf8"
 )
 
 const (
 	xmlns = "xmlns"
+	// What keeps a hostile text from taking minutes (receivedInvoice.R5).
+	maxNamespaces = 1000
+	maxQuotes     = 2000
+	maxDepth      = 100
+	// The longest name of a namespace, in characters: each element and attribute is found by it.
+	maxNamespace = 256
 	// xmlNamespace is what the prefix xml has with no declaration. A namespace is a name, and nothing is opened there.
 	xmlNamespace = "http:" + "//www.w3.org/XML/1998/namespace"
 )
@@ -41,26 +48,50 @@ type reader struct {
 	started bool
 }
 
-// Parse is the root of text, or false for text that is not well-formed or has a DOCTYPE. The text is UTF-8, whatever
-// encoding it declares, and one U+FEFF at its start is skipped.
-func Parse(text string) (*Element, bool) {
+// hostile reports whether text is over a limit. It counts in the text itself, before the parser reads it.
+func hostile(text string, maxTags int) bool {
+	if strings.Count(text, "<") > maxTags || strings.Count(text, xmlns) > maxNamespaces {
+		return true
+	}
+	for more := true; more; {
+		var part string
+		part, text, more = strings.Cut(text, "<")
+		if len(part) > maxQuotes && strings.Count(part, `"`)+strings.Count(part, "'") > maxQuotes {
+			return true
+		}
+	}
+	return false
+}
+
+// Parse is the root of text, or false for text that is not well-formed, has a DOCTYPE, or is over a limit: more than
+// maxTags "<" is one. The text is UTF-8, whatever encoding it declares, and one U+FEFF at its start is skipped.
+func Parse(text string, maxTags int) (*Element, bool) {
+	if hostile(text, maxTags) {
+		return nil, false
+	}
 	d := xml.NewDecoder(strings.NewReader(strings.TrimPrefix(text, "\ufeff")))
 	d.CharsetReader = func(_ string, input io.Reader) (io.Reader, error) { return input, nil }
 	document := &Element{}
 	r := &reader{stack: []open{{element: document}}, inScope: map[string]int{xmlNamespace: 1}}
-	for {
-		token, err := d.Token()
-		if errors.Is(err, io.EOF) {
-			break
-		}
-		if err != nil || r.take(token) != nil {
-			return nil, false
-		}
-	}
-	if len(document.children) != 1 {
+	if r.readAll(d) != nil || len(document.children) != 1 {
 		return nil, false
 	}
 	return document.children[0], true
+}
+
+func (r *reader) readAll(d *xml.Decoder) error {
+	for {
+		token, err := d.Token()
+		if errors.Is(err, io.EOF) {
+			return nil
+		}
+		if err == nil {
+			err = r.take(token)
+		}
+		if err != nil {
+			return err
+		}
+	}
 }
 
 // take adds a token to the tree. The decoder itself checks that each end is the one of its start.
@@ -107,11 +138,17 @@ func (r *reader) characters(t xml.CharData) error {
 
 // start adds an element.
 func (r *reader) start(t xml.StartElement) error {
+	if len(r.stack) > maxDepth { // the first is no element
+		return errNotWellFormed
+	}
 	namespaces, ok := declarations(t.Attr)
 	if !ok {
 		return errNotWellFormed
 	}
 	for _, namespace := range namespaces {
+		if utf8.RuneCountInString(namespace) > maxNamespace {
+			return errNotWellFormed
+		}
 		r.inScope[namespace]++
 	}
 	if !r.declared(t.Name) || slices.ContainsFunc(t.Attr, func(a xml.Attr) bool { return !r.declared(a.Name) }) {

@@ -15,6 +15,8 @@ Failures are `ApiError` with an `ApiErrorKind`. A GET is tried again after 1 and
 
 `govbr::authorization_url` builds the address of the login page and `govbr::exchange_code` returns who logged in, after `jsonwebtoken` checks the token. Neither is tried again. `brasili govbr-server` is a fake server to test with.
 
-`received_invoice::list_since`, `get_by_nsu` and `get_by_key` take the company's ICP-Brasil certificate and its key as PEM text. The key stays in memory: it is in no file, log or error. Keep `last_nsu` and send it as the next `after_nsu`. When `has_more` is false, wait one hour: an earlier call blocks the CNPJ.
+`received_invoice::list_since`, `get_by_nsu` and `get_by_key` take the company's ICP-Brasil certificate and its key as PEM text. The key stays in memory: it is in no file, log or error. The library trusts the Mozilla roots that come with it, not those of the system. A server that asks for the certificate only after the handshake gives `Network`. Keep `last_nsu` and send it as the next `after_nsu`. When `has_more` is false, wait one hour: an earlier call blocks the CNPJ.
+
+**Turn off the `trace` level of `ureq_proto` in your logger.** At `trace`, that dependency logs the headers it sends and the whole reply, after TLS. For `received_invoice` that is the invoices; for `govbr`, the client secret and the tokens. The key of the certificate is never there. With `env_logger`: `RUST_LOG=trace,ureq_proto=info`.
 
 The crate has no Cargo features: `serde` only reads the replies. The core crate, `brasil_interface`, has no dependencies at all. `SPEC_VERSION` is the spec version this crate implements.
