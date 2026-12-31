@@ -1,0 +1,65 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261202&codigoModalidadeContratacao=6&pagina=1&tamanhoPagina=10"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "data": [
+          {
+            "numeroControlePNCP": "11222333000181-1-000001/2026",
+            "numeroCompra": "PE-001",
+            "anoCompra": 2026,
+            "processo": "PROC-001/2026",
+            "situacaoCompraNome": "Divulgada no PNCP",
+            "orgaoEntidade": {
+              "cnpj": "11222333000181",
+              "razaoSocial": "PREFEITURA EXEMPLO"
+            },
+            "unidadeOrgao": {
+              "municipioNome": "Vila Exemplo",
+              "nomeUnidade": "SECRETARIA EXEMPLO DE COMPRAS",
+              "ufSigla": "SP"
+            },
+            "modalidadeId": 6,
+            "modalidadeNome": "Pregão - Eletrônico",
+            "objetoCompra": "Aquisição de material de escritório.",
+            "valorTotalEstimado": 125000.50,
+            "dataPublicacaoPncp": "2026-12-01T09:00:00"
+          },
+          {
+            "numeroControlePNCP": "11444777000161-1-000002/2026",
+            "numeroCompra": "PE-002",
+            "anoCompra": 2026,
+            "processo": null,
+            "situacaoCompraNome": "Divulgada no PNCP",
+            "orgaoEntidade": {
+              "cnpj": "11444777000161",
+              "razaoSocial": "AUTARQUIA MODELO"
+            },
+            "unidadeOrgao": {
+              "municipioNome": "Cidade Modelo",
+              "nomeUnidade": "DEPARTAMENTO DE LOGISTICA",
+              "ufSigla": "MG"
+            },
+            "modalidadeId": 6,
+            "modalidadeNome": "Pregão - Eletrônico",
+            "objetoCompra": "Serviços de manutenção predial.",
+            "valorTotalEstimado": null,
+            "dataPublicacaoPncp": "2026-12-02T14:30:00"
+          }
+        ],
+        "empty": false,
+        "numeroPagina": 1,
+        "paginasRestantes": 2,
+        "totalPaginas": 3,
+        "totalRegistros": 22
+      }
+    }
+  }
+]

@@ -24,6 +24,8 @@ const (
 	day                = "2024-01-01"
 	nextDay            = "2024-01-02"
 	ipeadataSeries     = "PRECOS12_IPCA12"
+	tceSpSlug          = "alfa"
+	keyQuery           = "query"
 )
 
 // answer runs one request line through Serve and returns the one response, decoded.
@@ -75,70 +77,10 @@ func TestUnknownAndBadLines(t *testing.T) {
 	}
 }
 
-// coverEveryFunction fails for each function the registry serves that the given cases leave out, so a new function
-// cannot slip past the tests that walk the list.
-func coverEveryFunction(t *testing.T, cases map[string][]any) {
-	t.Helper()
-	for _, fn := range eval.Functions() {
-		if _, ok := cases[fn]; !ok {
-			t.Errorf("%s has no case here", fn)
-		}
-	}
-}
-
 // TestEveryFunctionRefusesABadOption covers the options of each function, not only of listStates.
 func TestEveryFunctionRefusesABadOption(t *testing.T) {
 	t.Parallel()
-	cases := map[string][]any{
-		bcbSgs:                             {433, day, day},
-		"bcbSgs.selic":                     {day, day},
-		"bcbSgs.ipca":                      {day, day},
-		"bcbSgs.cdi":                       {day, day},
-		"bcbPtax.getRate":                  {"USD", day},
-		"bcbFocus.getExpectations":         {"IPCA"},
-		"tcu.listRulings":                  {0, 1},
-		"tcu.listDebarredCompanies":        nil,
-		"bcbRates.listHomeLoanRates":       {map[string]any{keyYearMonth: testYearMonth}},
-		"bcbRates.listDailyRates":          {map[string]any{keyStartDate: testStartDate}},
-		"bcbRates.listDailyPeriods":        nil,
-		"bndes.searchDatasets":             {map[string]any{"query": "infraestrutura"}},
-		"bndes.getDataset":                 {"exemplo"},
-		listStates:                         nil,
-		"ibge.listRegions":                 nil,
-		listMunicipalities:                 {"SP"},
-		"ibge.getMunicipality":             {"3550308"},
-		"ibge.getCnae":                     {"6201501"},
-		"ipeadata.getMetadata":             {ipeadataSeries},
-		"ipeadata.getValues":               {ipeadataSeries},
-		"brasilApi.banks":                  nil,
-		"brasilApi.cnpj":                   {"00344163000191"},
-		"brasilApi.ddd":                    {"11"},
-		"brasilApi.holidays":               {2026},
-		"brasilApi.fipe":                   nil,
-		"brasilApi.isbn":                   {"9788535902778"},
-		"brasilApi.ncm":                    {"84713012"},
-		"brasilApi.pixParticipants":        nil,
-		"brasilApi.registroBrAvailability": {"exemplo.com.br"},
-		"brasilApi.rates":                  nil,
-		"brasilApi.cptec":                  {244},
-		listDeputies:                       {"RR"},
-		"camara.getDeputy":                 {220538},
-		"camara.listBills":                 {"PEC", 2023, 1},
-		"camara.getBill":                   {2196833},
-		"cep.getAddressInfo":               {"01001000"},
-		getInfoByAddress:                   {"SP", "São Paulo", "Paulista"},
-		"siconfi.listEntities":             nil,
-		fnGetRreo:                          {map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 3550308}},
-		fnGetRgf: {
-			map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 3550308, keyPower: "E"},
-		},
-		"siconfi.getDca":      {map[string]any{keyYear: 2023, keyEntity: 3550308}},
-		"senado.listSenators": nil,
-		"senado.getSenator":   {5672},
-		"senado.getMatter":    {160000},
-	}
-	coverEveryFunction(t, cases)
-	for fn, args := range cases {
+	for fn, args := range validArgs(t) {
 		got := answer(t, request(t, fn, args, `{"baseUrl":1}`))
 		if fmt.Sprint(got) != fmt.Sprint(apiError(fn, "baseUrl", "C-OPT-2", "option is not a string")) {
 			t.Errorf("%s: %v", fn, got)
@@ -350,56 +292,7 @@ func checkBrokenArg(t *testing.T, fn string, args []any, i int) {
 // refusal or a crash, and makes no request.
 func TestEveryEntryChecksItsArguments(t *testing.T) {
 	t.Parallel()
-	entries := map[string][]any{
-		bcbSgs:                             {433, day, nextDay},
-		"bcbSgs.selic":                     {day, nextDay},
-		"bcbSgs.ipca":                      {day, nextDay},
-		"bcbSgs.cdi":                       {day, nextDay},
-		"bcbPtax.getRate":                  {"USD", day},
-		"bcbFocus.getExpectations":         {"IPCA"},
-		"tcu.listRulings":                  {0, 1},
-		"tcu.listDebarredCompanies":        {},
-		"bcbRates.listHomeLoanRates":       {map[string]any{keyYearMonth: testYearMonth}},
-		"bcbRates.listDailyRates":          {map[string]any{keyStartDate: testStartDate}},
-		"bcbRates.listDailyPeriods":        {},
-		"bndes.searchDatasets":             {map[string]any{"query": "infraestrutura"}},
-		"bndes.getDataset":                 {"exemplo"},
-		listStates:                         {},
-		"ibge.listRegions":                 {},
-		listMunicipalities:                 {"SP"},
-		"ibge.getMunicipality":             {"1302603"},
-		"ibge.getCnae":                     {"4929902"},
-		"ipeadata.getMetadata":             {ipeadataSeries},
-		"ipeadata.getValues":               {ipeadataSeries},
-		"brasilApi.banks":                  {},
-		"brasilApi.cnpj":                   {"00344163000191"},
-		"brasilApi.ddd":                    {"11"},
-		"brasilApi.holidays":               {2026},
-		"brasilApi.fipe":                   {},
-		"brasilApi.isbn":                   {"9788535902778"},
-		"brasilApi.ncm":                    {"84713012"},
-		"brasilApi.pixParticipants":        {},
-		"brasilApi.registroBrAvailability": {"exemplo.com.br"},
-		"brasilApi.rates":                  {},
-		"brasilApi.cptec":                  {244},
-		listDeputies:                       {"RR"},
-		"camara.getDeputy":                 {220538},
-		"camara.listBills":                 {"PEC", 2023, 1},
-		"camara.getBill":                   {2196833},
-		"cep.getAddressInfo":               {"01001000"},
-		getInfoByAddress:                   {"SP", "São Paulo", "Paulista"},
-		"siconfi.listEntities":             nil,
-		fnGetRreo:                          {map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 3550308}},
-		fnGetRgf: {
-			map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 3550308, keyPower: "E"},
-		},
-		"siconfi.getDca":      {map[string]any{keyYear: 2023, keyEntity: 3550308}},
-		"senado.listSenators": {},
-		"senado.getSenator":   {5672},
-		"senado.getMatter":    {160000},
-	}
-	coverEveryFunction(t, entries)
-	for fn, args := range entries {
+	for fn, args := range validArgs(t) {
 		for i := range args {
 			checkBrokenArg(t, fn, args, i)
 		}

@@ -21,10 +21,14 @@ final class Registry
             ...CamaraRegistry::calls(),
             ...CepRegistry::calls(),
             ...IbgeRegistry::calls(),
+            ...IbgeSidraRegistry::calls(),
             ...IpeadataRegistry::calls(),
+            ...PncpRegistry::calls(),
             ...SenadoRegistry::calls(),
             ...SiconfiRegistry::calls(),
+            ...TceSpRegistry::calls(),
             ...TcuRegistry::calls(),
+            ...TransferegovRegistry::calls(),
         ];
     }
 
@@ -41,10 +45,14 @@ final class Registry
             ...CamaraRegistry::options(),
             ...CepRegistry::options(),
             ...IbgeRegistry::options(),
+            ...IbgeSidraRegistry::options(),
             ...IpeadataRegistry::options(),
+            ...PncpRegistry::options(),
             ...SenadoRegistry::options(),
             ...SiconfiRegistry::options(),
+            ...TceSpRegistry::options(),
             ...TcuRegistry::options(),
+            ...TransferegovRegistry::options(),
         ];
     }
 
@@ -78,10 +86,14 @@ final class Registry
             ...CamaraRegistry::params(),
             ...CepRegistry::params(),
             ...IbgeRegistry::params(),
+            ...IbgeSidraRegistry::params(),
             ...IpeadataRegistry::params(),
+            ...PncpRegistry::params(),
             ...SenadoRegistry::params(),
             ...SiconfiRegistry::params(),
+            ...TceSpRegistry::params(),
             ...TcuRegistry::params(),
+            ...TransferegovRegistry::params(),
         ];
 
         return $areas[$fn] ?? throw new \LogicException("unknown function: {$fn}");

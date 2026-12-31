@@ -1,0 +1,572 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "description": "A modalidade de transferência especial foi concebida por meio da edição da Emenda Constitucional nº 105, de 12 de dezembro de 2019 (EC nº 105, de 2019), a qual criou uma nova modalidade de transferência, exclusivamente para o repasse de recursos das emendas parlamentares individuais a Estados, Distrito Federal ou Municípios. A Emenda Constitucional nº 105, de 12 de dezembro de 2019, incluiu na Constituição Federal o <a href=\"https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm#art166a\">art. 166-A</a>.\n\nA API oferece diversos operadores para filtrar e ordenar dados, conforme descrito na <a href=\"https://postgrest.org/en/v11/api.html#operators\"> documentação oficial do PostgREST</a>. É necessário especificar o operador correspondente no input do campo na requisição. Por exemplo: Para um valor igual a 10, digita-se <i>eq.10</i>\n",
+    "title": "API de dados abertos do módulo de Transferências Especiais do Transferegov",
+    "version": "11.2.0"
+  },
+  "host": "api.transferegov.gestao.gov.br",
+  "basePath": "/transferenciasespeciais/",
+  "schemes": [
+    "https"
+  ],
+  "produces": [
+    "application/json",
+    "application/vnd.pgrst.object+json;nulls=stripped",
+    "application/vnd.pgrst.object+json",
+    "text/csv"
+  ],
+  "paths": {
+    "/plano_acao_especial": {
+      "get": {
+        "tags": [
+          "plano_acao_especial"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.id_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.codigo_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.ano_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.modalidade_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.situacao_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.cnpj_beneficiario_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.nome_beneficiario_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.uf_beneficiario_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.codigo_banco_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.codigo_situacao_dado_bancario_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.nome_banco_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.numero_agencia_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.dv_agencia_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.numero_conta_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.dv_conta_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.nome_parlamentar_emenda_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.ano_emenda_parlamentar_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.codigo_parlamentar_emenda_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.sequencial_emenda_parlamentar_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.numero_emenda_parlamentar_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.codigo_emenda_parlamentar_formatado_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.codigo_descricao_areas_politicas_publicas_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.descricao_programacao_orcamentaria_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.motivo_impedimento_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.valor_custeio_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.valor_investimento_plano_acao"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.plano_acao_especial.id_programa"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/plano_acao_especial"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "plano_acao_especial": {
+      "required": [
+        "id_plano_acao"
+      ],
+      "properties": {
+        "id_plano_acao": {
+          "description": "Identificador Único do Plano de Ação (PA)\n\nNote:\nThis is a Primary Key.<pk/>",
+          "format": "bigint",
+          "type": "integer"
+        },
+        "codigo_plano_acao": {
+          "description": "Código do Programa concatenado com o ID do Plano de Ação",
+          "format": "text",
+          "type": "string"
+        },
+        "ano_plano_acao": {
+          "description": "Ano de Criação do Plano de Ação",
+          "format": "integer",
+          "type": "integer"
+        },
+        "modalidade_plano_acao": {
+          "description": "Modalidade de Transferência do Plano de Ação",
+          "format": "character varying",
+          "type": "string"
+        },
+        "situacao_plano_acao": {
+          "description": "Situação do Plano de Ação",
+          "format": "character varying",
+          "maxLength": 255,
+          "type": "string"
+        },
+        "cnpj_beneficiario_plano_acao": {
+          "description": "CNPJ – Cadastro Nacional de Pessoa Jurídica do Beneficiário do Plano de Ação",
+          "format": "character varying",
+          "maxLength": 255,
+          "type": "string"
+        },
+        "nome_beneficiario_plano_acao": {
+          "description": "Nome do Beneficiário do Plano de Ação",
+          "format": "character varying",
+          "maxLength": 255,
+          "type": "string"
+        },
+        "uf_beneficiario_plano_acao": {
+          "description": "Sigla da Unidade de Federação",
+          "format": "character varying",
+          "maxLength": 2,
+          "type": "string"
+        },
+        "codigo_banco_plano_acao": {
+          "description": "Código do Banco do PA",
+          "format": "character varying",
+          "maxLength": 255,
+          "type": "string"
+        },
+        "codigo_situacao_dado_bancario_plano_acao": {
+          "description": "Código da Situação da Conta Corrente do PA",
+          "format": "bigint",
+          "type": "integer"
+        },
+        "nome_banco_plano_acao": {
+          "description": "Nome do Banco do PA",
+          "format": "character varying",
+          "maxLength": 255,
+          "type": "string"
+        },
+        "numero_agencia_plano_acao": {
+          "description": "Número da Agência Bancária da Conta Corrente do PA",
+          "format": "bigint",
+          "type": "integer"
+        },
+        "dv_agencia_plano_acao": {
+          "description": "Dígito Verificador da Agência Bancária da Conta Corrente do PA",
+          "format": "character varying",
+          "maxLength": 2,
+          "type": "string"
+        },
+        "numero_conta_plano_acao": {
+          "description": "Número da Conta Corrente do PA",
+          "format": "integer",
+          "type": "integer"
+        },
+        "dv_conta_plano_acao": {
+          "description": "Dígito Verificador da Conta Corrente do PA",
+          "format": "character varying",
+          "maxLength": 2,
+          "type": "string"
+        },
+        "nome_parlamentar_emenda_plano_acao": {
+          "description": "Nome do Parlamentar Autor da Emenda",
+          "format": "character varying",
+          "type": "string"
+        },
+        "ano_emenda_parlamentar_plano_acao": {
+          "description": "Ano da Emenda Parlamentar",
+          "format": "character",
+          "maxLength": 4,
+          "type": "string"
+        },
+        "codigo_parlamentar_emenda_plano_acao": {
+          "description": "Código do Parlamentar Autor da Emenda",
+          "format": "character varying",
+          "type": "string"
+        },
+        "sequencial_emenda_parlamentar_plano_acao": {
+          "description": "Sequencial da Emenda Por Parlamentar no Ano",
+          "format": "integer",
+          "type": "integer"
+        },
+        "numero_emenda_parlamentar_plano_acao": {
+          "description": "Concatenação do Ano, Código e Sequencial do Parlamentar",
+          "format": "text",
+          "type": "string"
+        },
+        "codigo_emenda_parlamentar_formatado_plano_acao": {
+          "description": "Código Formatado da Emenda Parlamentar",
+          "format": "character varying",
+          "maxLength": 2000,
+          "type": "string"
+        },
+        "codigo_descricao_areas_politicas_publicas_plano_acao": {
+          "description": "Concatenação dos Códigos e Descrições dos Tipos da Áreas das Políticas Públicas com os Códigos e Descrições das Áreas das Políticas Públicas",
+          "format": "text",
+          "type": "string"
+        },
+        "descricao_programacao_orcamentaria_plano_acao": {
+          "description": "Concatenação das Programações Orçamentárias constantes da Lei Orçamentária do ente beneficiado na qual o recurso será apropriado",
+          "format": "text",
+          "type": "string"
+        },
+        "motivo_impedimento_plano_acao": {
+          "description": "Motivo do Impedimento do Plano de Ação",
+          "format": "character varying",
+          "type": "string"
+        },
+        "valor_custeio_plano_acao": {
+          "description": "Valor Consolidado de Custeio das Emendas Parlamentares do Plano de Ação",
+          "format": "numeric",
+          "type": "number"
+        },
+        "valor_investimento_plano_acao": {
+          "description": "Valor Consolidado de Investimento das Emendas Parlamentares do Plano de Ação",
+          "format": "numeric",
+          "type": "number"
+        },
+        "id_programa": {
+          "description": "Identificador Único do Programa",
+          "format": "bigint",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "parameters": {
+    "preferCount": {
+      "name": "Prefer",
+      "description": "Preference",
+      "required": false,
+      "enum": [
+        "count=none"
+      ],
+      "in": "header",
+      "type": "string"
+    },
+    "select": {
+      "name": "select",
+      "description": "Filtering Columns",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "order": {
+      "name": "order",
+      "description": "Ordering",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "range": {
+      "name": "Range",
+      "description": "Limiting and Pagination",
+      "required": false,
+      "in": "header",
+      "type": "string"
+    },
+    "rangeUnit": {
+      "name": "Range-Unit",
+      "description": "Limiting and Pagination",
+      "required": false,
+      "default": "items",
+      "in": "header",
+      "type": "string"
+    },
+    "offset": {
+      "name": "offset",
+      "description": "Limiting and Pagination",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "limit": {
+      "name": "limit",
+      "description": "Limiting and Pagination",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.id_plano_acao": {
+      "name": "id_plano_acao",
+      "description": "Identificador Único do Plano de Ação (PA)",
+      "required": false,
+      "format": "bigint",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.codigo_plano_acao": {
+      "name": "codigo_plano_acao",
+      "description": "Código do Programa concatenado com o ID do Plano de Ação",
+      "required": false,
+      "format": "text",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.ano_plano_acao": {
+      "name": "ano_plano_acao",
+      "description": "Ano de Criação do Plano de Ação",
+      "required": false,
+      "format": "integer",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.modalidade_plano_acao": {
+      "name": "modalidade_plano_acao",
+      "description": "Modalidade de Transferência do Plano de Ação",
+      "required": false,
+      "format": "character varying",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.situacao_plano_acao": {
+      "name": "situacao_plano_acao",
+      "description": "Situação do Plano de Ação",
+      "required": false,
+      "format": "character varying",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.cnpj_beneficiario_plano_acao": {
+      "name": "cnpj_beneficiario_plano_acao",
+      "description": "CNPJ – Cadastro Nacional de Pessoa Jurídica do Beneficiário do Plano de Ação",
+      "required": false,
+      "format": "character varying",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.nome_beneficiario_plano_acao": {
+      "name": "nome_beneficiario_plano_acao",
+      "description": "Nome do Beneficiário do Plano de Ação",
+      "required": false,
+      "format": "character varying",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.uf_beneficiario_plano_acao": {
+      "name": "uf_beneficiario_plano_acao",
+      "description": "Sigla da Unidade de Federação",
+      "required": false,
+      "format": "character varying",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.codigo_banco_plano_acao": {
+      "name": "codigo_banco_plano_acao",
+      "description": "Código do Banco do PA",
+      "required": false,
+      "format": "character varying",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.codigo_situacao_dado_bancario_plano_acao": {
+      "name": "codigo_situacao_dado_bancario_plano_acao",
+      "description": "Código da Situação da Conta Corrente do PA",
+      "required": false,
+      "format": "bigint",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.nome_banco_plano_acao": {
+      "name": "nome_banco_plano_acao",
+      "description": "Nome do Banco do PA",
+      "required": false,
+      "format": "character varying",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.numero_agencia_plano_acao": {
+      "name": "numero_agencia_plano_acao",
+      "description": "Número da Agência Bancária da Conta Corrente do PA",
+      "required": false,
+      "format": "bigint",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.dv_agencia_plano_acao": {
+      "name": "dv_agencia_plano_acao",
+      "description": "Dígito Verificador da Agência Bancária da Conta Corrente do PA",
+      "required": false,
+      "format": "character varying",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.numero_conta_plano_acao": {
+      "name": "numero_conta_plano_acao",
+      "description": "Número da Conta Corrente do PA",
+      "required": false,
+      "format": "integer",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.dv_conta_plano_acao": {
+      "name": "dv_conta_plano_acao",
+      "description": "Dígito Verificador da Conta Corrente do PA",
+      "required": false,
+      "format": "character varying",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.nome_parlamentar_emenda_plano_acao": {
+      "name": "nome_parlamentar_emenda_plano_acao",
+      "description": "Nome do Parlamentar Autor da Emenda",
+      "required": false,
+      "format": "character varying",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.ano_emenda_parlamentar_plano_acao": {
+      "name": "ano_emenda_parlamentar_plano_acao",
+      "description": "Ano da Emenda Parlamentar",
+      "required": false,
+      "format": "character",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.codigo_parlamentar_emenda_plano_acao": {
+      "name": "codigo_parlamentar_emenda_plano_acao",
+      "description": "Código do Parlamentar Autor da Emenda",
+      "required": false,
+      "format": "character varying",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.sequencial_emenda_parlamentar_plano_acao": {
+      "name": "sequencial_emenda_parlamentar_plano_acao",
+      "description": "Sequencial da Emenda Por Parlamentar no Ano",
+      "required": false,
+      "format": "integer",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.numero_emenda_parlamentar_plano_acao": {
+      "name": "numero_emenda_parlamentar_plano_acao",
+      "description": "Concatenação do Ano, Código e Sequencial do Parlamentar",
+      "required": false,
+      "format": "text",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.codigo_emenda_parlamentar_formatado_plano_acao": {
+      "name": "codigo_emenda_parlamentar_formatado_plano_acao",
+      "description": "Código Formatado da Emenda Parlamentar",
+      "required": false,
+      "format": "character varying",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.codigo_descricao_areas_politicas_publicas_plano_acao": {
+      "name": "codigo_descricao_areas_politicas_publicas_plano_acao",
+      "description": "Concatenação dos Códigos e Descrições dos Tipos da Áreas das Políticas Públicas com os Códigos e Descrições das Áreas das Políticas Públicas",
+      "required": false,
+      "format": "text",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.descricao_programacao_orcamentaria_plano_acao": {
+      "name": "descricao_programacao_orcamentaria_plano_acao",
+      "description": "Concatenação das Programações Orçamentárias constantes da Lei Orçamentária do ente beneficiado na qual o recurso será apropriado",
+      "required": false,
+      "format": "text",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.motivo_impedimento_plano_acao": {
+      "name": "motivo_impedimento_plano_acao",
+      "description": "Motivo do Impedimento do Plano de Ação",
+      "required": false,
+      "format": "character varying",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.valor_custeio_plano_acao": {
+      "name": "valor_custeio_plano_acao",
+      "description": "Valor Consolidado de Custeio das Emendas Parlamentares do Plano de Ação",
+      "required": false,
+      "format": "numeric",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.valor_investimento_plano_acao": {
+      "name": "valor_investimento_plano_acao",
+      "description": "Valor Consolidado de Investimento das Emendas Parlamentares do Plano de Ação",
+      "required": false,
+      "format": "numeric",
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.plano_acao_especial.id_programa": {
+      "name": "id_programa",
+      "description": "Identificador Único do Programa",
+      "required": false,
+      "format": "bigint",
+      "in": "query",
+      "type": "string"
+    }
+  }
+}

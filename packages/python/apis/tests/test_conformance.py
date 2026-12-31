@@ -28,10 +28,14 @@ SPEC_STEMS: tuple[str, ...] = (
     "camara",
     "cep.apis",
     "ibge",
+    "ibgeSidra",
     "ipeadata",
+    "pncp",
     "senado",
     "siconfi",
+    "tceSp",
     "tcu",
+    "transferegov",
 )  # cep.apis: the split apis half (DEC-3)
 REPLAY_STEMS: tuple[str, ...] = (
     "bcbFocus",
@@ -42,9 +46,12 @@ REPLAY_STEMS: tuple[str, ...] = (
     "cep",
     "ibge",
     "ipeadata",
+    "pncp",
     "senado",
     "siconfi",
+    "tceSp",
     "tcu",
+    "transferegov",
 )
 RETRY_SLACK: Final = 2  # seconds a retryAfter may differ from the spec's value
 

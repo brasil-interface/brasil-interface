@@ -27,7 +27,7 @@ Map<String, Object?> _jsonSeriesPoint(bcb_sgs.SeriesPoint r) => {
 final Map<String, Entry> bcbSgsEntries = {
   'bcbSgs.getSeries': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = readInt(a[0]);
     final arg1 = readText(a, 1);
@@ -44,7 +44,7 @@ final Map<String, Entry> bcbSgsEntries = {
   },
   'bcbSgs.selic': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = readText(a, 0);
     final arg1 = readText(a, 1);
@@ -59,7 +59,7 @@ final Map<String, Entry> bcbSgsEntries = {
   },
   'bcbSgs.ipca': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = readText(a, 0);
     final arg1 = readText(a, 1);
@@ -74,7 +74,7 @@ final Map<String, Entry> bcbSgsEntries = {
   },
   'bcbSgs.cdi': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = readText(a, 0);
     final arg1 = readText(a, 1);

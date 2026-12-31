@@ -33,6 +33,7 @@ from tools.codegen.model import (
     Option,
     catalog,
     inner,
+    record_list_item,
     record_name,
     record_rule,
     records_in,
@@ -290,6 +291,10 @@ def from_json_fn(d: Domain, record: str) -> list[str]:
                 "    };",
             ]
             rows.append(f"        {fname},")
+            continue
+        if (item := record_list_item(t)) is not None:
+            reader = f'fields\n            .optional_records("{name}", {ident(d)}_{names.snake(item)})?'
+            rows.append(f"        {fname}: {reader},")
             continue
         read = ("optional" if opt is not None else "required") + ("_int" if "int" in (t, opt) else "")
         own = "" if (r := record_rule(d, record, name)) == record_rule(d, record) else f'.ruled("{r}")'

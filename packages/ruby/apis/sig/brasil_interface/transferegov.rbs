@@ -1,0 +1,67 @@
+module BrasilInterface
+  module Transferegov
+    class ActionPlanQuery < Data
+      attr_reader year: Integer | Float | nil
+      attr_reader beneficiary_cnpj: String?
+      attr_reader page: Integer | Float | nil
+
+      def self.new: (?year: untyped, ?beneficiary_cnpj: untyped, ?page: untyped) -> instance
+      def initialize: (?year: untyped, ?beneficiary_cnpj: untyped, ?page: untyped) -> void
+    end
+
+    class ActionPlan < Data
+      attr_reader id: Integer
+      attr_reader code: String
+      attr_reader year: Integer
+      attr_reader modality: String
+      attr_reader status: String
+      attr_reader beneficiary_cnpj: String
+      attr_reader beneficiary_name: String
+      attr_reader beneficiary_uf: String
+      attr_reader parliamentarian_name: String
+      attr_reader amendment_year: String
+      attr_reader parliamentarian_code: String
+      attr_reader amendment_sequence: Integer
+      attr_reader amendment_number: String
+      attr_reader amendment_formatted_code: String
+      attr_reader policy_areas: String?
+      attr_reader budget_description: String?
+      attr_reader impediment_reason: String?
+      attr_reader current_expense_amount: String
+      attr_reader investment_amount: String
+      attr_reader program_id: Integer
+
+      def self.new: (
+        id: Integer,
+        code: String,
+        year: Integer,
+        modality: String,
+        status: String,
+        beneficiary_cnpj: String,
+        beneficiary_name: String,
+        beneficiary_uf: String,
+        parliamentarian_name: String,
+        amendment_year: String,
+        parliamentarian_code: String,
+        amendment_sequence: Integer,
+        amendment_number: String,
+        amendment_formatted_code: String,
+        policy_areas: String?,
+        budget_description: String?,
+        impediment_reason: String?,
+        current_expense_amount: String,
+        investment_amount: String,
+        program_id: Integer
+      ) -> instance
+    end
+
+    class ActionPlanPage < Data
+      attr_reader items: Array[ActionPlan]
+      attr_reader has_more: bool
+
+      def self.new: (items: Array[ActionPlan], has_more: bool) -> instance
+    end
+
+    def self?.list_action_plans: (untyped query, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> ActionPlanPage
+  end
+end

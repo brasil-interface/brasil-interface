@@ -1,0 +1,271 @@
+{
+  "$comment": "Error replies and odd bodies for pncp. Read by tools/conformance/run.py and language conformance runners.",
+  "domain": "pncp",
+  "package": "apis",
+  "fixtures": {
+    "listTenders-x001": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261202&codigoModalidadeContratacao=6&pagina=1&tamanhoPagina=10"
+        },
+        "response": {
+          "status": 429,
+          "headers": {
+            "retry-after": "30"
+          },
+          "body": ""
+        }
+      }
+    ],
+    "listTenders-x002": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261202&codigoModalidadeContratacao=6&pagina=1&tamanhoPagina=10"
+        },
+        "response": {
+          "status": 302,
+          "headers": {
+            "location": "https://example.invalid/redirect"
+          },
+          "body": ""
+        }
+      }
+    ],
+    "listTenders-x003": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261202&codigoModalidadeContratacao=6&pagina=1&tamanhoPagina=10"
+        },
+        "response": {
+          "status": 503,
+          "headers": {},
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261202&codigoModalidadeContratacao=6&pagina=1&tamanhoPagina=10"
+        },
+        "response": {
+          "status": 503,
+          "headers": {},
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261202&codigoModalidadeContratacao=6&pagina=1&tamanhoPagina=10"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "data": [],
+            "empty": true,
+            "numeroPagina": 1,
+            "paginasRestantes": 0,
+            "totalPaginas": 0
+          }
+        }
+      }
+    ],
+    "getOrgan-x001": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/pncp/v1/orgaos/11222333000181"
+        },
+        "response": {
+          "status": 429,
+          "headers": {
+            "retry-after": "15"
+          },
+          "body": ""
+        }
+      }
+    ],
+    "getOrgan-x002": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/pncp/v1/orgaos/11222333000181"
+        },
+        "response": {
+          "status": 302,
+          "headers": {
+            "location": "https://example.invalid/redirect"
+          },
+          "body": ""
+        }
+      }
+    ],
+    "getOrgan-x003": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/pncp/v1/orgaos/11222333000181"
+        },
+        "response": {
+          "status": 500,
+          "headers": {},
+          "body": ""
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "pncp.listTenders.x001",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 6
+        }
+      ],
+      "options": {},
+      "fixture": "listTenders-x001",
+      "expect": {
+        "error": {
+          "kind": "rate_limited",
+          "retryAfter": 30,
+          "rule": "C-ERR-2"
+        }
+      },
+      "tags": [
+        "error",
+        "rate-limit"
+      ],
+      "rules": [
+        "pncp.R7"
+      ]
+    },
+    {
+      "id": "pncp.listTenders.x002",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 6
+        }
+      ],
+      "options": {},
+      "fixture": "listTenders-x002",
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "tags": [
+        "error",
+        "redirect"
+      ],
+      "rules": [
+        "pncp.R7"
+      ]
+    },
+    {
+      "id": "pncp.listTenders.x003",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 6
+        }
+      ],
+      "options": {},
+      "fixture": "listTenders-x003",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "tags": [
+        "retry"
+      ],
+      "rules": [
+        "pncp.R4",
+        "pncp.R8"
+      ]
+    },
+    {
+      "id": "pncp.getOrgan.x001",
+      "fn": "pncp.getOrgan",
+      "args": [
+        "11222333000181"
+      ],
+      "options": {},
+      "fixture": "getOrgan-x001",
+      "expect": {
+        "error": {
+          "kind": "rate_limited",
+          "retryAfter": 15,
+          "rule": "C-ERR-2"
+        }
+      },
+      "tags": [
+        "error",
+        "rate-limit"
+      ],
+      "rules": [
+        "pncp.R7"
+      ]
+    },
+    {
+      "id": "pncp.getOrgan.x002",
+      "fn": "pncp.getOrgan",
+      "args": [
+        "11222333000181"
+      ],
+      "options": {},
+      "fixture": "getOrgan-x002",
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "tags": [
+        "error",
+        "redirect"
+      ],
+      "rules": [
+        "pncp.R7"
+      ]
+    },
+    {
+      "id": "pncp.getOrgan.x003",
+      "fn": "pncp.getOrgan",
+      "args": [
+        "11222333000181"
+      ],
+      "options": {},
+      "fixture": "getOrgan-x003",
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "tags": [
+        "error",
+        "upstream"
+      ],
+      "rules": [
+        "pncp.R7"
+      ]
+    }
+  ]
+}

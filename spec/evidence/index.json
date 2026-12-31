@@ -2658,6 +2658,23 @@
    ]
   },
   {
+   "id": "transferegov-especiais-openapi",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "note": "Swagger 2.0 metadata and /plano_acao_especial path, definition and parameters from the official PostgREST OpenAPI endpoint.",
+   "parts": [
+    {
+     "url": "https://api.transferegov.gestao.gov.br/transferenciasespeciais/",
+     "sha256": "379d9557366b9a89723f1e5048d8a2d46434b42fd2b07170e122edfb6af7c71b",
+     "format": "json",
+     "files": [
+      "transferegov-especiais-openapi.json"
+     ],
+     "original": "transferegov-especiais-openapi.json"
+    }
+   ]
+  },
+  {
    "id": "cte-moc-400",
    "status": "present",
    "fetched": "2026-12-29",
@@ -3424,6 +3441,189 @@
    "url": "https://github.com/Mcp-Brasil/mcp-brasil",
    "checked": "2026-12-30",
    "reason": "Third-party MIT repository cited only for endpoint discovery; not archived in spec/evidence/. No code copied."
+  },
+  {
+   "id": "pncp-consulta-openapi",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "note": "Official OpenAPI 3.0 specification for PNCP Consulta API.",
+   "parts": [
+    {
+     "url": "https://pncp.gov.br/api/consulta/v3/api-docs",
+     "sha256": "68c2f747669d00c8047f4916a15ce274ab68a07eb397acfb5230df86a5f57652",
+     "format": "json",
+     "files": [
+      "pncp-consulta-openapi.json"
+     ],
+     "original": "pncp-consulta-openapi.json"
+    }
+   ]
+  },
+  {
+   "id": "pncp-pncp-openapi",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "note": "Official OpenAPI 3.0 specification for PNCP Core API.",
+   "parts": [
+    {
+     "url": "https://pncp.gov.br/api/pncp/v3/api-docs",
+     "sha256": "8cfbcd8f9897af5e5fc685c017b647252741a726220893313d4f6c4ec3e4f21b",
+     "format": "json",
+     "files": [
+      "pncp-pncp-openapi.json"
+     ],
+     "original": "pncp-pncp-openapi.json"
+    }
+   ]
+  },
+  {
+   "id": "pncp-api-live",
+   "status": "elsewhere",
+   "path": "spec/domains/pncp/fixtures/",
+   "note": "Live API behavior verified 2026-12-30; synthetic/anonymized slices are stored as domain fixtures."
+  },
+  {
+   "id": "mcp-brasil-pncp",
+   "status": "missing",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "checked": "2026-12-30",
+   "reason": "External MIT repository cited for endpoint discovery only; no files copied into evidence."
+  },
+  {
+   "id": "tce-sp-api-live",
+   "status": "elsewhere",
+   "path": "spec/domains/tceSp/fixtures/",
+   "note": "Official TCE-SP Transparência API verified live on 2026-12-30 (/api/json/municipios and /api/json/receitas/{municipio}/{ano}/{mes}); committed fixtures are synthetic and contain zero private-citizen PII."
+  },
+  {
+   "id": "mcp-brasil-tce-sp",
+   "status": "missing",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "checked": "2026-12-30",
+   "reason": "External MIT repository cited for endpoint discovery only; no files copied into evidence."
+  },
+  {
+   "id": "ibge-sidra-api-live",
+   "status": "elsewhere",
+   "path": "spec/domains/ibgeSidra/fixtures/",
+   "note": "Live API responses verified on 2026-12-30; trimmed real and synthetic replies are stored as domain fixtures."
+  },
+  {
+   "id": "ibge-normas-tabulares",
+   "status": "missing",
+   "url": "https://biblioteca.ibge.gov.br/visualizacao/livros/liv23907.pdf",
+   "checked": "2026-12-30",
+   "reason": "Cited for conventional symbol definitions (-, .., ..., X); not mirrored into evidence."
+  },
+  {
+   "id": "ibge-sidra-ajuda",
+   "status": "missing",
+   "url": "https://apisidra.ibge.gov.br/home/ajuda",
+   "checked": "2026-12-30",
+   "reason": "Verified in browser for section 'Caracteres especiais' (confirms -, .., ..., X and range letters A-Z except X); not mirrored into evidence."
+  },
+  {
+   "id": "mcp-brasil-ibge-sidra",
+   "status": "missing",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "checked": "2026-12-30",
+   "reason": "External MIT repository cited for endpoint discovery only; no files copied into evidence."
+  },
+  {
+   "id": "ato-cotepe-icms-44-2018",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://www.confaz.fazenda.gov.br/legislacao/atos/2018/ato-cotepe-icms-44-18",
+     "sha256": "544843c037bf7ef085e34ca6c5d0baf53aa5bf0400b07275caa874c67891faad",
+     "format": "html",
+     "files": [
+      "ato-cotepe-icms-44-2018.html"
+     ],
+     "original": "ato-cotepe-icms-44-2018.html"
+    }
+   ]
+  },
+  {
+   "id": "sped-guia-pratico-3-2-2",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "http://sped.rfb.gov.br/arquivo/download/8112",
+     "sha256": "99addc52b920f8599f41469b622f169360f30d14ce182625355c4e4192384b8a",
+     "format": "txt",
+     "files": [
+      "sped-guia-pratico-3-2-2-extract.txt"
+     ],
+     "original": "sped-guia-pratico-3-2-2-extract.txt"
+    }
+   ]
+  },
+  {
+   "id": "clt-1943",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5452-1-maio-1943-415500-normaatualizada-pe.html",
+     "sha256": "deb3a0f5d30fbae957b2769b1657095c0c76fe451be40232a1376632c98ef215",
+     "format": "html",
+     "files": [
+      "clt-1943.html"
+     ],
+     "original": "clt-1943.html"
+    }
+   ]
+  },
+  {
+   "id": "lei-12506-2011",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://legis.senado.leg.br/norma/584362/publicacao/15760822",
+     "sha256": "388ff86b022dc12498931f4028f25c2cd575ecfd60bdac1de892b4dd52027f53",
+     "format": "html",
+     "files": [
+      "lei-12506-2011.html"
+     ],
+     "original": "lei-12506-2011.html"
+    }
+   ]
+  },
+  {
+   "id": "lei-4090-1962",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://legis.senado.leg.br/norma/545928/publicacao/34620254",
+     "sha256": "20c9449912bc810d8eb90ab16f97474ce06cead62f899dab731a67f831c012d6",
+     "format": "html",
+     "files": [
+      "lei-4090-1962.html"
+     ],
+     "original": "lei-4090-1962.html"
+    }
+   ]
+  },
+  {
+   "id": "lei-8036-1990",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://legis.senado.leg.br/norma/549912/publicacao/34619927",
+     "sha256": "9c55910b2cb9b8044c9fda01bbf5970bb3e2a2a83d1f787194bcd2ea5f20637b",
+     "format": "html",
+     "files": [
+      "lei-8036-1990.html"
+     ],
+     "original": "lei-8036-1990.html"
+    }
+   ]
   }
  ]
 }

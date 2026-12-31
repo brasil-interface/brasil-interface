@@ -3,6 +3,7 @@ package eval
 import (
 	"errors"
 	"maps"
+	"math"
 	"slices"
 
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface"
@@ -10,14 +11,18 @@ import (
 
 // recordArg reads one record argument, T being its Go type. Each <domain>_registry.go declares its own.
 type recordArg[T any] struct {
-	// fields are the record's fields in the spec's order. All are text.
+	// fields are the record's fields in the spec's order.
 	fields []string
 	// optional are the fields that may be absent or null.
 	optional []string
-	// rule is the rule a record that is not an object breaks, and a field that is missing or not text.
+	// ints are the optional integer fields (*int64 in Go).
+	ints []string
+	// rule is the rule a record that is not an object breaks, and a field that is missing or wrong type.
 	rule string
 	// read builds the record from the text of each field, nil when it is not given.
 	read func(text []*string) T
+	// readWithInts builds the record when it also has optional integer fields.
+	readWithInts func(text []*string, ints []*int64) T
 	// check is the library's error for the record.
 	check func(in T) error
 }
@@ -40,8 +45,13 @@ func (r recordArg[T]) arg(a []any, i int) (T, error) {
 	if key, unknown := r.unknownKey(rec); unknown {
 		return none, invalidArgError{field: key, rule: ruleUnknownOption, message: msgUnknownField}
 	}
-	text, first := r.texts(rec)
-	in := r.read(text)
+	text, nums, first := r.values(rec)
+	var in T
+	if r.readWithInts != nil {
+		in = r.readWithInts(text, nums)
+	} else {
+		in = r.read(text)
+	}
 	if first < 0 {
 		return in, nil
 	}
@@ -69,21 +79,58 @@ func (r recordArg[T]) fault(in T, first int) error {
 	return invalidArgError{field: r.fields[first], rule: r.rule, message: "bad " + r.fields[first]}
 }
 
-// texts is the text of each field, nil when the field is not given or not text, and the index of the first field that
+// values is the text and optional integer value of each field, and the index of the first field that
 // breaks the record's rule, or -1 when none does.
-func (r recordArg[T]) texts(rec map[string]any) (text []*string, first int) {
+func (r recordArg[T]) values(rec map[string]any) (text []*string, nums []*int64, first int) {
 	text = make([]*string, len(r.fields))
+	if len(r.ints) > 0 {
+		nums = make([]*int64, len(r.fields))
+	}
 	first = -1
 	for k, name := range r.fields {
-		value := rec[name]
-		s, ok := value.(string)
-		if ok {
-			text[k] = &s
-		} else if first < 0 && (value != nil || !slices.Contains(r.optional, name)) {
+		if r.readField(k, name, rec[name], text, nums) && first < 0 {
 			first = k
 		}
 	}
-	return text, first
+	return text, nums, first
+}
+
+func (r recordArg[T]) readField(k int, name string, value any, text []*string, nums []*int64) bool {
+	if slices.Contains(r.ints, name) {
+		n, bad := r.readIntField(name, value)
+		nums[k] = n
+		return bad
+	}
+	if s, ok := value.(string); ok {
+		text[k] = &s
+		return false
+	}
+	return value != nil || !slices.Contains(r.optional, name)
+}
+
+func (r recordArg[T]) readIntField(name string, value any) (*int64, bool) {
+	if value == nil {
+		return nil, !slices.Contains(r.optional, name)
+	}
+	if n, ok := jsonInt(value); ok {
+		return &n, false
+	}
+	return nil, true
+}
+
+// jsonInt converts a JSON number (decoded as float64) to int64, saturating finite whole floats outside int64.
+func jsonInt(value any) (int64, bool) {
+	f, ok := value.(float64)
+	if !ok || math.IsInf(f, 0) || f != math.Trunc(f) {
+		return 0, false
+	}
+	switch {
+	case f >= math.MaxInt64:
+		return math.MaxInt64, true
+	case f <= math.MinInt64:
+		return math.MinInt64, true
+	}
+	return int64(f), true
 }
 
 // orEmpty is the text of s, or "" when s is absent.

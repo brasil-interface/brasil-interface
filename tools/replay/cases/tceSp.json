@@ -1,0 +1,590 @@
+{
+ "$comment": "Error replies and odd bodies that no recorded fixture shows, with the answer the cited rules give. Read by tools/conformance/run.py and by each language's tests; served by tools/replay/server.py.",
+ "domain": "tceSp",
+ "package": "apis",
+ "fixtures": {
+  "listMunicipalities-x001": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://transparencia.tce.sp.gov.br/api/json/municipios"
+    },
+    "response": {
+     "status": 429,
+     "headers": {
+      "retry-after": "30"
+     },
+     "body": ""
+    }
+   }
+  ],
+  "listMunicipalities-x002": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://transparencia.tce.sp.gov.br/api/json/municipios"
+    },
+    "response": {
+     "status": 404,
+     "headers": {},
+     "body": ""
+    }
+   }
+  ],
+  "listMunicipalities-x003": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://transparencia.tce.sp.gov.br/api/json/municipios"
+    },
+    "response": {
+     "status": 500,
+     "headers": {},
+     "body": ""
+    }
+   }
+  ],
+  "listMunicipalities-x004": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://transparencia.tce.sp.gov.br/api/json/municipios"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {}
+    }
+   }
+  ],
+  "listMunicipalities-x005": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://transparencia.tce.sp.gov.br/api/json/municipios"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "not json"
+    }
+   }
+  ],
+  "listMunicipalities-x006": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://transparencia.tce.sp.gov.br/api/json/municipios"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": [
+      {
+       "municipio": "alfa"
+      }
+     ]
+    }
+   }
+  ],
+  "listMunicipalities-x007": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://transparencia.tce.sp.gov.br/api/json/municipios"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": [
+      {
+       "municipio": 123,
+       "municipio_extenso": "Alfa"
+      }
+     ]
+    }
+   }
+  ],
+  "listMunicipalities-x008": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://transparencia.tce.sp.gov.br/api/json/municipios"
+    },
+    "response": {
+     "status": 503,
+     "headers": {},
+     "body": ""
+    }
+   },
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://transparencia.tce.sp.gov.br/api/json/municipios"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": [
+      {
+       "municipio": "alfa",
+       "municipio_extenso": "Alfa"
+      }
+     ]
+    }
+   }
+  ],
+  "listRevenues-x001": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://transparencia.tce.sp.gov.br/api/json/receitas/alfa/2024/1"
+    },
+    "response": {
+     "status": 429,
+     "headers": {
+      "retry-after": "30"
+     },
+     "body": ""
+    }
+   }
+  ],
+  "listRevenues-x002": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://transparencia.tce.sp.gov.br/api/json/receitas/alfa/2024/1"
+    },
+    "response": {
+     "status": 404,
+     "headers": {},
+     "body": ""
+    }
+   }
+  ],
+  "listRevenues-x003": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://transparencia.tce.sp.gov.br/api/json/receitas/alfa/2024/1"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {}
+    }
+   }
+  ],
+  "listRevenues-x004": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://transparencia.tce.sp.gov.br/api/json/receitas/alfa/2024/1"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": [
+      {
+       "orgao": "PREFEITURA"
+      }
+     ]
+    }
+   }
+  ],
+  "listRevenues-x005": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://transparencia.tce.sp.gov.br/api/json/receitas/alfa/2024/1"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": [
+      {
+       "orgao": "PREFEITURA",
+       "mes": "Janeiro",
+       "ds_fonte_recurso": "01 - TESOURO",
+       "ds_cd_aplicacao_fixo": "110 - GERAL",
+       "ds_alinea": "12415000 - Taxa",
+       "ds_subalinea": "",
+       "vl_arrecadacao": 3792.38
+      }
+     ]
+    }
+   }
+  ],
+  "listRevenues-x006": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://transparencia.tce.sp.gov.br/api/json/receitas/alfa/2024/1"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": [
+      {
+       "orgao": "PREFEITURA",
+       "mes": "Janeiro",
+       "ds_fonte_recurso": "01 - TESOURO",
+       "ds_cd_aplicacao_fixo": "110 - GERAL",
+       "ds_alinea": "12415000 - Taxa",
+       "ds_subalinea": "",
+       "vl_arrecadacao": "3.792,38"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "cases": [
+  {
+   "id": "tceSp.listMunicipalities.x001",
+   "fn": "tceSp.listMunicipalities",
+   "args": [],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "rate_limited",
+     "retryAfter": 30,
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "tceSp.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "tceSp.R6"
+   },
+   "fixture": "listMunicipalities-x001"
+  },
+  {
+   "id": "tceSp.listMunicipalities.x002",
+   "fn": "tceSp.listMunicipalities",
+   "args": [],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "not_found",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "tceSp.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "tceSp.R6"
+   },
+   "fixture": "listMunicipalities-x002"
+  },
+  {
+   "id": "tceSp.listMunicipalities.x003",
+   "fn": "tceSp.listMunicipalities",
+   "args": [],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "tceSp.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "tceSp.R6"
+   },
+   "fixture": "listMunicipalities-x003"
+  },
+  {
+   "id": "tceSp.listMunicipalities.x004",
+   "fn": "tceSp.listMunicipalities",
+   "args": [],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "tceSp.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "tceSp.R6"
+   },
+   "fixture": "listMunicipalities-x004"
+  },
+  {
+   "id": "tceSp.listMunicipalities.x005",
+   "fn": "tceSp.listMunicipalities",
+   "args": [],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "tceSp.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "tceSp.R6"
+   },
+   "fixture": "listMunicipalities-x005"
+  },
+  {
+   "id": "tceSp.listMunicipalities.x006",
+   "fn": "tceSp.listMunicipalities",
+   "args": [],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "tceSp.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "tceSp.R6"
+   },
+   "fixture": "listMunicipalities-x006"
+  },
+  {
+   "id": "tceSp.listMunicipalities.x007",
+   "fn": "tceSp.listMunicipalities",
+   "args": [],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "tceSp.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "tceSp.R6"
+   },
+   "fixture": "listMunicipalities-x007"
+  },
+  {
+   "id": "tceSp.listMunicipalities.x008",
+   "fn": "tceSp.listMunicipalities",
+   "args": [],
+   "options": {},
+   "expect": {
+    "returns": [
+     {
+      "slug": "alfa",
+      "name": "Alfa"
+     }
+    ]
+   },
+   "rules": [
+    "tceSp.R3",
+    "tceSp.R7"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "tceSp.R7"
+   },
+   "fixture": "listMunicipalities-x008"
+  },
+  {
+   "id": "tceSp.listRevenues.x001",
+   "fn": "tceSp.listRevenues",
+   "args": [
+    {
+     "municipality": "alfa",
+     "year": 2024,
+     "month": 1
+    }
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "rate_limited",
+     "retryAfter": 30,
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "tceSp.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "tceSp.R6"
+   },
+   "fixture": "listRevenues-x001"
+  },
+  {
+   "id": "tceSp.listRevenues.x002",
+   "fn": "tceSp.listRevenues",
+   "args": [
+    {
+     "municipality": "alfa",
+     "year": 2024,
+     "month": 1
+    }
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "not_found",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "tceSp.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "tceSp.R6"
+   },
+   "fixture": "listRevenues-x002"
+  },
+  {
+   "id": "tceSp.listRevenues.x003",
+   "fn": "tceSp.listRevenues",
+   "args": [
+    {
+     "municipality": "alfa",
+     "year": 2024,
+     "month": 1
+    }
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "tceSp.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "tceSp.R6"
+   },
+   "fixture": "listRevenues-x003"
+  },
+  {
+   "id": "tceSp.listRevenues.x004",
+   "fn": "tceSp.listRevenues",
+   "args": [
+    {
+     "municipality": "alfa",
+     "year": 2024,
+     "month": 1
+    }
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "tceSp.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "tceSp.R6"
+   },
+   "fixture": "listRevenues-x004"
+  },
+  {
+   "id": "tceSp.listRevenues.x005",
+   "fn": "tceSp.listRevenues",
+   "args": [
+    {
+     "municipality": "alfa",
+     "year": 2024,
+     "month": 1
+    }
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "tceSp.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "tceSp.R6"
+   },
+   "fixture": "listRevenues-x005"
+  },
+  {
+   "id": "tceSp.listRevenues.x006",
+   "fn": "tceSp.listRevenues",
+   "args": [
+    {
+     "municipality": "alfa",
+     "year": 2024,
+     "month": 1
+    }
+   ],
+   "options": {},
+   "expect": {
+    "returns": [
+     {
+      "agency": "PREFEITURA",
+      "month": "Janeiro",
+      "source": "01 - TESOURO",
+      "application": "110 - GERAL",
+      "heading": "12415000 - Taxa",
+      "subheading": "",
+      "amount": "3.792,38"
+     }
+    ]
+   },
+   "rules": [
+    "tceSp.R4"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "tceSp.R4"
+   },
+   "fixture": "listRevenues-x006"
+  }
+ ]
+}

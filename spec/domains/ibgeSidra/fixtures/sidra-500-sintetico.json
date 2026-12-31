@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/214/p/2023/c81/2711"
+    },
+    "response": {
+      "status": 500,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8"
+      },
+      "body": "Internal Server Error"
+    }
+  }
+]

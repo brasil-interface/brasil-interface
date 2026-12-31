@@ -14,8 +14,9 @@ from dataclasses import dataclass
 
 from tools.codegen import model, names
 from tools.codegen.langs._dart_layout import WIDTH, fit, literal
-from tools.codegen.langs._dart_records import has_enum_record, record_helpers
+from tools.codegen.langs._dart_records import has_enum_record, record_helpers, seconds_helper
 from tools.codegen.langs._dart_tables import table_lines
+from tools.codegen.langs._record_lists import dart_record_list_helper, has_record_list
 
 
 @dataclass(frozen=True)
@@ -97,7 +98,7 @@ def option_lines(d: model.Domain, f: model.Function, o: model.Option) -> list[st
     if o.type == "bool":
         return [f"final {name} = o.read('{o.name}', {str(o.default).lower()});"]
     if o.type == "int":
-        return [f"final {name} = Duration(seconds: o.read('{o.name}', {o.default}));"]
+        return [f"final {name} = readSeconds(o, '{o.name}', {o.default});"]
     if o.type == "uf":
         return [f"final {name} = o.read<String?>('{o.name}', null, 'C-NORM-9');"]
     return [f"final {name} = o.read<String?>('{o.name}', null);"]
@@ -151,7 +152,7 @@ def int_helper() -> list[str]:
         "/// function takes, so the library's own rule answers (DEC-336).",
         "int readInt(Object? value) => switch (value) {",
         "  final int whole => whole,",
-        "  final double real when real == real.truncateToDouble() => real.toInt(),",
+        "  final double real when real % 1 == 0 => real.toInt(),",
         "  _ => -1,",
         "};",
         "",
@@ -317,13 +318,19 @@ def record_helper(d: model.Domain, record: str) -> list[str]:
                 f"{names.camel(k)}: readEnum(\n      r,\n      '{k}',\n      fn,\n      {values},\n      '{rule}',\n"
                 "    )"
             )
+        elif (item := model.record_list_item(t)) is not None:
+            fields.append(
+                f"{names.camel(k)}: readFieldList(\n      r,\n      '{k}',\n      fn,\n"
+                f"      (item) => _{names.camel(item)}(item, fn),\n      '{rule}',\n    )"
+            )
         else:
             args = ["r", f"'{k}'", "fn", f"'{model.record_rule(d, record, k)}'"]
             fields.append("\n".join(fit(f"    {names.camel(k)}: readField(", args, ")", WIDTH - 1)).lstrip())
     typ = f"{alias(d)}.{record}"
+    name = model.record_arg(d, record)
     return [
         *fit(f"{typ} _{names.camel(record)}(", ["Object? value", "String fn"], ") {"),
-        f"  final r = readRecord(value, fn, '{model.record_param(d, record)['name']}', '{rule}');",
+        f"  final r = readRecord(value, fn, '{name}', '{rule}');",
         *const,
         *check,
         *fit(f"  return {typ}(", fields, ");"),
@@ -355,7 +362,9 @@ def registry(p: Package, domains: list[model.Domain]) -> str:
         *(uf_helper() if any(x["name"] == "uf" for x in params) else []),
         *(list_helper() if any(model.list_rule(x) for x in params) else []),
         *(int_helper() if "int" in types else []),
+        *(seconds_helper() if any(o.type == "int" for d in domains for f in d.functions for o in f.options) else []),
         *(record_helpers(with_enum=has_enum_record(domains)) if any(model.record_name(t) for t in types) else []),
+        *(dart_record_list_helper() if has_record_list(domains) else []),
     ]
     return "\n".join(
         [

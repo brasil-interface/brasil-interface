@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20990101&dataFinal=20990102&codigoModalidadeContratacao=6&pagina=1&tamanhoPagina=10"
+    },
+    "response": {
+      "status": 204,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": ""
+    }
+  }
+]

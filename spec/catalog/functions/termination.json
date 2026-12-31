@@ -1,0 +1,24 @@
+[
+  {
+    "id": "termination.calculate",
+    "domain": "termination",
+    "op": "calculate",
+    "family": "payroll",
+    "kind": "build",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "official",
+    "sourceStatus": "read",
+    "sources": [
+      "clt-1943",
+      "lei-4090-1962",
+      "lei-8036-1990",
+      "lei-12506-2011"
+    ],
+    "note": "DEC-701: Itemized CLT termination pay calculation aid for 4 settled endings (dismissal_without_cause, dismissal_for_cause, resignation, mutual_agreement); not legal advice."
+  }
+]

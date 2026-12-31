@@ -22,10 +22,14 @@ final class Pins
             ...CamaraPins::check(),
             ...CepPins::check(),
             ...IbgePins::check(),
+            ...IbgeSidraPins::check(),
             ...IpeadataPins::check(),
+            ...PncpPins::check(),
             ...SenadoPins::check(),
             ...SiconfiPins::check(),
+            ...TceSpPins::check(),
             ...TcuPins::check(),
+            ...TransferegovPins::check(),
         ];
     }
 }

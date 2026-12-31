@@ -5,7 +5,9 @@
 
 declare(strict_types=1);
 
-require __DIR__ . '/../vendor/autoload.php';
+// EVAL_AUTOLOAD is the autoload without the development packages (make conformance-no-dev).
+$autoload = getenv('EVAL_AUTOLOAD');
+require is_string($autoload) ? $autoload : __DIR__ . '/../vendor/autoload.php';
 
 use BrasilInterface\Internal\Respond;
 

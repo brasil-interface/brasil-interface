@@ -38,14 +38,18 @@ import date
 import dfekey
 import focus
 import ibge
+import ibge_sidra
 import ipeadata
 import network
 import phone
 import pixcode
+import pncp
 import ptax
 import senado
 import siconfi
+import tce_sp
 import tcu
+import transferegov
 from norm import CAP, CASE_OFFSET, WHITE, RefError, collapse, fold, trim
 from norm import uf as norm_uf
 
@@ -491,6 +495,10 @@ NETWORK: dict[str, Callable[[dict[str, Any], dict[str, Any], network.Http], obje
     "senado": senado.answer,
     "siconfi": siconfi.answer,
     "tcu": tcu.answer,
+    "pncp": pncp.answer,
+    "tceSp": tce_sp.answer,
+    "ibgeSidra": ibge_sidra.answer,
+    "transferegov": transferegov.answer,
 }
 
 

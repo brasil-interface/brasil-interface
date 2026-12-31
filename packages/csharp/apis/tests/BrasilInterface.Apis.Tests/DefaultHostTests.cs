@@ -324,4 +324,47 @@ public class DefaultHostTests
             Http.Shared = original;
         }
     }
+
+    [Fact]
+    public async Task EachTceSpFunctionCallsDefaultHostAndStopsWhenCancelled()
+    {
+        using var ok = new Script(Script.Reply(200, "[]"));
+        HttpClient original = Http.Shared;
+        Http.Shared = ok.Http;
+        try
+        {
+            Assert.Empty(await TceSp.ListMunicipalitiesAsync().ConfigureAwait(true));
+        }
+        finally
+        {
+            Http.Shared = original;
+        }
+
+        Assert.Equal(["https://transparencia.tce.sp.gov.br/api/json/municipios"], ok.Uris);
+
+        using var script = new Script(Enumerable.Range(0, 4).Select(_ => Script.Hang()).ToArray());
+        using var cancelled = new CancellationTokenSource();
+        await cancelled.CancelAsync().ConfigureAwait(true);
+        CancellationToken token = cancelled.Token;
+        Http.Shared = script.Http;
+        try
+        {
+            var query = new RevenueQuery("alfa", 2024, 1);
+            Func<Task>[] calls =
+            [
+                () => TceSp.ListMunicipalitiesAsync(token),
+                () => TceSp.ListMunicipalitiesAsync(null, token),
+                () => TceSp.ListRevenuesAsync(query, token),
+                () => TceSp.ListRevenuesAsync(query, null, token),
+            ];
+            foreach (Func<Task> call in calls)
+            {
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(call).ConfigureAwait(true);
+            }
+        }
+        finally
+        {
+            Http.Shared = original;
+        }
+    }
 }

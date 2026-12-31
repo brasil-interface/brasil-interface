@@ -1,0 +1,33 @@
+module BrasilInterface
+  module Termination
+    class TerminationInput < Data
+      attr_reader gross_salary: value
+      attr_reader admission_date: value
+      attr_reader termination_date: value
+      attr_reader termination_type: value
+      attr_reader notice_mode: value
+      attr_reader expired_vacation_periods: value
+      attr_reader fgts_balance: value
+
+      def self.new: (gross_salary: value, admission_date: value, termination_date: value, termination_type: value, notice_mode: value, ?expired_vacation_periods: value, ?fgts_balance: value) -> instance
+      def initialize: (gross_salary: value, admission_date: value, termination_date: value, termination_type: value, notice_mode: value, ?expired_vacation_periods: value, ?fgts_balance: value) -> void
+    end
+
+    class TerminationResult < Data
+      attr_reader salary_balance: String
+      attr_reader notice_days: Integer
+      attr_reader notice_pay: String
+      attr_reader thirteenth_proportional: String
+      attr_reader proportional_vacation: String
+      attr_reader proportional_vacation_third: String
+      attr_reader expired_vacation: String
+      attr_reader expired_vacation_third: String
+      attr_reader total_gross: String
+      attr_reader fgts_fine: String
+
+      def self.new: (salary_balance: String, notice_days: Integer, notice_pay: String, thirteenth_proportional: String, proportional_vacation: String, proportional_vacation_third: String, expired_vacation: String, expired_vacation_third: String, total_gross: String, fgts_fine: String) -> instance
+    end
+
+    def self?.calculate: (untyped fields) -> TerminationResult
+  end
+end

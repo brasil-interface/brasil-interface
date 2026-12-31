@@ -67,3 +67,39 @@ func TestWholeNumbersSaturateAndUFMustBeText(t *testing.T) {
 		t.Fatalf("gave %v, want invalid_argument C-NORM-9 on uf", got)
 	}
 }
+
+// grossKey is the gross salary field of termination and payroll records.
+const grossKey = "grossSalary"
+
+// TestARecordWholeNumberSaturates sends a whole number past the int range in a record: no crash, and a negative one
+// breaks the rule of its field.
+func TestARecordWholeNumberSaturates(t *testing.T) {
+	t.Parallel()
+	const field = "expiredVacationPeriods"
+	record := func(periods float64) map[string]any {
+		return serve(t, map[string]any{"fn": "termination.calculate", argsKey: []any{map[string]any{
+			grossKey: "3000.00", "admissionDate": "2024-01-15", "terminationDate": "2026-06-15",
+			"terminationType": "resignation", "noticeMode": "worked", "fgtsBalance": "0.00", field: periods,
+		}}})
+	}
+	if got := record(1e20); crashed(got) {
+		t.Fatalf("a whole number past the int range crashed: %v", got)
+	}
+	got := record(-1e20)
+	if e := errorOf(got); e["kind"] != invalidArgument || e["field"] != field {
+		t.Fatalf("gave %v, want invalid_argument on %s", got, field)
+	}
+}
+
+// TestTerminationRecordArgChecksEarlierField checks that an earlier library rule wins over a non-string later field.
+func TestTerminationRecordArgChecksEarlierField(t *testing.T) {
+	t.Parallel()
+	got := serve(t, map[string]any{
+		"fn":    "termination.calculate",
+		argsKey: []any{map[string]any{grossKey: "-1.00", "admissionDate": 123}},
+	})
+	e := errorOf(got)
+	if e["kind"] != invalidArgument || e["field"] != grossKey || e["rule"] != "termination.R1" {
+		t.Fatalf("gave %v, want invalid_argument termination.R1 on grossSalary", got)
+	}
+}
