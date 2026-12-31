@@ -2,7 +2,6 @@
 package icpcertificate
 
 import (
-	"crypto/rsa"
 	"crypto/x509"
 	"encoding/asn1"
 	"encoding/pem"
@@ -75,23 +74,23 @@ var (
 	oidIcpCpf     = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 1}
 	oidIcpCnpj    = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 3}
 	oidIcpCpfResp = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 4}
-	weakSigAlgos  = map[x509.SignatureAlgorithm]bool{
-		x509.MD2WithRSA:    true,
-		x509.MD5WithRSA:    true,
-		x509.SHA1WithRSA:   true,
-		x509.DSAWithSHA1:   true,
-		x509.ECDSAWithSHA1: true,
-	}
 )
 
 // maxChainCAs is the most CA certificates allowed between the certificate and the root (icpCertificate.R3).
 const maxChainCAs = 3
 
+// pemEnd is the last line of the PEM block of a certificate.
+const pemEnd = "-----END CERTIFICATE-----"
+
 // maxPemChars is the length of the longest PEM text that is read (icpCertificate.R1).
 const maxPemChars = 65_536
 
-// maxIntermediatesChars is the most characters all entries of IntermediatesPem can have together (icpCertificate.R1).
-const maxIntermediatesChars = 524_288
+// maxIntermediates is the most entries IntermediatesPem can have, and maxIntermediatesChars the most characters they can
+// have together (icpCertificate.R1).
+const (
+	maxIntermediates      = 128
+	maxIntermediatesChars = 524_288
+)
 
 // signatureLimitError is the text of the crypto/x509 error for its limit of 100 signature checks, which has no type of
 // its own. It is compared whole, because other errors can hold a name an attacker chose.
@@ -138,7 +137,7 @@ func Inspect(certPem string, opts *Options) (*Info, error) {
 		for _, pemText := range intermediatesPem {
 			chars += utf8.RuneCountInString(pemText)
 		}
-		if chars > maxIntermediatesChars {
+		if len(intermediatesPem) > maxIntermediates || chars > maxIntermediatesChars {
 			return nil, &Error{
 				Kind: ErrInvalidArgument, Function: "icpCertificate.inspect",
 				Message: "intermediatesPem too long", Rule: "icpCertificate.R1", Field: "intermediatesPem",
@@ -180,9 +179,16 @@ func Inspect(certPem string, opts *Options) (*Info, error) {
 	}, nil
 }
 
+// parseOneCert reads the first PEM block. pem.Decode would skip a malformed one and read the next.
 func parseOneCert(pemText string) (*x509.Certificate, error) {
 	if utf8.RuneCountInString(pemText) > maxPemChars {
 		return nil, errors.New("PEM text too long")
+	}
+	if i := strings.Index(pemText, "-----BEGIN "); i >= 0 {
+		pemText = pemText[i:]
+	}
+	if i := strings.Index(pemText, pemEnd); i >= 0 {
+		pemText = pemText[:i+len(pemEnd)]
 	}
 	block, _ := pem.Decode([]byte(pemText))
 	if block == nil || block.Type != "CERTIFICATE" {
@@ -191,28 +197,8 @@ func parseOneCert(pemText string) (*x509.Certificate, error) {
 	return x509.ParseCertificate(block.Bytes)
 }
 
-// parseAllCerts reads every certificate of a PEM text, as x509.CertPool.AppendCertsFromPEM does.
-func parseAllCerts(pemText string) []*x509.Certificate {
-	if utf8.RuneCountInString(pemText) > maxPemChars {
-		return nil
-	}
-	var certs []*x509.Certificate
-	for block, rest := pem.Decode([]byte(pemText)); block != nil; block, rest = pem.Decode(rest) {
-		if block.Type != "CERTIFICATE" || len(block.Headers) != 0 {
-			continue
-		}
-		if cert, err := x509.ParseCertificate(block.Bytes); err == nil {
-			certs = append(certs, cert)
-		}
-	}
-	return certs
-}
-
 func verifyChain(cert *x509.Certificate, intermediatesPem, rootsPem []string, now time.Time, purpose Purpose) (bool, string) {
-	if weakSigAlgos[cert.SignatureAlgorithm] {
-		return false, "weak_algorithm"
-	}
-	if rsaPub, ok := cert.PublicKey.(*rsa.PublicKey); ok && rsaPub.N.BitLen() < 2048 {
+	if !signatureAllowed(cert) || !keyAllowed(cert) {
 		return false, "weak_algorithm"
 	}
 	if len(cert.UnhandledCriticalExtensions) > 0 {
@@ -234,20 +220,19 @@ func verifyChain(cert *x509.Certificate, intermediatesPem, rootsPem []string, no
 	roots := x509.NewCertPool()
 	var rootCerts []*x509.Certificate
 	for _, r := range rootsPem {
-		certs := parseAllCerts(r)
-		if len(certs) == 0 {
+		root, err := parseOneCert(r)
+		if err != nil {
 			return false, "invalid_chain"
 		}
-		for _, c := range certs {
-			roots.AddCert(c)
-		}
-		rootCerts = append(rootCerts, certs...)
+		roots.AddCert(root)
+		rootCerts = append(rootCerts, root)
 	}
 
 	intermediates := x509.NewCertPool()
 	for _, im := range intermediatesPem {
-		for _, c := range parseAllCerts(im) {
-			intermediates.AddCert(c)
+		// A CA outside the list of R3 is left out here, because a huge key takes the search a long time.
+		if ca, err := parseOneCert(im); err == nil && signatureAllowed(ca) && keyAllowed(ca) {
+			intermediates.AddCert(ca)
 		}
 	}
 
@@ -264,14 +249,7 @@ func verifyChain(cert *x509.Certificate, intermediatesPem, rootsPem []string, no
 	chains, err := cert.Verify(vopts)
 	if err != nil {
 		var unknown x509.UnknownAuthorityError
-		if errors.As(err, &unknown) {
-			// The error hides why no issuer fits. For a weak signature, the certificate it names has it.
-			if unknown.Cert != nil && weakSigAlgos[unknown.Cert.SignatureAlgorithm] {
-				return false, "weak_algorithm"
-			}
-			return false, "unknown_root"
-		}
-		if err.Error() == signatureLimitError {
+		if errors.As(err, &unknown) || err.Error() == signatureLimitError {
 			return false, "unknown_root"
 		}
 		var invalid x509.CertificateInvalidError
@@ -289,14 +267,9 @@ func verifyChain(cert *x509.Certificate, intermediatesPem, rootsPem []string, no
 		return false, "unknown_root"
 	}
 	for _, chain := range chains {
-		for i, c := range chain {
-			isRoot := i == len(chain)-1
-			if !isRoot && weakSigAlgos[c.SignatureAlgorithm] {
-				return false, "weak_algorithm"
-			}
-			if rsaPub, ok := c.PublicKey.(*rsa.PublicKey); ok && rsaPub.N.BitLen() < 2048 {
-				return false, "weak_algorithm"
-			}
+		// The certificate and the CAs were checked before the search. The signature of the root is not checked.
+		if !keyAllowed(chain[len(chain)-1]) {
+			return false, "weak_algorithm"
 		}
 	}
 	return true, ""
@@ -360,7 +333,7 @@ func extractIcpHolder(cert *x509.Certificate) (string, string, string) {
 			var err error
 			rest, err = asn1.Unmarshal(rest, &elem)
 			if err != nil {
-				break
+				return "other", "", ""
 			}
 			if elem.Class != asn1.ClassContextSpecific || elem.Tag != 0 {
 				continue
