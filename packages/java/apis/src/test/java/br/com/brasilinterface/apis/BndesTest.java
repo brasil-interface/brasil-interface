@@ -32,7 +32,7 @@ class BndesTest {
     assertDefaultHost(
         searchBody,
         host + "/api/3/action/package_search?q=exemplo&rows=20&start=0",
-        () -> Bndes.searchDatasets(new Bndes.DatasetSearchQuery("exemplo", null)));
+        () -> Bndes.searchDatasets(new Bndes.BndesDatasetSearchQuery("exemplo", null)));
     assertDefaultHost(
         datasetBody,
         host + "/api/3/action/package_show?id=exemplo",
@@ -64,7 +64,7 @@ class BndesTest {
           "{\"success\":true,\"result\":{\"count\":21,\"results\":[{\"id\":\"1\",\"name\":\"n\","
               + "\"title\":\"t\",\"notes\":null,\"url\":\"\",\"organization\":null,"
               + "\"metadata_modified\":null,\"num_resources\":0}]}}");
-      var page = Bndes.searchDatasets(new Bndes.DatasetSearchQuery("ação b", null), opts);
+      var page = Bndes.searchDatasets(new Bndes.BndesDatasetSearchQuery("ação b", null), opts);
       assertTrue(page.hasMore());
       assertTrue(page.items().get(0).link().isEmpty());
 
@@ -74,7 +74,7 @@ class BndesTest {
           ApiErrorKind.NOT_FOUND,
           assertThrows(
                   BrasilInterfaceApiException.class,
-                  () -> Bndes.searchDatasets(new Bndes.DatasetSearchQuery("a", 1L), opts))
+                  () -> Bndes.searchDatasets(new Bndes.BndesDatasetSearchQuery("a", 1L), opts))
               .getKind());
       assertTrue(Bndes.getDataset("missing", opts).isEmpty());
 
@@ -104,25 +104,25 @@ class BndesTest {
             ApiErrorKind.UPSTREAM,
             assertThrows(
                     BrasilInterfaceApiException.class,
-                    () -> Bndes.searchDatasets(new Bndes.DatasetSearchQuery("a", null), opts))
+                    () -> Bndes.searchDatasets(new Bndes.BndesDatasetSearchQuery("a", null), opts))
                 .getKind());
       }
 
       assertThrows(
           BrasilInterfaceApiException.class,
-          () -> Bndes.searchDatasets(new Bndes.DatasetSearchQuery("", null)));
+          () -> Bndes.searchDatasets(new Bndes.BndesDatasetSearchQuery("", null)));
       assertThrows(BrasilInterfaceApiException.class, () -> Bndes.getDataset(""));
       assertThrows(BrasilInterfaceApiException.class, () -> Bndes.searchDatasets(null, opts));
       assertThrows(BrasilInterfaceApiException.class, () -> Bndes.getDataset(null, opts));
       assertThrows(
           BrasilInterfaceApiException.class,
-          () -> Bndes.searchDatasets(new Bndes.DatasetSearchQuery("", null), opts));
+          () -> Bndes.searchDatasets(new Bndes.BndesDatasetSearchQuery("", null), opts));
       assertThrows(
           BrasilInterfaceApiException.class,
-          () -> Bndes.searchDatasets(new Bndes.DatasetSearchQuery("a", 0L), opts));
+          () -> Bndes.searchDatasets(new Bndes.BndesDatasetSearchQuery("a", 0L), opts));
       assertThrows(
           BrasilInterfaceApiException.class,
-          () -> Bndes.searchDatasets(new Bndes.DatasetSearchQuery("a\uD800", null), opts));
+          () -> Bndes.searchDatasets(new Bndes.BndesDatasetSearchQuery("a\uD800", null), opts));
       assertThrows(BrasilInterfaceApiException.class, () -> Bndes.getDataset("a\uD800", opts));
       assertThrows(
           BrasilInterfaceApiException.class, () -> Bndes.getDataset("x".repeat(257), opts));

@@ -12,13 +12,13 @@ class PinBndesSearchDatasets(Protocol):
 
     def __call__(
         self,
-        query: bndes.DatasetSearchQuery,
+        query: bndes.BndesDatasetSearchQuery,
         /,
         *,
         base_url: str | None = None,
         timeout: float = 10,
         user_agent: str | None = None,
-    ) -> bndes.DatasetPage:
+    ) -> bndes.BndesDatasetPage:
         """Call the function."""
         ...
 
@@ -37,7 +37,7 @@ class PinBndesGetDataset(Protocol):
         base_url: str | None = None,
         timeout: float = 10,
         user_agent: str | None = None,
-    ) -> bndes.Dataset | None:
+    ) -> bndes.BndesDataset | None:
         """Call the function."""
         ...
 

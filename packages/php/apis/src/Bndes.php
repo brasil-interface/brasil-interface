@@ -22,11 +22,11 @@ final class Bndes
      * @throws BrasilInterfaceApiException
      */
     public static function searchDatasets(
-        DatasetSearchQuery $query,
+        BndesDatasetSearchQuery $query,
         ?string $baseUrl = null,
         int|float $timeout = 10,
         ?string $userAgent = null,
-    ): DatasetPage {
+    ): BndesDatasetPage {
         $fn = 'bndes.searchDatasets';
         $client = Http::client($fn, self::BASE_URL, $baseUrl, $timeout, $userAgent);
         $text = self::cleanText($fn, 'query', 'bndes.R1', $query->query, false);
@@ -44,11 +44,11 @@ final class Bndes
             throw Http::upstream($fn, 'the reply has an unknown shape');
         }
         $items = \array_values(\array_map(
-            static fn(mixed $row): DatasetSummary => self::summaryOf($fn, $row, $client->numberKey),
+            static fn(mixed $row): BndesDatasetSummary => self::summaryOf($fn, $row, $client->numberKey),
             $rows,
         ));
 
-        return new DatasetPage($items, $start + \count($items) < $count);
+        return new BndesDatasetPage($items, $start + \count($items) < $count);
     }
 
     /**
@@ -61,7 +61,7 @@ final class Bndes
         ?string $baseUrl = null,
         int|float $timeout = 10,
         ?string $userAgent = null,
-    ): ?Dataset {
+    ): ?BndesDataset {
         $fn = 'bndes.getDataset';
         $client = Http::client($fn, self::BASE_URL, $baseUrl, $timeout, $userAgent);
         $text = self::cleanText($fn, 'name', 'bndes.R2', $name, true);
@@ -84,12 +84,12 @@ final class Bndes
             $tags[] = (new Item($fn, $t, $client->numberKey))->text('name');
         }
         $resources = \array_values(\array_map(
-            static fn(mixed $r): DatasetResource => self::resourceOf($fn, $r, $client->numberKey),
+            static fn(mixed $r): BndesDatasetResource => self::resourceOf($fn, $r, $client->numberKey),
             $rawResources,
         ));
         $item = new Item($fn, $result, $client->numberKey);
 
-        return new Dataset(
+        return new BndesDataset(
             id: $item->text('id'),
             name: $item->text('name'),
             title: $item->text('title'),
@@ -191,14 +191,14 @@ final class Bndes
         return $org->title;
     }
 
-    private static function summaryOf(string $fn, mixed $raw, string $numberKey): DatasetSummary
+    private static function summaryOf(string $fn, mixed $raw, string $numberKey): BndesDatasetSummary
     {
         if (!$raw instanceof \stdClass) {
             throw Http::upstream($fn, 'the reply has an unknown shape');
         }
         $item = new Item($fn, $raw, $numberKey);
 
-        return new DatasetSummary(
+        return new BndesDatasetSummary(
             id: $item->text('id'),
             name: $item->text('name'),
             title: $item->text('title'),
@@ -210,14 +210,14 @@ final class Bndes
         );
     }
 
-    private static function resourceOf(string $fn, mixed $raw, string $numberKey): DatasetResource
+    private static function resourceOf(string $fn, mixed $raw, string $numberKey): BndesDatasetResource
     {
         if (!$raw instanceof \stdClass) {
             throw Http::upstream($fn, 'the reply has an unknown shape');
         }
         $item = new Item($fn, $raw, $numberKey);
 
-        return new DatasetResource(
+        return new BndesDatasetResource(
             id: $item->text('id'),
             name: $item->text('name'),
             format: $item->text('format'),

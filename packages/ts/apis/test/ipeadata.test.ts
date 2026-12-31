@@ -158,4 +158,15 @@ describe("ipeadata metadata and errors", () => {
       expect(error).toMatchObject({ kind: "upstream" });
     }
   });
+
+  it("reads a value with a long run of zeros inside", async () => {
+    const value = `0.1${"0".repeat(200_000)}1`;
+    const row = `{"SERCODIGO":"S","VALDATA":"2024-01-01","VALVALOR":${value},"NIVNOME":"","TERCODIGO":""}`;
+    const server = await serve(`{"value":[${row}]}`);
+    const start = performance.now();
+    const found = await ipeadata.getValues("S", { baseUrl: server.baseUrl });
+    server.close();
+    expect(found).toMatchObject([{ value }]);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
 });
