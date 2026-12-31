@@ -22,6 +22,7 @@ mod cfop;
 mod cid10;
 mod class_trib;
 mod cnae;
+mod cnes_type;
 mod cnh;
 mod cno;
 mod cnpj;

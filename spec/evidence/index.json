@@ -3561,6 +3561,23 @@
      "original": "rfb-tabelas-irpf-2026.html"
     }
    ]
+  },
+  {
+   "id": "ms-cnes-tipounidades",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://apidadosabertos.saude.gov.br/cnes/tipounidades",
+     "sha256": "7bc378ed7d877f7fb6d1e860c1ff79dfa76eb0b6b7aebcb783df5f2af0a4b381",
+     "format": "json",
+     "files": [
+      "ms-cnes-tipounidades.json"
+     ],
+     "note": "Ministério da Saúde Open Data API (LAI Law 12.527/2011 / Decree 8.777/2016). 39 facility type codes; zero personal data. Only /cnes/tipounidades is archived; /cnes/estabelecimentos is excluded (DEC-750).",
+     "original": "ms-cnes-tipounidades.json"
+    }
+   ]
   }
  ]
 }

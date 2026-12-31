@@ -11,6 +11,7 @@ export * as cfop from "./domains/cfop.js";
 export * as cid10 from "./domains/cid10.js";
 export * as classTrib from "./domains/classTrib.js";
 export * as cnae from "./domains/cnae.js";
+export * as cnesType from "./domains/cnesType.js";
 export * as cnh from "./domains/cnh.js";
 export * as cno from "./domains/cno.js";
 export * as cnpj from "./domains/cnpj.js";

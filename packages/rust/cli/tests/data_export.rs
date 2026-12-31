@@ -40,7 +40,7 @@ fn export_json(table: &str) -> Result<Value, Box<dyn Error>> {
 #[test]
 fn list_names_every_table_once_in_kebab_case() -> TestResult {
     let names = names()?;
-    assert_eq!(names.len(), 19);
+    assert_eq!(names.len(), 20);
     assert!(names.contains(&"cbo".to_owned()));
     assert!(names.contains(&"cep-ranges".to_owned()));
     assert!(names.contains(&"pix-key-area-codes".to_owned()));
@@ -64,6 +64,7 @@ fn each_table_starts_with_the_value_its_spec_file_starts_with() -> TestResult {
         ("cid10", "A000"),
         ("class-trib", "000001"),
         ("cnae", "0111301"),
+        ("cnes-type", "01"),
         ("cst-ibs-cbs", "000"),
         ("legal-nature", "1015"),
         ("municipalities", "1100015"),
