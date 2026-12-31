@@ -31,9 +31,10 @@ const OLD_FORMAT =
 /** The RFC 7292 appendix C algorithms (RC4, 3DES and RC2 with SHA-1) and the PBES2 ciphers 3DES and RC2: WebCrypto has none. */
 const OLD_CIPHERS = /^1\.2\.840\.113549\.(?:1\.12\.1\.\d+|3\.[27])$/;
 const PBES2 = "1.2.840.113549.1.5.13";
+const PBMAC1 = "1.2.840.113549.1.5.14";
 const PBKDF2 = "1.2.840.113549.1.5.12";
-const MAX_KDF_ITERATIONS = 300_000;
-const MAX_TOTAL_KDF_ITERATIONS = 1_000_000;
+const MAX_KDF_ITERATIONS = 600_000;
+const MAX_TOTAL_KDF_ITERATIONS = 2_000_000;
 
 class OldFormatError extends Error {}
 
@@ -201,7 +202,10 @@ export async function signCms(input: CmsSignInput): Promise<CmsSignature> {
 		const pwBuf = toArrayBuffer(Buffer.from(pw, "utf8"));
 		const pfxObj = new pkijs.PFX({ schema: asn1.result });
 		const budget = new IterationBudget();
-		budget.add(pfxObj.macData?.iterations ?? 1);
+		if (!pfxObj.macData || pfxObj.macData.mac.digestAlgorithm.algorithmId === PBMAC1) {
+			throw new Error("no MAC, or one with a count of its own");
+		}
+		budget.add(pfxObj.macData.iterations ?? 1);
 		await pfxObj.parseInternalValues({ password: pwBuf });
 		extracted = await extractKeyAndCerts(pfxObj, pwBuf, budget);
 	} catch (err) {

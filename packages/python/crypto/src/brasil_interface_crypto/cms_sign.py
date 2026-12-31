@@ -6,10 +6,12 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from asn1crypto import core, parser
+from asn1crypto import x509 as asn1_x509
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.serialization import pkcs7, pkcs12
+from cryptography.x509.oid import PublicKeyAlgorithmOID
 
 from brasil_interface_crypto._pfx_limits import is_within_limits
 from brasil_interface_crypto.icp_certificate import (
@@ -83,9 +85,10 @@ def _format_attribute(oid: str, der: bytes) -> str:
     return f"{name or oid}=#{der.hex()}"
 
 
-def _format_name(name: x509.Name) -> str:
-    """Format a subject as cmsSign.R5 says."""
-    rdns = _Name.load(name.public_bytes(), strict=True)
+def _format_subject(cert: x509.Certificate) -> str:
+    """Format a subject as cmsSign.R5 says. `cert.subject` rejects some valid values."""
+    tbs = asn1_x509.TbsCertificate.load(cert.tbs_certificate_bytes, strict=True)
+    rdns = _Name.load(tbs["subject"].dump(), strict=True)
     return ",".join(
         "+".join(_format_attribute(attr["type"].dotted, attr["value"].dump()) for attr in rdn)
         for rdn in reversed(list(rdns))
@@ -199,7 +202,11 @@ def sign_cms(data: CmsSignInput) -> CmsSignature:
             message="PKCS#12 container does not contain both a private key and certificate",
         )
 
-    if not isinstance(private_key, rsa.RSAPrivateKey) or private_key.key_size < 2048:
+    if (
+        not isinstance(private_key, rsa.RSAPrivateKey)
+        or private_key.key_size < 2048
+        or cert.public_key_algorithm_oid != PublicKeyAlgorithmOID.RSAES_PKCS1_v1_5
+    ):
         raise BrasilInterfaceCryptoError(
             kind=CryptoErrorKind.INVALID_INPUT,
             function="cmsSign.sign",
@@ -209,7 +216,7 @@ def sign_cms(data: CmsSignInput) -> CmsSignature:
         )
 
     try:
-        signer_subject = _format_name(cert.subject)
+        signer_subject = _format_subject(cert)
     except Exception:
         raise BrasilInterfaceCryptoError(
             kind=CryptoErrorKind.INVALID_INPUT,

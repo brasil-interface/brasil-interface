@@ -44,6 +44,8 @@ def assert_signs(res: CmsSignature, data: CmsSignInput) -> None:
     )
 
 
+# `cryptography` opens a BER file, with a warning.
+@pytest.mark.filterwarnings("ignore:PKCS#12 bundle could not be parsed as DER")
 @pytest.mark.parametrize("tc", CASES, ids=[c["id"] for c in CASES])
 def test_shared_case(tc: dict) -> None:
     arg = tc["args"][0]

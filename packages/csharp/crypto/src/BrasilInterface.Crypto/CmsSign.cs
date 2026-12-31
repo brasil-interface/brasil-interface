@@ -35,6 +35,45 @@ public static class CmsSign
         ["SHA-512"] = new Oid("2.16.840.1.101.3.4.2.3"),
     };
 
+    /// <summary>The iteration caps of cmsSign.R2; the rest are the loader's defaults.</summary>
+    private static readonly Pkcs12LoaderLimits Limits = new()
+    {
+        MacIterationLimit = 600_000,
+        IndividualKdfIterationLimit = 600_000,
+        TotalKdfIterationLimit = 2_000_000,
+    };
+
+    /// <summary>Refuses a file with no MAC made from the password.</summary>
+    private static void CheckMac(ReadOnlyMemory<byte> pfx)
+    {
+        if (Pkcs12Info.Decode(pfx, out _, skipCopy: true).IntegrityMode != Pkcs12IntegrityMode.Password)
+        {
+            throw new CryptographicException("no MAC");
+        }
+    }
+
+    /// <summary>The private keys of a file the loader took: the loader drops a key that has no certificate.</summary>
+    private static int CountKeys(ReadOnlyMemory<byte> pfx, string password)
+    {
+        int keys = 0;
+        foreach (Pkcs12SafeContents contents in Pkcs12Info.Decode(pfx, out _, skipCopy: true).AuthenticatedSafe)
+        {
+            if (contents.ConfidentialityMode == Pkcs12ConfidentialityMode.Password)
+            {
+                contents.Decrypt(password);
+            }
+            foreach (Pkcs12SafeBag bag in contents.GetBags())
+            {
+                if (bag is Pkcs12SafeContentsBag)
+                {
+                    throw new CryptographicException("nested safe contents");
+                }
+                keys += bag is Pkcs12KeyBag or Pkcs12ShroudedKeyBag ? 1 : 0;
+            }
+        }
+        return keys;
+    }
+
     public static CmsSignature Sign(CmsSignInput input)
     {
         if (input is null || input.Content.IsEmpty)
@@ -72,11 +111,16 @@ public static class CmsSign
             var storageFlags = OperatingSystem.IsMacOS()
                 ? X509KeyStorageFlags.DefaultKeySet
                 : X509KeyStorageFlags.EphemeralKeySet;
-            // The loader's default limits are those of cmsSign.R2: 300,000 iterations each, 1,000,000 in total.
+            CheckMac(input.Pfx);
             collection = X509CertificateLoader.LoadPkcs12Collection(
                 input.Pfx.Span,
                 pw,
-                storageFlags);
+                storageFlags,
+                Limits);
+            if (CountKeys(input.Pfx, pw) != 1)
+            {
+                throw new CryptographicException("not one private key");
+            }
         }
         catch (Exception)
         {

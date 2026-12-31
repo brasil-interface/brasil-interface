@@ -6,8 +6,8 @@ import (
 )
 
 const (
-	maxKDFIterations      = 300_000
-	maxTotalKDFIterations = 1_000_000
+	maxKDFIterations      = 600_000
+	maxTotalKDFIterations = 2_000_000
 )
 
 var (
@@ -15,6 +15,7 @@ var (
 	oidEncryptedData  = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 7, 6}
 	oidPBES2          = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 5, 13}
 	oidPBKDF2         = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 5, 12}
+	oidPBMAC1         = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 5, 14}
 	oidShroudedKeyBag = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 12, 10, 1, 2}
 	oidSafeContents   = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 12, 10, 1, 6}
 
@@ -36,7 +37,10 @@ type container struct {
 	Version  int
 	AuthSafe contentInfo
 	MacData  struct {
-		Mac        asn1.RawValue
+		Mac struct {
+			Algorithm algorithm
+			Digest    []byte
+		}
 		Salt       []byte
 		Iterations int `asn1:"optional,default:1"`
 	} `asn1:"optional"`
@@ -69,6 +73,10 @@ func checkLimits(pfx []byte) error {
 	var file container
 	if err := decode(pfx, &file); err != nil {
 		return err
+	}
+	// PBMAC1 has a count of its own, and the libraries differ on it.
+	if file.MacData.Mac.Algorithm.OID.Equal(oidPBMAC1) {
+		return errMalformed
 	}
 	counts := []int{max(file.MacData.Iterations, 1)}
 	add := func(a algorithm) error {

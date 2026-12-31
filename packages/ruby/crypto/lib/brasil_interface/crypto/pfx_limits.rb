@@ -6,12 +6,13 @@ module BrasilInterface
   module Crypto
     # What a .pfx asks for, read before any key is derived from its password (cmsSign.R2).
     module PfxLimits
-      MAX_KDF_ITERATIONS = 300_000
-      MAX_TOTAL_KDF_ITERATIONS = 1_000_000
+      MAX_KDF_ITERATIONS = 600_000
+      MAX_TOTAL_KDF_ITERATIONS = 2_000_000
       DATA = "1.2.840.113549.1.7.1"
       ENCRYPTED_DATA = "1.2.840.113549.1.7.6"
       PBES2 = "1.2.840.113549.1.5.13"
       PBKDF2 = "1.2.840.113549.1.5.12"
+      PBMAC1 = "1.2.840.113549.1.5.14"
       KEY_BAG = "1.2.840.113549.1.12.10.1.1"
       SHROUDED_KEY_BAG = "1.2.840.113549.1.12.10.1.2"
       OTHER_BAGS = %w[1.2.840.113549.1.12.10.1.3 1.2.840.113549.1.12.10.1.4 1.2.840.113549.1.12.10.1.5].freeze
@@ -19,6 +20,9 @@ module BrasilInterface
       # Whether the counts are within the caps and no second private key is in sight. False when malformed.
       def self.within?(pfx)
         _version, auth_safe, mac = OpenSSL::ASN1.decode(pfx).value
+        # PBMAC1 has a count of its own, and the libraries differ on it.
+        return false if mac.value[0].value[0].value[0].oid == PBMAC1
+
         counts = [mac.value[2] ? mac.value[2].value.to_i : 1]
         keys = 0
         OpenSSL::ASN1.decode(data_of(auth_safe)).value.each do |info|

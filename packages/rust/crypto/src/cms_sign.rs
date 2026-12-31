@@ -1,6 +1,7 @@
 use openssl::cms::{CMSOptions, CmsContentInfo};
 use openssl::error::ErrorStack;
 use openssl::pkcs12::{ParsedPkcs12_2, Pkcs12, Pkcs12Ref};
+use openssl::pkey::Id;
 use openssl::provider::Provider;
 use openssl::stack::Stack;
 use openssl::x509::X509;
@@ -137,7 +138,9 @@ pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignature, Error> {
         rule: "cmsSign.R3",
         message: "signing key must be RSA >= 2048 bits".to_string(),
     })?;
-    if rsa.n().num_bits() < 2048 {
+    // An RSA-PSS key can force a hash and a padding that the result would not tell.
+    let plain = cert.public_key().is_ok_and(|key| key.id() == Id::RSA) && pkey.id() == Id::RSA;
+    if !plain || rsa.n().num_bits() < 2048 {
         return Err(Error {
             kind: "invalid_input",
             function: "cmsSign.sign",

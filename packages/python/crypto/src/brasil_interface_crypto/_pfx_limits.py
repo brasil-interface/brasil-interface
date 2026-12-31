@@ -6,8 +6,9 @@ from typing import Any
 
 from asn1crypto import cms, pkcs12
 
-MAX_KDF_ITERATIONS = 300_000
-MAX_TOTAL_KDF_ITERATIONS = 1_000_000
+MAX_KDF_ITERATIONS = 600_000
+MAX_TOTAL_KDF_ITERATIONS = 2_000_000
+_PBMAC1 = "1.2.840.113549.1.5.14"
 _PRIVATE_BAGS = ("pkcs8_shrouded_key_bag", "key_bag")
 
 
@@ -25,6 +26,9 @@ def _iterations(algorithm: Any) -> int:
 def is_within_limits(pfx: bytes) -> bool:
     """Whether counts are within the caps, with no second private key. Raise when malformed."""
     container = pkcs12.Pfx.load(pfx, strict=True)
+    mac_algorithm = container["mac_data"]["mac"]["digest_algorithm"]["algorithm"]
+    if mac_algorithm.dotted == _PBMAC1:
+        raise ValueError("PBMAC1 has a count of its own")
     counts = [int(container["mac_data"]["iterations"].native)]
     found = 0
     for info in pkcs12.AuthenticatedSafe.load(container["auth_safe"]["content"].native):

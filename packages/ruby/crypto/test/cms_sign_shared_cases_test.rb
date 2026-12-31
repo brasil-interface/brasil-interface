@@ -67,7 +67,7 @@ class CmsSignSharedCasesTest < Minitest::Test
   def assert_signs(der, content)
     p7 = OpenSSL::PKCS7.new(der)
 
-    assert p7.verify([], OpenSSL::X509::Store.new, content, OpenSSL::PKCS7::NOVERIFY | OpenSSL::PKCS7::BINARY), p7.error_string
+    assert p7.verify([], OpenSSL::X509::Store.new, content, OpenSSL::PKCS7::NOVERIFY | OpenSSL::PKCS7::BINARY), "signature: #{p7.error_string}"
     signer = OpenSSL::ASN1.decode(der).value[1].value[0].value.last.value[0]
 
     assert_equal [0, :CONTEXT_SPECIFIC], [signer.value[3].tag, signer.value[3].tag_class], "no signed attributes"
