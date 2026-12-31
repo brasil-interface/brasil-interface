@@ -155,7 +155,7 @@ final class Adapter {
   }
 
   /** A required integer field of a record argument. */
-  static long intField(Map<?, ?> json, String fn, String key) {
+  static long intField(Map<?, ?> json, String fn, String key, String rule) {
     Object value = json.get(key);
     if (value instanceof Long whole) {
       return whole;
@@ -163,7 +163,7 @@ final class Adapter {
     if (value instanceof Double real && real.doubleValue() == Math.rint(real.doubleValue())) {
       return (long) real.doubleValue();
     }
-    throw Boundary.invalid(fn, key, "C-OPT-2", key + " must be an integer");
+    throw Boundary.invalid(fn, key, rule, key + " must be an integer");
   }
 
   /** A required string field of a record argument. */

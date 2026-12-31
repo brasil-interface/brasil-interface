@@ -10,6 +10,7 @@ import 'package:brasil_interface_apis/src/generated/registry/camara.dart';
 import 'package:brasil_interface_apis/src/generated/registry/cep.dart';
 import 'package:brasil_interface_apis/src/generated/registry/ibge.dart';
 import 'package:brasil_interface_apis/src/generated/registry/ipeadata.dart';
+import 'package:brasil_interface_apis/src/generated/registry/pncp.dart';
 import 'package:brasil_interface_apis/src/generated/registry/senado.dart';
 import 'package:brasil_interface_apis/src/generated/registry/siconfi.dart';
 import 'package:brasil_interface_apis/src/generated/registry/tcu.dart';
@@ -50,6 +51,7 @@ const Map<String, List<String>> declared = {
   ...cepDeclared,
   ...ibgeDeclared,
   ...ipeadataDeclared,
+  ...pncpDeclared,
   ...senadoDeclared,
   ...siconfiDeclared,
   ...tcuDeclared,
@@ -67,6 +69,7 @@ const Map<String, List<String>> params = {
   ...cepParams,
   ...ibgeParams,
   ...ipeadataParams,
+  ...pncpParams,
   ...senadoParams,
   ...siconfiParams,
   ...tcuParams,
@@ -154,6 +157,7 @@ final Map<String, Entry> registry = {
   ...cepEntries,
   ...ibgeEntries,
   ...ipeadataEntries,
+  ...pncpEntries,
   ...senadoEntries,
   ...siconfiEntries,
   ...tcuEntries,

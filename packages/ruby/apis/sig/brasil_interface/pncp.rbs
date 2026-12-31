@@ -1,0 +1,85 @@
+module BrasilInterface
+  module Pncp
+    class TenderQuery < Data
+      attr_reader start_date: untyped
+      attr_reader end_date: untyped
+      attr_reader modality: untyped
+      attr_reader page: untyped
+
+      def self.new: (start_date: untyped, end_date: untyped, modality: untyped, ?page: untyped) -> instance
+      def initialize: (start_date: untyped, end_date: untyped, modality: untyped, ?page: untyped) -> void
+    end
+
+    class Tender < Data
+      attr_reader control_number: String
+      attr_reader purchase_number: String
+      attr_reader year: Integer
+      attr_reader process: String?
+      attr_reader organ_cnpj: String
+      attr_reader organ_name: String
+      attr_reader unit_name: String
+      attr_reader municipality: String
+      attr_reader uf: String
+      attr_reader modality_id: Integer
+      attr_reader modality_name: String
+      attr_reader status: String
+      attr_reader description: String
+      attr_reader estimated_total: String?
+      attr_reader published_at: String
+
+      def self.new: (
+        control_number: String,
+        purchase_number: String,
+        year: Integer,
+        process: String?,
+        organ_cnpj: String,
+        organ_name: String,
+        unit_name: String,
+        municipality: String,
+        uf: String,
+        modality_id: Integer,
+        modality_name: String,
+        status: String,
+        description: String,
+        estimated_total: String?,
+        published_at: String
+      ) -> instance
+    end
+
+    class TenderPage < Data
+      attr_reader items: Array[Tender]
+      attr_reader has_more: bool
+
+      def self.new: (items: Array[Tender], has_more: bool) -> instance
+    end
+
+    class Organ < Data
+      attr_reader cnpj: String
+      attr_reader legal_name: String
+      attr_reader trade_name: String?
+      attr_reader legal_nature_code: String?
+      attr_reader legal_nature: String?
+      attr_reader sphere: String?
+      attr_reader power: String?
+      attr_reader status: String?
+      attr_reader active: bool
+      attr_reader validated: bool
+
+      def self.new: (
+        cnpj: String,
+        legal_name: String,
+        trade_name: String?,
+        legal_nature_code: String?,
+        legal_nature: String?,
+        sphere: String?,
+        power: String?,
+        status: String?,
+        active: bool,
+        validated: bool
+      ) -> instance
+    end
+
+    def self?.list_tenders: (untyped query, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> TenderPage
+    def self?.get_organ: (untyped cnpj, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Organ?
+  end
+end

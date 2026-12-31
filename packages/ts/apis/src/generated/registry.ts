@@ -9,6 +9,7 @@ import { entries as camara } from "./registry/camara.js";
 import { entries as cep } from "./registry/cep.js";
 import { entries as ibge } from "./registry/ibge.js";
 import { entries as ipeadata } from "./registry/ipeadata.js";
+import { entries as pncp } from "./registry/pncp.js";
 import { entries as senado } from "./registry/senado.js";
 import { entries as siconfi } from "./registry/siconfi.js";
 import { entries as tcu } from "./registry/tcu.js";
@@ -31,6 +32,7 @@ export const registry: Readonly<Record<string, Entry>> = {
   ...cep,
   ...ibge,
   ...ipeadata,
+  ...pncp,
   ...senado,
   ...siconfi,
   ...tcu,

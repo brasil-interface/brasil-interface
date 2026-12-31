@@ -1779,6 +1779,42 @@
    "status": "cited",
    "url": "https://github.com/Mcp-Brasil/mcp-brasil",
    "note": "Endpoint discovery only. No code copied; every URL and field verified live against official APIs."
+  },
+  {
+   "id": "pncp-consulta-openapi",
+   "title": "PNCP Consulta API OpenAPI 3.0 specification",
+   "issuer": "PNCP",
+   "tier": 1,
+   "status": "read",
+   "url": "https://pncp.gov.br/api/consulta/v3/api-docs",
+   "note": "Official OpenAPI 3.0 spec for /v1/contratacoes/publicacao. Saved in spec/evidence/pncp-consulta-openapi.json on 2026-12-30."
+  },
+  {
+   "id": "pncp-pncp-openapi",
+   "title": "PNCP Core API OpenAPI 3.0 specification",
+   "issuer": "PNCP",
+   "tier": 1,
+   "status": "read",
+   "url": "https://pncp.gov.br/api/pncp/v3/api-docs",
+   "note": "Official OpenAPI 3.0 spec for /v1/orgaos/{cnpj}. Saved in spec/evidence/pncp-pncp-openapi.json on 2026-12-30."
+  },
+  {
+   "id": "pncp-api-live",
+   "title": "PNCP live API responses",
+   "issuer": "PNCP",
+   "tier": 1,
+   "status": "read",
+   "url": "https://pncp.gov.br/api/",
+   "note": "Verified live 2026-12-30 for /consulta/v1/contratacoes/publicacao (200 page 1, 200 last page, 204 empty/past end, 400 tamanhoPagina=5, 422 inverted dates, 404 unknown modality) and /pncp/v1/orgaos/{cnpj} (200 found, 400 invalid CNPJ, 404 not registered)."
+  },
+  {
+   "id": "mcp-brasil-pncp",
+   "title": "Mcp-Brasil/mcp-brasil (MIT) — endpoint discovery reference",
+   "issuer": "Mcp-Brasil",
+   "tier": 2,
+   "status": "cited",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "note": "Used only to discover the PNCP endpoint list. No code was copied; every URL, parameter, and JSON field was verified directly against the official PNCP OpenAPI specs and live API."
   }
  ]
 }

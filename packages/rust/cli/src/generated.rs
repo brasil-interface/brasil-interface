@@ -68,6 +68,7 @@ mod pix_charge;
 mod pix_code;
 mod pix_key;
 mod pix_payment;
+mod pncp;
 mod renavam;
 mod rent;
 mod rg;
@@ -214,6 +215,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     pix_code::DOMAINS,
     pix_key::DOMAINS,
     pix_payment::DOMAINS,
+    pncp::DOMAINS,
     renavam::DOMAINS,
     rent::DOMAINS,
     rg::DOMAINS,
@@ -293,6 +295,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     pix_code::COMMANDS,
     pix_key::COMMANDS,
     pix_payment::COMMANDS,
+    pncp::COMMANDS,
     renavam::COMMANDS,
     rent::COMMANDS,
     rg::COMMANDS,
@@ -372,6 +375,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     pix_code::MCP_MEMBERS,
     pix_key::MCP_MEMBERS,
     pix_payment::MCP_MEMBERS,
+    pncp::MCP_MEMBERS,
     renavam::MCP_MEMBERS,
     rent::MCP_MEMBERS,
     rg::MCP_MEMBERS,
@@ -552,6 +556,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "pixCode" => pix_code::call(op, request),
         "pixKey" => pix_key::call(op, request),
         "pixPayment" => pix_payment::call(op, request),
+        "pncp" => pncp::call(op, request),
         "renavam" => renavam::call(op, request),
         "rent" => rent::call(op, request),
         "rg" => rg::call(op, request),

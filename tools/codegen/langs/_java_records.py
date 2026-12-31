@@ -23,7 +23,8 @@ def record_input(d: model.Domain, name: str) -> list[str]:
     for k, t in d.types[name].items():
         opt, field_rule = model.inner(t, "optional"), model.record_rule(d, name, k)
         if t == "int":
-            args.append(f'Adapter.intField(json, fn, "{k}")')
+            own = f', "{field_rule}"' if d.package == "apis" else ""  # core reports C-OPT-2
+            args.append(f'Adapter.intField(json, fn, "{k}"{own})')
         elif opt is not None and opt.startswith("enum<"):
             args.append(f'Adapter.optionalEnum(json, fn, "{k}", {names.pascal(k)}.class)')
         else:

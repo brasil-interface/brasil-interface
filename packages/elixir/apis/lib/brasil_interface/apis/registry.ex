@@ -19,6 +19,7 @@ defmodule BrasilInterface.Apis.Registry do
     "cep" => "Cep",
     "ibge" => "Ibge",
     "ipeadata" => "Ipeadata",
+    "pncp" => "Pncp",
     "senado" => "Senado",
     "siconfi" => "Siconfi",
     "tcu" => "Tcu"

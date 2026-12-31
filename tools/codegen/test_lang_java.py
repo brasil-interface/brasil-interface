@@ -229,6 +229,17 @@ def test_record_input_reads_an_int_field_as_whole() -> None:
     ]
 
 
+def test_an_apis_record_reads_an_int_field_under_its_own_rule() -> None:
+    d = make_domain(
+        [make_fn(params=[{"name": "nums", "type": "record<Nums>", "rule": "demo.R1", "fieldRules": {"b": "demo.R2"}}])],
+        types={"Nums": {"a": "int", "b": "int"}},
+        network=True,
+    )
+    body = "\n".join(java.record_input(d, "Nums"))
+    assert 'Adapter.intField(json, fn, "a", "demo.R1")' in body
+    assert 'Adapter.intField(json, fn, "b", "demo.R2")' in body
+
+
 def test_dispatch_file_has_the_switch_and_only_the_records_in_use() -> None:
     d = make_domain(
         [make_fn(params=[{"name": "info", "type": "record<Info>", "rule": "demo.R1"}], returns="record<Out>")],

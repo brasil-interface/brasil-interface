@@ -20,6 +20,7 @@ defmodule BrasilInterface.Apis.ConformanceTest do
       "cep.apis",
       "ibge",
       "ipeadata",
+      "pncp",
       "senado",
       "siconfi",
       "tcu"
@@ -33,6 +34,7 @@ defmodule BrasilInterface.Apis.ConformanceTest do
       "cep",
       "ibge",
       "ipeadata",
+      "pncp",
       "senado",
       "siconfi",
       "tcu"
