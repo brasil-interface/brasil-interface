@@ -362,6 +362,7 @@ def _build_catalog(domains: list[model.Domain]) -> dict[str, Any]:
                 "package": d.package,
                 "title": d.contract["title"],
                 "summary": d.contract["summary"],
+                "types": d.contract.get("types", {}),
                 "proofFile": pfile,
                 "proofUrl": f"{REPO_BLOB}/{pfile}" if pfile is not None else None,
                 "behaviourUrl": BEHAVIOUR_URL.format(d=d.id),
