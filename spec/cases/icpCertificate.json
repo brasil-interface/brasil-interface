@@ -3765,6 +3765,36 @@
    }
   },
   {
+   "id": "icpCertificate.inspect.root_key_p224",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBcDCCARagAwIBAgICTiQwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIENBIDEwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGzEZ\nMBcGA1UEAwwQVEVTVC1PTkxZIEhvbGRlcjBZMBMGByqGSM49AgEGCCqGSM49AwEH\nA0IABM4UJTKicxSPjag0MJGaOGSw/O+HVijZajwPJSKLPDdHOD6tCDC8c41J1Z7X\nwIgO2OPxXaheUrHVPOpE5+boLVqjSDBGMA4GA1UdDwEB/wQEAwIHgDA0BgNVHREE\nLTAroCkGBWBMAQMBoCAMHjAxMDExOTkwMTIzNDU2Nzg5MDkwMDAwMDAwMDAwMDAK\nBggqhkjOPQQDAgNIADBFAiBZeHwBeBGIzczKb/20wpKctyfcjgiIVxEolIYsaJAY\nTQIhAM7KZFay49DRiBuqflIeu9fXUDT971ztQphv3cRJqEkv\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBQTCB76ADAgECAgJOJTAKBggqhkjOPQQDAjAZMRcwFQYDVQQDDA5URVNULU9O\nTFkgUm9vdDAiGA8yMDI1MDEwMTAwMDAwMFoYDzIwNDUwMTAxMDAwMDAwWjAZMRcw\nFQYDVQQDDA5URVNULU9OTFkgQ0EgMTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IA\nBNprD3f61SEi9CWGs3mCXVzkOrMBvBkUXZKuxAwrka/Bz3RMd7GtEZ1w07czkyGL\nztQCJ2iEvMintuKxSroZGTSjIzAhMA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0PAQH/\nBAQDAgEGMAoGCCqGSM49BAMCA0EAMD4CHQCpqmDndpMAz293CjNqZEOe8teltonF\nAWTAIz5TAh0Ay14yXFFxN6F1g3TvP9OV0ShJXbICyjjkUFSTLw==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBNjCB5KADAgECAgJOJjAKBggqhkjOPQQDAjAZMRcwFQYDVQQDDA5URVNULU9O\nTFkgUm9vdDAiGA8yMDI1MDEwMTAwMDAwMFoYDzIwNDUwMTAxMDAwMDAwWjAZMRcw\nFQYDVQQDDA5URVNULU9OTFkgUm9vdDBOMBAGByqGSM49AgEGBSuBBAAhAzoABOG5\np3w0bF8gIaZHvan+39Odf/UIFbNBVaFnHTMzFflJxGFg/WUU7HZ3n9Mrub07BFPG\nXvrkIu51oyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIBBjAKBggq\nhkjOPQQDAgNBADA+Ah0AqM7XFq/PCeyqfT7efyeNCrf+eIvTkwt3mh9j1QIdAIwd\nr8xWWl8b8T/FC0sTZOsj6wlbB+7Xjnd+Wdc=\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": false,
+     "revocation": "not_checked",
+     "status": "invalid",
+     "failureReason": [
+      "weak_algorithm",
+      "unknown_root"
+     ]
+    }
+   }
+  },
+  {
    "id": "icpCertificate.inspect.root_own_signature_sha1_is_not_checked",
    "fn": "icpCertificate.inspect",
    "args": [
