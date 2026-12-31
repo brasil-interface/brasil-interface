@@ -194,6 +194,20 @@ def test_root_over_the_pem_limit_is_handled_as_a_malformed_one() -> None:
         assert info.failure_reason == "invalid_chain"
 
 
+def test_size_of_all_intermediates_is_limited_before_the_certificate_is_read() -> None:
+    at_the_limit = ["x" * 65_536] * 8
+    with pytest.raises(BrasilInterfaceCryptoError) as at_limit:
+        inspect_certificate("not-a-pem", intermediates_pem=at_the_limit)
+    assert at_limit.value.kind == "invalid_input"
+    with pytest.raises(BrasilInterfaceCryptoError) as over:
+        inspect_certificate("not-a-pem", intermediates_pem=[*at_the_limit, "x"])
+    assert (over.value.kind, over.value.rule, over.value.field) == (
+        "invalid_argument",
+        "icpCertificate.R1",
+        "intermediatesPem",
+    )
+
+
 def test_malformed_san_is_invalid_input() -> None:
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "TEST-ONLY Holder")])

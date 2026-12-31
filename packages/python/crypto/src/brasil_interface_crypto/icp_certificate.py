@@ -40,6 +40,8 @@ MAX_CHAIN_CAS = 3
 MAX_ISSUER_LOOKUPS = 100
 # icpCertificate.R1: the longest PEM text that is read.
 MAX_PEM_CHARS = 65_536
+# icpCertificate.R1: the most characters all intermediates can have together.
+MAX_INTERMEDIATES_CHARS = 524_288
 
 # icpCertificate.R2: the types a value can have. Only spaces are dropped around it, and the eight
 # characters before the CPF are printable ASCII, so another one in front never shifts the digits.
@@ -128,6 +130,14 @@ def inspect_certificate(
         )
 
     check_time = _parse_now(now)
+    if sum(len(pem) for pem in intermediates_pem or []) > MAX_INTERMEDIATES_CHARS:
+        raise BrasilInterfaceCryptoError(
+            CryptoErrorKind.INVALID_ARGUMENT,
+            "icpCertificate.inspect",
+            "intermediates_pem too long",
+            "icpCertificate.R1",
+            field="intermediatesPem",
+        )
     cert = _parse_cert(cert_pem)
     kind, cpf, cnpj = _extract_icp_holder(cert)
     purposes = _extract_purposes(cert)
