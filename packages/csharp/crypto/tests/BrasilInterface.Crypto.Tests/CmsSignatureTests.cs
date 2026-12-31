@@ -170,6 +170,25 @@ public sealed class CmsSignatureTests
         else AssertInvalidFile(() => other.Inspect());
     }
 
+    [Theory]
+    [InlineData("300A3008A006A00486026869", true)] // a full address
+    [InlineData("300A3008A006A00486026869", false, true)] // twice
+    [InlineData("300A3008A006A004860268690500", false)] // one more value after the list
+    [InlineData("300C300AA008A004860268690500", false)] // and after the address
+    [InlineData("0500", false)]
+    public void RefusesCrlAddressesThatCannotBeRead(string value, bool accepted, bool twice = false)
+    {
+        var points = Convert.FromHexString(value);
+        X509Extension[] extensions = [new("2.5.29.31", points, false), new("2.5.29.99", points, false)];
+        using var certificate = Issue(Key, extensions);
+        var der = certificate.RawData;
+        // .NET does not make a certificate with an extension twice.
+        if (twice) der[der.AsSpan().IndexOf(new byte[] { 0x55, 0x1D, 99 }) + 2] = 31;
+        var file = new CmsFileBuilder { Certificates = [Person.RawData, der] };
+        if (accepted) Assert.Equal(Passed, file.Inspect().Status);
+        else AssertInvalidFile(() => file.Inspect());
+    }
+
     [Fact]
     public void TheIssuerAndTheSerialNumberAreBothCompared()
     {

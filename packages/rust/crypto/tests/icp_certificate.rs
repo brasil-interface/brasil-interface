@@ -202,6 +202,35 @@ fn malformed_certificates_give_invalid_input_or_a_result() {
 }
 
 #[test]
+fn refuses_crl_addresses_that_cannot_be_read() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../spec/cases/icpCertificate.json"
+    );
+    let doc: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let mut cases = doc["cases"].as_array().unwrap().iter();
+    let case = cases.find(|c| c["id"] == "icpCertificate.inspect.crl_full_urls");
+    let pem = case.unwrap()["args"][0].as_str().unwrap();
+    let mut der = openssl::x509::X509::from_pem(pem.as_bytes())
+        .unwrap()
+        .to_der()
+        .unwrap();
+    // The identifier of the extension, then the tag and the length of its value, then the list.
+    let at = der
+        .windows(3)
+        .position(|w| w == [0x55, 0x1d, 0x1f])
+        .unwrap()
+        + 5;
+    assert_eq!(der[at], 0x30);
+    der[at] = 0x31;
+    let text = openssl::base64::encode_block(&der);
+    let pem = format!("-----BEGIN CERTIFICATE-----\n{text}\n-----END CERTIFICATE-----\n");
+    let err = inspect(&pem, &Options::default()).unwrap_err();
+    assert_eq!(err.kind, "invalid_input");
+}
+
+#[test]
 fn deep_nesting_gives_invalid_input_or_a_result_on_a_small_stack() {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
