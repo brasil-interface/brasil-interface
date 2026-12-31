@@ -160,33 +160,56 @@ fn rejects_impossible_dates_and_reads_san_othername() {
 }
 
 #[test]
+fn root_over_the_pem_limit_is_ignored_as_a_malformed_one() {
+    let (ca, leaf) = make_chain(
+        "/CN=TEST-ONLY Holder of a long root",
+        "20260101000000Z",
+        "20280101000000Z",
+        "digitalSignature",
+        None,
+        None,
+    );
+    let long = format!("{ca}{}", "x".repeat(65_537 - ca.len()));
+    for root in ["not-a-pem".to_string(), long] {
+        let opts = Options {
+            roots_pem: vec![root],
+            now: Some("2027-06-01".to_string()),
+            ..Default::default()
+        };
+        let info = inspect(&leaf, &opts).unwrap();
+        assert_eq!(info.failure_reason.as_deref(), Some("unknown_root"));
+    }
+}
+
+#[test]
 fn hostile_chains_end_fast() {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../spec/domains/icpCertificate/hostile-chains.json");
-    let doc: serde_json::Value =
-        serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
     let text = |v: &serde_json::Value| v.as_str().unwrap().to_string();
-    for set in doc["sets"].as_array().unwrap() {
-        for roots_pem in [vec![], vec![text(&doc["root"])]] {
-            let start = std::time::Instant::now();
-            let info = inspect(
-                &text(&set["leaf"]),
-                &Options {
-                    intermediates_pem: set["intermediates"]
-                        .as_array()
-                        .unwrap()
-                        .iter()
-                        .map(text)
-                        .collect(),
+    for file in ["hostile-chains.json", "hostile-chains-signed.json"] {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../spec/domains/icpCertificate")
+            .join(file);
+        let doc: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        for set in doc["sets"].as_array().unwrap() {
+            let intermediates_pem: Vec<String> = set["intermediates"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(text)
+                .collect();
+            for roots_pem in [vec![], vec![text(&doc["root"])]] {
+                let opts = Options {
+                    intermediates_pem: intermediates_pem.clone(),
                     roots_pem,
                     now: Some(text(&doc["now"])),
                     ..Default::default()
-                },
-            )
-            .unwrap();
-            assert!(start.elapsed() < std::time::Duration::from_secs(2));
-            assert!(!info.chain_valid);
-            assert_eq!(info.failure_reason.as_deref(), Some("unknown_root"));
+                };
+                let start = std::time::Instant::now();
+                let info = inspect(&text(&set["leaf"]), &opts).unwrap();
+                assert!(start.elapsed() < std::time::Duration::from_secs(2));
+                assert!(!info.chain_valid);
+                assert_eq!(info.failure_reason.as_deref(), Some("unknown_root"));
+            }
         }
     }
 }
