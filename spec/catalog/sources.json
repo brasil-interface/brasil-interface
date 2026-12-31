@@ -1968,6 +1968,51 @@
    "status": "read",
    "url": "https://apidadosabertos.saude.gov.br/cnes/tipounidades",
    "note": "Federal open public data (LAI Law 12.527/2011 / Decree 8.777/2016), fetched 2026-12-30. 39 facility type records (codigo_tipo_unidade, descricao_tipo_unidade); zero personal data. No licence statement in the response (DEC-750)."
+  },
+  {
+   "id": "antt-portaria-suroc-22-2026",
+   "title": "Portaria SUROC nº 22/2026 (Piso Mínimo de Frete)",
+   "issuer": "ANTT",
+   "tier": 1,
+   "status": "read",
+   "url": "https://anttlegis.antt.gov.br/action/UrlPublicasAction.php?acao=abrirAtoPublico&num_ato=00000022&sgl_tipo=POR&sgl_orgao=SUROC/ANTT/MT&vlr_ano=2026&seq_ato=000&cod_modulo=623&cod_menu=9230",
+   "note": "Publicada em 2026-09-29; vigente em 2026-09-30. Tabelas A–D; diesel S10 R$ 7,33/L. Archived as spec/evidence/antt-portaria-suroc-22-2026.html."
+  },
+  {
+   "id": "antt-res-5867-2020",
+   "title": "Resolução ANTT nº 5.867/2020 (texto compilado)",
+   "issuer": "ANTT",
+   "tier": 1,
+   "status": "read",
+   "url": "https://anttlegis.antt.gov.br/action/UrlPublicasAction.php?acao=abrirAtoPublico&num_ato=00005867&sgl_tipo=RES&sgl_orgao=DG/ANTT/MI&vlr_ano=2020&seq_ato=000&cod_modulo=161&cod_menu=5408",
+   "note": "Texto compilado incluindo Resolução ANTT nº 6.076/2026; archived as spec/evidence/antt-res-5867-2020.html."
+  },
+  {
+   "id": "lei-13703-2018",
+   "title": "Lei 13.703/2018 (Política Nacional de Pisos Mínimos do Transporte Rodoviário de Cargas)",
+   "issuer": "Congresso Nacional",
+   "tier": 1,
+   "status": "read",
+   "url": "https://normas.leg.br/api/public/normas?urn=urn:lex:br:federal:lei:2018-08-08;13703&tipo_documento=maior-detalhe",
+   "note": "Art. 5, §§ 3, 3-A and 3-B as amended by Lei 15.485/2026: update by 20 January and 20 July, valid for the semester; IPCA when ANTT does not publish."
+  },
+  {
+   "id": "antt-como-calcular",
+   "title": "ANTT: como calcular o piso mínimo de frete",
+   "issuer": "ANTT",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.gov.br/antt/pt-br/assuntos/cargas/politica-nacional-de-pisos-minimos-de-frete/como-calcular",
+   "note": "The archived file is the text of the page, without its scripts. Examples 1 to 5 use older coefficients. Example 3 prints 1.121,09 where its own sum is 1.121,13."
+  },
+  {
+   "id": "antt-calculadora-frete",
+   "title": "ANTT: calculadora do piso mínimo de frete",
+   "issuer": "ANTT",
+   "tier": 1,
+   "status": "read",
+   "url": "https://calculadorafrete.antt.gov.br/",
+   "note": "Interactive page, read on 2026-12-30 with invented trips. Cites Portaria SUROC 22/2026. Confirms the fallback for blank cells and rounding of the total only."
   }
  ]
 }

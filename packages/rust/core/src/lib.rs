@@ -42,6 +42,7 @@ pub mod document_scan;
 pub mod email;
 #[doc(hidden)]
 pub mod explain;
+pub mod freight;
 pub mod gtin;
 pub mod iban;
 pub mod ibs_cbs;
@@ -110,6 +111,8 @@ pub mod generated_cnes_type_cnes_type;
 #[doc(hidden)]
 pub mod generated_cst_ibs_cbs_cst_ibs_cbs;
 mod generated_data;
+#[doc(hidden)]
+pub mod generated_freight_freight;
 #[doc(hidden)]
 pub mod generated_legal_nature_legal_nature;
 #[doc(hidden)]
