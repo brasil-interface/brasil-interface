@@ -20,6 +20,7 @@ umask 077                                                            # only your
 openssl pkcs12 -in a1.pfx -clcerts -nokeys -out cert.pem              # the company's certificate
 openssl pkcs12 -in a1.pfx -cacerts -nokeys >> cert.pem                # the intermediate ones, after it
 openssl pkcs12 -in a1.pfx -nocerts -nodes -out key.pem                # the key
+chmod 600 key.pem                                                    # also when the file was already there
 ```
 
 For an old file (OpenSSL 3 says that RC2 or the algorithm is unsupported), add `-legacy` after `pkcs12`. **`key.pem` is a secret and is not encrypted:** keep it readable only by the user that runs your program (`chmod 600 key.pem`) or in a secret store, and never commit it to a repository.
