@@ -13,13 +13,15 @@ internal sealed class ReceivedInvoiceServer : IDisposable
 {
     private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
     private readonly SslStreamCertificateContext _own;
-    private readonly SslProtocols _late;
+    private readonly SslProtocols _version;
+    private readonly bool _late;
 
-    /// <summary>With an authority, the server names it as the only one it wants. With a late version of TLS, it asks for the certificate only after the request.</summary>
-    internal ReceivedInvoiceServer(Issued own, Issued? authority = null, SslProtocols late = SslProtocols.None)
+    /// <summary>With an authority, the server names it as the only one it wants. When late, it asks for the certificate only after the request.</summary>
+    internal ReceivedInvoiceServer(Issued own, Issued? authority = null, SslProtocols version = SslProtocols.None, bool late = false)
     {
         SslCertificateTrust? trust = authority is null ? null : SslCertificateTrust.CreateForX509Collection([authority.Certificate], sendTrustInHandshake: true);
         _own = SslStreamCertificateContext.Create(own.Key is System.Security.Cryptography.ECDsa key ? own.Certificate.CopyWithPrivateKey(key) : own.Certificate, null, offline: true, trust);
+        _version = version;
         _late = late;
         _listener.Start();
         BaseUrl = $"https://127.0.0.1:{((IPEndPoint)_listener.LocalEndpoint).Port}/";
@@ -74,8 +76,8 @@ internal sealed class ReceivedInvoiceServer : IDisposable
             var options = new SslServerAuthenticationOptions
             {
                 ServerCertificateContext = _own,
-                ClientCertificateRequired = _late == SslProtocols.None,
-                EnabledSslProtocols = _late,
+                ClientCertificateRequired = !_late,
+                EnabledSslProtocols = _version,
                 RemoteCertificateValidationCallback = (_, certificate, chain, _) =>
                 {
                     shown = certificate is null ? [] : [certificate.GetCertHashString(), .. chain!.ChainPolicy.ExtraStore.Select(each => each.Thumbprint)];
@@ -86,7 +88,7 @@ internal sealed class ReceivedInvoiceServer : IDisposable
             {
                 await stream.AuthenticateAsServerAsync(options).ConfigureAwait(false);
                 (string first, Dictionary<string, string> headers, string body) = await ReadAsync(stream).ConfigureAwait(false);
-                if (_late != SslProtocols.None && OperatingSystem.IsLinux())
+                if (_late && OperatingSystem.IsLinux())
                 {
                     await stream.NegotiateClientCertificateAsync().ConfigureAwait(false);
                 }

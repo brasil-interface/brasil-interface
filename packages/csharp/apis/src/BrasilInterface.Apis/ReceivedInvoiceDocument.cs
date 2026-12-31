@@ -12,6 +12,7 @@ internal static class ReceivedInvoiceDocument
     internal static readonly XNamespace Nfe = "http://www.portalfiscal.inf.br/nfe";
 
     private const int MaxDocument = Http.Mebibyte; // after gzip (receivedInvoice.R4)
+    private const int MaxTags = 150_000; // receivedInvoice.R5
     private const string KeyId = "NFe";
     private static readonly string[] TaxIds = ["CNPJ", "CPF"];
     private static readonly Regex Key = new(@"\A[0-9]{6}[0-9A-Z]{12}[0-9]{26}\z", RegexOptions.CultureInvariant);
@@ -28,7 +29,7 @@ internal static class ReceivedInvoiceDocument
     internal static ReceivedDocument DocumentOf(XElement zipped)
     {
         string? xml = Unzipped(zipped);
-        XElement? root = xml is null ? null : Xml.RootOf(xml);
+        XElement? root = xml is null ? null : Xml.RootOf(xml, MaxTags);
         Content content = root is null ? new Content(ReceivedDocumentType.Unreadable) : ContentOf(root);
         string? key = content.Key is { } found && Key.IsMatch(found) ? found : null;
         return new ReceivedDocument(zipped.Attribute("NSU")?.Value, zipped.Attribute("schema")?.Value, content.Type, xml, key, content.Invoice, content.Event);

@@ -130,7 +130,7 @@ public sealed class ReceivedInvoiceTests : IDisposable
     [InlineData("Tls13")]
     public async Task ShowsTheCertificateToServersThatAskAfterTheRequest(string version)
     {
-        using var other = new ReceivedInvoiceServer(ReceivedInvoiceCases.Server, late: Enum.Parse<SslProtocols>(version));
+        using var other = new ReceivedInvoiceServer(ReceivedInvoiceCases.Server, version: Enum.Parse<SslProtocols>(version), late: true);
         other.Serve(200, "", Answer);
         await CallAsync(other.BaseUrl).ConfigureAwait(true);
         Assert.Equal(CompanyChain, Assert.Single(other.Seen).Client);
@@ -221,7 +221,7 @@ public sealed class ReceivedInvoiceTests : IDisposable
         ReceivedInvoiceTls.TakesKeyInMemory = false;
         try
         {
-            BrasilInterfaceApiException error = await FailureAsync(_server.BaseUrl).ConfigureAwait(true);
+            BrasilInterfaceApiException error = await FailureAsync(_server.BaseUrl, new JsonObject { ["privateKeyPem"] = "never read" }).ConfigureAwait(true);
             IsNetwork(error);
             Assert.Contains("Windows", error.Message, StringComparison.Ordinal);
             Assert.Empty(_server.Seen);
@@ -443,6 +443,15 @@ public sealed class ReceivedInvoiceTests : IDisposable
         ReceivedInvoiceCases.Serve(_server, new JsonObject { ["text"] = "page", ["documents"] = new JsonArray(document) });
         var page = (ReceivedInvoicePage)(await CallAsync(_server.BaseUrl).ConfigureAwait(true))!;
         Assert.Equal(" ", Assert.Single(page.Documents).Invoice!.IssuerName);
+    }
+
+    /// <summary>The depth counts elements, not the text in the last one (receivedInvoice.R5).</summary>
+    [Fact]
+    public void ReadsTextInsideNinetyNineOthers()
+    {
+        static string Nested(int depth, string text) => string.Concat(Enumerable.Repeat("<x>", depth)) + text + string.Concat(Enumerable.Repeat("</x>", depth));
+        Assert.NotNull(Xml.RootOf(Nested(100, "text"), 1000));
+        Assert.Null(Xml.RootOf(Nested(101, ""), 1000));
     }
 
     /// <summary>Spaces and comments between the elements do not count (receivedInvoice.R5).</summary>

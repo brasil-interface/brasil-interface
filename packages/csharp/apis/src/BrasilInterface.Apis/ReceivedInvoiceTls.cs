@@ -10,16 +10,19 @@ namespace BrasilInterface.Apis;
 internal sealed class ReceivedInvoiceTls(string fn) : IDisposable
 {
     private const string Rule = "receivedInvoice.R2";
+    private static readonly int[] X509Versions = [1, 2, 3];
     private static readonly string[] KeyLabels = ["PRIVATE KEY", "RSA PRIVATE KEY", "EC PRIVATE KEY"];
     private static readonly Regex Begin = new("-----BEGIN ", RegexOptions.CultureInvariant);
     private static readonly Regex Block = new(@"-----BEGIN (?<label>[A-Z0-9 ]+)-----.*?-----END \k<label>-----", RegexOptions.CultureInvariant | RegexOptions.Singleline);
+    // Whatever the settings of the machine allow (receivedInvoice.R1). Read from text because CA5398 wants the choice left to the machine.
+    private static readonly SslProtocols Versions = Enum.Parse<SslProtocols>("Tls12, Tls13");
     private readonly List<IDisposable> _held = [];
 
     /// <summary>
     /// Whether .NET can show a certificate whose key is only in memory. On Windows it cannot (Schannel takes only a key of a key store, so EphemeralKeySet fails too), and it adds the other certificates to a store of the machine or the user.
     /// On macOS it writes the key to a temporary keychain, which is a file. Tests replace it.
     /// </summary>
-    internal static bool TakesKeyInMemory { get; set; } = !(OperatingSystem.IsWindows() | OperatingSystem.IsMacOS());
+    internal static bool TakesKeyInMemory { get; set; } = OperatingSystem.IsLinux();
 
     /// <summary>Makes the transport of a call. Tests that must send nothing replace it, one at a time.</summary>
     internal static Func<SslClientAuthenticationOptions, HttpMessageHandler> Connector { get; set; } = tls => new OneTryHandler { Tls = tls };
@@ -35,19 +38,24 @@ internal sealed class ReceivedInvoiceTls(string fn) : IDisposable
             // .NET reads the public key only when asked.
             using RSA? rsa = found.FirstOrDefault()?.GetRSAPublicKey();
             using ECDsa? ec = found.FirstOrDefault()?.GetECDsaPublicKey();
-            return found;
+            // .NET takes any number as the version.
+            return found.All(each => X509Versions.Contains(each.Version)) ? found : [];
         });
-        // .NET takes any number as the version.
-        return certificates is { Length: > 0 } && certificates.All(each => each.Version is >= 1 and <= 3)
+        return certificates is { Length: > 0 }
             ? certificates
             : throw BrasilInterfaceApiException.BadArgument(fn, field, rule, $"{field} must be certificates in PEM");
     }
 
     private X509Certificate2 CertificateOf(string block) => Hold(X509Certificate2.CreateFromPem(block));
 
-    /// <summary>The key, or invalid_argument for one that is encrypted or not RSA or EC.</summary>
+    /// <summary>The key, or invalid_argument for one that is encrypted or not RSA or EC. Out of Linux it stops before it reads the key.</summary>
     internal AsymmetricAlgorithm PrivateKeyOf(string? pem)
     {
+        if (!TakesKeyInMemory)
+        {
+            throw new BrasilInterfaceApiException(ApiErrorKind.Network, fn, "C-ERR-2", $"{fn}: works on Linux only: on Windows and macOS the TLS of .NET takes no key that is only in memory");
+        }
+
         string block = BlocksOf(pem, KeyLabels).FirstOrDefault() ?? "";
         return KeyOf(Hold(RSA.Create()), block) ?? KeyOf(Hold(ECDsa.Create()), block)
             ?? throw BrasilInterfaceApiException.BadArgument(fn, "privateKeyPem", Rule, "privateKeyPem must be an RSA or EC key in PEM, not encrypted");
@@ -66,11 +74,6 @@ internal sealed class ReceivedInvoiceTls(string fn) : IDisposable
     /// </summary>
     internal async Task<SslClientAuthenticationOptions> OptionsOfAsync(X509Certificate2[] chain, AsymmetricAlgorithm key, X509Certificate2[] roots, CancellationToken cancellationToken)
     {
-        if (!TakesKeyInMemory)
-        {
-            throw new BrasilInterfaceApiException(ApiErrorKind.Network, fn, "C-ERR-2", $"{fn}: on Windows and macOS the TLS of .NET takes no key that is only in memory; run it on Linux");
-        }
-
         var context = SslStreamCertificateContext.Create(OwnOf(chain[0], key), [.. chain[1..]], offline: true);
         if (await IsRefusedAsync(context, cancellationToken).ConfigureAwait(false))
         {
@@ -85,7 +88,7 @@ internal sealed class ReceivedInvoiceTls(string fn) : IDisposable
         }
 
         // With TLS resumption .NET would keep the certificate and its key in a cache after the call.
-        return new SslClientAuthenticationOptions { ClientCertificateContext = context, CertificateChainPolicy = policy, AllowTlsResume = false };
+        return new SslClientAuthenticationOptions { EnabledSslProtocols = Versions, ClientCertificateContext = context, CertificateChainPolicy = policy, AllowTlsResume = false };
     }
 
     /// <summary>The certificate with its key, or invalid_argument when the key is of another one.</summary>
@@ -132,6 +135,10 @@ internal sealed class ReceivedInvoiceTls(string fn) : IDisposable
         catch (ArgumentException)
         {
             return null;
+        }
+        catch (PlatformNotSupportedException)
+        {
+            return null; // a curve that is not known here
         }
     }
 

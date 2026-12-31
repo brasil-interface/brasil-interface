@@ -37,9 +37,17 @@ internal sealed record Issued(X509Certificate2 Certificate, AsymmetricAlgorithm 
     /// <summary>The certificate with these bytes of its DER, in hex, changed, from a place on.</summary>
     internal string DamagedPem(string from, string to, int start = 0)
     {
-        string der = Convert.ToHexString(Certificate.RawData);
+        return Changed("CERTIFICATE", Certificate.RawData, from, to, start);
+    }
+
+    /// <summary>The key with these bytes of its DER, in hex, changed.</summary>
+    internal string DamagedKeyPem(string from, string to) => Changed("PRIVATE KEY", Key.ExportPkcs8PrivateKey(), from, to, 0);
+
+    private static string Changed(string label, byte[] bytes, string from, string to, int start)
+    {
+        string der = Convert.ToHexString(bytes);
         int at = der.IndexOf(from, start * 2, StringComparison.Ordinal);
-        return PemEncoding.WriteString("CERTIFICATE", Convert.FromHexString(der[..at] + to + der[(at + from.Length)..])) + "\n";
+        return PemEncoding.WriteString(label, Convert.FromHexString(der[..at] + to + der[(at + from.Length)..])) + "\n";
     }
 
     private static ECDsa NewKey() => Kept(ECDsa.Create(ECCurve.NamedCurves.nistP256));

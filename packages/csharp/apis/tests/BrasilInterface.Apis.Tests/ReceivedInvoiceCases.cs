@@ -45,6 +45,7 @@ internal static class ReceivedInvoiceCases
     {
         Issued weak = Middle.Company("EMPRESA FRACA INVENTADA", Issued.NewRsaKey(1024));
         Issued stranger = Middle.Company("OUTRA EMPRESA INVENTADA");
+        string own = Convert.ToHexString(((ECDsa)Company.Key).ExportParameters(includePrivateParameters: true).D!);
         string middle = Middle.CertificatePem;
         int first = middle.IndexOf('\n', StringComparison.Ordinal) + 1;
         var all = new Dictionary<string, string>
@@ -62,6 +63,8 @@ internal static class ReceivedInvoiceCases
             ["weak"] = weak.CertificatePem,
             ["weakKey"] = weak.KeyPem,
             ["damaged"] = Company.DamagedPem("30", "31", 4),
+            ["damagedKey"] = Company.DamagedKeyPem($"0420{own}", $"0420{own[..^1]}{Convert.ToInt32(own[^1..], 16) ^ 1:X}"),
+            ["badCurveKey"] = Company.DamagedKeyPem("2A8648CE3D030107", "2A8648CE3D030109"),
             ["badVersion"] = Company.DamagedPem("A003020102", "A003020109"),
         };
         foreach ((string name, JsonNode? text) in All["pemTexts"]!.AsObject())

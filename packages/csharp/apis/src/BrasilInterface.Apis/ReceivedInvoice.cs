@@ -17,6 +17,7 @@ public static class ReceivedInvoice
     private const string AfterNsu = "afterNsu";
     private const string Key = "key";
     private const int MaxReply = 16 * Http.Mebibyte; // receivedInvoice.R4
+    private const int MaxTags = 1000; // of a reply (receivedInvoice.R5)
     private const int PageSize = 50;
     private static readonly XNamespace Soap = "http://schemas.xmlsoap.org/soap/envelope/";
     private static readonly XNamespace Wsdl = "http://www.portalfiscal.inf.br/nfe/wsdl/NFeDistribuicaoDFe";
@@ -156,7 +157,7 @@ public static class ReceivedInvoice
     /// <summary>The answer in a SOAP reply and its documents, or its error (receivedInvoice.R5, R6).</summary>
     private static Answer Read(string fn, string field, string asked, string text)
     {
-        XElement? root = Xml.RootOf(text);
+        XElement? root = Xml.RootOf(text, MaxTags);
         XElement? body = root?.Name == Soap + "Envelope" ? Xml.ElementAt(root, Soap, "Body") : null;
         XElement? result = Xml.ElementAt(body, Wsdl, "nfeDistDFeInteresseResponse", "nfeDistDFeInteresseResult");
         XElement? answer = Xml.ElementAt(result, ReceivedInvoiceDocument.Nfe, "retDistDFeInt");
