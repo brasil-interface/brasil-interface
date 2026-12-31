@@ -52,6 +52,7 @@ def test_examples_are_the_ones_of_the_docs() -> None:
         ("python", True, "True"),
         ("rust", "a", 'Ok(Some("a"))'),
         ("java", "a", "Optional[a]"),
+        ("rust", True, "Ok(true)"),
         ("rust", '{"a":"b"}', r'Ok("{\"a\":\"b\"}")'),
         # A record or a list is only run, not compared.
         ("python", {"a": 1}, "Info(a=1)"),
@@ -71,6 +72,7 @@ def test_a_right_result_is_no_problem(lang: str, expect: object, got: str) -> No
         ("rust", "a", 'Err("bad")'),
         ("python", "a", "b"),
         ("python", True, "False"),
+        ("python", "A09", "a09"),
         ("cli", {"a": 1}, '{"returns": {"a": 2}}'),
     ],
 )
@@ -112,6 +114,11 @@ def test_check_reports_each_wrong_example(monkeypatch: pytest.MonkeyPatch, tmp_p
     outcome["source"] = "true"
     assert run.check("sh", "apis", tmp_path) == []  # compiled only
     assert len(run.check("sh", "core", tmp_path)) == len(given)
+    monkeypatch.setattr(run, "CALLED", {"sh"})
+    outcome["source"] = "printf 'demo.f\\tnetwork\\ndemo.g\\ta real reply\\n'"
+    assert run.check("sh", "apis", tmp_path) == ["sh demo.g: a real reply\nf(1)"]
+    outcome["source"] = "true"
+    assert len(run.check("sh", "apis", tmp_path)) == len(given)
 
 
 def test_main_checks_the_cli_with_rust(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
@@ -123,7 +130,7 @@ def test_main_checks_the_cli_with_rust(monkeypatch: pytest.MonkeyPatch, capsys: 
 
     monkeypatch.setattr(run, "check", check)
     assert run.main(["go"]) == 0
-    assert capsys.readouterr().out == "ok: every example of the docs works in go\n"
+    assert capsys.readouterr().out == "ok: the examples of the docs work in go\n"
     assert run.main(["rust"]) == 1
     assert capsys.readouterr().out == "cli demo.f: wrong\n"
     assert seen[2:] == [("rust", "core"), ("rust", "apis"), ("cli", "core"), ("cli", "apis")]

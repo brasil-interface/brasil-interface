@@ -3,7 +3,8 @@
 Usage: python3 -E -s -m tools.examples.run UNIT (from the repo root, after the unit is built)
 
 A core example must run, and give the result its comment shows when that is a text, a number or a boolean. A call of
-`apis` must compile, or run up to the network, which this check refuses.
+`apis` must compile, or run up to the network, which this check refuses. A record or a list is not compared, and the
+command line runs only its core commands.
 """
 
 import json
@@ -22,6 +23,8 @@ from tools.examples.programs import PROGRAMS, Example, Program
 UNITS = {"go": "packages/go/brasilinterface"}
 # The languages a unit checks: the CLI is built from the Rust package.
 CHECKS = {"rust": ["rust", "cli"]}
+# The languages that run a call of apis, with no network. The others only compile it.
+CALLED = {"python", "ruby", "php"}
 RESULT_MAX = 300
 
 
@@ -60,9 +63,9 @@ def run(program: Program, unit: Path) -> subprocess.CompletedProcess[str]:
 
 
 def plain(value: object) -> str | None:
-    """Return a scalar as text with no quotes, escapes, case or line ends, or None for what is not compared."""
+    """Return a scalar as text with no quotes, escapes or line ends, or None for what is not compared."""
     if isinstance(value, (str, int)):
-        return " ".join(str(value).lower().replace("\\", "").replace('"', "").split())
+        return " ".join(str(value).replace("\\", "").replace('"', "").split())
     return None
 
 
@@ -79,7 +82,8 @@ def problem(lang: str, example: Example, got: str | None) -> str | None:
             else f"it gives {got[:RESULT_MAX]}"
         )
     want = plain(example.expect)
-    if want is None or want in (plain(got), plain(unwrapped(got))):
+    given = {plain(got), plain(unwrapped(got))}
+    if want is None or want in given or (isinstance(example.expect, bool) and want.lower() in given):
         return None
     return f"it gives {got[:RESULT_MAX]}, and the docs show {want[:RESULT_MAX]}"
 
@@ -100,9 +104,11 @@ def check(lang: str, package: str, unit: Path) -> list[str]:
     if done.returncode != 0:
         return [f"{lang} {package}: the examples do not compile or run\n{done.stdout[-4000:]}{done.stderr[-4000:]}"]
     got = dict(cast("tuple[str, str]", line.split("\t", 1)) for line in done.stdout.splitlines() if "\t" in line)
-    if package == "apis" and not got:
-        return []  # compiled only
-    found = [(e, problem(lang, e, got.get(e.fn))) for e in given]
+    if package == "apis":
+        # A call that worked would mean that it left this computer.
+        found = [(e, got.get(e.fn, "it did not run")) for e in given if lang in CALLED and got.get(e.fn) != "network"]
+    else:
+        found = [(e, problem(lang, e, got.get(e.fn))) for e in given]
     return [f"{lang} {e.fn}: {why}\n{e.call}" for e, why in found if why is not None]
 
 
@@ -116,7 +122,7 @@ def main(argv: list[str]) -> int:
         for package in ("core", "apis")
         for line in check(lang, package, folder)
     ]
-    sys.stdout.write("\n".join(problems) or f"ok: every example of the docs works in {unit}")
+    sys.stdout.write("\n".join(problems) or f"ok: the examples of the docs work in {unit}")
     sys.stdout.write("\n")
     return 1 if problems else 0
 

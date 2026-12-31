@@ -71,7 +71,7 @@ def pick_sample_case(fn: model.Function, all_cases: list[model.Case]) -> model.C
     plain = [c for c in matching if not c.get("options")]
     pool = plain or matching
     # A false, an empty or a missing result shows a caller what fails, not what the function is for.
-    truthy = [c for c in pool if c["expect"].get("returns") not in (False, None, [], {})]
+    truthy = [c for c in pool if c["expect"].get("returns") not in (False, None, "", [], {})]
     trimmed = [c for c in truthy if not re.search(r'" | "', json.dumps(c["args"], separators=(",", ":")))]
     candidates = trimmed or truthy or pool
     return min(candidates, key=lambda c: len(json.dumps(c["args"], ensure_ascii=False)))

@@ -36,6 +36,7 @@ def test_scalar_is_source_code_of_its_language(lang: str, value: object, written
 def test_a_long_call_has_one_argument_on_each_line() -> None:
     parts = ["a" * 50, "b" * 50]
     assert values.wrapped("ts", "f(", ["a", "b"], ")") == "f(a, b)"
+    assert values.wrapped("ts", "{", [], "}", " ") == "{}"
     assert values.wrapped("ts", "f(", parts, ")") == f"f(\n  {parts[0]},\n  {parts[1]},\n)"
     # Java and C# take no comma after the last argument; a C# object initializer does.
     assert values.wrapped("java", "f(", parts, ")") == f"f(\n    {parts[0]},\n    {parts[1]}\n)"
@@ -74,3 +75,7 @@ def test_an_optional_field_is_written_the_way_each_language_holds_it() -> None:
 )
 def test_an_example_is_written_as_a_caller_writes_it(lang: str, fn_id: str, part: str) -> None:
     assert part in snippet(lang, fn_id)
+
+
+def test_an_example_shows_a_result_and_not_what_an_empty_text_gives() -> None:
+    assert '""' not in snippet("cli", "text.capitalize")

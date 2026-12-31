@@ -2,7 +2,8 @@
 
 Each program prints a line for each example: its function, a tab, and what it gave, or `ERROR` and why. A core example
 runs. A call of `apis` never reaches a public service: a compiled language only compiles it, and an interpreted one runs
-it with a network that always fails.
+it with a network that always fails, and prints `network`. The imports of every example are in one file, so an import
+missing from one example is not seen when another has it.
 """
 
 import json
@@ -120,11 +121,11 @@ class Examples {{
 
 
 def php(examples: list[Example], unit: Path, package: str) -> Program:
-    """Return the PHP program. A call of apis gets a 404 from a fake transport."""
+    """Return the PHP program. A call of apis gets an error from a fake transport."""
     autoload = unit / ("apis/vendor/autoload.php" if package == "apis" else "vendor/autoload.php")
     internal = "\\BrasilInterface\\Apis\\Internal"
     fake = (
-        f"{internal}\\Http::$transport = fn() => new {internal}\\Reply(404, '', null);\n" if package == "apis" else ""
+        f"{internal}\\Http::$transport = fn() => new {internal}\\Reply(501, '', null);\n" if package == "apis" else ""
     )
     failure = "\\BrasilInterface\\Apis\\BrasilInterfaceApiException $e"
     source = (
@@ -132,7 +133,8 @@ def php(examples: list[Example], unit: Path, package: str) -> Program:
         "function run(string $fn, Closure $call): void {\n"
         "  try { $v = $call(); $v = $v instanceof BackedEnum ? $v->value : $v;\n"
         '    echo $fn, "\\t", is_scalar($v) ? (is_string($v) ? $v : var_export($v, true)) : gettype($v), "\\n"; }\n'
-        f'  catch ({failure}) {{ echo $fn, "\\t", $e->kind->value, "\\n"; }}\n'
+        f"  catch ({failure}) {{ $kind = $e->kind->value; $sent = $kind === 'upstream';\n"
+        '    echo $fn, "\\t", $sent ? "network" : "ERROR $kind", "\\n"; }\n'
         '  catch (Throwable $e) { echo $fn, "\\tERROR ", $e->getMessage(), "\\n"; }\n}\n'
         + lines(examples, "run('@FN@', fn() => @CALL@);")
     )
@@ -148,7 +150,6 @@ def csharp(examples: list[Example], unit: Path, package: str) -> Program:
     )
     body = lines(examples, 'await Run("@FN@", async () => @CALL@);')
     source = f"""{imports(examples)}
-#pragma warning disable CS1998
 {"if (args.Length == 0) return;" if package == "apis" else ""}
 {body}
 static async Task Run<T>(string fn, Func<Task<T>> call)
@@ -211,8 +212,7 @@ func main() {{
 def rust(examples: list[Example], _unit: Path, package: str) -> Program:
     """Return the Rust program: an example of the crate, so that it uses the crate's own build."""
     body = lines(examples, '    show("@FN@", &(@CALL@));')
-    source = f"""#![allow(warnings, clippy::all)]
-{imports(examples)}
+    source = f"""{imports(examples)}
 fn show(name: &str, got: &dyn std::fmt::Debug) {{ println!("{{name}}\\t{{got:?}}"); }}
 fn main() {{
     {"if std::env::args().len() == 1 { return; }" if package == "apis" else ""}

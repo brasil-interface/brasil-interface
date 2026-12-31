@@ -54,6 +54,8 @@ def scalar(lang: str, value: object) -> str:
 
 def wrapped(lang: str, opening: str, parts: list[str], closing: str, pad: str = "") -> str:
     """Return parts between brackets, one on each line when they do not fit on one."""
+    if not parts:
+        return opening + closing
     line = f"{opening}{pad}{', '.join(parts)}{pad}{closing}"
     if len(line) <= WIDTH and "\n" not in line:
         return line
