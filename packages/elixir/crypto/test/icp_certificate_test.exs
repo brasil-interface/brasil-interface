@@ -196,6 +196,48 @@ defmodule BrasilInterface.Crypto.IcpCertificateTest do
              IcpCertificate.inspect_certificate(leaf_pem, purpose: :bogus)
   end
 
+  test "malformed certificates give invalid_input or a result" do
+    doc = @spec_dir |> Path.join("malformed.json") |> File.read!() |> :json.decode()
+
+    inspect = fn pem ->
+      opts = [intermediates_pem: [doc["ca"]], roots_pem: [doc["root"]], now: doc["now"]]
+
+      case IcpCertificate.inspect_certificate(pem, opts) do
+        {:error, err} ->
+          assert err.kind == :invalid_input
+          %{chain_valid: false, cpf: nil}
+
+        {:ok, info} ->
+          info
+      end
+    end
+
+    Enum.each(doc["malformed"], fn {_id, pem} -> inspect.(pem) end)
+    refute Enum.any?(doc["refused"], fn {_id, pem} -> inspect.(pem).chain_valid end)
+    assert Enum.all?(doc["noHolder"], fn {_id, pem} -> inspect.(pem).cpf == nil end)
+  end
+
+  test "the roots of the package pass" do
+    for root <- BrasilInterface.Crypto.Roots.default_pem() do
+      assert {:ok, %{chain_valid: true}} =
+               IcpCertificate.inspect_certificate(root, now: "2026-06-01")
+    end
+  end
+
+  test "without now, a certificate that expired a minute ago has expired" do
+    time = fn minutes ->
+      DateTime.utc_now() |> DateTime.add(minutes, :minute) |> Calendar.strftime("%Y%m%d%H%M%SZ")
+    end
+
+    for {from, to, reason} <- [{-9, -1, "expired"}, {1, 9, "not_yet_valid"}, {-9, 9, nil}] do
+      {ca_pem, leaf_pem} =
+        make_chain(time.(from), time.(to), "digitalSignature", nil, nil, nil)
+
+      assert {:ok, %{failure_reason: ^reason}} =
+               IcpCertificate.inspect_certificate(leaf_pem, roots_pem: [ca_pem])
+    end
+  end
+
   test "limits the size of all intermediates together, before it reads the certificate" do
     at_the_limit = List.duplicate(String.duplicate("x", 65_536), 8)
 
