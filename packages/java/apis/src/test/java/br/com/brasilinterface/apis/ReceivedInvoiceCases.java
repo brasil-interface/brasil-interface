@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.GZIPOutputStream;
@@ -34,14 +35,19 @@ import org.junit.jupiter.api.function.Executable;
  * spec/domains/receivedInvoice/cases.json.
  */
 final class ReceivedInvoiceCases {
-  /** What Java can pass. The other needs are a value of a wrong type or an unknown name. */
-  private static final Set<String> CAN = Set.of("nullRequest", "nullField");
+  /**
+   * What Java can pass. The other needs are a value of a wrong type, an unknown name, and a TLS
+   * that refuses RSA with 1024 bits: the one of the JDK takes it.
+   */
+  private static final Set<String> CAN = Set.of("nullRequest", "nullField", "checksVersion");
 
   static final Map<?, ?> ALL = load();
   static final Issued ROOT = Issued.root("Invented Company Root CA");
   static final Issued MIDDLE = ROOT.authority("Invented Company CA");
   static final Issued COMPANY =
       MIDDLE.company("EMPRESA INVENTADA:12ABC34501DE35", Issued.keysOf("EC", 256));
+  private static final Issued WEAK =
+      MIDDLE.company("EMPRESA FRACA INVENTADA", Issued.keysOf("RSA", 1024));
   static final Issued SERVER_ROOT = Issued.root("Invented Server CA");
   static final Issued SERVER = SERVER_ROOT.server(127, 0, 0, 1);
   private static final Issued STRANGER =
@@ -98,6 +104,10 @@ final class ReceivedInvoiceCases {
     out.put("companyKey", COMPANY.keyPem());
     out.put("companyKeyEncrypted", COMPANY.encryptedKeyPem());
     out.put("strangerKey", STRANGER.keyPem());
+    out.put("damaged", COMPANY.damagedPem("(?<=^.{8})30", "31"));
+    out.put("badVersion", COMPANY.damagedPem("a003020102", "a003020109"));
+    out.put("weak", WEAK.certificatePem());
+    out.put("weakKey", WEAK.keyPem());
     out.put(
         "rsaKey", Issued.pem("PRIVATE KEY", Issued.keysOf("RSA", 2048).getPrivate().getEncoded()));
     return out;
@@ -217,6 +227,10 @@ final class ReceivedInvoiceCases {
       int at = text.indexOf(from);
       assertTrue(at >= 0, () -> "there is no " + from);
       text = text.substring(0, at) + list(pair).get(1) + text.substring(at + from.length());
+    }
+    if (recipe.get("fill") instanceof List<?> fill && fill.get(2) instanceof Double times) {
+      String many = fill.get(1).toString().repeat(times.intValue());
+      text = text.replaceFirst(Pattern.quote(fill.get(0).toString()), many);
     }
     int size = recipe.get("padTo") instanceof Double to ? to.intValue() : 0;
     int missing = size - text.getBytes(StandardCharsets.UTF_8).length;

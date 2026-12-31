@@ -152,6 +152,16 @@ record Issued(String name, KeyPair keys, X509Certificate certificate) {
     }
   }
 
+  /** The certificate with a change in the hex of its DER. */
+  String damagedPem(String from, String to) {
+    try {
+      String der = HexFormat.of().formatHex(certificate.getEncoded());
+      return pem("CERTIFICATE", HexFormat.of().parseHex(der.replaceFirst(from, to)));
+    } catch (GeneralSecurityException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
   String keyPem() {
     return pem("PRIVATE KEY", keys.getPrivate().getEncoded());
   }

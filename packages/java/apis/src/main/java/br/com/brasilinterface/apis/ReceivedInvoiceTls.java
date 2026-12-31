@@ -11,6 +11,7 @@ import java.security.KeyStore;
 import java.security.Principal;
 import java.security.PrivateKey;
 import java.security.Signature;
+import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.security.spec.InvalidKeySpecException;
@@ -20,6 +21,7 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.function.Function;
 import java.util.regex.Matcher;
@@ -37,8 +39,10 @@ import org.jspecify.annotations.Nullable;
 /** The company's certificate and key, and the TLS that shows them (receivedInvoice.R1, R2, R10). */
 final class ReceivedInvoiceTls {
   private static final Pattern SPACES = Pattern.compile("[ \t\r\n]+");
-  private static final Pattern CERTIFICATE = blocks("CERTIFICATE");
-  private static final Pattern PRIVATE_KEY = blocks("PRIVATE KEY");
+  private static final Pattern BEGIN = Pattern.compile("-----BEGIN ");
+  private static final Pattern BLOCK =
+      Pattern.compile("-----BEGIN ([A-Z0-9 ]+)-----(.*?)-----END \\1-----", Pattern.DOTALL);
+  private static final Set<Integer> VERSIONS = Set.of(1, 2, 3);
   // The kinds of key the TLS of the JDK can use, each with a signature that proves the pair.
   private static final Map<String, String> SIGNATURES =
       Map.of("RSA", "SHA256withRSA", "EC", "SHA256withECDSA", "EdDSA", "EdDSA");
@@ -50,15 +54,6 @@ final class ReceivedInvoiceTls {
 
   /** What goes wrong in {@link #readOr} names this field and rule. */
   record Field(String fn, String name, String rule) {}
-
-  /**
-   * The blocks of a label. The group is empty for one with no end, and the text around them is
-   * ignored.
-   */
-  private static Pattern blocks(String label) {
-    return Pattern.compile(
-        "-----BEGIN " + label + "-----(?:([^-]*+)-----END " + label + "-----)?+");
-  }
 
   /** What {@code read} gives, or the refusal alone: the error of the JDK may quote the text. */
   private static <T> T readOr(Field field, String what, Callable<T> read) {
@@ -81,19 +76,20 @@ final class ReceivedInvoiceTls {
     }
   }
 
-  /** The bytes of each block of a PEM text. At least one, or an error. */
-  private static List<byte[]> bytesOf(Pattern label, @Nullable String pem) throws IOException {
+  /** The bytes of each block of a label in a PEM text. At least one, or an error. */
+  private static List<byte[]> bytesOf(String label, @Nullable String pem) throws IOException {
+    String text = pem == null ? "" : pem;
     List<byte[]> found = new ArrayList<>();
-    Matcher block = label.matcher(pem == null ? "" : pem);
+    int blocks = 0;
+    Matcher block = BLOCK.matcher(text);
     while (block.find()) {
-      String content = block.group(1);
-      if (content == null) {
-        throw new IOException("a block with no end");
+      blocks++;
+      if (label.equals(block.group(1))) {
+        found.add(Base64.getDecoder().decode(SPACES.matcher(block.group(2)).replaceAll("")));
       }
-      found.add(Base64.getDecoder().decode(SPACES.matcher(content).replaceAll("")));
     }
-    if (found.isEmpty()) {
-      throw new IOException("no block");
+    if (found.isEmpty() || BEGIN.matcher(text).results().count() != blocks) {
+      throw new IOException("no block, or one with no end");
     }
     return found;
   }
@@ -106,9 +102,14 @@ final class ReceivedInvoiceTls {
         () -> {
           CertificateFactory factory = CertificateFactory.getInstance("X.509");
           List<X509Certificate> found = new ArrayList<>();
-          for (byte[] each : bytesOf(CERTIFICATE, pem)) {
-            found.add(
-                (X509Certificate) factory.generateCertificate(new ByteArrayInputStream(each)));
+          for (byte[] each : bytesOf("CERTIFICATE", pem)) {
+            X509Certificate certificate =
+                (X509Certificate) factory.generateCertificate(new ByteArrayInputStream(each));
+            // The JDK reads any number here.
+            if (!VERSIONS.contains(certificate.getVersion())) {
+              throw new CertificateException("a version that does not exist");
+            }
+            found.add(certificate);
           }
           return found;
         });
@@ -124,7 +125,7 @@ final class ReceivedInvoiceTls {
         "must be a PKCS 8 key in PEM (BEGIN PRIVATE KEY), not encrypted. To make one from another"
             + " key: openssl pkcs8 -topk8 -nodes -in key.pem -out key8.pem",
         () -> {
-          PKCS8EncodedKeySpec encoded = new PKCS8EncodedKeySpec(bytesOf(PRIVATE_KEY, pem).get(0));
+          PKCS8EncodedKeySpec encoded = new PKCS8EncodedKeySpec(bytesOf("PRIVATE KEY", pem).get(0));
           InvalidKeySpecException refusal = new InvalidKeySpecException();
           for (String algorithm : SIGNATURES.keySet()) {
             try {
