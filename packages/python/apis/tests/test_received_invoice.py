@@ -91,6 +91,7 @@ def test_trusts_the_platform_or_the_one_root(
     platform = issue("Invented Platform CA")
     (tmp_path / "roots.pem").write_text(platform.pem)
     monkeypatch.setenv("SSL_CERT_FILE", str(tmp_path / "roots.pem"))
+    monkeypatch.delenv("NIX_SSL_CERT_FILE", raising=False)  # the OpenSSL of Nix reads it first
     monkeypatch.setenv("SSL_CERT_DIR", str(tmp_path / "none"))
     fake = {"baseUrl": "https://127.0.0.1:8443/", "serverCaPem": SERVER_ROOT.pem}
     der = [ssl.PEM_cert_to_DER_cert(each.pem) for each in (platform, SERVER_ROOT)]
