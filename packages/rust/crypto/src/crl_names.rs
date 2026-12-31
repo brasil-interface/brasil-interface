@@ -1,4 +1,4 @@
-//! The CRL addresses of a certificate, checked before OpenSSL reads it.
+//! The CRL addresses of a certificate, checked before OpenSSL reads a PEM certificate and after it opened a `.pfx`.
 
 use x509_cert::Certificate as ParsedCert;
 use x509_cert::der::Decode;

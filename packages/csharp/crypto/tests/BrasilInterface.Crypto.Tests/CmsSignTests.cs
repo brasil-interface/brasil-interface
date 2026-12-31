@@ -101,6 +101,35 @@ public sealed class CmsSignTests
         Assert.Equal("cmsSign.R3", errWeak.Rule);
     }
 
+    /// <summary>Too many iterations and a wrong password are both seen before a part is decrypted. To make the file takes that work once.</summary>
+    [Theory]
+    [InlineData(20_000_000, "pw")]
+    [InlineData(600_000, "wrong")]
+    public void RefusesAFileBeforeItDecryptsAPart(int iterations, string password)
+    {
+        var dir = Directory.CreateTempSubdirectory("cs-cms-").FullName;
+        try
+        {
+            var pfx = Path.Combine(dir, "a1.p12");
+            var crt = Path.Combine(dir, "c.pem");
+            File.WriteAllText(crt, CmsFileBuilder.Person.ExportCertificatePem());
+            var watch = Stopwatch.StartNew();
+            Run("openssl", $"pkcs12 -export -nokeys -in \"{crt}\" -out \"{pfx}\" -passout pass:pw -iter {iterations} -nomaciter");
+            var work = watch.Elapsed;
+            var input = new CmsSignInput(new byte[] { 1, 2 }, File.ReadAllBytes(pfx), password);
+            var err = Assert.Throws<BrasilInterfaceCryptoException>(() => CmsSign.Sign(input)); // also loads the code
+            watch.Restart();
+            Assert.Throws<BrasilInterfaceCryptoException>(() => CmsSign.Sign(input));
+            Assert.True(watch.Elapsed < work / 4, $"{watch.Elapsed} of {work}");
+            Assert.Equal(CryptoErrorKind.InvalidInput, err.Kind);
+            Assert.Equal("cmsSign.R2", err.Rule);
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
     /// <summary>A certificate next to the one of the signer. The key is made here, so that none is saved.</summary>
     [Theory]
     [InlineData("crl_full_urls", true)]

@@ -132,6 +132,43 @@ final class CmsSignTest {
     assertEquals("cmsSign.R2", err.getRule());
   }
 
+  /** In a program of its own: an overflow can break a class until the program ends. */
+  @Test
+  void aSmallStackIsEnoughForDeepNesting() throws Exception {
+    Process java = new ProcessBuilder(
+        Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xint",
+        "-cp", System.getProperty("java.class.path"), SmallStack.class.getName())
+        .redirectErrorStream(true).start();
+    String out = new String(java.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+    assertEquals("INVALID_INPUT ".repeat(4) + "cms_detached_der", out.strip());
+  }
+
+  static final class SmallStack {
+    public static void main(String[] args) throws Exception {
+      List<byte[]> files = new ArrayList<>();
+      for (int depth : new int[] {45, 50, 55, 62}) {
+        // Each SEQUENCE has only the next one.
+        StringBuilder points = new StringBuilder("crlDistributionPoints=DER:");
+        for (int i = depth - 1; i >= 0; i--) points.append(String.format("30%02x", 2 * i));
+        files.add(makeTestPfx(List.of("-addext", points.toString()), 2048, "pw")[0]);
+      }
+      files.add(makeTestPfx(2048, "pw")[0]);
+      Thread thread = new Thread(null, () -> {
+        for (byte[] pfx : files) {
+          try {
+            System.out.print(CmsSign.sign(new CmsSign.Input(new byte[] {1, 2}, pfx, "pw")).format() + " ");
+          } catch (BrasilInterfaceCryptoException ex) {
+            System.out.print(ex.getKind() + " ");
+          } catch (Throwable ex) {
+            System.out.print(ex + " ");
+          }
+        }
+      }, "small stack", 128 * 1024);
+      thread.start();
+      thread.join();
+    }
+  }
+
   private static byte[] pfxWith(String name) throws Exception {
     Path other = Files.createTempFile("java-cms-", ".pem");
     try {

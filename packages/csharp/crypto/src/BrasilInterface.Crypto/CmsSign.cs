@@ -114,12 +114,14 @@ public static class CmsSign
 
     /// <summary>
     /// The private keys of the file: the loader drops a key that has no certificate. Checks each certificate too, before
-    /// the loader reads it.
+    /// the loader reads it. Nothing is decrypted before the MAC is checked: the time would tell which part was damaged.
     /// </summary>
     private static int CountKeys(ReadOnlyMemory<byte> pfx, string password)
     {
         int keys = 0;
-        foreach (Pkcs12SafeContents contents in Pkcs12Info.Decode(pfx, out _, skipCopy: true).AuthenticatedSafe)
+        var file = Pkcs12Info.Decode(pfx, out _, skipCopy: true);
+        if (!file.VerifyMac(password)) throw new CryptographicException("wrong password");
+        foreach (Pkcs12SafeContents contents in file.AuthenticatedSafe)
         {
             if (contents.ConfidentialityMode == Pkcs12ConfidentialityMode.Password)
             {
