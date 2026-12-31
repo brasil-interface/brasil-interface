@@ -185,7 +185,9 @@ def _read_pem(pem: str) -> x509.Certificate:
     block = block[: block.index(PEM_END) + len(PEM_END)]
     if block.rindex("-----BEGIN ") != 0:
         raise ValueError("a PEM block inside another one")
-    return x509.load_pem_x509_certificate(block.encode("ascii"))
+    cert = x509.load_pem_x509_certificate(block.encode("ascii"))
+    _ = cert.extensions  # raises on one that is there twice
+    return cert
 
 
 def _to_asn1(cert: x509.Certificate) -> asn1_x509.Certificate:

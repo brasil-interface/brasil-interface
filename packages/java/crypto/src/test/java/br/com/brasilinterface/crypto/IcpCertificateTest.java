@@ -179,6 +179,22 @@ final class IcpCertificateTest {
   }
 
   @Test
+  void anExtensionThatCannotBeReadDoesNotPassSigning() throws Exception {
+    Path path = Path.of("../../../spec/domains/icpCertificate/signing.json");
+    JsonObject doc = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+    IcpCertificate.Options opts = new IcpCertificate.Options(
+        List.of(doc.get("ca").getAsString()), List.of(doc.get("root").getAsString()), doc.get("now").getAsString(),
+        IcpCertificate.Purpose.SIGNING);
+    for (var entry : doc.getAsJsonObject("refused").entrySet()) {
+      try {
+        assertFalse(IcpCertificate.inspect(entry.getValue().getAsString(), opts).chainValid(), entry.getKey());
+      } catch (BrasilInterfaceCryptoException ex) {
+        assertEquals(BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, ex.getKind(), entry.getKey());
+      }
+    }
+  }
+
+  @Test
   void theRootsOfThePackagePass() {
     for (String root : IcpRoots.DEFAULT_PEM) {
       assertTrue(IcpCertificate.inspect(root, new IcpCertificate.Options(null, null, "2026-06-01", null)).chainValid());

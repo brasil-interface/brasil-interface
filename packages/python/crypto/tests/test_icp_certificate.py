@@ -288,3 +288,21 @@ def test_deep_nesting_gives_invalid_input_or_a_result_on_a_small_stack() -> None
             pool.submit(run).result()
     finally:
         threading.stack_size(before)
+
+
+def test_an_extension_that_cannot_be_read_does_not_pass_signing() -> None:
+    path = Path(__file__).resolve().parents[4] / "spec/domains/icpCertificate/signing.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    for name, pem in doc["refused"].items():
+        try:
+            info = inspect_certificate(
+                pem,
+                intermediates_pem=[doc["ca"]],
+                roots_pem=[doc["root"]],
+                now=doc["now"],
+                purpose="signing",
+            )
+        except BrasilInterfaceCryptoError as exc:
+            assert exc.kind == "invalid_input", name
+        else:
+            assert not info.chain_valid, name
