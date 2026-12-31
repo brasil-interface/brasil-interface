@@ -196,7 +196,7 @@ final class BrasilApiTest extends TestCase
 
     public function testALongRunOfZerosIsTrimmedAtTheEndOnly(): void
     {
-        $zeros = \str_repeat('0', 100000);
+        $zeros = \str_repeat('0', 9000);
         $this->answer('[{"nome":"Long","valor":2.' . $zeros . '},{"nome":"Digits","valor":2.' . $zeros . '1}]');
         $values = array_map(static fn($r): string => "{$r->name}={$r->value}", BrasilApi::rates(baseUrl: self::BASE));
         self::assertSame(['Digits=2.' . $zeros . '1', 'Long=2'], $values);

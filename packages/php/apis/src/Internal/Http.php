@@ -190,15 +190,24 @@ final class Http
             return self::decodeSigned($reply->body);
         }
         if (!$keepNumbers) {
-            return \json_decode($reply->body);
+            return self::decode($reply->body);
         }
 
         return self::decodeKeepingNumbers($client, $reply->body);
     }
 
+    /** The JSON of a reply body, or null when it is not JSON or not readable: no reader accepts null (DEC-800, DEC-801). */
+    public static function decode(string $body): mixed
+    {
+        return JsonLimits::readable($body) ? \json_decode($body) : null;
+    }
+
     /** Decodes JSON keeping every number as its raw text (`numbersAsText`). */
     public static function decodeKeepingNumbers(Client $client, string $body): mixed
     {
+        if (!JsonLimits::readable($body)) {
+            return null;
+        }
         $text = self::numbersAsText($body, $client->numberKey);
         if ($text === null) {
             throw self::upstream($client->fn, 'reply body could not be read');
@@ -222,6 +231,9 @@ final class Http
      */
     public static function decodeSigned(string $body): mixed
     {
+        if (!JsonLimits::readable($body)) {
+            return null;
+        }
         $text = self::mapNumbers($body, static fn(string $number): string => $number === '-0' ? '-0.0' : $number);
 
         return \json_decode((string) $text); // a body PCRE cannot read gives null, which no reader accepts
@@ -266,7 +278,7 @@ final class Http
     {
         $reply = self::get($client, $path, $refusal);
 
-        return $reply->status === 404 ? null : $read(new Item($client->fn, \json_decode($reply->body)));
+        return $reply->status === 404 ? null : $read(new Item($client->fn, self::decode($reply->body)));
     }
 
     /** An upstream error: a status with no kind of its own, or a body outside the shape the rules give. */

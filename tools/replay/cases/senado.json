@@ -214,6 +214,96 @@
      ]
     }
    }
+  ],
+  "getMatter-x007": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://legis.senado.leg.br/dadosabertos/processo?codigoMateria=150000"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "[{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"autoria\":\"Líder do PSB Danilo Cabral (PSB/PE)\",\"casaIdentificadora\":\"CN\",\"codigoMateria\":150000,\"dataApresentacao\":\"2021-09-27\",\"dataDeliberacao\":\"2021-09-27\",\"dataSituacaoAtual\":\"2021-09-27\",\"ementa\":\"Destaque para votação em separado do Veto nº 19/2021\",\"enteIdentificador\":\"PLEN\",\"id\":8145618,\"identificacao\":\"RQN 42/2021\",\"siglaTipoDeliberacao\":\"RECEBIDO\",\"situacaoAtual\":\"TRAMITAÇÃO ENCERRADA\",\"tipoConteudo\":\"Destaque para votação em separado\",\"tipoDocumento\":\"Requerimento\",\"tramitando\":\"Não\",\"urlDocumento\":\"https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/a9dc7efb-d09a-4d63-924c-ad38d6189c11\"}]"
+    }
+   }
+  ],
+  "getMatter-x008": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://legis.senado.leg.br/dadosabertos/processo?codigoMateria=150000"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "[{\"zz\":1e999,\"autoria\":\"Líder do PSB Danilo Cabral (PSB/PE)\",\"casaIdentificadora\":\"CN\",\"codigoMateria\":150000,\"dataApresentacao\":\"2021-09-27\",\"dataDeliberacao\":\"2021-09-27\",\"dataSituacaoAtual\":\"2021-09-27\",\"ementa\":\"Destaque para votação em separado do Veto nº 19/2021\",\"enteIdentificador\":\"PLEN\",\"id\":8145618,\"identificacao\":\"RQN 42/2021\",\"siglaTipoDeliberacao\":\"RECEBIDO\",\"situacaoAtual\":\"TRAMITAÇÃO ENCERRADA\",\"tipoConteudo\":\"Destaque para votação em separado\",\"tipoDocumento\":\"Requerimento\",\"tramitando\":\"Não\",\"urlDocumento\":\"https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/a9dc7efb-d09a-4d63-924c-ad38d6189c11\"}]"
+    }
+   }
+  ],
+  "getSenator-x003": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://legis.senado.leg.br/dadosabertos/senador/5257.json"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"DetalheParlamentar\":{\"Metadados\":{\"Versao\":\"29/12/2026 20:32:00\",\"VersaoServico\":\"6\",\"DataVersaoServico\":\"2021-09-09\",\"DescricaoDataSet\":\"Retorna os detalhes de um Senador informado no parâmetro.\"},\"Parlamentar\":{\"IdentificacaoParlamentar\":{\"CodigoParlamentar\":\"5257\",\"NomeParlamentar\":\"Renzo Braz\",\"NomeCompletoParlamentar\":\"Renzo do Amaral Braz\",\"SexoParlamentar\":\"Masculino\",\"SiglaPartidoParlamentar\":\"PP\",\"UfParlamentar\":\"MG\",\"UrlFotoParlamentar\":\"http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5257.jpg\",\"UrlPaginaParlamentar\":\"http://www25.senado.leg.br/web/senadores/senador/-/perfil/5257\"}}}}"
+    }
+   }
+  ],
+  "getSenator-x004": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://legis.senado.leg.br/dadosabertos/senador/5257.json"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"zz\":1e999,\"DetalheParlamentar\":{\"Metadados\":{\"Versao\":\"29/12/2026 20:32:00\",\"VersaoServico\":\"6\",\"DataVersaoServico\":\"2021-09-09\",\"DescricaoDataSet\":\"Retorna os detalhes de um Senador informado no parâmetro.\"},\"Parlamentar\":{\"IdentificacaoParlamentar\":{\"CodigoParlamentar\":\"5257\",\"NomeParlamentar\":\"Renzo Braz\",\"NomeCompletoParlamentar\":\"Renzo do Amaral Braz\",\"SexoParlamentar\":\"Masculino\",\"SiglaPartidoParlamentar\":\"PP\",\"UfParlamentar\":\"MG\",\"UrlFotoParlamentar\":\"http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5257.jpg\",\"UrlPaginaParlamentar\":\"http://www25.senado.leg.br/web/senadores/senador/-/perfil/5257\"}}}}"
+    }
+   }
+  ],
+  "listSenators-x003": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"ListaParlamentarEmExercicio\":{\"Metadados\":{\"Versao\":\"29/12/2026 20:21:31\",\"VersaoServico\":\"4\",\"DataVersaoServico\":\"2020-07-15\",\"DescricaoDataSet\":\"Lista dos Parlamentares que estão atualmente em Exercício. Informações atuais sobre o Parlamentar.\"},\"Parlamentares\":{\"Parlamentar\":[{\"IdentificacaoParlamentar\":{\"CodigoParlamentar\":\"5672\",\"NomeParlamentar\":\"Alan Rick\",\"NomeCompletoParlamentar\":\"Alan Rick Miranda\",\"SexoParlamentar\":\"Masculino\",\"SiglaPartidoParlamentar\":\"REPUBLICANOS\",\"UfParlamentar\":\"AC\",\"UrlFotoParlamentar\":\"http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg\",\"UrlPaginaParlamentar\":\"http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672\",\"EmailParlamentar\":\"sen.alanrick@senado.leg.br\"}},{\"IdentificacaoParlamentar\":{\"CodigoParlamentar\":\"5257\",\"NomeParlamentar\":\"Renzo Braz\",\"NomeCompletoParlamentar\":\"Renzo do Amaral Braz\",\"SexoParlamentar\":\"Masculino\",\"SiglaPartidoParlamentar\":\"PP\",\"UfParlamentar\":\"MG\",\"UrlFotoParlamentar\":\"http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5257.jpg\",\"UrlPaginaParlamentar\":\"http://www25.senado.leg.br/web/senadores/senador/-/perfil/5257\"}}]}}}"
+    }
+   }
+  ],
+  "listSenators-x004": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"zz\":1e999,\"ListaParlamentarEmExercicio\":{\"Metadados\":{\"Versao\":\"29/12/2026 20:21:31\",\"VersaoServico\":\"4\",\"DataVersaoServico\":\"2020-07-15\",\"DescricaoDataSet\":\"Lista dos Parlamentares que estão atualmente em Exercício. Informações atuais sobre o Parlamentar.\"},\"Parlamentares\":{\"Parlamentar\":[{\"IdentificacaoParlamentar\":{\"CodigoParlamentar\":\"5672\",\"NomeParlamentar\":\"Alan Rick\",\"NomeCompletoParlamentar\":\"Alan Rick Miranda\",\"SexoParlamentar\":\"Masculino\",\"SiglaPartidoParlamentar\":\"REPUBLICANOS\",\"UfParlamentar\":\"AC\",\"UrlFotoParlamentar\":\"http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg\",\"UrlPaginaParlamentar\":\"http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672\",\"EmailParlamentar\":\"sen.alanrick@senado.leg.br\"}},{\"IdentificacaoParlamentar\":{\"CodigoParlamentar\":\"5257\",\"NomeParlamentar\":\"Renzo Braz\",\"NomeCompletoParlamentar\":\"Renzo do Amaral Braz\",\"SexoParlamentar\":\"Masculino\",\"SiglaPartidoParlamentar\":\"PP\",\"UfParlamentar\":\"MG\",\"UrlFotoParlamentar\":\"http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5257.jpg\",\"UrlPaginaParlamentar\":\"http://www25.senado.leg.br/web/senadores/senador/-/perfil/5257\"}}]}}}"
+    }
+   }
   ]
  },
  "cases": [
@@ -388,6 +478,139 @@
     "senado.R7"
    ],
    "fixture": "getMatter-x006"
+  },
+  {
+   "id": "senado.getMatter.x007",
+   "fn": "senado.getMatter",
+   "args": [
+    150000
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "senado.R4"
+   ],
+   "fixture": "getMatter-x007"
+  },
+  {
+   "id": "senado.getMatter.x008",
+   "fn": "senado.getMatter",
+   "args": [
+    150000
+   ],
+   "expect": {
+    "returns": {
+     "id": 8145618,
+     "code": 150000,
+     "identification": "RQN 42/2021",
+     "inProgress": false,
+     "documentType": "Requerimento",
+     "summary": "Destaque para votação em separado do Veto nº 19/2021",
+     "author": "Líder do PSB Danilo Cabral (PSB/PE)",
+     "presentedOn": "2021-09-27",
+     "currentStatus": "TRAMITAÇÃO ENCERRADA",
+     "document": "https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/a9dc7efb-d09a-4d63-924c-ad38d6189c11"
+    }
+   },
+   "rules": [
+    "senado.R4"
+   ],
+   "fixture": "getMatter-x008"
+  },
+  {
+   "id": "senado.getSenator.x003",
+   "fn": "senado.getSenator",
+   "args": [
+    5257
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "senado.R3"
+   ],
+   "fixture": "getSenator-x003"
+  },
+  {
+   "id": "senado.getSenator.x004",
+   "fn": "senado.getSenator",
+   "args": [
+    5257
+   ],
+   "expect": {
+    "returns": {
+     "code": "5257",
+     "name": "Renzo Braz",
+     "fullName": "Renzo do Amaral Braz",
+     "gender": "Masculino",
+     "party": "PP",
+     "uf": "MG",
+     "photo": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5257.jpg",
+     "page": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5257",
+     "email": null
+    }
+   },
+   "rules": [
+    "senado.R3"
+   ],
+   "fixture": "getSenator-x004"
+  },
+  {
+   "id": "senado.listSenators.x003",
+   "fn": "senado.listSenators",
+   "args": [],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "senado.R2"
+   ],
+   "fixture": "listSenators-x003"
+  },
+  {
+   "id": "senado.listSenators.x004",
+   "fn": "senado.listSenators",
+   "args": [],
+   "expect": {
+    "returns": [
+     {
+      "code": "5672",
+      "name": "Alan Rick",
+      "fullName": "Alan Rick Miranda",
+      "gender": "Masculino",
+      "party": "REPUBLICANOS",
+      "uf": "AC",
+      "photo": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg",
+      "page": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672",
+      "email": "sen.alanrick@senado.leg.br"
+     },
+     {
+      "code": "5257",
+      "name": "Renzo Braz",
+      "fullName": "Renzo do Amaral Braz",
+      "gender": "Masculino",
+      "party": "PP",
+      "uf": "MG",
+      "photo": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5257.jpg",
+      "page": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5257",
+      "email": null
+     }
+    ]
+   },
+   "rules": [
+    "senado.R2"
+   ],
+   "fixture": "listSenators-x004"
   }
  ]
 }

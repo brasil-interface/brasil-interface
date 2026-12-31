@@ -241,18 +241,7 @@ public static class Pncp
         return digits.ToUpperInvariant();
     }
 
-    private static JsonElement ParseBody(string fn, string text)
-    {
-        try
-        {
-            using var doc = JsonDocument.Parse(text);
-            return doc.RootElement.Clone();
-        }
-        catch (JsonException)
-        {
-            throw Item.Mismatch(fn);
-        }
-    }
+    private static JsonElement ParseBody(string fn, string text) => Http.JsonOf(text) ?? throw Item.Mismatch(fn);
 
     private static Tender TenderOf(JsonElement row)
     {

@@ -13,6 +13,7 @@ import (
 
 	apis "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/client"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/strictjson"
 )
 
 const (
@@ -247,7 +248,7 @@ func isErro(body []byte) bool {
 	var b struct {
 		Erro json.RawMessage `json:"erro"`
 	}
-	if json.Unmarshal(body, &b) != nil {
+	if strictjson.Unmarshal(body, &b) != nil {
 		return false
 	}
 	return string(b.Erro) == `"true"` || string(b.Erro) == "true"

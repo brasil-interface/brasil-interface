@@ -5,6 +5,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:brasil_interface_apis/src/errors.dart';
+import 'package:brasil_interface_apis/src/json_limits.dart';
 
 /// The version in the default `User-Agent` (C-NET-2).
 const String version = '1.1.0';
@@ -407,9 +408,10 @@ String numbersAsText(String text, String key) =>
 Object? jsonOfSigned(String text) =>
     jsonOf(_mapNumbers(text, (number) => number == '-0' ? '-0.0' : number));
 
-/// The JSON of a reply body, or null when it is not JSON. With [numberKey]
-/// each number is read as its text.
+/// The JSON of a reply body, or null when it is not JSON or not readable. With
+/// [numberKey] each number is read as its text.
 Object? jsonOf(String text, {String? numberKey}) {
+  if (!readable(text)) return null;
   try {
     return jsonDecode(
       numberKey == null ? text : numbersAsText(text, numberKey),
