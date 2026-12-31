@@ -7,7 +7,7 @@ PATH
   remote: apis
   specs:
     brasil_interface-apis (1.1.0)
-      jwt (= 3.6.0)
+      jwt (~> 3.6)
 
 GEM
   remote: https://rubygems.org/

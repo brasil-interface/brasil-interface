@@ -57,7 +57,7 @@
     "!dist/generated/registry/"
   ],
   "dependencies": {
-    "jose": "6.3.1"
+    "jose": "^6.3.1"
   },
   "devDependencies": {
     "vitest": "5.1.2"
