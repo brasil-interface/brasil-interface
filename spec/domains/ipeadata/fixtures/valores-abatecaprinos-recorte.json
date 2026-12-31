@@ -1,0 +1,28 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='ABATECAPRINOS')"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; odata.metadata=minimal"
+      },
+      "body": {
+        "@odata.context":"http://www.ipeadata.gov.br/api/odata4/$metadata#Collection(Ipeadata.OData4.Models.Valor)",
+        "value": [
+          {
+      "SERCODIGO":"ABATECAPRINOS","VALDATA":"1931-01-01T00:00:00-02:00","VALVALOR":64360.0,"NIVNOME":"Estados","TERCODIGO":"26"
+    },
+          {
+      "SERCODIGO":"ABATECAPRINOS","VALDATA":"1931-01-01T00:00:00-02:00","VALVALOR":1101.0,"NIVNOME":"Estados","TERCODIGO":"15"
+    },
+          {
+      "SERCODIGO":"ABATECAPRINOS","VALDATA":"1931-01-01T00:00:00-02:00","VALVALOR":17027.0,"NIVNOME":"Estados","TERCODIGO":"24"
+    }
+        ]
+      }
+    }
+  }
+]

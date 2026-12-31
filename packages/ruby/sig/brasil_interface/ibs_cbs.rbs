@@ -1,0 +1,45 @@
+module BrasilInterface
+  module IbsCbs
+    class IbsCbsInput < Data
+      attr_reader base_cents: value
+      attr_reader cbs_rate: value
+      attr_reader ibs_uf_rate: value
+      attr_reader ibs_mun_rate: value
+      attr_reader reduction_rate: value
+
+      def self.new: (
+        base_cents: value,
+        cbs_rate: value,
+        ibs_uf_rate: value,
+        ibs_mun_rate: value,
+        reduction_rate: value
+      ) -> instance
+      def initialize: (
+        base_cents: value,
+        cbs_rate: value,
+        ibs_uf_rate: value,
+        ibs_mun_rate: value,
+        reduction_rate: value
+      ) -> void
+    end
+
+    class IbsCbsResult < Data
+      attr_reader cbs_cents: Integer
+      attr_reader ibs_uf_cents: Integer
+      attr_reader ibs_mun_cents: Integer
+      attr_reader ibs_total_cents: Integer
+      attr_reader total_cents: Integer
+
+      def self.new: (
+        cbs_cents: Integer,
+        ibs_uf_cents: Integer,
+        ibs_mun_cents: Integer,
+        ibs_total_cents: Integer,
+        total_cents: Integer
+      ) -> instance
+    end
+
+    def self?.effective_rate: (value nominal_rate, value reduction_rate) -> Integer
+    def self?.calculate: (untyped fields) -> IbsCbsResult
+  end
+end

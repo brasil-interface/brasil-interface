@@ -28,6 +28,7 @@ import { entries as documentScan } from "./registry/documentScan.js";
 import { entries as email } from "./registry/email.js";
 import { entries as gtin } from "./registry/gtin.js";
 import { entries as iban } from "./registry/iban.js";
+import { entries as ibsCbs } from "./registry/ibsCbs.js";
 import { entries as ie } from "./registry/ie.js";
 import { entries as isbn } from "./registry/isbn.js";
 import { entries as legalDeadline } from "./registry/legalDeadline.js";
@@ -38,8 +39,10 @@ import { entries as mdfeKey } from "./registry/mdfeKey.js";
 import { entries as municipality } from "./registry/municipality.js";
 import { entries as nbs } from "./registry/nbs.js";
 import { entries as ncm } from "./registry/ncm.js";
+import { entries as nfeCheck } from "./registry/nfeCheck.js";
 import { entries as nfeKey } from "./registry/nfeKey.js";
 import { entries as nfeRejection } from "./registry/nfeRejection.js";
+import { entries as nfseDps } from "./registry/nfseDps.js";
 import { entries as nfseKey } from "./registry/nfseKey.js";
 import { entries as number } from "./registry/number.js";
 import { entries as passport } from "./registry/passport.js";
@@ -98,6 +101,7 @@ export const registry: Readonly<Record<string, Entry>> = {
   ...email,
   ...gtin,
   ...iban,
+  ...ibsCbs,
   ...ie,
   ...isbn,
   ...legalDeadline,
@@ -108,8 +112,10 @@ export const registry: Readonly<Record<string, Entry>> = {
   ...municipality,
   ...nbs,
   ...ncm,
+  ...nfeCheck,
   ...nfeKey,
   ...nfeRejection,
+  ...nfseDps,
   ...nfseKey,
   ...number,
   ...passport,

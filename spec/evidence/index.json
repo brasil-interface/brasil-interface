@@ -3081,6 +3081,105 @@
      "original": "nfe-nt-2025-002-v162-cstat.txt"
     }
    ]
+  },
+  {
+   "id": "nfe-moc-7-0-anexo-i-w16",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=J+I+v4eN00E=",
+     "sha256": "67dc8c16afaf0263f56a577687ece0b6f05a544e6de29c5adcb87af0e546b77a",
+     "format": "txt",
+     "files": [
+      "nfe-moc-7-0-anexo-i-w16.txt"
+     ],
+     "note": "TLS not verified: ICP-Brasil chain not in the host trust store. W16-10 section extracted from MOC 7.0 Anexo I PDF.",
+     "original": "nfe-moc-7-0-anexo-i-w16.txt"
+    }
+   ]
+  },
+  {
+   "id": "nfe-moc-7-0-anexo-i-i11",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=J+I+v4eN00E=",
+     "sha256": "3af68f88c8fe42e58ea39f403b602fae1a85ce9b9a6956184c516792dd8b7584",
+     "format": "txt",
+     "files": [
+      "nfe-moc-7-0-anexo-i-i11.txt"
+     ],
+     "note": "TLS not verified: ICP-Brasil chain not in the host trust store. I11-10 (p. 93) and footnote (*4) (p. 142) extracted from MOC 7.0 Anexo I PDF.",
+     "original": "nfe-moc-7-0-anexo-i-i11.txt"
+    }
+   ]
+  },
+  {
+   "id": "rfb-calculadora-rtc",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://raw.githubusercontent.com/ReceitaFederal/calculadora-rtc-regime-regular/main/src/main/java/br/gov/serpro/rtc/shared/util/ArredondamentoUtils.java",
+     "sha256": "bdb9540b3085acf64656c734763a3a9e363a42f9b51e33a69c6407d26dad0495",
+     "format": "txt",
+     "files": [
+      "rfb-calculadora-rtc-arredondamento.java"
+     ],
+     "note": "MIT-licensed official Receita Federal RTC calculator rounding policy.",
+     "original": "rfb-calculadora-rtc-arredondamento.java"
+    }
+   ]
+  },
+  {
+   "id": "nfse-xsd-v1-01",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/esquemas-xsd-v1.01-20260209.zip/@@download/file",
+     "sha256": "e7935cbd9470527c6cc32984c1b2263e614183bf0139ce2733eaaed2de9a8072",
+     "format": "zip",
+     "files": [
+      "nfse-xsd-v1.01.zip"
+     ],
+     "original": "nfse-xsd-v1.01.zip"
+    }
+   ]
+  },
+  {
+   "id": "nfse-xsd-v1-02",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/esquemas-xsd-v1.02-20261208.zip/@@download/file",
+     "sha256": "1674752917cda3f7d7ba318c4550e2dd9a1c5af93009680f24f42616db4529e3",
+     "format": "zip",
+     "files": [
+      "nfse-xsd-v1.02.zip"
+     ],
+     "original": "nfse-xsd-v1.02.zip"
+    }
+   ]
+  },
+  {
+   "id": "ipeadata-odata4-metadata",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://www.ipeadata.gov.br/api/odata4/$metadata",
+     "sha256": "4c71ba0733482acf218f66f343456730c9c96adb4a9b501b6a1381cf778f67f4",
+     "format": "xml",
+     "files": [
+      "ipeadata-odata4-metadata.xml"
+     ],
+     "original": "ipeadata-odata4-metadata.xml"
+    }
+   ]
   }
  ]
 }

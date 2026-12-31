@@ -233,7 +233,12 @@ def op_fn_lines(d: Domain, f: Function) -> list[str]:
         args.append("options")
     call = f"{target}({', '.join(args)}){'?' if f.can_fail else ''};"
     one = f"let result = {call}"
-    body += [one] if len(f"    {one}") <= rust.WIDTH else ["let result =", f"    {call}"]
+    if len(f"    {one}") <= rust.WIDTH:
+        body.append(one)
+    elif len(f"        {call}") <= rust.WIDTH:
+        body += ["let result =", f"    {call}"]
+    else:
+        body += [f"let result = {target}(", *(f"    {a}," for a in args), f"){'?' if f.can_fail else ''};"]
     value = json_of(f.returns, "result", ident(d))
     if fallible(f):
         result = [f"Ok({value})"]

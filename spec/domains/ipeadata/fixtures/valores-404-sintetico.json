@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='PRECOS12_IPCA12')"
+    },
+    "response": {
+      "status": 404,
+      "headers": {
+        "content-type": "text/html"
+      },
+      "body": "404 - File or directory not found."
+    }
+  }
+]

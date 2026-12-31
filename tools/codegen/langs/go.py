@@ -25,6 +25,10 @@ READERS = {
     "siconfi.RreoQuery": "argRreoQuery",
     "siconfi.RgfQuery": "argRgfQuery",
     "siconfi.DcaQuery": "argDcaQuery",
+    "*nfecheck.Input": "argNfeCheckInput",
+    "*nfecheck.ItemInput": "argNfeCheckItemInput",
+    "ibscbs.Input": "argIbsCbsInput",
+    "*nfsedps.IdInput": "argNfseDpsIdInput",
 }
 # The rule of a uf argument that is not text: C-NORM-9, except where a domain names its own (state.R5).
 UF_RULES = {"state": "state.R5"}
@@ -99,7 +103,7 @@ def by_pointer(d: model.Domain, t: str) -> bool:
         return False
     return (
         sum(8 if f == "int" or model.inner(f, "optional") is not None else 16 for f in d.types[name].values())
-        > MAX_VALUE_BYTES
+        >= MAX_VALUE_BYTES
     )
 
 
@@ -179,26 +183,31 @@ def adapter(d: model.Domain, f: model.Function) -> list[str]:
     if f.options:
         out += option_lines(d, f)
     for i, p in enumerate(f.params):
-        go = go_type(d, p["type"])
+        go = param_type(d, p["type"])
         uf = p["name"] == "uf"
         record = model.record_name(p["type"])
         if record is not None and go in READERS:
             read = f"{READERS[go]}(a, {i})"
+            ptr = False
         elif record is not None:
             read = f"{record_var(record)}.arg(a, {i})"
+            ptr = by_pointer(d, p["type"])
         elif (rule := model.list_rule(p)) is not None:
             read = f'argStrings(a, {i}, "{p["name"]}", "{rule}")'
+            ptr = False
         elif uf:
             read = f'argUF(a, {i}, "{UF_RULES.get(d.id, "C-NORM-9")}")'
+            ptr = False
         else:
             read = f"{READERS[go]}(a, {i})"
+            ptr = False
         out += [
             f"v{i}, err := {read}",
             "if err != nil {",
             "return nil, err",
             "}",
         ]
-        args.append(f"{'&' if by_pointer(d, p['type']) else ''}v{i}")
+        args.append(f"{'&' if ptr else ''}v{i}")
     if f.options:
         args.append("opts...")
     call = f"{pkg(d)}.{names.pascal(f.op)}({', '.join(args)})"
@@ -393,7 +402,7 @@ def registry_file(package: str, d: model.Domain) -> str:
     records = [
         line
         for f, record in takes
-        if record is not None and go_type(d, f"record<{record}>") not in READERS
+        if record is not None and param_type(d, f"record<{record}>") not in READERS
         for line in record_arg(d, f, record)
     ]
     std = ["maps", *(["context"] if package == "apis" else [])]

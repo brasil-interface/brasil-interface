@@ -2,7 +2,7 @@
 //! stalls after its headers, a body cut before its last chunk, two Retry-After headers, a byte order mark.
 
 use brasil_interface_apis::{
-    ApiErrorKind, ClientOptions, bcb_focus, bcb_ptax, brasil_api, cep, ibge,
+    ApiErrorKind, ClientOptions, bcb_focus, bcb_ptax, brasil_api, cep, ibge, ipeadata,
 };
 use std::error::Error;
 use std::io::{BufRead, BufReader, Write};
@@ -193,5 +193,15 @@ fn a_value_over_256_code_points_is_refused_before_the_trim_and_any_request() -> 
         lines.try_recv().is_err(),
         "a value over the cap reached the network"
     );
+    Ok(())
+}
+
+#[test]
+fn ipeadata_values_rejects_bad_envelope() -> TestResult {
+    let (address, _lines) = fake("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}")?;
+    let error = ipeadata::get_values_with("S", at(address))
+        .err()
+        .ok_or("values")?;
+    assert_eq!(error.kind, ApiErrorKind::Upstream);
     Ok(())
 }

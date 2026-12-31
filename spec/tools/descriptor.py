@@ -35,6 +35,7 @@ import date
 import dfekey
 import focus
 import ibge
+import ipeadata
 import network
 import phone
 import pixcode
@@ -478,6 +479,7 @@ NETWORK: dict[str, Callable[[dict[str, Any], dict[str, Any], network.Http], obje
     "brasilApi": brasilapi.answer,
     "cep": cep.answer,
     "ibge": ibge.answer,
+    "ipeadata": ipeadata.answer,
     "siconfi": siconfi.answer,
 }
 

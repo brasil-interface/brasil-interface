@@ -332,6 +332,21 @@ class DefaultHostTest {
   }
 
   @Test
+  void theIpeadataRoutesUseTheIpeadataHost() {
+    String host = "https://www.ipeadata.gov.br/api/odata4";
+    String meta =
+        "{\"value\":[{\"SERCODIGO\":\"S\",\"SERNOME\":\"N\",\"SERCOMENTARIO\":null,"
+            + "\"SERATUALIZACAO\":null,\"BASNOME\":\"B\",\"FNTSIGLA\":\"F\",\"FNTNOME\":\"F\","
+            + "\"FNTURL\":null,\"PERNOME\":\"M\",\"UNINOME\":\"-\",\"MULNOME\":null,"
+            + "\"SERSTATUS\":\"A\",\"TEMCODIGO\":1,\"PAICODIGO\":\"BRA\",\"SERNUMERICA\":true}]}";
+    String vals =
+        "{\"value\":[{\"SERCODIGO\":\"S\",\"VALDATA\":\"2024-01-01\","
+            + "\"VALVALOR\":1.5,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"}]}";
+    assertDefaultHost(meta, host + "/Metadados('S')", () -> Ipeadata.getMetadata("S"));
+    assertDefaultHost(vals, host + "/ValoresSerie(SERCODIGO='S')", () -> Ipeadata.getValues("S"));
+  }
+
+  @Test
   void theBrasilApiRoutesUseTheBrasilApiHost() {
     String host = "https://brasilapi.com.br";
     assertDefaultHost(

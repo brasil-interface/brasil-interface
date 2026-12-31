@@ -5,6 +5,12 @@ import (
 	"math"
 )
 
+const (
+	fieldFields        = "fields"
+	msgFieldsNotObject = "fields is not an object"
+	msgUnknownField    = "unknown field"
+)
+
 // The argument readers return a plain error when an argument is missing, which is a crash, and notTextError when it is
 // not text, which Go cannot hold (DEC-336). An option of the wrong JSON type is invalid_argument naming the option,
 // like an undeclared key.

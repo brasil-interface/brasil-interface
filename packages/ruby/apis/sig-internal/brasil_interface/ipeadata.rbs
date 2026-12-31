@@ -1,0 +1,31 @@
+module BrasilInterface
+  module Ipeadata
+    private def self.fetch_value_list: (String fn, untyped client, String path) -> Array[untyped]
+    private def fetch_value_list: (String fn, untyped client, String path) -> Array[untyped]
+    private def self.series_code_of: (String fn, untyped value) -> String
+    private def series_code_of: (String fn, untyped value) -> String
+    private def self.encode_literal: (String text) -> String
+    private def encode_literal: (String text) -> String
+    private def self.opt_bool: (String fn, untyped raw, String name) -> bool?
+    private def opt_bool: (String fn, untyped raw, String name) -> bool?
+    private def self.req_int32: (String fn, Apis::Item row, String name) -> Integer
+    private def req_int32: (String fn, Apis::Item row, String name) -> Integer
+    private def self.plain_decimal: (String fn, Apis::Item row, untyped raw, String name) -> String?
+    private def plain_decimal: (String fn, Apis::Item row, untyped raw, String name) -> String?
+    private def self.iso_date_prefix: (String fn, Apis::Item row, String name) -> String
+    private def iso_date_prefix: (String fn, Apis::Item row, String name) -> String
+    private def self.metadata_of: (String fn, untyped raw, String number_key) -> SeriesMetadata
+    private def metadata_of: (String fn, untyped raw, String number_key) -> SeriesMetadata
+    private def self.value_of: (String fn, untyped raw, String number_key) -> SeriesValue
+    private def value_of: (String fn, untyped raw, String number_key) -> SeriesValue
+    BASE_URL: String
+    API_PREFIX: String
+    META_FIELDS: Array[String]
+    VALUE_FIELDS: Array[String]
+    INT32_MIN: Integer
+    INT32_MAX: Integer
+    MAX_EXP: Integer
+    DECIMAL_TOKEN: Regexp
+    DATE_PREFIX: Regexp
+  end
+end

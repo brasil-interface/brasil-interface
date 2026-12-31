@@ -1,17 +1,4 @@
-"""Java backend: the conformance dispatch, the signature pins and the data tables of both Maven modules.
-
-Writes, for core (packages/java) and apis (packages/java/apis):
-- Generated.java, in the test sources: the index. It routes a function id by its domain prefix to
-  Generated<Area>.java, one class per domain: function id -> native call with JSON adapters (PROTOCOL.md).
-  The readers (Adapter.java) are hand-written.
-- Pins<Area>.java, one per domain, has one field per public overload, typed by its spec signature. A
-  method reference to the wrong overload or return type fails to compile. javac finds the area files
-  itself, so the pins have no index. FunctionN.java holds an interface java.util.function lacks (N = 3..5).
-- Data.java, in the library, and one <Table>Data.java per large table.
-
-Java names come from naming.json. The output follows google-java-format (100 columns, 2-space indent,
-continuation +4), so spotless passes: a call that could need a break is split into short statements.
-"""
+"""Java backend: conformance dispatch, signature pins and data tables for packages/java (core and apis)."""
 
 import json
 from dataclasses import dataclass
@@ -177,7 +164,11 @@ def handler(d: model.Domain, f: model.Function) -> list[str]:
     args += ["options"] if f.options else []
     call = f"{cls(d)}.{names.camel(f.op)}({', '.join(args)})"
     result = to_json(d, f.returns, "result")
-    body += [f"return {call};"] if result == "result" else [f"var result = {call};", f"return {result};"]
+    prefix = "return " if result == "result" else "var result = "
+    stmt = f"{prefix}{call};"
+    if len(f"{IND * 2}{stmt}") > WIDTH:
+        stmt = f"{prefix}{cls(d)}.{names.camel(f.op)}(\n{IND * 4}{', '.join(args)});"
+    body += [stmt] if result == "result" else [stmt, f"return {result};"]
     return [f"{IND}{head}", *(f"{IND * 2}{line}" for line in body), f"{IND}}}", ""]
 
 
@@ -253,8 +244,16 @@ def map_field(typ: str, name: str, entries: list[tuple[str, str]]) -> list[str]:
         return [head, f"{IND * 3}Map.ofEntries({joined});", ""]
     if len(f"{IND * 5}{joined});") <= WIDTH:
         return [head, f"{IND * 3}Map.ofEntries(", f"{IND * 5}{joined});", ""]
-    rows = [*(f"{IND * 5}{x}," for x in items[:-1]), f"{IND * 5}{items[-1]});"]
-    rows = [x if len(x) <= WIDTH else x.replace("Map.entry(", f"Map.entry(\n{IND * 7}", 1) for x in rows]
+    rows: list[str] = []
+    for idx, (fn, value) in enumerate(sorted(entries)):
+        suffix = "," if idx < len(entries) - 1 else ");"
+        line = f"{IND * 5}Map.entry({json.dumps(fn)}, {value}){suffix}"
+        if len(line) <= WIDTH:
+            rows.append(line)
+        elif len(f"{IND * 7}{json.dumps(fn)}, {value}){suffix}") <= WIDTH:
+            rows.append(f"{IND * 5}Map.entry(\n{IND * 7}{json.dumps(fn)}, {value}){suffix}")
+        else:
+            rows.append(f"{IND * 5}Map.entry(\n{IND * 7}{json.dumps(fn)},\n{IND * 7}{value}){suffix}")
     return [head, f"{IND * 3}Map.ofEntries(", *rows, ""]
 
 
@@ -488,7 +487,7 @@ def render(domains: list[model.Domain]) -> dict[str, str]:
         test = p.path("test")
         out[f"{test}/conformance/Generated.java"] = index_file(p, areas)
         kinds = {kind for d in areas for f in d.functions for _, kind in pins(d, f)}
-        for n in range(3, 6):
+        for n in range(3, 10):
             if f"Function{n}" in kinds:
                 out[f"{test}/conformance/Function{n}.java"] = wider_file(p, n)
         for d in areas:

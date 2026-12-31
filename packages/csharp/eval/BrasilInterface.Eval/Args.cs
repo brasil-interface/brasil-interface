@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -30,9 +31,10 @@ internal static class Args
     /// A whole-number argument. A whole number written 2.0 or 1e20 is saturated to the int range, and any
     /// other value is -1, which no function takes, so the library's own rule answers (DEC-336).
     /// </summary>
-    internal static long Whole(JsonElement request, int index)
+    internal static long Whole(JsonElement request, int index) => AsWhole(request.GetProperty("args")[index]);
+
+    private static long AsWhole(JsonElement value)
     {
-        JsonElement value = request.GetProperty("args")[index];
         if (value.ValueKind != JsonValueKind.Number)
         {
             return -1;
@@ -92,8 +94,10 @@ internal static class Args
             throw BadField(request, "fields", rule, "is not an object");
         }
 
-        string[] declared = typeof(T).GetProperties().Select(p => JsonNamingPolicy.CamelCase.ConvertName(p.Name)).ToArray();
-        var fields = new JsonObject(declared.Select(name => KeyValuePair.Create(name, (JsonNode?)null)));
+        PropertyInfo[] props = typeof(T).GetProperties();
+        string[] declared = props.Select(p => JsonNamingPolicy.CamelCase.ConvertName(p.Name)).ToArray();
+        var isLong = props.ToDictionary(p => JsonNamingPolicy.CamelCase.ConvertName(p.Name), p => p.PropertyType == typeof(long));
+        var fields = new JsonObject(declared.Select(name => KeyValuePair.Create(name, isLong[name] ? (JsonNode?)JsonValue.Create(-1L) : null)));
         var notText = new List<string>();
         foreach (JsonProperty property in value.EnumerateObject())
         {
@@ -102,7 +106,11 @@ internal static class Args
                 throw BadField(request, property.Name, "C-OPT-1", "is unknown");
             }
 
-            if (property.Value.ValueKind is JsonValueKind.String or JsonValueKind.Null)
+            if (isLong[property.Name])
+            {
+                fields[property.Name] = JsonValue.Create(AsWhole(property.Value));
+            }
+            else if (property.Value.ValueKind is JsonValueKind.String or JsonValueKind.Null)
             {
                 fields[property.Name] = JsonValue.Create(property.Value.GetString());
             }

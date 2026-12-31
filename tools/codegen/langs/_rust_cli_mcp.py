@@ -134,9 +134,6 @@ fn mcp_tool(header: &McpHeader) -> McpTool {
     let schemas: Vec<&str> = outputs.iter().map(|m| m.output).collect();
     let output_schema = match outputs.as_slice() {
         [only] => only.output.to_string(),
-        many if many.iter().all(|m| m.object) => {
-            format!(r#"{{"type":"object","oneOf":[{}]}}"#, schemas.join(","))
-        }
         _ => format!(r#"{{"oneOf":[{}]}}"#, schemas.join(",")),
     };
     McpTool {

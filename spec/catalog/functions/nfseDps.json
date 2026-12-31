@@ -1,0 +1,62 @@
+[
+  {
+    "id": "nfseDps.buildId",
+    "domain": "nfseDps",
+    "op": "buildId",
+    "family": "documents-and-keys",
+    "kind": "build",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "official",
+    "sourceStatus": "read",
+    "sources": [
+      "nfse-xsd-v1-02",
+      "nfse-xsd-v1-01"
+    ],
+    "note": "Builds the 45-char NFS-e Nacional DPS Id (TSIdDPS) from municipalityCode, inscType, insc, series, and number (valid for v1.01 and v1.02; DEC-453)."
+  },
+  {
+    "id": "nfseDps.isValidId",
+    "domain": "nfseDps",
+    "op": "isValidId",
+    "family": "documents-and-keys",
+    "kind": "predicate",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "official",
+    "sourceStatus": "read",
+    "sources": [
+      "nfse-xsd-v1-02",
+      "nfse-xsd-v1-01"
+    ],
+    "note": "Validates the 45-char NFS-e Nacional DPS Id (TSIdDPS, v1.02 superset of v1.01; DEC-453)."
+  },
+  {
+    "id": "nfseDps.parseId",
+    "domain": "nfseDps",
+    "op": "parseId",
+    "family": "documents-and-keys",
+    "kind": "inspect",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "official",
+    "sourceStatus": "read",
+    "sources": [
+      "nfse-xsd-v1-02",
+      "nfse-xsd-v1-01"
+    ],
+    "note": "Parses a valid 45-char NFS-e Nacional DPS Id (TSIdDPS) into its fields (DEC-453)."
+  }
+]

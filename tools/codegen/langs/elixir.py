@@ -81,11 +81,13 @@ def clause(d: model.Domain, f: model.Function) -> list[str]:
             wrapped = f'      {name} =\n        Wire.record("{f.id}", {struct}, {name})\n'
             records.append(line if len(line) <= WIDTH else wrapped)
     opt = "o" if f.options else "_o"
-    call = f"{module(d)}.{fn_name(f)}({', '.join([*params, *(['o'] if f.options else [])])})"
+    call_args = [*params, *(["o"] if f.options else [])]
+    call = f"{module(d)}.{fn_name(f)}({', '.join(call_args)})"
     head = f"    call = fn [{', '.join(params)}], {opt} ->"
     lines = [f"{head} {call} end"]
     if records or len(lines[0]) > WIDTH:
-        lines = [head, *records, f"      {call}", "    end"]
+        call_lines = fit(f"      {module(d)}.{fn_name(f)}(", call_args, ")")
+        lines = [head, *records, *call_lines, "    end"]
     spec = [f"{names.snake(o.name)}: {option_spec(o)}" for o in f.options]
     result = options_tuple(len(f.params), spec)
     # mix format puts a blank line between two statements when either one spans several lines.

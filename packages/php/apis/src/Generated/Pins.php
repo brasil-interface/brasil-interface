@@ -19,6 +19,7 @@ final class Pins
             ...BrasilApiPins::check(),
             ...CepPins::check(),
             ...IbgePins::check(),
+            ...IpeadataPins::check(),
             ...SiconfiPins::check(),
         ];
     }

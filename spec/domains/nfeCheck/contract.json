@@ -1,0 +1,367 @@
+{
+  "$schema": "../../../spec/schema/contract.schema.json",
+  "domain": "nfeCheck",
+  "status": "draft",
+  "specVersion": "0.1.0",
+  "$comment": "Pre-send NF-e field checker over already-read fields (DEC-451).",
+  "title": {
+    "pt-BR": "Conferência pré-envio de NF-e",
+    "en": "Pre-send NF-e checker"
+  },
+  "summary": {
+    "pt-BR": "Confere chave de acesso, documentos e fórmula de total (W16-10) de campos já lidos de uma NF-e.",
+    "en": "Checks access key, issuer/recipient documents, and MOC W16-10 total formula over already-read NF-e fields."
+  },
+  "normalisation": {
+    "separators": [],
+    "case": "none"
+  },
+  "types": {
+    "NfeCheckInput": {
+      "accessKey": "string",
+      "issuerCnpj": "string",
+      "recipientDocument": "string",
+      "productsTotalCents": "int",
+      "discountCents": "int",
+      "icmsDesonCents": "int",
+      "additionsCents": "int",
+      "invoiceTotalCents": "int"
+    },
+    "NfeCheckItemInput": {
+      "ncmCode": "string",
+      "cfopCode": "string",
+      "taxSituation": "string",
+      "quantity": "decimal",
+      "unitPrice": "decimal",
+      "itemTotalCents": "int"
+    }
+  },
+  "rules": [
+    {
+      "id": "nfeCheck.R1",
+      "text": {
+        "pt-BR": "Todos os valores monetários são inteiros em centavos e não negativos (`>= 0`). Em `expectedTotal`, valor negativo gera `invalid_input`; em `check`, inclui `\"negative_amount\"`",
+        "en": "All monetary amounts are non-negative integer cents (`>= 0`). In `expectedTotal`, any negative amount raises `invalid_input`; in `check`, it adds `\"negative_amount\"`"
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "nfeCheck.R2",
+      "text": {
+        "pt-BR": "`expectedTotal` calcula `vNF = productsTotalCents - discountCents - icmsDesonCents + additionsCents`, onde `additionsCents = vST + vFCPST + vFrete + vSeg + vOutro + vII + vIPI + vIPIDevol + vServ` (MOC 7.0 Anexo I W16-10, Msg 610). Não aplica as três exceções oficiais de W16-10 (faturamento direto de veículos novos, importação com CFOP iniciado por 3, NT 2013/005 para `vICMSDeson`) nem `W60` (`vNFTot` com IBS/CBS/IS da NT 2025.002)",
+        "en": "`expectedTotal` computes `vNF = productsTotalCents - discountCents - icmsDesonCents + additionsCents`, where `additionsCents = vST + vFCPST + vFrete + vSeg + vOutro + vII + vIPI + vIPIDevol + vServ` (MOC 7.0 Anexo I W16-10, Msg 610). Does not apply the three official W16-10 exceptions (direct billing of new vehicles, imports with CFOP starting with 3, NT 2013/005 for `vICMSDeson`) or `W60` (`vNFTot` with IBS/CBS/IS from NT 2025.002)"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "nfe-moc-7-0-anexo-i-w16",
+          "locator": "W16-10 (Msg 610)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "nfeCheck.R3",
+      "text": {
+        "pt-BR": "`check` valida `accessKey` via `nfeKey.isValid` (`\"invalid_access_key\"`), `issuerCnpj` via `cnpj.isValid` (`\"invalid_issuer_cnpj\"`), consistência entre `accessKey` e `issuerCnpj` (`\"issuer_key_mismatch\"`), `recipientDocument` (quando não vazio) via `cpf.isValid` ou `cnpj.isValid` (`\"invalid_recipient_document\"`), valores negativos (`\"negative_amount\"`), e igualdade de `invoiceTotalCents` com R2 (`\"total_mismatch\"`), nesta ordem fixa (DEC-451)",
+        "en": "`check` validates `accessKey` via `nfeKey.isValid` (`\"invalid_access_key\"`), `issuerCnpj` via `cnpj.isValid` (`\"invalid_issuer_cnpj\"`), consistency between `accessKey` and `issuerCnpj` (`\"issuer_key_mismatch\"`), `recipientDocument` (when non-empty) via `cpf.isValid` or `cnpj.isValid` (`\"invalid_recipient_document\"`), negative amounts (`\"negative_amount\"`), and equality of `invoiceTotalCents` with R2 (`\"total_mismatch\"`), in this fixed order (DEC-451)"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "nfe-moc-7-0-anexo-i-w16",
+          "locator": "W16-10 (Msg 610)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "nfeCheck.R4",
+      "text": {
+        "pt-BR": "`checkItem` valida `ncmCode` via `ncm.isValid` (`\"invalid_ncm\"`), `cfopCode` via `cfop.isValid` (`\"invalid_cfop\"`), `taxSituation` via `cst.isValid` ou `csosn.isValid` (`\"invalid_tax_situation\"`), `quantity` (decimal não negativo `11v0-4`), `unitPrice` (decimal não negativo `11v0-10`) e `itemTotalCents >= 0` (`\"invalid_amount\"`), e `abs(roundHalfEven(quantity * unitPrice, 2) - itemTotalCents) <= 1` centavo (tolerância de R$ 0,01 da regra `I11-10` / nota `(*4)`, Msg 629; `\"item_total_mismatch\"`), nesta ordem fixa (DEC-451)",
+        "en": "`checkItem` validates `ncmCode` via `ncm.isValid` (`\"invalid_ncm\"`), `cfopCode` via `cfop.isValid` (`\"invalid_cfop\"`), `taxSituation` via `cst.isValid` or `csosn.isValid` (`\"invalid_tax_situation\"`), non-negative decimal `quantity` (`11v0-4`), non-negative decimal `unitPrice` (`11v0-10`), and `itemTotalCents >= 0` (`\"invalid_amount\"`), and `abs(roundHalfEven(quantity * unitPrice, 2) - itemTotalCents) <= 1` cent (R$ 0.01 tolerance of rule `I11-10` / footnote `(*4)`, Msg 629; `\"item_total_mismatch\"`), in this fixed order (DEC-451)"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "nfe-moc-7-0-anexo-i-i11",
+          "locator": "I11-10 (Msg 629, nota (*4))",
+          "status": "read"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "expectedTotal": {
+      "kind": "convert",
+      "summary": {
+        "pt-BR": "Calcula o valor total esperado da NF-e (`vNF`, W16-10) em centavos. Não aplica as 3 exceções de W16-10 (veículos novos, importação CFOP 3xxx, NT 2013/005) nem W60 (`vNFTot`).",
+        "en": "Computes the expected NF-e total (`vNF`, W16-10) in cents. Does not apply the 3 W16-10 exceptions (new vehicles, CFOP 3xxx imports, NT 2013/005) or W60 (`vNFTot`)."
+      },
+      "params": [
+        { "name": "productsTotalCents", "type": "int" },
+        { "name": "discountCents", "type": "int" },
+        { "name": "icmsDesonCents", "type": "int" },
+        { "name": "additionsCents", "type": "int" }
+      ],
+      "returns": {
+        "type": "int"
+      },
+      "rules": [
+        "nfeCheck.R1",
+        "nfeCheck.R2"
+      ],
+      "errors": [
+        "invalid_input"
+      ]
+    },
+    "check": {
+      "kind": "inspect",
+      "summary": {
+        "pt-BR": "Confere chave, documentos e totais (W16-10) de uma NF-e. Não aplica as 3 exceções de W16-10 (veículos novos, importação CFOP 3xxx, NT 2013/005) nem W60 (`vNFTot`).",
+        "en": "Checks access key, documents, and W16-10 total of an NF-e. Does not apply the 3 W16-10 exceptions (new vehicles, CFOP 3xxx imports, NT 2013/005) or W60 (`vNFTot`)."
+      },
+      "params": [
+        { "name": "fields", "type": "record<NfeCheckInput>", "rule": "nfeCheck.R3" }
+      ],
+      "returns": {
+        "type": "list<string>"
+      },
+      "rules": [
+        "nfeCheck.R1",
+        "nfeCheck.R2",
+        "nfeCheck.R3"
+      ],
+      "errors": []
+    },
+    "checkItem": {
+      "kind": "inspect",
+      "summary": {
+        "pt-BR": "Confere códigos (NCM, CFOP, CST/CSOSN) e total (`qCom * vUnCom` com tolerância de R$ 0,01, I11-10) de um item de NF-e.",
+        "en": "Checks codes (NCM, CFOP, CST/CSOSN) and total (`qCom * vUnCom` with R$ 0.01 tolerance, I11-10) of one NF-e item."
+      },
+      "params": [
+        { "name": "fields", "type": "record<NfeCheckItemInput>", "rule": "nfeCheck.R4" }
+      ],
+      "returns": {
+        "type": "list<string>"
+      },
+      "rules": [
+        "nfeCheck.R1",
+        "nfeCheck.R4"
+      ],
+      "errors": []
+    }
+  },
+  "cases": [
+    {
+      "id": "nfeCheck.expectedTotal.0001",
+      "fn": "nfeCheck.expectedTotal",
+      "args": [10000, 500, 200, 1700],
+      "expect": { "returns": 11000 },
+      "rules": ["nfeCheck.R1", "nfeCheck.R2"],
+      "source": { "kind": "derived", "rule": "nfeCheck.R2" }
+    },
+    {
+      "id": "nfeCheck.expectedTotal.0002",
+      "fn": "nfeCheck.expectedTotal",
+      "args": [-1, 0, 0, 0],
+      "expect": { "error": { "kind": "invalid_input", "rule": "nfeCheck.R1" } },
+      "rules": ["nfeCheck.R1"],
+      "source": { "kind": "convention", "rule": "nfeCheck.R1" }
+    },
+    {
+      "id": "nfeCheck.check.0001",
+      "fn": "nfeCheck.check",
+      "args": [
+        {
+          "accessKey": "35260747300005000101550010000000011000000013",
+          "issuerCnpj": "47.300.005/0001-01",
+          "recipientDocument": "",
+          "productsTotalCents": 10000,
+          "discountCents": 500,
+          "icmsDesonCents": 0,
+          "additionsCents": 500,
+          "invoiceTotalCents": 10000
+        }
+      ],
+      "expect": { "returns": [] },
+      "rules": ["nfeCheck.R1", "nfeCheck.R2", "nfeCheck.R3"],
+      "source": { "kind": "derived", "rule": "nfeCheck.R3" }
+    },
+    {
+      "id": "nfeCheck.check.0002",
+      "fn": "nfeCheck.check",
+      "args": [
+        {
+          "accessKey": "35260747300005000101550010000000011000000014",
+          "issuerCnpj": "47300005000102",
+          "recipientDocument": "123",
+          "productsTotalCents": 10000,
+          "discountCents": 0,
+          "icmsDesonCents": 0,
+          "additionsCents": 0,
+          "invoiceTotalCents": 9999
+        }
+      ],
+      "expect": {
+        "returns": [
+          "invalid_access_key",
+          "invalid_issuer_cnpj",
+          "invalid_recipient_document",
+          "total_mismatch"
+        ]
+      },
+      "rules": ["nfeCheck.R2", "nfeCheck.R3"],
+      "source": { "kind": "derived", "rule": "nfeCheck.R3" }
+    },
+    {
+      "id": "nfeCheck.check.0003",
+      "fn": "nfeCheck.check",
+      "args": [
+        {
+          "accessKey": "35260747300005000101550010000000011000000013",
+          "issuerCnpj": "11.222.333/0001-81",
+          "recipientDocument": "",
+          "productsTotalCents": 10000,
+          "discountCents": 0,
+          "icmsDesonCents": 0,
+          "additionsCents": 0,
+          "invoiceTotalCents": 10000
+        }
+      ],
+      "expect": { "returns": ["issuer_key_mismatch"] },
+      "rules": ["nfeCheck.R3"],
+      "source": { "kind": "derived", "rule": "nfeCheck.R3" }
+    },
+    {
+      "id": "nfeCheck.check.0004",
+      "fn": "nfeCheck.check",
+      "args": [
+        {
+          "accessKey": "35260747300005000101550010000000011000000013",
+          "issuerCnpj": "47300005000101",
+          "recipientDocument": "",
+          "productsTotalCents": -100,
+          "discountCents": 0,
+          "icmsDesonCents": 0,
+          "additionsCents": 0,
+          "invoiceTotalCents": -100
+        }
+      ],
+      "expect": { "returns": ["negative_amount"] },
+      "rules": ["nfeCheck.R1", "nfeCheck.R3"],
+      "source": { "kind": "convention", "rule": "nfeCheck.R1" }
+    },
+    {
+      "id": "nfeCheck.checkItem.0001",
+      "fn": "nfeCheck.checkItem",
+      "args": [
+        {
+          "ncmCode": "01012100",
+          "cfopCode": "5102",
+          "taxSituation": "000",
+          "quantity": "2.5",
+          "unitPrice": "10.00",
+          "itemTotalCents": 2500
+        }
+      ],
+      "expect": { "returns": [] },
+      "rules": ["nfeCheck.R1", "nfeCheck.R4"],
+      "source": { "kind": "derived", "rule": "nfeCheck.R4" }
+    },
+    {
+      "id": "nfeCheck.checkItem.0002",
+      "fn": "nfeCheck.checkItem",
+      "args": [
+        {
+          "ncmCode": "01012100",
+          "cfopCode": "5102",
+          "taxSituation": "101",
+          "quantity": "3",
+          "unitPrice": "0.3333",
+          "itemTotalCents": 100
+        }
+      ],
+      "expect": { "returns": [] },
+      "rules": ["nfeCheck.R1", "nfeCheck.R4"],
+      "source": { "kind": "derived", "rule": "nfeCheck.R4" }
+    },
+    {
+      "id": "nfeCheck.checkItem.0003",
+      "fn": "nfeCheck.checkItem",
+      "args": [
+        {
+          "ncmCode": "01012100",
+          "cfopCode": "5102",
+          "taxSituation": "000",
+          "quantity": "2",
+          "unitPrice": "10.00",
+          "itemTotalCents": 2001
+        }
+      ],
+      "expect": { "returns": [] },
+      "rules": ["nfeCheck.R4"],
+      "source": { "kind": "official", "id": "nfe-moc-7-0-anexo-i-i11", "locator": "I11-10 nota (*4) +0.01" }
+    },
+    {
+      "id": "nfeCheck.checkItem.0004",
+      "fn": "nfeCheck.checkItem",
+      "args": [
+        {
+          "ncmCode": "01012100",
+          "cfopCode": "5102",
+          "taxSituation": "000",
+          "quantity": "2",
+          "unitPrice": "10.00",
+          "itemTotalCents": 1999
+        }
+      ],
+      "expect": { "returns": [] },
+      "rules": ["nfeCheck.R4"],
+      "source": { "kind": "official", "id": "nfe-moc-7-0-anexo-i-i11", "locator": "I11-10 nota (*4) -0.01" }
+    },
+    {
+      "id": "nfeCheck.checkItem.0005",
+      "fn": "nfeCheck.checkItem",
+      "args": [
+        {
+          "ncmCode": "01012100",
+          "cfopCode": "5102",
+          "taxSituation": "000",
+          "quantity": "2",
+          "unitPrice": "10.00",
+          "itemTotalCents": 2002
+        }
+      ],
+      "expect": { "returns": ["item_total_mismatch"] },
+      "rules": ["nfeCheck.R4"],
+      "source": { "kind": "official", "id": "nfe-moc-7-0-anexo-i-i11", "locator": "I11-10 nota (*4) +0.02" }
+    },
+    {
+      "id": "nfeCheck.checkItem.0006",
+      "fn": "nfeCheck.checkItem",
+      "args": [
+        {
+          "ncmCode": "00000000",
+          "cfopCode": "9999",
+          "taxSituation": "99",
+          "quantity": "2",
+          "unitPrice": "10.00",
+          "itemTotalCents": 2500
+        }
+      ],
+      "expect": {
+        "returns": [
+          "invalid_ncm",
+          "invalid_cfop",
+          "invalid_tax_situation",
+          "item_total_mismatch"
+        ]
+      },
+      "rules": ["nfeCheck.R4"],
+      "source": { "kind": "derived", "rule": "nfeCheck.R4" }
+    }
+  ]
+}
