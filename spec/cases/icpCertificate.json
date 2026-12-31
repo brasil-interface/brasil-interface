@@ -5983,6 +5983,831 @@
      "failureReason": null
     }
    }
+  },
+  {
+   "id": "icpCertificate.inspect.signing_server_auth",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBhTCCASygAwIBAgIDAJxDMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o10wWzAOBgNVHQ8BAf8EBAMCB4AwEwYDVR0l\nBAwwCgYIKwYBBQUHAwEwNAYDVR0RBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5MDEy\nMzQ1Njc4OTA5MDAwMDAwMDAwMDAwCgYIKoZIzj0EAwIDRwAwRAIgNdoTQCaRLKqD\nzgfJ3C8URVt3uh5KE5b1tKevG89RDKcCIF0dXf13bfmrIID2gdsgnFngEdLlm8Kn\nmpLX4LwZFInc\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01",
+    "purpose": "signing"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": false,
+     "revocation": "not_checked",
+     "status": "invalid",
+     "failureReason": "wrong_purpose",
+     "purposes": [
+      "digitalSignature"
+     ]
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.signing_server_auth_critical",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBiTCCAS+gAwIBAgIDAJxEMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o2AwXjAOBgNVHQ8BAf8EBAMCB4AwFgYDVR0l\nAQH/BAwwCgYIKwYBBQUHAwEwNAYDVR0RBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5\nMDEyMzQ1Njc4OTA5MDAwMDAwMDAwMDAwCgYIKoZIzj0EAwIDSAAwRQIhAJ9MvhGq\nY6VgjQFsXoi74wuWvXyEM+aqDgqQzNKPlYERAiBTj6GVuyg5M/+uxV4LUafnyO9q\n3EaW1AChS9vhS1qInA==\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01",
+    "purpose": "signing"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": false,
+     "revocation": "not_checked",
+     "status": "invalid",
+     "failureReason": "wrong_purpose",
+     "purposes": [
+      "digitalSignature"
+     ]
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.signing_server_auth_with_client_auth",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBkDCCATagAwIBAgIDAJxFMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o2cwZTAOBgNVHQ8BAf8EBAMCB4AwHQYDVR0l\nBBYwFAYIKwYBBQUHAwEGCCsGAQUFBwMCMDQGA1UdEQQtMCugKQYFYEwBAwGgIAwe\nMDEwMTE5OTAxMjM0NTY3ODkwOTAwMDAwMDAwMDAwMAoGCCqGSM49BAMCA0gAMEUC\nIQDmGog4qxWno5LNaLmz6BmKO04aBOAjtcUt0X3Mybi62wIgfNCUli4LSJFN7I4y\nNX8W69fkow8hM+98Vr1yfD3AJqc=\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01",
+    "purpose": "signing"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": false,
+     "revocation": "not_checked",
+     "status": "invalid",
+     "failureReason": "wrong_purpose",
+     "purposes": [
+      "digitalSignature",
+      "clientAuth"
+     ]
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.signing_client_auth_with_server_auth",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBkDCCATagAwIBAgIDAJxGMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o2cwZTAOBgNVHQ8BAf8EBAMCB4AwHQYDVR0l\nBBYwFAYIKwYBBQUHAwIGCCsGAQUFBwMBMDQGA1UdEQQtMCugKQYFYEwBAwGgIAwe\nMDEwMTE5OTAxMjM0NTY3ODkwOTAwMDAwMDAwMDAwMAoGCCqGSM49BAMCA0gAMEUC\nIQDd2jI11A6wXO5Fg6V5N15zgJ5X1HEokdR5+SXXlnSB5QIgTIIRjD08yvDfqdPp\n0vffYdoQZkMdy2z55LNlZFDJeWQ=\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01",
+    "purpose": "signing"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": false,
+     "revocation": "not_checked",
+     "status": "invalid",
+     "failureReason": "wrong_purpose",
+     "purposes": [
+      "digitalSignature",
+      "clientAuth"
+     ]
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.signing_client_auth_with_email_protection",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBjzCCATagAwIBAgIDAJxIMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o2cwZTAOBgNVHQ8BAf8EBAMCB4AwHQYDVR0l\nBBYwFAYIKwYBBQUHAwIGCCsGAQUFBwMEMDQGA1UdEQQtMCugKQYFYEwBAwGgIAwe\nMDEwMTE5OTAxMjM0NTY3ODkwOTAwMDAwMDAwMDAwMAoGCCqGSM49BAMCA0cAMEQC\nIFndvyVevPThglO2RRdPtq4DA4i+Tni7nOQUh3FtKk6DAiA0HOwIPSvwbreG7Z+3\nm1OvTH1P2SqMbS7mFxJ7X7eWOw==\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01",
+    "purpose": "signing"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": true,
+     "revocation": "not_checked",
+     "status": "chain_ok_revocation_unchecked",
+     "failureReason": null,
+     "purposes": [
+      "digitalSignature",
+      "clientAuth"
+     ]
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.signing_code_signing_only",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBhjCCASygAwIBAgIDAJxJMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o10wWzAOBgNVHQ8BAf8EBAMCB4AwEwYDVR0l\nBAwwCgYIKwYBBQUHAwMwNAYDVR0RBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5MDEy\nMzQ1Njc4OTA5MDAwMDAwMDAwMDAwCgYIKoZIzj0EAwIDSAAwRQIgIlfIyewt8Tl9\n6Sn4E3Yno6dHLlz/uwbkXz4TgXQK438CIQCIY4oDCYGTysRwrVwl5LUn/TEWuaCE\nYXxrGvUULrk4lg==\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01",
+    "purpose": "signing"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": true,
+     "revocation": "not_checked",
+     "status": "chain_ok_revocation_unchecked",
+     "failureReason": null,
+     "purposes": [
+      "digitalSignature"
+     ]
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.signing_without_extended_key_usage",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBcTCCARegAwIBAgIDAJxCMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o0gwRjAOBgNVHQ8BAf8EBAMCB4AwNAYDVR0R\nBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5MDEyMzQ1Njc4OTA5MDAwMDAwMDAwMDAw\nCgYIKoZIzj0EAwIDSAAwRQIgNfp3yZoxVd83xlj1Q9ScHcj7IOoV8j5cOHrh7JNF\navoCIQCg5sPk0zNG4mu3oa3qiMTOcTs3QfhWJDuK4BpRYLhteA==\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01",
+    "purpose": "signing"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": true,
+     "revocation": "not_checked",
+     "status": "chain_ok_revocation_unchecked",
+     "failureReason": null,
+     "purposes": [
+      "digitalSignature"
+     ]
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.signing_ca",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBgTCCASigAwIBAgIDAJxHMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o1kwVzAPBgNVHRMBAf8EBTADAQH/MA4GA1Ud\nDwEB/wQEAwIHgDA0BgNVHREELTAroCkGBWBMAQMBoCAMHjAxMDExOTkwMTIzNDU2\nNzg5MDkwMDAwMDAwMDAwMDAKBggqhkjOPQQDAgNHADBEAiAvwKXu7l6WvQ2391ib\nsrkByx5NBG4q8dJ2AJ1HoU3bjAIgbXUP0y4TxpevzUv6h1y/vbBlzFS//yx+AIjO\nmGE/kL8=\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01",
+    "purpose": "signing"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": false,
+     "revocation": "not_checked",
+     "status": "invalid",
+     "failureReason": "wrong_purpose",
+     "purposes": [
+      "digitalSignature"
+     ]
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.any_server_auth",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBhTCCASygAwIBAgIDAJxDMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o10wWzAOBgNVHQ8BAf8EBAMCB4AwEwYDVR0l\nBAwwCgYIKwYBBQUHAwEwNAYDVR0RBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5MDEy\nMzQ1Njc4OTA5MDAwMDAwMDAwMDAwCgYIKoZIzj0EAwIDRwAwRAIgNdoTQCaRLKqD\nzgfJ3C8URVt3uh5KE5b1tKevG89RDKcCIF0dXf13bfmrIID2gdsgnFngEdLlm8Kn\nmpLX4LwZFInc\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01",
+    "purpose": "any"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": true,
+     "revocation": "not_checked",
+     "status": "chain_ok_revocation_unchecked",
+     "failureReason": null,
+     "purposes": [
+      "digitalSignature"
+     ]
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.any_server_auth_critical",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBiTCCAS+gAwIBAgIDAJxEMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o2AwXjAOBgNVHQ8BAf8EBAMCB4AwFgYDVR0l\nAQH/BAwwCgYIKwYBBQUHAwEwNAYDVR0RBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5\nMDEyMzQ1Njc4OTA5MDAwMDAwMDAwMDAwCgYIKoZIzj0EAwIDSAAwRQIhAJ9MvhGq\nY6VgjQFsXoi74wuWvXyEM+aqDgqQzNKPlYERAiBTj6GVuyg5M/+uxV4LUafnyO9q\n3EaW1AChS9vhS1qInA==\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01",
+    "purpose": "any"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": true,
+     "revocation": "not_checked",
+     "status": "chain_ok_revocation_unchecked",
+     "failureReason": null,
+     "purposes": [
+      "digitalSignature"
+     ]
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.any_server_auth_with_client_auth",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBkDCCATagAwIBAgIDAJxFMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o2cwZTAOBgNVHQ8BAf8EBAMCB4AwHQYDVR0l\nBBYwFAYIKwYBBQUHAwEGCCsGAQUFBwMCMDQGA1UdEQQtMCugKQYFYEwBAwGgIAwe\nMDEwMTE5OTAxMjM0NTY3ODkwOTAwMDAwMDAwMDAwMAoGCCqGSM49BAMCA0gAMEUC\nIQDmGog4qxWno5LNaLmz6BmKO04aBOAjtcUt0X3Mybi62wIgfNCUli4LSJFN7I4y\nNX8W69fkow8hM+98Vr1yfD3AJqc=\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01",
+    "purpose": "any"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": true,
+     "revocation": "not_checked",
+     "status": "chain_ok_revocation_unchecked",
+     "failureReason": null,
+     "purposes": [
+      "digitalSignature",
+      "clientAuth"
+     ]
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.any_ca",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBgTCCASigAwIBAgIDAJxHMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o1kwVzAPBgNVHRMBAf8EBTADAQH/MA4GA1Ud\nDwEB/wQEAwIHgDA0BgNVHREELTAroCkGBWBMAQMBoCAMHjAxMDExOTkwMTIzNDU2\nNzg5MDkwMDAwMDAwMDAwMDAKBggqhkjOPQQDAgNHADBEAiAvwKXu7l6WvQ2391ib\nsrkByx5NBG4q8dJ2AJ1HoU3bjAIgbXUP0y4TxpevzUv6h1y/vbBlzFS//yx+AIjO\nmGE/kL8=\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01",
+    "purpose": "any"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": true,
+     "revocation": "not_checked",
+     "status": "chain_ok_revocation_unchecked",
+     "failureReason": null,
+     "purposes": [
+      "digitalSignature"
+     ]
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.client_auth_with_server_auth",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBkDCCATagAwIBAgIDAJxFMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o2cwZTAOBgNVHQ8BAf8EBAMCB4AwHQYDVR0l\nBBYwFAYIKwYBBQUHAwEGCCsGAQUFBwMCMDQGA1UdEQQtMCugKQYFYEwBAwGgIAwe\nMDEwMTE5OTAxMjM0NTY3ODkwOTAwMDAwMDAwMDAwMAoGCCqGSM49BAMCA0gAMEUC\nIQDmGog4qxWno5LNaLmz6BmKO04aBOAjtcUt0X3Mybi62wIgfNCUli4LSJFN7I4y\nNX8W69fkow8hM+98Vr1yfD3AJqc=\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01",
+    "purpose": "clientAuth"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": true,
+     "revocation": "not_checked",
+     "status": "chain_ok_revocation_unchecked",
+     "failureReason": null,
+     "purposes": [
+      "digitalSignature",
+      "clientAuth"
+     ]
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.purposes_content_commitment",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBcTCCARegAwIBAgIDAJxKMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o0gwRjAOBgNVHQ8BAf8EBAMCBkAwNAYDVR0R\nBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5MDEyMzQ1Njc4OTA5MDAwMDAwMDAwMDAw\nCgYIKoZIzj0EAwIDSAAwRQIhAK96X5sNN4Gq12sanGQ9qZ2qiaufYgKGgkdK27al\nTD8hAiBrJojhkC7pUWECRsqy8K/zf1AvVePZtoT7kfboePtXJw==\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": true,
+     "revocation": "not_checked",
+     "status": "chain_ok_revocation_unchecked",
+     "failureReason": null,
+     "purposes": [
+      "contentCommitment"
+     ]
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.signing_content_commitment",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBcTCCARegAwIBAgIDAJxKMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o0gwRjAOBgNVHQ8BAf8EBAMCBkAwNAYDVR0R\nBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5MDEyMzQ1Njc4OTA5MDAwMDAwMDAwMDAw\nCgYIKoZIzj0EAwIDSAAwRQIhAK96X5sNN4Gq12sanGQ9qZ2qiaufYgKGgkdK27al\nTD8hAiBrJojhkC7pUWECRsqy8K/zf1AvVePZtoT7kfboePtXJw==\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01",
+    "purpose": "signing"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": true,
+     "revocation": "not_checked",
+     "status": "chain_ok_revocation_unchecked",
+     "failureReason": null,
+     "purposes": [
+      "contentCommitment"
+     ]
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.purposes_both_signature_bits",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBcDCCARegAwIBAgIDAJxLMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o0gwRjAOBgNVHQ8BAf8EBAMCBsAwNAYDVR0R\nBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5MDEyMzQ1Njc4OTA5MDAwMDAwMDAwMDAw\nCgYIKoZIzj0EAwIDRwAwRAIgIvW9ZTqf6JXFEkMXDeDePsTG+9pSa3LV32kBw/lU\npq0CIFHVJy+rkeosvGrrEuqBqy1s2UyFIY25jCbwAMTfLaqT\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": true,
+     "revocation": "not_checked",
+     "status": "chain_ok_revocation_unchecked",
+     "failureReason": null,
+     "purposes": [
+      "digitalSignature",
+      "contentCommitment"
+     ]
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.signing_both_signature_bits",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBcDCCARegAwIBAgIDAJxLMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o0gwRjAOBgNVHQ8BAf8EBAMCBsAwNAYDVR0R\nBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5MDEyMzQ1Njc4OTA5MDAwMDAwMDAwMDAw\nCgYIKoZIzj0EAwIDRwAwRAIgIvW9ZTqf6JXFEkMXDeDePsTG+9pSa3LV32kBw/lU\npq0CIFHVJy+rkeosvGrrEuqBqy1s2UyFIY25jCbwAMTfLaqT\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01",
+    "purpose": "signing"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": true,
+     "revocation": "not_checked",
+     "status": "chain_ok_revocation_unchecked",
+     "failureReason": null,
+     "purposes": [
+      "digitalSignature",
+      "contentCommitment"
+     ]
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.purposes_no_key_usage",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBYTCCAQegAwIBAgIDAJxMMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8ozgwNjA0BgNVHREELTAroCkGBWBMAQMBoCAM\nHjAxMDExOTkwMTIzNDU2Nzg5MDkwMDAwMDAwMDAwMDAKBggqhkjOPQQDAgNIADBF\nAiAUacakznxxmxSzM2HLXk0QJkOeSyTwHdCTqqaYWHitpAIhAPCknrSDT7baknXX\nLPdzqnOfU4FIR4Q53DAwltTJ4VGz\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": true,
+     "revocation": "not_checked",
+     "status": "chain_ok_revocation_unchecked",
+     "failureReason": null,
+     "purposes": []
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.signing_no_key_usage",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBYTCCAQegAwIBAgIDAJxMMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8ozgwNjA0BgNVHREELTAroCkGBWBMAQMBoCAM\nHjAxMDExOTkwMTIzNDU2Nzg5MDkwMDAwMDAwMDAwMDAKBggqhkjOPQQDAgNIADBF\nAiAUacakznxxmxSzM2HLXk0QJkOeSyTwHdCTqqaYWHitpAIhAPCknrSDT7baknXX\nLPdzqnOfU4FIR4Q53DAwltTJ4VGz\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01",
+    "purpose": "signing"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": false,
+     "revocation": "not_checked",
+     "status": "invalid",
+     "failureReason": "wrong_purpose",
+     "purposes": []
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.first_block_with_another_begin_empty",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIBcTCCARegAwIBAgIDAJxCMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o0gwRjAOBgNVHQ8BAf8EBAMCB4AwNAYDVR0R\nBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5MDEyMzQ1Njc4OTA5MDAwMDAwMDAwMDAw\nCgYIKoZIzj0EAwIDSAAwRQIgNfp3yZoxVd83xlj1Q9ScHcj7IOoV8j5cOHrh7JNF\navoCIQCg5sPk0zNG4mu3oa3qiMTOcTs3QfhWJDuK4BpRYLhteA==\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01"
+   },
+   "expect": {
+    "error": {
+     "kind": "invalid_input",
+     "rule": "icpCertificate.R1"
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.first_block_with_another_begin_cut",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBcTCCARegAwIBAgIDAJxCMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBg\n-----BEGIN CERTIFICATE-----\nMIIBcTCCARegAwIBAgIDAJxCMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o0gwRjAOBgNVHQ8BAf8EBAMCB4AwNAYDVR0R\nBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5MDEyMzQ1Njc4OTA5MDAwMDAwMDAwMDAw\nCgYIKoZIzj0EAwIDSAAwRQIgNfp3yZoxVd83xlj1Q9ScHcj7IOoV8j5cOHrh7JNF\navoCIQCg5sPk0zNG4mu3oa3qiMTOcTs3QfhWJDuK4BpRYLhteA==\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01"
+   },
+   "expect": {
+    "error": {
+     "kind": "invalid_input",
+     "rule": "icpCertificate.R1"
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.first_block_with_another_begin_after_a_whole_one",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBcTCCARegAwIBAgIDAJxCMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o0gwRjAOBgNVHQ8BAf8EBAMCB4AwNAYDVR0R\nBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5MDEyMzQ1Njc4OTA5MDAwMDAwMDAwMDAw\nCgYIKoZIzj0EAwIDSAAwRQIgNfp3yZoxVd83xlj1Q9ScHcj7IOoV8j5cOHrh7JNF\navoCIQCg5sPk0zNG4mu3oa3qiMTOcTs3QfhWJDuK4BpRYLhteA==\n-----BEGIN CERTIFICATE-----\nMIIBcTCCARegAwIBAgIDAJxNMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o0gwRjAOBgNVHQ8BAf8EBAMCB4AwNAYDVR0R\nBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5MDEyMzQ1Njc4OTA5MDAwMDAwMDAwMDAw\nCgYIKoZIzj0EAwIDSAAwRQIgOHva4RGshqGPMtlg8soVk0mWtkhCPEC7YdogeV9i\nVUACIQCRHp/kj6MCfou/zyW6pH8AWHdMsnVhJUK1l/d/k2dKAA==\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01"
+   },
+   "expect": {
+    "error": {
+     "kind": "invalid_input",
+     "rule": "icpCertificate.R1"
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.first_block_with_another_begin_after_a_whole_one_on_one_line",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBcTCCARegAwIBAgIDAJxCMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o0gwRjAOBgNVHQ8BAf8EBAMCB4AwNAYDVR0R\nBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5MDEyMzQ1Njc4OTA5MDAwMDAwMDAwMDAw\nCgYIKoZIzj0EAwIDSAAwRQIgNfp3yZoxVd83xlj1Q9ScHcj7IOoV8j5cOHrh7JNF\navoCIQCg5sPk0zNG4mu3oa3qiMTOcTs3QfhWJDuK4BpRYLhteA==-----BEGIN CERTIFICATE-----\nMIIBcTCCARegAwIBAgIDAJxNMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o0gwRjAOBgNVHQ8BAf8EBAMCB4AwNAYDVR0R\nBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5MDEyMzQ1Njc4OTA5MDAwMDAwMDAwMDAw\nCgYIKoZIzj0EAwIDSAAwRQIgOHva4RGshqGPMtlg8soVk0mWtkhCPEC7YdogeV9i\nVUACIQCRHp/kj6MCfou/zyW6pH8AWHdMsnVhJUK1l/d/k2dKAA==\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01"
+   },
+   "expect": {
+    "error": {
+     "kind": "invalid_input",
+     "rule": "icpCertificate.R1"
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.first_block_with_another_begin_of_another_type",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBcTCCARegAwIBAgIDAJxCMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBg\n-----BEGIN X509 CRL-----\nMIIBcTCCARegAwIBAgIDAJxCMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o0gwRjAOBgNVHQ8BAf8EBAMCB4AwNAYDVR0R\nBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5MDEyMzQ1Njc4OTA5MDAwMDAwMDAwMDAw\nCgYIKoZIzj0EAwIDSAAwRQIgNfp3yZoxVd83xlj1Q9ScHcj7IOoV8j5cOHrh7JNF\navoCIQCg5sPk0zNG4mu3oa3qiMTOcTs3QfhWJDuK4BpRYLhteA==\n-----END X509 CRL-----\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01"
+   },
+   "expect": {
+    "error": {
+     "kind": "invalid_input",
+     "rule": "icpCertificate.R1"
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.first_block_of_an_intermediate_with_another_begin",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBcTCCARegAwIBAgIDAJxCMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o0gwRjAOBgNVHQ8BAf8EBAMCB4AwNAYDVR0R\nBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5MDEyMzQ1Njc4OTA5MDAwMDAwMDAwMDAw\nCgYIKoZIzj0EAwIDSAAwRQIgNfp3yZoxVd83xlj1Q9ScHcj7IOoV8j5cOHrh7JNF\navoCIQCg5sPk0zNG4mu3oa3qiMTOcTs3QfhWJDuK4BpRYLhteA==\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhk\n-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": false,
+     "revocation": "not_checked",
+     "status": "invalid",
+     "failureReason": "unknown_root"
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.first_block_of_an_intermediate_with_another_begin_next_to_the_good_one",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBcTCCARegAwIBAgIDAJxCMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o0gwRjAOBgNVHQ8BAf8EBAMCB4AwNAYDVR0R\nBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5MDEyMzQ1Njc4OTA5MDAwMDAwMDAwMDAw\nCgYIKoZIzj0EAwIDSAAwRQIgNfp3yZoxVd83xlj1Q9ScHcj7IOoV8j5cOHrh7JNF\navoCIQCg5sPk0zNG4mu3oa3qiMTOcTs3QfhWJDuK4BpRYLhteA==\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n",
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": true,
+     "revocation": "not_checked",
+     "status": "chain_ok_revocation_unchecked",
+     "failureReason": null
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.first_block_of_an_intermediate_with_another_begin_after_a_whole_one",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN CERTIFICATE-----\nMIIBcTCCARegAwIBAgIDAJxCMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o0gwRjAOBgNVHQ8BAf8EBAMCB4AwNAYDVR0R\nBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5MDEyMzQ1Njc4OTA5MDAwMDAwMDAwMDAw\nCgYIKoZIzj0EAwIDSAAwRQIgNfp3yZoxVd83xlj1Q9ScHcj7IOoV8j5cOHrh7JNF\navoCIQCg5sPk0zNG4mu3oa3qiMTOcTs3QfhWJDuK4BpRYLhteA==\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnE4wCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDIwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk9ApP\n4sLrjvoMVb1ClYslID8nB3O8oyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiB56K3LUij7VF8VzBTIalmRCrTunPoL\n2xkcw290UphJ8wIhAN6PNgt7zquCY7FvQjsGWfHeR2QT0v+B3nbHM/hNWChi\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01"
+   },
+   "expect": {
+    "returns": {
+     "kind": "eCPF",
+     "cpf": "12345678909",
+     "cnpj": null,
+     "chainValid": false,
+     "revocation": "not_checked",
+     "status": "invalid",
+     "failureReason": "unknown_root"
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.first_block_of_another_type_with_a_certificate_after",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN X509 CRL-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END X509 CRL-----\n-----BEGIN CERTIFICATE-----\nMIIBcTCCARegAwIBAgIDAJxCMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o0gwRjAOBgNVHQ8BAf8EBAMCB4AwNAYDVR0R\nBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5MDEyMzQ1Njc4OTA5MDAwMDAwMDAwMDAw\nCgYIKoZIzj0EAwIDSAAwRQIgNfp3yZoxVd83xlj1Q9ScHcj7IOoV8j5cOHrh7JNF\navoCIQCg5sPk0zNG4mu3oa3qiMTOcTs3QfhWJDuK4BpRYLhteA==\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01"
+   },
+   "expect": {
+    "error": {
+     "kind": "invalid_input",
+     "rule": "icpCertificate.R1"
+    }
+   }
+  },
+  {
+   "id": "icpCertificate.inspect.first_block_of_another_type_without_an_end",
+   "fn": "icpCertificate.inspect",
+   "args": [
+    "-----BEGIN X509 CRL-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----BEGIN CERTIFICATE-----\nMIIBcTCCARegAwIBAgIDAJxCMAoGCCqGSM49BAMCMBkxFzAVBgNVBAMMDlRFU1Qt\nT05MWSBDQSAxMCIYDzIwMjUwMTAxMDAwMDAwWhgPMjA0NTAxMDEwMDAwMDBaMBsx\nGTAXBgNVBAMMEFRFU1QtT05MWSBIb2xkZXIwWTATBgcqhkjOPQIBBggqhkjOPQMB\nBwNCAAQNKSF2Q7MV6XW0qo/XcjRv757o12k6jIqfS050TuAfej09iGOvVYhglxIk\n9ApP4sLrjvoMVb1ClYslID8nB3O8o0gwRjAOBgNVHQ8BAf8EBAMCB4AwNAYDVR0R\nBC0wK6ApBgVgTAEDAaAgDB4wMTAxMTk5MDEyMzQ1Njc4OTA5MDAwMDAwMDAwMDAw\nCgYIKoZIzj0EAwIDSAAwRQIgNfp3yZoxVd83xlj1Q9ScHcj7IOoV8j5cOHrh7JNF\navoCIQCg5sPk0zNG4mu3oa3qiMTOcTs3QfhWJDuK4BpRYLhteA==\n-----END CERTIFICATE-----\n"
+   ],
+   "options": {
+    "intermediatesPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSjCB8KADAgECAgMAnEEwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIENBIDEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAARPQWGAc1SSeRi9s5xVScjYlDTtRE1aEaEdnUdXXfkUBsaOluz8dc1bS0Gckk+g\naHTee5cO9ep+NQOV8GXlVYNNoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNJADBGAiEA6S1iKibpRQGwKmP83zWWmov090DY\naSeEPr8h5K3ATK8CIQC51rGDTKPrtvsH0NCqHiEXba2zuEnb/y07aGueBbopKQ==\n-----END CERTIFICATE-----\n"
+    ],
+    "rootsPem": [
+     "-----BEGIN CERTIFICATE-----\nMIIBSTCB8KADAgECAgMAnEAwCgYIKoZIzj0EAwIwGTEXMBUGA1UEAwwOVEVTVC1P\nTkxZIFJvb3QwIhgPMjAyNTAxMDEwMDAwMDBaGA8yMDQ1MDEwMTAwMDAwMFowGTEX\nMBUGA1UEAwwOVEVTVC1PTkxZIFJvb3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC\nAASDhznjhnXBEsoLDXgneUYh6gjM8eC82+o0GDbWIDiAyOnKL12hTtw5oj+rnrw+\nwX4jBd9fdkJYsGx3S3wGBqzyoyMwITAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB\n/wQEAwIBBjAKBggqhkjOPQQDAgNIADBFAiAFABAXth64FF5Hbii/IqxulBzJbJ9k\n20lE2OV5l13nnQIhAPO7lfJFhfyzDohQjXRsXqXXA5rkLY93XRCwEjJy5spc\n-----END CERTIFICATE-----\n"
+    ],
+    "now": "2026-06-01"
+   },
+   "expect": {
+    "error": {
+     "kind": "invalid_input",
+     "rule": "icpCertificate.R1"
+    }
+   }
   }
  ]
 }
