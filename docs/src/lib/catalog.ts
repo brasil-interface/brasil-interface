@@ -305,24 +305,54 @@ export const CATEGORY_GROUPS: {
     id: 'documents',
     label: { 'pt-BR': 'Documentos', en: 'Documents', es: 'Documentos' },
     package: 'core',
-    domains: ['cpf', 'cnpj', 'pis', 'cnh', 'voterId', 'renavam', 'ie', 'licensePlate', 'caepf', 'cei', 'cno', 'rg', 'cns', 'nfeKey', 'nfseKey', 'cteKey', 'mdfeKey', 'cfop', 'cest', 'cst', 'csosn'],
+    domains: [
+      'cpf', 'cnpj', 'pis', 'cnh', 'voterId', 'renavam', 'ie', 'licensePlate', 'vin', 'caepf', 'cei',
+      'cno', 'rg', 'passport', 'cns', 'suframa', 'certidao', 'legalProcess',
+    ],
+  },
+  {
+    id: 'tax',
+    label: { 'pt-BR': 'Notas Fiscais e Tributos', en: 'Invoices & Taxes', es: 'Facturas e Impuestos' },
+    package: 'core',
+    domains: [
+      'nfeKey', 'nfseKey', 'nfseDps', 'cteKey', 'mdfeKey', 'nfeCheck', 'nfeRejection', 'cfop', 'cest',
+      'cst', 'csosn', 'classTrib', 'cstIbsCbs', 'ibsCbs', 'ncm', 'nbs', 'serviceItem', 'sped', 'gtin',
+    ],
   },
   {
     id: 'payments',
     label: { 'pt-BR': 'Pagamentos', en: 'Payments', es: 'Pagos' },
     package: 'core',
-    domains: ['pixCode', 'pixCharge', 'pixPayment', 'pixAutomatic', 'boleto', 'iban', 'bank', 'rent'],
+    domains: [
+      'pixCode', 'pixKey', 'pixCharge', 'pixPayment', 'pixAutomatic', 'boleto', 'iban', 'bank',
+      'creditCard', 'rent',
+    ],
+  },
+  {
+    id: 'work',
+    label: { 'pt-BR': 'Trabalho e Transporte', en: 'Work & Freight', es: 'Trabajo y Transporte' },
+    package: 'core',
+    domains: [
+      'payroll', 'termination', 'freight',
+    ],
   },
   {
     id: 'data',
     label: { 'pt-BR': 'Dados e Formatação', en: 'Data & Formatting', es: 'Datos y Formato' },
     package: 'core',
-    domains: ['currency', 'date', 'municipality', 'cep', 'email', 'cid10', 'cnae', 'documentScan', 'legalDeadline', 'testPerson'],
+    domains: [
+      'currency', 'number', 'text', 'date', 'legalDeadline', 'municipality', 'state', 'areaCode', 'phone',
+      'cep', 'email', 'cid10', 'cnesType', 'cnae', 'cbo', 'legalNature', 'court', 'isbn', 'documentScan',
+      'testPerson',
+    ],
   },
   {
     id: 'apis',
     label: { 'pt-BR': 'APIs Públicas (rede)', en: 'Public APIs (network)', es: 'APIs Públicas (red)' },
     package: 'apis',
-    domains: ['ibge', 'ibgeSidra', 'bcbFocus', 'bcbPtax', 'bcbSgs', 'brasilApi', 'cep', 'senado'],
+    domains: [
+      'ibge', 'ibgeSidra', 'ipeadata', 'bcbFocus', 'bcbPtax', 'bcbRates', 'bcbSgs', 'brasilApi', 'cep',
+      'aneel', 'bndes', 'camara', 'senado', 'pncp', 'siconfi', 'tceSp', 'tcu', 'transferegov',
+    ],
   },
 ];

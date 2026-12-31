@@ -9,8 +9,9 @@ lint: data ## astro check (types and content schema, strictest tsconfig)
 	@test -x node_modules/.bin/astro || { echo "docs lint: docs/node_modules/.bin/astro is missing. Install it from the repo root: nix develop .#docs -c npm --prefix docs ci"; exit 1; }
 	./node_modules/.bin/astro check
 
-test: data
+test: data ## Every page exists, the sidebar lists every domain, every Run box works
 	cd .. && python3 -E -s -m docs.test_pages
+	node check_site.mjs
 
 conformance: data ## Build the site; starlight-links-validator fails it on any broken internal link
 	npm run build
