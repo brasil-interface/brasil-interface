@@ -10,7 +10,8 @@ import java.util.concurrent.Flow;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The body of a reply: a 2xx or 404 body is read up to 32 MiB, any other body is dropped (DEC-340).
+ * The body of a reply: a 2xx or 404 body is read up to a limit, any other body is dropped
+ * (DEC-340).
  */
 final class ReplyBody {
   // Up to this size of a 2xx or 404 body, after any gzip the HTTP library undoes (DEC-340).
@@ -19,11 +20,11 @@ final class ReplyBody {
   private ReplyBody() {}
 
   /**
-   * The body handler: a 2xx or 404 body is kept up to the limit; any other body is dropped before
-   * it is read, so a body that never ends cannot hold the reply (DEC-340).
+   * The body handler: a 2xx or 404 body is kept up to {@code limit} bytes; any other body is
+   * dropped before it is read, so a body that never ends cannot hold the reply (DEC-340).
    */
-  static HttpResponse.BodySubscriber<byte[]> handlerFor(HttpResponse.ResponseInfo info) {
-    return new CappedBody(readsBody(info.statusCode()) ? MAX : 0);
+  static HttpResponse.BodySubscriber<byte[]> handlerFor(HttpResponse.ResponseInfo info, int limit) {
+    return new CappedBody(readsBody(info.statusCode()) ? limit : 0);
   }
 
   /**

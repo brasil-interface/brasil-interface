@@ -8,12 +8,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math"
 	"net"
 	"net/http"
 	"net/netip"
 	"net/url"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -61,10 +59,21 @@ func (c *Client) Refusing(field, rule string) *Client {
 	return &d
 }
 
-// Reply is a 2xx or a 404 answer. A 404 is a reply here, because some APIs say something in its body.
+// Reply is the answer of one request. Get gives a 2xx or a 404 only: a 404 is a reply here, because some APIs say
+// something in its body. The Body of any other status is not read.
 type Reply struct {
+	Status   int
 	NotFound bool
 	Body     []byte
+}
+
+// Request is what Send sends: a GET, or a POST of Form with the Basic credentials when Form is not nil.
+type Request struct {
+	Path     string
+	Form     url.Values
+	User     string
+	Password string
+	MaxBody  int // bytes of the reply
 }
 
 // New is the client of one call, with the options applied. A nil ctx and a timeout of 0 or less are
@@ -226,7 +235,7 @@ func (c *Client) Shape() *apis.Error {
 // Get sends GET path, retrying as C-NET-3 says. A cancelled context is not retried.
 func (c *Client) Get(ctx context.Context, path string) (Reply, error) {
 	for try := 0; ; try++ {
-		reply, retry, err := c.request(ctx, path)
+		reply, retry, err := c.attempt(ctx, path)
 		if err == nil || !retry || try == len(waits) {
 			return reply, err
 		}
@@ -234,6 +243,41 @@ func (c *Client) Get(ctx context.Context, path string) (Reply, error) {
 			return Reply{}, err
 		}
 	}
+}
+
+// attempt is one try of Get. The flag says whether another try can help.
+func (c *Client) attempt(ctx context.Context, path string) (Reply, bool, error) {
+	reply, retry, err := c.request(ctx, Request{Path: path, MaxBody: maxBody})
+	if err != nil {
+		return Reply{}, retry, err
+	}
+	return reply, retry, c.refused(reply)
+}
+
+// Send sends r once, with no retry. A 429 is an error, and any other status is a reply.
+func (c *Client) Send(ctx context.Context, r Request) (Reply, error) {
+	reply, _, err := c.request(ctx, r)
+	return reply, err
+}
+
+// refused is the error of a reply that is not a 2xx or a 404, or nil.
+func (c *Client) refused(reply Reply) error {
+	switch {
+	case readsBody(reply.Status):
+		return nil
+	case reply.Status == http.StatusBadRequest && c.refusal != nil:
+		return &apis.Error{
+			Kind: apis.KindInvalidInput, Function: c.function, Message: "refused by the service",
+			Rule: c.refusal.rule, Field: c.refusal.field,
+		}
+	default:
+		return c.Error(apis.KindUpstream, "C-ERR-2", fmt.Sprintf("HTTP %d", reply.Status))
+	}
+}
+
+// readsBody is whether the body of a status is read: a 2xx, and a 404 that can carry the reason.
+func readsBody(status int) bool {
+	return status == http.StatusNotFound || (status >= 200 && status < 300)
 }
 
 // pause waits d, or until ctx ends. It reports whether the wait ran out.
@@ -247,26 +291,34 @@ func pause(ctx context.Context, d time.Duration) bool {
 }
 
 // request is one try. The flag says whether another try can help.
-func (c *Client) request(ctx context.Context, path string) (Reply, bool, error) {
+func (c *Client) request(ctx context.Context, r Request) (Reply, bool, error) {
 	tryCtx, cancel := context.WithTimeout(ctx, c.timeout)
 	defer cancel()
-	req, err := http.NewRequestWithContext(tryCtx, http.MethodGet, c.baseURL+path, http.NoBody)
+	method := http.MethodGet
+	if r.Form != nil {
+		method = http.MethodPost
+	}
+	req, err := http.NewRequestWithContext(tryCtx, method, c.baseURL+r.Path, strings.NewReader(r.Form.Encode()))
 	if err != nil {
 		return Reply{}, false, c.noReply(tryCtx, err)
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", c.userAgent)
+	if r.Form != nil {
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		req.SetBasicAuth(r.User, r.Password)
+	}
 	resp, err := c.http.Do(req)
 	if err != nil {
 		return Reply{}, true, c.noReply(tryCtx, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
-	return c.reply(tryCtx, resp)
+	return c.reply(tryCtx, resp, r.MaxBody)
 }
 
-// reply reads a 2xx or 404 reply, or makes the error of any other status. The flag says whether another try can
-// help: only 502, 503 and 504 can (C-NET-3).
-func (c *Client) reply(ctx context.Context, resp *http.Response) (Reply, bool, error) {
+// reply reads a 2xx or 404 reply, or gives the status alone. A 429 is an error. The flag says whether another try
+// can help: only 502, 503 and 504 can (C-NET-3).
+func (c *Client) reply(ctx context.Context, resp *http.Response, limit int) (Reply, bool, error) {
 	status := resp.StatusCode
 	switch {
 	case status == http.StatusTooManyRequests:
@@ -276,30 +328,25 @@ func (c *Client) reply(ctx context.Context, resp *http.Response) (Reply, bool, e
 			e.RetryAfter = retryAfter(values[0])
 		}
 		return Reply{}, false, e
-	case status == http.StatusNotFound || (status >= 200 && status < 300):
-		return c.readReply(ctx, resp)
-	case status == http.StatusBadRequest && c.refusal != nil:
-		return Reply{}, false, &apis.Error{
-			Kind: apis.KindInvalidInput, Function: c.function, Message: "refused by the service",
-			Rule: c.refusal.rule, Field: c.refusal.field,
-		}
+	case readsBody(status):
+		return c.readReply(ctx, resp, limit)
 	default:
-		return Reply{}, retryable(status), c.Error(apis.KindUpstream, "C-ERR-2", fmt.Sprintf("HTTP %d", status))
+		return Reply{Status: status}, retryable(status), nil
 	}
 }
 
-// readReply reads the body of a 2xx or 404 reply. It is at most 32 MiB and must be UTF-8 (DEC-340, DEC-341).
-func (c *Client) readReply(ctx context.Context, resp *http.Response) (Reply, bool, error) {
-	body, err := io.ReadAll(io.LimitReader(resp.Body, maxBody+1))
+// readReply reads the body of a 2xx or 404 reply. It is at most limit bytes and must be UTF-8 (DEC-340, DEC-341).
+func (c *Client) readReply(ctx context.Context, resp *http.Response, limit int) (Reply, bool, error) {
+	body, err := io.ReadAll(io.LimitReader(resp.Body, int64(limit)+1))
 	switch {
 	case err != nil:
 		return Reply{}, true, c.noReply(ctx, err)
-	case len(body) > maxBody:
-		return Reply{}, false, c.Error(apis.KindUpstream, "C-ERR-2", "the body is over 32 MiB")
+	case len(body) > limit:
+		return Reply{}, false, c.Error(apis.KindUpstream, "C-ERR-2", fmt.Sprintf("the body is over %d MiB", limit>>20))
 	case !utf8.Valid(body):
 		return Reply{}, false, c.Error(apis.KindUpstream, "C-ERR-2", "the body is not UTF-8")
 	}
-	return Reply{NotFound: resp.StatusCode == http.StatusNotFound, Body: body}, false, nil
+	return Reply{Status: resp.StatusCode, NotFound: resp.StatusCode == http.StatusNotFound, Body: body}, false, nil
 }
 
 // retryable is whether a status can pass on a second try: only 502, 503 and 504 (C-NET-3).
@@ -376,74 +423,6 @@ func One[R, T any](c *Client, body []byte, conv func(R) (T, bool)) (*T, error) {
 		return nil, c.Shape()
 	}
 	return &v, nil
-}
-
-// retryAfter reads a Retry-After header: delta-seconds up to 2^31 - 1, or an HTTP date, which gives the time until
-// it. Spaces and tabs around the value are not part of it. A date in the past gives 0, and text in neither form
-// gives nil (C-NET-3).
-func retryAfter(header string) *time.Duration {
-	return retryAfterAt(header, time.Now())
-}
-
-// retryAfterAt is retryAfter for an HTTP date counted from now, so a test can fix the clock.
-func retryAfterAt(header string, now time.Time) *time.Duration {
-	v := strings.Trim(header, " \t")
-	if secs, err := strconv.ParseUint(v, 10, 31); err == nil {
-		d := time.Duration(secs) * time.Second
-		return &d
-	}
-	when, ok := httpDate(v)
-	if !ok {
-		return nil
-	}
-	secs := math.Ceil(when.Sub(now).Seconds()) // rounded up to a whole second (C-NET-3): 29.3 s gives 30
-	if secs > maxWait {
-		return nil
-	}
-	d := time.Duration(max(secs, 0)) * time.Second
-	return &d
-}
-
-// The three forms of an HTTP date (RFC 9110, section 5.6.7). Only the second has a two-digit year. The names are
-// English and the forms are exact, so no locale or time zone is read.
-var httpDates = [...]*regexp.Regexp{
-	regexp.MustCompile(`^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), (?P<day>\d{2}) (?P<month>[A-Z][a-z]{2}) ` +
-		`(?P<year>\d{4}) (?P<time>\d{2}:\d{2}:\d{2}) GMT$`),
-	regexp.MustCompile(`^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (?P<day>\d{2})-` +
-		`(?P<month>[A-Z][a-z]{2})-(?P<year>\d{2}) (?P<time>\d{2}:\d{2}:\d{2}) GMT$`),
-	regexp.MustCompile(`^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) (?P<month>[A-Z][a-z]{2}) (?P<day>[ \d]\d) ` +
-		`(?P<time>\d{2}:\d{2}:\d{2}) (?P<year>\d{4})$`),
-}
-
-// httpDate is the instant of an HTTP date in UTC, or false for text in none of the three forms. time.Parse checks
-// the day against the month, so 31 February is false.
-func httpDate(v string) (time.Time, bool) {
-	for _, re := range httpDates {
-		m := re.FindStringSubmatch(v)
-		if m == nil {
-			continue
-		}
-		part := func(name string) string { return m[re.SubexpIndex(name)] }
-		year := part("year")
-		if len(year) == 2 {
-			year = strconv.Itoa(fullYear(year))
-		}
-		when, err := time.Parse("_2 Jan 2006 15:04:05", part("day")+" "+part("month")+" "+year+" "+part("time"))
-		// Year 0000 is no valid date (C-NET-3); time.Parse takes it.
-		return when, err == nil && when.Year() >= 1
-	}
-	return time.Time{}, false
-}
-
-// fullYear is a two-digit year in this century, or in the last one when that would be more than 50 years ahead.
-func fullYear(yy string) int {
-	now := time.Now().UTC().Year()
-	n, _ := strconv.Atoi(yy) // the regular expression made it two digits
-	near := now - now%100 + n
-	if near > now+50 {
-		return near - 100
-	}
-	return near
 }
 
 // OverCap reports whether v has more than 256 code points. It is counted before Trim (C-NORM-8).
