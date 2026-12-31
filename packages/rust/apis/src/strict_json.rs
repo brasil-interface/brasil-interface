@@ -18,9 +18,7 @@ pub fn from_str<T: DeserializeOwned>(text: &str) -> Result<T, serde_json::Error>
         ));
     }
     let mut json = serde_json::Deserializer::from_str(text);
-    let value = T::deserialize(Strict(&mut json))?;
-    json.end()?;
-    Ok(value)
+    T::deserialize(Strict(&mut json)).and_then(|value| json.end().map(|()| value))
 }
 
 /// Whether a body is within the limits and has no lone surrogate.
@@ -67,13 +65,9 @@ fn string_end(text: &[u8], mut at: usize) -> Option<usize> {
 
 /// Whether the escape at `at` is a high surrogate or a low one, or `None` for any other text.
 fn surrogate(text: &[u8], at: usize) -> Option<bool> {
-    let escape = text.get(at..at + 6)?;
-    let [b'\\', b'u', b'd' | b'D', second, third, fourth] = escape else {
+    let Some([b'\\', b'u', b'd' | b'D', second, _, _]) = text.get(at..at + 6) else {
         return None;
     };
-    if !third.is_ascii_hexdigit() || !fourth.is_ascii_hexdigit() {
-        return None;
-    }
     match second {
         b'8' | b'9' | b'a' | b'b' | b'A' | b'B' => Some(true),
         b'c'..=b'f' | b'C'..=b'F' => Some(false),
@@ -210,60 +204,61 @@ mod tests {
             (["[".repeat(100), "]".repeat(100)].concat(), true),
             (["[".repeat(101), "]".repeat(101)].concat(), false),
             (
-                ["{\"a\":".repeat(101), "1".repeat(1), "}".repeat(101)].concat(),
+                ["{\"a\":".repeat(101), "1".to_owned(), "}".repeat(101)].concat(),
                 false,
             ),
             (
-                ["[".repeat(1), "[],".repeat(101), "1]".repeat(1)].concat(),
+                ["[".to_owned(), "[],".repeat(101), "1]".to_owned()].concat(),
                 true,
             ),
             (
-                ["[\"".repeat(1), "[".repeat(101), "\"]".repeat(1)].concat(),
+                ["[\"".to_owned(), "[".repeat(101), "\"]".to_owned()].concat(),
                 true,
             ),
             (
-                ["[\"\\\"".repeat(1), "[".repeat(101), "\\\\\"]".repeat(1)].concat(),
+                ["[\"\\\"".to_owned(), "[".repeat(101), "\\\\\"]".to_owned()].concat(),
                 true,
             ),
             (
-                ["[".repeat(1), "9".repeat(10000), "]".repeat(1)].concat(),
+                ["[".to_owned(), "9".repeat(10_000), "]".to_owned()].concat(),
                 true,
             ),
             (
-                ["[".repeat(1), "9".repeat(10001), "]".repeat(1)].concat(),
+                ["[".to_owned(), "9".repeat(10_001), "]".to_owned()].concat(),
                 false,
             ),
-            (["9".repeat(10001)].concat(), false),
+            (["9".repeat(10_001)].concat(), false),
             (
-                ["[\"".repeat(1), "9".repeat(10001), "\"]".repeat(1)].concat(),
+                ["[\"".to_owned(), "9".repeat(10_001), "\"]".to_owned()].concat(),
                 true,
             ),
             (
                 [
-                    "[\"".repeat(1),
-                    "9".repeat(10001),
-                    "\",".repeat(1),
-                    "9".repeat(10001),
-                    "]".repeat(1),
+                    "[\"".to_owned(),
+                    "9".repeat(10_001),
+                    "\",".to_owned(),
+                    "9".repeat(10_001),
+                    "]".to_owned(),
                 ]
                 .concat(),
                 false,
             ),
             (
-                ["[".repeat(1), "9".repeat(10001), ",\"a\"]".repeat(1)].concat(),
+                ["[".to_owned(), "9".repeat(10_001), ",\"a\"]".to_owned()].concat(),
                 false,
             ),
-            (["[\"\\ud83d\\uDE00\"]".repeat(1)].concat(), true),
-            (["[\"\\\\ud800\"]".repeat(1)].concat(), true),
-            (["[\"\\ud800\"]".repeat(1)].concat(), false),
-            (["[\"\\uDC00\"]".repeat(1)].concat(), false),
-            (["[\"\\ude00\\ud83d\"]".repeat(1)].concat(), false),
-            (["[\"\\ud83dx\"]".repeat(1)].concat(), false),
-            (["[\"\\uD83D\\u0041\"]".repeat(1)].concat(), false),
-            (["[\"\\n\\ud83d\\ud83d\"]".repeat(1)].concat(), false),
-            (["\"abc".repeat(1)].concat(), true),
-            (["\"abc\\".repeat(1)].concat(), true),
-            (["".repeat(1)].concat(), true),
+            ("[\"\\ud83d\\uDE00\"]".to_owned(), true),
+            ("[\"\\\\ud800\"]".to_owned(), true),
+            ("[\"\\uD7ff\"]".to_owned(), true),
+            ("[\"\\ud800\"]".to_owned(), false),
+            ("[\"\\uDC00\"]".to_owned(), false),
+            ("[\"\\ude00\\ud83d\"]".to_owned(), false),
+            ("[\"\\ud83dx\"]".to_owned(), false),
+            ("[\"\\uD83D\\u0041\"]".to_owned(), false),
+            ("[\"\\n\\ud83d\\ud83d\"]".to_owned(), false),
+            ("\"abc".to_owned(), true),
+            ("\"abc\\".to_owned(), true),
+            (String::new(), true),
         ] {
             assert_eq!(readable(body.as_bytes()), ok, "{body:.40}");
         }

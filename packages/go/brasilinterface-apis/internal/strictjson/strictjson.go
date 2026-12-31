@@ -13,7 +13,6 @@ import (
 const (
 	maxDepth  = 100
 	maxNumber = 10_000
-	hexDigits = "0123456789abcdefABCDEF"
 )
 
 var errLimits = errors.New("the body is over a limit, or has a lone surrogate")
@@ -92,8 +91,7 @@ func stringEnd(data []byte, i int) (end int, ok bool) {
 // isSurrogate reports whether b starts with an escape \uDxxx whose second hex digit is one of second.
 func isSurrogate(b []byte, second string) bool {
 	return len(b) >= 6 && b[0] == '\\' && b[1] == 'u' && (b[2] == 'd' || b[2] == 'D') &&
-		strings.IndexByte(second, b[3]) >= 0 && strings.IndexByte(hexDigits, b[4]) >= 0 &&
-		strings.IndexByte(hexDigits, b[5]) >= 0
+		strings.IndexByte(second, b[3]) >= 0
 }
 
 // walk goes over a valid JSON value next to the Go type it is read into. encoding/json matches keys in any letter

@@ -18,6 +18,7 @@ final List<(String, bool)> _bodies = [
   ('[${'9' * 10001},"a"]', false),
   (r'["\ud83d\uDE00"]', true),
   (r'["\\ud800"]', true),
+  (r'["\uD7ff"]', true),
   (r'["\ud800"]', false),
   (r'["\uDC00"]', false),
   (r'["\ude00\ud83d"]', false),

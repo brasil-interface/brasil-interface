@@ -19,6 +19,7 @@ from brasil_interface_apis._number import JsonNumber, json_of
         '["' + "9" * 10001 + '"]',
         '["\\ud83d\\uDE00"]',
         '["\\\\ud800"]',
+        '["\\uD7ff"]',
     ],
 )
 def test_a_body_within_the_limits_is_read(body: str) -> None:

@@ -21,6 +21,7 @@ public sealed class JsonLimitsTests
         ("[" + Repeat("9", 10001) + ",\"a\"]", false),
         ("[\"\\ud83d\\uDE00\"]", true),
         ("[\"\\\\ud800\"]", true),
+        ("[\"\\uD7ff\"]", true),
         ("[\"\\ud800\"]", false),
         ("[\"\\uDC00\"]", false),
         ("[\"\\ude00\\ud83d\"]", false),

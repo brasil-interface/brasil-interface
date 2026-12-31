@@ -157,15 +157,15 @@ defmodule BrasilInterface.Apis.Http do
   @spec json(String.t(), boolean() | :signed) :: term()
   def json(text, keep_numbers \\ false)
 
+  def json(text, false), do: JsonLimits.decode(text)
+
   def json(text, keep_numbers) do
-    if JsonLimits.readable?(text), do: read_json(text, keep_numbers), else: nil
+    text = signed(text)
+
+    if keep_numbers == :signed,
+      do: JsonLimits.decode(text),
+      else: JsonLimits.decode(text, integer: &number_text/1, float: &number_text/1)
   end
-
-  defp read_json(text, true),
-    do: decode(signed(text), integer: &number_text/1, float: &number_text/1)
-
-  defp read_json(text, :signed), do: decode(signed(text), integer: &integer/1, float: &float/1)
-  defp read_json(text, false), do: decode(text, integer: &integer/1, float: &float/1)
 
   # The decoder reads a whole -0 as 0 and drops its sign, so it is written -0.0 first. It is a scan and not a regex,
   # because a regex gives up on a very long string. Only a -0 outside a string that is a full number changes.
@@ -190,25 +190,6 @@ defmodule BrasilInterface.Apis.Http do
   defp inside(<<?", rest::binary>>, acc), do: outside(rest, <<acc::binary, ?">>)
   defp inside(<<byte, rest::binary>>, acc), do: inside(rest, <<acc::binary, byte>>)
   defp inside(<<>>, acc), do: acc
-
-  defp decode(text, decoders) do
-    case JSON.decode(text, nil, decoders) do
-      {value, _acc, ""} -> value
-      _not_json -> nil
-    end
-  end
-
-  # The decoder refuses a whole body for one integer of some hundred digits, or a float out of range, even in a field
-  # that is not read. Such a number stays as its text, which no reader of whole numbers takes.
-  defp integer(text) when byte_size(text) > 100, do: number_text(text)
-  defp integer(text), do: String.to_integer(text)
-
-  defp float(text) do
-    case Float.parse(text) do
-      {value, ""} -> value
-      _out_of_range -> number_text(text)
-    end
-  end
 
   # The text of a number, in a tuple. No JSON string is a tuple, so a reply cannot forge a number (brasilApi.R18).
   # The decoder gives the digits as they are, except that an exponent is written out (1e3 is 1.0e3), and such a

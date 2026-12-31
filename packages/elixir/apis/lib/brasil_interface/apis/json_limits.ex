@@ -1,8 +1,8 @@
 # Copyright 2023-2026 Pietro Bondioli
 defmodule BrasilInterface.Apis.JsonLimits do
   @moduledoc false
-  # The checks of a JSON body before it is parsed: its nesting, its numbers and its escapes (DEC-800, DEC-801).
-  # It is a scan and not a regex, because a regex gives up on a very long string.
+  # Reads a JSON body, after the checks of its nesting, its numbers and its escapes (DEC-800, DEC-801).
+  # The check is a scan and not a regex, because a regex gives up on a very long string.
 
   @max_depth 100
   @max_number 10_000
@@ -10,6 +10,28 @@ defmodule BrasilInterface.Apis.JsonLimits do
   defguardp is_hex(c) when c in ?0..?9 or c in ?a..?f or c in ?A..?F
   defguardp is_high(c) when c in ~c"89abAB"
   defguardp is_low(c) when c in ~c"cdefCDEF"
+
+  @doc "The JSON of a body, or nil when it is not JSON or not readable. The decoders are those of `JSON.decode/3`."
+  @spec decode(String.t(), keyword()) :: term()
+  def decode(text, decoders \\ [integer: &integer/1, float: &float/1]) do
+    with true <- readable?(text), {value, _acc, ""} <- JSON.decode(text, nil, decoders) do
+      value
+    else
+      _not_json -> nil
+    end
+  end
+
+  # The decoder refuses a whole body for one integer of some hundred digits, or a float out of range, even in a field
+  # that is not read. Such a number stays as its text, which no reader of whole numbers takes.
+  defp integer(text) when byte_size(text) > 100, do: {:number, text}
+  defp integer(text), do: String.to_integer(text)
+
+  defp float(text) do
+    case Float.parse(text) do
+      {value, ""} -> value
+      _out_of_range -> {:number, text}
+    end
+  end
 
   @doc "Whether a body may be parsed. It does not say that the body is JSON."
   @spec readable?(String.t()) :: boolean()

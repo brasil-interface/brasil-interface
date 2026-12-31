@@ -111,7 +111,7 @@ class JsonTest {
 
   @Test
   void loneSurrogateIsNotText() {
-    assertEquals("\ud83d\ude00", Json.parseOrNone("\"\\ud83d\\uDE00\""));
+    assertEquals(Character.toString(0x1f600), Json.parseOrNone("\"\\ud83d\\uDE00\""));
     for (String escape : List.of("\\ud800", "\\uDC00", "\\ude00\\ud83d", "\\ud83dx")) {
       assertSame(Json.NONE, Json.parseOrNone("\"" + escape + "\""), escape);
     }

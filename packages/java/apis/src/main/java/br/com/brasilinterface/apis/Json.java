@@ -158,7 +158,7 @@ final class Json {
 
   /** The text, which must have no surrogate without its partner (DEC-801). */
   private static String whole(String read) {
-    if (read.codePoints().anyMatch(c -> c >= Character.MIN_SURROGATE && c <= Character.MAX_SURROGATE)) {
+    if (read.codePoints().anyMatch(c -> Character.getType(c) == Character.SURROGATE)) {
       throw new IllegalArgumentException("lone surrogate");
     }
     return read;
