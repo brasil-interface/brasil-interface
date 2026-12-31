@@ -5,6 +5,9 @@ SHELL := bash
 .SHELLFLAGS := -euo pipefail -c
 
 ROOT := $(abspath ../..)
+# Address-space limit (KiB, ulimit -v) of each process of the mutant runs: 3 GiB. A test process needs less than 1.5 GiB. A
+# mutant that eats memory without end gets a MemoryError, so its test fails and it is killed, not the whole runner.
+MEMORY_KIB := 3145728
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -33,9 +36,9 @@ test: tls-cert ## Unit tests and every conformance case in process, 100% line an
 	cd apis && uv run --locked coverage report
 
 mutation: tls-cert ## mutmut over src/ of core and apis (nightly); writes mutation.json {"killed", "total"} summed over both for the ratchet
-	uv run --locked mutmut run
+	ulimit -v $(MEMORY_KIB); uv run --locked mutmut run
 	uv run --locked mutmut export-cicd-stats
-	cd apis && uv run --locked mutmut run
+	ulimit -v $(MEMORY_KIB); cd apis && uv run --locked mutmut run
 	cd apis && uv run --locked mutmut export-cicd-stats
 	jq -s '{killed: map(.killed + .timeout) | add, total: map(.total - .skipped) | add}' mutants/mutmut-cicd-stats.json apis/mutants/mutmut-cicd-stats.json > mutation.json
 

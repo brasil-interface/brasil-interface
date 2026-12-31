@@ -33,11 +33,16 @@ test: ## xUnit and every conformance case in process, 100% line and branch cover
 	dotnet test $(TESTS) -c Release --no-restore -p:CollectCoverage=true
 	dotnet test $(APIS_TESTS) -c Release --no-restore -p:CollectCoverage=true
 
-mutation: ## Stryker.NET over src/ and apis/src (nightly); writes mutation.json {"killed", "total"} summed over both for the ratchet
+# SHARD=k/2 (the workflow runs one job per part): 0/2 mutates only the core, 1/2 only apis; with no SHARD, both.
+STRYKER = $(if $(SHARD),$(or $(STRYKER_$(subst /,of,$(SHARD))),$(error SHARD is 0/2 or 1/2, not $(SHARD))),$(STRYKER_0of2) $(STRYKER_1of2))
+STRYKER_0of2 := stryker-config
+STRYKER_1of2 := stryker-apis-config
+
+mutation: ## Stryker.NET over src/ and apis/src (nightly); writes mutation.json {"killed", "total"} summed over both (of SHARD) for the ratchet
 	dotnet tool restore
-	dotnet stryker --config-file stryker-config.json --output reports/mutation
-	dotnet stryker --config-file stryker-apis-config.json --output reports/mutation-apis
-	python3 -I -c 'import glob, json; m = [x for p in ("reports/mutation", "reports/mutation-apis") for r in [json.load(open(glob.glob(p + "/**/mutation-report.json", recursive=True)[0]))] for f in r["files"].values() for x in f["mutants"] if x["status"] not in ("Ignored", "CompileError")]; json.dump({"killed": sum(x["status"] in ("Killed", "Timeout") for x in m), "total": len(m)}, open("mutation.json", "w"))'
+	rm -rf reports
+	for config in $(STRYKER); do dotnet stryker --config-file $$config.json --output reports/$$config; done
+	python3 -I -c 'import glob, json; m = [x for p in "$(STRYKER)".split() for r in [json.load(open(glob.glob(f"reports/{p}/**/mutation-report.json", recursive=True)[0]))] for f in r["files"].values() for x in f["mutants"] if x["status"] not in ("Ignored", "CompileError")]; json.dump({"killed": sum(x["status"] in ("Killed", "Timeout") for x in m), "total": len(m)}, open("mutation.json", "w"))'
 
 conformance: ## Shared runner (every case) for core and apis, then fresh-oracle fuzz
 	dotnet build $(EVAL) -c Release --no-restore -warnaserror

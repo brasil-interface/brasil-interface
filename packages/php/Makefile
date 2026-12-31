@@ -5,9 +5,10 @@ SHELL := bash
 
 ROOT := ../..
 BIN := ./vendor/bin
-# Address-space limit (KiB, ulimit -v) of each PHP process of the coverage and the mutant runs: 3 GiB. Set by the
+# Address-space limit (KiB, ulimit -v) of each PHP process of the coverage and the mutant runs: 6 GiB, because Infection
+# itself needs about 3 GiB to load the coverage of every test (a mutant also has PHP's memory_limit). Set by the
 # recipes below, so a test that sets its own memory_limit still stops. A mutant that hits it fails its test (bin/mutant-limit.php).
-MEMORY_KIB := 3145728
+MEMORY_KIB := 6291456
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
