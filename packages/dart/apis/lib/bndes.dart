@@ -15,7 +15,7 @@ export 'package:brasil_interface_apis/src/errors.dart'
     show BrasilInterfaceApiException, ErrorKind;
 
 /// Search parameters for BNDES CKAN datasets (`bndes.R1`).
-final class DatasetSearchQuery {
+final class BndesDatasetSearchQuery {
   /// Creates search parameters.
   const new({required this.query, this.page});
 
@@ -27,7 +27,7 @@ final class DatasetSearchQuery {
 }
 
 /// One dataset summary returned by [searchDatasets] (`bndes.R4`).
-final class DatasetSummary {
+final class BndesDatasetSummary {
   /// Creates a summary.
   const new({
     required this.id,
@@ -66,19 +66,19 @@ final class DatasetSummary {
 }
 
 /// One page of dataset search results (`bndes.R4`).
-final class DatasetPage {
+final class BndesDatasetPage {
   /// Creates a page.
   const new({required this.items, required this.hasMore});
 
   /// Datasets on this page.
-  final List<DatasetSummary> items;
+  final List<BndesDatasetSummary> items;
 
   /// Whether more results follow this page.
   final bool hasMore;
 }
 
-/// One resource attached to a [Dataset] (`bndes.R5`).
-final class DatasetResource {
+/// One resource attached to a [BndesDataset] (`bndes.R5`).
+final class BndesDatasetResource {
   /// Creates a resource.
   const new({
     required this.id,
@@ -113,7 +113,7 @@ final class DatasetResource {
 }
 
 /// Full dataset metadata returned by [getDataset] (`bndes.R5`).
-final class Dataset {
+final class BndesDataset {
   /// Creates a dataset.
   const new({
     required this.id,
@@ -156,7 +156,7 @@ final class Dataset {
   final List<String> tags;
 
   /// Attached resources.
-  final List<DatasetResource> resources;
+  final List<BndesDatasetResource> resources;
 }
 
 const String _baseUrl = 'https://dadosabertos.bndes.gov.br';
@@ -217,9 +217,9 @@ String? _optLink(Item item, String key) {
 String? _orgTitle(String fn, Item item, String numberKey) =>
     item.optItem('organization')?.text('title');
 
-DatasetSummary _summaryOf(String fn, Object? raw, String numberKey) {
+BndesDatasetSummary _summaryOf(String fn, Object? raw, String numberKey) {
   final item = Item(fn, raw, numberKey);
-  return DatasetSummary(
+  return BndesDatasetSummary(
     id: item.text('id'),
     name: item.text('name'),
     title: item.text('title'),
@@ -231,9 +231,9 @@ DatasetSummary _summaryOf(String fn, Object? raw, String numberKey) {
   );
 }
 
-DatasetResource _resourceOf(String fn, Object? raw, String numberKey) {
+BndesDatasetResource _resourceOf(String fn, Object? raw, String numberKey) {
   final item = Item(fn, raw, numberKey);
-  return DatasetResource(
+  return BndesDatasetResource(
     id: item.text('id'),
     name: item.text('name'),
     format: item.text('format'),
@@ -245,8 +245,8 @@ DatasetResource _resourceOf(String fn, Object? raw, String numberKey) {
 }
 
 /// Search public datasets in the BNDES CKAN v3 catalog (20 per page).
-Future<DatasetPage> searchDatasets(
-  DatasetSearchQuery query, {
+Future<BndesDatasetPage> searchDatasets(
+  BndesDatasetSearchQuery query, {
   String? baseUrl,
   Duration timeout = const Duration(seconds: 10),
   String? userAgent,
@@ -275,12 +275,12 @@ Future<DatasetPage> searchDatasets(
     for (final raw in result.array('results'))
       _summaryOf(fn, raw, client.numberKey),
   ];
-  return DatasetPage(items: items, hasMore: start + items.length < count);
+  return BndesDatasetPage(items: items, hasMore: start + items.length < count);
 }
 
 /// Fetch metadata and resources for a BNDES dataset by slug or UUID
 /// (`null` on HTTP 404).
-Future<Dataset?> getDataset(
+Future<BndesDataset?> getDataset(
   String name, {
   String? baseUrl,
   Duration timeout = const Duration(seconds: 10),
@@ -310,7 +310,7 @@ Future<Dataset?> getDataset(
     for (final raw in result.array('resources'))
       _resourceOf(fn, raw, client.numberKey),
   ];
-  return Dataset(
+  return BndesDataset(
     id: result.text('id'),
     name: result.text('name'),
     title: result.text('title'),

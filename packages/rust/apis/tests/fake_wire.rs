@@ -217,7 +217,7 @@ fn a_zero_timeout_is_refused_before_the_arguments() {
         timeout: Some(Duration::ZERO),
         ..ClientOptions::default()
     };
-    let query = bndes::DatasetSearchQuery {
+    let query = bndes::BndesDatasetSearchQuery {
         query: String::new(),
         page: None,
     };

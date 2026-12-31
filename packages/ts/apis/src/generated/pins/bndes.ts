@@ -3,16 +3,19 @@ import * as bndes from "../../domains/bndes.js";
 import type { ClientOptions } from "../../http.js";
 
 type PinBndesSearchDatasets = (
-  query: bndes.DatasetSearchQuery,
+  query: bndes.BndesDatasetSearchQuery,
   options?: ClientOptions,
-) => Promise<bndes.DatasetPage>;
+) => Promise<bndes.BndesDatasetPage>;
 export const pinBndesSearchDatasets: PinBndesSearchDatasets = bndes.searchDatasets;
 export const optsBndesSearchDatasets: ClientOptions = {
   baseUrl: "https://dadosabertos.bndes.gov.br",
   timeout: 10_000,
   userAgent: "brasil-interface/<version>",
 };
-type PinBndesGetDataset = (name: string, options?: ClientOptions) => Promise<bndes.Dataset | null>;
+type PinBndesGetDataset = (
+  name: string,
+  options?: ClientOptions,
+) => Promise<bndes.BndesDataset | null>;
 export const pinBndesGetDataset: PinBndesGetDataset = bndes.getDataset;
 export const optsBndesGetDataset: ClientOptions = {
   baseUrl: "https://dadosabertos.bndes.gov.br",

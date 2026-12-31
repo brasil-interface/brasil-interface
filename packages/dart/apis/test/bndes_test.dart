@@ -39,7 +39,7 @@ void main() {
       },
     });
     final page = await bndes.searchDatasets(
-      const bndes.DatasetSearchQuery(query: 'a b'),
+      const bndes.BndesDatasetSearchQuery(query: 'a b'),
       baseUrl: baseUrl,
     );
     expect(page.hasMore, isTrue);
@@ -49,7 +49,7 @@ void main() {
     body = '{}';
     await expectLater(
       bndes.searchDatasets(
-        const bndes.DatasetSearchQuery(query: 'a'),
+        const bndes.BndesDatasetSearchQuery(query: 'a'),
         baseUrl: baseUrl,
       ),
       throwsA(isA<bndes.BrasilInterfaceApiException>()),
@@ -58,7 +58,7 @@ void main() {
 
     await expectLater(
       bndes.searchDatasets(
-        const bndes.DatasetSearchQuery(query: 'bad\uD800'),
+        const bndes.BndesDatasetSearchQuery(query: 'bad\uD800'),
         baseUrl: baseUrl,
       ),
       throwsA(isA<bndes.BrasilInterfaceApiException>()),

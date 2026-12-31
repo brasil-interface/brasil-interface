@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace BrasilInterface\Apis;
 
 /** Full dataset metadata returned by Bndes::getDataset (bndes.R5). */
-final readonly class Dataset
+final readonly class BndesDataset
 {
     /**
      * @param list<string> $tags
-     * @param list<DatasetResource> $resources
+     * @param list<BndesDatasetResource> $resources
      */
     public function __construct(
         public string $id,

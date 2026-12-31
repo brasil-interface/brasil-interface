@@ -6,7 +6,7 @@ use std::net::TcpListener;
 use std::thread;
 
 use brasil_interface_apis::bndes::{
-    DatasetSearchQuery, get_dataset, get_dataset_with, search_datasets, search_datasets_with,
+    BndesDatasetSearchQuery, get_dataset, get_dataset_with, search_datasets, search_datasets_with,
 };
 use brasil_interface_apis::{ApiErrorKind, ClientOptions};
 
@@ -87,7 +87,7 @@ fn search_happy_and_malformed_shapes() -> TestResult {
         ),
     ];
     let (base, handle) = serve(replies)?;
-    let bad_page = DatasetSearchQuery {
+    let bad_page = BndesDatasetSearchQuery {
         query: "ok".to_owned(),
         page: Some(0),
     };
@@ -95,7 +95,7 @@ fn search_happy_and_malformed_shapes() -> TestResult {
         search_datasets(&bad_page).err().map(|e| e.kind),
         Some(ApiErrorKind::InvalidArgument)
     );
-    let query = DatasetSearchQuery {
+    let query = BndesDatasetSearchQuery {
         query: "ação b".to_owned(),
         page: None,
     };

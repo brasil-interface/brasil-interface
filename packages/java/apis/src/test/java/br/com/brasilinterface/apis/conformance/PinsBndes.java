@@ -12,11 +12,11 @@ import java.util.function.Function;
 final class PinsBndes {
   private PinsBndes() {}
 
-  static final Function<Bndes.DatasetSearchQuery, Bndes.DatasetPage> BNDES_SEARCH_DATASETS =
-      Bndes::searchDatasets;
-  static final BiFunction<Bndes.DatasetSearchQuery, ClientOptions, Bndes.DatasetPage>
+  static final Function<Bndes.BndesDatasetSearchQuery, Bndes.BndesDatasetPage>
+      BNDES_SEARCH_DATASETS = Bndes::searchDatasets;
+  static final BiFunction<Bndes.BndesDatasetSearchQuery, ClientOptions, Bndes.BndesDatasetPage>
       BNDES_SEARCH_DATASETS_WITH_OPTIONS = Bndes::searchDatasets;
-  static final Function<String, Optional<Bndes.Dataset>> BNDES_GET_DATASET = Bndes::getDataset;
-  static final BiFunction<String, ClientOptions, Optional<Bndes.Dataset>>
+  static final Function<String, Optional<Bndes.BndesDataset>> BNDES_GET_DATASET = Bndes::getDataset;
+  static final BiFunction<String, ClientOptions, Optional<Bndes.BndesDataset>>
       BNDES_GET_DATASET_WITH_OPTIONS = Bndes::getDataset;
 }
