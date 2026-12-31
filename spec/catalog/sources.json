@@ -1087,7 +1087,7 @@
    "tier": 2,
    "status": "read",
    "url": "https://dfe-portal.svrs.rs.gov.br/DFE/TabelaClassificacaoTributaria",
-   "note": "Portal page snapshot, fetched 2026-12-31: 18 CST codes and 182 cClassTrib codes read. The page states no Informe Técnico version. No licence statement. The Informe is svrs-informe-tecnico (not archived)."
+   "note": "Portal page snapshot, fetched 2026-12-31: 18 CST codes and 182 cClassTrib codes read. The page states no Informe Técnico version. No licence statement. The Informe is svrs-informe-tecnico; its spreadsheet is not archived."
   },
   {
    "id": "unicode-uax15",
@@ -1258,7 +1258,7 @@
    "tier": 1,
    "status": "read",
    "url": "https://www.reformatributaria.com/wp-content/uploads/2026/10/IT-2025.002-v.1.71-Tabelas-de-Classificacao-do-IBS-e-da-CBS.pdf",
-   "note": "v1.71, October 2026, read 2026-12-22 from a third-party host (reformatributaria.com), not the SVRS or Portal Nacional site. The Informe gives the SVRS table pages as the official location. Its changelog lists the cClassTrib codes created in v1.70 (000006, 200055, 200056, 400003, 400004, 550026 to 550029) and the indDIR change in v1.71 (410003, 410999). The tables are in a spreadsheet, not in the PDF. The archived SVRS page contains every v1.70 code and nine that it dates 2026-12-01, so it is later than v1.71."
+   "note": "v1.71, October 2026, read 2026-12-22 from a third-party host (reformatributaria.com), not the SVRS or Portal Nacional site. The Informe gives the SVRS table pages as the official location. Its changelog lists the cClassTrib codes created in v1.70 (000006, 200055, 200056, 400003, 400004, 550026 to 550029) and the indDIR change in v1.71 (410003, 410999). The tables are in a spreadsheet, not in the PDF. The archived SVRS page contains every v1.70 code and nine new codes, dated 2026-12-01, so it is later than v1.71."
   },
   {
    "id": "cc-by-nd-3.0",
