@@ -15,7 +15,7 @@ final readonly class Item
     /** The largest integer a JSON number can carry and still be exact (2^53 - 1). */
     private const MAX_SAFE = 9007199254740991;
 
-    /** @param ?string $numberKey the key that marks a number as text in this reply (Http::getJson); null for none */
+    /** @param ?string $numberKey what a number starts with, as text, in this reply (Http::getJson); null for none */
     public function __construct(
         public string $fn,
         private mixed $value,
@@ -111,18 +111,10 @@ final readonly class Item
         return \str_contains($text, '.') ? \rtrim(\rtrim($text, '0'), '.') : $text;
     }
 
-    /**
-     * The text of a number that keeps its text (Http::numbersAsText), or null for any other value. Only an object whose
-     * one key is this reply's number key, with a string, is a number.
-     */
+    /** The text of a number that keeps its text (Http::numbersAsText), or null for any other value. */
     private function numberText(mixed $value): ?string
     {
-        if (!$value instanceof \stdClass || $this->numberKey === null) {
-            return null;
-        }
-        $fields = \get_object_vars($value);
-
-        return \count($fields) === 1 && \is_string($fields[$this->numberKey] ?? null) ? $fields[$this->numberKey] : null;
+        return $this->numberKey === null ? null : Http::numberText($value, $this->numberKey);
     }
 
     /** One field of an object. A key the reply does not have, or a value that is not an object, is upstream (C-ERR-2). */
@@ -137,7 +129,7 @@ final readonly class Item
 
     private function textOf(mixed $value): string
     {
-        if (!\is_string($value)) {
+        if (!\is_string($value) || $this->numberText($value) !== null) {
             throw Http::upstream($this->fn, 'the reply has an unknown shape');
         }
 

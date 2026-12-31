@@ -217,12 +217,19 @@ final class Http
     }
 
     /**
-     * The body with each JSON number written as {"<$key>": "<its text>"}, so json_decode keeps the digits of 0.0000001
-     * and of 1e-3 (brasilApi.R18). $key is random per call, so a reply cannot send a number. Null when PCRE fails.
+     * The body with each JSON number written as the text "<$key><its text>", so json_decode keeps the digits of 0.0000001
+     * and of 1e-3 (brasilApi.R18). $key is random per call and never sent, so a text of the reply does not start with it.
+     * One text costs far less memory than an object for each number. Null when PCRE fails.
      */
     public static function numbersAsText(string $body, string $key): ?string
     {
-        return self::mapNumbers($body, static fn(string $number): string => '{"' . $key . '":"' . $number . '"}');
+        return self::mapNumbers($body, static fn(string $number): string => '"' . $key . $number . '"');
+    }
+
+    /** The text of a number that `numbersAsText` wrote, or null for any other value, a text of the reply included. */
+    public static function numberText(mixed $value, string $key): ?string
+    {
+        return \is_string($value) && \str_starts_with($value, $key) ? \substr($value, \strlen($key)) : null;
     }
 
     /**
@@ -246,7 +253,8 @@ final class Http
      */
     private static function mapNumbers(string $body, \Closure $write): ?string
     {
-        // A digit after the token means a bad number such as -01: it stays as sent, so json_decode refuses it.
+        // A digit after the token means a bad number such as -01, and a colon means a number as a key: both stay as sent,
+        // so json_decode refuses them. No match starts inside a run of digits: each would read the space after it again.
         // The unrolled pattern keeps the JIT stack flat on long strings. Escape-heavy bodies need more backtracking:
         // the limit is raised here only, and restored after. A host limit of -1 (none) or above that is kept.
         $limit = \ini_get('pcre.backtrack_limit');
@@ -256,7 +264,7 @@ final class Http
         }
         try {
             return \preg_replace_callback(
-                '/"[^"\\\\]*+(?:\\\\.[^"\\\\]*+)*+"?|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?(?![0-9])/',
+                '/"[^"\\\\]*+(?:\\\\.[^"\\\\]*+)*+"?|-?(?<![0-9])(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?(?![0-9]|[ \t\r\n]*+:)/',
                 static fn(array $m): string => $m[0][0] === '"' ? $m[0] : $write($m[0]),
                 $body,
             );
