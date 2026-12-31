@@ -24,14 +24,16 @@ The root package is `brasilinterfaceapis`; the examples import it as `apis`. Eve
 ```go
 page, err := receivedinvoice.ListSince(ctx, &receivedinvoice.ListSinceRequest{
 	Company: receivedinvoice.Company{
-		CertificatePem: receivedinvoice.Secret(certificate), // the text of cert.pem
-		PrivateKeyPem:  receivedinvoice.Secret(key),         // the text of key.pem
-		TaxId:          "12ABC34501DE35",
+		CertificatePem: receivedinvoice.NewSecret(certificate), // the text of cert.pem
+		PrivateKeyPem:  receivedinvoice.NewSecret(key),         // the text of key.pem
+		TaxId:          receivedinvoice.NewSecret("12ABC34501DE35"),
 	},
 	AfterNsu: &last, // the LastNsu of the page before; nil starts from 0
 })
 ```
 
 **`key.pem` is a secret and is not encrypted:** keep it readable only by the user that runs your program (`chmod 600 key.pem`) or in a secret store, and never commit it to a repository. The library keeps it in memory and writes it to no file. It retries nothing and uses no proxy, and `apis.WithBaseUrl` is only for a fake server on 127.0.0.1, with `receivedinvoice.WithServerCaPem`.
+
+A server may ask for the certificate only after it reads the address. Go answers that in TLS 1.2, once per connection. In TLS 1.3 it cannot, and the call fails with `network`.
 
 The one dependency outside the standard library is `github.com/go-jose/go-jose/v4`, which checks the gov.br login token. `brasilinterfaceapis.SpecVersion` is the spec version this module implements. Its tests run against a local replay server and `httptest` servers, and never reach a live service.

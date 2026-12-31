@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/ecdsa"
 	"crypto/x509"
+	"encoding/gob"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -73,6 +74,26 @@ func TestARequestShowsNothingSecret(t *testing.T) { // receivedInvoice.R10
 			wantHidden(t, fmt.Sprintf(verb, request))
 			wantHidden(t, fmt.Sprintf("%v "+verb, request, &request))
 		}
+		// fmt asks no type how to show itself for these two, and gob takes only what it can read back.
+		for _, verb := range []string{"%p", "%w"} {
+			wantNoSecret(t, fmt.Sprintf(verb, request))
+			wantNoSecret(t, fmt.Errorf(verb, request).Error())
+		}
+		var kept bytes.Buffer
+		if err := gob.NewEncoder(&kept).Encode(request); err == nil {
+			t.Errorf("gob took %T", request)
+		}
+		wantNoSecret(t, kept.String())
+	}
+}
+
+// The zero value of a Secret is an empty text, so an empty request is refused and nothing is sent.
+func TestAnEmptyRequestIsRefused(t *testing.T) {
+	t.Parallel()
+	_, err := receivedinvoice.ListSince(t.Context(), &receivedinvoice.ListSinceRequest{})
+	var failure *apis.Error
+	if !errors.As(err, &failure) || failure.Kind != apis.KindInvalidArgument || failure.Field != "certificatePem" {
+		t.Errorf("error = %v", err)
 	}
 }
 

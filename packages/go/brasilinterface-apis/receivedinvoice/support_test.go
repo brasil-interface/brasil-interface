@@ -168,9 +168,9 @@ func (f fields) plain(name string) string {
 
 func (f fields) company() receivedinvoice.Company {
 	return receivedinvoice.Company{
-		CertificatePem: receivedinvoice.Secret(f.plain(certificateName)),
-		PrivateKeyPem:  receivedinvoice.Secret(f.plain(keyName)),
-		TaxId:          receivedinvoice.Secret(f.plain("taxId")),
+		CertificatePem: receivedinvoice.NewSecret(f.plain(certificateName)),
+		PrivateKeyPem:  receivedinvoice.NewSecret(f.plain(keyName)),
+		TaxId:          receivedinvoice.NewSecret(f.plain("taxId")),
 		Environment:    receivedinvoice.Environment(f.plain("environment")),
 		StateCode:      f.text("stateCode"),
 	}

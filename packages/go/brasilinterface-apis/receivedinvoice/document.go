@@ -20,6 +20,10 @@ const (
 	nfe         = scheme + "//www.portalfiscal.inf.br/nfe"
 	maxDocument = 1 << 20 // bytes after gzip (receivedInvoice.R4)
 	xmlSpaces   = " \t\r\n"
+
+	// The most "<" that are read (receivedInvoice.R5).
+	maxReplyTags    = 1000
+	maxDocumentTags = 150_000
 )
 
 // Names the documents and the reply share.
@@ -51,7 +55,7 @@ func documentOf(zipped *xmltree.Element) Document {
 		return document
 	}
 	document.XML = &text
-	root, ok := xmltree.Parse(text)
+	root, ok := xmltree.Parse(text, maxDocumentTags)
 	if !ok {
 		return document
 	}

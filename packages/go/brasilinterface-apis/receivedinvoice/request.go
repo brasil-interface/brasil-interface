@@ -2,28 +2,41 @@ package receivedinvoice
 
 import (
 	"fmt"
-	"log/slog"
 
 	apis "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis"
 )
 
 const hidden = "[hidden]"
 
-// Secret is a text that fmt, slog and encoding/json hide, on its own or in a request (receivedInvoice.R10). Convert
-// with Secret(text) and string(secret). The verbs %p and %w, which do not fit a text, show it.
-type Secret string
+// Secret is a text that fmt, slog and encoding/json hide, on its own or in a request (receivedInvoice.R10). Make one
+// with NewSecret. encoding/gob refuses it. The zero value is an empty text.
+type Secret struct {
+	// A pointer: fmt does not call Format for %p and %w, and shows the fields, where a pointer is an address.
+	text *string
+}
+
+// NewSecret hides a text.
+func NewSecret(text string) Secret {
+	return Secret{&text}
+}
+
+func (s Secret) reveal() string {
+	if s.text == nil {
+		return ""
+	}
+	return *s.text
+}
+
+func (s Secret) pem() []byte {
+	return []byte(withoutMark(s.reveal()))
+}
 
 // Format prints a fixed text for every verb.
 func (Secret) Format(f fmt.State, _ rune) {
 	_, _ = f.Write([]byte(hidden))
 }
 
-// LogValue is a fixed text for slog.
-func (Secret) LogValue() slog.Value {
-	return slog.StringValue(hidden)
-}
-
-// MarshalText is a fixed text for encoding/json, which the JSON handler of slog uses for a whole request.
+// MarshalText is a fixed text for encoding/json, and for the handlers of slog.
 func (Secret) MarshalText() ([]byte, error) {
 	return []byte(hidden), nil
 }

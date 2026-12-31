@@ -236,7 +236,7 @@ func check(q *query, company *Company) (*call, error) {
 	if err := checkPems(q.function, company); err != nil {
 		return nil, err
 	}
-	taxId, err := taxIdOf(q.function, string(company.TaxId))
+	taxId, err := taxIdOf(q.function, company.TaxId.reveal())
 	if err != nil {
 		return nil, err
 	}
@@ -297,11 +297,11 @@ func badAddress(function, field, message string) error {
 
 // checkPems checks that the certificate and the key can be read (receivedInvoice.R2).
 func checkPems(function string, company *Company) error {
-	if _, err := certificatesOf(string(company.CertificatePem)); err != nil {
+	if _, err := certificatesOf(company.CertificatePem.reveal()); err != nil {
 		return client.Refuse(function, apis.KindInvalidArgument, certificateField, ruleCertificate,
 			"certificatePem must be certificates in PEM")
 	}
-	if checkKey(string(company.PrivateKeyPem)) != nil {
+	if checkKey(company.PrivateKeyPem.reveal()) != nil {
 		return client.Refuse(function, apis.KindInvalidArgument, keyField, ruleCertificate,
 			"privateKeyPem must be a key in PEM, not encrypted")
 	}
