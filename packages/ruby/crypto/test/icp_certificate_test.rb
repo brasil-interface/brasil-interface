@@ -123,6 +123,27 @@ class IcpCertificateTest < Minitest::Test
     assert_empty(doc["noHolder"].each_value.filter_map { |pem| inspect.call(pem)&.cpf })
   end
 
+  # A Thread and a Fiber have a small stack, and SystemStackError is not a StandardError.
+  def test_deep_nesting_gives_invalid_input_or_a_result
+    doc = JSON.parse(File.read(File.expand_path("../../../../spec/domains/icpCertificate/nested.json", __dir__)))
+    inspect = lambda do |leaf, cas, root = doc["root"]|
+      BrasilInterface::Crypto::IcpCertificate.inspect_certificate(
+        leaf, intermediates_pem: cas, roots_pem: [root], now: doc["now"]
+      )
+    rescue BrasilInterface::Crypto::Error => e
+      e.kind
+    end
+    run = lambda do
+      doc["certificates"].map { |id, pem| [id, inspect.call(pem, [doc["ca"]])] } +
+        doc["intermediates"].map { |id, pem| ["CA #{id}", inspect.call(doc["leaf"], [pem, doc["ca"]])] } +
+        [["root", inspect.call(doc["leaf"], [doc["ca"]], doc["nestedRoot"])]]
+    end
+    (Thread.new(&run).value + Fiber.new(&run).resume).each do |id, got|
+      assert(got == :invalid_input || got.is_a?(BrasilInterface::Crypto::IcpCertificate::Info), id)
+      assert got.chain_valid, id if id.start_with?("CA ") # it is left out, and the good copy next to it is used
+    end
+  end
+
   def test_the_roots_of_the_package_pass
     BrasilInterface::Crypto::Roots::DEFAULT_PEM.each do |root|
       assert BrasilInterface::Crypto::IcpCertificate.inspect_certificate(root, now: "2026-06-01").chain_valid

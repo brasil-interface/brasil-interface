@@ -41,6 +41,7 @@ class IcpCertificateSharedCasesTest < Minitest::Test
     ]
 
     assert_equal expected, got
+    assert_equal want["purposes"], info.purposes if want.key?("purposes")
     # A list holds the reasons the rule allows (icpCertificate.R3).
     assert_includes [want["failureReason"]].flatten, info.failure_reason
   end

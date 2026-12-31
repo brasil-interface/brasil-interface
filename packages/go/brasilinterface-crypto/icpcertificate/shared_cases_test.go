@@ -21,13 +21,14 @@ type sharedCaseFile struct {
 		} `json:"options"`
 		Expect struct {
 			Returns *struct {
-				Kind          string  `json:"kind"`
-				Cpf           *string `json:"cpf"`
-				Cnpj          *string `json:"cnpj"`
-				ChainValid    bool    `json:"chainValid"`
-				Revocation    string  `json:"revocation"`
-				Status        string  `json:"status"`
-				FailureReason reasons `json:"failureReason"`
+				Kind          string   `json:"kind"`
+				Cpf           *string  `json:"cpf"`
+				Cnpj          *string  `json:"cnpj"`
+				ChainValid    bool     `json:"chainValid"`
+				Revocation    string   `json:"revocation"`
+				Status        string   `json:"status"`
+				Purposes      []string `json:"purposes"`
+				FailureReason reasons  `json:"failureReason"`
 			} `json:"returns"`
 			Error *struct {
 				Kind string `json:"kind"`
@@ -88,6 +89,9 @@ func TestSharedCases(t *testing.T) {
 				info.ChainValid != want.ChainValid || info.Status != want.Status ||
 				info.Revocation != want.Revocation || !slices.Contains(want.FailureReason, info.FailureReason) {
 				t.Fatalf("got %+v, want %+v", info, want)
+			}
+			if want.Purposes != nil && !slices.Equal(want.Purposes, info.Purposes) {
+				t.Fatalf("got purposes %v, want %v", info.Purposes, want.Purposes)
 			}
 		})
 	}

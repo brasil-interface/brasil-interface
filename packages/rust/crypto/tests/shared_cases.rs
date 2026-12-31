@@ -50,6 +50,8 @@ fn check(tc: &Value) -> Result<(), String> {
                 && info.chain_valid == want["chainValid"]
                 && info.revocation == want["revocation"]
                 && info.status == want["status"]
+                && (want["purposes"].is_null()
+                    || want["purposes"] == serde_json::json!(info.purposes))
                 && reasons.contains(&info.failure_reason.as_deref())
         }
         _ => false,

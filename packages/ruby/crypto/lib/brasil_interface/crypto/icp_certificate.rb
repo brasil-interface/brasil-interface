@@ -86,7 +86,9 @@ module BrasilInterface
 
         cert = IcpAttributes.read_pem(cert_pem)
         [cert, build_info(cert), Algorithms.allowed?(cert)]
-      rescue # OpenSSL reads a field, a bad date for example, only when it is asked for
+      # OpenSSL reads a field, a bad date for example, only when it is asked for. Deep nesting ends the small stack of a
+      # Thread or a Fiber.
+      rescue StandardError, SystemStackError
         raise Error.new(
           kind: :invalid_input, function: "icpCertificate.inspect",
           message: "invalid PEM certificate", rule: "icpCertificate.R1"
@@ -95,7 +97,7 @@ module BrasilInterface
 
       def precheck_leaf(cert, info, allowed, check_time, purpose)
         return "weak_algorithm" unless allowed
-        return "wrong_purpose" unless IcpAttributes.matches_purpose?(info.purposes, purpose)
+        return "wrong_purpose" unless IcpAttributes.matches_purpose?(cert, info.purposes, purpose)
         return "not_yet_valid" if check_time < cert.not_before
         return "expired" if check_time > cert.not_after
 
@@ -114,7 +116,7 @@ module BrasilInterface
         return map_store_error(ctx.error) unless ctx.verify
 
         check_built_chain(ctx.chain || [], cert, roots)
-      rescue OpenSSL::OpenSSLError
+      rescue OpenSSL::OpenSSLError, SystemStackError
         "invalid_chain"
       end
 

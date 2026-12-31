@@ -182,8 +182,10 @@ def _read_pem(pem: str) -> x509.Certificate:
     block = pem[pem.index("-----BEGIN ") :]
     if not block.startswith(PEM_BEGIN):
         raise ValueError("the first PEM block is not a certificate")
-    end = block.index(PEM_END) + len(PEM_END)
-    return x509.load_pem_x509_certificate(block[:end].encode("ascii"))
+    block = block[: block.index(PEM_END) + len(PEM_END)]
+    if block.rindex("-----BEGIN ") != 0:
+        raise ValueError("a PEM block inside another one")
+    return x509.load_pem_x509_certificate(block.encode("ascii"))
 
 
 def _to_asn1(cert: x509.Certificate) -> asn1_x509.Certificate:
@@ -249,7 +251,7 @@ def _precheck(
 ) -> str | None:
     if not allowed:
         return "weak_algorithm"
-    if not _matches_purpose(info.purposes, purpose):
+    if not _matches_purpose(cert, info.purposes, purpose):
         return "wrong_purpose"
     if check_time < cert.not_valid_before_utc:
         return "not_yet_valid"
@@ -313,12 +315,26 @@ def _verify_chain(
     return None
 
 
-def _matches_purpose(purposes: list[str], purpose: str) -> bool:
+def _matches_purpose(cert: x509.Certificate, purposes: list[str], purpose: str) -> bool:
     if purpose == "signing":
-        return "digitalSignature" in purposes or "contentCommitment" in purposes
+        return (
+            "digitalSignature" in purposes or "contentCommitment" in purposes
+        ) and not _is_ca_or_website(cert)
     if purpose == "clientAuth":
         return "digitalSignature" in purposes and "clientAuth" in purposes
     return True
+
+
+def _is_ca_or_website(cert: x509.Certificate) -> bool:
+    """Tell the certificates that icpCertificate.R5 keeps out of signing."""
+    return any(
+        (isinstance(ext.value, x509.BasicConstraints) and ext.value.ca)
+        or (
+            isinstance(ext.value, x509.ExtendedKeyUsage)
+            and ExtendedKeyUsageOID.SERVER_AUTH in ext.value
+        )
+        for ext in cert.extensions
+    )
 
 
 def _extract_purposes(cert: x509.Certificate) -> list[str]:

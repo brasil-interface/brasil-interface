@@ -56,6 +56,7 @@ public final class IcpCertificate {
   private static final String OID_ICP_CPF = "2.16.76.1.3.1";
   private static final String OID_ICP_CNPJ = "2.16.76.1.3.3";
   private static final String OID_ICP_CPF_RESP = "2.16.76.1.3.4";
+  private static final String OID_SERVER_AUTH = "1.3.6.1.5.5.7.3.1";
   private static final String OID_CLIENT_AUTH = "1.3.6.1.5.5.7.3.2";
   /** icpCertificate.R3: the most CA certificates allowed between the certificate and the root. */
   private static final int MAX_CHAIN_CAS = 3;
@@ -186,7 +187,9 @@ public final class IcpCertificate {
   private static X509Certificate readPem(String pem) throws CertificateException {
     int start = pem == null || pem.length() > MAX_PEM_CHARS ? -1 : pem.indexOf("-----BEGIN ");
     int end = start < 0 ? -1 : pem.indexOf(PEM_END, start);
-    if (end < 0 || !pem.startsWith(PEM_BEGIN, start)) throw new CertificateException("no PEM certificate");
+    if (end < 0 || !pem.startsWith(PEM_BEGIN, start) || pem.lastIndexOf("-----BEGIN ", end) != start) {
+      throw new CertificateException("no PEM certificate");
+    }
     byte[] block = pem.substring(start, end + PEM_END.length()).getBytes(StandardCharsets.UTF_8);
     return (X509Certificate) CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(block));
   }
@@ -198,6 +201,7 @@ public final class IcpCertificate {
   private static String precheck(X509Certificate cert, Info info, boolean allowed, Instant now, Purpose purpose) {
     if (!allowed) return "weak_algorithm";
     if (!matchesPurpose(info.purposes(), purpose)) return "wrong_purpose";
+    if (purpose == Purpose.SIGNING && isCaOrWebsite(cert)) return "wrong_purpose";
     if (now.isBefore(cert.getNotBefore().toInstant())) return "not_yet_valid";
     if (now.isAfter(cert.getNotAfter().toInstant())) return "expired";
     return null;
@@ -352,6 +356,16 @@ public final class IcpCertificate {
       case SIGNING -> purposes.contains("digitalSignature") || purposes.contains("contentCommitment");
       case CLIENT_AUTH -> purposes.contains("digitalSignature") && purposes.contains("clientAuth");
     };
+  }
+
+  /** The certificates that icpCertificate.R5 keeps out of signing. */
+  private static boolean isCaOrWebsite(X509Certificate cert) {
+    try {
+      List<String> eku = cert.getExtendedKeyUsage();
+      return cert.getBasicConstraints() >= 0 || (eku != null && eku.contains(OID_SERVER_AUTH));
+    } catch (CertificateException unreadable) {
+      return true;
+    }
   }
 
   private static List<String> extractPurposes(X509Certificate cert) {

@@ -15,6 +15,8 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
   @oid_san {2, 5, 29, 17}
   @oid_ku {2, 5, 29, 15}
   @oid_eku {2, 5, 29, 37}
+  @oid_basic_constraints {2, 5, 29, 19}
+  @oid_server_auth {1, 3, 6, 1, 5, 5, 7, 3, 1}
   @oid_client_auth {1, 3, 6, 1, 5, 5, 7, 3, 2}
   @oid_icp_cpf {2, 16, 76, 1, 3, 1}
   @oid_icp_cnpj {2, 16, 76, 1, 3, 3}
@@ -65,7 +67,7 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
 
     {:ok,
      info
-     |> Map.drop([:allowed, :not_before, :not_after])
+     |> Map.drop([:allowed, :ca_or_website, :not_before, :not_after])
      |> Map.merge(%{
        chain_valid: failure_reason == nil,
        revocation: "not_checked",
@@ -103,6 +105,7 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     [_, block] = String.split(pem, "-----BEGIN ", parts: 2)
     "CERTIFICATE-----" <> _ = block
     [body, _] = String.split(block, "-----END CERTIFICATE-----", parts: 2)
+    false = String.contains?(body, "-----BEGIN ")
     "-----BEGIN " <> body <> "-----END CERTIFICATE-----\n"
   end
 
@@ -142,6 +145,7 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
       valid_from: not_before |> DateTime.to_date() |> Date.to_iso8601(),
       valid_until: not_after |> DateTime.to_date() |> Date.to_iso8601(),
       purposes: extract_purposes(otp_cert),
+      ca_or_website: ca_or_website?(otp_cert),
       not_before: not_before,
       not_after: not_after,
       allowed: allowed?(otp_cert)
@@ -155,6 +159,7 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     cond do
       not info.allowed -> "weak_algorithm"
       not matches_purpose?(info.purposes, purpose) -> "wrong_purpose"
+      purpose == :signing and info.ca_or_website -> "wrong_purpose"
       DateTime.compare(now, info.not_before) == :lt -> "not_yet_valid"
       DateTime.compare(now, info.not_after) == :gt -> "expired"
       true -> nil
@@ -297,13 +302,25 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
   defp matches_purpose?(purposes, :client_auth),
     do: "digitalSignature" in purposes and "clientAuth" in purposes
 
+  # Certificates that icpCertificate.R5 keeps out of signing.
+  defp ca_or_website?(otp_cert) do
+    exts = elem(elem(otp_cert, 1), 10)
+
+    is_list(exts) and
+      Enum.any?(exts, fn
+        {:Extension, @oid_basic_constraints, _, {:BasicConstraints, ca, _}} -> ca
+        {:Extension, @oid_eku, _, usages} -> @oid_server_auth in usages
+        _ -> false
+      end)
+  end
+
   defp extract_purposes(otp_cert) do
     ku = get_ext(otp_cert, @oid_ku) || []
     eku = get_ext(otp_cert, @oid_eku) || []
 
     []
     |> then(&if(:digitalSignature in ku, do: &1 ++ ["digitalSignature"], else: &1))
-    |> then(&if(:contentCommitment in ku, do: &1 ++ ["contentCommitment"], else: &1))
+    |> then(&if(:nonRepudiation in ku, do: &1 ++ ["contentCommitment"], else: &1))
     |> then(&if(@oid_client_auth in eku, do: &1 ++ ["clientAuth"], else: &1))
   end
 

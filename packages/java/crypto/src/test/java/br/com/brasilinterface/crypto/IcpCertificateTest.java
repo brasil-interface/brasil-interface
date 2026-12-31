@@ -147,6 +147,38 @@ final class IcpCertificateTest {
   }
 
   @Test
+  void deepNestingGivesInvalidInputOrAResultOnASmallStack() throws Exception {
+    Path path = Path.of("../../../spec/domains/icpCertificate/nested.json");
+    JsonObject doc = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+    String ca = doc.get("ca").getAsString();
+    List<String> failures = new ArrayList<>();
+    Runnable run = () -> {
+      for (var entry : doc.getAsJsonObject("certificates").entrySet()) {
+        inspectNested(doc, entry.getValue().getAsString(), List.of(ca), entry.getKey(), failures);
+      }
+      for (var entry : doc.getAsJsonObject("intermediates").entrySet()) {
+        List<String> cas = List.of(entry.getValue().getAsString(), ca);
+        inspectNested(doc, doc.get("leaf").getAsString(), cas, "CA " + entry.getKey(), failures);
+      }
+    };
+    Thread thread = new Thread(null, run, "small stack", 256 * 1024);
+    thread.start();
+    thread.join();
+    assertEquals(List.of(), failures);
+  }
+
+  private static void inspectNested(JsonObject doc, String leaf, List<String> cas, String id, List<String> failures) {
+    try {
+      IcpCertificate.inspect(leaf, new IcpCertificate.Options(
+          cas, List.of(doc.get("root").getAsString()), doc.get("now").getAsString(), null));
+    } catch (BrasilInterfaceCryptoException ex) {
+      if (ex.getKind() != BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT) failures.add(id + ": " + ex);
+    } catch (Throwable ex) {
+      failures.add(id + ": " + ex);
+    }
+  }
+
+  @Test
   void theRootsOfThePackagePass() {
     for (String root : IcpRoots.DEFAULT_PEM) {
       assertTrue(IcpCertificate.inspect(root, new IcpCertificate.Options(null, null, "2026-06-01", null)).chainValid());

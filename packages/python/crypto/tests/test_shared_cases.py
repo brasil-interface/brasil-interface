@@ -43,6 +43,7 @@ def test_shared_case(tc: dict) -> None:
     assert info.chain_valid is want["chainValid"]
     assert info.revocation == want["revocation"]
     assert info.status == want["status"]
+    assert info.purposes == want.get("purposes", info.purposes)
     # A list holds the reasons the rule allows (icpCertificate.R3).
     reasons = want["failureReason"]
     assert info.failure_reason in (reasons if isinstance(reasons, list) else [reasons])

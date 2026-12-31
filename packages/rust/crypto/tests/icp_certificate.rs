@@ -202,6 +202,38 @@ fn malformed_certificates_give_invalid_input_or_a_result() {
 }
 
 #[test]
+fn deep_nesting_gives_invalid_input_or_a_result_on_a_small_stack() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../spec/domains/icpCertificate/nested.json"
+    );
+    let doc: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let text = |value: &serde_json::Value| value.as_str().unwrap().to_string();
+    let run = move || {
+        let check = |id: &str, leaf: String, cas: Vec<String>| {
+            let opts = Options {
+                intermediates_pem: cas,
+                roots_pem: vec![text(&doc["root"])],
+                now: Some(text(&doc["now"])),
+                ..Default::default()
+            };
+            if let Err(err) = inspect(&leaf, &opts) {
+                assert_eq!(err.kind, "invalid_input", "{id}");
+            }
+        };
+        for (id, pem) in doc["certificates"].as_object().unwrap() {
+            check(id, text(pem), vec![text(&doc["ca"])]);
+        }
+        for (id, pem) in doc["intermediates"].as_object().unwrap() {
+            check(id, text(&doc["leaf"]), vec![text(pem), text(&doc["ca"])]);
+        }
+    };
+    let thread = std::thread::Builder::new().stack_size(256 * 1024);
+    thread.spawn(run).unwrap().join().unwrap();
+}
+
+#[test]
 fn the_roots_of_the_package_pass() {
     let opts = Options {
         now: Some("2026-06-01".to_string()),

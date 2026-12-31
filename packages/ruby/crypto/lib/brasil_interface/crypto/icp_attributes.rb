@@ -51,11 +51,12 @@ module BrasilInterface
       def first_block(pem)
         start = pem.index("-----BEGIN ")
         finish = pem.index(PEM_END, start || 0)
-        unless start && finish && pem[start, PEM_BEGIN.length] == PEM_BEGIN
+        block = pem[start...(finish + PEM_END.length)] if start && finish
+        unless block&.start_with?(PEM_BEGIN) && block.rindex("-----BEGIN ").zero?
           raise OpenSSL::X509::CertificateError, "the first PEM block is not a certificate"
         end
 
-        pem[start...(finish + PEM_END.length)]
+        block
       end
 
       # One that cannot be read, or with an algorithm outside the list of icpCertificate.R3, is left out.
@@ -63,7 +64,7 @@ module BrasilInterface
         pems.filter_map do |pem|
           cert = read_pem(pem)
           cert if cert.not_before && cert.not_after && readable_policies?(cert) && Algorithms.allowed?(cert)
-        rescue
+        rescue StandardError, SystemStackError # deep nesting, in a Thread or a Fiber
           nil
         end
       end
@@ -74,13 +75,22 @@ module BrasilInterface
         policies.nil? || OpenSSL::ASN1.decode(policies.value_der).is_a?(OpenSSL::ASN1::Sequence)
       end
 
-      def matches_purpose?(purposes, purpose)
+      def matches_purpose?(cert, purposes, purpose)
         return true if purpose == :any
 
-        return purposes.include?("digitalSignature") || purposes.include?("contentCommitment") if purpose == :signing
+        if purpose == :signing
+          return (purposes.include?("digitalSignature") || purposes.include?("contentCommitment")) &&
+              !ca_or_website?(cert)
+        end
         return purposes.include?("digitalSignature") && purposes.include?("clientAuth") if purpose == :client_auth
 
         false
+      end
+
+      # Certificates that icpCertificate.R5 keeps out of signing.
+      def ca_or_website?(cert)
+        (ext_value(cert, "basicConstraints") || "").include?("CA:TRUE") ||
+          (ext_value(cert, "extendedKeyUsage") || "").include?("TLS Web Server Authentication")
       end
 
       def extract_purposes(cert)
