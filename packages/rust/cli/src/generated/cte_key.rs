@@ -147,7 +147,7 @@ fn call_cte_key_get_info(request: &Request) -> Result<Value, Failure> {
 }
 
 fn call_cte_key_build(request: &Request) -> Result<Value, Failure> {
-    let fields = &cte_key_cte_key_input(&request.record(0, "cteKey.R11")?)?;
+    let fields = &cte_key_cte_key_input(&request.record(0, "fields", "cteKey.R11")?)?;
     let result = cte_key::build(fields)?;
     Ok(Value::from(result))
 }

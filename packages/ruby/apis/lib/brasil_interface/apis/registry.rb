@@ -10,6 +10,7 @@ end
 
 require_relative "registry/bcb_focus"
 require_relative "registry/bcb_ptax"
+require_relative "registry/bcb_rates"
 require_relative "registry/bcb_sgs"
 require_relative "registry/brasil_api"
 require_relative "registry/camara"

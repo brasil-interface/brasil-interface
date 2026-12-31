@@ -15,6 +15,7 @@ from typing import cast
 
 from tools.codegen import names
 from tools.codegen.langs import rust
+from tools.codegen.langs._rust_cli_args import argument, ident, uf_rule
 from tools.codegen.langs._rust_cli_mcp import (
     MCP_ANNOTATIONS,
     MCP_ASSEMBLY,
@@ -32,7 +33,6 @@ from tools.codegen.model import (
     Option,
     catalog,
     inner,
-    list_rule,
     record_name,
     record_rule,
     records_in,
@@ -176,29 +176,6 @@ def json_of(t: str, expr: str, m: str) -> str:
     return f"Value::from({expr})"
 
 
-def uf_rule(f: Function) -> str:
-    """Return the rule of a UF that is not text: the state domain has its own (state.R5), the rest C-NORM-9."""
-    return '"state.R5"' if f.domain == "state" else '"C-NORM-9"'
-
-
-def argument(d: Domain, f: Function, i: int) -> str:
-    """Return the statement that reads argument i in the type its function takes."""
-    t, var = f.params[i]["type"], names.snake(f.params[i]["name"])
-    name = record_name(t)
-    if name is not None:
-        return f'let {var} = &{ident(d)}_{names.snake(name)}(&request.record({i}, "{record_rule(d, name)}")?)?;'
-    if (rule := list_rule(f.params[i])) is not None:
-        return f'let {var} = &request.texts({i}, "{f.params[i]["name"]}", "{rule}")?;'
-    if f.params[i]["name"] == "uf":
-        return f"let {var} = request.uf({i}, {uf_rule(f)})?;"
-    return f"let {var} = request.int({i});" if t == "int" else f"let {var} = request.text({i})?;"
-
-
-def ident(d: Domain) -> str:
-    """Return a domain's module name as an identifier. The apis half of a split domain (DEC-3) has its own."""
-    return f"{rust.module_of(d)}_apis" if d.split == "apis" else rust.module_of(d)
-
-
 def by_id(domains: list[Domain]) -> list[list[Domain]]:
     """Return the domains grouped by id: a split domain has one half per package, and one dispatch serves both."""
     groups: dict[str, list[Domain]] = {}
@@ -229,7 +206,7 @@ def op_fn_lines(d: Domain, f: Function) -> list[str]:
     # The first failing rule names the error: options, then the other arguments, then the value.
     order = [*range(1, len(args)), 0] if args else []
     body = [line for o in f.options for line in option_value(m, f, o)]
-    body += [argument(d, f, i) for i in order]
+    body += [line for i in order for line in argument(d, f, i)]
     target = f"{m}::{names.snake(f.op)}"
     if f.options:
         fields = [names.snake(o.name) for o in f.options]
@@ -314,8 +291,9 @@ def from_json_fn(d: Domain, record: str) -> list[str]:
             ]
             rows.append(f"        {fname},")
             continue
-        read = "required_int" if t == "int" else ("optional" if opt is not None else "required")
-        reader = f'fields.{read}("{name}")?'
+        read = ("optional" if opt is not None else "required") + ("_int" if "int" in (t, opt) else "")
+        own = "" if (r := record_rule(d, record, name)) == record_rule(d, record) else f'.ruled("{r}")'
+        reader = f'fields{own}.{read}("{name}")?'
         out += [f"    let {fname} = {reader};"] if has_enum else []
         rows.append(f"        {fname}," if has_enum else f"        {fname}: {reader},")
     return [*out, f"    Ok({rust.path_of(d)}::{record} {{", *rows, "    })", "}", ""]

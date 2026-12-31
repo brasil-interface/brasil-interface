@@ -23,7 +23,7 @@ const Map<String, List<String>> nfeCheckParams = {
 };
 
 nfe_check.NfeCheckInput _nfeCheckInput(Object? value, String fn) {
-  final r = readRecord(value, fn, 'nfeCheck.R3');
+  final r = readRecord(value, fn, 'fields', 'nfeCheck.R3');
   const keys = [
     'accessKey',
     'additionsCents',
@@ -52,7 +52,7 @@ nfe_check.NfeCheckInput _nfeCheckInput(Object? value, String fn) {
 }
 
 nfe_check.NfeCheckItemInput _nfeCheckItemInput(Object? value, String fn) {
-  final r = readRecord(value, fn, 'nfeCheck.R4');
+  final r = readRecord(value, fn, 'fields', 'nfeCheck.R4');
   const keys = [
     'cfopCode',
     'itemTotalCents',

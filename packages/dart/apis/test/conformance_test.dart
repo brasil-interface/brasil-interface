@@ -39,6 +39,7 @@ List<Map<String, Object?>> _loadCases() {
     'spec/cases': [
       'bcbFocus',
       'bcbPtax',
+      'bcbRates',
       'bcbSgs',
       'brasilApi',
       'camara',

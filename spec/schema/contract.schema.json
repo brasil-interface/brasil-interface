@@ -830,6 +830,12 @@
        },
        "rule": {
         "type": "string"
+       },
+       "fieldRules": {
+        "type": "object",
+        "additionalProperties": {
+         "$ref": "#/$defs/ruleId"
+        }
        }
       }
      }

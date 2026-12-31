@@ -8,6 +8,7 @@ module BrasilInterface
       attr_reader annex: String?
 
       def self.new: (year: untyped, period: untyped, entity_code: untyped, ?statement_type: Symbol | String | nil, ?annex: String?) -> instance
+      def initialize: (year: untyped, period: untyped, entity_code: untyped, ?statement_type: Symbol | String | nil, ?annex: String?) -> void
     end
 
     class RgfQuery < Data
@@ -20,6 +21,7 @@ module BrasilInterface
       attr_reader annex: String?
 
       def self.new: (year: untyped, period: untyped, entity_code: untyped, power: untyped, ?periodicity: Symbol | String | nil, ?statement_type: Symbol | String | nil, ?annex: String?) -> instance
+      def initialize: (year: untyped, period: untyped, entity_code: untyped, power: untyped, ?periodicity: Symbol | String | nil, ?statement_type: Symbol | String | nil, ?annex: String?) -> void
     end
 
     class DcaQuery < Data
@@ -28,6 +30,7 @@ module BrasilInterface
       attr_reader annex: String?
 
       def self.new: (year: untyped, entity_code: untyped, ?annex: String?) -> instance
+      def initialize: (year: untyped, entity_code: untyped, ?annex: String?) -> void
     end
 
     class SiconfiEntity < Data

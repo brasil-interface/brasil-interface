@@ -8,6 +8,7 @@ defmodule BrasilInterface.Apis.DefaultHostTest do
   alias BrasilInterface.Apis.Error
   alias BrasilInterface.BcbFocus
   alias BrasilInterface.BcbPtax
+  alias BrasilInterface.BcbRates
   alias BrasilInterface.BcbSgs
   alias BrasilInterface.BrasilApi
   alias BrasilInterface.Cep
@@ -67,13 +68,15 @@ defmodule BrasilInterface.Apis.DefaultHostTest do
     calls = [
       fn -> BcbPtax.get_rate("USD", "2024-03-15") end,
       fn -> BcbFocus.get_expectations("IPCA") end,
+      fn -> BcbRates.list_daily_periods() end,
       fn -> BcbSgs.selic("2020-01-01", "2020-01-02") end,
       fn -> bang(fn -> BcbPtax.get_rate!("USD", "2024-03-15") end) end,
       fn -> bang(fn -> BcbFocus.get_expectations!("IPCA") end) end,
+      fn -> bang(&BcbRates.list_daily_periods!/0) end,
       fn -> bang(fn -> BcbSgs.selic!("2020-01-01", "2020-01-02") end) end
     ]
 
-    {results, hosts} = asked(calls, 6)
+    {results, hosts} = asked(calls, 8)
 
     assert Enum.all?(results, &match?({:error, %Error{kind: :network}}, &1))
     assert MapSet.new(hosts) == MapSet.new(["api.bcb.gov.br", "olinda.bcb.gov.br"])

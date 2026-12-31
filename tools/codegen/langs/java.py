@@ -205,21 +205,23 @@ def wrapped(head: str, rest: str) -> list[str]:
     return [head, indent + rest.lstrip()]
 
 
+# The input records whose fields are `@Nullable`, not `Optional`: null reaches the library, which refuses it.
+NULLABLE = {"HomeLoanRatesQuery", "DailyRatesQuery"}
+
+
 def record_input(d: model.Domain, name: str) -> list[str]:
     """Return the method that builds one record from the JSON object of an argument."""
-    fields = d.types[name]
     rule = model.record_rule(d, name)
     args: list[str] = []
-    for k, t in fields.items():
-        opt = model.inner(t, "optional")
+    for k, t in d.types[name].items():
+        opt, field_rule = model.inner(t, "optional"), model.record_rule(d, name, k)
         if t == "int":
             args.append(f'Adapter.intField(json, fn, "{k}")')
         elif opt is not None and opt.startswith("enum<"):
             args.append(f'Adapter.optionalEnum(json, fn, "{k}", {names.pascal(k)}.class)')
-        elif opt is not None:
-            args.append(f'Adapter.string(json, fn, "{k}", "{rule}")')
         else:
-            args.append(f'Adapter.field(json, fn, "{k}", "{rule}")')
+            rd = "optionalLong" if opt == "int" else "string" if opt or name in NULLABLE else "field"
+            args.append(f'Adapter.{rd}(json, fn, "{k}", "{field_rule}"){".orElse(null)" * (name in NULLABLE)}')
     return [
         *wrapped(f"{IND}private static {cls(d)}.{name} {names.camel(name)}(", "String fn, List<?> args, int index) {"),
         *wrapped(f"{IND * 2}var json =", f' Adapter.object(fn, args, index, {cls(d)}.{name}.class, "{rule}");'),

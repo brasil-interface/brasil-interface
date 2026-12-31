@@ -12,6 +12,7 @@ const (
 	keyPower  = "power"
 	keyAnnex  = "annex"
 	keyStmt   = "statementType"
+	keyExtra  = "extra"
 	ruleR4    = "siconfi.R4"
 	fnGetRreo = "siconfi.getRreo"
 	fnGetRgf  = "siconfi.getRgf"
@@ -36,8 +37,8 @@ func TestSiconfiBadAndNullOptions(t *testing.T) {
 		},
 		{
 			fnGetRreo,
-			map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 35, "extra": 1},
-			apiError(fnGetRreo, "extra", "C-OPT-1", "unknown field"),
+			map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 35, keyExtra: 1},
+			apiError(fnGetRreo, keyExtra, "C-OPT-1", "unknown field"),
 		},
 		{
 			fnGetRreo,

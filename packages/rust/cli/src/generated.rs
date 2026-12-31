@@ -9,6 +9,7 @@ mod area_code;
 mod bank;
 mod bcb_focus;
 mod bcb_ptax;
+mod bcb_rates;
 mod bcb_sgs;
 mod boleto;
 mod brasil_api;
@@ -153,6 +154,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     bank::DOMAINS,
     bcb_focus::DOMAINS,
     bcb_ptax::DOMAINS,
+    bcb_rates::DOMAINS,
     bcb_sgs::DOMAINS,
     boleto::DOMAINS,
     brasil_api::DOMAINS,
@@ -230,6 +232,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     bank::COMMANDS,
     bcb_focus::COMMANDS,
     bcb_ptax::COMMANDS,
+    bcb_rates::COMMANDS,
     bcb_sgs::COMMANDS,
     boleto::COMMANDS,
     brasil_api::COMMANDS,
@@ -307,6 +310,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     bank::MCP_MEMBERS,
     bcb_focus::MCP_MEMBERS,
     bcb_ptax::MCP_MEMBERS,
+    bcb_rates::MCP_MEMBERS,
     bcb_sgs::MCP_MEMBERS,
     boleto::MCP_MEMBERS,
     brasil_api::MCP_MEMBERS,
@@ -485,6 +489,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "bank" => bank::call(op, request),
         "bcbFocus" => bcb_focus::call(op, request),
         "bcbPtax" => bcb_ptax::call(op, request),
+        "bcbRates" => bcb_rates::call(op, request),
         "bcbSgs" => bcb_sgs::call(op, request),
         "boleto" => boleto::call(op, request),
         "brasilApi" => brasil_api::call(op, request),

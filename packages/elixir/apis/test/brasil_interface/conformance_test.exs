@@ -12,6 +12,7 @@ defmodule BrasilInterface.Apis.ConformanceTest do
     "spec/cases" => [
       "bcbFocus",
       "bcbPtax",
+      "bcbRates",
       "bcbSgs",
       "brasilApi",
       "camara",

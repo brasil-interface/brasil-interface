@@ -15,6 +15,7 @@ final class Pins
         return [
             ...BcbFocusPins::check(),
             ...BcbPtaxPins::check(),
+            ...BcbRatesPins::check(),
             ...BcbSgsPins::check(),
             ...BrasilApiPins::check(),
             ...CamaraPins::check(),

@@ -89,6 +89,18 @@ final class Readers
     }
 
     /** @param array<mixed> $given */
+    public static function optionalIntField(string $fn, array $given, string $name, string $rule): ?int
+    {
+        $value = $given[$name] ?? null;
+
+        if ($value === null || is_int($value)) {
+            return $value;
+        }
+
+        throw \BrasilInterface\Apis\BrasilInterfaceApiException::badArgument($fn, $name, $rule, "bad {$name}");
+    }
+
+    /** @param array<mixed> $given */
     public static function requiredIntField(string $fn, array $given, string $name, string $rule): int
     {
         $value = $given[$name] ?? null;

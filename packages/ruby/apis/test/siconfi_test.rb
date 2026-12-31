@@ -26,6 +26,16 @@ class ApisSiconfiTest < Minitest::Test
     BrasilInterface::Siconfi::DcaQuery.new(year:, entity_code:, annex:)
   end
 
+  def test_optional_query_fields_may_be_left_out
+    rreo = BrasilInterface::Siconfi::RreoQuery.new(year: 2024, period: 1, entity_code: 35)
+    rgf = BrasilInterface::Siconfi::RgfQuery.new(year: 2024, period: 1, entity_code: 35, power: "E")
+    dca = BrasilInterface::Siconfi::DcaQuery.new(year: 2023, entity_code: 35)
+
+    assert_equal [nil, nil], [rreo.statement_type, rreo.annex]
+    assert_equal [nil, nil, nil], [rgf.periodicity, rgf.statement_type, rgf.annex]
+    assert_nil dca.annex
+  end
+
   def test_validation_and_option_errors
     expect_error(:invalid_argument, "siconfi.R4") { BrasilInterface::Siconfi.get_rreo("bad") }
     expect_error(:invalid_argument, "siconfi.R5") { BrasilInterface::Siconfi.get_rgf("bad") }

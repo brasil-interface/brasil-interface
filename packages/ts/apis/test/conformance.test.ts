@@ -18,6 +18,7 @@ const FILES = [
   ...[
     "bcbFocus",
     "bcbPtax",
+    "bcbRates",
     "bcbSgs",
     "brasilApi",
     "camara",

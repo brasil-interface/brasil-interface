@@ -24,7 +24,7 @@ Map<String, Object?> _jsonIbsCbsResult(ibs_cbs.IbsCbsResult r) => {
 };
 
 ibs_cbs.IbsCbsInput _ibsCbsInput(Object? value, String fn) {
-  final r = readRecord(value, fn, 'ibsCbs.R1');
+  final r = readRecord(value, fn, 'fields', 'ibsCbs.R1');
   const keys = [
     'baseCents',
     'cbsRate',

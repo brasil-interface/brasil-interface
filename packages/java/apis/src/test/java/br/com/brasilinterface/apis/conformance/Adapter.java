@@ -185,4 +185,19 @@ final class Adapter {
   static <T> @Nullable T orNull(Optional<T> value) {
     return value.orElse(null);
   }
+
+  /** An optional integer field, or empty when the request leaves it out or sends null. */
+  static Optional<Long> optionalLong(Map<?, ?> json, String fn, String key, String rule) {
+    Object value = json.get(key);
+    if (value == null) {
+      return Optional.empty();
+    }
+    if (value instanceof Long whole) {
+      return Optional.of(whole);
+    }
+    if (value instanceof Double real && real.doubleValue() == Math.rint(real.doubleValue())) {
+      return Optional.of((long) real.doubleValue());
+    }
+    throw Boundary.invalid(fn, key, rule, key + " must be an integer");
+  }
 }
