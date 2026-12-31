@@ -12,12 +12,14 @@ use openssl::x509::{X509, X509Ref, X509StoreContext};
 use x509_cert::Certificate as ParsedCert;
 use x509_cert::der::asn1::{AnyRef, ObjectIdentifier};
 use x509_cert::der::{Decode, Header, Reader, SliceReader, Tag, TagNumber, Tagged};
-use x509_cert::ext::pkix::{ExtendedKeyUsage, KeyUsage, KeyUsages};
+use x509_cert::ext::pkix::{BasicConstraints, ExtendedKeyUsage, KeyUsage, KeyUsages};
 
 const OID_SAN: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.5.29.17");
 const OID_KU: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.5.29.15");
 const OID_EKU: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.5.29.37");
 const OID_POLICIES: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.5.29.32");
+const OID_BC: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.5.29.19");
+const OID_SERVER_AUTH: ObjectIdentifier = ObjectIdentifier::new_unwrap("1.3.6.1.5.5.7.3.1");
 const OID_CLIENT_AUTH: ObjectIdentifier = ObjectIdentifier::new_unwrap("1.3.6.1.5.5.7.3.2");
 const OID_ICP_CPF: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.16.76.1.3.1");
 const OID_ICP_CNPJ: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.16.76.1.3.3");
@@ -105,10 +107,12 @@ pub fn inspect(cert_pem: &str, opts: &Options) -> Result<Info, Error> {
 
     let (kind, cpf, cnpj) = extract_icp_holder(&parsed);
     let purposes = extract_purposes(&parsed);
-    let (chain_valid, failure_reason) = if allowed.signature && allowed.key {
-        verify_chain(&cert, &purposes, opts, check_epoch, purpose)
-    } else {
+    let (chain_valid, failure_reason) = if !allowed.signature || !allowed.key {
         (false, Some("weak_algorithm".to_string()))
+    } else if purpose == Purpose::Signing && is_ca_or_website(&parsed) {
+        (false, Some("wrong_purpose".to_string()))
+    } else {
+        verify_chain(&cert, &purposes, opts, check_epoch, purpose)
     };
 
     let nb = parsed.tbs_certificate.validity.not_before.to_date_time();
@@ -147,10 +151,11 @@ fn read_pem(pem: &str) -> Option<X509> {
     // Only the first block is read (icpCertificate.R1).
     let block = &pem[pem.find("-----BEGIN ")?..];
     let end = block.find(PEM_END)? + PEM_END.len();
-    if !block.starts_with(PEM_BEGIN) {
+    let block = &block[..end];
+    if !block.starts_with(PEM_BEGIN) || block.rfind("-----BEGIN ") != Some(0) {
         return None;
     }
-    X509::from_pem(&block.as_bytes()[..end]).ok()
+    X509::from_pem(block.as_bytes()).ok()
 }
 
 /// An intermediate that cannot be read, or with an algorithm outside the list of icpCertificate.R3, is left out. OpenSSL
@@ -282,6 +287,17 @@ fn matches_purpose(purposes: &[String], purpose: Purpose) -> bool {
                 && purposes.iter().any(|p| p == "clientAuth")
         }
     }
+}
+
+/// The certificates that icpCertificate.R5 keeps out of signing. An extension that cannot be read counts as one.
+fn is_ca_or_website(parsed: &ParsedCert) -> bool {
+    let mut extensions = parsed.tbs_certificate.extensions.iter().flatten();
+    extensions.any(|ext| match ext.extn_id {
+        OID_BC => !BasicConstraints::from_der(ext.extn_value.as_bytes()).is_ok_and(|bc| !bc.ca),
+        OID_EKU => !ExtendedKeyUsage::from_der(ext.extn_value.as_bytes())
+            .is_ok_and(|eku| !eku.0.contains(&OID_SERVER_AUTH)),
+        _ => false,
+    })
 }
 
 fn extract_purposes(parsed: &ParsedCert) -> Vec<String> {
