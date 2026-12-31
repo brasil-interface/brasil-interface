@@ -38,6 +38,12 @@ const EVENT_REPLY = /<retEvento.*<\/retEvento>/u;
 const EVENT_INFO = /<infEvento Id.*?<\/infEvento>/u;
 const REPLY_INFO = /<infEvento><cStat.*?<\/infEvento>/u;
 const SCHEMA_ATTRIBUTE = / schema="[^"]+"/u;
+const NAME = /<xNome>[^<]*/u;
+/** The base64 of a gzip, without the `=` it ends with. */
+const UNPADDED = [SUMMARY, `${SUMMARY} `, `${SUMMARY}\n `, `${SUMMARY}<!--x-->`]
+  .map((xml) => gzipSync(xml).toString("base64"))
+  .filter((text) => text.endsWith("="))[0]
+  ?.replace(/[=]+$/u, "") as string;
 const NSU = "000000000000007";
 const SCHEMA = "x_v1.01.xsd";
 const UNREADABLE = {
@@ -217,6 +223,9 @@ describe("documents that cannot be read (R5, R8)", () => {
 
   it.each([
     ["bad base64", raw(`*${deflated}`)],
+    ["a U+0085 in the base64", raw(`\u0085${deflated}`)],
+    ["a U+2028 in the base64", raw(`\u2028${deflated}`)],
+    ["base64 with no padding", raw(UNPADDED)],
     ["base64 cut short", raw(deflated.slice(0, 41))],
     ["no gzip", raw(Buffer.from(SUMMARY).toString("base64"))],
     ["gzip cut short", raw(deflated.slice(0, 80))],
@@ -232,6 +241,13 @@ describe("documents that cannot be read (R5, R8)", () => {
     const documents = await read(zip(EVENT), zipped as string, zip(INVOICE));
     expect(documents.map(({ type }) => type)).toEqual(["event", "unreadable", "invoice"]);
     expect(documents[1]).toEqual(UNREADABLE);
+  });
+
+  it("keeps the characters of XML 1.0 as sent, and reads its line endings", async () => {
+    const xml = SUMMARY.replace(NAME, "<xNome>A\u0085B\u2028C\u2029D\r\nE\rF");
+    expect(await read(zip(xml))).toMatchObject([
+      { xml, invoice: { issuerName: "A\u0085B\u2028C\u2029D\nE\nF" } },
+    ]);
   });
 
   it("takes a document of 1 MiB", async () => {

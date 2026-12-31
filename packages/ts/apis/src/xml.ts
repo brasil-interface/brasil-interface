@@ -3,6 +3,7 @@ import * as xmldom from "@xmldom/xmldom";
 export type Element = xmldom.Element;
 
 const BYTE_ORDER_MARK = /^\uFEFF/u;
+const LINE_ENDING = /\r\n?/gu;
 const REPLACEMENT_WARNING = "Unicode replacement character detected";
 
 /** Stops at all the parser reports, but for its warning about U+FFFD, a character as any other (receivedInvoice.R5). */
@@ -16,7 +17,12 @@ function stopParsing(level: string, message: string): void {
 export function rootOf(text: string): Element | null {
   try {
     // The parser knows only the five entities of XML itself, and it opens no address.
-    const parser = new xmldom.DOMParser({ onError: stopParsing, locator: false });
+    const parser = new xmldom.DOMParser({
+      onError: stopParsing,
+      locator: false,
+      // Those of XML 1.0. The parser's own are of XML 1.1, which also change U+0085, U+2028 and U+2029.
+      normalizeLineEndings: (source: string) => source.replace(LINE_ENDING, "\n"),
+    });
     const parsed = parser.parseFromString(text.replace(BYTE_ORDER_MARK, ""), "text/xml");
     return parsed.doctype === null ? parsed.documentElement : null;
   } catch {
