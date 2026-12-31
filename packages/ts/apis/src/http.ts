@@ -1,5 +1,6 @@
 import { BrasilInterfaceApiError, badArgument } from "./errors.js";
 import { Item, NUMBER_KEY } from "./reply.js";
+import { type Answer, sendSecret } from "./secretRequest.js";
 
 /** Options of every client (C-NET-2). */
 export interface ClientOptions {
@@ -174,7 +175,10 @@ export interface RequestInitial {
   readonly headers?: Record<string, string>;
   readonly body?: string;
   readonly maxBody?: number;
-  /** The reply holds a secret: undici's errors quote it, so none goes on as the cause (govbr.R8). */
+  /**
+   * The request or its reply holds a secret. It goes with `sendSecret`, which always checks the server (govbr.R5). The
+   * errors of Node.js quote the reply, so none goes on as the cause (govbr.R8).
+   */
   readonly secret?: boolean;
 }
 
@@ -187,7 +191,7 @@ export async function request(
   const { fn, baseUrl, timeout, userAgent } = client;
   const signal = AbortSignal.timeout(Math.min(timeout, LONGEST_TIMER));
   try {
-    const response = await fetch(baseUrl + path, {
+    const response: Answer = await (secret ? sendSecret : fetch)(baseUrl + path, {
       ...init,
       headers: { accept: "application/json", "user-agent": userAgent, ...headers },
       redirect: "manual",
@@ -222,7 +226,7 @@ export async function request(
 }
 
 /** The text of a 2xx reply: at most `maxBody` bytes (DEC-340), and valid UTF-8 only (DEC-341), else upstream. */
-async function bodyOf(fn: string, response: Response, maxBody: number): Promise<string> {
+async function bodyOf(fn: string, response: Answer, maxBody: number): Promise<string> {
   const reader = response.body?.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
