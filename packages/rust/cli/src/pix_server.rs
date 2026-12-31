@@ -6,22 +6,18 @@
 mod bank;
 mod clock;
 mod forms;
-mod http;
 mod payments;
 mod record;
 
-use crate::output;
+use crate::{http, output};
 
 use bank::Bank;
 use clap::{Arg, ArgMatches, Command, value_parser};
 use std::net::{Ipv4Addr, TcpListener, TcpStream};
 use std::process::ExitCode;
-use std::sync::{Arc, Mutex, PoisonError};
-use std::thread;
-use std::time::Duration;
+use std::sync::{Mutex, PoisonError};
 
 const FAILED: u8 = 1;
-const PATIENCE: Duration = Duration::from_secs(10);
 
 /// The `pix-server` command: `pix-server [--port PORT]`.
 #[must_use]
@@ -53,7 +49,10 @@ pub fn run(matches: &ArgMatches) -> ExitCode {
             eprintln!(
                 "SIMULATOR of the Pix API, for tests: no bank and no money. Ctrl+C stops it."
             );
-            output::line(&format!("http://{address}")).unwrap_or_else(|| serve(&listener))
+            output::line(&format!("http://{address}")).unwrap_or_else(|| {
+                let bank = Mutex::new(Bank::default());
+                http::serve(&listener, move |stream| attend(stream, &bank))
+            })
         }
         Err(error) => {
             eprintln!("brasili: cannot listen on port {port}: {error}");
@@ -62,24 +61,11 @@ pub fn run(matches: &ArgMatches) -> ExitCode {
     }
 }
 
-/// Answers each connection on its own thread.
-fn serve(listener: &TcpListener) -> ! {
-    let bank = Arc::new(Mutex::new(Bank::default()));
-    loop {
-        // A connection that fails before it starts has no one to answer.
-        listener.accept().into_iter().for_each(|(stream, _)| {
-            let bank = Arc::clone(&bank);
-            thread::spawn(move || attend(stream, &bank));
-        });
-    }
-}
-
 /// One request, one answer, then the notices it causes.
 fn attend(mut stream: TcpStream, bank: &Mutex<Bank>) {
-    // A client that stops in the middle frees its thread.
-    _ = stream.set_read_timeout(Some(PATIENCE));
     let Some(request) = http::read(&mut stream) else {
-        return http::refuse(&mut stream, &record::unreadable());
+        http::answer(&mut stream, &record::unreadable());
+        return http::drain(&mut stream);
     };
     let (answer, notices) = bank
         .lock()

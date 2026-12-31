@@ -1,7 +1,7 @@
 //! `brasili`: the brasil-interface command line and its MCP server. The commands are built from
 //! the table in `generated.rs`, so the names and help text come from the spec.
 
-use brasili::{call, csv, data, explain, generated, mcp, output, pix_server, scan};
+use brasili::{call, csv, data, explain, generated, govbr_server, mcp, output, pix_server, scan};
 
 use std::error::Error as StdError;
 use std::io::{self, BufRead, Read};
@@ -35,6 +35,7 @@ fn main() -> ExitCode {
             "data" => data::run(sub),
             "scan" => scan::run(sub, json),
             "pix-server" => pix_server::run(sub),
+            "govbr-server" => govbr_server::run(sub),
             explain::OP => explain::run(sub, json),
             "notice" => output::write(&data::notices()).unwrap_or(ExitCode::SUCCESS),
             domain => run_command(domain, sub, json),
@@ -103,6 +104,7 @@ fn cli() -> Command {
     root = root.subcommand(data::command());
     root = root.subcommand(scan::command());
     root = root.subcommand(pix_server::command());
+    root = root.subcommand(govbr_server::command());
     root.subcommand(
         Command::new("mcp")
             .about("Serve the MCP tools over stdio")

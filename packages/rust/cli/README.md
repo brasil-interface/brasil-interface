@@ -24,6 +24,8 @@ brasili mcp
 
 `brasili pix-server [--port 8080]` runs a simulator of the Pix API for tests: it listens on 127.0.0.1 only, keeps everything in memory, and has no bank and no money. `POST /simulador/pagar/{txid}` pays a charge.
 
+`brasili govbr-server [--port 8080] [--fault NAME]` runs a fake of the gov.br login for tests, on 127.0.0.1 only. It prints its issuer, then the id and the secret of the only client it takes. There is no login page, and the person is always the same invented one. `--fault` makes it send one kind of bad token (`expired`, `wrong-nonce`, `alg-none` and others), to test that your program refuses it.
+
 `brasili mcp` serves the tools over stdio. The `api_call` tool, which makes network requests, is offered only with `--allow-network`.
 
 ## Data licences

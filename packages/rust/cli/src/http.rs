@@ -1,21 +1,28 @@
-//! The little of HTTP/1.1 the simulator needs: one request per connection, and a notice sent to a
+//! The little of HTTP/1.1 the simulators need: one request per connection, and a notice sent to a
 //! server on this computer.
 
 use serde_json::Value;
 use std::io::{self, BufRead, BufReader, Read, Write};
-use std::net::{Shutdown, TcpStream, ToSocketAddrs};
+use std::net::{Shutdown, TcpListener, TcpStream, ToSocketAddrs};
+use std::sync::Arc;
+use std::thread;
 use std::time::Duration;
 
 /// The most a request can have, head and body.
 const LIMIT: u64 = 1_048_576;
 const PATIENCE: Duration = Duration::from_secs(5);
+/// How long a client may stop in the middle of a request.
+const CLIENT_PATIENCE: Duration = Duration::from_secs(10);
 
 /// A request, with its path cut at each `/` and decoded.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Request {
     pub method: String,
     pub path: Vec<String>,
-    pub query: Vec<(String, String)>,
+    /// As it came: [`pairs`] reads it.
+    pub query: String,
+    /// The `Authorization` header, or empty.
+    pub authorization: String,
     pub body: Vec<u8>,
 }
 
@@ -33,6 +40,20 @@ pub struct Notice {
     pub body: Value,
 }
 
+/// Answers each connection on its own thread.
+pub fn serve(listener: &TcpListener, attend: impl Fn(TcpStream) + Send + Sync + 'static) -> ! {
+    let attend = Arc::new(attend);
+    loop {
+        // A connection that fails before it starts has no one to answer.
+        listener.accept().into_iter().for_each(|(stream, _)| {
+            // A client that stops in the middle frees its thread.
+            _ = stream.set_read_timeout(Some(CLIENT_PATIENCE));
+            let attend = Arc::clone(&attend);
+            thread::spawn(move || attend(stream));
+        });
+    }
+}
+
 /// The request on the stream, or `None` when it is not HTTP, is over 1 MiB, or comes from a web page:
 /// a page open in the browser can reach this computer, and must not drive the simulator.
 pub fn read(stream: &mut (impl Read + Write)) -> Option<Request> {
@@ -41,6 +62,7 @@ pub fn read(stream: &mut (impl Read + Write)) -> Option<Request> {
     let (method, rest) = first.split_once(' ')?;
     let target = rest.split(' ').next().unwrap_or_default();
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
+    let mut authorization = String::new();
     let (mut length, mut chunked, mut expect_continue) = (0, false, false);
     loop {
         let header = line(&mut input)?;
@@ -52,6 +74,7 @@ pub fn read(stream: &mut (impl Read + Write)) -> Option<Request> {
             "origin" => return None,
             // A page can point its own name at 127.0.0.1 (DNS rebinding).
             "host" => _ = local(&format!("http://{}", value.trim().to_ascii_lowercase()))?,
+            "authorization" => value.trim().clone_into(&mut authorization),
             "content-length" => length = value.trim().parse().ok()?,
             "transfer-encoding" => chunked = true,
             // Defer 100-continue until all headers (including Origin/Host) are checked.
@@ -82,13 +105,19 @@ pub fn read(stream: &mut (impl Read + Write)) -> Option<Request> {
     Some(Request {
         method: method.to_owned(),
         path: path.split('/').skip(1).map(decoded).collect(),
-        query: query
-            .split('&')
-            .filter_map(|pair| pair.split_once('='))
-            .map(|(name, value)| (decoded(name), decoded(value)))
-            .collect(),
+        query: query.to_owned(),
+        authorization,
         body,
     })
+}
+
+/// The names and values of a query, decoded. A `+` stays a `+`.
+pub fn pairs(query: &str) -> Vec<(String, String)> {
+    query
+        .split('&')
+        .filter_map(|pair| pair.split_once('='))
+        .map(|(name, value)| (decoded(name), decoded(value)))
+        .collect()
 }
 
 /// A line without its line break, or `None` at the end of the input.
@@ -139,24 +168,30 @@ pub fn answer(stream: &mut impl Write, answer: &Answer) {
     } else {
         answer.body.to_string()
     };
-    let head = if answer.status == 204 {
-        format!(
-            "HTTP/1.1 204 {reason}\r\nX-Simulador: brasil-interface\r\nConnection: close\r\n\r\n"
-        )
+    let headers = if answer.status == 204 {
+        String::new()
     } else {
-        format!(
-            "HTTP/1.1 {} {reason}\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nX-Simulador: brasil-interface\r\nConnection: close\r\n\r\n",
-            answer.status,
-            body.len()
-        )
+        format!("Content-Type: {kind}\r\nContent-Length: {}\r\n", body.len())
     };
-    _ = stream.write_all((head + &body).as_bytes());
+    send(
+        stream,
+        &format!("{} {reason}", answer.status),
+        &headers,
+        &body,
+    );
 }
 
-/// Writes the answer to a request that was not read to its end. What is left is read and dropped: to
+/// Writes an answer from its parts. Each header ends with its line break.
+pub fn send(stream: &mut impl Write, status: &str, headers: &str, body: &str) {
+    let head = format!(
+        "HTTP/1.1 {status}\r\n{headers}X-Simulador: brasil-interface\r\nConnection: close\r\n\r\n"
+    );
+    _ = stream.write_all((head + body).as_bytes());
+}
+
+/// Ends the answer to a request that was not read to its end. What is left is read and dropped: to
 /// close over it would reset the connection, and the client could lose the answer.
-pub fn refuse(stream: &mut TcpStream, refusal: &Answer) {
-    answer(stream, refusal);
+pub fn drain(stream: &mut TcpStream) {
     _ = stream.shutdown(Shutdown::Write);
     _ = io::copy(&mut stream.take(LIMIT), &mut io::sink());
 }

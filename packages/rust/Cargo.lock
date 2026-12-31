@@ -144,6 +144,8 @@ dependencies = [
 name = "brasili"
 version = "1.1.0"
 dependencies = [
+ "aws-lc-rs",
+ "base64",
  "brasil_interface",
  "brasil_interface_apis",
  "clap",
