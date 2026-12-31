@@ -41,7 +41,7 @@ const INT32_MAX = 2_147_483_647;
 const MAX_EXP = 324;
 const INT_TEXT = /^-?[0-9]+$/u;
 const LEADING_ZEROS = /^0+/u;
-const TRAILING_ZEROS = /0+$/u;
+const TRAILING_ZEROS = /(?<!0)0+$/u; // the lookbehind keeps a long run inside linear
 const DECIMAL_TOKEN =
   /^(?<sign>-?)(?<int>[0-9]+)(?:\.(?<frac>[0-9]+))?(?:[eE](?<exp>[+-]?[0-9]+))?$/u;
 const DATE_PREFIX = /^(?<day>[0-9]{4}-[0-9]{2}-[0-9]{2})(?:$|T)/u;
