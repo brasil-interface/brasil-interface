@@ -2,10 +2,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SPEC_VERSION } from "../src/index.js";
 
-const IMPORT = /(?:\bfrom|\bimport)\s*\(?\s*["'](?<name>[^"']+)["']/gu;
+const IMPORT = /^(?:import|export)\b(?! type\b)(?:[^;"']*\bfrom)?\s*["'](?<name>[^"']+)["']/gmu;
 const SCRIPT = /\.js$/u;
 
-/** Every package or Node module that a source file imports, by itself or through the files it imports. */
+/**
+ * Every package or Node module that a source file imports at the start, by itself or through the files it imports. A
+ * type is no import, and what loads later, with `import()`, is in load.test.ts.
+ */
 function packagesOf(entry: URL, seen = new Set<string>()): string[] {
   seen.add(entry.href);
   const names = [...readFileSync(entry, "utf8").matchAll(IMPORT)].map(
