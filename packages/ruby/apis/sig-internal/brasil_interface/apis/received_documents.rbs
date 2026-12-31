@@ -5,6 +5,7 @@ module BrasilInterface
 
       NFE: String
       MAX_DOCUMENT: Integer
+      MAX_TAGS: Integer
       CHUNK: Integer
       GZIP: Integer
       BASE64: Regexp

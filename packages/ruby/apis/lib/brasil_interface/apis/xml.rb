@@ -17,17 +17,25 @@ module BrasilInterface
         end
       end
 
+      # Over one of these a text could take minutes, so it is not read. A document has its own limit of `<` (receivedInvoice.R5).
+      MAX_TAGS = 1000
+      MAX_NAMESPACES = 1000
+      MAX_QUOTES = 2000
+      MAX_DEPTH = 100
+      NONE = Array.new(0).freeze
       XML_NAMESPACE = "http://www.w3.org/XML/1998/namespace"
       # A `&` that begins none of the references XML has without a DOCTYPE. REXML leaves it in the text.
       BAD_REFERENCE = /&(?!(?:amp|lt|gt|quot|apos|#[0-9]+|#x[0-9A-Fa-f]+);)/
 
       module_function
 
-      # The root, or nil for text that is not well-formed or has a DOCTYPE. REXML skips one byte order mark.
-      def root_of(text)
-        # A copy: REXML changes the encoding of the text it gets.
-        parser = REXML::Parsers::BaseParser.new(Utf8Source.new(text.dup))
-        top = Element.new(children: [], text: +"")
+      # The root, or nil for text that is not well-formed, has a DOCTYPE or is over a limit. REXML skips one byte order mark.
+      def root_of(text, max_tags = MAX_TAGS)
+        return nil if hostile?(text, max_tags)
+
+        # Line breaks are read as LF before the rest (XML 1.0, 2.11). REXML also changes the encoding of the text it gets.
+        parser = REXML::Parsers::BaseParser.new(Utf8Source.new(text.gsub("\r\n", "\n").tr("\r", "\n")))
+        top = Element.new(children: NONE, text: "")
         read(parser, top)
         # REXML takes a second root when it is empty.
         top.children.first if top.children.one?
@@ -36,9 +44,15 @@ module BrasilInterface
         nil
       end
 
+      # Whether a text is over a limit. The split stops at the limit, as the text may have 16 MiB (receivedInvoice.R5).
+      def hostile?(text, max_tags)
+        text.count("<") > max_tags || text.split("xmlns", MAX_NAMESPACES + 2).length > MAX_NAMESPACES + 1 ||
+          text.each_line("<").any? { |piece| piece.count(%("')) > MAX_QUOTES }
+      end
+
       # Adds the elements of a document to `top`. The uris of each prefix are a stack, so the time does not grow with the depth.
       def read(parser, top)
-        open = [[top, []]] #: Array[[Element, Array[String]]]
+        open = [[top, NONE]] #: Array[[Element, Array[String]]]
         uris = Hash.new { |all, prefix| all[prefix] = [] } #: Hash[String, Array[String?]]
         uris[""] << nil
         uris["xml"] << XML_NAMESPACE
@@ -46,14 +60,19 @@ module BrasilInterface
           event, value, attributes = parser.pull
           case event
           when :start_element
+            # `open` has the top too.
+            raise ArgumentError, "too deep" if open.length > MAX_DEPTH
+
             element, declared = started(value, attributes, uris)
-            open.last.first.children << element
+            parent = open.last.first
+            parent.children = [] if parent.children.empty?
+            parent.children << element
             open << [element, declared]
           when :end_element
             open.last.last.each { |prefix| uris[prefix].pop }
             open.pop
-          when :text then open.last.first.text << decoded(value)
-          when :cdata then open.last.first.text << value.gsub(/\r\n?/, "\n")
+          when :text then add(open.last.first, decoded(value))
+          when :cdata then add(open.last.first, value)
           # It comes before REXML reads what the DOCTYPE declares.
           when :start_doctype then raise ArgumentError, "a DOCTYPE"
           when :end_document then break
@@ -61,9 +80,14 @@ module BrasilInterface
         end
       end
 
-      # An element, and the prefixes it declares.
+      def add(element, text)
+        element.text = +"" if element.text.empty?
+        element.text << text
+      end
+
+      # An element, and the prefixes it declares. The empty values are shared: there may be 150,000 elements.
       def started(tag, raw, uris)
-        attributes = raw.transform_values { |value| decoded(value.gsub(/\r\n|[\t\r\n]/, " ")) }
+        attributes = raw.transform_values { |value| decoded(value.tr("\t\n", " ")) }
         declared = attributes.filter_map do |name, uri|
           next unless name == "xmlns" || name.start_with?("xmlns:")
 
@@ -72,11 +96,12 @@ module BrasilInterface
           prefix
         end
         prefix, _, name = tag.rpartition(":")
-        [Element.new(uris[prefix].last, name, attributes, [], +""), declared]
+        [Element.new(uris[prefix].last, name, attributes, NONE, ""), declared]
       end
 
       # Raw text with its references read, once each.
       def decoded(raw)
+        return raw unless raw.include?("&")
         raise ArgumentError, "a bad reference" if BAD_REFERENCE.match?(raw)
 
         # The limit of REXML is for entities of a DOCTYPE, and here no reference grows.

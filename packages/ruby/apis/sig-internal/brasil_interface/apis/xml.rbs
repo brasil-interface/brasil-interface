@@ -5,8 +5,8 @@ module BrasilInterface
         attr_reader namespace: String?
         attr_reader name: String
         attr_reader attributes: Hash[String, String]
-        attr_reader children: Array[Element]
-        attr_reader text: String
+        attr_accessor children: Array[Element]
+        attr_accessor text: String
 
         def self.new: (String? namespace, String name, Hash[String, String] attributes, Array[Element] children, String text) -> instance
                     | (children: Array[Element], text: String) -> instance
@@ -16,11 +16,18 @@ module BrasilInterface
         def encoding=: (untyped _declared) -> untyped
       end
 
+      MAX_TAGS: Integer
+      MAX_NAMESPACES: Integer
+      MAX_QUOTES: Integer
+      MAX_DEPTH: Integer
+      NONE: Array[untyped]
       XML_NAMESPACE: String
       BAD_REFERENCE: Regexp
 
-      def self?.root_of: (String text) -> Element?
+      def self?.root_of: (String text, ?Integer max_tags) -> Element?
+      def self?.hostile?: (String text, Integer max_tags) -> bool
       def self?.read: (REXML::Parsers::BaseParser parser, Element top) -> void
+      def self?.add: (Element element, String text) -> void
       def self?.started: (String tag, Hash[String, String] raw, Hash[String, Array[String?]] uris) -> [Element, Array[String]]
       def self?.decoded: (String raw) -> String
       def self?.children_of: (Element? parent, String namespace, String name) -> Array[Element]

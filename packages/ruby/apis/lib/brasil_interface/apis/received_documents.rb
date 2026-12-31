@@ -9,6 +9,7 @@ module BrasilInterface
       # The namespace of the reply and of every document.
       NFE = "http://www.portalfiscal.inf.br/nfe"
       MAX_DOCUMENT = Http::MEBIBYTE # after gzip (receivedInvoice.R4)
+      MAX_TAGS = 150_000 # the `<` of a document (receivedInvoice.R5)
       CHUNK = 4096 # bytes given to zlib at a time: they can become a thousand times as many
       GZIP = 16 + Zlib::MAX_WBITS
       BASE64 = %r{\A[A-Za-z0-9+/]*={0,2}\z}
@@ -25,7 +26,7 @@ module BrasilInterface
       # The document of a docZip. One that cannot be read is `unreadable`, with no error.
       def document_of(zipped)
         xml = unzipped(Xml.text_of(zipped).to_s)
-        root = Xml.root_of(xml) if xml
+        root = Xml.root_of(xml, MAX_TAGS) if xml
         type, key, invoice, event = root ? read(root) : [:unreadable]
         ReceivedInvoice::Document.new(nsu: zipped.attributes["NSU"], schema: zipped.attributes["schema"], type:, xml:,
           key: (key if DocumentNumbers::NFE_KEY.match?(key.to_s)), invoice:, event:)

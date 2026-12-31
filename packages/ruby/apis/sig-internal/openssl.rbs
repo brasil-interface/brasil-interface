@@ -8,6 +8,8 @@ module OpenSSL
 
     class PKey
       def private_to_der: () -> String
+      def sign: (String? digest, String data) -> String
+      def verify: (String? digest, String signature, String data) -> bool
     end
   end
 
@@ -15,7 +17,6 @@ module OpenSSL
     class Certificate
       def initialize: (String data) -> void
       def public_key: () -> PKey::PKey
-      def check_private_key: (PKey::PKey key) -> bool
     end
 
     class Store
