@@ -254,7 +254,7 @@ final class Http
     private static function mapNumbers(string $body, \Closure $write): ?string
     {
         // A digit after the token means a bad number such as -01, and a colon means a number as a key: both stay as sent,
-        // so json_decode refuses them.
+        // so json_decode refuses them. No match starts inside a run of digits: each would read the space after it again.
         // The unrolled pattern keeps the JIT stack flat on long strings. Escape-heavy bodies need more backtracking:
         // the limit is raised here only, and restored after. A host limit of -1 (none) or above that is kept.
         $limit = \ini_get('pcre.backtrack_limit');
@@ -264,7 +264,7 @@ final class Http
         }
         try {
             return \preg_replace_callback(
-                '/"[^"\\\\]*+(?:\\\\.[^"\\\\]*+)*+"?|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?(?![0-9]|[ \t\r\n]*+:)/',
+                '/"[^"\\\\]*+(?:\\\\.[^"\\\\]*+)*+"?|-?(?<![0-9])(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?(?![0-9]|[ \t\r\n]*+:)/',
                 static fn(array $m): string => $m[0][0] === '"' ? $m[0] : $write($m[0]),
                 $body,
             );

@@ -86,6 +86,22 @@ final class NumberTextTest extends TestCase
         self::assertEquals((object) ['5' => "{$client->numberKey}6"], Http::decodeKeepingNumbers($client, '{"5":6}'));
     }
 
+    /** A long number as a key, with a lot of space before its colon, is read once, also where PCRE has no JIT. */
+    public function testALongNumberAsAKeyIsReadInLinearTime(): void
+    {
+        $client = Http::client('f', 'https://example.invalid', null, 10, null);
+        $body = '{' . \str_repeat('1', 4000) . \str_repeat(' ', 1 << 20) . ':1}';
+        $jit = (string) \ini_get('pcre.jit');
+        \ini_set('pcre.jit', '0');
+        try {
+            $start = \hrtime(true);
+            self::assertNull(Http::decodeKeepingNumbers($client, $body));
+            self::assertLessThan(1e9, \hrtime(true) - $start);
+        } finally {
+            \ini_set('pcre.jit', $jit);
+        }
+    }
+
     public function testAListOfNumbersTakesLittleMemory(): void
     {
         $client = Http::client('f', 'https://example.invalid', null, 10, null);
