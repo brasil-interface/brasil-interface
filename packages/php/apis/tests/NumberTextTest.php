@@ -9,6 +9,7 @@ use BrasilInterface\Apis\Internal\Http;
 use BrasilInterface\Apis\Internal\Reply;
 use BrasilInterface\Apis\Internal\Respond;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -86,7 +87,11 @@ final class NumberTextTest extends TestCase
         self::assertEquals((object) ['5' => "{$client->numberKey}6"], Http::decodeKeepingNumbers($client, '{"5":6}'));
     }
 
-    /** A long number as a key, with a lot of space before its colon, is read once, also where PCRE has no JIT. */
+    /**
+     * A long number as a key, with a lot of space before its colon, is read once, also where PCRE has no JIT. A process of
+     * its own: PHP keeps a pattern that an earlier test compiled with the JIT.
+     */
+    #[RunInSeparateProcess]
     public function testALongNumberAsAKeyIsReadInLinearTime(): void
     {
         $client = Http::client('f', 'https://example.invalid', null, 10, null);
