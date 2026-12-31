@@ -59,6 +59,8 @@ defmodule BrasilInterface.ReceivedInvoiceDocumentTest do
         {"<a" <> Enum.map_join(1..1_000, &" a#{&1}=''") <> "/>", true},
         {many.("<a>", @mebibyte), false},
         {"<a>" <> many.("&amp;", @mebibyte) <> "</a>", true},
+        {"<a xmlns='#{many.("u", 256)}'/>", true},
+        {"<a xmlns='#{many.("u", 257)}'/>", false},
         {"<a>" <> many.("<![CDATA[", @mebibyte), false},
         {"<a>" <> many.("<!--", @mebibyte), false},
         {"<a>" <> many.("<?a ", @mebibyte), false},

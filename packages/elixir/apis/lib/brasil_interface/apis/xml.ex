@@ -22,6 +22,8 @@ defmodule BrasilInterface.Apis.Xml do
   @max_namespaces 1_000
   @max_quotes 2_000
   @max_depth 100
+  # In characters: each element has a copy of its namespace.
+  @max_namespace 256
 
   @doc """
   The root, or nil when the text is not well-formed, has a DOCTYPE, or is over a limit: `max_tags` is how many `<`
@@ -83,8 +85,8 @@ defmodule BrasilInterface.Apis.Xml do
   end
 
   # The state is the open elements, the last one first; then the root, or :bad.
-  defp event({:startElement, _uri, _name, _qualified, _attributes}, _place, open)
-       when length(open) == @max_depth,
+  defp event({:startElement, uri, _name, _qualified, _attributes}, _place, open)
+       when length(open) == @max_depth or length(uri) > @max_namespace,
        do: :bad
 
   defp event({:startElement, uri, name, {prefix, _name}, attributes}, _place, open)
