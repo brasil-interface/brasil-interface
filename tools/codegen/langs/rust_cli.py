@@ -1,7 +1,12 @@
-"""Rust CLI backend: command table, MCP tools and dispatch for packages/rust/cli.
+"""Rust CLI backend: the command table, the MCP tools and the dispatch for packages/rust/cli.
 
-Writes packages/rust/cli/src/generated.rs and generated/<area>.rs from the spec (C-NAME-6,
-C-PROV-5, C-SIG-5). Output must already be rustfmt-clean (`make fmt` checks it).
+Writes packages/rust/cli/src/generated.rs (the index: the `mod` line of each area, the joins of the area tables, the
+MCP tools assembled from their members) and one packages/rust/cli/src/generated/<area>.rs per area: its domain row,
+its commands, its MCP members, its call dispatch and its JSON adapters. Every name, help text and MCP
+description the user sees is computed here from the catalog, the contracts and the source list (C-NAME-6, C-PROV-5,
+C-SIG-5). The dispatch is the only one in the workspace: the eval program calls it too. Argument
+parsing, output, the MCP server and the helpers in call.rs are hand-written.
+The output must already be rustfmt-clean: `make fmt` checks it and nothing reformats it here.
 """
 
 import json
@@ -259,18 +264,10 @@ def domain_lines(halves: list[Domain]) -> list[str]:
 
     The arms are split from the fns so clippy's too_many_lines stays quiet.
     """
-    arms = [f'        "{f.op}" => {arm_call(d, f)},' for d in halves for f in d.functions]
-    if not arms:
-        return [
-            "pub(super) fn call(_op: &str, request: &Request) -> Result<Value, Failure> {",
-            "    Err(request.unknown())",
-            "}",
-            "",
-        ]
     out = [
         "pub(super) fn call(op: &str, request: &Request) -> Result<Value, Failure> {",
         "    match op {",
-        *arms,
+        *(f'        "{f.op}" => {arm_call(d, f)},' for d in halves for f in d.functions),
         "        _ => Err(request.unknown()),",
         "    }",
         "}",
