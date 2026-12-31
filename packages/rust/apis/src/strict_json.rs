@@ -54,7 +54,9 @@ fn in_range(text: &str) -> String {
             }
         }
         let part = &text[start..at];
-        let over = part.parse::<f64>().is_ok_and(f64::is_infinite)
+        // serde_json itself says what is out of range: it rounds the last digits in its own way.
+        let over = is_number(byte)
+            && serde_json::from_str::<f64>(part).is_err()
             && serde_json::from_str::<IgnoredAny>(part).is_ok();
         out.push_str(if over { "0.5" } else { part });
     }
@@ -338,10 +340,10 @@ mod tests {
     #[test]
     fn a_number_out_of_range_is_no_whole_number_and_refuses_nothing() {
         let digits = "9".repeat(9_999);
-        let body = format!(r#"{{"é":[1e999,-{digits},7,"1e999"],"b":1.5}}"#);
+        let body = format!(r#"{{"é":[1e999,-{digits},1.7976931348623158e308,7,"1e999"],"b":1.5}}"#);
         assert!(from_str::<serde_json::Value>(&body).is_err());
         let read: serde_json::Value = from_str_untyped(&body).unwrap();
-        assert_eq!(read.to_string(), r#"{"b":1.5,"é":[0.5,0.5,7,"1e999"]}"#);
+        assert_eq!(read.to_string(), r#"{"b":1.5,"é":[0.5,0.5,0.5,7,"1e999"]}"#);
         for bad in [
             "[+1e999]",
             "[01e999]",
