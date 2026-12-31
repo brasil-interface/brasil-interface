@@ -13,6 +13,7 @@ import 'package:brasil_interface_apis/src/xml.dart';
 const String nfe = 'http://www.portalfiscal.inf.br/nfe';
 
 const int _maxDocument = mebibyte; // after gzip (receivedInvoice.R4)
+const int _maxTags = 150000; // receivedInvoice.R5
 final RegExp _xmlSpaces = RegExp(r'[ \t\r\n]+');
 final RegExp _base64 = RegExp(r'^[A-Za-z0-9+/]*={0,2}$');
 const _alphabet =
@@ -41,7 +42,7 @@ const Map<String, InvoiceStatus> _summaryStatus = {
 /// error (receivedInvoice.R8).
 ReceivedDocument documentOf(Element zipped) {
   final xml = _unzipped(zipped.text);
-  final root = xml == null ? null : parseXml(xml);
+  final root = xml == null ? null : parseXml(xml, maxTags: _maxTags);
   final (type, key, invoice, event) = _contentOf(root);
   return ReceivedDocument(
     nsu: zipped.attribute('NSU'),

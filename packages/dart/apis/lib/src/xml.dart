@@ -41,10 +41,16 @@ final class Element {
   }
 }
 
-/// The root element of [text], or null for a text that is not well-formed or
-/// has a DOCTYPE. One U+FEFF at its start is skipped. The parser gives one
-/// event at a time, so no depth fills the stack.
-Element? parseXml(String text) {
+// What an honest text never reaches, and a hostile one needs to take minutes.
+const _maxNamespaces = 1000;
+const _maxQuotes = 2000;
+const _maxDepth = 100;
+
+/// The root element of [text], or null for a text that is not well-formed, has
+/// a DOCTYPE, or is over a limit: [maxTags] is how many `<` it may have. One
+/// U+FEFF at its start is skipped.
+Element? parseXml(String text, {required int maxTags}) {
+  if (!_isWithinLimits(text, maxTags)) return null;
   final events = parseEvents(
     text.startsWith('\uFEFF') ? text.substring(1) : text,
     entityMapping: const _Entities(),
@@ -62,6 +68,7 @@ Element? parseXml(String text) {
         case XmlDoctypeEvent():
           return null;
         case XmlStartElementEvent():
+          if (open.length == _maxDepth) return null;
           final element = Element._(event);
           open.lastOrNull?._children.add(element);
           root ??= element;
@@ -84,6 +91,25 @@ Element? parseXml(String text) {
   }
   return root;
 }
+
+/// Counts in the text itself, before the parser reads it, wherever they are.
+bool _isWithinLimits(String text, int maxTags) {
+  if (!_hasAtMost(maxTags, '<', text) ||
+      !_hasAtMost(_maxNamespaces, 'xmlns', text)) {
+    return false;
+  }
+  var quotes = 0; // from one `<` to the next
+  for (var i = 0; i < text.length; i++) {
+    final unit = text.codeUnitAt(i);
+    if (unit == 0x3c) quotes = 0;
+    if (unit == 0x22 || unit == 0x27) quotes++;
+    if (quotes > _maxQuotes) return false;
+  }
+  return true;
+}
+
+bool _hasAtMost(int most, String mark, String text) =>
+    mark.allMatches(text).skip(most).isEmpty;
 
 final RegExp _spaces = RegExp(r'^[ \t\r\n]*$');
 

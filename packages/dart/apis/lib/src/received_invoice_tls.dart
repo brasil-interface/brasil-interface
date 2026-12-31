@@ -4,7 +4,8 @@ import 'dart:io';
 import 'package:brasil_interface_apis/src/errors.dart';
 
 const String _rule = 'receivedInvoice.R2';
-final RegExp _beginLine = RegExp(r'(?:^|\n)-----BEGIN ');
+const _mark = '\uFEFF';
+final RegExp _beginLine = RegExp('(?:^$_mark?|\n)-----BEGIN ');
 
 /// Throws `invalid_argument` unless [pem] is certificates that can be read
 /// (receivedInvoice.R1, R2).
@@ -12,7 +13,7 @@ void requireCertificates(String fn, String field, String rule, String pem) {
   // Not useCertificateChainBytes: it also refuses a good certificate whose key
   // the TLS does not take, which is an error of its own, after the others.
   if (!_hasWholeBlocks(pem) ||
-      !_loads((tls) => tls.setTrustedCertificatesBytes(utf8.encode(pem)))) {
+      !_loads((tls) => tls.setTrustedCertificatesBytes(_bytesOf(pem)))) {
     throw badArgument(fn, field, rule, '$field must be certificates in PEM');
   }
 }
@@ -21,7 +22,7 @@ void requireCertificates(String fn, String field, String rule, String pem) {
 /// (receivedInvoice.R2).
 void requireKey(String fn, String pem) {
   if (!_hasWholeBlocks(pem) ||
-      !_loads((tls) => tls.usePrivateKeyBytes(utf8.encode(pem)))) {
+      !_loads((tls) => tls.usePrivateKeyBytes(_bytesOf(pem)))) {
     throw badArgument(
       fn,
       'privateKeyPem',
@@ -42,9 +43,9 @@ SecurityContext tlsOf(
 ) {
   final tls = SecurityContext(withTrustedRoots: serverCaPem == null);
   if (serverCaPem != null) {
-    tls.setTrustedCertificatesBytes(utf8.encode(serverCaPem));
+    tls.setTrustedCertificatesBytes(_bytesOf(serverCaPem));
   }
-  final certificates = utf8.encode(certificatePem);
+  final certificates = _bytesOf(certificatePem);
   if (!_loads((_) => tls.useCertificateChainBytes(certificates))) {
     throw badArgument(
       fn,
@@ -53,7 +54,7 @@ SecurityContext tlsOf(
       'certificatePem has a certificate that the TLS refuses',
     );
   }
-  if (!_loads((_) => tls.usePrivateKeyBytes(utf8.encode(privateKeyPem)))) {
+  if (!_loads((_) => tls.usePrivateKeyBytes(_bytesOf(privateKeyPem)))) {
     throw badArgument(
       fn,
       'privateKeyPem',
@@ -63,6 +64,11 @@ SecurityContext tlsOf(
   }
   return tls;
 }
+
+/// The bytes of [pem], without the U+FEFF that some editors put at its start:
+/// the reader would skip the block after it.
+List<int> _bytesOf(String pem) =>
+    utf8.encode(pem.startsWith(_mark) ? pem.substring(1) : pem);
 
 /// Whether each block of [pem] starts a line and ends. The reader skips one
 /// that does not, and a chain would go without it.

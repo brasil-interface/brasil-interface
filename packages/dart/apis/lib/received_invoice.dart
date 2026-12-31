@@ -324,7 +324,7 @@ BrasilInterfaceApiException _badShape(String fn) =>
 /// The answer in a SOAP reply and its documents, or its error
 /// (receivedInvoice.R5, R6). [field] is the argument the query is about.
 (Element, List<ReceivedDocument>) _read(String fn, String field, String text) {
-  final root = parseXml(text);
+  final root = parseXml(text, maxTags: 1000); // receivedInvoice.R5
   if (root == null || !root.isNamed(_soap, 'Envelope')) throw _badShape(fn);
   final answer = root
       .at(_soap, ['Body'])

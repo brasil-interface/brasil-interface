@@ -94,6 +94,16 @@ sealed class TestKey {
   /// PKCS 8, in PEM.
   String get pem => pemOf('PRIVATE KEY', _pkcs8);
 
+  /// PKCS 8 with the first [from] (in hexadecimal) changed to [to].
+  String changedPem(String from, String to) {
+    final hex = [
+      for (final byte in _pkcs8) byte.toRadixString(16).padLeft(2, '0'),
+    ].join();
+    final changed = hex.replaceFirst(from, to);
+    if (changed == hex) throw StateError('$from is not there');
+    return pemOf('PRIVATE KEY', _bytesOf(BigInt.parse(changed, radix: 16)));
+  }
+
   /// PKCS 8 with a password: PBES2 with PBKDF2 and AES-256-CBC (RFC 8018).
   String get encryptedPem {
     final salt = randomBytes(16);
@@ -166,6 +176,13 @@ final class EcKey extends TestKey {
     _sequence([_ecPublicKey, _curve]),
     _bits(_point),
   ]);
+
+  /// PKCS 8 with another private value, and the public one as it was.
+  String get damagedPem {
+    String text(BigInt value) => value.toRadixString(16).padLeft(64, '0');
+    final value = _private.d!;
+    return changedPem('0420${text(value)}', '0420${text(value ^ BigInt.one)}');
+  }
 
   List<int> _sec1({required bool withCurve}) => _sequence([
     _small(1),
@@ -384,6 +401,11 @@ final class Authority {
     'stranger': stranger.pem,
     'serverRoot': serverRoot.pem,
     'companyKey': client.key.pem,
+    'damagedKey': (client.key as EcKey).damagedPem,
+    'badCurveKey': client.key.changedPem(
+      '2a8648ce3d030107',
+      '2a8648ce3d030109',
+    ),
     'strangerKey': stranger.key.pem,
     'companyKeyEncrypted': client.key.encryptedPem,
     'rsaKey': RsaKey(2048).pem,

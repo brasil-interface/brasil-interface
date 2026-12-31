@@ -26,9 +26,11 @@ Fields _refused(String field, [String kind = 'invalid_argument']) => {
 Future<Object?> _list(int port, [Fields change = const {}]) =>
     call(requestOf('listSince', change), optionsFor(port));
 
+Element? _parse(String text) => parseXml(text, maxTags: 150000);
+
 /// The document of a `docZip` with these bytes.
 ReceivedDocument _unzipped(List<int> bytes) =>
-    documentOf(parseXml('<docZip>${base64.encode(bytes)}</docZip>')!);
+    documentOf(_parse('<docZip>${base64.encode(bytes)}</docZip>')!);
 
 List<int> _gzipped(String text) => gzip.encode(utf8.encode(text));
 
@@ -394,7 +396,9 @@ void main() {
           part * ((of ?? size) ~/ part.length);
       final watch = Stopwatch()..start();
       for (final (text, isRead) in [
-        (many('<a>', size ~/ 2) + many('</a>', size ~/ 2 ~/ 3 * 4), true),
+        (many('<a>', size ~/ 2) + many('</a>', size ~/ 2 ~/ 3 * 4), false),
+        ('<a>${'<b>x</b>' * 74999}</a>', true),
+        ('<a${[for (var i = 0; i < 1000; i++) ' a$i=""'].join()}/>', true),
         (many('<a>'), false),
         ('<a>${many('&amp;')}</a>', true),
         ('<a>${many('<![CDATA[')}', false),
@@ -407,21 +411,21 @@ void main() {
         ('<!DOCTYPE a [${many('<!ENTITY a "')}', false),
       ]) {
         final name = text.substring(0, 20);
-        expect(parseXml(text) != null, isRead, reason: name);
+        expect(_parse(text) != null, isRead, reason: name);
       }
       expect(watch.elapsed, lessThan(const Duration(seconds: 10)));
     });
 
     test('text around the root is not well-formed', () {
       for (final text in ['<a/>x', 'x<a/>', '<a/><![CDATA[ ]]>']) {
-        expect(parseXml(text), isNull, reason: text);
+        expect(_parse(text), isNull, reason: text);
       }
-      expect(parseXml(' \n<!-- x --><a/><?b?>\n'), isNotNull);
+      expect(_parse(' \n<!-- x --><a/><?b?>\n'), isNotNull);
     });
 
     test('one byte order mark is skipped', () {
-      expect(parseXml('\uFEFF<a/>'), isNotNull);
-      expect(parseXml('\uFEFF\uFEFF<a/>'), isNull);
+      expect(_parse('\uFEFF<a/>'), isNotNull);
+      expect(_parse('\uFEFF\uFEFF<a/>'), isNull);
     });
 
     test('a document is of the namespace of the invoices', () {
