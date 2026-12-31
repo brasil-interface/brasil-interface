@@ -3,9 +3,27 @@
 module BrasilInterface
   # Tesouro Nacional SICONFI ORDS client: entes, RREO, RGF and DCA (siconfi.R1 to R10).
   module Siconfi
-    RreoQuery = Data.define(:year, :period, :entity_code, :statement_type, :annex)
-    RgfQuery = Data.define(:year, :period, :entity_code, :power, :periodicity, :statement_type, :annex)
-    DcaQuery = Data.define(:year, :entity_code, :annex)
+    # Absent and nil optional fields are nil.
+    class RreoQuery < Data.define(:year, :period, :entity_code, :statement_type, :annex)
+      def initialize(year:, period:, entity_code:, statement_type: nil, annex: nil)
+        super
+      end
+    end
+
+    # Absent and nil optional fields are nil.
+    class RgfQuery < Data.define(:year, :period, :entity_code, :power, :periodicity, :statement_type, :annex)
+      def initialize(year:, period:, entity_code:, power:, periodicity: nil, statement_type: nil, annex: nil)
+        super
+      end
+    end
+
+    # Absent and nil optional fields are nil.
+    class DcaQuery < Data.define(:year, :entity_code, :annex)
+      def initialize(year:, entity_code:, annex: nil)
+        super
+      end
+    end
+
     SiconfiEntity = Data.define(:ibge_code, :name, :is_capital, :region, :uf, :sphere, :year, :population, :cnpj)
     RreoEntry = Data.define(:year, :statement_type, :period, :periodicity, :institution, :ibge_code, :uf,
       :population, :annex, :sphere, :label, :column, :account_code, :account, :value)

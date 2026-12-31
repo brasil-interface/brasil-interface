@@ -14,7 +14,9 @@ final class Registry
         return [
             ...BcbFocusRegistry::calls(),
             ...BcbPtaxRegistry::calls(),
+            ...BcbRatesRegistry::calls(),
             ...BcbSgsRegistry::calls(),
+            ...BndesRegistry::calls(),
             ...BrasilApiRegistry::calls(),
             ...CamaraRegistry::calls(),
             ...CepRegistry::calls(),
@@ -32,7 +34,9 @@ final class Registry
         return [
             ...BcbFocusRegistry::options(),
             ...BcbPtaxRegistry::options(),
+            ...BcbRatesRegistry::options(),
             ...BcbSgsRegistry::options(),
+            ...BndesRegistry::options(),
             ...BrasilApiRegistry::options(),
             ...CamaraRegistry::options(),
             ...CepRegistry::options(),
@@ -67,7 +71,9 @@ final class Registry
         $areas = [
             ...BcbFocusRegistry::params(),
             ...BcbPtaxRegistry::params(),
+            ...BcbRatesRegistry::params(),
             ...BcbSgsRegistry::params(),
+            ...BndesRegistry::params(),
             ...BrasilApiRegistry::params(),
             ...CamaraRegistry::params(),
             ...CepRegistry::params(),

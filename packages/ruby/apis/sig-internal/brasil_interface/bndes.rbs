@@ -1,0 +1,26 @@
+module BrasilInterface
+  module Bndes
+    private def self.encode: (String text) -> String
+    private def encode: (String text) -> String
+    private def self.clean_text: (String fn, String field, String rule, untyped value, as_input: bool) -> String
+    private def clean_text: (String fn, String field, String rule, untyped value, as_input: bool) -> String
+    private def self.parse_query: (String fn, untyped query) -> [String, Integer]
+    private def parse_query: (String fn, untyped query) -> [String, Integer]
+    private def self.envelope: (String fn, String text, String number_key) -> Hash[String, untyped]
+    private def envelope: (String fn, String text, String number_key) -> Hash[String, untyped]
+    private def self.opt_str: (String fn, untyped obj, String key) -> String?
+    private def opt_str: (String fn, untyped obj, String key) -> String?
+    private def self.opt_link: (String fn, untyped obj, String key) -> String?
+    private def opt_link: (String fn, untyped obj, String key) -> String?
+    private def self.whole: (String fn, untyped obj, String key) -> Integer
+    private def whole: (String fn, untyped obj, String key) -> Integer
+    private def self.opt_whole: (String fn, untyped obj, String key) -> Integer?
+    private def opt_whole: (String fn, untyped obj, String key) -> Integer?
+    private def self.org_title: (String fn, untyped obj) -> String?
+    private def org_title: (String fn, untyped obj) -> String?
+    private def self.summary_of: (String fn, untyped raw, String number_key) -> DatasetSummary
+    private def summary_of: (String fn, untyped raw, String number_key) -> DatasetSummary
+    private def self.resource_of: (String fn, untyped raw, String number_key) -> DatasetResource
+    private def resource_of: (String fn, untyped raw, String number_key) -> DatasetResource
+  end
+end

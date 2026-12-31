@@ -301,6 +301,8 @@ describe("the reply (R4, R5, R6)", () => {
       server.reply = { body: reply };
       expect(await list()).toMatchObject({ lastNsu: "0042", maxNsu: "43" });
     }
+    server.reply = { body: answer("137", [], { last: "\u00A042", max: "43" }) };
+    expect(await failure(() => list())).toEqual(["upstream", "receivedInvoice.R6", null]);
   });
 
   it("keeps the meaning of a reply with U+FFFD in its motive", async () => {

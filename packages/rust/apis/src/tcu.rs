@@ -246,7 +246,7 @@ pub fn list_debarred_companies_with(
 ) -> Result<Vec<DebarredCompany>, ApiError> {
     let client = Client::new(FN_DEBARRED, DEBARRED_BASE, options)?;
     let reply = client.post(DEBARRED_PATH, "{}")?;
-    if reply.not_found() {
+    if reply.not_found {
         return Err(ApiError {
             rule: "tcu.R8",
             ..client.error(ApiErrorKind::NotFound, "HTTP 404")

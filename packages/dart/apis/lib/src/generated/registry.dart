@@ -2,7 +2,9 @@
 import 'package:brasil_interface_apis/src/errors.dart';
 import 'package:brasil_interface_apis/src/generated/registry/bcb_focus.dart';
 import 'package:brasil_interface_apis/src/generated/registry/bcb_ptax.dart';
+import 'package:brasil_interface_apis/src/generated/registry/bcb_rates.dart';
 import 'package:brasil_interface_apis/src/generated/registry/bcb_sgs.dart';
+import 'package:brasil_interface_apis/src/generated/registry/bndes.dart';
 import 'package:brasil_interface_apis/src/generated/registry/brasil_api.dart';
 import 'package:brasil_interface_apis/src/generated/registry/camara.dart';
 import 'package:brasil_interface_apis/src/generated/registry/cep.dart';
@@ -40,7 +42,9 @@ final class Options {
 const Map<String, List<String>> declared = {
   ...bcbFocusDeclared,
   ...bcbPtaxDeclared,
+  ...bcbRatesDeclared,
   ...bcbSgsDeclared,
+  ...bndesDeclared,
   ...brasilApiDeclared,
   ...camaraDeclared,
   ...cepDeclared,
@@ -55,7 +59,9 @@ const Map<String, List<String>> declared = {
 const Map<String, List<String>> params = {
   ...bcbFocusParams,
   ...bcbPtaxParams,
+  ...bcbRatesParams,
   ...bcbSgsParams,
+  ...bndesParams,
   ...brasilApiParams,
   ...camaraParams,
   ...cepParams,
@@ -100,11 +106,15 @@ int readInt(Object? value) => switch (value) {
   _ => -1,
 };
 
-/// A record argument of [fn]. One that is not an object breaks [rule].
-Map<String, Object?> readRecord(Object? value, String fn, String rule) =>
-    value is Map<String, Object?>
+/// The record argument [name] of [fn]. One that is not an object breaks [rule].
+Map<String, Object?> readRecord(
+  Object? value,
+  String fn,
+  String name,
+  String rule,
+) => value is Map<String, Object?>
     ? value
-    : throw badArgument(fn, 'fields', rule, 'not an object');
+    : throw badArgument(fn, name, rule, 'not an object');
 
 /// Field [key] of a record argument of [fn]. One that is not a [T] breaks
 /// [rule]: missing or null when it is required, or not text.
@@ -136,7 +146,9 @@ E? readEnum<E extends Enum>(
 final Map<String, Entry> registry = {
   ...bcbFocusEntries,
   ...bcbPtaxEntries,
+  ...bcbRatesEntries,
   ...bcbSgsEntries,
+  ...bndesEntries,
   ...brasilApiEntries,
   ...camaraEntries,
   ...cepEntries,

@@ -6,11 +6,15 @@ from tools.codegen import model
 def record_helpers(*, with_enum: bool = False) -> list[str]:
     """Return the readers of a record argument and its fields."""
     out = [
-        "/// A record argument of [fn]. One that is not an object breaks [rule].",
-        "Map<String, Object?> readRecord(Object? value, String fn, String rule) =>",
-        "    value is Map<String, Object?>",
+        "/// The record argument [name] of [fn]. One that is not an object breaks [rule].",
+        "Map<String, Object?> readRecord(",
+        "  Object? value,",
+        "  String fn,",
+        "  String name,",
+        "  String rule,",
+        ") => value is Map<String, Object?>",
         "    ? value",
-        "    : throw badArgument(fn, 'fields', rule, 'not an object');",
+        "    : throw badArgument(fn, name, rule, 'not an object');",
         "",
         "/// Field [key] of a record argument of [fn]. One that is not a [T] breaks",
         "/// [rule]: missing or null when it is required, or not text.",

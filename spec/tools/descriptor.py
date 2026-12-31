@@ -26,7 +26,9 @@ from typing import Any, TypeIs
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "reference"))  # -I leaves the script dir out
 
+import bcb_rates
 import bcbsgs
+import bndes
 import boleto
 import brasilapi
 import camara
@@ -478,7 +480,9 @@ TYPES: dict[str, type] = {"bool": bool, "int": int, "string": str}
 NETWORK: dict[str, Callable[[dict[str, Any], dict[str, Any], network.Http], object]] = {
     "bcbFocus": focus.answer,
     "bcbPtax": ptax.answer,
+    "bcbRates": bcb_rates.answer,
     "bcbSgs": bcbsgs.answer,
+    "bndes": bndes.answer,
     "brasilApi": brasilapi.answer,
     "camara": camara.answer,
     "cep": cep.answer,

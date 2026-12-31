@@ -1,0 +1,3657 @@
+{
+  "$schema": "../../../spec/schema/contract.schema.json",
+  "domain": "bcbRates",
+  "status": "draft",
+  "specVersion": "0.1.0",
+  "title": {
+    "pt-BR": "BCB Taxas de Juros (Olinda taxaJuros v2)",
+    "en": "BCB Interest Rates (Olinda taxaJuros v2)"
+  },
+  "summary": {
+    "pt-BR": "Taxas de juros médias históricas efetivas por instituição financeira e modalidade, lidas pelo serviço Olinda taxaJuros v2 (OData) do Banco Central (não constituem oferta de crédito ao cliente). Inclui as 6 modalidades mensais de financiamento imobiliário, as modalidades diárias (cartão, cheque especial, crédito pessoal, veículos, empresas) e a lista de períodos diários. Cliente de rede (apis): sem chave.",
+    "en": "Historical average effective interest rates by financial institution and modality, read through the Banco Central Olinda taxaJuros v2 (OData) service (not a credit offer to a customer). Covers the 6 monthly home-loan modalities, the daily modalities (credit card, overdraft, personal, payroll, vehicle and business loans), and daily period discovery. Network client (apis): no key."
+  },
+  "types": {
+    "HomeLoanRatesQuery": {
+      "yearMonth": "string",
+      "modality": "optional<string>",
+      "page": "optional<int>"
+    },
+    "HomeLoanRate": {
+      "yearMonth": "string",
+      "monthLabel": "string",
+      "modality": "string",
+      "position": "int",
+      "institution": "string",
+      "cnpj8": "string",
+      "ratePerMonth": "decimal",
+      "ratePerYear": "decimal"
+    },
+    "HomeLoanRatePage": {
+      "items": "list<record<HomeLoanRate>>",
+      "hasMore": "bool"
+    },
+    "DailyRatesQuery": {
+      "startDate": "string",
+      "segment": "optional<string>",
+      "modality": "optional<string>",
+      "page": "optional<int>"
+    },
+    "DailyRate": {
+      "startDate": "string",
+      "endDate": "string",
+      "segment": "string",
+      "modality": "string",
+      "position": "int",
+      "institution": "string",
+      "cnpj8": "string",
+      "ratePerMonth": "decimal",
+      "ratePerYear": "decimal"
+    },
+    "DailyRatePage": {
+      "items": "list<record<DailyRate>>",
+      "hasMore": "bool"
+    },
+    "DailyPeriod": {
+      "startDate": "string",
+      "endDate": "string"
+    }
+  },
+  "rules": [
+    {
+      "id": "bcbRates.R1",
+      "text": {
+        "pt-BR": "`query` deve ser um objeto com apenas as chaves declaradas (`HomeLoanRatesQuery`: `yearMonth`, `modality`, `page`; `DailyRatesQuery`: `startDate`, `segment`, `modality`, `page`; outro valor gera `invalid_argument`, campo `query`; chave desconhecida gera `invalid_argument` com o nome da chave, C-OPT-1). `yearMonth` é obrigatório e deve ser texto (C-NORM-1; ausente, `null`, outro tipo ou surrogate isolado/UTF-8 inválido gera `invalid_input`, campo `yearMonth`). Mais de 256 pontos de código antes de tirar espaços (C-NORM-8) gera `invalid_argument` (campo `yearMonth`). Após tirar os espaços das pontas (C-NORM-2), deve casar `YYYY-MM` com mês de `01` a `12`; outro formato gera `invalid_argument` (campo `yearMonth`).",
+        "en": "`query` must be an object containing only declared keys (`HomeLoanRatesQuery`: `yearMonth`, `modality`, `page`; `DailyRatesQuery`: `startDate`, `segment`, `modality`, `page`; any other value raises `invalid_argument`, field `query`; an unknown key raises `invalid_argument` naming the key, C-OPT-1). `yearMonth` is required and must be a string (C-NORM-1; missing, `null`, another type or a lone surrogate/invalid UTF-8 raises `invalid_input`, field `yearMonth`). More than 256 code points before trimming (C-NORM-8) raises `invalid_argument` (field `yearMonth`). After trimming (C-NORM-2), it must match `YYYY-MM` with month `01` to `12`; any other shape raises `invalid_argument` (field `yearMonth`)."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "bcbRates.R2",
+      "text": {
+        "pt-BR": "`modality` é opcional (ausente ou `null` significa sem filtro). Quando informado, deve ser texto (outro tipo ou surrogate isolado/UTF-8 inválido gera `invalid_input`, campo `modality`). Mais de 256 pontos de código antes de tirar espaços (C-NORM-8) gera `invalid_argument` (campo `modality`). Após tirar os espaços das pontas (C-NORM-2), vazio gera `invalid_argument` (campo `modality`). Sem troca de maiúsculas (C-NORM-5 não se aplica); comparação exata.",
+        "en": "`modality` is optional (absent or `null` means no filter). When provided, it must be a string (another type or a lone surrogate/invalid UTF-8 raises `invalid_input`, field `modality`). More than 256 code points before trimming (C-NORM-8) raises `invalid_argument` (field `modality`). After trimming (C-NORM-2), empty raises `invalid_argument` (field `modality`). No case folding (C-NORM-5 does not apply); matching is exact."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "bcbRates.R3",
+      "text": {
+        "pt-BR": "`page` é opcional (ausente ou `null` vale `1`). Quando informado, deve ser número inteiro de `1` a `10000000` (DEC-562). Outro valor (booleano, texto, número com fração, menor que `1` ou maior que `10000000`) gera `invalid_argument` (campo `page`).",
+        "en": "`page` is optional (absent or `null` defaults to `1`). When provided, it must be a whole integer from `1` to `10000000` (DEC-562). Any other value (boolean, string, fractional number, below `1` or above `10000000`) raises `invalid_argument` (field `page`)."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "bcbRates.R4",
+      "text": {
+        "pt-BR": "`listHomeLoanRates` (renomeada de `listMonthlyRates`) faz um GET a `{baseUrl}/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosMensalPorMes` com `$filter=anoMes eq '<yearMonth>'` (acrescentando ` and Modalidade eq '<modality>'` quando `modality` está presente), `$top=101`, `$skip={(page - 1) * 100}` e `$format=json` (DEC-560, DEC-561). Este conjunto cobre apenas as 6 modalidades mensais de financiamento imobiliário (`tipoModalidade = 'M'` em `ParametrosConsulta`); taxas de cartão, cheque especial, crédito pessoal, consignado, veículos e PJ estão na série diária (`listDailyRates`). O nome OData é `anoMes` em camelCase (`AnoMes` dá HTTP 400 na checagem ao vivo de 2026-12-30). Cada aspa simples dentro de `modality` é dobrada (`''`) antes da codificação percentual RFC 3986.",
+        "en": "`listHomeLoanRates` (renamed from `listMonthlyRates`) sends one GET to `{baseUrl}/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosMensalPorMes` with `$filter=anoMes eq '<yearMonth>'` (appending ` and Modalidade eq '<modality>'` when `modality` is present), `$top=101`, `$skip={(page - 1) * 100}` and `$format=json` (DEC-560, DEC-561). This entity set only covers the 6 monthly home-loan modalities (`tipoModalidade = 'M'` in `ParametrosConsulta`); credit card, overdraft, personal, payroll, vehicle and business loans are in the daily series (`listDailyRates`). The OData property is lowercase `anoMes` (`AnoMes` returned HTTP 400 on the 2026-12-30 live check). Each single quote inside `modality` is doubled (`''`) before RFC 3986 percent-encoding."
+      },
+      "provenance": "convention",
+      "sources": [
+        {
+          "id": "bcb-olinda-taxajuros-metadata",
+          "locator": "entity set TaxasJurosMensalPorMes",
+          "status": "read"
+        },
+        {
+          "id": "bcb-txjuros-methodology",
+          "locator": "Dados Abertos dataset notes",
+          "status": "read"
+        },
+        {
+          "id": "mcp-brasil-endpoint-discovery",
+          "locator": "taxaJuros v2 endpoint discovery (MIT)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "bcbRates.R5",
+      "text": {
+        "pt-BR": "A resposta de sucesso de `listHomeLoanRates` é um objeto JSON com a lista `value`. Se vierem mais de 100 linhas, `hasMore` é `true` e `items` contém as 100 primeiras; caso contrário, `hasMore` é `false` e `items` contém todas (lista vazia dá `{items: [], hasMore: false}`, C-NULL-2). Cada linha vira `HomeLoanRate` com as 8 chaves obrigatórias (ausente, `null` ou tipo errado gera `upstream`): `yearMonth` (`anoMes`, texto), `monthLabel` (`Mes`, texto), `modality` (`Modalidade`, texto), `position` (`Posicao`, inteiro 0 a 2^53 - 1), `institution` (`InstituicaoFinanceira`, texto), `cnpj8` (`cnpj8`, texto), `ratePerMonth` (`TaxaJurosAoMes`, decimal como texto sem zeros à direita nem ponto final; expoente gera `upstream`, DEC-326) e `ratePerYear` (`TaxaJurosAoAno`, mesma regra). São médias históricas efetivas ponderadas por instituição (incluindo encargos fiscais e operacionais), não uma oferta de crédito ao cliente.",
+        "en": "A success reply from `listHomeLoanRates` is a JSON object with a `value` list. If more than 100 rows arrive, `hasMore` is `true` and `items` contains the first 100; otherwise `hasMore` is `false` and `items` contains all rows (empty list gives `{items: [], hasMore: false}`, C-NULL-2). Each row becomes `HomeLoanRate` with all 8 required keys (missing, `null` or wrong type raises `upstream`): `yearMonth` (`anoMes`, text), `monthLabel` (`Mes`, text), `modality` (`Modalidade`, text), `position` (`Posicao`, whole count 0 to 2^53 - 1), `institution` (`InstituicaoFinanceira`, text), `cnpj8` (`cnpj8`, text), `ratePerMonth` (`TaxaJurosAoMes`, decimal text with no trailing fractional zeros or final point; exponent raises `upstream`, DEC-326) and `ratePerYear` (`TaxaJurosAoAno`, same rule). Values are historical weighted-average effective rates per institution (including taxes and fees), not a credit offer to a customer."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "bcb-olinda-taxajuros-metadata",
+          "locator": "entity type TaxaJurosMensal",
+          "status": "read"
+        },
+        {
+          "id": "bcb-txjuros-methodology",
+          "locator": "Dados Abertos dataset notes",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "bcbRates.R6",
+      "text": {
+        "pt-BR": "Erros (C-ERR-2): falha de conexão ou DNS gera `network`; tempo esgotado gera `timeout`; 429 gera `rate_limited` com `retryAfter` do cabeçalho `Retry-After`; 404 gera `not_found`; 5xx, 400, 3xx (C-NET-6, nunca seguido), outro status e corpo fora da forma de R5/R10/R11 geram `upstream`.",
+        "en": "Errors (C-ERR-2): a connection or DNS failure raises `network`; a timeout raises `timeout`; 429 raises `rate_limited` with `retryAfter` from the `Retry-After` header; 404 raises `not_found`; 5xx, 400, 3xx (C-NET-6, never followed), any other status and a body outside the R5/R10/R11 shape raise `upstream`."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "bcbRates.R7",
+      "text": {
+        "pt-BR": "GET tenta de novo no máximo 2 vezes, só em `network`, `timeout`, 502, 503 e 504, esperando 1 s e depois 2 s (C-NET-3). Opções (C-NET-2, C-OPT-1): `baseUrl` (padrão `https://olinda.bcb.gov.br`), `timeout` (padrão 10 s) e `userAgent` (padrão `brasil-interface/<version>`). Opção desconhecida ou valor ruim gera `invalid_argument` (campo com o nome da opção) antes de qualquer requisição.",
+        "en": "GET retries at most 2 times, only on `network`, `timeout`, 502, 503 and 504, waiting 1 s and then 2 s (C-NET-3). Options (C-NET-2, C-OPT-1): `baseUrl` (default `https://olinda.bcb.gov.br`), `timeout` (default 10 s) and `userAgent` (default `brasil-interface/<version>`). An unknown option or a bad value raises `invalid_argument` (field: the option name) before any request."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "bcbRates.R8",
+      "text": {
+        "pt-BR": "Ordem de checagem (C-SIG-12): primeiro as opções, depois `query` (objeto e chaves desconhecidas), depois `yearMonth` ou `startDate`, depois `segment` (quando existir), depois `modality`, depois `page`. A primeira falha decide o erro.",
+        "en": "Check order (C-SIG-12): options first, then `query` (object and unknown keys), then `yearMonth` or `startDate`, then `segment` (when present), then `modality`, then `page`. The first failure decides the error."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "bcbRates.R9",
+      "text": {
+        "pt-BR": "Em `DailyRatesQuery`, `startDate` é obrigatório e deve ser texto (C-NORM-1; ausente, `null`, outro tipo ou UTF-8 inválido gera `invalid_input`, campo `startDate`), até 256 pontos de código antes de tirar espaços (C-NORM-8) e data ISO real `YYYY-MM-DD` após trim (C-NORM-2; outro formato ou data inexistente gera `invalid_argument`, campo `startDate`). `segment` é opcional (ausente ou `null` significa sem filtro); quando informado, segue as mesmas regras de texto de `modality` (campo `segment`), sem troca de maiúsculas. Na série diária ao vivo, `Segmento` usa MAIÚSCULAS (`PESSOA FÍSICA`, `PESSOA JURÍDICA`), diferente de `ParametrosConsulta`.",
+        "en": "In `DailyRatesQuery`, `startDate` is required and must be a string (C-NORM-1; missing, `null`, another type or invalid UTF-8 raises `invalid_input`, field `startDate`), at most 256 code points before trimming (C-NORM-8), and a real ISO calendar date `YYYY-MM-DD` after trimming (C-NORM-2; any other shape or non-existent date raises `invalid_argument`, field `startDate`). `segment` is optional (absent or `null` means no filter); when provided, it follows the same text rules as `modality` (field `segment`), with no case folding. In live daily data, `Segmento` uses UPPERCASE (`PESSOA FÍSICA`, `PESSOA JURÍDICA`), unlike `ParametrosConsulta`."
+      },
+      "provenance": "convention",
+      "sources": [
+        {
+          "id": "bcb-olinda-taxajuros-metadata",
+          "locator": "entity set TaxasJurosDiariaPorInicioPeriodo",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "bcbRates.R10",
+      "text": {
+        "pt-BR": "`listDailyRates` faz um GET a `{baseUrl}/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosDiariaPorInicioPeriodo` com `$filter=InicioPeriodo eq '<startDate>'` (PascalCase; `inicioPeriodo` dá HTTP 400), acrescentando ` and Segmento eq '<segment>'` e/ou ` and Modalidade eq '<modality>'` quando informados (aspas simples dobradas e RFC 3986), `$top=101`, `$skip={(page - 1) * 100}` e `$format=json` (DEC-561, DEC-564). A resposta retorna `DailyRatePage { items, hasMore }` com `items` contendo até 100 linhas `DailyRate`: `startDate` (`InicioPeriodo`), `endDate` (`FimPeriodo`), `segment` (`Segmento`), `modality` (`Modalidade`), `position` (`Posicao`, inteiro 0 a 2^53 - 1), `institution` (`InstituicaoFinanceira`), `cnpj8` (`cnpj8`), `ratePerMonth` (`TaxaJurosAoMes`, decimal) e `ratePerYear` (`TaxaJurosAoAno`, decimal). `codigoSegmento` e `codigoModalidade` são omitidos porque vieram nulos em 798/798 linhas ao vivo em `2026-12-01`. São médias históricas ponderadas de 5 dias úteis por instituição, não uma oferta de crédito ao cliente.",
+        "en": "`listDailyRates` sends one GET to `{baseUrl}/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosDiariaPorInicioPeriodo` with `$filter=InicioPeriodo eq '<startDate>'` (PascalCase; lowercase `inicioPeriodo` returns HTTP 400), appending ` and Segmento eq '<segment>'` and/or ` and Modalidade eq '<modality>'` when provided (single quotes doubled and RFC 3986 encoded), `$top=101`, `$skip={(page - 1) * 100}` and `$format=json` (DEC-561, DEC-564). It returns `DailyRatePage { items, hasMore }` with up to 100 `DailyRate` rows: `startDate` (`InicioPeriodo`), `endDate` (`FimPeriodo`), `segment` (`Segmento`), `modality` (`Modalidade`), `position` (`Posicao`, whole count 0 to 2^53 - 1), `institution` (`InstituicaoFinanceira`), `cnpj8` (`cnpj8`), `ratePerMonth` (`TaxaJurosAoMes`, decimal) and `ratePerYear` (`TaxaJurosAoAno`, decimal). `codigoSegmento` and `codigoModalidade` are omitted because they were `null` on all 798/798 live rows on `2026-12-01`. Values are historical 5-business-day weighted averages per institution, not a credit offer to a customer."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "bcb-olinda-taxajuros-metadata",
+          "locator": "entity set TaxasJurosDiariaPorInicioPeriodo, type TaxaJurosDiaria",
+          "status": "read"
+        },
+        {
+          "id": "bcb-txjuros-methodology",
+          "locator": "Dados Abertos dataset notes",
+          "status": "read"
+        },
+        {
+          "id": "mcp-brasil-endpoint-discovery",
+          "locator": "taxaJuros v2 endpoint discovery (MIT)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "bcbRates.R11",
+      "text": {
+        "pt-BR": "`listDailyPeriods` faz um GET a `{baseUrl}/olinda/servico/taxaJuros/versao/v2/odata/ConsultaDatas?$filter=tipoModalidade eq 'D'&$orderby=inicioPeriodo desc&$format=json` (camelCase `tipoModalidade`; `TipoModalidade` dá HTTP 400) e retorna `list<DailyPeriod>` da mais recente para a mais antiga, com `startDate` (`inicioPeriodo`, texto) e `endDate` (`fimPeriodo`, texto) obrigatórios (DEC-565). Este endpoint do BCB costuma levar de 7 a 9 s sem cache (6,7–7,3 s medidos em 2026-12-30; perto do limite padrão de 10 s), então passe um `timeout` maior (ex.: `timeout: 30`).",
+        "en": "`listDailyPeriods` sends one GET to `{baseUrl}/olinda/servico/taxaJuros/versao/v2/odata/ConsultaDatas?$filter=tipoModalidade eq 'D'&$orderby=inicioPeriodo desc&$format=json` (lowercase `tipoModalidade`; `TipoModalidade` returns HTTP 400) and returns `list<DailyPeriod>` newest first, with required `startDate` (`inicioPeriodo`, text) and `endDate` (`fimPeriodo`, text) (DEC-565). This BCB endpoint often takes 7 to 9 s uncached (6.7–7.3 s measured on 2026-12-30; close to the 10 s default), so pass a longer `timeout` option (e.g. `timeout: 30`)."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "bcb-olinda-taxajuros-metadata",
+          "locator": "entity set ConsultaDatas, type Datas",
+          "status": "read"
+        },
+        {
+          "id": "mcp-brasil-endpoint-discovery",
+          "locator": "taxaJuros v2 endpoint discovery (MIT)",
+          "status": "read"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "listHomeLoanRates": {
+      "kind": "network",
+      "summary": {
+        "pt-BR": "Uma página de até 100 taxas médias históricas de financiamento imobiliário (apenas as 6 modalidades mensais, `tipoModalidade = 'M'`); não é oferta de crédito.",
+        "en": "One page of up to 100 historical average home-loan interest rates (only the 6 monthly modalities, `tipoModalidade = 'M'`); not a credit offer."
+      },
+      "params": [
+        {
+          "name": "query",
+          "type": "record<HomeLoanRatesQuery>",
+          "rule": "bcbRates.R1",
+          "fieldRules": {
+            "modality": "bcbRates.R2",
+            "page": "bcbRates.R3"
+          }
+        }
+      ],
+      "options": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "default": "https://olinda.bcb.gov.br",
+          "rule": "bcbRates.R7"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "default": 10,
+          "rule": "bcbRates.R7"
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "default": "brasil-interface/<version>",
+          "rule": "bcbRates.R7"
+        }
+      ],
+      "returns": {
+        "type": "record<HomeLoanRatePage>"
+      },
+      "rules": [
+        "bcbRates.R1",
+        "bcbRates.R2",
+        "bcbRates.R3",
+        "bcbRates.R4",
+        "bcbRates.R5",
+        "bcbRates.R6",
+        "bcbRates.R7",
+        "bcbRates.R8"
+      ],
+      "errors": [
+        "invalid_argument",
+        "invalid_input",
+        "network",
+        "timeout",
+        "not_found",
+        "rate_limited",
+        "upstream"
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{baseUrl}/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosMensalPorMes",
+        "query": {
+          "$filter": "anoMes eq '{yearMonth}'[ and Modalidade eq '{modality, quotes doubled, percent-encoded}']",
+          "$top": "101",
+          "$skip": "{(page - 1) * 100}",
+          "$format": "json"
+        }
+      },
+      "response": {
+        "noResult": "An empty `value` list (R5) gives `{items: [], hasMore: false}`. Requests `$top=101` so `hasMore` is `len(value) > 100`.",
+        "fields": {
+          "yearMonth": "anoMes",
+          "monthLabel": "Mes",
+          "modality": "Modalidade",
+          "position": "Posicao (int)",
+          "institution": "InstituicaoFinanceira",
+          "cnpj8": "cnpj8",
+          "ratePerMonth": "TaxaJurosAoMes (decimal)",
+          "ratePerYear": "TaxaJurosAoAno (decimal)"
+        }
+      }
+    },
+    "listDailyRates": {
+      "kind": "network",
+      "summary": {
+        "pt-BR": "Uma página de até 100 taxas médias históricas diárias por instituição, segmento e modalidade (cartão, cheque especial, crédito pessoal, consignado, veículos, PJ); não é oferta de crédito.",
+        "en": "One page of up to 100 historical average daily interest rates by institution, segment and modality (credit card, overdraft, personal, payroll, vehicle, business); not a credit offer."
+      },
+      "params": [
+        {
+          "name": "query",
+          "type": "record<DailyRatesQuery>",
+          "rule": "bcbRates.R1",
+          "fieldRules": {
+            "startDate": "bcbRates.R9",
+            "segment": "bcbRates.R9",
+            "modality": "bcbRates.R2",
+            "page": "bcbRates.R3"
+          }
+        }
+      ],
+      "options": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "default": "https://olinda.bcb.gov.br",
+          "rule": "bcbRates.R7"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "default": 10,
+          "rule": "bcbRates.R7"
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "default": "brasil-interface/<version>",
+          "rule": "bcbRates.R7"
+        }
+      ],
+      "returns": {
+        "type": "record<DailyRatePage>"
+      },
+      "rules": [
+        "bcbRates.R1",
+        "bcbRates.R2",
+        "bcbRates.R3",
+        "bcbRates.R6",
+        "bcbRates.R7",
+        "bcbRates.R8",
+        "bcbRates.R9",
+        "bcbRates.R10"
+      ],
+      "errors": [
+        "invalid_argument",
+        "invalid_input",
+        "network",
+        "timeout",
+        "not_found",
+        "rate_limited",
+        "upstream"
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{baseUrl}/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosDiariaPorInicioPeriodo",
+        "query": {
+          "$filter": "InicioPeriodo eq '{startDate}'[ and Segmento eq '{segment}'][ and Modalidade eq '{modality}']",
+          "$top": "101",
+          "$skip": "{(page - 1) * 100}",
+          "$format": "json"
+        }
+      },
+      "response": {
+        "noResult": "An empty `value` list (R10) gives `{items: [], hasMore: false}`. Requests `$top=101` so `hasMore` is `len(value) > 100`.",
+        "fields": {
+          "startDate": "InicioPeriodo",
+          "endDate": "FimPeriodo",
+          "segment": "Segmento",
+          "modality": "Modalidade",
+          "position": "Posicao (int)",
+          "institution": "InstituicaoFinanceira",
+          "cnpj8": "cnpj8",
+          "ratePerMonth": "TaxaJurosAoMes (decimal)",
+          "ratePerYear": "TaxaJurosAoAno (decimal)"
+        }
+      }
+    },
+    "listDailyPeriods": {
+      "kind": "network",
+      "summary": {
+        "pt-BR": "Lista os períodos diários disponíveis (`startDate`, `endDate`, mais recente primeiro) para consultar `listDailyRates`. Este endpoint do BCB costuma levar de 7 a 9 s sem cache; passe um `timeout` maior (ex.: `timeout: 30`, ou o equivalente em ms/`Duration` na sua linguagem), pois o padrão compartilhado continua 10 s.",
+        "en": "Lists the available daily periods (`startDate`, `endDate`, newest first) to query `listDailyRates`. This BCB endpoint often takes 7 to 9 s uncached; pass a longer `timeout` option (e.g. `timeout: 30`, or the ms/`Duration` equivalent in your language), as the shared default remains 10 s."
+      },
+      "params": [],
+      "options": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "default": "https://olinda.bcb.gov.br",
+          "rule": "bcbRates.R7"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "default": 10,
+          "rule": "bcbRates.R7"
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "default": "brasil-interface/<version>",
+          "rule": "bcbRates.R7"
+        }
+      ],
+      "returns": {
+        "type": "list<record<DailyPeriod>>"
+      },
+      "rules": [
+        "bcbRates.R6",
+        "bcbRates.R7",
+        "bcbRates.R11"
+      ],
+      "errors": [
+        "invalid_argument",
+        "invalid_input",
+        "network",
+        "timeout",
+        "not_found",
+        "rate_limited",
+        "upstream"
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{baseUrl}/olinda/servico/taxaJuros/versao/v2/odata/ConsultaDatas",
+        "query": {
+          "$filter": "tipoModalidade eq 'D'",
+          "$orderby": "inicioPeriodo desc",
+          "$format": "json"
+        }
+      },
+      "response": {
+        "noResult": "An empty `value` list gives `[]`.",
+        "fields": {
+          "startDate": "inicioPeriodo",
+          "endDate": "fimPeriodo"
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "bcbRates.listHomeLoanRates.0001",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": "2026-10"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "items": [
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 1,
+              "institution": "BANCO EXEMPLO S.A.",
+              "cnpj8": "00000001",
+              "ratePerMonth": "0.95",
+              "ratePerYear": "12.02"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 2,
+              "institution": "COOPERATIVA MODELO LTDA",
+              "cnpj8": "00000002",
+              "ratePerMonth": "1.2",
+              "ratePerYear": "15.39"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas reguladas - Pós-fixado referenciado em TR",
+              "position": 1,
+              "institution": "FINANCEIRA TESTE S.A.",
+              "cnpj8": "00000003",
+              "ratePerMonth": "0.8",
+              "ratePerYear": "10.03"
+            }
+          ],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "bcbRates.R4",
+        "bcbRates.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "bcbRates.R5"
+      },
+      "fixture": "rates-month",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bcbRates.listHomeLoanRates.0002",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": "  2026-10 ",
+          "modality": " Financiamento imobiliário com taxas de mercado - Prefixado "
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "items": [
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 1,
+              "institution": "BANCO EXEMPLO S.A.",
+              "cnpj8": "00000001",
+              "ratePerMonth": "0.95",
+              "ratePerYear": "12.02"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 2,
+              "institution": "COOPERATIVA MODELO LTDA",
+              "cnpj8": "00000002",
+              "ratePerMonth": "1.2",
+              "ratePerYear": "15.39"
+            }
+          ],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "bcbRates.R1",
+        "bcbRates.R2",
+        "bcbRates.R4",
+        "bcbRates.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "bcbRates.R2"
+      },
+      "fixture": "rates-modality",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bcbRates.listHomeLoanRates.0003",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": "2026-10",
+          "modality": "Banco's Test"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "bcbRates.R4",
+        "bcbRates.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "bcbRates.R4"
+      },
+      "fixture": "rates-modality-quote",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bcbRates.listHomeLoanRates.0004",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": "2026-10",
+          "page": 2
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "items": [
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 101,
+              "institution": "BANCO SINTETICO 101 S.A.",
+              "cnpj8": "00000101",
+              "ratePerMonth": "1.4",
+              "ratePerYear": "18.16"
+            }
+          ],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "bcbRates.R3",
+        "bcbRates.R4",
+        "bcbRates.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "bcbRates.R4"
+      },
+      "fixture": "rates-page2",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bcbRates.listHomeLoanRates.0005",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": "2026-10",
+          "page": 1
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "items": [
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 1,
+              "institution": "BANCO SINTETICO 001",
+              "cnpj8": "00000001",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 2,
+              "institution": "BANCO SINTETICO 002",
+              "cnpj8": "00000002",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 3,
+              "institution": "BANCO SINTETICO 003",
+              "cnpj8": "00000003",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 4,
+              "institution": "BANCO SINTETICO 004",
+              "cnpj8": "00000004",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 5,
+              "institution": "BANCO SINTETICO 005",
+              "cnpj8": "00000005",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 6,
+              "institution": "BANCO SINTETICO 006",
+              "cnpj8": "00000006",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 7,
+              "institution": "BANCO SINTETICO 007",
+              "cnpj8": "00000007",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 8,
+              "institution": "BANCO SINTETICO 008",
+              "cnpj8": "00000008",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 9,
+              "institution": "BANCO SINTETICO 009",
+              "cnpj8": "00000009",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 10,
+              "institution": "BANCO SINTETICO 010",
+              "cnpj8": "00000010",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 11,
+              "institution": "BANCO SINTETICO 011",
+              "cnpj8": "00000011",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 12,
+              "institution": "BANCO SINTETICO 012",
+              "cnpj8": "00000012",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 13,
+              "institution": "BANCO SINTETICO 013",
+              "cnpj8": "00000013",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 14,
+              "institution": "BANCO SINTETICO 014",
+              "cnpj8": "00000014",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 15,
+              "institution": "BANCO SINTETICO 015",
+              "cnpj8": "00000015",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 16,
+              "institution": "BANCO SINTETICO 016",
+              "cnpj8": "00000016",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 17,
+              "institution": "BANCO SINTETICO 017",
+              "cnpj8": "00000017",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 18,
+              "institution": "BANCO SINTETICO 018",
+              "cnpj8": "00000018",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 19,
+              "institution": "BANCO SINTETICO 019",
+              "cnpj8": "00000019",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 20,
+              "institution": "BANCO SINTETICO 020",
+              "cnpj8": "00000020",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 21,
+              "institution": "BANCO SINTETICO 021",
+              "cnpj8": "00000021",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 22,
+              "institution": "BANCO SINTETICO 022",
+              "cnpj8": "00000022",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 23,
+              "institution": "BANCO SINTETICO 023",
+              "cnpj8": "00000023",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 24,
+              "institution": "BANCO SINTETICO 024",
+              "cnpj8": "00000024",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 25,
+              "institution": "BANCO SINTETICO 025",
+              "cnpj8": "00000025",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 26,
+              "institution": "BANCO SINTETICO 026",
+              "cnpj8": "00000026",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 27,
+              "institution": "BANCO SINTETICO 027",
+              "cnpj8": "00000027",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 28,
+              "institution": "BANCO SINTETICO 028",
+              "cnpj8": "00000028",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 29,
+              "institution": "BANCO SINTETICO 029",
+              "cnpj8": "00000029",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 30,
+              "institution": "BANCO SINTETICO 030",
+              "cnpj8": "00000030",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 31,
+              "institution": "BANCO SINTETICO 031",
+              "cnpj8": "00000031",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 32,
+              "institution": "BANCO SINTETICO 032",
+              "cnpj8": "00000032",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 33,
+              "institution": "BANCO SINTETICO 033",
+              "cnpj8": "00000033",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 34,
+              "institution": "BANCO SINTETICO 034",
+              "cnpj8": "00000034",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 35,
+              "institution": "BANCO SINTETICO 035",
+              "cnpj8": "00000035",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 36,
+              "institution": "BANCO SINTETICO 036",
+              "cnpj8": "00000036",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 37,
+              "institution": "BANCO SINTETICO 037",
+              "cnpj8": "00000037",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 38,
+              "institution": "BANCO SINTETICO 038",
+              "cnpj8": "00000038",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 39,
+              "institution": "BANCO SINTETICO 039",
+              "cnpj8": "00000039",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 40,
+              "institution": "BANCO SINTETICO 040",
+              "cnpj8": "00000040",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 41,
+              "institution": "BANCO SINTETICO 041",
+              "cnpj8": "00000041",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 42,
+              "institution": "BANCO SINTETICO 042",
+              "cnpj8": "00000042",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 43,
+              "institution": "BANCO SINTETICO 043",
+              "cnpj8": "00000043",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 44,
+              "institution": "BANCO SINTETICO 044",
+              "cnpj8": "00000044",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 45,
+              "institution": "BANCO SINTETICO 045",
+              "cnpj8": "00000045",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 46,
+              "institution": "BANCO SINTETICO 046",
+              "cnpj8": "00000046",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 47,
+              "institution": "BANCO SINTETICO 047",
+              "cnpj8": "00000047",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 48,
+              "institution": "BANCO SINTETICO 048",
+              "cnpj8": "00000048",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 49,
+              "institution": "BANCO SINTETICO 049",
+              "cnpj8": "00000049",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 50,
+              "institution": "BANCO SINTETICO 050",
+              "cnpj8": "00000050",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 51,
+              "institution": "BANCO SINTETICO 051",
+              "cnpj8": "00000051",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 52,
+              "institution": "BANCO SINTETICO 052",
+              "cnpj8": "00000052",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 53,
+              "institution": "BANCO SINTETICO 053",
+              "cnpj8": "00000053",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 54,
+              "institution": "BANCO SINTETICO 054",
+              "cnpj8": "00000054",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 55,
+              "institution": "BANCO SINTETICO 055",
+              "cnpj8": "00000055",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 56,
+              "institution": "BANCO SINTETICO 056",
+              "cnpj8": "00000056",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 57,
+              "institution": "BANCO SINTETICO 057",
+              "cnpj8": "00000057",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 58,
+              "institution": "BANCO SINTETICO 058",
+              "cnpj8": "00000058",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 59,
+              "institution": "BANCO SINTETICO 059",
+              "cnpj8": "00000059",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 60,
+              "institution": "BANCO SINTETICO 060",
+              "cnpj8": "00000060",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 61,
+              "institution": "BANCO SINTETICO 061",
+              "cnpj8": "00000061",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 62,
+              "institution": "BANCO SINTETICO 062",
+              "cnpj8": "00000062",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 63,
+              "institution": "BANCO SINTETICO 063",
+              "cnpj8": "00000063",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 64,
+              "institution": "BANCO SINTETICO 064",
+              "cnpj8": "00000064",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 65,
+              "institution": "BANCO SINTETICO 065",
+              "cnpj8": "00000065",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 66,
+              "institution": "BANCO SINTETICO 066",
+              "cnpj8": "00000066",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 67,
+              "institution": "BANCO SINTETICO 067",
+              "cnpj8": "00000067",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 68,
+              "institution": "BANCO SINTETICO 068",
+              "cnpj8": "00000068",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 69,
+              "institution": "BANCO SINTETICO 069",
+              "cnpj8": "00000069",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 70,
+              "institution": "BANCO SINTETICO 070",
+              "cnpj8": "00000070",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 71,
+              "institution": "BANCO SINTETICO 071",
+              "cnpj8": "00000071",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 72,
+              "institution": "BANCO SINTETICO 072",
+              "cnpj8": "00000072",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 73,
+              "institution": "BANCO SINTETICO 073",
+              "cnpj8": "00000073",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 74,
+              "institution": "BANCO SINTETICO 074",
+              "cnpj8": "00000074",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 75,
+              "institution": "BANCO SINTETICO 075",
+              "cnpj8": "00000075",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 76,
+              "institution": "BANCO SINTETICO 076",
+              "cnpj8": "00000076",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 77,
+              "institution": "BANCO SINTETICO 077",
+              "cnpj8": "00000077",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 78,
+              "institution": "BANCO SINTETICO 078",
+              "cnpj8": "00000078",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 79,
+              "institution": "BANCO SINTETICO 079",
+              "cnpj8": "00000079",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 80,
+              "institution": "BANCO SINTETICO 080",
+              "cnpj8": "00000080",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 81,
+              "institution": "BANCO SINTETICO 081",
+              "cnpj8": "00000081",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 82,
+              "institution": "BANCO SINTETICO 082",
+              "cnpj8": "00000082",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 83,
+              "institution": "BANCO SINTETICO 083",
+              "cnpj8": "00000083",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 84,
+              "institution": "BANCO SINTETICO 084",
+              "cnpj8": "00000084",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 85,
+              "institution": "BANCO SINTETICO 085",
+              "cnpj8": "00000085",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 86,
+              "institution": "BANCO SINTETICO 086",
+              "cnpj8": "00000086",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 87,
+              "institution": "BANCO SINTETICO 087",
+              "cnpj8": "00000087",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 88,
+              "institution": "BANCO SINTETICO 088",
+              "cnpj8": "00000088",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 89,
+              "institution": "BANCO SINTETICO 089",
+              "cnpj8": "00000089",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 90,
+              "institution": "BANCO SINTETICO 090",
+              "cnpj8": "00000090",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 91,
+              "institution": "BANCO SINTETICO 091",
+              "cnpj8": "00000091",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 92,
+              "institution": "BANCO SINTETICO 092",
+              "cnpj8": "00000092",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 93,
+              "institution": "BANCO SINTETICO 093",
+              "cnpj8": "00000093",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 94,
+              "institution": "BANCO SINTETICO 094",
+              "cnpj8": "00000094",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 95,
+              "institution": "BANCO SINTETICO 095",
+              "cnpj8": "00000095",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 96,
+              "institution": "BANCO SINTETICO 096",
+              "cnpj8": "00000096",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 97,
+              "institution": "BANCO SINTETICO 097",
+              "cnpj8": "00000097",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 98,
+              "institution": "BANCO SINTETICO 098",
+              "cnpj8": "00000098",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 99,
+              "institution": "BANCO SINTETICO 099",
+              "cnpj8": "00000099",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            },
+            {
+              "yearMonth": "2026-10",
+              "monthLabel": "Out-2026",
+              "modality": "Financiamento imobiliário com taxas de mercado - Prefixado",
+              "position": 100,
+              "institution": "BANCO SINTETICO 100",
+              "cnpj8": "00000100",
+              "ratePerMonth": "1",
+              "ratePerYear": "12.68"
+            }
+          ],
+          "hasMore": true
+        }
+      },
+      "rules": [
+        "bcbRates.R4",
+        "bcbRates.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "bcbRates.R5"
+      },
+      "fixture": "rates-has-more",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bcbRates.listHomeLoanRates.0006",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": "2099-01"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "bcbRates.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "bcbRates.R5"
+      },
+      "fixture": "rates-empty",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bcbRates.listHomeLoanRates.0007",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": "2026-13"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bcbRates.R1"
+        }
+      },
+      "rules": [
+        "bcbRates.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "no-request"
+      ]
+    },
+    {
+      "id": "bcbRates.listHomeLoanRates.0008",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": "   "
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bcbRates.R1"
+        }
+      },
+      "rules": [
+        "bcbRates.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "no-request"
+      ]
+    },
+    {
+      "id": "bcbRates.listHomeLoanRates.0009",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": "2026-10",
+          "modality": "   "
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bcbRates.R2"
+        }
+      },
+      "rules": [
+        "bcbRates.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R2"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "no-request"
+      ]
+    },
+    {
+      "id": "bcbRates.listHomeLoanRates.0010",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": "2026-10",
+          "page": 0
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bcbRates.R3"
+        }
+      },
+      "rules": [
+        "bcbRates.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R3"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "no-request"
+      ]
+    },
+    {
+      "id": "bcbRates.listHomeLoanRates.0011",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": "2026-10",
+          "page": 10000001
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bcbRates.R3"
+        }
+      },
+      "rules": [
+        "bcbRates.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R3"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "no-request"
+      ]
+    },
+    {
+      "id": "bcbRates.listHomeLoanRates.0012",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": "2026-10",
+          "extra": "x"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-1"
+        }
+      },
+      "rules": [
+        "bcbRates.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "no-request"
+      ]
+    },
+    {
+      "id": "bcbRates.listHomeLoanRates.0013",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": "2026-10"
+        }
+      ],
+      "options": {
+        "unknown": 1
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-1"
+        }
+      },
+      "rules": [
+        "bcbRates.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R7"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "no-request"
+      ]
+    },
+    {
+      "id": "bcbRates.listHomeLoanRates.0014",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": "bad"
+        }
+      ],
+      "options": {
+        "timeout": 0
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-NET-2"
+        }
+      },
+      "rules": [
+        "bcbRates.R8"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R8"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "no-request"
+      ]
+    },
+    {
+      "id": "bcbRates.listHomeLoanRates.0015",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": "2026-10"
+        }
+      ],
+      "options": {
+        "baseUrl": "ftp://olinda.example"
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-NET-2"
+        }
+      },
+      "rules": [
+        "bcbRates.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R7"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "no-request"
+      ]
+    },
+    {
+      "id": "bcbRates.listHomeLoanRates.0016",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": "2026-10"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "bcbRates.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R6"
+      },
+      "fixture": "rates-400-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bcbRates.listHomeLoanRates.0017",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": null
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "bcbRates.R1"
+        }
+      },
+      "rules": [
+        "bcbRates.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "dynamic-only",
+        "no-request",
+        "null"
+      ]
+    },
+    {
+      "id": "bcbRates.listHomeLoanRates.0018",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": "2026-10",
+          "modality": 5
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "bcbRates.R2"
+        }
+      },
+      "rules": [
+        "bcbRates.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R2"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "dynamic-only",
+        "no-request",
+        "wrong-type"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyRates.0001",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": "2026-12-01"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "items": [
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Cheque especial - Prefixado",
+              "position": 1,
+              "institution": "BANCO EXEMPLO S.A.",
+              "cnpj8": "00000001",
+              "ratePerMonth": "2.5",
+              "ratePerYear": "34.49"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA JURÍDICA",
+              "modality": "Cheque especial - Prefixado",
+              "position": 1,
+              "institution": "BANCO MODELO S.A.",
+              "cnpj8": "00000002",
+              "ratePerMonth": "3.1",
+              "ratePerYear": "44.25"
+            }
+          ],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "bcbRates.R10"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "bcbRates.R10"
+      },
+      "fixture": "daily-period",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyRates.0002",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": " 2026-12-01 ",
+          "segment": " PESSOA FÍSICA ",
+          "modality": " Cheque especial - Prefixado "
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "items": [
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Cheque especial - Prefixado",
+              "position": 1,
+              "institution": "BANCO EXEMPLO S.A.",
+              "cnpj8": "00000001",
+              "ratePerMonth": "2.5",
+              "ratePerYear": "34.49"
+            }
+          ],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "bcbRates.R2",
+        "bcbRates.R9",
+        "bcbRates.R10"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "bcbRates.R10"
+      },
+      "fixture": "daily-filtered",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyRates.0003",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "page": 1
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "items": [
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 1,
+              "institution": "BANCO SINTETICO 001",
+              "cnpj8": "00000001",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 2,
+              "institution": "BANCO SINTETICO 002",
+              "cnpj8": "00000002",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 3,
+              "institution": "BANCO SINTETICO 003",
+              "cnpj8": "00000003",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 4,
+              "institution": "BANCO SINTETICO 004",
+              "cnpj8": "00000004",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 5,
+              "institution": "BANCO SINTETICO 005",
+              "cnpj8": "00000005",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 6,
+              "institution": "BANCO SINTETICO 006",
+              "cnpj8": "00000006",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 7,
+              "institution": "BANCO SINTETICO 007",
+              "cnpj8": "00000007",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 8,
+              "institution": "BANCO SINTETICO 008",
+              "cnpj8": "00000008",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 9,
+              "institution": "BANCO SINTETICO 009",
+              "cnpj8": "00000009",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 10,
+              "institution": "BANCO SINTETICO 010",
+              "cnpj8": "00000010",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 11,
+              "institution": "BANCO SINTETICO 011",
+              "cnpj8": "00000011",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 12,
+              "institution": "BANCO SINTETICO 012",
+              "cnpj8": "00000012",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 13,
+              "institution": "BANCO SINTETICO 013",
+              "cnpj8": "00000013",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 14,
+              "institution": "BANCO SINTETICO 014",
+              "cnpj8": "00000014",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 15,
+              "institution": "BANCO SINTETICO 015",
+              "cnpj8": "00000015",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 16,
+              "institution": "BANCO SINTETICO 016",
+              "cnpj8": "00000016",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 17,
+              "institution": "BANCO SINTETICO 017",
+              "cnpj8": "00000017",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 18,
+              "institution": "BANCO SINTETICO 018",
+              "cnpj8": "00000018",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 19,
+              "institution": "BANCO SINTETICO 019",
+              "cnpj8": "00000019",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 20,
+              "institution": "BANCO SINTETICO 020",
+              "cnpj8": "00000020",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 21,
+              "institution": "BANCO SINTETICO 021",
+              "cnpj8": "00000021",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 22,
+              "institution": "BANCO SINTETICO 022",
+              "cnpj8": "00000022",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 23,
+              "institution": "BANCO SINTETICO 023",
+              "cnpj8": "00000023",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 24,
+              "institution": "BANCO SINTETICO 024",
+              "cnpj8": "00000024",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 25,
+              "institution": "BANCO SINTETICO 025",
+              "cnpj8": "00000025",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 26,
+              "institution": "BANCO SINTETICO 026",
+              "cnpj8": "00000026",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 27,
+              "institution": "BANCO SINTETICO 027",
+              "cnpj8": "00000027",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 28,
+              "institution": "BANCO SINTETICO 028",
+              "cnpj8": "00000028",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 29,
+              "institution": "BANCO SINTETICO 029",
+              "cnpj8": "00000029",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 30,
+              "institution": "BANCO SINTETICO 030",
+              "cnpj8": "00000030",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 31,
+              "institution": "BANCO SINTETICO 031",
+              "cnpj8": "00000031",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 32,
+              "institution": "BANCO SINTETICO 032",
+              "cnpj8": "00000032",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 33,
+              "institution": "BANCO SINTETICO 033",
+              "cnpj8": "00000033",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 34,
+              "institution": "BANCO SINTETICO 034",
+              "cnpj8": "00000034",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 35,
+              "institution": "BANCO SINTETICO 035",
+              "cnpj8": "00000035",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 36,
+              "institution": "BANCO SINTETICO 036",
+              "cnpj8": "00000036",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 37,
+              "institution": "BANCO SINTETICO 037",
+              "cnpj8": "00000037",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 38,
+              "institution": "BANCO SINTETICO 038",
+              "cnpj8": "00000038",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 39,
+              "institution": "BANCO SINTETICO 039",
+              "cnpj8": "00000039",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 40,
+              "institution": "BANCO SINTETICO 040",
+              "cnpj8": "00000040",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 41,
+              "institution": "BANCO SINTETICO 041",
+              "cnpj8": "00000041",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 42,
+              "institution": "BANCO SINTETICO 042",
+              "cnpj8": "00000042",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 43,
+              "institution": "BANCO SINTETICO 043",
+              "cnpj8": "00000043",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 44,
+              "institution": "BANCO SINTETICO 044",
+              "cnpj8": "00000044",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 45,
+              "institution": "BANCO SINTETICO 045",
+              "cnpj8": "00000045",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 46,
+              "institution": "BANCO SINTETICO 046",
+              "cnpj8": "00000046",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 47,
+              "institution": "BANCO SINTETICO 047",
+              "cnpj8": "00000047",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 48,
+              "institution": "BANCO SINTETICO 048",
+              "cnpj8": "00000048",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 49,
+              "institution": "BANCO SINTETICO 049",
+              "cnpj8": "00000049",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 50,
+              "institution": "BANCO SINTETICO 050",
+              "cnpj8": "00000050",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 51,
+              "institution": "BANCO SINTETICO 051",
+              "cnpj8": "00000051",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 52,
+              "institution": "BANCO SINTETICO 052",
+              "cnpj8": "00000052",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 53,
+              "institution": "BANCO SINTETICO 053",
+              "cnpj8": "00000053",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 54,
+              "institution": "BANCO SINTETICO 054",
+              "cnpj8": "00000054",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 55,
+              "institution": "BANCO SINTETICO 055",
+              "cnpj8": "00000055",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 56,
+              "institution": "BANCO SINTETICO 056",
+              "cnpj8": "00000056",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 57,
+              "institution": "BANCO SINTETICO 057",
+              "cnpj8": "00000057",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 58,
+              "institution": "BANCO SINTETICO 058",
+              "cnpj8": "00000058",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 59,
+              "institution": "BANCO SINTETICO 059",
+              "cnpj8": "00000059",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 60,
+              "institution": "BANCO SINTETICO 060",
+              "cnpj8": "00000060",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 61,
+              "institution": "BANCO SINTETICO 061",
+              "cnpj8": "00000061",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 62,
+              "institution": "BANCO SINTETICO 062",
+              "cnpj8": "00000062",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 63,
+              "institution": "BANCO SINTETICO 063",
+              "cnpj8": "00000063",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 64,
+              "institution": "BANCO SINTETICO 064",
+              "cnpj8": "00000064",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 65,
+              "institution": "BANCO SINTETICO 065",
+              "cnpj8": "00000065",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 66,
+              "institution": "BANCO SINTETICO 066",
+              "cnpj8": "00000066",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 67,
+              "institution": "BANCO SINTETICO 067",
+              "cnpj8": "00000067",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 68,
+              "institution": "BANCO SINTETICO 068",
+              "cnpj8": "00000068",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 69,
+              "institution": "BANCO SINTETICO 069",
+              "cnpj8": "00000069",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 70,
+              "institution": "BANCO SINTETICO 070",
+              "cnpj8": "00000070",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 71,
+              "institution": "BANCO SINTETICO 071",
+              "cnpj8": "00000071",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 72,
+              "institution": "BANCO SINTETICO 072",
+              "cnpj8": "00000072",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 73,
+              "institution": "BANCO SINTETICO 073",
+              "cnpj8": "00000073",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 74,
+              "institution": "BANCO SINTETICO 074",
+              "cnpj8": "00000074",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 75,
+              "institution": "BANCO SINTETICO 075",
+              "cnpj8": "00000075",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 76,
+              "institution": "BANCO SINTETICO 076",
+              "cnpj8": "00000076",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 77,
+              "institution": "BANCO SINTETICO 077",
+              "cnpj8": "00000077",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 78,
+              "institution": "BANCO SINTETICO 078",
+              "cnpj8": "00000078",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 79,
+              "institution": "BANCO SINTETICO 079",
+              "cnpj8": "00000079",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 80,
+              "institution": "BANCO SINTETICO 080",
+              "cnpj8": "00000080",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 81,
+              "institution": "BANCO SINTETICO 081",
+              "cnpj8": "00000081",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 82,
+              "institution": "BANCO SINTETICO 082",
+              "cnpj8": "00000082",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 83,
+              "institution": "BANCO SINTETICO 083",
+              "cnpj8": "00000083",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 84,
+              "institution": "BANCO SINTETICO 084",
+              "cnpj8": "00000084",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 85,
+              "institution": "BANCO SINTETICO 085",
+              "cnpj8": "00000085",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 86,
+              "institution": "BANCO SINTETICO 086",
+              "cnpj8": "00000086",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 87,
+              "institution": "BANCO SINTETICO 087",
+              "cnpj8": "00000087",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 88,
+              "institution": "BANCO SINTETICO 088",
+              "cnpj8": "00000088",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 89,
+              "institution": "BANCO SINTETICO 089",
+              "cnpj8": "00000089",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 90,
+              "institution": "BANCO SINTETICO 090",
+              "cnpj8": "00000090",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 91,
+              "institution": "BANCO SINTETICO 091",
+              "cnpj8": "00000091",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 92,
+              "institution": "BANCO SINTETICO 092",
+              "cnpj8": "00000092",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 93,
+              "institution": "BANCO SINTETICO 093",
+              "cnpj8": "00000093",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 94,
+              "institution": "BANCO SINTETICO 094",
+              "cnpj8": "00000094",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 95,
+              "institution": "BANCO SINTETICO 095",
+              "cnpj8": "00000095",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 96,
+              "institution": "BANCO SINTETICO 096",
+              "cnpj8": "00000096",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 97,
+              "institution": "BANCO SINTETICO 097",
+              "cnpj8": "00000097",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 98,
+              "institution": "BANCO SINTETICO 098",
+              "cnpj8": "00000098",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 99,
+              "institution": "BANCO SINTETICO 099",
+              "cnpj8": "00000099",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            },
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 100,
+              "institution": "BANCO SINTETICO 100",
+              "cnpj8": "00000100",
+              "ratePerMonth": "1.5",
+              "ratePerYear": "19.56"
+            }
+          ],
+          "hasMore": true
+        }
+      },
+      "rules": [
+        "bcbRates.R10"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "bcbRates.R10"
+      },
+      "fixture": "daily-has-more",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyRates.0004",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "page": 2
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "items": [
+            {
+              "startDate": "2026-12-01",
+              "endDate": "2026-12-07",
+              "segment": "PESSOA FÍSICA",
+              "modality": "Crédito pessoal não consignado - Prefixado",
+              "position": 101,
+              "institution": "BANCO SINTETICO 101",
+              "cnpj8": "00000101",
+              "ratePerMonth": "2",
+              "ratePerYear": "26.82"
+            }
+          ],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "bcbRates.R3",
+        "bcbRates.R10"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "bcbRates.R10"
+      },
+      "fixture": "daily-page2",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyRates.0005",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": "2099-01-01"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "bcbRates.R10"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "bcbRates.R10"
+      },
+      "fixture": "daily-empty",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyRates.0006",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": "2026-02-30"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bcbRates.R9"
+        }
+      },
+      "rules": [
+        "bcbRates.R9"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R9"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "no-request"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyRates.0007",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "segment": "   "
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bcbRates.R9"
+        }
+      },
+      "rules": [
+        "bcbRates.R9"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R9"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "no-request"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyRates.0008",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "modality": "   "
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bcbRates.R2"
+        }
+      },
+      "rules": [
+        "bcbRates.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R2"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "no-request"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyRates.0009",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "page": 0
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bcbRates.R3"
+        }
+      },
+      "rules": [
+        "bcbRates.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R3"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "no-request"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyRates.0010",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "extra": "x"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-1"
+        }
+      },
+      "rules": [
+        "bcbRates.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "no-request"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyRates.0011",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": null
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "bcbRates.R9"
+        }
+      },
+      "rules": [
+        "bcbRates.R9"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R9"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "dynamic-only",
+        "no-request",
+        "null"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyRates.0012",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "segment": 5
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "bcbRates.R9"
+        }
+      },
+      "rules": [
+        "bcbRates.R9"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R9"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "dynamic-only",
+        "no-request",
+        "wrong-type"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyRates.0013",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": "bad"
+        }
+      ],
+      "options": {
+        "timeout": 0
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-NET-2"
+        }
+      },
+      "rules": [
+        "bcbRates.R8"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R8"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "no-request"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyRates.0014",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": "0000-01-01"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bcbRates.R9"
+        }
+      },
+      "rules": [
+        "bcbRates.R9"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R9"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "no-request"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyRates.0015",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": "0050-01-01"
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "bcbRates.R9"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R9"
+      },
+      "fixture": "daily-year-50",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyPeriods.0001",
+      "fn": "bcbRates.listDailyPeriods",
+      "args": [],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "startDate": "2026-12-08",
+            "endDate": "2026-12-14"
+          },
+          {
+            "startDate": "2026-12-07",
+            "endDate": "2026-12-11"
+          }
+        ]
+      },
+      "rules": [
+        "bcbRates.R11"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "bcbRates.R11"
+      },
+      "fixture": "daily-periods",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyPeriods.0002",
+      "fn": "bcbRates.listDailyPeriods",
+      "args": [],
+      "options": {
+        "timeout": 0
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-NET-2"
+        }
+      },
+      "rules": [
+        "bcbRates.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbRates.R7"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "no-request"
+      ]
+    }
+  ]
+}

@@ -50,6 +50,7 @@ const MAX_REPLY = 16 * MEBIBYTE;
 const ONCE = ["ultNSU", "maxNSU", "loteDistDFeInt"];
 const HOUR = 3600;
 const DIGITS = /^[0-9]+$/u;
+const SPACES_AROUND = /^[ \t\r\n]+|[ \t\r\n]+$/gu;
 const STATUS = /^[0-9]{3}$/u;
 const AUTH = /^(?:28[0-6]|47[23]|593)$/u;
 const BAD_TAX_ID = /^(?:489|490)$/u;
@@ -236,7 +237,7 @@ function answerOf(fn: string, field: string, text: string): Reply {
   }
   if (status !== "138") {
     // A caller who lost the position can start again from the one of a 656 (NT 2014.002, 3.11.4.1).
-    const last = status === "656" && field === "afterNsu" ? textAt(answer, "ultNSU")?.trim() : "";
+    const last = status === "656" && field === "afterNsu" ? positionAt(answer, "ultNSU") : "";
     throw refusal(fn, field, status, last);
   }
   const batch = elementAt(answer, NFE, "loteDistDFeInt");
@@ -293,9 +294,14 @@ function oneOf(
   return document ?? null;
 }
 
+/** The text of an NSU, without the XML spaces around it. `trim` would drop others too (receivedInvoice.R6). */
+function positionAt(answer: Element, name: string): string {
+  return textAt(answer, name)?.replace(SPACES_AROUND, "") ?? "";
+}
+
 /** An NSU of the reply, else `upstream`. */
 function nsuAt(fn: string, answer: Element, name: string): string {
-  const nsu = textAt(answer, name)?.trim() ?? "";
+  const nsu = positionAt(answer, name);
   if (!NSU.test(nsu)) {
     throw badShape(fn);
   }

@@ -1797,6 +1797,51 @@
    "status": "read",
    "url": "https://github.com/akretion/nfelib/blob/c157e4bd4396ac3a5068a41150448c6003cdc860/nfelib/nfe/wsdl/v4_0/nfedistribuicaodfe.wsdl",
    "note": "Read at commit c157e4b. Fetched 2026-12-30, sha256 0888ac8bdbe5f231f2ee37e2cc8afdd08a529b83ace521bab135278258ad3e0a. A third-party copy of the service description, used only for the SOAPAction, which the official note does not give. The copies in JuniorPolegato/pole, SilverCard/NFeSharp and adempierelbr have the same value. Not bundled."
+  },
+  {
+   "id": "bcb-olinda-taxajuros-metadata",
+   "title": "Olinda taxaJuros v2 service metadata (OData $metadata)",
+   "issuer": "BCB",
+   "tier": 1,
+   "status": "read",
+   "url": "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/$metadata",
+   "note": "Entity sets TaxasJurosMensalPorMes (anoMes lowercase, 6 home-loan modalities M), TaxasJurosDiariaPorInicioPeriodo (InicioPeriodo PascalCase, uppercase Segmento), ConsultaDatas (tipoModalidade lowercase, 3748 D periods), and ParametrosConsulta. Verified live on 2026-12-30."
+  },
+  {
+   "id": "bcb-txjuros-methodology",
+   "title": "BCB Taxas de juros de operações de crédito por instituição financeira (Dados Abertos)",
+   "issuer": "BCB",
+   "tier": 1,
+   "status": "read",
+   "url": "https://dadosabertos.bcb.gov.br/dataset/taxas-de-juros-de-operacoes-de-credito",
+   "note": "Also published at https://www.bcb.gov.br/estatisticas/txjuros. States that rates are weighted arithmetic averages of effective rates on operations executed over the reference period (including taxes and fees), varying per customer by risk, guarantees, down payment, history and term; historical averages per bank, not a credit offer."
+  },
+  {
+   "id": "mcp-brasil-endpoint-discovery",
+   "title": "mcp-brasil (endpoint discovery reference, MIT)",
+   "issuer": "Mcp-Brasil",
+   "tier": 2,
+   "status": "read",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "note": "Credited for taxaJuros v2 endpoint discovery only; no code copied."
+  },
+  {
+   "id": "bndes-ckan-api",
+   "title": "BNDES Dados Abertos CKAN v3 API",
+   "issuer": "BNDES",
+   "tier": 1,
+   "status": "read",
+   "url": "https://dadosabertos.bndes.gov.br/api/3/action/",
+   "note": "Live checked on 2026-12-30: package_search returned 47 datasets and 688 resources (1 resource had empty url, null size, null last_modified); package_show accepts slug or UUID and returns HTTP 404 JSON on unknown id."
+  },
+  {
+   "id": "mcp-brasil",
+   "title": "Mcp-Brasil/mcp-brasil (MIT)",
+   "issuer": "Mcp-Brasil",
+   "tier": 3,
+   "status": "cited",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "note": "Endpoint discovery only. No code copied; every URL and field verified live against official APIs."
   }
  ]
 }

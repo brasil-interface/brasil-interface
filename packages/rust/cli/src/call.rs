@@ -172,7 +172,11 @@ pub fn run(request: &Request) -> Result<Value, Failure> {
     send(request, command.params, &[])
 }
 
-/// Runs the call. `unsent` names the arguments and record fields that already went as the empty text.
+/// The end of the message of a record field that is not an integer.
+const NOT_AN_INTEGER: &str = "is not an integer";
+
+/// Runs the call. `unsent` names the arguments and record fields that already went as the empty text, or as -1
+/// when the field is an integer.
 fn send(request: &Request, params: &[(&str, Kind)], unsent: &[&str]) -> Result<Value, Failure> {
     let result = generated::call(request);
     let (name, args) = match &result {
@@ -183,19 +187,31 @@ fn send(request: &Request, params: &[(&str, Kind)], unsent: &[&str]) -> Result<V
             let args: Vec<Value> = request.args.iter().enumerate().map(sent).collect();
             (params.get(*i).map(|(name, _)| *name), args)
         }
-        // A record field that is missing or not text: the library's error of a field before it comes
-        // first (DEC-366).
+        // A record field that is missing or wrong type: the library's error of a field before it
+        // comes first (DEC-366).
         Err(Failure::Request {
-            field: Some(name), ..
-        }) if request
-            .args
-            .iter()
-            .filter_map(Value::as_object)
-            .any(|fields| !fields.get(name).is_some_and(Value::is_string)) =>
+            field: Some(name),
+            message,
+            ..
+        }) if !unsent.contains(&name.as_str())
+            && request
+                .args
+                .iter()
+                .filter_map(Value::as_object)
+                .any(|fields| {
+                    message.ends_with(NOT_AN_INTEGER)
+                        || !fields.get(name).is_some_and(Value::is_string)
+                }) =>
         {
+            // Not null: it is a valid optional integer, so a network call would be sent.
+            let replacement = if message.ends_with(NOT_AN_INTEGER) {
+                json!(-1)
+            } else {
+                json!("")
+            };
             let mut args = request.args.to_vec();
             for fields in args.iter_mut().filter_map(Value::as_object_mut) {
-                fields.insert(name.clone(), json!(""));
+                fields.insert(name.clone(), replacement.clone());
             }
             (Some(name.as_str()), args)
         }
@@ -279,11 +295,11 @@ impl<'a> Request<'a> {
 
     /// The fields of a record argument. One that is not an object, or a field that is missing or
     /// not text, breaks `rule`.
-    pub fn record(&self, i: usize, rule: &'static str) -> Result<Fields<'a>, Failure> {
+    pub fn record(&self, i: usize, name: &str, rule: &'static str) -> Result<Fields<'a>, Failure> {
         let fields = self.args.get(i).and_then(Value::as_object);
         let fields = fields.ok_or_else(|| {
             let message = format!("argument {i} is not an object");
-            Failure::naming(self.id, "fields", rule, message)
+            Failure::naming(self.id, name, rule, message)
         })?;
         Ok(Fields {
             function: self.id,
@@ -365,6 +381,12 @@ pub struct Fields<'a> {
 }
 
 impl Fields<'_> {
+    /// The same fields, for one that breaks a rule of its own.
+    #[must_use]
+    pub const fn ruled(&self, rule: &'static str) -> Self {
+        Self { rule, ..*self }
+    }
+
     /// Refuses a field the record does not have (C-OPT-1).
     pub fn only(&self, names: &[&str]) -> Result<(), Failure> {
         let unknown = self.values.keys().find(|k| !names.contains(&k.as_str()));
@@ -388,13 +410,23 @@ impl Fields<'_> {
         }
     }
 
+    /// An integer field, `None` when it is absent or null.
+    pub fn optional_int(&self, name: &str) -> Result<Option<i64>, Failure> {
+        match self.values.get(name) {
+            None | Some(Value::Null) => Ok(None),
+            Some(value) => whole(value).map(Some).ok_or_else(|| {
+                self.refuse(name, self.rule, format!("field {name} {NOT_AN_INTEGER}"))
+            }),
+        }
+    }
+
     /// An integer field, naming `self.rule` when missing or not an integer.
     pub fn required_int(&self, name: &str) -> Result<i64, Failure> {
         self.values.get(name).map_or_else(
             || Err(self.refuse(name, self.rule, format!("missing field {name}"))),
             |value| {
                 whole(value).ok_or_else(|| {
-                    self.refuse(name, self.rule, format!("field {name} is not an integer"))
+                    self.refuse(name, self.rule, format!("field {name} {NOT_AN_INTEGER}"))
                 })
             },
         )

@@ -8,8 +8,8 @@ use std::sync::mpsc;
 use std::thread;
 
 use brasil_interface_apis::{
-    ApiError, ApiErrorKind, bcb_focus, bcb_ptax, bcb_sgs, brasil_api, cep, ibge, ipeadata, senado,
-    siconfi, tcu,
+    ApiError, ApiErrorKind, bcb_focus, bcb_ptax, bcb_rates, bcb_sgs, brasil_api, cep, ibge,
+    ipeadata, senado, siconfi, tcu,
 };
 
 type TestResult = Result<(), Box<dyn Error>>;
@@ -75,13 +75,14 @@ fn the_default_host_is_the_public_one() -> TestResult {
 fn calls_without_options() {
     // Without the proxy these would reach the live services.
     assert!(std::env::var_os("ALL_PROXY").is_some());
-    let calls: [fn() -> Option<ApiError>; 32] = [
+    let calls: [fn() -> Option<ApiError>; 33] = [
         || bcb_sgs::get_series(433, "2024-01-01", "2024-01-01").err(),
         || bcb_sgs::selic("2024-01-01", "2024-01-01").err(),
         || bcb_sgs::ipca("2024-01-01", "2024-01-01").err(),
         || bcb_sgs::cdi("2024-01-01", "2024-01-01").err(),
         || bcb_ptax::get_rate("USD", "2024-03-15").err(),
         || bcb_focus::get_expectations("IPCA").err(),
+        || bcb_rates::list_daily_periods().err(),
         || ibge::list_regions().err(),
         || ibge::list_states().err(),
         || ibge::list_municipalities("SP").err(),
@@ -114,5 +115,5 @@ fn calls_without_options() {
         .into_iter()
         .map(|call| call.join().ok().flatten().map(|error| error.kind))
         .collect();
-    assert_eq!(kinds, [Some(ApiErrorKind::Network); 32]);
+    assert_eq!(kinds, [Some(ApiErrorKind::Network); 33]);
 }

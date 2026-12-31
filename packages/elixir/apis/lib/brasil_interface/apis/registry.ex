@@ -11,7 +11,9 @@ defmodule BrasilInterface.Apis.Registry do
   @names %{
     "bcbFocus" => "BcbFocus",
     "bcbPtax" => "BcbPtax",
+    "bcbRates" => "BcbRates",
     "bcbSgs" => "BcbSgs",
+    "bndes" => "Bndes",
     "brasilApi" => "BrasilApi",
     "camara" => "Camara",
     "cep" => "Cep",

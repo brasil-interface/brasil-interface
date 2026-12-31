@@ -147,7 +147,7 @@ fn call_mdfe_key_get_info(request: &Request) -> Result<Value, Failure> {
 }
 
 fn call_mdfe_key_build(request: &Request) -> Result<Value, Failure> {
-    let fields = &mdfe_key_mdfe_key_input(&request.record(0, "mdfeKey.R11")?)?;
+    let fields = &mdfe_key_mdfe_key_input(&request.record(0, "fields", "mdfeKey.R11")?)?;
     let result = mdfe_key::build(fields)?;
     Ok(Value::from(result))
 }

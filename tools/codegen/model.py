@@ -31,11 +31,15 @@ CITATION_COLUMNS = {"source", "status"}
 
 
 class Param(TypedDict):
-    """A parameter of a contract function. `rule` names the rule of a wrong record or field, on a record parameter."""
+    """A parameter of a contract function. `rule` names the rule of a wrong record or field, on a record parameter.
+
+    `fieldRules` names the rule of a field that has its own.
+    """
 
     name: str
     type: str
     rule: NotRequired[str]
+    fieldRules: NotRequired[dict[str, str]]
 
 
 class ContractOption(TypedDict):
@@ -287,14 +291,20 @@ def record_name(t: str) -> str | None:
     return name if name[0].isupper() else None
 
 
-def record_rule(d: "Domain", record: str) -> str:
-    """Return the rule a record argument breaks when it is not an object or a field is missing or not text."""
+def record_param(d: "Domain", record: str) -> Param:
+    """Return the parameter that takes a record: its name and its rules."""
     for f in d.functions:
         for p in f.params:
             if record_name(p["type"]) == record and "rule" in p:
-                return p["rule"]
+                return p
     msg = f"{d.id}: the record parameter {record} names no rule"
     raise SystemExit(msg)
+
+
+def record_rule(d: "Domain", record: str, field: str | None = None) -> str:
+    """Return the rule a record argument breaks when it is not an object or `field` is missing or of a wrong type."""
+    p = record_param(d, record)
+    return p.get("fieldRules", {}).get(field or "", p.get("rule", ""))
 
 
 def list_rule(p: Param) -> str | None:

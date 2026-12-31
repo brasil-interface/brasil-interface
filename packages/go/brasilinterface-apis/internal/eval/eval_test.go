@@ -98,6 +98,11 @@ func TestEveryFunctionRefusesABadOption(t *testing.T) {
 		"bcbFocus.getExpectations":         {"IPCA"},
 		"tcu.listRulings":                  {0, 1},
 		"tcu.listDebarredCompanies":        nil,
+		"bcbRates.listHomeLoanRates":       {map[string]any{keyYearMonth: testYearMonth}},
+		"bcbRates.listDailyRates":          {map[string]any{keyStartDate: testStartDate}},
+		"bcbRates.listDailyPeriods":        nil,
+		"bndes.searchDatasets":             {map[string]any{"query": "infraestrutura"}},
+		"bndes.getDataset":                 {"exemplo"},
 		listStates:                         nil,
 		"ibge.listRegions":                 nil,
 		listMunicipalities:                 {"SP"},
@@ -354,6 +359,11 @@ func TestEveryEntryChecksItsArguments(t *testing.T) {
 		"bcbFocus.getExpectations":         {"IPCA"},
 		"tcu.listRulings":                  {0, 1},
 		"tcu.listDebarredCompanies":        {},
+		"bcbRates.listHomeLoanRates":       {map[string]any{keyYearMonth: testYearMonth}},
+		"bcbRates.listDailyRates":          {map[string]any{keyStartDate: testStartDate}},
+		"bcbRates.listDailyPeriods":        {},
+		"bndes.searchDatasets":             {map[string]any{"query": "infraestrutura"}},
+		"bndes.getDataset":                 {"exemplo"},
 		listStates:                         {},
 		"ibge.listRegions":                 {},
 		listMunicipalities:                 {"SP"},
@@ -439,6 +449,21 @@ func TestPanicIsACrash(t *testing.T) {
 	got := eval.RespondWith([]byte(`{"fn":"p"}`), reg)
 	if got["crash"] != "panic: boom" {
 		t.Errorf("panic = %v", got)
+	}
+}
+
+func TestBndesQueryArgErrors(t *testing.T) {
+	t.Parallel()
+	cases := map[string]string{
+		"non-string query": `{"query":123}`,
+		"non-int page":     `{"query":"a","page":"2"}`,
+		"float page":       `{"query":"a","page":1.5}`,
+	}
+	for name, q := range cases {
+		line := request(t, "bndes.searchDatasets", []any{json.RawMessage(q)}, "")
+		if got := answer(t, line); got["error"] == nil {
+			t.Errorf("%s: %v; want error", name, got)
+		}
 	}
 }
 

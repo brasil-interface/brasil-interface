@@ -318,12 +318,12 @@ def record_helper(d: model.Domain, record: str) -> list[str]:
                 "    )"
             )
         else:
-            args = ["r", f"'{k}'", "fn", f"'{rule}'"]
+            args = ["r", f"'{k}'", "fn", f"'{model.record_rule(d, record, k)}'"]
             fields.append("\n".join(fit(f"    {names.camel(k)}: readField(", args, ")", WIDTH - 1)).lstrip())
     typ = f"{alias(d)}.{record}"
     return [
         *fit(f"{typ} _{names.camel(record)}(", ["Object? value", "String fn"], ") {"),
-        f"  final r = readRecord(value, fn, '{rule}');",
+        f"  final r = readRecord(value, fn, '{model.record_param(d, record)['name']}', '{rule}');",
         *const,
         *check,
         *fit(f"  return {typ}(", fields, ");"),

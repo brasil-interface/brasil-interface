@@ -82,7 +82,7 @@ Map<String, Object?> _jsonDcaEntry(siconfi.DcaEntry r) => {
 };
 
 siconfi.RreoQuery _rreoQuery(Object? value, String fn) {
-  final r = readRecord(value, fn, 'siconfi.R4');
+  final r = readRecord(value, fn, 'query', 'siconfi.R4');
   const keys = ['annex', 'entityCode', 'period', 'statementType', 'year'];
   for (final key in r.keys) {
     if (!keys.contains(key)) {
@@ -105,7 +105,7 @@ siconfi.RreoQuery _rreoQuery(Object? value, String fn) {
 }
 
 siconfi.RgfQuery _rgfQuery(Object? value, String fn) {
-  final r = readRecord(value, fn, 'siconfi.R5');
+  final r = readRecord(value, fn, 'query', 'siconfi.R5');
   const keys = [
     'annex',
     'entityCode',
@@ -144,7 +144,7 @@ siconfi.RgfQuery _rgfQuery(Object? value, String fn) {
 }
 
 siconfi.DcaQuery _dcaQuery(Object? value, String fn) {
-  final r = readRecord(value, fn, 'siconfi.R6');
+  final r = readRecord(value, fn, 'query', 'siconfi.R6');
   const keys = ['annex', 'entityCode', 'year'];
   for (final key in r.keys) {
     if (!keys.contains(key)) {

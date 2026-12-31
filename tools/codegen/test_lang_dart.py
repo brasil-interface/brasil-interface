@@ -265,7 +265,7 @@ def test_record_helper_checks_each_key_and_keeps_a_short_helper_on_one_line() ->
     domain = make_domain([make_fn(params=[INFO_PARAM])], {"Info": {"uf": "optional<string>"}})
     assert dart.record_helper(domain, "Info") == [
         "demo.Info _info(Object? value, String fn) {",
-        "  final r = readRecord(value, fn, 'demo.R1');",
+        "  final r = readRecord(value, fn, 'fields', 'demo.R1');",
         "  const keys = ['uf'];",
         "  for (final key in r.keys) {",
         "    if (!keys.contains(key)) {",

@@ -34,7 +34,7 @@ Map<String, Object?> _jsonMdfeKeyInfo(mdfe_key.MdfeKeyInfo r) => {
 };
 
 mdfe_key.MdfeKeyInput _mdfeKeyInput(Object? value, String fn) {
-  final r = readRecord(value, fn, 'mdfeKey.R11');
+  final r = readRecord(value, fn, 'fields', 'mdfeKey.R11');
   const keys = [
     'emissionType',
     'issuer',
