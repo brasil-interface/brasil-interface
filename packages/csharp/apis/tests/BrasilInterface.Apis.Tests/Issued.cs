@@ -26,9 +26,9 @@ internal sealed record Issued(X509Certificate2 Certificate, AsymmetricAlgorithm 
     /// <summary>An authority under this one.</summary>
     internal Issued Authority(string name) => Signed(name, NewKey(), authority: true);
 
-    /// <summary>The certificate of a company under this one, for this purpose when there is one.</summary>
-    internal Issued Company(string name, AsymmetricAlgorithm? key = null, string? purpose = null) =>
-        Signed(name, key ?? NewKey(), purpose: purpose);
+    /// <summary>The certificate of a company under this one, for this purpose and with this address of its issuer when there is one.</summary>
+    internal Issued Company(string name, AsymmetricAlgorithm? key = null, string? purpose = null, string? issuerUrl = null) =>
+        Signed(name, key ?? NewKey(), purpose: purpose, issuerUrl: issuerUrl);
 
     /// <summary>The certificate of a server at an address, under this one.</summary>
     internal Issued Server(string address, string? purpose = null) =>
@@ -69,7 +69,7 @@ internal sealed record Issued(X509Certificate2 Certificate, AsymmetricAlgorithm 
         return request;
     }
 
-    private Issued Signed(string name, AsymmetricAlgorithm key, bool authority = false, string? address = null, string? purpose = null)
+    private Issued Signed(string name, AsymmetricAlgorithm key, bool authority = false, string? address = null, string? purpose = null, string? issuerUrl = null)
     {
         CertificateRequest request = RequestOf(name, key, authority);
         if (address is not null)
@@ -82,6 +82,11 @@ internal sealed record Issued(X509Certificate2 Certificate, AsymmetricAlgorithm 
         if (purpose is not null)
         {
             request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension([new Oid(purpose)], true));
+        }
+
+        if (issuerUrl is not null)
+        {
+            request.CertificateExtensions.Add(new X509AuthorityInformationAccessExtension(null, [issuerUrl]));
         }
 
         var signer = X509SignatureGenerator.CreateForECDsa((ECDsa)Key);

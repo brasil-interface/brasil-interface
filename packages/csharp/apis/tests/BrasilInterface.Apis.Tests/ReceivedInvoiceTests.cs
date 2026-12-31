@@ -1,11 +1,13 @@
 using System.Diagnostics;
 using System.Net;
 using System.Net.Security;
+using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json.Nodes;
+using System.Xml.Linq;
 using Xunit;
 
 namespace BrasilInterface.Apis.Tests;
@@ -110,6 +112,18 @@ public sealed class ReceivedInvoiceTests : IDisposable
         Assert.Equal(CompanyChain, Assert.Single(other.Seen).Client);
     }
 
+    /// <summary>The certificate says where its issuer is, and .NET would ask there for what the chain lacks.</summary>
+    [Fact]
+    public async Task DownloadsNoCertificate()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        Issued own = ReceivedInvoiceCases.Middle.Company("OUTRA", issuerUrl: $"http://{listener.LocalEndpoint}/ca.cer");
+        var change = new JsonObject { ["certificatePem"] = own.CertificatePem, ["privateKeyPem"] = own.KeyPem };
+        await WithAsync(_ => new Script(Script.Reply(200, Answer)), () => CallAsync(_server.BaseUrl, change)).ConfigureAwait(true);
+        Assert.False(listener.Pending());
+    }
+
     /// <summary>As a server does that reads the path first: a renegotiation of TLS 1.2, or the authentication after the handshake of TLS 1.3.</summary>
     [Theory]
     [InlineData("Tls12")]
@@ -186,6 +200,17 @@ public sealed class ReceivedInvoiceTests : IDisposable
             }
         }).ConfigureAwait(true);
         Assert.True(refused > 50, $"refused {refused}");
+    }
+
+    /// <summary>The last byte of the public key is another one, so its point is not on the curve. The key is not to blame.</summary>
+    [Fact]
+    public async Task ADamagedPublicKeyIsOfTheCertificate()
+    {
+        string point = Convert.ToHexString(ReceivedInvoiceCases.Company.Certificate.PublicKey.EncodedKeyValue.RawData);
+        string other = point[^1] == '0' ? "1" : "0";
+        var change = new JsonObject { ["certificatePem"] = ReceivedInvoiceCases.Company.DamagedPem(point, point[..^1] + other) };
+        BrasilInterfaceApiException error = await FailureAsync(_server.BaseUrl, change).ConfigureAwait(true);
+        Assert.Equal((ApiErrorKind.InvalidArgument, "certificatePem"), (error.Kind, error.Field));
     }
 
     /// <summary>On Windows and macOS .NET would write the key or the chain to a store or a file, so nothing is tried there (receivedInvoice.R10).</summary>
@@ -406,6 +431,18 @@ public sealed class ReceivedInvoiceTests : IDisposable
         BrasilInterfaceApiException error = await FailureAsync(_server.BaseUrl, new JsonObject { [field] = null }).ConfigureAwait(true);
         Assert.Equal(field, error.Field);
         Assert.Empty(_server.Seen);
+    }
+
+    /// <summary>A text of spaces is a value, given as sent (receivedInvoice.R9).</summary>
+    [Fact]
+    public async Task KeepsATextOfSpaces()
+    {
+        string name = XElement.Parse((string)ReceivedInvoiceCases.All["texts"]!["invoiceSummary"]!).Elements().Single(each => each.Name.LocalName == "xNome").ToString(SaveOptions.DisableFormatting);
+        string sent = name[(name.IndexOf('>', StringComparison.Ordinal) + 1)..name.LastIndexOf('<')];
+        var document = new JsonObject { ["text"] = "invoiceSummary", ["replace"] = new JsonArray(new JsonArray(sent, " ")) };
+        ReceivedInvoiceCases.Serve(_server, new JsonObject { ["text"] = "page", ["documents"] = new JsonArray(document) });
+        var page = (ReceivedInvoicePage)(await CallAsync(_server.BaseUrl).ConfigureAwait(true))!;
+        Assert.Equal(" ", Assert.Single(page.Documents).Invoice!.IssuerName);
     }
 
     /// <summary>Spaces and comments between the elements do not count (receivedInvoice.R5).</summary>
