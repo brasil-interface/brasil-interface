@@ -5,7 +5,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
-import java.security.AlgorithmParameters;
 import java.security.GeneralSecurityException;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -21,7 +20,6 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.crypto.Cipher;
-import javax.crypto.EncryptedPrivateKeyInfo;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
@@ -183,10 +181,9 @@ record Issued(String name, KeyPair keys, X509Certificate certificate) {
           Cipher.ENCRYPT_MODE,
           SecretKeyFactory.getInstance(algorithm)
               .generateSecret(new PBEKeySpec("invented".toCharArray())));
-      AlgorithmParameters parameters = cipher.getParameters();
       byte[] content = cipher.doFinal(keys.getPrivate().getEncoded());
-      return pem(
-          "ENCRYPTED PRIVATE KEY", new EncryptedPrivateKeyInfo(parameters, content).getEncoded());
+      byte[] pbes2 = der(SEQUENCE, oid("2a864886f70d01050d"), cipher.getParameters().getEncoded());
+      return pem("ENCRYPTED PRIVATE KEY", der(SEQUENCE, pbes2, der(OCTETS, content)));
     } catch (GeneralSecurityException | IOException e) {
       throw new IllegalStateException(e);
     }
