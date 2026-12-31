@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "openssl"
+require_relative "algorithms"
 
 module BrasilInterface
   module Crypto
@@ -25,7 +26,10 @@ module BrasilInterface
       OID_ICP_CPF_RESP = "2.16.76.1.3.4"
       # icpCertificate.R1: the longest PEM text that is read.
       MAX_PEM_CHARS = 65_536
-      # icpCertificate.R1: the most characters all intermediates can have together.
+      PEM_BEGIN = "-----BEGIN CERTIFICATE-----"
+      PEM_END = "-----END CERTIFICATE-----"
+      # icpCertificate.R1: the most intermediates, and the most characters they can have together.
+      MAX_INTERMEDIATES = 128
       MAX_INTERMEDIATES_CHARS = 524_288
       # icpCertificate.R2: the types a value can have. Only spaces are dropped around it, and the eight
       # characters before the CPF are printable ASCII, so another one in front never shifts the digits.
@@ -41,21 +45,38 @@ module BrasilInterface
       def read_pem(pem)
         raise OpenSSL::X509::CertificateError, "PEM text too long" if pem.length > MAX_PEM_CHARS
 
-        OpenSSL::X509::Certificate.new(pem)
+        OpenSSL::X509::Certificate.new(first_block(pem))
       end
 
+      def first_block(pem)
+        start = pem.index("-----BEGIN ")
+        finish = pem.index(PEM_END, start || 0)
+        unless start && finish && pem[start, PEM_BEGIN.length] == PEM_BEGIN
+          raise OpenSSL::X509::CertificateError, "the first PEM block is not a certificate"
+        end
+
+        pem[start...(finish + PEM_END.length)]
+      end
+
+      # One that cannot be read, or with an algorithm outside the list of icpCertificate.R3, is left out.
       def parse_optional_certs(pems)
         pems.filter_map do |pem|
-          read_pem(pem)
-        rescue OpenSSL::X509::CertificateError
+          cert = read_pem(pem)
+          cert if cert.not_before && cert.not_after && readable_policies?(cert) && Algorithms.allowed?(cert)
+        rescue
           nil
         end
       end
 
-      def matches_purpose?(cert, purpose)
+      # OpenSSL fails the whole chain on one it cannot read, also when a good copy of the CA is next to it.
+      def readable_policies?(cert)
+        policies = cert.extensions.find { |e| e.oid == "certificatePolicies" }
+        policies.nil? || OpenSSL::ASN1.decode(policies.value_der).is_a?(OpenSSL::ASN1::Sequence)
+      end
+
+      def matches_purpose?(purposes, purpose)
         return true if purpose == :any
 
-        purposes = extract_purposes(cert)
         return purposes.include?("digitalSignature") || purposes.include?("contentCommitment") if purpose == :signing
         return purposes.include?("digitalSignature") && purposes.include?("clientAuth") if purpose == :client_auth
 
