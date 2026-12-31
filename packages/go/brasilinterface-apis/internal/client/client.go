@@ -4,6 +4,7 @@ package client
 
 import (
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -59,6 +60,15 @@ func (c *Client) Refusing(field, rule string) *Client {
 	return &d
 }
 
+// Secured is the client of a call to baseURL, which has no final slash, with a TLS of its own. It uses no proxy: the
+// connection goes straight to that address (receivedInvoice.R1).
+func (c *Client) Secured(baseURL string, config *tls.Config) *Client {
+	d, h := *c, *c.http
+	h.Transport = &http.Transport{TLSClientConfig: config, DisableKeepAlives: true}
+	d.baseURL, d.http = baseURL, &h
+	return &d
+}
+
 // Reply is the answer of one request. Get gives a 2xx or a 404 only: a 404 is a reply here, because some APIs say
 // something in its body. The Body of any other status is not read.
 type Reply struct {
@@ -67,15 +77,17 @@ type Reply struct {
 	Body     []byte
 }
 
-// Request is what Send sends: a GET, or a POST of JSON when it is not empty, or of Form with the Basic credentials when
-// Form is not nil.
+// Request is what Send sends: a GET, or a POST of JSON or of XML (SOAP 1.1, with its action) when one is not empty, or
+// of Form with the Basic credentials when Form is not nil.
 type Request struct {
-	Path     string
-	JSON     string
-	Form     url.Values
-	User     string
-	Password string
-	MaxBody  int // bytes of the reply
+	Path       string
+	JSON       string
+	XML        string
+	SOAPAction string
+	Form       url.Values
+	User       string
+	Password   string
+	MaxBody    int // bytes of the reply
 }
 
 // New is the client of one call, with the options applied. A nil ctx and a timeout of 0 or less are

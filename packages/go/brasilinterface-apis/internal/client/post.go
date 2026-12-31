@@ -18,12 +18,14 @@ func (c *Client) Post(ctx context.Context, path, body string) (Reply, error) {
 	return reply, nil
 }
 
-// newRequest is the HTTP request of r: a GET, or a POST of its JSON or its form.
+// newRequest is the HTTP request of r: a GET, or a POST of its JSON, its XML or its form.
 func (c *Client) newRequest(ctx context.Context, r *Request) (*http.Request, error) {
-	method, body, contentType := http.MethodGet, "", ""
+	method, body, contentType, accept := http.MethodGet, "", "", "application/json"
 	switch {
 	case r.JSON != "":
 		method, body, contentType = http.MethodPost, r.JSON, "application/json"
+	case r.XML != "":
+		method, body, contentType, accept = http.MethodPost, r.XML, "text/xml; charset=utf-8", "text/xml"
 	case r.Form != nil:
 		method, body, contentType = http.MethodPost, r.Form.Encode(), "application/x-www-form-urlencoded"
 	default: // a GET
@@ -32,10 +34,13 @@ func (c *Client) newRequest(ctx context.Context, r *Request) (*http.Request, err
 	if err != nil {
 		return nil, c.noReply(ctx, err)
 	}
-	req.Header.Set("Accept", "application/json")
+	req.Header.Set("Accept", accept)
 	req.Header.Set("User-Agent", c.userAgent)
 	if contentType != "" {
 		req.Header.Set("Content-Type", contentType)
+	}
+	if r.SOAPAction != "" {
+		req.Header.Set("SOAPAction", `"`+r.SOAPAction+`"`)
 	}
 	if r.Form != nil {
 		req.SetBasicAuth(r.User, r.Password)

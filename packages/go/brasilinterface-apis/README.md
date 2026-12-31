@@ -1,6 +1,6 @@
 # brasilinterface-apis
 
-Clients for public Brazilian APIs. Today: Banco Central time series (`bcbsgs`), IBGE localities and CNAE (`ibge`), BrasilAPI (`brasilapi`), addresses by CEP from ViaCEP or BrasilAPI (`cep`) and the gov.br login, for public bodies only (`govbr`). Needs Go 1.24 or newer.
+Clients for public Brazilian APIs. Today: Banco Central time series (`bcbsgs`), IBGE localities and CNAE (`ibge`), BrasilAPI (`brasilapi`), addresses by CEP from ViaCEP or BrasilAPI (`cep`) the gov.br login, for public bodies only (`govbr`), and the invoices a company received, from SEFAZ (`receivedinvoice`). Needs Go 1.24 or newer.
 
 ```go
 import (
@@ -18,5 +18,20 @@ addr, err := cep.GetAddressInfo(ctx, "01310-100", cep.WithProvider("brasilApi"))
 ```
 
 The root package is `brasilinterfaceapis`; the examples import it as `apis`. Every function takes `context.Context` first, then its arguments, then the options `apis.WithBaseUrl`, `apis.WithTimeout` (for each request, default 10 seconds) and `apis.WithUserAgent`. Failures are an `*apis.Error` with a `Kind` and the spec `Function` id; read them with `errors.As`, or test the kind with `errors.Is(err, apis.ErrNotFound)`. A GET is retried twice, after 1 and 2 seconds, on network errors, timeouts and HTTP 502, 503 and 504. A 429 is not retried; its error carries `RetryAfter` when the API gives one. Redirects are not followed.
+
+`receivedinvoice` reads the invoices (NF-e) and events that the tax authority keeps for a company. It needs the company's own certificate and key as PEM text, not a `.pfx`; the comments of each function say how long to wait between calls.
+
+```go
+page, err := receivedinvoice.ListSince(ctx, &receivedinvoice.ListSinceRequest{
+	Company: receivedinvoice.Company{
+		CertificatePem: receivedinvoice.Secret(certificate), // the text of cert.pem
+		PrivateKeyPem:  receivedinvoice.Secret(key),         // the text of key.pem
+		TaxId:          "12ABC34501DE35",
+	},
+	AfterNsu: &last, // the LastNsu of the page before; nil starts from 0
+})
+```
+
+**`key.pem` is a secret and is not encrypted:** keep it readable only by the user that runs your program (`chmod 600 key.pem`) or in a secret store, and never commit it to a repository. The library keeps it in memory and writes it to no file. It retries nothing and uses no proxy, and `apis.WithBaseUrl` is only for a fake server on 127.0.0.1, with `receivedinvoice.WithServerCaPem`.
 
 The one dependency outside the standard library is `github.com/go-jose/go-jose/v4`, which checks the gov.br login token. `brasilinterfaceapis.SpecVersion` is the spec version this module implements. Its tests run against a local replay server and `httptest` servers, and never reach a live service.
