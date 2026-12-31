@@ -29,6 +29,7 @@ const (
 	KindTimeout         Kind = "timeout"
 	KindNotFound        Kind = "not_found"
 	KindRateLimited     Kind = "rate_limited"
+	KindAuth            Kind = "auth"
 	KindUpstream        Kind = "upstream"
 	KindInvalidArgument Kind = "invalid_argument"
 	KindInvalidInput    Kind = "invalid_input"
@@ -63,6 +64,7 @@ var (
 	ErrTimeout         = &Error{Kind: KindTimeout}
 	ErrNotFound        = &Error{Kind: KindNotFound}
 	ErrRateLimited     = &Error{Kind: KindRateLimited}
+	ErrAuth            = &Error{Kind: KindAuth}
 	ErrUpstream        = &Error{Kind: KindUpstream}
 	ErrInvalidArgument = &Error{Kind: KindInvalidArgument}
 	ErrInvalidInput    = &Error{Kind: KindInvalidInput}
