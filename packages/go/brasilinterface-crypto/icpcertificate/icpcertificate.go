@@ -80,7 +80,10 @@ var (
 const maxChainCAs = 3
 
 // pemEnd is the last line of the PEM block of a certificate.
-const pemEnd = "-----END CERTIFICATE-----"
+const (
+	pemBegin = "-----BEGIN CERTIFICATE-----"
+	pemEnd   = "-----END CERTIFICATE-----"
+)
 
 // maxPemChars is the length of the longest PEM text that is read (icpCertificate.R1).
 const maxPemChars = 65_536
@@ -184,13 +187,15 @@ func parseOneCert(pemText string) (*x509.Certificate, error) {
 	if utf8.RuneCountInString(pemText) > maxPemChars {
 		return nil, errors.New("PEM text too long")
 	}
-	if i := strings.Index(pemText, "-----BEGIN "); i >= 0 {
-		pemText = pemText[i:]
+	start := strings.Index(pemText, "-----BEGIN ")
+	if start < 0 {
+		return nil, errors.New("no PEM block")
 	}
-	if i := strings.Index(pemText, pemEnd); i >= 0 {
-		pemText = pemText[:i+len(pemEnd)]
+	first, _, found := strings.Cut(pemText[start:], pemEnd)
+	if !found || !strings.HasPrefix(first, pemBegin) || strings.LastIndex(first, "-----BEGIN ") != 0 {
+		return nil, errors.New("the first PEM block is not a certificate")
 	}
-	block, _ := pem.Decode([]byte(pemText))
+	block, _ := pem.Decode([]byte(first + pemEnd))
 	if block == nil || block.Type != "CERTIFICATE" {
 		return nil, errors.New("no CERTIFICATE PEM block")
 	}
@@ -280,7 +285,8 @@ func matchesPurpose(cert *x509.Certificate, purpose Purpose) bool {
 	case PurposeAny:
 		return true
 	case PurposeSigning:
-		return cert.KeyUsage&(x509.KeyUsageDigitalSignature|x509.KeyUsageContentCommitment) != 0
+		return cert.KeyUsage&(x509.KeyUsageDigitalSignature|x509.KeyUsageContentCommitment) != 0 &&
+			!cert.IsCA && !slices.Contains(cert.ExtKeyUsage, x509.ExtKeyUsageServerAuth)
 	case PurposeClientAuth:
 		if cert.KeyUsage&x509.KeyUsageDigitalSignature == 0 {
 			return false

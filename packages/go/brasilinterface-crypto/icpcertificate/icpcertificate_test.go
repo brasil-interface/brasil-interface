@@ -302,3 +302,30 @@ func TestInspectHostileChainsEndFast(t *testing.T) {
 		}
 	}
 }
+
+func TestDeepNestingGivesInvalidInputOrAResult(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "spec", "domains", "icpCertificate", "nested.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Now, Ca, Root, Leaf         string
+		Certificates, Intermediates map[string]string
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	check := func(id, leaf string, cas ...string) {
+		_, err := Inspect(leaf, &Options{IntermediatesPem: cas, RootsPem: []string{doc.Root}, Now: doc.Now})
+		var got *Error
+		if err != nil && (!errors.As(err, &got) || got.Kind != ErrInvalidInput) {
+			t.Errorf("%s: got %v", id, err)
+		}
+	}
+	for id, pemText := range doc.Certificates {
+		check(id, pemText, doc.Ca)
+	}
+	for id, pemText := range doc.Intermediates {
+		check(id, doc.Leaf, pemText, doc.Ca)
+	}
+}
