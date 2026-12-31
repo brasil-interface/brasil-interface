@@ -22,6 +22,7 @@ defmodule BrasilInterface.Registry do
     "cid10" => "Cid10",
     "classTrib" => "ClassTrib",
     "cnae" => "Cnae",
+    "cnesType" => "CnesType",
     "cnh" => "Cnh",
     "cno" => "Cno",
     "cnpj" => "Cnpj",

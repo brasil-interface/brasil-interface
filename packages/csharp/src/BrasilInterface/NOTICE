@@ -184,3 +184,13 @@ https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=J+I+v4eN00E=
 
 Terms: Public government technical manual. No restrictive licence is stated.
 Changes: Extracted 612 unique three-digit cStat codes with category (`processing`, `rejected`, `denied`) and verbatim MOC 7.0 message. Code `142` is kept as `rejected` (dropping §4.4.1 duplicate); codes `489`, `640`, `641`, `701`, and `721` join their two §4.4.2 messages with ` / ` (DEC-450).
+
+---
+
+data.cnesType (spec/data/cnesType.json, DEC-750)
+
+Fonte: Ministério da Saúde, API de Dados Abertos — CNES Tipos de Unidade:
+https://apidadosabertos.saude.gov.br/cnes/tipounidades
+
+Terms: Federal open public data (LAI Law 12.527/2011 / Decree 8.777/2016). No licence is stated in the API response. Credit: Ministério da Saúde.
+Changes: Zero-padded `codigo_tipo_unidade` to 2 ASCII digits (`01`..`85`), kept `descricao_tipo_unidade` verbatim, sorted ascending by `code` (39 rows).

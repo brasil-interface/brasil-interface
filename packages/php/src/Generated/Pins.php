@@ -26,6 +26,7 @@ final class Pins
             ...Cid10Pins::check(),
             ...ClassTribPins::check(),
             ...CnaePins::check(),
+            ...CnesTypePins::check(),
             ...CnhPins::check(),
             ...CnoPins::check(),
             ...CnpjPins::check(),

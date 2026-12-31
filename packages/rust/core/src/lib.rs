@@ -25,6 +25,7 @@ pub mod cfop;
 pub mod cid10;
 pub mod class_trib;
 pub mod cnae;
+pub mod cnes_type;
 pub mod cnh;
 pub mod cno;
 pub mod cnpj;
@@ -104,6 +105,8 @@ pub mod generated_cid10_cid10;
 pub mod generated_class_trib_class_trib;
 #[doc(hidden)]
 pub mod generated_cnae_cnae;
+#[doc(hidden)]
+pub mod generated_cnes_type_cnes_type;
 #[doc(hidden)]
 pub mod generated_cst_ibs_cbs_cst_ibs_cbs;
 mod generated_data;

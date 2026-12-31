@@ -60,6 +60,7 @@ fn every_domain_with_a_check_digit_is_explained() -> TestResult {
         "cid10",
         "classTrib",
         "cnae",
+        "cnesType",
         "csosn",
         "cst",
         "cstIbsCbs",
