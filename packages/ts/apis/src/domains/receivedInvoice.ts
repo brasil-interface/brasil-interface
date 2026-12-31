@@ -9,9 +9,9 @@ import { type Client, clientOf, MEBIBYTE, optionsOf, readOnce, request } from ".
 import { childrenOf, type Element, elementAt, isNamed, rootOf } from "../xml.js";
 import { documentOf, NFE, textAt } from "./receivedInvoiceDocument.js";
 import {
-  certificateOf,
   checkServerCa,
   privateKeyOf,
+  publicKeyOf,
   tlsOf,
   withTls,
 } from "./receivedInvoicePlatform.js";
@@ -45,6 +45,8 @@ const OWN_OPTIONS = ["serverCaPem"];
 /** The fields of every request. */
 const FIELDS = ["certificatePem", "privateKeyPem", "taxId", "environment", "stateCode"];
 /** The most bytes of a reply (receivedInvoice.R4). */
+/** The most `<` in a reply (receivedInvoice.R5). */
+const MAX_TAGS = 1000;
 const MAX_REPLY = 16 * MEBIBYTE;
 /** What a reply has at most once, with `cStat` and what is around it (receivedInvoice.R6). */
 const ONCE = ["ultNSU", "maxNSU", "loteDistDFeInt"];
@@ -172,7 +174,7 @@ async function ask(
   const names = [...FIELDS, field];
   const given = readOnce<Given>(fn, query, names, { what: "request", rule: "receivedInvoice.R3" });
   const { certificatePem: cert, privateKeyPem, taxId, environment, stateCode } = given;
-  const certificate = certificateOf(fn, cert);
+  const publicKey = publicKeyOf(fn, cert);
   const key = privateKeyOf(fn, privateKeyPem);
   const company = taxIdXml(fn, taxId);
   const asked = check(fn, field, given[field]);
@@ -180,7 +182,7 @@ async function ask(
   const state = stateXml(fn, stateCode);
   const target = ca === undefined ? { ...client, baseUrl: root } : client;
   // It needs two fields, so it comes after all of them (C-SIG-12).
-  const tls = tlsOf(fn, { certificate, key }, { cert, key: privateKeyPem, ca });
+  const tls = tlsOf(fn, { publicKey, key }, { cert, key: privateKeyPem, ca });
   // Every value here has passed a pattern of digits and capital letters, so none needs an escape.
   const body = [
     `<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="${SOAP}"><soap:Body>`,
@@ -211,7 +213,7 @@ async function ask(
 
 /** The answer in a SOAP reply, else `upstream`. */
 function answerOf(fn: string, field: string, text: string): Reply {
-  const root = rootOf(text);
+  const root = rootOf(text, MAX_TAGS);
   const answer = elementAt(
     elementAt(
       elementAt(root !== null && isNamed(root, SOAP, "Envelope") ? root : null, SOAP, "Body"),

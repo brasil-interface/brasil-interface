@@ -8,6 +8,8 @@ export const NFE = "http://www.portalfiscal.inf.br/nfe";
 const XML_SPACES = /[ \t\r\n]+/gu;
 const BASE64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/u;
 const KEY = /^[0-9]{6}[0-9A-Z]{12}[0-9]{26}$/u;
+/** The most `<` in one document (receivedInvoice.R5). */
+const MAX_TAGS = 150_000;
 const KEY_ID = "NFe";
 
 type Status = InvoiceSummary["status"];
@@ -166,7 +168,7 @@ export function documentOf(zipped: Element): ReceivedDocument {
   const nsu = zipped.getAttribute("NSU");
   const schema = zipped.getAttribute("schema");
   const xml = unzipped(textOf(zipped));
-  const root = xml === null ? null : rootOf(xml);
+  const root = xml === null ? null : rootOf(xml, MAX_TAGS);
   return root === null
     ? { nsu, schema, type: "unreadable", xml, key: null, invoice: null, event: null }
     : { nsu, schema, xml, ...contentOf(root) };

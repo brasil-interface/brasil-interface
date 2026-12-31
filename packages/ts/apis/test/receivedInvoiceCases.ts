@@ -125,6 +125,8 @@ const PEMS: Record<string, string> = {
       "hex",
     ),
   ),
+  damagedKey: keyWith("0420", 33, (byte) => (byte % 2 === 0 ? byte + 1 : byte - 1)),
+  badCurveKey: keyWith("2a8648ce3d030107", 7, () => 9),
   weak: weak.certPem,
   weakKey: weak.keyPem,
   companyKey: company.keyPem,
@@ -134,6 +136,15 @@ const PEMS: Record<string, string> = {
     .privateKey.export({ type: "pkcs8", format: "pem" })
     .toString(),
 };
+
+/** `companyKey` with one byte of its DER, `after` the first of these ones, changed. */
+function keyWith(first: string, after: number, change: (byte: number) => number): string {
+  const der = company.key.export({ type: "pkcs8", format: "der" });
+  const at = der.indexOf(Buffer.from(first, "hex")) + after;
+  der.writeUInt8(change(der.readUInt8(at)), at);
+  const lines = der.toString("base64").match(/.{1,64}/gu) ?? [];
+  return ["-----BEGIN PRIVATE KEY-----", ...lines, "-----END PRIVATE KEY-----", ""].join("\n");
+}
 
 function named(from: Record<string, string>, name: string): string {
   const found = from[name];
