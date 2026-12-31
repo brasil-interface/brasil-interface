@@ -405,7 +405,7 @@ pub fn get_deputy_with(deputy_id: i64, options: ClientOptions) -> Result<Option<
     let client = Client::new(FN, BASE_URL, options)?;
     let id = check_int_arg(FN, "deputyId", deputy_id, 1, MAX_ID, "camara.R2")?;
     let reply = client.get(&format!("/api/v2/deputados/{id}"), None)?;
-    if reply.not_found {
+    if reply.not_found() {
         return Ok(None);
     }
     let env: Envelope<RawDeputy> = client.read(&reply.body)?;
@@ -482,7 +482,7 @@ pub fn get_bill_with(bill_id: i64, options: ClientOptions) -> Result<Option<Bill
     let client = Client::new(FN, BASE_URL, options)?;
     let id = check_int_arg(FN, "billId", bill_id, 1, MAX_ID, "camara.R2")?;
     let reply = client.get(&format!("/api/v2/proposicoes/{id}"), None)?;
-    if reply.not_found {
+    if reply.not_found() {
         return Ok(None);
     }
     let env: Envelope<RawBill> = client.read(&reply.body)?;
