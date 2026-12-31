@@ -1,0 +1,23 @@
+module BrasilInterface
+  module Govbr
+    PRODUCTION_ISSUER: String
+    STAGING_ISSUER: String
+    DEFAULT_SCOPE: String
+
+    class Session < Data
+      attr_reader sub: String
+      attr_reader issuer: String
+      attr_reader expires_at: Integer | Float
+      attr_reader name: String?
+      attr_reader email: String?
+      attr_reader email_verified: bool?
+      attr_reader amr: Array[String]?
+      attr_reader level: String?
+
+      def self.new: (sub: String, issuer: String, expires_at: Integer | Float, name: String?, email: String?, email_verified: bool?, amr: Array[String]?, level: String?) -> instance
+    end
+
+    def self?.authorization_url: (client_id: String, redirect_uri: String, state: String, nonce: String, code_verifier: String, ?scope: String, ?issuer: String) -> String
+    def self?.exchange_code: (client_id: String, client_secret: String, redirect_uri: String, code: String, state: String, expected_state: String, expected_nonce: String, code_verifier: String, ?issuer: String, ?timeout: Numeric, ?user_agent: String) -> Session
+  end
+end

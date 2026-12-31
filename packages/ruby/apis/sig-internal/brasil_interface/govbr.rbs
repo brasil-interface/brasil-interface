@@ -1,0 +1,34 @@
+module BrasilInterface
+  module Govbr
+    private def self.rejected: (String fn, String rule, String what) -> ApiError
+    private def rejected: (String fn, String rule, String what) -> ApiError
+    private def self.bad_input: (String fn, String field, String rule, String what) -> ApiError
+    private def bad_input: (String fn, String field, String rule, String what) -> ApiError
+    private def self.require_text: (String fn, String rule, Hash[String, untyped] values) -> void
+    private def require_text: (String fn, String rule, Hash[String, untyped] values) -> void
+    private def self.require_verifier: (String fn, untyped verifier) -> void
+    private def require_verifier: (String fn, untyped verifier) -> void
+    private def self.issuer_of: (String fn, untyped given) -> String
+    private def issuer_of: (String fn, untyped given) -> String
+    private def self.ask: (Apis::Http::Client client, String path, ?body: String?, ?headers: Hash[String, String]) -> Apis::Http::Reply
+    private def ask: (Apis::Http::Client client, String path, ?body: String?, ?headers: Hash[String, String]) -> Apis::Http::Reply
+    private def self.token_of: (Apis::Http::Client client, Hash[Symbol, String] form, String basic) -> String
+    private def token_of: (Apis::Http::Client client, Hash[Symbol, String] form, String basic) -> String
+    private def self.object_of: (String fn, Apis::Http::Reply reply) -> Hash[String, untyped]
+    private def object_of: (String fn, Apis::Http::Reply reply) -> Hash[String, untyped]
+    private def self.verified: (String token, Hash[String, untyped] key_set, String issuer, String client_id) -> Hash[String, untyped]?
+    private def verified: (String token, Hash[String, untyped] key_set, String issuer, String client_id) -> Hash[String, untyped]?
+    private def self.key_of: (untyped keys, untyped kid) -> untyped
+    private def key_of: (untyped keys, untyped kid) -> untyped
+    private def self.ours?: (Hash[String, untyped] claims, String client_id, String nonce) -> bool
+    private def ours?: (Hash[String, untyped] claims, String client_id, String nonce) -> bool
+    private def self.text_or_nil: (untyped value) -> String?
+    private def text_or_nil: (untyped value) -> String?
+    private def self.session_of: (Hash[String, untyped] claims, String issuer) -> Session
+    private def session_of: (Hash[String, untyped] claims, String issuer) -> Session
+    LOCAL_ISSUER: Regexp
+    VERIFIER: Regexp
+    MIN_KEY_BITS: Integer
+    CHECKS: Hash[Symbol, untyped]
+  end
+end

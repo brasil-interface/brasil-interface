@@ -1,7 +1,7 @@
 # brasil_interface-apis
 
 Network clients for Brazilian public APIs, in Ruby. The gem stands alone: it does not load the core
-`brasil_interface` gem and needs no runtime dependency beyond the standard library.
+`brasil_interface` gem. Its one runtime dependency is `jwt`, which checks the gov.br ID token.
 
 - `BrasilInterface::BcbSgs.get_series(code, start_date, end_date, **options)`: points of a Central Bank
   time series (SGS), split into windows of at most ten years.
@@ -11,9 +11,13 @@ Network clients for Brazilian public APIs, in Ruby. The gem stands alone: it doe
   `ncm(code)`, `pix_participants`, `registro_br_availability(domain)`, `rates`, `cptec(city_id)`.
 - `BrasilInterface::Cep`: `get_address_info(cep, provider: :viaCep)` (or `:brasilApi`) and
   `get_info_by_address(uf, city, street)`, which searches ViaCEP.
+- `BrasilInterface::Govbr`: `authorization_url(client_id:, redirect_uri:, state:, nonce:, code_verifier:)` and
+  `exchange_code(client_id:, client_secret:, redirect_uri:, code:, state:, expected_state:, expected_nonce:,
+  code_verifier:)`, the gov.br login, for public bodies only. Both take `issuer:`; `exchange_code` also takes
+  `timeout:` and `user_agent:`, and retries nothing, because a code works once.
 - Every error is `BrasilInterface::ApiError`, with `kind`, `function` and, for `rate_limited`,
   `retry_after` in seconds. Kinds follow the spec (`invalid_argument`, `invalid_input`, `not_found`,
-  `rate_limited`, `timeout`, `network`, `upstream`).
+  `rate_limited`, `auth`, `timeout`, `network`, `upstream`).
 
 Options: `base_url:`, `timeout:` (seconds, the whole request), `user_agent:`. Requests use `net/http`,
 never follow redirects, and retry network errors, timeouts, 502, 503 and 504 twice (after 1 s and 2 s).
