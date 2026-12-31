@@ -72,11 +72,13 @@ public sealed class IcpCertificateTests
         Assert.Equal("not_checked", info.Revocation);
     }
 
-    [Fact]
-    public void HostileChainsEndFast()
+    [Theory]
+    [InlineData("hostile-chains.json")]
+    [InlineData("hostile-chains-signed.json")]
+    public void HostileChainsEndFast(string file)
     {
         var path = Path.Combine(
-            AppContext.BaseDirectory, "../../../../../../../../spec/domains/icpCertificate/hostile-chains.json");
+            AppContext.BaseDirectory, "../../../../../../../../spec/domains/icpCertificate", file);
         using var doc = JsonDocument.Parse(File.ReadAllText(path));
         var root = doc.RootElement.GetProperty("root").GetString()!;
         foreach (var set in doc.RootElement.GetProperty("sets").EnumerateArray())
@@ -95,6 +97,20 @@ public sealed class IcpCertificateTests
                 Assert.False(info.ChainValid);
                 Assert.Equal("unknown_root", info.FailureReason);
             }
+        }
+    }
+
+    [Fact]
+    public void RootOverThePemLimitIsHandledAsAMalformedOne()
+    {
+        var (caPem, leafPem) = MakeChain(
+            new DateTimeOffset(2025, 1, 1, 0, 0, 0, TimeSpan.Zero),
+            new DateTimeOffset(2028, 1, 1, 0, 0, 0, TimeSpan.Zero),
+            X509KeyUsageFlags.DigitalSignature, null, null, null);
+        foreach (var root in new[] { "not-a-pem", caPem.PadRight(65_537, 'x') })
+        {
+            var info = IcpCertificate.Inspect(leafPem, new IcpCertificateOptions { RootsPem = new[] { caPem, root }, Now = "2026-06-01" });
+            Assert.Equal("invalid_chain", info.FailureReason);
         }
     }
 
