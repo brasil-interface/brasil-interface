@@ -97,7 +97,7 @@ module BrasilInterface
 
     # One request, never sent again: a code works once (govbr.R5).
     def ask(client, path, body: nil, headers: {})
-      Apis::Http.fetch(client, path, body:, headers:, max_body: Apis::Http::MEBIBYTE)
+      Apis::Http.fetch(client, path, body:, headers:, max_body: Apis::Http::MEBIBYTE, secret: true)
     rescue ApiError => e
       # A new error: the cause of the first can hold part of the reply (govbr.R8), and Ruby does not take it off.
       raise ApiError.new(e.kind, e.function, e.rule, e.message, retry_after: e.retry_after), cause: nil

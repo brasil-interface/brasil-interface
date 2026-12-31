@@ -135,6 +135,7 @@ public final class Govbr {
         tokenOf(
             fn,
             Http.request(
+                CheckedClient.SHARED,
                 client,
                 new Http.Send(
                     "/token",
@@ -147,7 +148,8 @@ public final class Govbr {
                             "Basic " + basic),
                         true),
                     Http.MEBIBYTE)));
-    Http.Reply keys = Http.request(client, new Http.Send("/jwk", null, Http.MEBIBYTE));
+    Http.Reply keys =
+        Http.request(CheckedClient.SHARED, client, new Http.Send("/jwk", null, Http.MEBIBYTE));
     objectOf(fn, keys);
     return GovbrToken.sessionOf(token, keys.text(), new GovbrToken.Expected(root, clientId, nonce))
         .orElseThrow(() -> upstream(fn, "govbr.R6", "the id_token did not pass the checks"));

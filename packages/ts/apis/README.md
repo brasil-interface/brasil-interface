@@ -24,3 +24,7 @@ chmod 600 key.pem                                                    # also when
 ```
 
 For an old file (OpenSSL 3 says that RC2 or the algorithm is unsupported), add `-legacy` after `pkcs12`. **`key.pem` is a secret and is not encrypted:** keep it readable only by the user that runs your program (`chmod 600 key.pem`) or in a secret store, and never commit it to a repository.
+
+Besides that entry, only the gov.br login (`govbr.exchangeCode`) needs Node.js modules. They load at the first login, and where they do not exist the login fails with the kind `network` and sends nothing. The other clients load no Node.js module, but read a reply with the global `Buffer`: a runtime with none needs a polyfill.
+
+`govbr` does not send its requests with `fetch`, so a proxy from `setGlobalDispatcher` or `NODE_USE_ENV_PROXY` is not used in the login, and `NODE_TLS_REJECT_UNAUTHORIZED=0` does not turn off its check of the server; an authority from `NODE_EXTRA_CA_CERTS` is still trusted.

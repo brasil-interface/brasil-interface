@@ -1,6 +1,6 @@
 import { constants, createHash, createHmac, generateKeyPairSync, sign, verify } from "node:crypto";
-import { createServer, type Server } from "node:http";
-import { type AddressInfo, createServer as createTcpServer } from "node:net";
+import { Agent, createServer, type Server } from "node:http";
+import { type AddressInfo, connect, createServer as createTcpServer } from "node:net";
 import { inspect } from "node:util";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -150,10 +150,12 @@ afterAll(() => {
 });
 
 afterEach(() => {
-  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 beforeEach(() => {
+  // A program can change what fetch does, so no request of the login uses it (govbr.R5).
+  vi.stubGlobal("fetch", () => Promise.reject(new Error("fetch")));
   requests = [];
   jwkReply = { status: 200, body: JSON.stringify({ keys: [jwk] }) };
   serve(signed(claims()));
@@ -386,13 +388,11 @@ describe("exchangeCode", () => {
     expect(verify("sha256", Buffer.from(input), { key: weak, format: "jwk" }, signature)).toBe(
       true,
     );
-    vi.stubGlobal("fetch", (url: string) =>
-      Promise.resolve(
-        Response.json(
-          url.endsWith("/jwk") ? { keys: [weak] } : { id_token: `${input}.${WEAK_SIGNATURE}` },
-        ),
-      ),
-    );
+    // The token names port 9, so each connection to it comes here.
+    const { port } = server.address() as AddressInfo;
+    vi.spyOn(Agent.prototype, "createConnection").mockImplementation(() => connect(port));
+    jwkReply = { status: 200, body: JSON.stringify({ keys: [weak] }) };
+    serve(`${input}.${WEAK_SIGNATURE}`);
     expect(await failure(() => exchange({ issuer: "http://127.0.0.1:9/" }))).toEqual([
       "upstream",
       "govbr.R6",
@@ -414,7 +414,7 @@ describe("exchangeCode", () => {
     expect(requests).toEqual([]);
   });
 
-  // undici keeps the raw reply in its own error.
+  // Node.js keeps the raw reply in its own error.
   it.each([
     "eyJ invented-code\r\n\r\n",
     "HTTP/1.1 200 OK\r\neyJ invented-code\r\n\r\n",

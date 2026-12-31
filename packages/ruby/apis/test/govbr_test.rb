@@ -85,6 +85,18 @@ class GovbrTest < Minitest::Test
       code_verifier: VERIFIER, issuer: @issuer, **change)
   end
 
+  # A setting of the program does not turn off the check of the server (govbr.R5; server_check_test.rb).
+  def test_each_request_of_the_login_checks_the_server
+    given = []
+    original = Net::HTTP.method(:start)
+    Net::HTTP.define_singleton_method(:start) { |*args, **opts, &block| given << opts and original.call(*args, **opts, &block) }
+    exchange
+
+    assert_equal [{use_ssl: false, **BrasilInterface::Apis::Http::CHECKED}] * 2, given
+  ensure
+    Net::HTTP.define_singleton_method(:start, original)
+  end
+
   # Kind, rule and field of the error, after a check that it has no cause and shows nothing secret (govbr.R8).
   def failure
     yield

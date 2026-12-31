@@ -50,17 +50,6 @@ final class Http {
   private static final Pattern REFUSED =
       Pattern.compile("[\"<>\\\\^`{|}\\[\\]]|%(?![0-9A-Fa-f]{2})");
 
-  /**
-   * The one client of every call. Tests that need the default host replace it, one at a time (see
-   * DefaultHostTest). It has no connect timeout: the deadline in {@link #request} covers the
-   * connect.
-   */
-  static HttpClient transport =
-      HttpClient.newBuilder()
-          .version(HttpClient.Version.HTTP_1_1)
-          .followRedirects(HttpClient.Redirect.NEVER)
-          .build();
-
   private Http() {}
 
   /** Where and how one call sends its requests. {@code fn} is the spec id its errors carry. */
@@ -307,7 +296,7 @@ final class Http {
 
   /** One request, with no retry. A 429 raises here; any other status comes back. */
   static Reply request(Client client, Send send) {
-    return request(transport, client, send);
+    return request(SharedClient.transport, client, send);
   }
 
   /** As {@link #request(Client, Send)}, through another client than the shared one. */

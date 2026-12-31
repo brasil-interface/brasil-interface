@@ -200,10 +200,11 @@ module BrasilInterface
       end
 
       # One request with no retry: a POST when it has a body, else a GET. A 429 raises here; any other status comes back.
-      # `tls` has the options of Net::HTTP for a client certificate.
-      def fetch(client, path, body: nil, headers: {}, max_body: MAX_BODY, tls: nil)
+      # `tls` has the options of Net::HTTP for a client certificate. With `secret`, the server is checked whatever the
+      # program changed in OpenSSL.
+      def fetch(client, path, body: nil, headers: {}, max_body: MAX_BODY, tls: nil, secret: false)
         fn = client.fn
-        reply = Timeout.timeout(client.timeout) { send_request(client, path, body:, headers:, max_body:, tls:) }
+        reply = Timeout.timeout(client.timeout) { send_request(client, path, body:, headers:, max_body:, tls:, secret:) }
         raise ApiError.new(:rate_limited, fn, "C-ERR-2", "#{fn}: HTTP 429", retry_after: retry_after(reply.retry_after)) if reply.status == 429
 
         reply
@@ -216,7 +217,7 @@ module BrasilInterface
       end
 
       # The whole reply to one request. Net::HTTP does not follow a redirect, so a 3xx is the reply.
-      def send_request(client, path, body: nil, headers: {}, max_body: MAX_BODY, tls: nil)
+      def send_request(client, path, body: nil, headers: {}, max_body: MAX_BODY, tls: nil, secret: false)
         uri = URI.parse(encoded("#{client.base_url}#{path}")) #: URI::HTTP
 
         # A path, not the URI: Net::HTTP would rewrite the URI's host, and an IPv6 host fails there (uri 1.1.4).
@@ -226,7 +227,8 @@ module BrasilInterface
         # max_retries = 0: Net::HTTP would retry a dropped GET once on its own; the retries of C-NET-3 are ours.
         # ignore_eof = false: a body shorter than Content-Length raises EOFError, which is network (DEC-340).
         # A client certificate goes straight to its server, through no proxy of the environment.
-        Net::HTTP.start(uri.hostname.to_s, uri.port, tls ? nil : :ENV, use_ssl: uri.scheme == "https", **tls.to_h) do |http|
+        options = {use_ssl: uri.scheme == "https", **(secret ? CHECKED : {}), **tls.to_h}
+        Net::HTTP.start(uri.hostname.to_s, uri.port, tls ? nil : :ENV, **options) do |http|
           http.max_retries = 0
           http.ignore_eof = false
           fetch_reply(http, request, client.fn, max_body)

@@ -1,5 +1,6 @@
 import { BrasilInterfaceApiError, badArgument } from "./errors.js";
 import { Item, NUMBER_KEY } from "./reply.js";
+import type { Answer, SendSecret } from "./secretRequest.js";
 
 /** Options of every client (C-NET-2). */
 export interface ClientOptions {
@@ -44,7 +45,7 @@ export const MEBIBYTE = 1024 * 1024;
  * U+212A into ASCII (DEC-349).
  */
 const WEB_ROOT =
-  /^[hH][tT][tT][pP][sS]?:\/\/(?![/?#])[!"$%&'()*+,\-./0-9:;<=>@A-Z\[\]^_`a-z{|}~]+$/u;
+  /^[hH][tT][tT][pP][sS]?:\/\/(?![/?#])[!"$%&'()*+,\-./0-9:;<=>@A-Z[\]^_`a-z{|}~]+$/u;
 /** A path segment that names its parent or itself, with or without percent-encoding (DEC-348). */
 const DOT_SEGMENT = /^(?:\.|%2e){1,2}$/iu;
 /** A port is 1 to 5 digits with no leading zero (DEC-350). */
@@ -206,22 +207,41 @@ export interface RequestInitial {
   readonly headers?: Record<string, string>;
   readonly body?: string;
   readonly maxBody?: number;
-  /** The reply holds a secret: undici's errors quote it, so none goes on as the cause (govbr.R8). */
+  /**
+   * The request or its reply holds a secret. With no `send` it goes with `sendSecret`, which always checks the server (govbr.R5). The
+   * errors of Node.js quote the reply, so none goes on as the cause (govbr.R8).
+   */
   readonly secret?: boolean;
   /** Sends the request in place of the global `fetch`, e.g. with a client certificate (receivedInvoice.R2). */
   readonly send?: typeof fetch;
+}
+
+/**
+ * `sendSecret`, loaded only when a request has a secret: it needs Node.js, and the other clients do not. The load is in
+ * the time of the request. With no such module the request fails, and never goes with `fetch` (govbr.R5).
+ */
+async function loadSendSecret(fn: string, signal: AbortSignal): Promise<SendSecret> {
+  const late = new Promise<never>((_, reject) => {
+    signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+  });
+  const load = import("./secretRequest.js").catch((cause: unknown) => {
+    const message = `${fn}: this function needs Node.js (node:https), which did not load`;
+    throw new BrasilInterfaceApiError("network", fn, message, { rule: "C-ERR-2", cause });
+  });
+  return (await Promise.race([load, late])).sendSecret;
 }
 
 /** One request, with no retry and no redirect. A 429 raises here; any other status comes back. */
 export async function request(
   client: Client,
   path: string,
-  { headers, maxBody = MAX_BODY, secret = false, send = fetch, ...init }: RequestInitial = {},
+  { headers, maxBody = MAX_BODY, secret = false, send, ...init }: RequestInitial = {},
 ): Promise<Reply> {
   const { fn, baseUrl, timeout, userAgent } = client;
   const signal = AbortSignal.timeout(Math.min(timeout, LONGEST_TIMER));
   try {
-    const response = await send(baseUrl + path, {
+    const via = send ?? (secret ? await loadSendSecret(fn, signal) : fetch);
+    const response: Answer = await via(baseUrl + path, {
       ...init,
       headers: { accept: "application/json", "user-agent": userAgent, ...headers },
       redirect: "manual",
@@ -256,7 +276,7 @@ export async function request(
 }
 
 /** The text of a 2xx reply: at most `maxBody` bytes (DEC-340), and valid UTF-8 only (DEC-341), else upstream. */
-async function bodyOf(fn: string, response: Response, maxBody: number): Promise<string> {
+async function bodyOf(fn: string, response: Answer, maxBody: number): Promise<string> {
   const reader = response.body?.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
