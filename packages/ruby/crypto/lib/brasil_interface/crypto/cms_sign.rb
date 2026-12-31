@@ -2,12 +2,15 @@
 
 require "openssl"
 require_relative "icp_certificate"
+require_relative "subject_name"
 
 module BrasilInterface
   module Crypto
     module CmsSign
       MAX_PFX_BYTES = 262_144
       MAX_PASSWORD_BYTES = 1_024
+      OLD_FORMAT = "this .pfx uses an old encryption format that this OpenSSL cannot open; convert it with: " \
+        "openssl pkcs12 -legacy -in old.pfx -nodes | openssl pkcs12 -export -out new.pfx"
       ALLOWED_HASHES = %w[SHA-256].freeze
 
       Signature = Data.define(:signature, :format, :hash_algorithm, :signer_subject, :signer_serial_number)
@@ -27,7 +30,7 @@ module BrasilInterface
           signature: p7.to_der,
           format: "cms_detached_der",
           hash_algorithm: hash_algorithm,
-          signer_subject: format_name(p12.certificate.subject),
+          signer_subject: SubjectName.format(p12.certificate.subject),
           signer_serial_number: p12.certificate.serial.to_i.to_s(16)
         )
       end
@@ -55,15 +58,41 @@ module BrasilInterface
       private_class_method :validate_inputs!
 
       def self.parse_pkcs12!(pfx, password)
-        p12 = OpenSSL::PKCS12.new(pfx, password)
+        p12 = open_pkcs12!(pfx, password)
         if p12.key.nil? || p12.certificate.nil?
-          raise Error.new(kind: :invalid_input, function: "cmsSign.sign", field: "pfx", rule: "cmsSign.R2", message: "PKCS#12 missing key or certificate")
+          raise pfx_error("PKCS#12 missing key or certificate")
         end
         p12
-      rescue
-        raise Error.new(kind: :invalid_input, function: "cmsSign.sign", field: "pfx", rule: "cmsSign.R2", message: "failed to open PKCS#12 container")
       end
       private_class_method :parse_pkcs12!
+
+      # OpenSSL 3 keeps RC2, used by old .pfx files, in its "legacy" provider. It is loaded only for
+      # such a file, after the password was checked, and unloaded right after.
+      def self.open_pkcs12!(pfx, password)
+        OpenSSL::PKCS12.new(pfx, password)
+      rescue OpenSSL::PKCS12::PKCS12Error => e
+        raise pfx_error("failed to open PKCS#12 container") unless e.message.include?("unsupported")
+
+        with_legacy_provider { OpenSSL::PKCS12.new(pfx, password) }
+      end
+      private_class_method :open_pkcs12!
+
+      def self.with_legacy_provider
+        legacy = OpenSSL::Provider.load("legacy")
+        begin
+          yield
+        ensure
+          legacy.unload
+        end
+      rescue OpenSSL::Provider::ProviderError, OpenSSL::PKCS12::PKCS12Error
+        raise pfx_error(OLD_FORMAT)
+      end
+      private_class_method :with_legacy_provider
+
+      def self.pfx_error(message)
+        Error.new(kind: :invalid_input, function: "cmsSign.sign", field: "pfx", rule: "cmsSign.R2", message: message)
+      end
+      private_class_method :pfx_error
 
       def self.check_key_strength!(key)
         unless key.is_a?(OpenSSL::PKey::RSA) && key.n.num_bits >= 2048
@@ -71,19 +100,6 @@ module BrasilInterface
         end
       end
       private_class_method :check_key_strength!
-
-      def self.escape_rfc4514(value)
-        s = value.to_s.gsub(/([\\,+"<>;])/, '\\\\\1')
-        s = "\\#{s}" if s.start_with?(" ", "#")
-        s = "#{s[0..-2]}\\ " if s.end_with?(" ") && !s.end_with?("\\ ")
-        s
-      end
-      private_class_method :escape_rfc4514
-
-      def self.format_name(name)
-        name.to_a.reverse.map { |k, v, _| "#{k}=#{escape_rfc4514(v)}" }.join(",")
-      end
-      private_class_method :format_name
     end
   end
 end

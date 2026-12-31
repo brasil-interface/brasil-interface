@@ -114,11 +114,16 @@ func Sign(in Input) (*Signature, error) {
 		serial = "0"
 	}
 
+	subject, err := formatName(cert.RawSubject)
+	if err != nil {
+		return nil, &Error{Kind: "invalid_input", Function: "cmsSign.sign", Field: "pfx", Rule: "cmsSign.R5", Message: "certificate subject is malformed"}
+	}
+
 	return &Signature{
 		Signature:          der,
 		Format:             "cms_detached_der",
 		HashAlgorithm:      hashAlg,
-		SignerSubject:      cert.Subject.String(),
+		SignerSubject:      subject,
 		SignerSerialNumber: serial,
 	}, nil
 }

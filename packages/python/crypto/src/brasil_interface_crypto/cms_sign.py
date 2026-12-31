@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal
 
+from asn1crypto import x509 as asn1_x509
+from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.serialization import pkcs7, pkcs12
@@ -24,6 +26,62 @@ _HASH_MAP: dict[str, hashes.HashAlgorithm] = {
     "SHA-384": hashes.SHA384(),
     "SHA-512": hashes.SHA512(),
 }
+
+
+# RFC 4514 section 3. Any other attribute is written as its dotted OID.
+_ATTRIBUTE_NAMES = {
+    "2.5.4.3": "CN",
+    "2.5.4.6": "C",
+    "2.5.4.7": "L",
+    "2.5.4.8": "ST",
+    "2.5.4.9": "STREET",
+    "2.5.4.10": "O",
+    "2.5.4.11": "OU",
+    "0.9.2342.19200300.100.1.1": "UID",
+    "0.9.2342.19200300.100.1.25": "DC",
+}
+_TEXT_TAGS = {12, 19, 22}  # UTF8String, PrintableString, IA5String
+
+
+def _escape_value(value: str) -> str:
+    """Escape an attribute value per RFC 4514 section 2.4."""
+    last = len(value) - 1
+    out: list[str] = []
+    for i, ch in enumerate(value):
+        if ch == "\0":
+            out.append("\\00")
+        elif ch in '\\,+"<>;' or (i == 0 and ch in " #") or (i == last and ch == " "):
+            out.append("\\" + ch)
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def _format_attribute(oid: str, tag: int, contents: bytes, der: bytes) -> str:
+    name = _ATTRIBUTE_NAMES.get(oid)
+    if name is not None and tag in _TEXT_TAGS:
+        try:
+            return f"{name}={_escape_value(contents.decode('utf-8'))}"
+        except UnicodeDecodeError:
+            pass
+    return f"{name or oid}=#{der.hex()}"
+
+
+def _format_name(name: x509.Name) -> str:
+    """Format a subject as cmsSign.R5 says."""
+    rdns = asn1_x509.Name.load(name.public_bytes()).chosen
+    return ",".join(
+        "+".join(
+            _format_attribute(
+                attr["type"].dotted,
+                attr["value"].chosen.tag,
+                attr["value"].chosen.contents,
+                attr["value"].chosen.dump(),
+            )
+            for attr in rdn
+        )
+        for rdn in reversed(list(rdns))
+    )
 
 
 @dataclass(frozen=True)
@@ -145,6 +203,6 @@ def sign_cms(data: CmsSignInput) -> CmsSignature:
         signature=sig_der,
         format="cms_detached_der",
         hash_algorithm=data.hash_algorithm,
-        signer_subject=cert.subject.rfc4514_string(),
+        signer_subject=_format_name(cert.subject),
         signer_serial_number=format(cert.serial_number, "x"),
     )

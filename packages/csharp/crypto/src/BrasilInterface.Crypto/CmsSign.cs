@@ -1,3 +1,4 @@
+using System.Formats.Asn1;
 using System.Security.Cryptography;
 using System.Security.Cryptography.Pkcs;
 using System.Security.Cryptography.X509Certificates;
@@ -133,6 +134,17 @@ public static class CmsSign
                     CryptoErrorKind.InvalidInput, "cmsSign.sign", "failed to sign CMS payload", "cmsSign.R5", "pfx");
             }
 
+            string subject;
+            try
+            {
+                subject = SubjectNameFormatter.Format(signerCert.SubjectName);
+            }
+            catch (AsnContentException)
+            {
+                throw new BrasilInterfaceCryptoException(
+                    CryptoErrorKind.InvalidInput, "cmsSign.sign", "certificate subject is malformed", "cmsSign.R5", "pfx");
+            }
+
             var serial = Convert.ToHexStringLower(signerCert.SerialNumberBytes.Span).TrimStart('0');
             if (string.IsNullOrEmpty(serial)) serial = "0";
 
@@ -140,7 +152,7 @@ public static class CmsSign
                 der,
                 "cms_detached_der",
                 hashAlg,
-                signerCert.SubjectName.Name.Replace(", ", ",", StringComparison.Ordinal),
+                subject,
                 serial);
         }
         finally

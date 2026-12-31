@@ -2,6 +2,7 @@ import { createPrivateKey, createPublicKey, webcrypto, X509Certificate } from "n
 import * as asn1js from "asn1js";
 import * as pkijs from "pkijs";
 import { BrasilInterfaceCryptoError } from "./icpCertificate.js";
+import { formatName } from "./subjectName.js";
 
 export const MAX_PFX_BYTES = 262_144;
 export const MAX_PASSWORD_BYTES = 1_024;
@@ -21,6 +22,21 @@ export interface CmsSignature {
 	hashAlgorithm: HashAlgorithm;
 	signerSubject: string;
 	signerSerialNumber: string;
+}
+
+const OLD_FORMAT =
+	"this .pfx uses an old encryption format (RC2 or 3DES) that WebCrypto cannot open; convert it with: " +
+	"openssl pkcs12 -legacy -in old.pfx -nodes | openssl pkcs12 -export -out new.pfx";
+
+/** The RFC 7292 appendix C algorithms (RC4, 3DES and RC2 with SHA-1), which WebCrypto does not have. */
+const OLD_PBE_PREFIX = "1.2.840.113549.1.12.1.";
+
+class OldFormatError extends Error {}
+
+function rejectOldFormat(algorithmId: string | undefined): void {
+	if (algorithmId?.startsWith(OLD_PBE_PREFIX)) {
+		throw new OldFormatError();
+	}
 }
 
 const ALLOWED_HASHES = new Set<string>(["SHA-256", "SHA-384", "SHA-512"]);
@@ -54,6 +70,14 @@ async function extractKeyAndCerts(
 	const scParams = authSafe.safeContents.map((sc) =>
 		sc.contentType === pkijs.ContentInfo.ENCRYPTED_DATA ? { password: passwordBuf } : {},
 	);
+	for (const sc of authSafe.safeContents) {
+		if (sc.contentType === pkijs.ContentInfo.ENCRYPTED_DATA) {
+			// A copy: pkijs empties a schema when it reads it.
+			const { result } = asn1js.fromBER(sc.content.toBER());
+			const encrypted = new pkijs.EncryptedData({ schema: result });
+			rejectOldFormat(encrypted.encryptedContentInfo.contentEncryptionAlgorithm.algorithmId);
+		}
+	}
 	await authSafe.parseInternalValues({ safeContents: scParams });
 
 	let privateKeyDer: ArrayBuffer | null = null;
@@ -64,6 +88,7 @@ async function extractKeyAndCerts(
 		const bags = sc.value?.safeBags ?? [];
 		for (const bag of bags) {
 			if (bag.bagId === "1.2.840.113549.1.12.10.1.2" && bag.bagValue instanceof pkijs.PKCS8ShroudedKeyBag) {
+				rejectOldFormat(bag.bagValue.encryptionAlgorithm.algorithmId);
 				await bag.bagValue.parseInternalValues({ password: passwordBuf });
 				const parsedKey = bag.bagValue.parsedValue;
 				if (parsedKey instanceof pkijs.PrivateKeyInfo) {
@@ -145,11 +170,11 @@ export async function signCms(input: CmsSignInput): Promise<CmsSignature> {
 		const pfxObj = new pkijs.PFX({ schema: asn1.result });
 		await pfxObj.parseInternalValues({ password: pwBuf });
 		extracted = await extractKeyAndCerts(pfxObj, pwBuf);
-	} catch {
+	} catch (err) {
 		throw new BrasilInterfaceCryptoError(
 			"invalid_input",
 			"cmsSign.sign",
-			"failed to open PKCS#12 container",
+			err instanceof OldFormatError ? OLD_FORMAT : "failed to open PKCS#12 container",
 			"cmsSign.R2",
 			"pfx",
 		);
@@ -217,7 +242,9 @@ export async function signCms(input: CmsSignInput): Promise<CmsSignature> {
 	}
 
 	let der: Uint8Array;
+	let signerSubject: string;
 	try {
+		signerSubject = formatName(signerCert.subject);
 		const cryptoKey = await webcrypto.subtle.importKey(
 			"pkcs8",
 			extracted.privateKeyDer,
@@ -265,32 +292,13 @@ export async function signCms(input: CmsSignInput): Promise<CmsSignature> {
 		);
 	}
 
-	const oidNames: Record<string, string> = {
-		"2.5.4.3": "CN",
-		"2.5.4.6": "C",
-		"2.5.4.7": "L",
-		"2.5.4.8": "ST",
-		"2.5.4.10": "O",
-		"2.5.4.11": "OU",
-	};
-	const escapeRfc4514 = (val: string): string => {
-		let s = val.replace(/([\\,+"<>;])/g, "\\$1");
-		if (s.startsWith(" ") || s.startsWith("#")) s = `\\${s}`;
-		if (s.endsWith(" ") && !s.endsWith("\\ ")) s = `${s.slice(0, -1)}\\ `;
-		return s;
-	};
-	const subject = [...signerCert.subject.typesAndValues]
-		.reverse()
-		.map((tv) => `${oidNames[tv.type] ?? tv.type}=${escapeRfc4514(tv.value.valueBlock.value)}`)
-		.join(",");
-
 	const serial = nodeCert.serialNumber.toLowerCase().replace(/^0+/, "") || "0";
 
 	return {
 		signature: der,
 		format: "cms_detached_der",
 		hashAlgorithm,
-		signerSubject: subject,
+		signerSubject,
 		signerSerialNumber: serial,
 	};
 }

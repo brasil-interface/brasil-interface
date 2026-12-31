@@ -10,8 +10,8 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Map;
-import javax.security.auth.x500.X500Principal;
 import org.bouncycastle.cert.jcajce.JcaCertStore;
+import org.bouncycastle.cert.jcajce.JcaX509CertificateHolder;
 import org.bouncycastle.cms.CMSProcessableByteArray;
 import org.bouncycastle.cms.CMSSignedData;
 import org.bouncycastle.cms.CMSSignedDataGenerator;
@@ -126,7 +126,7 @@ public final class CmsSign {
           signed.getEncoded(),
           "cms_detached_der",
           hashAlg,
-          signerCert.getSubjectX500Principal().getName(X500Principal.RFC2253),
+          SubjectName.format(new JcaX509CertificateHolder(signerCert).getSubject()),
           signerCert.getSerialNumber().toString(16));
     } catch (Exception ex) {
       throw new BrasilInterfaceCryptoException(

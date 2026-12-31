@@ -38,7 +38,7 @@ pack: ## Build both gems; fail if a runner or test module would ship (scripts/pa
 crypto: ## Run brasil_interface-crypto fmt, lint and tests
 	bundle exec standardrb --only Layout crypto
 	bundle exec standardrb crypto
-	ruby crypto/test/icp_certificate_test.rb && ruby crypto/test/shared_cases_test.rb && ruby crypto/test/cms_sign_test.rb
+	ruby crypto/test/icp_certificate_test.rb && ruby crypto/test/shared_cases_test.rb && ruby crypto/test/cms_sign_test.rb && ruby crypto/test/cms_sign_shared_cases_test.rb
 
 ci: install fmt lint test crypto conformance pack ## Everything CI runs for this unit
 

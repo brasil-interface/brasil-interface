@@ -1,0 +1,68 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { signCms } from "../src/cmsSign.js";
+import { BrasilInterfaceCryptoError } from "../src/icpCertificate.js";
+
+interface SharedCase {
+	id: string;
+	legacyPfx?: string;
+	args: [{ contentUtf8: string; pfxBase64: string; password: string }];
+	expect: {
+		returns?: {
+			format: string;
+			hashAlgorithm: string;
+			signerSubject: string;
+			signerSerialNumber: string;
+		};
+		error?: { kind: string; rule: string; field: string };
+	};
+}
+
+const casesPath = resolve(import.meta.dirname, "../../../../spec/cases/cmsSign.json");
+const doc = JSON.parse(readFileSync(casesPath, "utf8")) as { cases: SharedCase[] };
+
+function run(tc: SharedCase) {
+	const [arg] = tc.args;
+	return signCms({
+		content: Buffer.from(arg.contentUtf8),
+		pfx: Buffer.from(arg.pfxBase64, "base64"),
+		password: arg.password,
+	});
+}
+
+async function failure(tc: SharedCase): Promise<BrasilInterfaceCryptoError> {
+	const err = await run(tc).then(
+		() => null,
+		(e: unknown) => e,
+	);
+	expect(err).toBeInstanceOf(BrasilInterfaceCryptoError);
+	return err as BrasilInterfaceCryptoError;
+}
+
+describe("cmsSign shared cases", () => {
+	for (const tc of doc.cases) {
+		if (tc.legacyPfx) {
+			// cmsSign.R2: WebCrypto has no RC2 and no 3DES, so TypeScript refuses these files.
+			it(`${tc.id} is refused with the way to convert it`, async () => {
+				const err = await failure(tc);
+				expect([err.kind, err.rule, err.field]).toEqual(["invalid_input", "cmsSign.R2", "pfx"]);
+				expect(err.message).toContain("old encryption format");
+				expect(err.message).toContain("openssl pkcs12 -legacy");
+			});
+			continue;
+		}
+		it(tc.id, async () => {
+			if (tc.expect.error) {
+				const err = await failure(tc);
+				expect({ kind: err.kind, rule: err.rule, field: err.field }).toEqual(tc.expect.error);
+				expect(err.message).not.toContain("old encryption format");
+				expect(err.message).not.toContain(tc.args[0].password);
+				return;
+			}
+			const { signature, ...rest } = await run(tc);
+			expect(signature.byteLength).toBeGreaterThan(0);
+			expect(rest).toEqual(tc.expect.returns);
+		});
+	}
+});

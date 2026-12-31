@@ -1,12 +1,16 @@
 use openssl::cms::{CMSOptions, CmsContentInfo};
-use openssl::pkcs12::Pkcs12;
+use openssl::pkcs12::{ParsedPkcs12_2, Pkcs12, Pkcs12Ref};
+use openssl::provider::Provider;
 use openssl::stack::Stack;
 use openssl::x509::X509;
 
-use crate::Error;
+use crate::{Error, subject_name};
 
 pub const MAX_PFX_BYTES: usize = 262_144;
 pub const MAX_PASSWORD_BYTES: usize = 1_024;
+
+const OLD_FORMAT: &str = "this .pfx uses an old encryption format that this OpenSSL cannot open; convert it with: \
+openssl pkcs12 -legacy -in old.pfx -nodes | openssl pkcs12 -export -out new.pfx";
 
 #[derive(Clone)]
 pub struct CmsSignInput<'a> {
@@ -98,13 +102,7 @@ pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignature, Error> {
         message: "failed to open PKCS#12 container".to_string(),
     })?;
 
-    let parsed = pkcs12.parse2(input.password).map_err(|_| Error {
-        kind: "invalid_input",
-        function: "cmsSign.sign",
-        field: Some("pfx"),
-        rule: "cmsSign.R2",
-        message: "failed to open PKCS#12 container".to_string(),
-    })?;
+    let parsed = open_pkcs12(&pkcs12, input.password)?;
 
     let pkey = parsed.pkey.ok_or_else(|| Error {
         kind: "invalid_input",
@@ -183,17 +181,16 @@ pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignature, Error> {
 
     let subject = cert
         .subject_name()
-        .entries()
-        .filter_map(|e| {
-            let k = e.object().nid().short_name().ok()?;
-            let v = e.data().to_string().ok()?;
-            Some(format!("{k}={}", escape_rfc4514(&v)))
-        })
-        .collect::<Vec<_>>()
-        .into_iter()
-        .rev()
-        .collect::<Vec<_>>()
-        .join(",");
+        .to_der()
+        .ok()
+        .and_then(|der| subject_name::format(&der).ok())
+        .ok_or_else(|| Error {
+            kind: "invalid_input",
+            function: "cmsSign.sign",
+            field: Some("pfx"),
+            rule: "cmsSign.R5",
+            message: "certificate subject is malformed".to_string(),
+        })?;
 
     let serial = cert
         .serial_number()
@@ -216,17 +213,27 @@ pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignature, Error> {
     })
 }
 
-fn escape_rfc4514(value: &str) -> String {
-    let mut out = String::with_capacity(value.len());
-    let chars: Vec<char> = value.chars().collect();
-    for (idx, &ch) in chars.iter().enumerate() {
-        let needs_escape = matches!(ch, '\\' | ',' | '+' | '"' | '<' | '>' | ';')
-            || (idx == 0 && (ch == ' ' || ch == '#'))
-            || (idx + 1 == chars.len() && ch == ' ');
-        if needs_escape {
-            out.push('\\');
-        }
-        out.push(ch);
+/// Opens the container. OpenSSL 3 keeps RC2, used by old .pfx files, in its "legacy" provider: it is
+/// loaded only for such a file, after the password was checked, and unloaded right after.
+fn open_pkcs12(pkcs12: &Pkcs12Ref, password: &str) -> Result<ParsedPkcs12_2, Error> {
+    let fail = |message: &str| Error {
+        kind: "invalid_input",
+        function: "cmsSign.sign",
+        field: Some("pfx"),
+        rule: "cmsSign.R2",
+        message: message.to_string(),
+    };
+    let stack = match pkcs12.parse2(password) {
+        Ok(parsed) => return Ok(parsed),
+        Err(stack) => stack,
+    };
+    if !stack
+        .errors()
+        .iter()
+        .any(|e| e.reason() == Some("unsupported"))
+    {
+        return Err(fail("failed to open PKCS#12 container"));
     }
-    out
+    let _legacy = Provider::try_load(None, "legacy", true).map_err(|_| fail(OLD_FORMAT))?;
+    pkcs12.parse2(password).map_err(|_| fail(OLD_FORMAT))
 }

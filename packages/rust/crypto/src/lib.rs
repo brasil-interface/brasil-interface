@@ -4,6 +4,7 @@
 
 pub mod cms_sign;
 pub mod roots;
+mod subject_name;
 
 use openssl::nid::Nid;
 use openssl::stack::Stack;
