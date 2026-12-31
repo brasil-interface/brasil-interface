@@ -3658,6 +3658,40 @@
      "original": "antt-calculadora-frete.html"
     }
    ]
+  },
+  {
+   "id": "cnj-res-65-2008-compilada",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "note": "The .txt is the text layer of the PDF, by pdftotext -layout.",
+   "parts": [
+    {
+     "url": "https://atos.cnj.jus.br/files/compilado23285720221017634de539229ab.pdf",
+     "sha256": "f30e160f11293d3afe9d71415db9a07ea8ebc918ca9a61583ceaa3293deb5d13",
+     "format": "pdf",
+     "files": [
+      "cnj-res-65-2008-compilada.txt",
+      "cnj-res-65-2008-compilada.pdf"
+     ],
+     "original": "cnj-res-65-2008-compilada.pdf"
+    }
+   ]
+  },
+  {
+   "id": "cnj-tribunais",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://www.cnj.jus.br/poder-judiciario/tribunais/",
+     "sha256": "2200099468206711455db8f96912993496bd9443130818a5b004ccaa5f6a5375",
+     "format": "html",
+     "files": [
+      "cnj-tribunais.html"
+     ],
+     "original": "cnj-tribunais.html"
+    }
+   ]
   }
  ]
 }

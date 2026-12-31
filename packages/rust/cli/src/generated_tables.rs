@@ -105,6 +105,15 @@ pub static DATA_TABLES: &[DataTable] = &[
         rows: cnes_type_rows,
     },
     DataTable {
+        name: "court",
+        data_version: "2022-10-10",
+        licence: "Official legal and administrative texts: Lei 9.610/1998, art. 8º, IV",
+        sources: &[("cnj-res-65-2008-compilada", "Anexos I a VII: o campo JTR do número de cada tribunal"), ("cnj-tribunais", "nome e sigla de cada tribunal")],
+        notice: None,
+        columns: &["code", "branch", "court", "acronym", "name"],
+        rows: court_rows,
+    },
+    DataTable {
         name: "cst-ibs-cbs",
         data_version: "2026-12-20",
         licence: "No licence stated on the page (DEC-133). Bundled as the code table of the page.",
@@ -317,6 +326,11 @@ fn cnae_rows() -> Vec<Vec<Cell>> {
 #[rustfmt::skip]
 fn cnes_type_rows() -> Vec<Vec<Cell>> {
     brasil_interface::generated_cnes_type_cnes_type::CNES_TYPE_CNES_TYPE.iter().map(|r| vec![Cell::from(r.0), Cell::from(r.1)]).collect()
+}
+
+#[rustfmt::skip]
+fn court_rows() -> Vec<Vec<Cell>> {
+    brasil_interface::generated_court_court::COURT_COURT.iter().map(|r| vec![Cell::from(r.0), Cell::from(r.1), Cell::from(r.2), Cell::from(r.3), Cell::from(r.4)]).collect()
 }
 
 #[rustfmt::skip]

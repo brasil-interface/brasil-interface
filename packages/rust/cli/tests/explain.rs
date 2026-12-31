@@ -61,6 +61,7 @@ fn every_domain_with_a_check_digit_is_explained() -> TestResult {
         "classTrib",
         "cnae",
         "cnesType",
+        "court",
         "csosn",
         "cst",
         "cstIbsCbs",

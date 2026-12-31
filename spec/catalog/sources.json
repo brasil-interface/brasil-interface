@@ -2013,6 +2013,24 @@
    "status": "read",
    "url": "https://calculadorafrete.antt.gov.br/",
    "note": "Interactive page, read on 2026-12-30 with invented trips. Cites Portaria SUROC 22/2026. Confirms the fallback for blank cells and rounding of the total only."
+  },
+  {
+   "id": "cnj-res-65-2008-compilada",
+   "title": "Resolução CNJ 65/2008, compiled text with the amendments up to Res. 477/2022",
+   "issuer": "CNJ",
+   "tier": 1,
+   "status": "read",
+   "url": "https://atos.cnj.jus.br/files/compilado23285720221017634de539229ab.pdf",
+   "note": "Art. 1, §§ 4-5 and Annexes I to VII give the J.TR codes. Res. 477/2022 (10.10.2022) is the last amendment that changed a code (TRF6, 4.06). `res-cnj-65-2008` is the original text."
+  },
+  {
+   "id": "cnj-tribunais",
+   "title": "CNJ directory of courts and councils",
+   "issuer": "CNJ",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.cnj.jus.br/poder-judiciario/tribunais/",
+   "note": "Current court names, and the acronyms of all but the CNJ, the TREs and the military circuits. The page carries no date."
   }
  ]
 }
