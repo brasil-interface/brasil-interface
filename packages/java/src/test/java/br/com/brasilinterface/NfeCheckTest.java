@@ -168,4 +168,18 @@ class NfeCheckTest {
         List.of("item_total_mismatch"),
         checkItem("01012100", "5102", "000", "99999999999", "99999999999", 0));
   }
+
+  @Test
+  void missingRecordIsRefused() {
+    BrasilInterfaceException check =
+        assertThrows(BrasilInterfaceException.class, () -> NfeCheck.check(null));
+    assertEquals(ErrorKind.INVALID_ARGUMENT, check.getKind());
+    assertEquals("nfeCheck.check", check.getFunction());
+    assertEquals("nfeCheck.R3", check.getRule());
+    BrasilInterfaceException item =
+        assertThrows(BrasilInterfaceException.class, () -> NfeCheck.checkItem(null));
+    assertEquals(ErrorKind.INVALID_ARGUMENT, item.getKind());
+    assertEquals("nfeCheck.checkItem", item.getFunction());
+    assertEquals("nfeCheck.R4", item.getRule());
+  }
 }
