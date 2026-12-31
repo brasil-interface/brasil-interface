@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+  <xs:element name="CodigoParlamentar" type="xs:int"/>
+  <xs:element name="CodigoPublicoNaLegAtual" type="xs:int"/>
+  <xs:element name="DadosBasicosParlamentar">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="DataNascimento" minOccurs="0"/>
+        <xs:element ref="Naturalidade" minOccurs="0"/>
+        <xs:element ref="UfNaturalidade" minOccurs="0"/>
+        <xs:element ref="EnderecoParlamentar" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DataDepreciacao" type="xs:string"/>
+  <xs:element name="DataDesativacaoCompleta" type="xs:string"/>
+  <xs:element name="DataNascimento" type="xs:string"/>
+  <xs:element name="DataVersaoServico" type="xs:string"/>
+  <xs:element name="Descontinuacao">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="DataDepreciacao" minOccurs="0"/>
+        <xs:element ref="DataDesativacaoCompleta" minOccurs="0"/>
+        <xs:element ref="UrlServicoSubstituto" minOccurs="0"/>
+        <xs:element ref="VersaoServicoSubstituto" minOccurs="0"/>
+        <xs:element ref="UrlDocServicoSubstituto" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DescricaoDataSet" type="xs:string"/>
+  <xs:element name="DescricaoServico" type="xs:string"/>
+  <xs:element name="DetalheParlamentar">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="Metadados"/>
+        <xs:element ref="Parlamentar"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="EmailParlamentar" type="xs:string"/>
+  <xs:element name="EnderecoParlamentar" type="xs:string"/>
+  <xs:element name="IdentificacaoParlamentar">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="CodigoParlamentar" minOccurs="0"/>
+        <xs:element ref="CodigoPublicoNaLegAtual" minOccurs="0"/>
+        <xs:element ref="NomeParlamentar" minOccurs="0"/>
+        <xs:element ref="NomeCompletoParlamentar" minOccurs="0"/>
+        <xs:element ref="SexoParlamentar" minOccurs="0"/>
+        <xs:element ref="UrlFotoParlamentar" minOccurs="0"/>
+        <xs:element ref="UrlPaginaParlamentar" minOccurs="0"/>
+        <xs:element ref="UrlPaginaParticular" minOccurs="0"/>
+        <xs:element ref="EmailParlamentar" minOccurs="0"/>
+        <xs:element ref="SiglaPartidoParlamentar" minOccurs="0"/>
+        <xs:element ref="UfParlamentar" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="IndicadorFax" type="xs:string"/>
+  <xs:element name="Metadados">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="Versao" minOccurs="0"/>
+        <xs:element ref="VersaoServico" minOccurs="0"/>
+        <xs:element ref="DataVersaoServico" minOccurs="0"/>
+        <xs:element ref="DescricaoDataSet" minOccurs="0"/>
+        <xs:element ref="Descontinuacao" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Naturalidade" type="xs:string"/>
+  <xs:element name="NomeCompletoParlamentar" type="xs:string"/>
+  <xs:element name="NomeParlamentar" type="xs:string"/>
+  <xs:element name="NomeServico" type="xs:string"/>
+  <xs:element name="NumeroTelefone" type="xs:int"/>
+  <xs:element name="OrdemPublicacao" type="xs:byte"/>
+  <xs:element name="OutrasInformacoes">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="Servico" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Parlamentar">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="IdentificacaoParlamentar" minOccurs="0"/>
+        <xs:element ref="DadosBasicosParlamentar" minOccurs="0"/>
+        <xs:element ref="Telefones" minOccurs="0"/>
+        <xs:element ref="OutrasInformacoes" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Servico">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="NomeServico" minOccurs="0"/>
+        <xs:element ref="DescricaoServico" minOccurs="0"/>
+        <xs:element ref="UrlServico" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="SexoParlamentar" type="xs:string"/>
+  <xs:element name="SiglaPartidoParlamentar" type="xs:string"/>
+  <xs:element name="Telefone">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="NumeroTelefone" minOccurs="0"/>
+        <xs:element ref="OrdemPublicacao" minOccurs="0"/>
+        <xs:element ref="IndicadorFax" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Telefones">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="Telefone" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="UfNaturalidade" type="xs:string"/>
+  <xs:element name="UfParlamentar" type="xs:string"/>
+  <xs:element name="UrlDocServicoSubstituto" type="xs:string"/>
+  <xs:element name="UrlFotoParlamentar" type="xs:anyURI"/>
+  <xs:element name="UrlPaginaParlamentar" type="xs:anyURI"/>
+  <xs:element name="UrlPaginaParticular" type="xs:string"/>
+  <xs:element name="UrlServico" type="xs:anyURI"/>
+  <xs:element name="UrlServicoSubstituto" type="xs:string"/>
+  <xs:element name="Versao" type="xs:string"/>
+  <xs:element name="VersaoServico" type="xs:byte"/>
+  <xs:element name="VersaoServicoSubstituto" type="xs:byte"/>
+</xs:schema>

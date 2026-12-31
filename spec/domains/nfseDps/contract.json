@@ -1,0 +1,264 @@
+{
+  "$schema": "../../../spec/schema/contract.schema.json",
+  "domain": "nfseDps",
+  "status": "draft",
+  "specVersion": "0.1.0",
+  "$comment": "National NFS-e DPS 45-character identifier (TSIdDPS, valid for v1.01 and v1.02; DEC-453).",
+  "title": {
+    "pt-BR": "Identificador de DPS da NFS-e",
+    "en": "National NFS-e DPS identifier"
+  },
+  "summary": {
+    "pt-BR": "Monta, valida e lê o identificador de 45 caracteres da DPS do Padrão Nacional da NFS-e (v1.01 e v1.02).",
+    "en": "Builds, validates, and parses the 45-character National Standard NFS-e DPS identifier (v1.01 and v1.02)."
+  },
+  "normalisation": {
+    "separators": [" "],
+    "alphabet": "alnum-upper",
+    "case": "upper",
+    "length": [45],
+    "padding": null,
+    "mask": null
+  },
+  "types": {
+    "NfseDpsIdInput": {
+      "municipalityCode": "string",
+      "inscType": "string",
+      "insc": "string",
+      "series": "string",
+      "number": "string"
+    },
+    "NfseDpsIdInfo": {
+      "municipalityCode": "string",
+      "inscType": "string",
+      "insc": "string",
+      "series": "string",
+      "number": "string"
+    }
+  },
+  "rules": [
+    {
+      "id": "nfseDps.R1",
+      "text": {
+        "pt-BR": "Após normalização (espaços ASCII ignorados, letras ASCII em maiúsculas), o `Id` da DPS tem exatamente 45 caracteres seguindo o padrão `TSIdDPS` da v1.02: `\"DPS\"` + `cMun`(7 dígitos) + `tpInsc`(`\"1\"` com CPF de 11 dígitos precedido por `\"000\"`, ou `\"2\"` com CNPJ de 14 caracteres `[0-9A-Z]{14}`) + `serie`(5 dígitos) + `nDPS`(15 dígitos) (DEC-453)",
+        "en": "After normalisation (ASCII spaces ignored, ASCII letters folded to uppercase), the DPS `Id` has exactly 45 characters matching the v1.02 `TSIdDPS` pattern: `\"DPS\"` + `cMun`(7 digits) + `tpInsc`(`\"1\"` with 11-digit CPF prefixed by `\"000\"`, or `\"2\"` with 14-char `[0-9A-Z]{14}` CNPJ) + `serie`(5 digits) + `nDPS`(15 digits) (DEC-453)"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "nfse-xsd-v1-02",
+          "locator": "1.02/tiposSimples_v1.02.xsd (TSIdDPS)",
+          "status": "read"
+        },
+        {
+          "id": "nfse-xsd-v1-01",
+          "locator": "Schemas/1.01/tiposSimples_v1.01.xsd (TSIdDPS)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "nfseDps.R2",
+      "text": {
+        "pt-BR": "`parseId` devolve `{municipalityCode, inscType, insc, series, number}` de um `Id` válido (para `inscType = \"1\"`, `insc` tem os 11 dígitos do CPF sem o prefixo `000`); valor inválido gera `invalid_input`",
+        "en": "`parseId` returns `{municipalityCode, inscType, insc, series, number}` for a valid `Id` (for `inscType = \"1\"`, `insc` is the 11-digit CPF without the `000` prefix); invalid values raise `invalid_input`"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "nfse-xsd-v1-02",
+          "locator": "1.02/tiposSimples_v1.02.xsd (TSIdDPS)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "nfseDps.R3",
+      "text": {
+        "pt-BR": "`buildId` exige `municipalityCode` com 7 dígitos, `inscType` `\"1\"` (com `insc` de 11 dígitos) ou `\"2\"` (com `insc` de 14 caracteres `[0-9A-Z]{14}`), `series` de 1 a 5 dígitos (completada com zeros à esquerda para 5) e `number` de 1 a 15 dígitos (completado com zeros à esquerda para 15), devolvendo o `Id` de 45 caracteres; fora disso gera `invalid_input`",
+        "en": "`buildId` requires 7-digit `municipalityCode`, `inscType` `\"1\"` (with 11-digit `insc`) or `\"2\"` (with 14-char `[0-9A-Z]{14}` `insc`), 1–5 digit `series` (left-padded with zeros to 5), and 1–15 digit `number` (left-padded with zeros to 15), returning the 45-char `Id`; otherwise raises `invalid_input`"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "nfse-xsd-v1-02",
+          "locator": "1.02/tiposSimples_v1.02.xsd (TSIdDPS)",
+          "status": "read"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "isValidId": {
+      "kind": "predicate",
+      "summary": {
+        "pt-BR": "Diz se o valor é um identificador DPS (`TSIdDPS`) válido (v1.01/v1.02).",
+        "en": "Tells whether the value is a valid NFS-e DPS identifier (`TSIdDPS`, v1.01/v1.02)."
+      },
+      "params": [{ "name": "value", "type": "string" }],
+      "returns": { "type": "bool" },
+      "rules": ["nfseDps.R1"],
+      "errors": []
+    },
+    "parseId": {
+      "kind": "inspect",
+      "summary": {
+        "pt-BR": "Lê os campos de um identificador DPS válido.",
+        "en": "Parses the fields of a valid DPS identifier."
+      },
+      "params": [{ "name": "value", "type": "string" }],
+      "returns": { "type": "record<NfseDpsIdInfo>" },
+      "rules": ["nfseDps.R1", "nfseDps.R2"],
+      "errors": ["invalid_input"]
+    },
+    "buildId": {
+      "kind": "build",
+      "summary": {
+        "pt-BR": "Monta o identificador DPS de 45 caracteres a partir dos seus campos.",
+        "en": "Builds the 45-character DPS identifier from its fields."
+      },
+      "params": [{ "name": "fields", "type": "record<NfseDpsIdInput>", "rule": "nfseDps.R3" }],
+      "returns": { "type": "string" },
+      "rules": ["nfseDps.R1", "nfseDps.R3"],
+      "errors": ["invalid_input", "invalid_argument"]
+    }
+  },
+  "cases": [
+    {
+      "id": "nfseDps.isValidId.0001",
+      "fn": "nfseDps.isValidId",
+      "args": ["DPS355030824730000500010100001000000000000001"],
+      "expect": { "returns": true },
+      "rules": ["nfseDps.R1"],
+      "source": { "kind": "derived", "rule": "nfseDps.R1" }
+    },
+    {
+      "id": "nfseDps.isValidId.0002",
+      "fn": "nfseDps.isValidId",
+      "args": ["DPS3550308212ABC34501DE3500001000000000000001"],
+      "expect": { "returns": true },
+      "rules": ["nfseDps.R1"],
+      "source": { "kind": "derived", "rule": "nfseDps.R1" }
+    },
+    {
+      "id": "nfseDps.isValidId.0003",
+      "fn": "nfseDps.isValidId",
+      "args": ["DPS355030810001234567890900001000000000000001"],
+      "expect": { "returns": true },
+      "rules": ["nfseDps.R1"],
+      "source": { "kind": "derived", "rule": "nfseDps.R1" }
+    },
+    {
+      "id": "nfseDps.isValidId.0004",
+      "fn": "nfseDps.isValidId",
+      "args": ["DPS355030811111234567890900001000000000000001"],
+      "expect": { "returns": false },
+      "rules": ["nfseDps.R1"],
+      "source": { "kind": "derived", "rule": "nfseDps.R1" }
+    },
+    {
+      "id": "nfseDps.isValidId.0005",
+      "fn": "nfseDps.isValidId",
+      "args": ["NFS355030824730000500010100001000000000000001"],
+      "expect": { "returns": false },
+      "rules": ["nfseDps.R1"],
+      "source": { "kind": "derived", "rule": "nfseDps.R1" }
+    },
+    {
+      "id": "nfseDps.isValidId.0006",
+      "fn": "nfseDps.isValidId",
+      "args": [""],
+      "expect": { "returns": false },
+      "rules": ["nfseDps.R1"],
+      "source": { "kind": "convention", "rule": "C-NORM-7" }
+    },
+    {
+      "id": "nfseDps.parseId.0001",
+      "fn": "nfseDps.parseId",
+      "args": ["DPS355030824730000500010100001000000000000001"],
+      "expect": {
+        "returns": {
+          "municipalityCode": "3550308",
+          "inscType": "2",
+          "insc": "47300005000101",
+          "series": "00001",
+          "number": "000000000000001"
+        }
+      },
+      "rules": ["nfseDps.R1", "nfseDps.R2"],
+      "source": { "kind": "derived", "rule": "nfseDps.R2" }
+    },
+    {
+      "id": "nfseDps.parseId.0002",
+      "fn": "nfseDps.parseId",
+      "args": ["DPS355030810001234567890900001000000000000001"],
+      "expect": {
+        "returns": {
+          "municipalityCode": "3550308",
+          "inscType": "1",
+          "insc": "12345678909",
+          "series": "00001",
+          "number": "000000000000001"
+        }
+      },
+      "rules": ["nfseDps.R1", "nfseDps.R2"],
+      "source": { "kind": "derived", "rule": "nfseDps.R2" }
+    },
+    {
+      "id": "nfseDps.parseId.0003",
+      "fn": "nfseDps.parseId",
+      "args": ["bad"],
+      "expect": { "error": { "kind": "invalid_input", "rule": "nfseDps.R1" } },
+      "rules": ["nfseDps.R1"],
+      "source": { "kind": "convention", "rule": "nfseDps.R1" }
+    },
+    {
+      "id": "nfseDps.buildId.0001",
+      "fn": "nfseDps.buildId",
+      "args": [
+        {
+          "municipalityCode": "3550308",
+          "inscType": "2",
+          "insc": "47300005000101",
+          "series": "1",
+          "number": "1"
+        }
+      ],
+      "expect": { "returns": "DPS355030824730000500010100001000000000000001" },
+      "rules": ["nfseDps.R1", "nfseDps.R3"],
+      "source": { "kind": "derived", "rule": "nfseDps.R3" }
+    },
+    {
+      "id": "nfseDps.buildId.0002",
+      "fn": "nfseDps.buildId",
+      "args": [
+        {
+          "municipalityCode": "3550308",
+          "inscType": "1",
+          "insc": "12345678909",
+          "series": "1",
+          "number": "1"
+        }
+      ],
+      "expect": { "returns": "DPS355030810001234567890900001000000000000001" },
+      "rules": ["nfseDps.R1", "nfseDps.R3"],
+      "source": { "kind": "derived", "rule": "nfseDps.R3" }
+    },
+    {
+      "id": "nfseDps.buildId.0003",
+      "fn": "nfseDps.buildId",
+      "args": [
+        {
+          "municipalityCode": "355030",
+          "inscType": "2",
+          "insc": "47300005000101",
+          "series": "1",
+          "number": "1"
+        }
+      ],
+      "expect": { "error": { "kind": "invalid_input", "rule": "nfseDps.R3" } },
+      "rules": ["nfseDps.R3"],
+      "source": { "kind": "derived", "rule": "nfseDps.R3" }
+    }
+  ]
+}

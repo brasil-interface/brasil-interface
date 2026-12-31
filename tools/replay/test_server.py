@@ -33,13 +33,16 @@ def running(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[server.
         exchange("/b", {"status": 503, "body": "busy"}),
     ]
     (spec / "two.json").write_text(json.dumps(two), encoding="utf-8")
-    fixtures = {
+    fixtures: dict[str, list[server.Exchange]] = {
         "closed": [exchange("/a", {"close": True})],
         "later": [
             exchange("/a", {"status": 429, "headers": {"retry-after": f"{form}+30"}}) for form in server.DATE_FORMATS
         ],
         "plus": [exchange("/a", {"status": 429, "headers": {"retry-after": "+30"}})],
         "raw": [exchange("/a", {"status": 200, "raw": {"head": "5b22ff22", "fill": "20", "count": 3, "tail": "5d"}})],
+        "posted": [
+            {"request": {"method": "POST", "url": API + "/p", "body": {}}, "response": {"status": 200, "body": []}}
+        ],
     }
     (extra / "demo.json").write_text(json.dumps({"fixtures": fixtures}), encoding="utf-8")
     monkeypatch.setattr(server, "ROOT", tmp_path)
@@ -113,6 +116,27 @@ def test_a_request_the_handler_cannot_route_prints_no_traceback(
     with pytest.raises(http.client.RemoteDisconnected):
         get(running, "/nowhere")
     assert capsys.readouterr().err == ""
+
+
+def post(httpd: server.Server, path: str, body: str) -> tuple[int, str]:
+    """POST a body to the server; return the status and reply body."""
+    conn = http.client.HTTPConnection("127.0.0.1", httpd.server_port, timeout=5)
+    try:
+        conn.request("POST", path, body=body, headers={"content-type": "application/json"})
+        reply = conn.getresponse()
+        return reply.status, reply.read().decode()
+    finally:
+        conn.close()
+
+
+def test_post_matches_json_body_and_reports_mismatches(running: server.Server) -> None:
+    """POST compares decoded JSON bodies and fails on wrong or non-JSON payloads."""
+    assert post(running, "/p1/demo/posted/p", "{}") == (200, "[]")
+    assert get(running, "/_check/p1/demo/posted")[2] == ""
+    assert post(running, "/p2/demo/posted/p", '{"x":1}')[0] == 599
+    assert "body {'x': 1}" in get(running, "/_check/p2/demo/posted")[2]
+    assert post(running, "/p3/demo/posted/p", "not-json")[0] == 599
+    assert "body 'not-json'" in get(running, "/_check/p3/demo/posted")[2]
 
 
 def test_script_entry_point_prints_the_port(

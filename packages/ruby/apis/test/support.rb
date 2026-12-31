@@ -11,7 +11,7 @@ module ApisSupport
       attr_accessor :answer
     end
 
-    def send_request(client, path)
+    def send_request(client, path, body: nil)
       Transport.answer ? Transport.answer.call(client, path) : super
     end
   end

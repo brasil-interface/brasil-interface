@@ -12,7 +12,9 @@ defmodule BrasilInterface.Apis.DefaultHostTest do
   alias BrasilInterface.BrasilApi
   alias BrasilInterface.Cep
   alias BrasilInterface.Ibge
+  alias BrasilInterface.Senado
   alias BrasilInterface.Siconfi
+  alias BrasilInterface.Tcu
 
   test "without options, SICONFI calls go to apidatalake.tesouro.gov.br" do
     {results, hosts} = asked([fn -> Siconfi.list_entities() end], 1)
@@ -75,6 +77,38 @@ defmodule BrasilInterface.Apis.DefaultHostTest do
 
     assert Enum.all?(results, &match?({:error, %Error{kind: :network}}, &1))
     assert MapSet.new(hosts) == MapSet.new(["api.bcb.gov.br", "olinda.bcb.gov.br"])
+  end
+
+  test "without options, the Senado calls go to their public host and to no other" do
+    calls = [
+      fn -> Senado.list_senators() end,
+      fn -> Senado.get_senator(1) end,
+      fn -> Senado.get_matter(1) end,
+      fn -> bang(&Senado.list_senators!/0) end,
+      fn -> bang(fn -> Senado.get_senator!(1) end) end,
+      fn -> bang(fn -> Senado.get_matter!(1) end) end
+    ]
+
+    {results, hosts} = asked(calls, 6)
+
+    assert Enum.all?(results, &match?({:error, %Error{kind: :network}}, &1))
+    assert MapSet.new(hosts) == MapSet.new(["legis.senado.leg.br"])
+  end
+
+  test "without options, the TCU calls go to their public hosts and to no other" do
+    calls = [
+      fn -> Tcu.list_rulings(0, 1) end,
+      fn -> Tcu.list_debarred_companies() end,
+      fn -> bang(fn -> Tcu.list_rulings!(0, 1) end) end,
+      fn -> bang(&Tcu.list_debarred_companies!/0) end
+    ]
+
+    {results, hosts} = asked(calls, 4)
+
+    assert Enum.all?(results, &match?({:error, %Error{kind: :network}}, &1))
+
+    assert MapSet.new(hosts) ==
+             MapSet.new(["dados-abertos.apps.tcu.gov.br", "certidoes.apps.tcu.gov.br"])
   end
 
   # A raising twin gives its error as a value, so the calls can run side by side.

@@ -46,6 +46,11 @@ final class Item {
     return new Item(fn, field(name));
   }
 
+  /** The object field {@code name}, or empty when the reply sends null. */
+  Optional<Item> optItem(String name) {
+    return nullField(name) ? Optional.empty() : Optional.of(item(name));
+  }
+
   /** The list of object field {@code name}. */
   List<Item> items(String name) {
     if (!(field(name) instanceof List<?> items)) {

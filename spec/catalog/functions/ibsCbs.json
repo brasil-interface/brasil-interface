@@ -1,0 +1,40 @@
+[
+  {
+    "id": "ibsCbs.calculate",
+    "domain": "ibsCbs",
+    "op": "calculate",
+    "family": "tax-and-classification-tables",
+    "kind": "convert",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "official",
+    "sourceStatus": "read",
+    "sources": [
+      "rfb-calculadora-rtc"
+    ],
+    "note": "Computes regular-regime CBS and IBS (UF + Municipal) amounts in cents using HALF_EVEN rounding per ReceitaFederal/calculadora-rtc-regime-regular (DEC-452)."
+  },
+  {
+    "id": "ibsCbs.effectiveRate",
+    "domain": "ibsCbs",
+    "op": "effectiveRate",
+    "family": "tax-and-classification-tables",
+    "kind": "convert",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "official",
+    "sourceStatus": "read",
+    "sources": [
+      "rfb-calculadora-rtc"
+    ],
+    "note": "Computes effective rate after reduction in 1/10000 of a percent using HALF_EVEN rounding (DEC-452)."
+  }
+]

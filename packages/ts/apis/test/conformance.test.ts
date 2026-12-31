@@ -15,12 +15,32 @@ interface Case {
 }
 
 const FILES = [
-  ...["bcbFocus", "bcbPtax", "bcbSgs", "brasilApi", "cep.apis", "ibge", "siconfi"].map(
-    (stem) => `spec/cases/${stem}.json`,
-  ),
-  ...["bcbFocus", "bcbPtax", "bcbSgs", "brasilApi", "cep", "ibge", "siconfi"].map(
-    (stem) => `tools/replay/cases/${stem}.json`,
-  ),
+  ...[
+    "bcbFocus",
+    "bcbPtax",
+    "bcbSgs",
+    "brasilApi",
+    "camara",
+    "cep.apis",
+    "ibge",
+    "ipeadata",
+    "senado",
+    "siconfi",
+    "tcu",
+  ].map((stem) => `spec/cases/${stem}.json`),
+  ...[
+    "bcbFocus",
+    "bcbPtax",
+    "bcbSgs",
+    "brasilApi",
+    "camara",
+    "cep",
+    "ibge",
+    "ipeadata",
+    "senado",
+    "siconfi",
+    "tcu",
+  ].map((stem) => `tools/replay/cases/${stem}.json`),
 ];
 const cases = FILES.flatMap(
   (f) => (JSON.parse(readFileSync(new URL(f, repoRoot()), "utf8")) as { cases: Case[] }).cases,

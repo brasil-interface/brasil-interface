@@ -1,0 +1,14 @@
+module BrasilInterface
+  module NfseDps
+    private def self.pad_insc: (String tp, String doc) -> String
+    private def pad_insc: (String tp, String doc) -> String
+    private def self.invalid_build: (String message) -> Error
+    private def invalid_build: (String message) -> Error
+    SHAPE: Normalise::Shape
+    SEVEN_DIGITS: Regexp
+    ELEVEN_DIGITS: Regexp
+    FOURTEEN_ALNUM: Regexp
+    SERIES_DIGITS: Regexp
+    NUMBER_DIGITS: Regexp
+  end
+end

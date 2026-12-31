@@ -1,0 +1,877 @@
+{
+  "$schema": "../../../spec/schema/contract.schema.json",
+  "domain": "ipeadata",
+  "status": "draft",
+  "specVersion": "0.1.0",
+  "title": {
+    "pt-BR": "IPEADATA (séries temporais macroeconômicas e regionais)",
+    "en": "IPEADATA (macroeconomic and regional time series)"
+  },
+  "summary": {
+    "pt-BR": "Metadados e valores de séries temporais públicas do Ipea via API OData v4. Cliente de rede (apis): sem chave e sem dados pessoais.",
+    "en": "Metadata and observations of public Ipea time series through the OData v4 API. Network client (apis): no key and no personal data."
+  },
+  "types": {
+    "SeriesMetadata": {
+      "code": "string",
+      "name": "optional<string>",
+      "comment": "optional<string>",
+      "updatedAt": "optional<string>",
+      "base": "optional<string>",
+      "sourceAcronym": "optional<string>",
+      "sourceName": "optional<string>",
+      "sourceUrl": "optional<string>",
+      "frequency": "optional<string>",
+      "unit": "optional<string>",
+      "multiplier": "optional<string>",
+      "status": "optional<string>",
+      "themeCode": "int",
+      "countryCode": "optional<string>",
+      "numeric": "optional<bool>"
+    },
+    "SeriesValue": {
+      "code": "string",
+      "date": "date",
+      "value": "optional<decimal>",
+      "territoryLevel": "string",
+      "territoryCode": "string"
+    }
+  },
+  "rules": [
+    {
+      "id": "ipeadata.R1",
+      "text": {
+        "pt-BR": "`seriesCode` é um texto (C-NORM-1; outro valor, ou texto com surrogate isolado, gera `invalid_input`, campo `seriesCode`). Mais de 256 pontos de código no texto como veio, antes de tirar os espaços (C-NORM-8), gera `invalid_argument` (campo `seriesCode`). Tira os espaços das pontas (C-NORM-2). Vazio depois disso gera `invalid_argument` (campo `seriesCode`). A caixa é preservada como veio (C-NORM-5 não se aplica); o serviço aceita minúsculas (checagem ao vivo de 2026-12-29: `precos12_ipca12` devolveu `PRECOS12_IPCA12`).",
+        "en": "`seriesCode` is a string (C-NORM-1; any other value, or text with a lone surrogate, raises `invalid_input`, field `seriesCode`). More than 256 code points, counted on the text as given before its ends are trimmed (C-NORM-8), raises `invalid_argument` (field `seriesCode`). It is trimmed (C-NORM-2). Empty after that raises `invalid_argument` (field `seriesCode`). Case is kept as given (C-NORM-5 does not apply); the service matches case-insensitively (live check on 2026-12-29: `precos12_ipca12` returned `PRECOS12_IPCA12`)."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "ipeadata.R2",
+      "text": {
+        "pt-BR": "`getMetadata` faz um GET a `{baseUrl}/api/odata4/Metadados('<valor>')` e `getValues` faz um GET a `{baseUrl}/api/odata4/ValoresSerie(SERCODIGO='<valor>')`. `<valor>` é o código da série com cada aspa simples dobrada (literal de texto OData) e depois codificado em UTF-8 segundo RFC 3986: letras e dígitos ASCII e `-._~` ficam; qualquer outro byte vira `%XX` maiúsculo (aspa vira `%27`). Descoberta de endpoints com referência a `github.com/Mcp-Brasil/mcp-brasil` (MIT); URLs e campos verificados diretamente na API oficial em 2026-12-29.",
+        "en": "`getMetadata` makes one GET to `{baseUrl}/api/odata4/Metadados('<value>')` and `getValues` makes one GET to `{baseUrl}/api/odata4/ValoresSerie(SERCODIGO='<value>')`. `<value>` is the series code with every single quote doubled (OData string literal), then UTF-8 percent-encoded (RFC 3986): ASCII letters, ASCII digits and `-._~` stay; any other byte becomes uppercase `%XX` (a quote becomes `%27`). Endpoint discovery referenced `github.com/Mcp-Brasil/mcp-brasil` (MIT); URLs and fields were verified directly against the official API on 2026-12-29."
+      },
+      "provenance": "convention",
+      "sources": [
+        {
+          "id": "ipeadata-odata4-metadata",
+          "locator": "FunctionImport Metadados, ValoresSerie",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "ipeadata.R3",
+      "text": {
+        "pt-BR": "A resposta de sucesso de `getMetadata` é um objeto JSON com a lista `value`. Lista vazia devolve none (C-NULL-1). Mais de um item gera `upstream`. O único item vira `SeriesMetadata`: `code` (`SERCODIGO`, texto obrigatório), `name` (`SERNOME`, texto ou none), `comment` (`SERCOMENTARIO`, texto ou none), `updatedAt` (`SERATUALIZACAO`, texto ISO ou none), `base` (`BASNOME`, texto ou none), `sourceAcronym` (`FNTSIGLA`, texto ou none), `sourceName` (`FNTNOME`, texto ou none), `sourceUrl` (`FNTURL`, texto ou none), `frequency` (`PERNOME`, texto ou none), `unit` (`UNINOME`, texto ou none), `multiplier` (`MULNOME`, texto ou none), `status` (`SERSTATUS`, texto ou none), `themeCode` (`TEMCODIGO`, inteiro Edm.Int32 obrigatório de -2147483648 a 2147483647, escrito sem expoente e com zeros opcionais após o ponto), `countryCode` (`PAICODIGO`, texto ou none) e `numeric` (`SERNUMERICA`, booleano ou none). Chave ausente ou tipo errado gera `upstream`; ausência não é `null`. Checagem ao vivo em 2026-12-29: `PRECOS12_IPCA12` traz `MULNOME: null`; `ABATECAPRINOS` traz `MULNOME: null`, `SERSTATUS: null` e `PAICODIGO: null`.",
+        "en": "A success reply for `getMetadata` is a JSON object with a `value` list. An empty list returns none (C-NULL-1). More than one item raises `upstream`. The single item becomes `SeriesMetadata`: `code` (`SERCODIGO`, required text), `name` (`SERNOME`, text or none), `comment` (`SERCOMENTARIO`, text or none), `updatedAt` (`SERATUALIZACAO`, ISO text or none), `base` (`BASNOME`, text or none), `sourceAcronym` (`FNTSIGLA`, text or none), `sourceName` (`FNTNOME`, text or none), `sourceUrl` (`FNTURL`, text or none), `frequency` (`PERNOME`, text or none), `unit` (`UNINOME`, text or none), `multiplier` (`MULNOME`, text or none), `status` (`SERSTATUS`, text or none), `themeCode` (`TEMCODIGO`, required Edm.Int32 integer from -2147483648 to 2147483647, written without an exponent and with optional trailing zero fraction), `countryCode` (`PAICODIGO`, text or none) and `numeric` (`SERNUMERICA`, boolean or none). A missing key or wrong type raises `upstream`; missing is not `null`. Live check on 2026-12-29: `PRECOS12_IPCA12` has `MULNOME: null`; `ABATECAPRINOS` has `MULNOME: null`, `SERSTATUS: null` and `PAICODIGO: null`."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "ipeadata-odata4-metadata",
+          "locator": "EntityType Metadados",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "ipeadata.R4",
+      "text": {
+        "pt-BR": "A resposta de sucesso de `getValues` é um objeto JSON com a lista `value`, devolvida na ordem do serviço (sem paginação). Cada item vira `SeriesValue`: `code` (`SERCODIGO`, texto obrigatório), `date` (`VALDATA`, texto ISO `YYYY-MM-DD` exato ou seguido de `T`, devolvido como a data `YYYY-MM-DD` validada no calendário), `value` (`VALVALOR`, número JSON ou `null` -> none) como `decimal` em notação decimal simples sem zeros supérfluos e sem ponto final (expoentes `e`/`E` com `|exp| <= 324` são expandidos exatamente, pois `Edm.Double` emite valores como `7.6183E-09` -> `0.0000000076183`; `-0` vira `0`; `|exp| > 324` gera `upstream`; DEC-530), `territoryLevel` (`NIVNOME`, texto obrigatório; `\"\"` em séries macroeconômicas) e `territoryCode` (`TERCODIGO`, texto obrigatório; `\"\"` em séries macroeconômicas). Chave ausente ou tipo errado gera `upstream`; ausência não é `null`.",
+        "en": "A success reply for `getValues` is a JSON object with a `value` list, kept in service order (no paging). Each item becomes `SeriesValue`: `code` (`SERCODIGO`, required text), `date` (`VALDATA`, ISO string starting with a valid calendar date `YYYY-MM-DD` either alone or followed by `T`, returned as `YYYY-MM-DD`), `value` (`VALVALOR`, JSON number or `null` -> none) as `decimal` in plain decimal notation without redundant leading/trailing zeros or trailing dot (`e`/`E` exponents with `|exp| <= 324` are expanded exactly because `Edm.Double` emits values like `7.6183E-09` -> `0.0000000076183`; `-0` becomes `0`; `|exp| > 324` raises `upstream`; DEC-530), `territoryLevel` (`NIVNOME`, required text; `\"\"` for macroeconomic series) and `territoryCode` (`TERCODIGO`, required text; `\"\"` for macroeconomic series). A missing key or wrong type raises `upstream`; missing is not `null`."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "ipeadata-odata4-metadata",
+          "locator": "EntityType Valor",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "ipeadata.R5",
+      "text": {
+        "pt-BR": "Uma série inexistente ou sem observações responde HTTP 200 com `value: []`: `getMetadata` devolve none (C-NULL-1) e `getValues` devolve lista vazia (C-NULL-2). Checagem ao vivo de 2026-12-29: `NAO_EXISTE_XYZ` e `PRECOS12''X` voltaram `{\"value\": []}` com HTTP 200 em ambos os endpoints.",
+        "en": "An unknown series or one without observations returns HTTP 200 with `value: []`: `getMetadata` returns none (C-NULL-1) and `getValues` returns an empty list (C-NULL-2). Live check on 2026-12-29: `NAO_EXISTE_XYZ` and `PRECOS12''X` returned `{\"value\": []}` with HTTP 200 on both endpoints."
+      },
+      "provenance": "consensus",
+      "sources": []
+    },
+    {
+      "id": "ipeadata.R6",
+      "text": {
+        "pt-BR": "Erros (C-ERR-2): falha de conexão ou DNS gera `network`; tempo esgotado gera `timeout`; 429 gera `rate_limited` com `retryAfter` do cabeçalho `Retry-After`; 404 gera `not_found`; 5xx, 400, qualquer outro status incluindo 3xx (C-NET-6) e corpo fora da forma de R3/R4 geram `upstream`.",
+        "en": "Errors (C-ERR-2): a connection or DNS failure raises `network`; a timeout raises `timeout`; 429 raises `rate_limited` with `retryAfter` from the `Retry-After` header; 404 raises `not_found`; 5xx, 400, any other status including 3xx (C-NET-6) and a body outside the R3/R4 shape raise `upstream`."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "ipeadata.R7",
+      "text": {
+        "pt-BR": "GET tenta de novo no máximo 2 vezes, só em `network`, `timeout`, 502, 503 e 504, esperando 1 s e depois 2 s (C-NET-3). Opções (C-NET-2, C-OPT-1): `baseUrl` (padrão `https://www.ipeadata.gov.br`), `timeout` (padrão 10 s) e `userAgent` (padrão `brasil-interface/<version>`). Opção desconhecida ou valor ruim gera `invalid_argument` (campo com o nome da opção) antes de qualquer requisição.",
+        "en": "GET retries at most 2 times, only on `network`, `timeout`, 502, 503 and 504, waiting 1 s and then 2 s (C-NET-3). Options (C-NET-2, C-OPT-1): `baseUrl` (default `https://www.ipeadata.gov.br`), `timeout` (default 10 s) and `userAgent` (default `brasil-interface/<version>`). An unknown option or a bad value raises `invalid_argument` (field: the option name) before any request."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "ipeadata.R8",
+      "text": {
+        "pt-BR": "Ordem de checagem (C-SIG-12): primeiro as opções, depois `seriesCode`. A primeira falha decide o erro.",
+        "en": "Check order (C-SIG-12): options first, then `seriesCode`. The first failure decides the error."
+      },
+      "provenance": "convention",
+      "sources": []
+    }
+  ],
+  "functions": {
+    "getMetadata": {
+      "kind": "network",
+      "summary": {
+        "pt-BR": "Metadados de uma série do IPEADATA pelo código (`SERCODIGO`), ou none quando não existe.",
+        "en": "Metadata of one IPEADATA series by code (`SERCODIGO`), or none when not found."
+      },
+      "params": [
+        {
+          "name": "seriesCode",
+          "type": "string"
+        }
+      ],
+      "options": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "default": "https://www.ipeadata.gov.br",
+          "rule": "ipeadata.R7"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "default": 10,
+          "rule": "ipeadata.R7"
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "default": "brasil-interface/<version>",
+          "rule": "ipeadata.R7"
+        }
+      ],
+      "returns": {
+        "type": "optional<record<SeriesMetadata>>"
+      },
+      "rules": [
+        "ipeadata.R1",
+        "ipeadata.R2",
+        "ipeadata.R3",
+        "ipeadata.R5",
+        "ipeadata.R6",
+        "ipeadata.R7",
+        "ipeadata.R8"
+      ],
+      "errors": [
+        "invalid_argument",
+        "invalid_input",
+        "network",
+        "timeout",
+        "not_found",
+        "rate_limited",
+        "upstream"
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{baseUrl}/api/odata4/Metadados('{seriesCode, quotes doubled, percent-encoded}')"
+      },
+      "response": {
+        "noResult": "An empty `value` list (R5): returns none.",
+        "fields": {
+          "code": "SERCODIGO",
+          "name": "SERNOME",
+          "comment": "SERCOMENTARIO",
+          "updatedAt": "SERATUALIZACAO",
+          "base": "BASNOME",
+          "sourceAcronym": "FNTSIGLA",
+          "sourceName": "FNTNOME",
+          "sourceUrl": "FNTURL",
+          "frequency": "PERNOME",
+          "unit": "UNINOME",
+          "multiplier": "MULNOME",
+          "status": "SERSTATUS",
+          "themeCode": "TEMCODIGO",
+          "countryCode": "PAICODIGO",
+          "numeric": "SERNUMERICA"
+        }
+      }
+    },
+    "getValues": {
+      "kind": "network",
+      "summary": {
+        "pt-BR": "Todas as observações de uma série do IPEADATA pelo código (`SERCODIGO`), na ordem do serviço.",
+        "en": "Every observation of one IPEADATA series by code (`SERCODIGO`), in service order."
+      },
+      "params": [
+        {
+          "name": "seriesCode",
+          "type": "string"
+        }
+      ],
+      "options": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "default": "https://www.ipeadata.gov.br",
+          "rule": "ipeadata.R7"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "default": 10,
+          "rule": "ipeadata.R7"
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "default": "brasil-interface/<version>",
+          "rule": "ipeadata.R7"
+        }
+      ],
+      "returns": {
+        "type": "list<SeriesValue>"
+      },
+      "rules": [
+        "ipeadata.R1",
+        "ipeadata.R2",
+        "ipeadata.R4",
+        "ipeadata.R5",
+        "ipeadata.R6",
+        "ipeadata.R7",
+        "ipeadata.R8"
+      ],
+      "errors": [
+        "invalid_argument",
+        "invalid_input",
+        "network",
+        "timeout",
+        "not_found",
+        "rate_limited",
+        "upstream"
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{baseUrl}/api/odata4/ValoresSerie(SERCODIGO='{seriesCode, quotes doubled, percent-encoded}')"
+      },
+      "response": {
+        "noResult": "An empty `value` list (R5): returns [].",
+        "fields": {
+          "code": "SERCODIGO",
+          "date": "VALDATA (ISO date)",
+          "value": "VALVALOR (decimal or none)",
+          "territoryLevel": "NIVNOME",
+          "territoryCode": "TERCODIGO"
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "ipeadata.getMetadata.0001",
+      "fn": "ipeadata.getMetadata",
+      "args": [
+        "PRECOS12_IPCA12"
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "code": "PRECOS12_IPCA12",
+          "name": "IPCA - geral - índice (dez. 1993 = 100)",
+          "comment": "O Índice Nacional de Preços ao Consumidor Amplo (IPCA) mede a inflação de um conjunto de bens e serviços comercializados no varejo, referentes ao consumo pessoal das famílias, cujo rendimento varia entre 1 e 40 salários mínimos, visando uma cobertura de 90 % das famílias pertencentes as áreas urbanas de abrangência do Sistema Nacional de Índices de Preços ao Consumidor (SNIPC), qualquer que seja a fonte de rendimentos. É calculado a partir dos resultados dos índices regionais, utilizando-se a média aritmética ponderada e cuja a variável de ponderação é o Rendimento Familiar Monetário Disponível, tendo como fonte de informação a Pesquisa de Orçamentos Familiares - POF. Refere-se ao número índice (número de pontos ) das taxas de variações de preços do grupo de bens e serviços. Nota: O índice de agosto de 1991, excepcionalmente, foi calculado pelo IBGE como média geométrica dos valores observados em julho e setembro. Por isso, as taxas de variação apresentadas para agosto e setembro de 1991 são iguais. Mais informações: <a href=\"../doc/para compreender o inpc.pdf\">Para compreender o INPC </a>;  <a href=\"../doc/INDICADORES IBGE ipca-inpc_201709caderno (002).pdf\">Indicadores IBGE </a>; <a href=\"../doc/SISTEMA NACIONAL DE INDICES DE PRECO AO CONSUMIDOR.pdf\">Sistema Nacional de Índices de Preços ao Consumidor </a> e \"Contabilidade Social\", Feijó & Ramos, 4ª ed. Revisada e Ampliada.",
+          "updatedAt": "2026-12-11T11:50:02.883-03:00",
+          "base": "Macroeconômico",
+          "sourceAcronym": "IBGE/SNIPC",
+          "sourceName": "Instituto Brasileiro de Geografia e Estatística, Sistema Nacional de Índices de Preços ao Consumidor (IBGE/SNIPC)",
+          "sourceUrl": "www.ibge.gov.br",
+          "frequency": "Mensal",
+          "unit": "-",
+          "multiplier": null,
+          "status": "A",
+          "themeCode": 9,
+          "countryCode": "BRA",
+          "numeric": true
+        }
+      },
+      "rules": [
+        "ipeadata.R2",
+        "ipeadata.R3"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "ipeadata.R3"
+      },
+      "fixture": "meta-ipca",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "ipeadata.getMetadata.0002",
+      "fn": "ipeadata.getMetadata",
+      "args": [
+        "  precos12_ipca12 "
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "code": "PRECOS12_IPCA12",
+          "name": "IPCA - geral - índice (dez. 1993 = 100)",
+          "comment": "O Índice Nacional de Preços ao Consumidor Amplo (IPCA) mede a inflação de um conjunto de bens e serviços comercializados no varejo, referentes ao consumo pessoal das famílias, cujo rendimento varia entre 1 e 40 salários mínimos, visando uma cobertura de 90 % das famílias pertencentes as áreas urbanas de abrangência do Sistema Nacional de Índices de Preços ao Consumidor (SNIPC), qualquer que seja a fonte de rendimentos. É calculado a partir dos resultados dos índices regionais, utilizando-se a média aritmética ponderada e cuja a variável de ponderação é o Rendimento Familiar Monetário Disponível, tendo como fonte de informação a Pesquisa de Orçamentos Familiares - POF. Refere-se ao número índice (número de pontos ) das taxas de variações de preços do grupo de bens e serviços. Nota: O índice de agosto de 1991, excepcionalmente, foi calculado pelo IBGE como média geométrica dos valores observados em julho e setembro. Por isso, as taxas de variação apresentadas para agosto e setembro de 1991 são iguais. Mais informações: <a href=\"../doc/para compreender o inpc.pdf\">Para compreender o INPC </a>;  <a href=\"../doc/INDICADORES IBGE ipca-inpc_201709caderno (002).pdf\">Indicadores IBGE </a>; <a href=\"../doc/SISTEMA NACIONAL DE INDICES DE PRECO AO CONSUMIDOR.pdf\">Sistema Nacional de Índices de Preços ao Consumidor </a> e \"Contabilidade Social\", Feijó & Ramos, 4ª ed. Revisada e Ampliada.",
+          "updatedAt": "2026-12-11T11:50:02.883-03:00",
+          "base": "Macroeconômico",
+          "sourceAcronym": "IBGE/SNIPC",
+          "sourceName": "Instituto Brasileiro de Geografia e Estatística, Sistema Nacional de Índices de Preços ao Consumidor (IBGE/SNIPC)",
+          "sourceUrl": "www.ibge.gov.br",
+          "frequency": "Mensal",
+          "unit": "-",
+          "multiplier": null,
+          "status": "A",
+          "themeCode": 9,
+          "countryCode": "BRA",
+          "numeric": true
+        }
+      },
+      "rules": [
+        "ipeadata.R1",
+        "ipeadata.R2",
+        "ipeadata.R3"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "ipeadata.R1"
+      },
+      "fixture": "meta-minusculo",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "ipeadata.getMetadata.0003",
+      "fn": "ipeadata.getMetadata",
+      "args": [
+        "ABATECAPRINOS"
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "code": "ABATECAPRINOS",
+          "name": "Abate - caprinos - quantidade - INATIVA",
+          "comment": "O abate de animais é mensurado por sua quantidade ou peso total das carcaças, tendo como unidade de coleta todos os estabelecimentos que efetuam a atividade de abate de animais estando sob inspeção federal, estadual ou municipal, ou seja, não está sendo considerado o abate clandestino. Por caprinos compreende-se o total de mamíferos da espécie Capra aegagrus hircus (bodes, cabras e cabritos),independente de sexo, idade, finalidade (corte ou leite). Quantidade unitária, por cabeça de animal. Fonte: Para os anos de 1997 a 2008 IBGE; para 1931 a  1970, Serviço de Estatística da Produção - Ministério da Agricultura. Apud Anuário Estatístico do Brasil, vários números. Mais informações: “CENSO AGROPECUÁRIO 1995 1996.pdf\"; “MANUAL TÉCNICO CENSO AGRO 2017.pdf”; “MANUAL TÉCNICO PESQUISA AGROPECUÁRIA.pdf”; “PESQUISA TRIMESTRAL DA PECUÁRIA.pdf”; “RELATÓRIO METODOLÓGICO IBGE PESQUISAS AGROPECUÁRIAS.pdf”",
+          "updatedAt": "2011-02-17T01:46:08-02:00",
+          "base": "Regional",
+          "sourceAcronym": "IBGE",
+          "sourceName": "Instituto  Brasileiro de Geografia e Estatística",
+          "sourceUrl": "www.ibge.gov.br",
+          "frequency": "Anual",
+          "unit": "Cabeça",
+          "multiplier": null,
+          "status": null,
+          "themeCode": 28,
+          "countryCode": null,
+          "numeric": true
+        }
+      },
+      "rules": [
+        "ipeadata.R2",
+        "ipeadata.R3"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "ipeadata.R3"
+      },
+      "fixture": "meta-abatecaprinos",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "ipeadata.getMetadata.0004",
+      "fn": "ipeadata.getMetadata",
+      "args": [
+        "NAO_EXISTE_XYZ"
+      ],
+      "options": {},
+      "expect": {
+        "returns": null
+      },
+      "rules": [
+        "ipeadata.R3",
+        "ipeadata.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "ipeadata.R5"
+      },
+      "fixture": "meta-vazio",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "ipeadata.getMetadata.0005",
+      "fn": "ipeadata.getMetadata",
+      "args": [
+        "PRECOS12'X"
+      ],
+      "options": {},
+      "expect": {
+        "returns": null
+      },
+      "rules": [
+        "ipeadata.R2",
+        "ipeadata.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "ipeadata.R2"
+      },
+      "fixture": "meta-aspas",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "ipeadata.getMetadata.0006",
+      "fn": "ipeadata.getMetadata",
+      "args": [
+        null
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "ipeadata.R1"
+        }
+      },
+      "rules": [
+        "ipeadata.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "ipeadata.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "ipeadata.getMetadata.0007",
+      "fn": "ipeadata.getMetadata",
+      "args": [
+        42
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "ipeadata.R1"
+        }
+      },
+      "rules": [
+        "ipeadata.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "ipeadata.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "ipeadata.getMetadata.0008",
+      "fn": "ipeadata.getMetadata",
+      "args": [
+        ""
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "ipeadata.R1"
+        }
+      },
+      "rules": [
+        "ipeadata.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "ipeadata.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "ipeadata.getMetadata.0009",
+      "fn": "ipeadata.getMetadata",
+      "args": [
+        "  　  "
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "ipeadata.R1"
+        }
+      },
+      "rules": [
+        "ipeadata.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "ipeadata.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "ipeadata.getMetadata.0010",
+      "fn": "ipeadata.getMetadata",
+      "args": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "ipeadata.R1"
+        }
+      },
+      "rules": [
+        "ipeadata.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "ipeadata.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "ipeadata.getMetadata.0011",
+      "fn": "ipeadata.getMetadata",
+      "args": [
+        "PRECOS12_IPCA12"
+      ],
+      "options": {
+        "timeout": 0
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-NET-2"
+        }
+      },
+      "rules": [
+        "ipeadata.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "ipeadata.R7"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "ipeadata.getMetadata.0012",
+      "fn": "ipeadata.getMetadata",
+      "args": [
+        null
+      ],
+      "options": {
+        "timeout": 0
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-NET-2"
+        }
+      },
+      "rules": [
+        "ipeadata.R7",
+        "ipeadata.R8"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "ipeadata.R8"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "ipeadata.getMetadata.0013",
+      "fn": "ipeadata.getMetadata",
+      "args": [
+        "PRECOS12_IPCA12"
+      ],
+      "options": {
+        "mode": "strict"
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-1"
+        }
+      },
+      "rules": [
+        "ipeadata.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "ipeadata.R7"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "unknown-option"
+      ]
+    },
+    {
+      "id": "ipeadata.getMetadata.0014",
+      "fn": "ipeadata.getMetadata",
+      "args": [
+        "PRECOS12_IPCA12"
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "ipeadata.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "ipeadata.R6"
+      },
+      "fixture": "meta-500-sintetico",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "ipeadata.getValues.0001",
+      "fn": "ipeadata.getValues",
+      "args": [
+        "PRECOS12_IPCA12"
+      ],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "code": "PRECOS12_IPCA12",
+            "date": "1979-12-01",
+            "value": "0.0000000076183",
+            "territoryLevel": "",
+            "territoryCode": ""
+          },
+          {
+            "code": "PRECOS12_IPCA12",
+            "date": "1980-01-01",
+            "value": "0.0000000081223",
+            "territoryLevel": "",
+            "territoryCode": ""
+          },
+          {
+            "code": "PRECOS12_IPCA12",
+            "date": "1980-02-01",
+            "value": "0.0000000084973",
+            "territoryLevel": "",
+            "territoryCode": ""
+          }
+        ]
+      },
+      "rules": [
+        "ipeadata.R2",
+        "ipeadata.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "ipeadata.R4"
+      },
+      "fixture": "valores-ipca-recorte",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "ipeadata.getValues.0002",
+      "fn": "ipeadata.getValues",
+      "args": [
+        "ABATECAPRINOS"
+      ],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "code": "ABATECAPRINOS",
+            "date": "1931-01-01",
+            "value": "64360",
+            "territoryLevel": "Estados",
+            "territoryCode": "26"
+          },
+          {
+            "code": "ABATECAPRINOS",
+            "date": "1931-01-01",
+            "value": "1101",
+            "territoryLevel": "Estados",
+            "territoryCode": "15"
+          },
+          {
+            "code": "ABATECAPRINOS",
+            "date": "1931-01-01",
+            "value": "17027",
+            "territoryLevel": "Estados",
+            "territoryCode": "24"
+          }
+        ]
+      },
+      "rules": [
+        "ipeadata.R2",
+        "ipeadata.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "ipeadata.R4"
+      },
+      "fixture": "valores-abatecaprinos-recorte",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "ipeadata.getValues.0003",
+      "fn": "ipeadata.getValues",
+      "args": [
+        "NAO_EXISTE_XYZ"
+      ],
+      "options": {},
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "ipeadata.R4",
+        "ipeadata.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "ipeadata.R5"
+      },
+      "fixture": "valores-vazio",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "ipeadata.getValues.0004",
+      "fn": "ipeadata.getValues",
+      "args": [
+        "PRECOS12'X"
+      ],
+      "options": {},
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "ipeadata.R2",
+        "ipeadata.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "ipeadata.R2"
+      },
+      "fixture": "valores-aspas",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "ipeadata.getValues.0005",
+      "fn": "ipeadata.getValues",
+      "args": [
+        ""
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "ipeadata.R1"
+        }
+      },
+      "rules": [
+        "ipeadata.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "ipeadata.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "ipeadata.getValues.0006",
+      "fn": "ipeadata.getValues",
+      "args": [
+        "PRECOS12_IPCA12"
+      ],
+      "options": {
+        "timeout": 0
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-NET-2"
+        }
+      },
+      "rules": [
+        "ipeadata.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "ipeadata.R7"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "ipeadata.getValues.0007",
+      "fn": "ipeadata.getValues",
+      "args": [
+        "PRECOS12_IPCA12"
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "not_found",
+          "rule": "ipeadata.R6"
+        }
+      },
+      "rules": [
+        "ipeadata.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "ipeadata.R6"
+      },
+      "fixture": "valores-404-sintetico",
+      "tags": [
+        "network"
+      ]
+    }
+  ]
+}

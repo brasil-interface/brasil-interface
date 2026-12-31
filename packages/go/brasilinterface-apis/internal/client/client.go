@@ -43,6 +43,7 @@ type Client struct {
 	function  string
 	baseURL   string
 	userAgent string
+	timeout   time.Duration
 	http      *http.Client
 	refusal   *refusal
 }
@@ -107,9 +108,9 @@ func newClient(cfg apis.Config, function, defaultBaseURL string) (*Client, error
 		function:  function,
 		baseURL:   strings.TrimSuffix(base, "/"),
 		userAgent: agent,
+		timeout:   min(timeout, longestTimeout),
 		http: &http.Client{
 			Transport:     transport,
-			Timeout:       min(timeout, longestTimeout),
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 		},
 	}, nil
@@ -247,22 +248,12 @@ func pause(ctx context.Context, d time.Duration) bool {
 
 // request is one try. The flag says whether another try can help.
 func (c *Client) request(ctx context.Context, path string) (Reply, bool, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+path, http.NoBody)
-	if err != nil {
-		return Reply{}, false, c.noReply(err)
-	}
-	req.Header.Set("User-Agent", c.userAgent)
-	resp, err := c.http.Do(req)
-	if err != nil {
-		return Reply{}, true, c.noReply(err)
-	}
-	defer func() { _ = resp.Body.Close() }()
-	return c.reply(resp)
+	return c.requestMethod(ctx, http.MethodGet, path, "")
 }
 
 // reply reads a 2xx or 404 reply, or makes the error of any other status. The flag says whether another try can
 // help: only 502, 503 and 504 can (C-NET-3).
-func (c *Client) reply(resp *http.Response) (Reply, bool, error) {
+func (c *Client) reply(ctx context.Context, resp *http.Response) (Reply, bool, error) {
 	status := resp.StatusCode
 	switch {
 	case status == http.StatusTooManyRequests:
@@ -273,7 +264,7 @@ func (c *Client) reply(resp *http.Response) (Reply, bool, error) {
 		}
 		return Reply{}, false, e
 	case status == http.StatusNotFound || (status >= 200 && status < 300):
-		return c.readReply(resp)
+		return c.readReply(ctx, resp)
 	case status == http.StatusBadRequest && c.refusal != nil:
 		return Reply{}, false, &apis.Error{
 			Kind: apis.KindInvalidInput, Function: c.function, Message: "refused by the service",
@@ -285,11 +276,11 @@ func (c *Client) reply(resp *http.Response) (Reply, bool, error) {
 }
 
 // readReply reads the body of a 2xx or 404 reply. It is at most 32 MiB and must be UTF-8 (DEC-340, DEC-341).
-func (c *Client) readReply(resp *http.Response) (Reply, bool, error) {
+func (c *Client) readReply(ctx context.Context, resp *http.Response) (Reply, bool, error) {
 	body, err := io.ReadAll(io.LimitReader(resp.Body, maxBody+1))
 	switch {
 	case err != nil:
-		return Reply{}, true, c.noReply(err)
+		return Reply{}, true, c.noReply(ctx, err)
 	case len(body) > maxBody:
 		return Reply{}, false, c.Error(apis.KindUpstream, "C-ERR-2", "the body is over 32 MiB")
 	case !utf8.Valid(body):
@@ -309,9 +300,9 @@ func retryable(status int) bool {
 
 // noReply is the error of a request that got no reply: timeout when the time ran out, else network. The message is
 // fixed. The error of the request holds the URL, and a Focus URL holds the indicator, so no part of it is copied.
-func (c *Client) noReply(err error) *apis.Error {
+func (c *Client) noReply(ctx context.Context, err error) *apis.Error {
 	var netErr net.Error
-	if errors.As(err, &netErr) && netErr.Timeout() {
+	if errors.Is(ctx.Err(), context.DeadlineExceeded) || (errors.As(err, &netErr) && netErr.Timeout()) {
 		return c.Error(apis.KindTimeout, "C-ERR-2", "the request timed out with no reply")
 	}
 	return c.Error(apis.KindNetwork, "C-ERR-2", "the request got no reply")

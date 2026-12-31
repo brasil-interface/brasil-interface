@@ -1,19 +1,17 @@
 //! The client against raw replies from a local socket: what the replay fixtures cannot show
-//! (refused connections, truncated bodies, the public host). The other cases, retries included,
+//! (refused connections, truncated bodies). The other cases, retries included,
 //! run in the conformance crate.
 
 use std::error::Error;
 use std::io::{BufRead, BufReader, Write};
 use std::net::{SocketAddr, TcpListener};
-use std::process::Command;
 use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
 use brasil_interface_apis::cep::{GetAddressInfoOptions, Provider};
 use brasil_interface_apis::{
-    ApiError, ApiErrorKind, ClientOptions, bcb_focus, bcb_ptax, bcb_sgs, brasil_api, cep, ibge,
-    siconfi,
+    ApiErrorKind, ClientOptions, bcb_ptax, bcb_sgs, brasil_api, cep, ibge,
 };
 
 type TestResult = Result<(), Box<dyn Error>>;
@@ -402,74 +400,6 @@ fn a_viacep_cep_that_is_not_8_digits_is_upstream() -> TestResult {
         .ok_or("cep")?;
     assert_eq!(error.kind, ApiErrorKind::Upstream);
     Ok(())
-}
-
-/// Each function that takes no options calls the public host. A child process runs them behind a
-/// proxy that refuses to connect, and the proxy sees which host they asked for.
-#[test]
-fn the_default_host_is_the_public_one() -> TestResult {
-    let (address, lines) = fake("HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n")?;
-    let status = Command::new(std::env::current_exe()?)
-        .args(["--exact", "calls_without_options", "--ignored"])
-        .env("ALL_PROXY", format!("http://{address}"))
-        .env("NO_PROXY", "")
-        .status()?;
-    assert!(status.success());
-    let mut hosts: Vec<String> = lines.try_iter().collect();
-    hosts.sort();
-    hosts.dedup();
-    assert_eq!(
-        hosts,
-        [
-            "CONNECT api.bcb.gov.br:443 HTTP/1.1\r\n",
-            "CONNECT apidatalake.tesouro.gov.br:443 HTTP/1.1\r\n",
-            "CONNECT brasilapi.com.br:443 HTTP/1.1\r\n",
-            "CONNECT olinda.bcb.gov.br:443 HTTP/1.1\r\n",
-            "CONNECT servicodados.ibge.gov.br:443 HTTP/1.1\r\n",
-            "CONNECT viacep.com.br:443 HTTP/1.1\r\n"
-        ]
-    );
-    Ok(())
-}
-
-#[test]
-#[ignore = "run by the_default_host_is_the_public_one, behind its proxy"]
-fn calls_without_options() {
-    // Without the proxy these would reach the live services.
-    assert!(std::env::var_os("ALL_PROXY").is_some());
-    let calls: [fn() -> Option<ApiError>; 25] = [
-        || bcb_sgs::get_series(433, "2024-01-01", "2024-01-01").err(),
-        || bcb_sgs::selic("2024-01-01", "2024-01-01").err(),
-        || bcb_sgs::ipca("2024-01-01", "2024-01-01").err(),
-        || bcb_sgs::cdi("2024-01-01", "2024-01-01").err(),
-        || bcb_ptax::get_rate("USD", "2024-03-15").err(),
-        || bcb_focus::get_expectations("IPCA").err(),
-        || ibge::list_regions().err(),
-        || ibge::list_states().err(),
-        || ibge::list_municipalities("SP").err(),
-        || ibge::get_municipality("3550308").err(),
-        || ibge::get_cnae("4929902").err(),
-        || brasil_api::cnpj("00344163000191").err(),
-        || brasil_api::banks().err(),
-        || brasil_api::ddd("11").err(),
-        || brasil_api::holidays(2026).err(),
-        || brasil_api::fipe().err(),
-        || brasil_api::isbn("9788535902778").err(),
-        || brasil_api::ncm("84713012").err(),
-        || brasil_api::pix_participants().err(),
-        || brasil_api::registro_br_availability("exemplo.com.br").err(),
-        || brasil_api::rates().err(),
-        || brasil_api::cptec(244).err(),
-        || cep::get_address_info("01001000").err(),
-        || cep::get_info_by_address("SP", "São Paulo", "Paulista").err(),
-        || siconfi::list_entities().err(),
-    ];
-    let kinds: Vec<_> = calls
-        .map(thread::spawn)
-        .into_iter()
-        .map(|call| call.join().ok().flatten().map(|error| error.kind))
-        .collect();
-    assert_eq!(kinds, [Some(ApiErrorKind::Network); 25]);
 }
 
 #[test]

@@ -1,0 +1,10 @@
+module BrasilInterface
+  module IbsCbs
+    private def self.parse_rate: (value value) -> Integer?
+    private def parse_rate: (value value) -> Integer?
+    private def self.mul_div_half_even: (Integer a, Integer b) -> Integer
+    private def mul_div_half_even: (Integer a, Integer b) -> Integer
+    SCALE: Integer
+    MAX_RATE: Integer
+  end
+end

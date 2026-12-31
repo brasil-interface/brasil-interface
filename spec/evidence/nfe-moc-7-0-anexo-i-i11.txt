@@ -1,0 +1,14 @@
+   I11-10       55/65   Se NF-e Normal (tag:finNFe=1):                                                     Facul.   629   Rej.   Rejeição: Valor do Produto difere do produto Valor Unitário de
+                        - vProd (id:I11) difere de vUnCom (id:I10a) * qCom (id:I10) (*4) (NT 2011/005)                                 Comercialização e Quantidade Comercial [nItem: 999]
+   I11-20       55/65   Se NF-e Normal (tag:finNFe=1):                                                     Facul.   630   Rej.   Rejeição: Valor do Produto difere do produto Valor Unitário de Tributação e
+                        - vProd (id:I11) difere de vUnTrib (id:I14a) * qTrib (id:I14) (*4) (NT 2011/005)                               Quantidade Tributável [nItem: 999]
+   I12-10       55/65   Se informado GTIN da unidade tributável (tag: cEANTrib) <> “SEM GTIN” ou           Obrig.   612   Rej.   Rejeição: GTIN da unidade tributável (cEANTrib) inválido [nItem:999]
+                               Nulo):
+                        - cEANTrib com dígito de controle inválido
+
+                        Observação: Cálculo do dígito verificador em www.gs1.org/check-digit-
+
+(*3) Considerar uma tolerância de R$ 0,50 para mais ou para menos (NT 2012/003).
+(*4) O valor resultante da multiplicação deve ser arredondado para um valor numérico com duas casas decimais. Considerar uma tolerância de R$ 0,01
+para mais ou para menos na validação.
+(*5) Validação possível na operação interestadual, ou no ambiente da SEFAZ Virtual, utilizando o CCC-Cadastro Centralizado de Contribuintes.

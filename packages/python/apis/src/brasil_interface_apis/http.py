@@ -286,7 +286,12 @@ def _text(fn: str, body: bytes) -> str:
         raise BrasilInterfaceApiError(ApiErrorKind.UPSTREAM, fn, msg, rule="C-ERR-2") from None
 
 
-def _send(client: Client, path: str) -> Reply:
+def send_request(
+    client: Client,
+    path: str,
+    method: str = "GET",
+    payload: bytes | None = None,
+) -> Reply:
     """One request, no retry. Any status is a Reply; only a 2xx or 404 body is read (DEC-340)."""
     deadline = time.monotonic() + client.timeout
     url = urllib.parse.urlsplit(client.base_url + path)
@@ -313,7 +318,9 @@ def _send(client: Client, path: str) -> Reply:
             connection.sock = raw
         target = url.path + (f"?{url.query}" if url.query else "")
         headers = {"accept": "application/json", "user-agent": client.user_agent}
-        connection.request("GET", target, headers=headers)
+        if payload is not None:
+            headers["content-type"] = "application/json"
+        connection.request(method, target, body=payload, headers=headers)
         # The `with` closes the response: closing only the connection leaves the socket open.
         with connection.getresponse() as response:
             seconds = retry_after(response.getheader("retry-after"))
@@ -350,7 +357,7 @@ def get(client: Client, path: str, refusal: Refusal | None = None, attempt: int 
     A 400 with a `refusal` is the service refusing the caller's value: invalid_input (brasilApi.R2).
     """
     try:
-        reply = _send(client, path)
+        reply = send_request(client, path)
     except BrasilInterfaceApiError as error:  # network or timeout, retried; upstream is not
         if error.kind is ApiErrorKind.UPSTREAM:
             raise

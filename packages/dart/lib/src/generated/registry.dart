@@ -29,6 +29,7 @@ import 'package:brasil_interface/src/generated/registry/document_scan.dart';
 import 'package:brasil_interface/src/generated/registry/email.dart';
 import 'package:brasil_interface/src/generated/registry/gtin.dart';
 import 'package:brasil_interface/src/generated/registry/iban.dart';
+import 'package:brasil_interface/src/generated/registry/ibs_cbs.dart';
 import 'package:brasil_interface/src/generated/registry/ie.dart';
 import 'package:brasil_interface/src/generated/registry/isbn.dart';
 import 'package:brasil_interface/src/generated/registry/legal_deadline.dart';
@@ -39,8 +40,10 @@ import 'package:brasil_interface/src/generated/registry/mdfe_key.dart';
 import 'package:brasil_interface/src/generated/registry/municipality.dart';
 import 'package:brasil_interface/src/generated/registry/nbs.dart';
 import 'package:brasil_interface/src/generated/registry/ncm.dart';
+import 'package:brasil_interface/src/generated/registry/nfe_check.dart';
 import 'package:brasil_interface/src/generated/registry/nfe_key.dart';
 import 'package:brasil_interface/src/generated/registry/nfe_rejection.dart';
+import 'package:brasil_interface/src/generated/registry/nfse_dps.dart';
 import 'package:brasil_interface/src/generated/registry/nfse_key.dart';
 import 'package:brasil_interface/src/generated/registry/number.dart';
 import 'package:brasil_interface/src/generated/registry/passport.dart';
@@ -117,6 +120,7 @@ const Map<String, List<String>> declared = {
   ...emailDeclared,
   ...gtinDeclared,
   ...ibanDeclared,
+  ...ibsCbsDeclared,
   ...ieDeclared,
   ...isbnDeclared,
   ...legalDeadlineDeclared,
@@ -127,8 +131,10 @@ const Map<String, List<String>> declared = {
   ...municipalityDeclared,
   ...nbsDeclared,
   ...ncmDeclared,
+  ...nfeCheckDeclared,
   ...nfeKeyDeclared,
   ...nfeRejectionDeclared,
+  ...nfseDpsDeclared,
   ...nfseKeyDeclared,
   ...numberDeclared,
   ...passportDeclared,
@@ -182,6 +188,7 @@ const Map<String, List<String>> params = {
   ...emailParams,
   ...gtinParams,
   ...ibanParams,
+  ...ibsCbsParams,
   ...ieParams,
   ...isbnParams,
   ...legalDeadlineParams,
@@ -192,8 +199,10 @@ const Map<String, List<String>> params = {
   ...municipalityParams,
   ...nbsParams,
   ...ncmParams,
+  ...nfeCheckParams,
   ...nfeKeyParams,
   ...nfeRejectionParams,
+  ...nfseDpsParams,
   ...nfseKeyParams,
   ...numberParams,
   ...passportParams,
@@ -303,6 +312,7 @@ final Map<String, Entry> registry = {
   ...emailEntries,
   ...gtinEntries,
   ...ibanEntries,
+  ...ibsCbsEntries,
   ...ieEntries,
   ...isbnEntries,
   ...legalDeadlineEntries,
@@ -313,8 +323,10 @@ final Map<String, Entry> registry = {
   ...municipalityEntries,
   ...nbsEntries,
   ...ncmEntries,
+  ...nfeCheckEntries,
   ...nfeKeyEntries,
   ...nfeRejectionEntries,
+  ...nfseDpsEntries,
   ...nfseKeyEntries,
   ...numberEntries,
   ...passportEntries,

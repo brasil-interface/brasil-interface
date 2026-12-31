@@ -176,13 +176,14 @@ fn offers_one_tool_per_kind_and_the_network_only_when_allowed() -> TestResult {
         assert!(tool["inputSchema"]["oneOf"].is_array(), "{name}");
     }
 
-    // Legacy 2025-06-18 keeps object outputSchema (inspect) and strips non-object schemas.
-    assert_eq!(tools["inspect"]["outputSchema"]["type"], "object");
-    assert!(tools["inspect"]["outputSchema"]["oneOf"].is_array());
-    for scalar in [
-        "validate", "format", "parse", "generate", "convert", "build",
+    // Legacy 2025-06-18 strips non-object schemas (inspect now includes list<string> from nfeCheck).
+    for non_object in [
+        "validate", "format", "parse", "generate", "convert", "build", "inspect",
     ] {
-        assert!(tools[scalar].get("outputSchema").is_none(), "{scalar}");
+        assert!(
+            tools[non_object].get("outputSchema").is_none(),
+            "{non_object}"
+        );
     }
 
     let api_variants = tools["api_call"]["inputSchema"]["oneOf"]
@@ -241,8 +242,9 @@ fn latest_protocol_exposes_output_schemas_and_structured_content() -> TestResult
         json!({ "type": "boolean" })
     );
     assert_eq!(tools["format"]["outputSchema"], json!({ "type": "string" }));
-    assert_eq!(tools["inspect"]["outputSchema"]["type"], "object");
-    // Lookups answer with strings, lists and records alike, so the schema is a oneOf with no type.
+    // Inspect and lookup answer with lists and records alike, so their schema is a oneOf with no type.
+    assert!(tools["inspect"]["outputSchema"]["oneOf"].is_array());
+    assert!(tools["inspect"]["outputSchema"].get("type").is_none());
     assert!(tools["lookup"]["outputSchema"]["oneOf"].is_array());
     assert!(tools["lookup"]["outputSchema"].get("type").is_none());
     assert!(tools["api_call"]["outputSchema"]["oneOf"].is_array());
@@ -493,7 +495,6 @@ fn a_server_that_loses_its_client_at_start_exits_1() -> TestResult {
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()?;
-    let status = child.wait()?;
-    assert_eq!(status.code(), Some(1));
+    assert_eq!(child.wait()?.code(), Some(1));
     Ok(())
 }

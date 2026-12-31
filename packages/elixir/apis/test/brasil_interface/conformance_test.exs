@@ -9,15 +9,31 @@ defmodule BrasilInterface.Apis.ConformanceTest do
 
   # cep.apis: the apis half of the split cep domain (DEC-3). The replay file keeps the plain name.
   @stems %{
-    "spec/cases" => ["bcbFocus", "bcbPtax", "bcbSgs", "brasilApi", "cep.apis", "ibge", "siconfi"],
+    "spec/cases" => [
+      "bcbFocus",
+      "bcbPtax",
+      "bcbSgs",
+      "brasilApi",
+      "camara",
+      "cep.apis",
+      "ibge",
+      "ipeadata",
+      "senado",
+      "siconfi",
+      "tcu"
+    ],
     "tools/replay/cases" => [
       "bcbFocus",
       "bcbPtax",
       "bcbSgs",
       "brasilApi",
+      "camara",
       "cep",
       "ibge",
-      "siconfi"
+      "ipeadata",
+      "senado",
+      "siconfi",
+      "tcu"
     ]
   }
 

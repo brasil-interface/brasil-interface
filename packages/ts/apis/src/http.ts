@@ -168,12 +168,23 @@ export function retryAfterOf(header: string): number | null {
 }
 
 /** One request, with no retry. A 429 raises here; any other status comes back. */
-async function request(client: Client, path: string): Promise<Reply> {
+async function request(
+  client: Client,
+  path: string,
+  method = "GET",
+  body?: string,
+): Promise<Reply> {
   const { fn, baseUrl, timeout, userAgent } = client;
   const signal = AbortSignal.timeout(Math.min(timeout, LONGEST_TIMER));
+  const headers: Record<string, string> = { accept: "application/json", "user-agent": userAgent };
+  if (body !== undefined) {
+    headers["content-type"] = "application/json";
+  }
   try {
     const response = await fetch(baseUrl + path, {
-      headers: { accept: "application/json", "user-agent": userAgent },
+      method,
+      headers,
+      ...(body === undefined ? {} : { body }),
       redirect: "manual",
       signal,
     });
@@ -285,6 +296,17 @@ export async function get(
     setTimeout(resolve, wait);
   });
   return get(client, path, refusal, attempt + 1);
+}
+
+/** POST JSON with no retry (C-NET-3). Gives a 2xx or 404 reply, and raises for anything else. */
+export async function post(client: Client, path: string, body: string): Promise<Reply> {
+  const reply = await request(client, path, "POST", body);
+  if ((reply.status >= 200 && reply.status < 300) || reply.status === 404) {
+    return reply;
+  }
+  throw new BrasilInterfaceApiError("upstream", client.fn, `${client.fn}: HTTP ${reply.status}`, {
+    rule: "C-ERR-2",
+  });
 }
 
 // A string, or a JSON number. A string is matched first, so a number inside one is not a token. The closing quote

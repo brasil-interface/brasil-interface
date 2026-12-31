@@ -784,6 +784,51 @@
    "note": "Official NF-e NT 2025.002 v1.62 (2026-12-24) and 22 other in-force post-MOC-7.0 NTs through 2026-12-24; 501 new 3- and 4-digit cStat codes archived in spec/evidence/nfe-nt-2025-002-v162-cstat.txt (DEC-450)."
   },
   {
+   "id": "nfe-moc-7-0-anexo-i-i11",
+   "title": "MOC 7.0 Anexo I — Regra I11-10 (Valor do Produto, Msg 629)",
+   "issuer": "ENCAT/Receita",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=J+I+v4eN00E=",
+   "note": "Official NF-e/NFC-e MOC 7.0 Anexo I I11-10 (Msg 629) and footnote (*4) R$ 0.01 tolerance, qCom (11v0-4), vUnCom (11v0-10) (DEC-451)."
+  },
+  {
+   "id": "nfe-moc-7-0-anexo-i-w16",
+   "title": "MOC 7.0 Anexo I — Regra W16-10 (Total da NF-e)",
+   "issuer": "ENCAT/Receita",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=J+I+v4eN00E=",
+   "note": "Official NF-e/NFC-e MOC 7.0 Anexo I W16-10 (Msg 610) vNF total formula (DEC-451)."
+  },
+  {
+   "id": "rfb-calculadora-rtc",
+   "title": "Receita Federal — calculadora-rtc-regime-regular (ArredondamentoUtils.java)",
+   "issuer": "Receita Federal / SERPRO",
+   "tier": 1,
+   "status": "read",
+   "url": "https://github.com/ReceitaFederal/calculadora-rtc-regime-regular",
+   "note": "Official MIT-licensed RTC tax reform calculator. ArredondamentoUtils.java fixes HALF_EVEN rounding, 2 decimal places for monetary values, and up to 4 decimal places for rates (DEC-452)."
+  },
+  {
+   "id": "nfse-xsd-v1-01",
+   "title": "Portal Nacional NFS-e — Esquemas XSD v1.01 (TSIdDPS)",
+   "issuer": "CGNFS-e / Receita Federal",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/esquemas-xsd-v1.01-20260209.zip/@@download/file",
+   "note": "Official NFS-e Nacional production XSD v1.01 (numeric TSIdDPS: DPS[0-9]{42}; DEC-453)."
+  },
+  {
+   "id": "nfse-xsd-v1-02",
+   "title": "Portal Nacional NFS-e — Esquemas XSD v1.02 (TSIdDPS)",
+   "issuer": "CGNFS-e / Receita Federal",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/esquemas-xsd-v1.02-20261208.zip/@@download/file",
+   "note": "Official NFS-e Nacional production XSD v1.02 (alphanumeric CNPJ TSIdDPS: DPS[0-9]{7}(1[0-9]{14}|2[0-9A-Z]{14})[0-9]{20}; strict superset of v1.01; DEC-453)."
+  },
+  {
    "id": "nfe-nt-2025-002",
    "title": "NF-e NT 2025.002 v1.61",
    "issuer": "ENCAT/Receita",
@@ -1626,6 +1671,87 @@
    "status": "read",
    "url": "https://repositorio.iti.gov.br/instrucoes-normativas/IN2026_40_DOC-ICP-04.01.htm",
    "note": "Read 2026-12-30: ICP-Brasil OID tree under 2.16.76.1."
+  },
+  {
+   "id": "ipeadata-odata4-metadata",
+   "title": "IPEADATA OData v4 service metadata ($metadata)",
+   "issuer": "Ipea",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.ipeadata.gov.br/api/odata4/$metadata",
+   "note": "Gives entity types Metadados and Valor and function imports Metadados(SERCODIGO) and ValoresSerie(SERCODIGO). Endpoint discovery referenced github.com/Mcp-Brasil/mcp-brasil (MIT); URLs and fields verified directly against the live API on 2026-12-29."
+  },
+  {
+   "id": "senado-dados-abertos-api",
+   "title": "Senado Federal Dados Abertos REST API",
+   "issuer": "Senado Federal",
+   "tier": 1,
+   "status": "unconfirmed",
+   "url": "https://legis.senado.leg.br/dadosabertos",
+   "note": "Probed live on 2026-12-29: /senador/lista/atual.json, /senador/{code}.json and /processo?codigoMateria={code} (Accept: application/json; no deprecation flag in /v3/api-docs). Endpoint discovery referenced github.com/Mcp-Brasil/mcp-brasil (MIT); no code copied."
+  },
+  {
+   "id": "senado-dados-abertos-xsd",
+   "title": "Senado Federal Dados Abertos XSD and OpenAPI (DetalheParlamentarv6, /v3/api-docs)",
+   "issuer": "Senado Federal",
+   "tier": 1,
+   "status": "read",
+   "url": "https://legis.senado.leg.br/dadosabertos/dados/DetalheParlamentarv6.xsd",
+   "note": "Fetched 2026-12-29 (DetalheParlamentarv6.xsd and /v3/api-docs schema processo). Confirms element types and minOccurs=\"0\" for optional senator fields and the /dadosabertos/processo response shape."
+  },
+  {
+   "id": "camara-dados-abertos-api",
+   "title": "Câmara dos Deputados Dados Abertos API v2 (OpenAPI)",
+   "issuer": "Câmara dos Deputados",
+   "tier": 1,
+   "status": "read",
+   "url": "https://dadosabertos.camara.leg.br/api/v2/api-docs",
+   "note": "Official OpenAPI spec and live responses for /deputados, /deputados/{id}, /proposicoes and /proposicoes/{id}. Verified 2026-12-29."
+  },
+  {
+   "id": "mcp-brasil-camara",
+   "title": "Mcp-Brasil/mcp-brasil (MIT) endpoint discovery reference",
+   "issuer": "Mcp-Brasil (open source, MIT)",
+   "tier": 3,
+   "status": "cited",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "note": "Referenced for endpoint discovery only; all URLs and response fields verified directly against the official Câmara API v2. No code copied."
+  },
+  {
+   "id": "tcu-webservices-docs",
+   "title": "Webservices TCU — Portal de Dados Abertos",
+   "issuer": "TCU",
+   "tier": 1,
+   "status": "read",
+   "url": "https://sites.tcu.gov.br/dados-abertos/webservices-tcu/",
+   "note": "Official documentation for TCU webservices, including acordao/recupera-acordaos (GET) and publico/responsaveis-inidoneos (POST). Read 2026-12-29."
+  },
+  {
+   "id": "tcu-dados-abertos-acordaos",
+   "title": "TCU Dados Abertos — recupera-acordaos API",
+   "issuer": "TCU",
+   "tier": 1,
+   "status": "read",
+   "url": "https://dados-abertos.apps.tcu.gov.br/api/acordao/recupera-acordaos",
+   "note": "Live response sampled 2026-12-29 (20 rows). Differs from docs: uses urlArquivoPdf (not urlArquivoPDF) and includes numeroAta."
+  },
+  {
+   "id": "tcu-certidoes-inidoneos",
+   "title": "TCU Certidões — responsaveis-inidoneos API",
+   "issuer": "TCU",
+   "tier": 1,
+   "status": "read",
+   "url": "https://certidoes.apps.tcu.gov.br/api/publico/responsaveis-inidoneos",
+   "note": "Live POST response checked 2026-12-29 (120 rows: 119 CNPJ, 1 CPF; GET returns 405). numeroRegistro, municipio, and uf can be null."
+  },
+  {
+   "id": "mcp-brasil-tcu",
+   "title": "Mcp-Brasil/mcp-brasil (MIT) — TCU endpoint discovery reference",
+   "issuer": "Mcp-Brasil",
+   "tier": 2,
+   "status": "read",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "note": "Reference only for endpoint discovery; no code copied. Its ORDS inidoneos URL returned 404 on 2026-12-29, so the official certidoes POST endpoint is used."
   }
  ]
 }

@@ -1,0 +1,36 @@
+module BrasilInterface
+  module Ipeadata
+    class SeriesMetadata < Data
+      attr_reader code: String
+      attr_reader name: String?
+      attr_reader comment: String?
+      attr_reader updated_at: String?
+      attr_reader base: String?
+      attr_reader source_acronym: String?
+      attr_reader source_name: String?
+      attr_reader source_url: String?
+      attr_reader frequency: String?
+      attr_reader unit: String?
+      attr_reader multiplier: String?
+      attr_reader status: String?
+      attr_reader theme_code: Integer
+      attr_reader country_code: String?
+      attr_reader numeric: bool?
+
+      def self.new: (code: String, name: String?, comment: String?, updated_at: String?, base: String?, source_acronym: String?, source_name: String?, source_url: String?, frequency: String?, unit: String?, multiplier: String?, status: String?, theme_code: Integer, country_code: String?, numeric: bool?) -> instance
+    end
+
+    class SeriesValue < Data
+      attr_reader code: String
+      attr_reader date: String
+      attr_reader value: String?
+      attr_reader territory_level: String
+      attr_reader territory_code: String
+
+      def self.new: (code: String, date: String, value: String?, territory_level: String, territory_code: String) -> instance
+    end
+
+    def self?.get_metadata: (untyped series_code, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> SeriesMetadata?
+    def self?.get_values: (untyped series_code, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Array[SeriesValue]
+  end
+end

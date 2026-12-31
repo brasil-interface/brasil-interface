@@ -182,16 +182,20 @@ internal static class Http
     }
 
     /// <summary>One request, with no retry. A 429 raises here; any other status comes back.</summary>
-    private static async Task<Reply> SendAsync(HttpClient http, Client client, string path, CancellationToken cancellationToken)
+    private static async Task<Reply> SendAsync(HttpClient http, Client client, string path, CancellationToken cancellationToken, string? requestBody = null)
     {
         TimeSpan deadline = client.Timeout < LongestTimer ? client.Timeout : LongestTimer;
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         cancel.CancelAfter(deadline);
         try
         {
-            using var request = new HttpRequestMessage(HttpMethod.Get, client.BaseUrl + path);
+            using var request = new HttpRequestMessage(requestBody is null ? HttpMethod.Get : HttpMethod.Post, client.BaseUrl + path);
             request.Headers.TryAddWithoutValidation("Accept", "application/json");
             request.Headers.TryAddWithoutValidation("User-Agent", client.UserAgent);
+            if (requestBody is not null)
+            {
+                request.Content = new StringContent(requestBody, System.Text.Encoding.UTF8, new System.Net.Http.Headers.MediaTypeHeaderValue("application/json"));
+            }
             using HttpResponseMessage response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancel.Token).ConfigureAwait(false);
             if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
             {
@@ -218,6 +222,18 @@ internal static class Http
             ApiErrorKind kind = cancel.IsCancellationRequested ? ApiErrorKind.Timeout : ApiErrorKind.Network;
             throw new BrasilInterfaceApiException(kind, client.Fn, "C-ERR-2", $"{client.Fn}: {kind}", inner: e);
         }
+    }
+
+    /// <summary>POST JSON with no retry (C-NET-3). Gives a 2xx or 404 reply, and raises for anything else.</summary>
+    internal static async Task<Reply> PostAsync(HttpClient http, Client client, string path, string body, CancellationToken cancellationToken)
+    {
+        Reply reply = await SendAsync(http, client, path, cancellationToken, body).ConfigureAwait(false);
+        if ((reply.Status is >= 200 and < 300) || reply.Status == 404)
+        {
+            return reply;
+        }
+
+        throw new BrasilInterfaceApiException(ApiErrorKind.Upstream, client.Fn, "C-ERR-2", $"{client.Fn}: HTTP {reply.Status}");
     }
 
     /// <summary>GET with the retries. Gives a 2xx or 404 reply, and raises for anything else.</summary>

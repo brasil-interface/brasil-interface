@@ -1,0 +1,393 @@
+{
+ "$comment": "Error replies and odd bodies that no recorded fixture shows, with the answer the cited rules give. Read by tools/conformance/run.py and by each language's tests; served by tools/replay/server.py.",
+ "domain": "senado",
+ "package": "apis",
+ "fixtures": {
+  "listSenators-x001": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json"
+    },
+    "response": {
+     "status": 429,
+     "headers": {
+      "retry-after": "30"
+     },
+     "body": ""
+    }
+   }
+  ],
+  "listSenators-x002": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "ListaParlamentarEmExercicio": {
+       "Parlamentares": {
+        "Parlamentar": "nao-lista"
+       }
+      }
+     }
+    }
+   }
+  ],
+  "getSenator-x001": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://legis.senado.leg.br/dadosabertos/senador/5672.json"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "DetalheParlamentar": {
+       "Parlamentar": null
+      }
+     }
+    }
+   }
+  ],
+  "getSenator-x002": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://legis.senado.leg.br/dadosabertos/senador/5672.json"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "DetalheParlamentar": {
+       "Parlamentar": {
+        "IdentificacaoParlamentar": {
+         "CodigoParlamentar": "5672"
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "getMatter-x001": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://legis.senado.leg.br/dadosabertos/processo?codigoMateria=160000"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": [
+      {
+       "id": 8542078,
+       "codigoMateria": 160000,
+       "identificacao": "PL 4507/2023",
+       "tramitando": "Talvez"
+      }
+     ]
+    }
+   }
+  ],
+  "getMatter-x002": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://legis.senado.leg.br/dadosabertos/processo?codigoMateria=160000"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": [
+      {
+       "id": 8542078,
+       "codigoMateria": 160000,
+       "identificacao": "PL 4507/2023",
+       "tramitando": "Não",
+       "dataApresentacao": "2023-02-30"
+      }
+     ]
+    }
+   }
+  ],
+  "getMatter-x003": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://legis.senado.leg.br/dadosabertos/processo?codigoMateria=160000"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": [
+      {
+       "id": 8542078,
+       "codigoMateria": 160000,
+       "identificacao": "PL 4507/2023",
+       "tramitando": "Não"
+      }
+     ]
+    }
+   }
+  ],
+  "getMatter-x004": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://legis.senado.leg.br/dadosabertos/processo?codigoMateria=160000"
+    },
+    "response": {
+     "status": 400,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "erro": "sintetico"
+     }
+    }
+   }
+  ],
+  "getMatter-x005": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://legis.senado.leg.br/dadosabertos/processo?codigoMateria=160000"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": [
+      {
+       "id": 8542078,
+       "codigoMateria": 160000,
+       "identificacao": "PL 4507/2023",
+       "tramitando": "Sim"
+      },
+      {
+       "id": 8542079,
+       "codigoMateria": 160000,
+       "identificacao": "PL 4507/2023",
+       "tramitando": "Sim"
+      }
+     ]
+    }
+   }
+  ],
+  "getMatter-x006": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://legis.senado.leg.br/dadosabertos/processo?codigoMateria=160000"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": [
+      {
+       "id": "8542078",
+       "codigoMateria": 160000,
+       "identificacao": "PL 4507/2023",
+       "tramitando": "Sim"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "cases": [
+  {
+   "id": "senado.listSenators.x001",
+   "fn": "senado.listSenators",
+   "args": [],
+   "expect": {
+    "error": {
+     "kind": "rate_limited",
+     "rule": "C-ERR-2",
+     "retryAfter": 30
+    }
+   },
+   "rules": [
+    "senado.R8"
+   ],
+   "fixture": "listSenators-x001"
+  },
+  {
+   "id": "senado.listSenators.x002",
+   "fn": "senado.listSenators",
+   "args": [],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "senado.R5"
+   ],
+   "fixture": "listSenators-x002"
+  },
+  {
+   "id": "senado.getSenator.x001",
+   "fn": "senado.getSenator",
+   "args": [
+    5672
+   ],
+   "expect": {
+    "returns": null
+   },
+   "rules": [
+    "senado.R6"
+   ],
+   "fixture": "getSenator-x001"
+  },
+  {
+   "id": "senado.getSenator.x002",
+   "fn": "senado.getSenator",
+   "args": [
+    5672
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "senado.R5"
+   ],
+   "fixture": "getSenator-x002"
+  },
+  {
+   "id": "senado.getMatter.x001",
+   "fn": "senado.getMatter",
+   "args": [
+    160000
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "senado.R7"
+   ],
+   "fixture": "getMatter-x001"
+  },
+  {
+   "id": "senado.getMatter.x002",
+   "fn": "senado.getMatter",
+   "args": [
+    160000
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "senado.R7"
+   ],
+   "fixture": "getMatter-x002"
+  },
+  {
+   "id": "senado.getMatter.x003",
+   "fn": "senado.getMatter",
+   "args": [
+    160000
+   ],
+   "expect": {
+    "returns": {
+     "id": 8542078,
+     "code": 160000,
+     "identification": "PL 4507/2023",
+     "inProgress": false,
+     "documentType": null,
+     "summary": null,
+     "author": null,
+     "presentedOn": null,
+     "currentStatus": null,
+     "document": null
+    }
+   },
+   "rules": [
+    "senado.R7"
+   ],
+   "fixture": "getMatter-x003"
+  },
+  {
+   "id": "senado.getMatter.x004",
+   "fn": "senado.getMatter",
+   "args": [
+    160000
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "senado.R8"
+   ],
+   "fixture": "getMatter-x004"
+  },
+  {
+   "id": "senado.getMatter.x005",
+   "fn": "senado.getMatter",
+   "args": [
+    160000
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "senado.R7"
+   ],
+   "fixture": "getMatter-x005"
+  },
+  {
+   "id": "senado.getMatter.x006",
+   "fn": "senado.getMatter",
+   "args": [
+    160000
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "senado.R7"
+   ],
+   "fixture": "getMatter-x006"
+  }
+ ]
+}
