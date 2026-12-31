@@ -2,7 +2,6 @@
 defmodule BrasilInterface.Aneel.TariffFlag do
   @moduledoc "One activated electricity tariff flag record (aneel.R3)."
 
-  alias BrasilInterface.Aneel.TariffFlagPage
   alias BrasilInterface.Apis.IsoDate
   alias BrasilInterface.Apis.Shape
 
@@ -18,7 +17,7 @@ defmodule BrasilInterface.Aneel.TariffFlag do
 
   @spec read(String.t(), map()) :: t()
   def read(fun, raw) when is_map(raw) do
-    id = TariffFlagPage.read_int(fun, raw, "_id")
+    id = Shape.whole(fun, raw, "_id", 0)
     generated_date = Shape.text(fun, raw, "DatGeracaoConjuntoDados")
     competence_date = Shape.text(fun, raw, "DatCompetencia")
 

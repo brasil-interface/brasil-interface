@@ -66,6 +66,7 @@ export interface Bill {
 }
 
 const BASE_URL = "https://dadosabertos.camara.leg.br";
+const WHOLE = /^[0-9]+$/u;
 const BILL_TYPE = /^[A-Za-z]{1,10}$/u;
 const MIN_YEAR = 1900;
 const MAX_YEAR = 2199;
@@ -117,35 +118,18 @@ function reqObj(fn: string, record: Record<string, unknown>, key: string): Recor
   return value as Record<string, unknown>;
 }
 
-function optObj(
-  fn: string,
-  record: Record<string, unknown>,
-  key: string,
-): Record<string, unknown> | null {
+function optItem(fn: string, record: Record<string, unknown>, key: string): Item | null {
   if (!(key in record)) {
     throw mismatch(fn);
   }
-  const value = record[key];
-  if (value === null) {
-    return null;
-  }
-  if (typeof value !== "object" || Array.isArray(value)) {
-    throw mismatch(fn);
-  }
-  return value as Record<string, unknown>;
+  return record[key] === null ? null : new Item(fn, record[key]);
 }
 
-function reqInt(fn: string, record: Record<string, unknown>, key: string, lo: number): number {
-  if (!(key in record)) {
-    throw mismatch(fn);
-  }
-  const value = record[key];
-  if (
-    typeof value !== "number" ||
-    !Number.isSafeInteger(value) ||
-    value < lo ||
-    Object.is(value, -0)
-  ) {
+/** A whole number from `lo` to 2^53 - 1, from the text of the JSON number, so `144.0` is 144 (DEC-585). */
+function reqInt(fn: string, item: Item, key: string, lo: number): number {
+  const text = item.decimal(key);
+  const value = Number(text);
+  if (!WHOLE.test(text) || value < lo || value > Number.MAX_SAFE_INTEGER) {
     throw mismatch(fn);
   }
   return value;
@@ -178,7 +162,7 @@ function hasNextLink(fn: string, parsed: Record<string, unknown>): boolean {
 }
 
 function envelopeOf(fn: string, text: string): Record<string, unknown> {
-  const parsed = jsonOf(text);
+  const parsed = jsonOf(text, true);
   if (
     typeof parsed !== "object" ||
     parsed === null ||
@@ -196,13 +180,12 @@ function dadosOf(fn: string, text: string): unknown {
 
 function deputySummaryOf(fn: string, raw: unknown): DeputySummary {
   const item = new Item(fn, raw);
-  const record = raw as Record<string, unknown>;
   return {
-    id: reqInt(fn, record, "id", 1),
+    id: reqInt(fn, item, "id", 1),
     name: item.text("nome"),
     party: item.text("siglaPartido"),
     uf: item.text("siglaUf"),
-    legislature: reqInt(fn, record, "idLegislatura", 0),
+    legislature: reqInt(fn, item, "idLegislatura", 0),
     photo: item.optText("urlFoto"),
     email: item.optText("email"),
   };
@@ -214,17 +197,17 @@ function deputyOf(fn: string, raw: unknown): Deputy {
   const statusRec = reqObj(fn, record, "ultimoStatus");
   const status = new Item(fn, statusRec);
   let email = status.optText("email");
-  const cabinet = optObj(fn, statusRec, "gabinete");
+  const cabinet = optItem(fn, statusRec, "gabinete");
   if (email === null && cabinet !== null) {
-    email = new Item(fn, cabinet).optText("email");
+    email = cabinet.optText("email");
   }
   return {
-    id: reqInt(fn, record, "id", 1),
+    id: reqInt(fn, item, "id", 1),
     name: status.text("nome"),
     civilName: item.text("nomeCivil"),
     party: status.text("siglaPartido"),
     uf: status.text("siglaUf"),
-    legislature: reqInt(fn, statusRec, "idLegislatura", 0),
+    legislature: reqInt(fn, status, "idLegislatura", 0),
     status: status.optText("situacao"),
     email,
     photo: status.optText("urlFoto"),
@@ -237,13 +220,12 @@ function deputyOf(fn: string, raw: unknown): Deputy {
 
 function billSummaryOf(fn: string, raw: unknown): BillSummary {
   const item = new Item(fn, raw);
-  const record = raw as Record<string, unknown>;
   return {
-    id: reqInt(fn, record, "id", 1),
+    id: reqInt(fn, item, "id", 1),
     billType: item.text("siglaTipo"),
-    typeCode: reqInt(fn, record, "codTipo", 0),
-    number: reqInt(fn, record, "numero", 0),
-    year: reqInt(fn, record, "ano", 0),
+    typeCode: reqInt(fn, item, "codTipo", 0),
+    number: reqInt(fn, item, "numero", 0),
+    year: reqInt(fn, item, "ano", 0),
     summary: item.text("ementa"),
     presentedAt: item.optText("dataApresentacao"),
   };
@@ -253,8 +235,7 @@ function billOf(fn: string, raw: unknown): Bill {
   const base = billSummaryOf(fn, raw);
   const item = new Item(fn, raw);
   const record = raw as Record<string, unknown>;
-  const procRec = optObj(fn, record, "statusProposicao");
-  const proc = procRec === null ? null : new Item(fn, procRec);
+  const proc = optItem(fn, record, "statusProposicao");
   return {
     ...base,
     typeDescription: item.optText("descricaoTipo"),

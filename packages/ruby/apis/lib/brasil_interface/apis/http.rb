@@ -186,7 +186,7 @@ module BrasilInterface
       NUMBER_RUN = /"(?:[^"\\]|\\.)*"?|[-+.0-9eE]+/
 
       # The JSON of a reply body, where a whole -0 is the float -0.0, so a reader of whole numbers refuses it
-      # (bndes.R4, camara.R5). JSON.parse reads it as the integer 0.
+      # (bndes.R4). JSON.parse reads it as the integer 0.
       def signed_json_of(body)
         json_of(body.b.gsub(NUMBER_RUN) { |token| (token == "-0") ? "-0.0" : token })
       end

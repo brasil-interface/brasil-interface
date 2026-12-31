@@ -91,8 +91,9 @@ fn validates_bill_type_and_int_fields() {
         check_bill_type("f", "ıſ").unwrap_err().kind,
         ApiErrorKind::InvalidArgument
     );
+    let zero = serde_json::value::to_raw_value(&0).unwrap();
     assert_eq!(
-        check_int_field(&client, 0, 1).unwrap_err().kind,
+        check_int_field(&client, &zero, 1).unwrap_err().kind,
         ApiErrorKind::Upstream
     );
 }
@@ -147,14 +148,16 @@ fn rejects_malformed_deputy_and_bill_fields_as_upstream() {
         );
     }
 
-    let mut cab_bad = deputy_json();
-    cab_bad["ultimoStatus"]["email"] = Value::Null;
-    cab_bad["ultimoStatus"]["gabinete"] = json!({ "email": 1 });
-    let raw: RawDeputy = from_str(&cab_bad.to_string()).unwrap();
-    assert_eq!(
-        deputy_detail(&client, raw).unwrap_err().kind,
-        ApiErrorKind::Upstream
-    );
+    for cabinet in [json!({ "email": 1 }), json!({})] {
+        let mut obj = deputy_json();
+        obj["ultimoStatus"]["email"] = Value::Null;
+        obj["ultimoStatus"]["gabinete"] = cabinet;
+        let raw: RawDeputy = from_str(&obj.to_string()).unwrap();
+        assert_eq!(
+            deputy_detail(&client, raw).unwrap_err().kind,
+            ApiErrorKind::Upstream
+        );
+    }
 
     for (field, val) in [
         ("id", json!(0)),
