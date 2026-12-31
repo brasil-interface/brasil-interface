@@ -4,9 +4,10 @@
 No connection is made: each request gets the next recorded reply.
 """
 
+import contextlib
 import copy
 import json
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Generator, Iterator, Sequence
 from http import HTTPStatus
 from typing import Any, cast
 
@@ -20,6 +21,9 @@ from tests.test_conformance import CASES, ROOT, RUN, SERVER
 
 type Box = dict[str, Any] | list[Any]  # a JSON object or array
 
+LEFT_OUT = object()
+WRONG_TYPES: tuple[object, ...] = ({}, [], 0.5, LEFT_OUT)
+NOT_RECORDS: tuple[object, ...] = (1, "x", [])
 BAD_VALUES: tuple[object, ...] = (None, True, 1.5, -1, 10**17, "", "\ud800", "x" * 5000, {})
 
 
@@ -95,6 +99,20 @@ def shape(error: BrasilInterfaceApiError) -> dict[str, object]:
     return {"message": error.message, "rule": error.rule, "field": error.field}
 
 
+@contextlib.contextmanager
+def changed(box: Box, key: str | int, value: object) -> Generator[None]:
+    """Put another value at one place of an object or array, or take the key out, for a while."""
+    parent: Any = box
+    before: Any = copy.copy(parent)
+    if value is not LEFT_OUT:
+        parent[key] = value
+    elif isinstance(key, str):
+        del parent[key]
+    yield
+    parent.clear()
+    (parent.update if isinstance(before, dict) else parent.extend)(before)
+
+
 def places(box: Box) -> Iterator[tuple[Any, Any]]:
     """Yield each (parent, key) inside a JSON value; of a list, only the first and last items."""
     keys = list(box) if isinstance(box, dict) else sorted({0, len(box) - 1}) if box else []
@@ -110,18 +128,18 @@ def test_a_reply_of_the_wrong_shape_is_upstream_and_names_the_function(
     fn: str,
     answer: Callable[[Sequence[Any]], list[Client]],
 ) -> None:
-    """Every part of a reply, turned into an object, is ignored or is `upstream` (C-ERR-2, 3)."""
+    """A part of a reply that has another type or is left out is ignored or `upstream` (C-ERR-2)."""
     bodies = bodies_of(FIRST[fn])
     refused = 0
-    for parent, key in [place for body in bodies for place in places(body)]:
-        kept, parent[key] = parent[key], {}
-        answer(copy.deepcopy(bodies))
-        error = failure(fn, FIRST[fn]["args"])
-        parent[key] = kept
-        if error is not None:
-            refused += 1
-            assert (error.kind, error.function) == (ApiErrorKind.UPSTREAM, fn), key
-            assert RUN.misshapen(shape(error), set()) is None, key
+    for parent, key in list(places(bodies)):
+        for wrong in WRONG_TYPES:
+            with changed(parent, key, wrong):
+                answer(copy.deepcopy(bodies))
+            error = failure(fn, FIRST[fn]["args"])
+            if error is not None:
+                refused += 1
+                assert (error.kind, error.function) == (ApiErrorKind.UPSTREAM, fn), key
+                assert RUN.misshapen(shape(error), set()) is None, key
     assert refused
 
 
@@ -146,25 +164,18 @@ def test_a_bad_value_names_the_function_the_field_and_a_rule(
 ) -> None:
     """A refused argument is an error with the five fields, before any request (C-ERR-3)."""
     for name, parent, key in arguments(fn):
-        absent = object()
-        kept = parent[key] if isinstance(key, int) else parent.get(key, absent)
         for bad in BAD_VALUES:
-            parent[key] = bad
             clients = answer(bodies_of(FIRST[fn]))
-            error = failure(fn, FIRST[fn]["args"])
+            with changed(parent, key, bad):
+                error = failure(fn, FIRST[fn]["args"])
             if error is not None and error.kind is not ApiErrorKind.UPSTREAM:
                 assert error.kind in REFUSED, (name, bad)
                 assert error.function == fn, (name, bad)
                 # Only an invalid_argument must name its field (C-ERR-3).
                 assert error.field in {name, None}, (name, bad)
-                assert RUN.misshapen({"kind": error.kind, **shape(error)}, {name}) is None, (
-                    name,
-                    bad,
-                )
+                checked = {"kind": error.kind, **shape(error)}
+                assert RUN.misshapen(checked, {name}) is None, (name, bad)
                 assert not clients, (name, bad)
-        parent[key] = kept
-        if kept is absent:
-            del parent[key]
 
 
 @PARAMS
@@ -185,3 +196,21 @@ def test_the_options_reach_the_request(
         assert client.base_url.startswith("https://")
     for client in asked:
         assert client == Client(fn, "http://example.test", 3, "probe/1")
+
+
+QUERIES = sorted(
+    fn for fn, case in FIRST.items() if case["args"] and isinstance(case["args"][0], dict)
+)
+
+
+@pytest.mark.parametrize("fn", QUERIES)
+def test_a_query_that_is_not_a_record_is_refused(fn: str) -> None:
+    """The record itself is an argument: another type is an invalid_argument that names it."""
+    domain, op = fn.split(".")
+    contract = json.loads((ROOT / "spec" / "domains" / domain / "contract.json").read_text())
+    name = contract["functions"][op]["params"][0]["name"]
+    for bad in NOT_RECORDS:
+        error = failure(fn, [bad])
+        assert error is not None, bad
+        got = (error.kind, error.function, error.field)
+        assert got == (ApiErrorKind.INVALID_ARGUMENT, fn, name), bad
