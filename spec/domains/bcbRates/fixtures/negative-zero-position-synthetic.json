@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosMensalPorMes?$filter=anoMes%20eq%20%272026-10%27&$top=101&$skip=100&$format=json"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=UTF-8;odata.metadata=minimal"
+      },
+      "body": "{\"@odata.context\": \"https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/$metadata#TaxasJurosMensalPorMes\", \"value\": [{\"Mes\": \"Out-2026\", \"Modalidade\": \"Financiamento imobiliário com taxas de mercado - Prefixado\", \"Posicao\": -0, \"InstituicaoFinanceira\": \"BANCO SINTETICO 101 S.A.\", \"TaxaJurosAoMes\": 1.4, \"TaxaJurosAoAno\": 18.16, \"cnpj8\": \"00000101\", \"anoMes\": \"2026-10\"}]}"
+    }
+  }
+]

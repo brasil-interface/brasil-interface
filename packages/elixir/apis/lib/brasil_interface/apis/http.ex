@@ -152,11 +152,41 @@ defmodule BrasilInterface.Apis.Http do
     error in Error -> {:error, error}
   end
 
-  @doc "The JSON of a reply body, or nil when it is not JSON: no reply shape accepts nil. `keep_numbers` reads each number as its text (brasilApi.R18)."
-  @spec json(String.t(), boolean()) :: term()
-  def json(text, keep_numbers \\ false) do
-    decoders = if keep_numbers, do: [integer: &number_text/1, float: &number_text/1], else: []
+  @doc "The JSON of a reply body, or nil when it is not JSON: no reply shape accepts nil. `keep_numbers` true reads each number as its text (brasilApi.R18), and `:signed` reads a whole `-0` as the float -0.0, so a reader of whole numbers refuses it (bndes.R4, camara.R5)."
+  @spec json(String.t(), boolean() | :signed) :: term()
+  def json(text, keep_numbers \\ false)
 
+  def json(text, true),
+    do: decode(signed(text), integer: &number_text/1, float: &number_text/1)
+
+  def json(text, :signed), do: decode(signed(text), [])
+  def json(text, false), do: decode(text, [])
+
+  # The decoder reads a whole -0 as 0 and drops its sign, so it is written -0.0 first. It is a scan and not a regex,
+  # because a regex gives up on a very long string. Only a -0 outside a string that is a full number changes.
+  defp signed(text) do
+    if String.contains?(text, "-0"), do: outside(text, <<>>), else: text
+  end
+
+  defp outside(<<e, "-0", rest::binary>>, acc) when e in ~c"eE",
+    do: outside(rest, <<acc::binary, e, "-0">>)
+
+  # `next` is read again, because it may be the e of -0e-0.
+  defp outside(<<"-0", next, _after::binary>> = <<"-0", rest::binary>>, acc)
+       when next in ~c"0123456789.eE",
+       do: outside(rest, <<acc::binary, "-0">>)
+
+  defp outside(<<"-0", rest::binary>>, acc), do: outside(rest, <<acc::binary, "-0.0">>)
+  defp outside(<<?", rest::binary>>, acc), do: inside(rest, <<acc::binary, ?">>)
+  defp outside(<<byte, rest::binary>>, acc), do: outside(rest, <<acc::binary, byte>>)
+  defp outside(<<>>, acc), do: acc
+
+  defp inside(<<?\\, byte, rest::binary>>, acc), do: inside(rest, <<acc::binary, ?\\, byte>>)
+  defp inside(<<?", rest::binary>>, acc), do: outside(rest, <<acc::binary, ?">>)
+  defp inside(<<byte, rest::binary>>, acc), do: inside(rest, <<acc::binary, byte>>)
+  defp inside(<<>>, acc), do: acc
+
+  defp decode(text, decoders) do
     case JSON.decode(text, nil, decoders) do
       {value, _acc, ""} -> value
       _not_json -> nil
@@ -216,7 +246,7 @@ defmodule BrasilInterface.Apis.Http do
   defp outcome({:error, error}, _client, _path, _refusal, _attempt), do: {:error, error}
 
   @doc "The JSON of a 2xx reply. A 404 is not_found under `not_found_rule`. `keep_numbers` reads each number as its text (see json/2)."
-  @spec get_json(map(), String.t(), refusal(), boolean(), String.t()) ::
+  @spec get_json(map(), String.t(), refusal(), boolean() | :signed, String.t()) ::
           {:ok, term()} | {:error, Error.t()}
   def get_json(client, path, refusal \\ nil, keep_numbers \\ false, not_found_rule \\ "C-ERR-2") do
     with {:ok, reply} <- get(client, path, refusal) do

@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261202&codigoModalidadeContratacao=6&pagina=1&tamanhoPagina=10"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"data\": [{\"numeroControlePNCP\": \"11222333000181-1-000010/2026\", \"numeroCompra\": \"PE-010\", \"anoCompra\": -0, \"processo\": \"PROC-010/2026\", \"situacaoCompraNome\": \"Divulgada no PNCP\", \"orgaoEntidade\": {\"cnpj\": \"11222333000181\", \"razaoSocial\": \"PREFEITURA EXEMPLO\"}, \"unidadeOrgao\": {\"municipioNome\": \"Vila Exemplo\", \"nomeUnidade\": \"SECRETARIA EXEMPLO\", \"ufSigla\": \"SP\"}, \"modalidadeId\": 6, \"modalidadeNome\": \"Pregão - Eletrônico\", \"objetoCompra\": \"Serviços de limpeza.\", \"valorTotalEstimado\": 50000.25, \"dataPublicacaoPncp\": \"2026-12-01T10:00:00\"}], \"empty\": false, \"numeroPagina\": 1, \"totalPaginas\": 4}"
+    }
+  }
+]

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Any, Final
 
 from brasil_interface_apis import (
+    _registry_aneel,
     _registry_bcb_focus,
     _registry_bcb_ptax,
     _registry_bcb_rates,
@@ -37,6 +38,7 @@ class Entry:
 
 
 REGISTRY: Final[Mapping[str, Entry]] = {
+    **{k: Entry(*v) for k, v in _registry_aneel.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_bcb_focus.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_bcb_ptax.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_bcb_rates.ENTRIES.items()},

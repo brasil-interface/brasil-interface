@@ -7,7 +7,7 @@ export const entries: Readonly<Record<string, Entry>> = {
   "bndes.searchDatasets": {
     params: 1,
     options: ["baseUrl", "timeout", "userAgent"],
-    call: (a, o) => bndes.searchDatasets(a[0] as bndes.DatasetSearchQuery, o as ClientOptions),
+    call: (a, o) => bndes.searchDatasets(a[0] as bndes.BndesDatasetSearchQuery, o as ClientOptions),
   },
   "bndes.getDataset": {
     params: 1,

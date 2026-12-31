@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://dadosabertos.bndes.gov.br/api/3/action/package_search?q=termo%20inexistente&rows=20&start=0"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=utf-8"
+      },
+      "body": "{\"help\": \"https://dadosabertos.bndes.gov.br/api/3/action/help_show?name=package_search\", \"success\": true, \"result\": {\"count\": -0, \"facets\": {}, \"results\": []}}"
+    }
+  }
+]

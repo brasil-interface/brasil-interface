@@ -8,7 +8,7 @@ class BndesTest < Minitest::Test
   include ApisSupport
 
   def test_the_page_of_a_query_may_be_left_out
-    assert_nil BrasilInterface::Bndes::DatasetSearchQuery.new(query: "x").page
+    assert_nil BrasilInterface::Bndes::BndesDatasetSearchQuery.new(query: "x").page
   end
 
   def test_non_record_query_is_invalid_argument
@@ -18,14 +18,14 @@ class BndesTest < Minitest::Test
 
   def test_bad_page_is_invalid_argument
     err = assert_raises(BrasilInterface::ApiError) do
-      BrasilInterface::Bndes.search_datasets(BrasilInterface::Bndes::DatasetSearchQuery.new(query: "a", page: 0))
+      BrasilInterface::Bndes.search_datasets(BrasilInterface::Bndes::BndesDatasetSearchQuery.new(query: "a", page: 0))
     end
     assert_equal [:invalid_argument, "page", "bndes.R1"], [err.kind, err.field, err.rule]
   end
 
   def test_invalid_utf8_query_is_invalid_argument
     err = assert_raises(BrasilInterface::ApiError) do
-      BrasilInterface::Bndes.search_datasets(BrasilInterface::Bndes::DatasetSearchQuery.new(query: "\xff", page: nil))
+      BrasilInterface::Bndes.search_datasets(BrasilInterface::Bndes::BndesDatasetSearchQuery.new(query: "\xff", page: nil))
     end
     assert_equal [:invalid_argument, "query", "bndes.R1"], [err.kind, err.field, err.rule]
   end
@@ -47,7 +47,7 @@ class BndesTest < Minitest::Test
     bad_bodies.each do |body|
       with_reply(ok(body)) do
         err = assert_raises(BrasilInterface::ApiError) do
-          BrasilInterface::Bndes.search_datasets(BrasilInterface::Bndes::DatasetSearchQuery.new(query: "a", page: nil))
+          BrasilInterface::Bndes.search_datasets(BrasilInterface::Bndes::BndesDatasetSearchQuery.new(query: "a", page: nil))
         end
         assert_equal :upstream, err.kind
       end

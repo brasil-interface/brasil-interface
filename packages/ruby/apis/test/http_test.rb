@@ -126,6 +126,19 @@ class ApisHttpTest < Minitest::Test
     assert_equal 30, Http.retry_after(later.strftime("%a, %d %b %Y %H:%M:%S GMT"), now)
   end
 
+  def test_signed_json_of_keeps_the_sign_of_zero
+    escapes = "\\n" * 524_288
+    values = Http.signed_json_of(%([-0,0,-5,-0.5," -0,","é#{escapes}",-0]))
+
+    assert_equal [-0.0, 0, -5, -0.5, " -0,"], values.first(5)
+    assert_equal [Float, Float], [values.first.class, values.last.class]
+  end
+
+  def test_signed_json_of_leaves_an_exponent_and_a_bad_number
+    assert_equal [1.0, 1.0], Http.signed_json_of("[1e-0,1E-0]")
+    assert_equal [nil] * 4, ["[1-0]", "[-01]", "[-00]", "[1-0"].map { |bad| Http.signed_json_of(bad) }
+  end
+
   def test_numbers_as_text_wraps_each_number_and_takes_an_unclosed_string_whole
     assert_equal '[{"k":"1.5"},"a\\"1"]', Http.numbers_as_text('[1.5,"a\\"1"]', "k")
     unclosed = '"' + ('\\"' * 100_000)

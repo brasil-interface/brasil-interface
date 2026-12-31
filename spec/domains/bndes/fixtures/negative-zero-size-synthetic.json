@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://dadosabertos.bndes.gov.br/api/3/action/package_show?id=exemplo-infraestrutura-sintetica"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=utf-8"
+      },
+      "body": "{\"help\": \"https://dadosabertos.bndes.gov.br/api/3/action/help_show?name=package_show\", \"success\": true, \"result\": {\"id\": \"00000000-0000-4000-8000-000000000001\", \"name\": \"exemplo-infraestrutura-sintetica\", \"title\": \"Exemplo de Infraestrutura Sintetica\", \"notes\": \"Conjunto sintetico para testes de catalogo.\", \"url\": \"https://dadosabertos.bndes.gov.br/dataset/exemplo-infraestrutura-sintetica\", \"organization\": {\"title\": \"BNDES\"}, \"license_title\": \"ODbL (exemplo)\", \"metadata_modified\": \"2026-12-01T12:00:00.000000\", \"tags\": [{\"name\": \"Infraestrutura\"}, {\"name\": \"Exemplo\"}], \"resources\": [{\"id\": \"00000000-0000-4000-8000-000000000101\", \"name\": \"Arquivo CSV sintetico\", \"format\": \"CSV\", \"url\": \"https://dadosabertos.bndes.gov.br/dataset/exemplo/resource/r1/download/dados.csv\", \"description\": \"Descricao sintetica do recurso.\", \"size\": -0, \"last_modified\": \"2026-12-01T10:00:00.000000\"}, {\"id\": \"00000000-0000-4000-8000-000000000102\", \"name\": \"Arquivo sem link nem tamanho\", \"format\": \"ZIP\", \"url\": \"\", \"description\": null, \"size\": null, \"last_modified\": null}]}}"
+    }
+  }
+]

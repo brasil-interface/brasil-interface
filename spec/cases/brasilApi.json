@@ -2153,6 +2153,39 @@
    ]
   },
   {
+   "id": "brasilApi.rates.0003",
+   "fn": "brasilApi.rates",
+   "args": [],
+   "options": {},
+   "expect": {
+    "returns": [
+     {
+      "name": "CDI",
+      "value": "13.65"
+     },
+     {
+      "name": "IPCA",
+      "value": "4.82"
+     },
+     {
+      "name": "Selic",
+      "value": "-0"
+     }
+    ]
+   },
+   "rules": [
+    "brasilApi.R18"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "brasilApi.R18"
+   },
+   "fixture": "negative-zero-value-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
    "id": "brasilApi.registroBrAvailability.0001",
    "fn": "brasilApi.registroBrAvailability",
    "args": [

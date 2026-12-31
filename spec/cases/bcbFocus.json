@@ -419,6 +419,143 @@
    "tags": [
     "network"
    ]
+  },
+  {
+   "id": "bcbFocus.getExpectations.0016",
+   "fn": "bcbFocus.getExpectations",
+   "args": [
+    "IPCA"
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "bcbFocus.R3"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "bcbFocus.R3"
+   },
+   "fixture": "negative-zero-base-count-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "bcbFocus.getExpectations.0017",
+   "fn": "bcbFocus.getExpectations",
+   "args": [
+    "IPCA"
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "bcbFocus.R3"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "bcbFocus.R3"
+   },
+   "fixture": "negative-zero-respondents-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "bcbFocus.getExpectations.0018",
+   "fn": "bcbFocus.getExpectations",
+   "args": [
+    "IPCA"
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "bcbFocus.R3"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "bcbFocus.R3"
+   },
+   "fixture": "huge-base-count-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "bcbFocus.getExpectations.0019",
+   "fn": "bcbFocus.getExpectations",
+   "args": [
+    "IPCA"
+   ],
+   "options": {},
+   "expect": {
+    "returns": [
+     {
+      "indicator": "IPCA",
+      "detail": null,
+      "surveyDate": "2026-12-18",
+      "referenceYear": "2030",
+      "mean": "-0",
+      "median": "3.95",
+      "standardDeviation": "0.5804",
+      "min": "3",
+      "max": "6.78",
+      "respondents": 118,
+      "baseCount": 0
+     },
+     {
+      "indicator": "IPCA",
+      "detail": null,
+      "surveyDate": "2026-12-18",
+      "referenceYear": "2030",
+      "mean": "3.8392",
+      "median": "3.9",
+      "standardDeviation": "0.4966",
+      "min": "3",
+      "max": "5",
+      "respondents": 78,
+      "baseCount": 1
+     },
+     {
+      "indicator": "IPCA",
+      "detail": null,
+      "surveyDate": "2026-12-18",
+      "referenceYear": "2029",
+      "mean": "3.9322",
+      "median": "4",
+      "standardDeviation": "0.5178",
+      "min": "3",
+      "max": "6.05",
+      "respondents": 123,
+      "baseCount": 0
+     }
+    ]
+   },
+   "rules": [
+    "bcbFocus.R3"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "bcbFocus.R3"
+   },
+   "fixture": "negative-zero-mean-synthetic",
+   "tags": [
+    "network"
+   ]
   }
  ]
 }

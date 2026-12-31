@@ -116,8 +116,8 @@
     {
       "id": "camara.R5",
       "text": {
-        "pt-BR": "`listDeputies` lê `dados` (lista) e mapeia cada item para `DeputySummary`: `id` (`id`, inteiro >= 1), `name` (`nome`), `party` (`siglaPartido`), `uf` (`siglaUf`), `legislature` (`idLegislatura`, inteiro >= 0), `photo` (`urlFoto`, texto ou none) e `email` (`email`, texto ou none). Mantém a ordem do serviço. Lista vazia dá `[]` (C-NULL-2). Chave ausente ou tipo errado gera `upstream`.",
-        "en": "`listDeputies` reads `dados` (list) and maps each item to `DeputySummary`: `id` (`id`, integer >= 1), `name` (`nome`), `party` (`siglaPartido`), `uf` (`siglaUf`), `legislature` (`idLegislatura`, integer >= 0), `photo` (`urlFoto`, text or none) and `email` (`email`, text or none). Keeps service order. Empty list gives `[]` (C-NULL-2). Missing key or wrong type raises `upstream`."
+        "pt-BR": "`listDeputies` lê `dados` (lista) e mapeia cada item para `DeputySummary`: `id` (`id`, inteiro >= 1), `name` (`nome`), `party` (`siglaPartido`), `uf` (`siglaUf`), `legislature` (`idLegislatura`, inteiro >= 0), `photo` (`urlFoto`, texto ou none) e `email` (`email`, texto ou none). Mantém a ordem do serviço. Lista vazia dá `[]` (C-NULL-2). Chave ausente ou tipo errado gera `upstream`. Campo inteiro que chega como `-0` gera `upstream`.",
+        "en": "`listDeputies` reads `dados` (list) and maps each item to `DeputySummary`: `id` (`id`, integer >= 1), `name` (`nome`), `party` (`siglaPartido`), `uf` (`siglaUf`), `legislature` (`idLegislatura`, integer >= 0), `photo` (`urlFoto`, text or none) and `email` (`email`, text or none). Keeps service order. Empty list gives `[]` (C-NULL-2). Missing key or wrong type raises `upstream`. A whole-number field that arrives as `-0` raises `upstream`."
       },
       "provenance": "consensus",
       "sources": [
@@ -131,8 +131,8 @@
     {
       "id": "camara.R6",
       "text": {
-        "pt-BR": "`getDeputy` lê `dados` (objeto) e mapeia para `Deputy`: `id`, `name` (`ultimoStatus.nome`), `civilName` (`nomeCivil`), `party` (`ultimoStatus.siglaPartido`), `uf` (`ultimoStatus.siglaUf`), `legislature` (`ultimoStatus.idLegislatura`), `status` (`ultimoStatus.situacao`, opcional), `email` (`ultimoStatus.email`, ou `ultimoStatus.gabinete.email` quando `ultimoStatus.email` é `null` e `gabinete` é objeto; opcional), `photo` (`ultimoStatus.urlFoto`, opcional), `education` (`escolaridade`, opcional), `birthUf` (`ufNascimento`, opcional), `birthCity` (`municipioNascimento`, opcional) e `website` (`urlWebsite`, opcional). `cpf` e `dataNascimento` são omitidos (DEC-501). Chave ausente ou tipo errado gera `upstream`.",
-        "en": "`getDeputy` reads `dados` (object) and maps to `Deputy`: `id`, `name` (`ultimoStatus.nome`), `civilName` (`nomeCivil`), `party` (`ultimoStatus.siglaPartido`), `uf` (`ultimoStatus.siglaUf`), `legislature` (`ultimoStatus.idLegislatura`), `status` (`ultimoStatus.situacao`, optional), `email` (`ultimoStatus.email`, or `ultimoStatus.gabinete.email` when `ultimoStatus.email` is `null` and `gabinete` is an object; optional), `photo` (`ultimoStatus.urlFoto`, optional), `education` (`escolaridade`, optional), `birthUf` (`ufNascimento`, optional), `birthCity` (`municipioNascimento`, optional) and `website` (`urlWebsite`, optional). `cpf` and `dataNascimento` are omitted (DEC-501). Missing key or wrong type raises `upstream`."
+        "pt-BR": "`getDeputy` lê `dados` (objeto) e mapeia para `Deputy`: `id`, `name` (`ultimoStatus.nome`), `civilName` (`nomeCivil`), `party` (`ultimoStatus.siglaPartido`), `uf` (`ultimoStatus.siglaUf`), `legislature` (`ultimoStatus.idLegislatura`), `status` (`ultimoStatus.situacao`, opcional), `email` (`ultimoStatus.email`, ou `ultimoStatus.gabinete.email` quando `ultimoStatus.email` é `null` e `gabinete` é objeto; opcional), `photo` (`ultimoStatus.urlFoto`, opcional), `education` (`escolaridade`, opcional), `birthUf` (`ufNascimento`, opcional), `birthCity` (`municipioNascimento`, opcional) e `website` (`urlWebsite`, opcional). `cpf` e `dataNascimento` são omitidos (DEC-501). Chave ausente ou tipo errado gera `upstream`. Campo inteiro que chega como `-0` gera `upstream`.",
+        "en": "`getDeputy` reads `dados` (object) and maps to `Deputy`: `id`, `name` (`ultimoStatus.nome`), `civilName` (`nomeCivil`), `party` (`ultimoStatus.siglaPartido`), `uf` (`ultimoStatus.siglaUf`), `legislature` (`ultimoStatus.idLegislatura`), `status` (`ultimoStatus.situacao`, optional), `email` (`ultimoStatus.email`, or `ultimoStatus.gabinete.email` when `ultimoStatus.email` is `null` and `gabinete` is an object; optional), `photo` (`ultimoStatus.urlFoto`, optional), `education` (`escolaridade`, optional), `birthUf` (`ufNascimento`, optional), `birthCity` (`municipioNascimento`, optional) and `website` (`urlWebsite`, optional). `cpf` and `dataNascimento` are omitted (DEC-501). Missing key or wrong type raises `upstream`. A whole-number field that arrives as `-0` raises `upstream`."
       },
       "provenance": "consensus",
       "sources": [
@@ -146,8 +146,8 @@
     {
       "id": "camara.R7",
       "text": {
-        "pt-BR": "`listBills` devolve `BillPage`: `items` (de `dados`, lista de `BillSummary`, mantendo a ordem do serviço; lista vazia dá `[]`, C-NULL-2) e `hasMore` (`true` se `links` contiver objeto com `rel == \"next\"`, senão `false`; não busca as próximas páginas). `BillSummary` tem `id` (>= 1), `billType` (`siglaTipo`), `typeCode` (`codTipo`, >= 0), `number` (`numero`, >= 0), `year` (`ano`, >= 0), `summary` (`ementa`) e `presentedAt` (`dataApresentacao`, opcional). `getBill` lê `dados` (objeto) e mapeia os mesmos campos mais `typeDescription` (`descricaoTipo`, opcional), `detailedSummary` (`ementaDetalhada`, opcional), `keywords` (`keywords`, opcional), `status` (`statusProposicao.descricaoSituacao` se `statusProposicao` for objeto, senão none), `statusBody` (`statusProposicao.siglaOrgao` se `statusProposicao` for objeto, senão none) e `fullText` (`urlInteiroTeor`, opcional). Chave ausente ou tipo errado (inclusive `links` ou `rel`) gera `upstream`.",
-        "en": "`listBills` returns `BillPage`: `items` (from `dados`, list of `BillSummary`, keeping service order; empty list gives `[]`, C-NULL-2) and `hasMore` (`true` if `links` contains an object with `rel == \"next\"`, else `false`; does not auto-fetch subsequent pages). `BillSummary` has `id` (>= 1), `billType` (`siglaTipo`), `typeCode` (`codTipo`, >= 0), `number` (`numero`, >= 0), `year` (`ano`, >= 0), `summary` (`ementa`) and `presentedAt` (`dataApresentacao`, optional). `getBill` reads `dados` (object) and maps the same fields plus `typeDescription` (`descricaoTipo`, optional), `detailedSummary` (`ementaDetalhada`, optional), `keywords` (`keywords`, optional), `status` (`statusProposicao.descricaoSituacao` if `statusProposicao` is an object, else none), `statusBody` (`statusProposicao.siglaOrgao` if `statusProposicao` is an object, else none) and `fullText` (`urlInteiroTeor`, optional). Missing key or wrong type (including `links` or `rel`) raises `upstream`."
+        "pt-BR": "`listBills` devolve `BillPage`: `items` (de `dados`, lista de `BillSummary`, mantendo a ordem do serviço; lista vazia dá `[]`, C-NULL-2) e `hasMore` (`true` se `links` contiver objeto com `rel == \"next\"`, senão `false`; não busca as próximas páginas). `BillSummary` tem `id` (>= 1), `billType` (`siglaTipo`), `typeCode` (`codTipo`, >= 0), `number` (`numero`, >= 0), `year` (`ano`, >= 0), `summary` (`ementa`) e `presentedAt` (`dataApresentacao`, opcional). `getBill` lê `dados` (objeto) e mapeia os mesmos campos mais `typeDescription` (`descricaoTipo`, opcional), `detailedSummary` (`ementaDetalhada`, opcional), `keywords` (`keywords`, opcional), `status` (`statusProposicao.descricaoSituacao` se `statusProposicao` for objeto, senão none), `statusBody` (`statusProposicao.siglaOrgao` se `statusProposicao` for objeto, senão none) e `fullText` (`urlInteiroTeor`, opcional). Chave ausente ou tipo errado (inclusive `links` ou `rel`) gera `upstream`. Campo inteiro que chega como `-0` gera `upstream`.",
+        "en": "`listBills` returns `BillPage`: `items` (from `dados`, list of `BillSummary`, keeping service order; empty list gives `[]`, C-NULL-2) and `hasMore` (`true` if `links` contains an object with `rel == \"next\"`, else `false`; does not auto-fetch subsequent pages). `BillSummary` has `id` (>= 1), `billType` (`siglaTipo`), `typeCode` (`codTipo`, >= 0), `number` (`numero`, >= 0), `year` (`ano`, >= 0), `summary` (`ementa`) and `presentedAt` (`dataApresentacao`, optional). `getBill` reads `dados` (object) and maps the same fields plus `typeDescription` (`descricaoTipo`, optional), `detailedSummary` (`ementaDetalhada`, optional), `keywords` (`keywords`, optional), `status` (`statusProposicao.descricaoSituacao` if `statusProposicao` is an object, else none), `statusBody` (`statusProposicao.siglaOrgao` if `statusProposicao` is an object, else none) and `fullText` (`urlInteiroTeor`, optional). Missing key or wrong type (including `links` or `rel`) raises `upstream`. A whole-number field that arrives as `-0` raises `upstream`."
       },
       "provenance": "consensus",
       "sources": [
@@ -760,6 +760,31 @@
       ]
     },
     {
+      "id": "camara.listDeputies.0006",
+      "fn": "camara.listDeputies",
+      "args": [
+        "RR"
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R5"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "camara.R5"
+      },
+      "fixture": "negative-zero-legislature-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
       "id": "camara.getDeputy.0001",
       "fn": "camara.getDeputy",
       "args": [
@@ -903,6 +928,31 @@
       },
       "fixture": "sem-requisicao",
       "tags": []
+    },
+    {
+      "id": "camara.getDeputy.0006",
+      "fn": "camara.getDeputy",
+      "args": [
+        204554
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "camara.R6"
+      },
+      "fixture": "negative-zero-deputy-legislature-synthetic",
+      "tags": [
+        "network"
+      ]
     },
     {
       "id": "camara.listBills.0001",
@@ -1670,6 +1720,31 @@
       },
       "fixture": "sem-requisicao",
       "tags": []
+    },
+    {
+      "id": "camara.getBill.0004",
+      "fn": "camara.getBill",
+      "args": [
+        2196833
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "camara.R7"
+      },
+      "fixture": "negative-zero-bill-year-synthetic",
+      "tags": [
+        "network"
+      ]
     },
     {
       "id": "camara.listBills.0011",
@@ -2688,6 +2763,60 @@
         "kind": "convention",
         "rule": "camara.R3"
       }
+    },
+    {
+      "id": "camara.listBills.0016",
+      "fn": "camara.listBills",
+      "args": [
+        "PEC",
+        2023,
+        1
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "camara.R7"
+      },
+      "fixture": "negative-zero-bill-number-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "camara.listBills.0017",
+      "fn": "camara.listBills",
+      "args": [
+        "PEC",
+        2023,
+        1
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "camara.R7"
+      },
+      "fixture": "leading-zero-number-synthetic",
+      "tags": [
+        "network"
+      ]
     }
   ]
 }

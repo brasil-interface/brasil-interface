@@ -51,7 +51,7 @@ def count_or_none(row: dict[str, Any], name: str, *, required: bool) -> int | No
     if v is None and not required:
         return None
     text = decimal_text(v)  # 118.0 is 118; an exponent, a fraction or a non-number is upstream
-    if not is_digits(text) or int(text) > WHOLE_MAX:
+    if not is_digits(text) or len(text) > len(str(WHOLE_MAX)) or int(text) > WHOLE_MAX:
         raise RefError(kind="upstream")
     return int(text)
 

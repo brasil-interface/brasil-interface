@@ -15,7 +15,7 @@ const Map<String, List<String>> bndesParams = {
   'bndes.searchDatasets': ['query'],
 };
 
-Map<String, Object?> _jsonDatasetSummary(bndes.DatasetSummary r) => {
+Map<String, Object?> _jsonBndesDatasetSummary(bndes.BndesDatasetSummary r) => {
   'id': r.id,
   'name': r.name,
   'title': r.title,
@@ -26,22 +26,23 @@ Map<String, Object?> _jsonDatasetSummary(bndes.DatasetSummary r) => {
   'resourceCount': r.resourceCount,
 };
 
-Map<String, Object?> _jsonDatasetPage(bndes.DatasetPage r) => {
-  'items': [for (final r in r.items) _jsonDatasetSummary(r)],
+Map<String, Object?> _jsonBndesDatasetPage(bndes.BndesDatasetPage r) => {
+  'items': [for (final r in r.items) _jsonBndesDatasetSummary(r)],
   'hasMore': r.hasMore,
 };
 
-Map<String, Object?> _jsonDatasetResource(bndes.DatasetResource r) => {
-  'id': r.id,
-  'name': r.name,
-  'format': r.format,
-  'resourceLink': r.resourceLink,
-  'description': r.description,
-  'size': r.size,
-  'lastModified': r.lastModified,
-};
+Map<String, Object?> _jsonBndesDatasetResource(bndes.BndesDatasetResource r) =>
+    {
+      'id': r.id,
+      'name': r.name,
+      'format': r.format,
+      'resourceLink': r.resourceLink,
+      'description': r.description,
+      'size': r.size,
+      'lastModified': r.lastModified,
+    };
 
-Map<String, Object?> _jsonDataset(bndes.Dataset r) => {
+Map<String, Object?> _jsonBndesDataset(bndes.BndesDataset r) => {
   'id': r.id,
   'name': r.name,
   'title': r.title,
@@ -51,10 +52,13 @@ Map<String, Object?> _jsonDataset(bndes.Dataset r) => {
   'licenseTitle': r.licenseTitle,
   'modifiedAt': r.modifiedAt,
   'tags': r.tags,
-  'resources': [for (final r in r.resources) _jsonDatasetResource(r)],
+  'resources': [for (final r in r.resources) _jsonBndesDatasetResource(r)],
 };
 
-bndes.DatasetSearchQuery _datasetSearchQuery(Object? value, String fn) {
+bndes.BndesDatasetSearchQuery _bndesDatasetSearchQuery(
+  Object? value,
+  String fn,
+) {
   final r = readRecord(value, fn, 'query', 'bndes.R1');
   const keys = ['page', 'query'];
   for (final key in r.keys) {
@@ -62,7 +66,7 @@ bndes.DatasetSearchQuery _datasetSearchQuery(Object? value, String fn) {
       throw badArgument(fn, key, 'C-OPT-1', 'unknown field $key');
     }
   }
-  return bndes.DatasetSearchQuery(
+  return bndes.BndesDatasetSearchQuery(
     query: readField(r, 'query', fn, 'bndes.R1'),
     page: readField(r, 'page', fn, 'bndes.R1'),
   );
@@ -74,14 +78,14 @@ final Map<String, Entry> bndesEntries = {
     final baseUrl = o.read<String?>('baseUrl', null);
     final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
-    final arg0 = _datasetSearchQuery(a[0], 'bndes.searchDatasets');
+    final arg0 = _bndesDatasetSearchQuery(a[0], 'bndes.searchDatasets');
     final result = await bndes.searchDatasets(
       arg0,
       baseUrl: baseUrl,
       timeout: timeout,
       userAgent: userAgent,
     );
-    return _jsonDatasetPage(result);
+    return _jsonBndesDatasetPage(result);
   },
   'bndes.getDataset': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
@@ -94,6 +98,6 @@ final Map<String, Entry> bndesEntries = {
       timeout: timeout,
       userAgent: userAgent,
     );
-    return result == null ? null : _jsonDataset(result);
+    return result == null ? null : _jsonBndesDataset(result);
   },
 };

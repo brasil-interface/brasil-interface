@@ -12,11 +12,11 @@
     "en": "Searches the BNDES CKAN v3 catalog and returns dataset descriptions and file links; does not return loans or financing operations. Network client (apis): no key."
   },
   "types": {
-    "DatasetSearchQuery": {
+    "BndesDatasetSearchQuery": {
       "query": "string",
       "page": "optional<int>"
     },
-    "DatasetSummary": {
+    "BndesDatasetSummary": {
       "id": "string",
       "name": "string",
       "title": "string",
@@ -26,11 +26,11 @@
       "modifiedAt": "optional<string>",
       "resourceCount": "int"
     },
-    "DatasetPage": {
-      "items": "list<DatasetSummary>",
+    "BndesDatasetPage": {
+      "items": "list<BndesDatasetSummary>",
       "hasMore": "bool"
     },
-    "DatasetResource": {
+    "BndesDatasetResource": {
       "id": "string",
       "name": "string",
       "format": "string",
@@ -39,7 +39,7 @@
       "size": "optional<int>",
       "lastModified": "optional<string>"
     },
-    "Dataset": {
+    "BndesDataset": {
       "id": "string",
       "name": "string",
       "title": "string",
@@ -49,15 +49,15 @@
       "licenseTitle": "optional<string>",
       "modifiedAt": "optional<string>",
       "tags": "list<string>",
-      "resources": "list<DatasetResource>"
+      "resources": "list<BndesDatasetResource>"
     }
   },
   "rules": [
     {
       "id": "bndes.R1",
       "text": {
-        "pt-BR": "`searchDatasets` recebe um registro `DatasetSearchQuery` (`query` e `page` opcional). Se não for um objeto, gera `invalid_argument` (campo `query`). Chave desconhecida gera `invalid_argument` (campo com o nome da chave, C-OPT-1). `query` deve ser texto válido (C-NORM-1), com no máximo 256 pontos de código antes de aparar (C-NORM-8, DEC-345), aparado (C-NORM-2) e não vazio; qualquer violação gera `invalid_argument` (campo `query`). `page` ausente ou `null` vale `1`; se informado, deve ser um número inteiro (não booleano nem fracionário) de `1` a `450359962737049` (para que `(page - 1) * 20 <= 2^53 - 1`), senão gera `invalid_argument` (campo `page`).",
-        "en": "`searchDatasets` takes a `DatasetSearchQuery` record (`query` and optional `page`). If it is not an object, it raises `invalid_argument` (field `query`). An unknown key raises `invalid_argument` (field: that key, C-OPT-1). `query` must be valid text (C-NORM-1), at most 256 code points before trimming (C-NORM-8, DEC-345), trimmed (C-NORM-2) and non-empty; any violation raises `invalid_argument` (field `query`). Absent or `null` `page` defaults to `1`; when given, it must be a whole number (not boolean or fractional) from `1` to `450359962737049` (so `(page - 1) * 20 <= 2^53 - 1`), else `invalid_argument` (field `page`)."
+        "pt-BR": "`searchDatasets` recebe um registro `BndesDatasetSearchQuery` (`query` e `page` opcional). Se não for um objeto, gera `invalid_argument` (campo `query`). Chave desconhecida gera `invalid_argument` (campo com o nome da chave, C-OPT-1). `query` deve ser texto válido (C-NORM-1), com no máximo 256 pontos de código antes de aparar (C-NORM-8, DEC-345), aparado (C-NORM-2) e não vazio; qualquer violação gera `invalid_argument` (campo `query`). `page` ausente ou `null` vale `1`; se informado, deve ser um número inteiro (não booleano nem fracionário) de `1` a `450359962737049` (para que `(page - 1) * 20 <= 2^53 - 1`), senão gera `invalid_argument` (campo `page`).",
+        "en": "`searchDatasets` takes a `BndesDatasetSearchQuery` record (`query` and optional `page`). If it is not an object, it raises `invalid_argument` (field `query`). An unknown key raises `invalid_argument` (field: that key, C-OPT-1). `query` must be valid text (C-NORM-1), at most 256 code points before trimming (C-NORM-8, DEC-345), trimmed (C-NORM-2) and non-empty; any violation raises `invalid_argument` (field `query`). Absent or `null` `page` defaults to `1`; when given, it must be a whole number (not boolean or fractional) from `1` to `450359962737049` (so `(page - 1) * 20 <= 2^53 - 1`), else `invalid_argument` (field `page`)."
       },
       "provenance": "convention",
       "sources": []
@@ -94,8 +94,8 @@
     {
       "id": "bndes.R4",
       "text": {
-        "pt-BR": "A resposta de sucesso de `package_search` é um objeto JSON com `success: true` e objeto `result` contendo `count` (inteiro de 0 a 2^53 - 1) e lista `results`. Cada item vira `DatasetSummary`: `id`, `name`, `title` (textos obrigatórios), `notes` (texto ou none), `link` (`url`, texto ou none; string vazia vira none), `organization` (`organization.title` quando `organization` é objeto com `title` texto, senão none quando `organization` é null), `modifiedAt` (`metadata_modified`, texto ou none) e `resourceCount` (`num_resources`, inteiro de 0 a 2^53 - 1). `hasMore` vale `start + len(results) < count`.",
-        "en": "A success reply from `package_search` is a JSON object with `success: true` and a `result` object holding `count` (whole number 0 to 2^53 - 1) and a `results` list. Each item becomes `DatasetSummary`: `id`, `name`, `title` (required strings), `notes` (string or none), `link` (`url`, string or none; empty string becomes none), `organization` (`organization.title` when `organization` is an object with string `title`, else none when `organization` is null), `modifiedAt` (`metadata_modified`, string or none) and `resourceCount` (`num_resources`, whole number 0 to 2^53 - 1). `hasMore` is `start + len(results) < count`."
+        "pt-BR": "A resposta de sucesso de `package_search` é um objeto JSON com `success: true` e objeto `result` contendo `count` (inteiro de 0 a 2^53 - 1) e lista `results`. Cada item vira `BndesDatasetSummary`: `id`, `name`, `title` (textos obrigatórios), `notes` (texto ou none), `link` (`url`, texto ou none; string vazia vira none), `organization` (`organization.title` quando `organization` é objeto com `title` texto, senão none quando `organization` é null), `modifiedAt` (`metadata_modified`, texto ou none) e `resourceCount` (`num_resources`, inteiro de 0 a 2^53 - 1). `hasMore` vale `start + len(results) < count`. Campo inteiro que chega como `-0` gera `upstream`.",
+        "en": "A success reply from `package_search` is a JSON object with `success: true` and a `result` object holding `count` (whole number 0 to 2^53 - 1) and a `results` list. Each item becomes `BndesDatasetSummary`: `id`, `name`, `title` (required strings), `notes` (string or none), `link` (`url`, string or none; empty string becomes none), `organization` (`organization.title` when `organization` is an object with string `title`, else none when `organization` is null), `modifiedAt` (`metadata_modified`, string or none) and `resourceCount` (`num_resources`, whole number 0 to 2^53 - 1). `hasMore` is `start + len(results) < count`. A whole-number field that arrives as `-0` raises `upstream`."
       },
       "provenance": "consensus",
       "sources": [
@@ -109,8 +109,8 @@
     {
       "id": "bndes.R5",
       "text": {
-        "pt-BR": "Em `getDataset`, HTTP 404 devolve `none` (C-NULL-1). Uma resposta de sucesso é um objeto JSON com `success: true` e objeto `result` que vira `Dataset`: `id`, `name`, `title`, `notes`, `link` (`url`, string vazia vira none), `organization` (`organization.title` ou none), `licenseTitle` (`license_title`, texto ou none), `modifiedAt` (`metadata_modified`, texto ou none), `tags` (lista dos textos `name` de cada item em `tags`) e `resources` (lista de `DatasetResource`). Cada recurso tem `id`, `name`, `format` (textos obrigatórios), `resourceLink` (`url`, texto ou none; string vazia vira none), `description` (texto ou none), `size` (inteiro 0 a 2^53 - 1 ou none) e `lastModified` (`last_modified`, texto ou none). Checagem ao vivo de 2026-12-30 (688 recursos): 1 recurso veio com `url: \"\"`, `size: null` e `last_modified: null`; maior `size` observado foi `1213482601`.",
-        "en": "In `getDataset`, HTTP 404 returns `none` (C-NULL-1). A success reply is a JSON object with `success: true` and a `result` object that becomes `Dataset`: `id`, `name`, `title`, `notes`, `link` (`url`, empty string becomes none), `organization` (`organization.title` or none), `licenseTitle` (`license_title`, string or none), `modifiedAt` (`metadata_modified`, string or none), `tags` (list of each element's string `name` from `tags`) and `resources` (list of `DatasetResource`). Each resource has `id`, `name`, `format` (required strings), `resourceLink` (`url`, string or none; empty string becomes none), `description` (string or none), `size` (whole number 0 to 2^53 - 1 or none) and `lastModified` (`last_modified`, string or none). Live check on 2026-12-30 (688 resources): 1 resource had `url: \"\"`, `size: null` and `last_modified: null`; largest `size` seen was `1213482601`."
+        "pt-BR": "Em `getDataset`, HTTP 404 devolve `none` (C-NULL-1). Uma resposta de sucesso é um objeto JSON com `success: true` e objeto `result` que vira `BndesDataset`: `id`, `name`, `title`, `notes`, `link` (`url`, string vazia vira none), `organization` (`organization.title` ou none), `licenseTitle` (`license_title`, texto ou none), `modifiedAt` (`metadata_modified`, texto ou none), `tags` (lista dos textos `name` de cada item em `tags`) e `resources` (lista de `BndesDatasetResource`). Cada recurso tem `id`, `name`, `format` (textos obrigatórios), `resourceLink` (`url`, texto ou none; string vazia vira none), `description` (texto ou none), `size` (inteiro 0 a 2^53 - 1 ou none) e `lastModified` (`last_modified`, texto ou none). Checagem ao vivo de 2026-12-30 (688 recursos): 1 recurso veio com `url: \"\"`, `size: null` e `last_modified: null`; maior `size` observado foi `1213482601`. Campo inteiro que chega como `-0` gera `upstream`.",
+        "en": "In `getDataset`, HTTP 404 returns `none` (C-NULL-1). A success reply is a JSON object with `success: true` and a `result` object that becomes `BndesDataset`: `id`, `name`, `title`, `notes`, `link` (`url`, empty string becomes none), `organization` (`organization.title` or none), `licenseTitle` (`license_title`, string or none), `modifiedAt` (`metadata_modified`, string or none), `tags` (list of each element's string `name` from `tags`) and `resources` (list of `BndesDatasetResource`). Each resource has `id`, `name`, `format` (required strings), `resourceLink` (`url`, string or none; empty string becomes none), `description` (string or none), `size` (whole number 0 to 2^53 - 1 or none) and `lastModified` (`last_modified`, string or none). Live check on 2026-12-30 (688 resources): 1 resource had `url: \"\"`, `size: null` and `last_modified: null`; largest `size` seen was `1213482601`. A whole-number field that arrives as `-0` raises `upstream`."
       },
       "provenance": "consensus",
       "sources": [
@@ -142,8 +142,8 @@
     {
       "id": "bndes.R8",
       "text": {
-        "pt-BR": "Ordem de checagem (C-SIG-12): primeiro as opções, depois o argumento (`query` ou `name`). Em `DatasetSearchQuery`, `query` é checado antes de `page`. A primeira falha decide o erro.",
-        "en": "Check order (C-SIG-12): options first, then the argument (`query` or `name`). Inside `DatasetSearchQuery`, `query` is checked before `page`. The first failure decides the error."
+        "pt-BR": "Ordem de checagem (C-SIG-12): primeiro as opções, depois o argumento (`query` ou `name`). Em `BndesDatasetSearchQuery`, `query` é checado antes de `page`. A primeira falha decide o erro.",
+        "en": "Check order (C-SIG-12): options first, then the argument (`query` or `name`). Inside `BndesDatasetSearchQuery`, `query` is checked before `page`. The first failure decides the error."
       },
       "provenance": "convention",
       "sources": []
@@ -159,7 +159,7 @@
       "params": [
         {
           "name": "query",
-          "type": "record<DatasetSearchQuery>",
+          "type": "record<BndesDatasetSearchQuery>",
           "rule": "bndes.R1"
         }
       ],
@@ -184,7 +184,7 @@
         }
       ],
       "returns": {
-        "type": "record<DatasetPage>"
+        "type": "record<BndesDatasetPage>"
       },
       "rules": [
         "bndes.R1",
@@ -214,7 +214,7 @@
       "response": {
         "noResult": "An empty `result.results` list with `hasMore: false`.",
         "fields": {
-          "items": "result.results mapped to DatasetSummary",
+          "items": "result.results mapped to BndesDatasetSummary",
           "hasMore": "start + len(result.results) < result.count"
         }
       }
@@ -252,7 +252,7 @@
         }
       ],
       "returns": {
-        "type": "optional<record<Dataset>>"
+        "type": "optional<record<BndesDataset>>"
       },
       "rules": [
         "bndes.R2",
@@ -289,7 +289,7 @@
           "licenseTitle": "result.license_title (optional)",
           "modifiedAt": "result.metadata_modified (optional)",
           "tags": "result.tags[].name",
-          "resources": "result.resources mapped to DatasetResource"
+          "resources": "result.resources mapped to BndesDatasetResource"
         }
       }
     }
@@ -736,6 +736,34 @@
       ]
     },
     {
+      "id": "bndes.searchDatasets.0016",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": "  termo inexistente  ",
+          "page": null
+        }
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "bndes.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R4"
+      },
+      "fixture": "negative-zero-count-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
       "id": "bndes.getDataset.0001",
       "fn": "bndes.getDataset",
       "args": [
@@ -1066,6 +1094,31 @@
       "fixture": "sem-requisicao",
       "tags": [
         "unknown-option"
+      ]
+    },
+    {
+      "id": "bndes.getDataset.0012",
+      "fn": "bndes.getDataset",
+      "args": [
+        "exemplo-infraestrutura-sintetica"
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "bndes.R5"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bndes.R5"
+      },
+      "fixture": "negative-zero-size-synthetic",
+      "tags": [
+        "network"
       ]
     }
   ]

@@ -25,6 +25,8 @@ func validArgs(t *testing.T) map[string][]any {
 // dataArgs is the calls of the statistics and finance services.
 func dataArgs() map[string][]any {
 	return map[string][]any{
+		"aneel.listTariffFlags":      {1},
+		"aneel.searchDatasets":       {map[string]any{keyQuery: "tarifa"}},
 		bcbSgs:                       {433, day, nextDay},
 		"bcbSgs.selic":               {day, nextDay},
 		"bcbSgs.ipca":                {day, nextDay},

@@ -54,7 +54,7 @@ module BrasilInterface
       reply = Apis::Http.get(client, path)
       raise ApiError.new(:not_found, fn, "camara.R8", "#{fn}: HTTP 404") if reply.status == 404
 
-      body = Apis::Http.json_of(reply.text)
+      body = Apis::Http.signed_json_of(reply.text)
       raise Apis::Http.mismatch(fn) unless body.is_a?(Hash) && body.key?("dados")
 
       items = Apis::Item.array_of(fn, body["dados"]).map { |raw| bill_summary_of(fn, raw) }
@@ -108,7 +108,7 @@ module BrasilInterface
     end
 
     def dados_of(fn, text)
-      body = Apis::Http.json_of(text)
+      body = Apis::Http.signed_json_of(text)
       raise Apis::Http.mismatch(fn) unless body.is_a?(Hash) && body.key?("dados")
 
       body["dados"]

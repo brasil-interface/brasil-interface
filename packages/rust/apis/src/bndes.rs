@@ -17,7 +17,7 @@ const MAX_PAGE: i64 = MAX_WHOLE / PAGE_SIZE;
 
 /// Search parameters for BNDES CKAN datasets (`bndes.R1`).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DatasetSearchQuery {
+pub struct BndesDatasetSearchQuery {
     /// Search text, non-empty after trimming, at most 256 code points before trimming.
     pub query: String,
     /// Optional 1-based page number; defaults to `1`.
@@ -26,7 +26,7 @@ pub struct DatasetSearchQuery {
 
 /// One dataset summary returned by [`search_datasets`] (`bndes.R4`).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DatasetSummary {
+pub struct BndesDatasetSummary {
     /// CKAN dataset id.
     pub id: String,
     /// CKAN dataset slug name.
@@ -47,16 +47,16 @@ pub struct DatasetSummary {
 
 /// One page of dataset search results (`bndes.R4`).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DatasetPage {
+pub struct BndesDatasetPage {
     /// Datasets on this page.
-    pub items: Vec<DatasetSummary>,
+    pub items: Vec<BndesDatasetSummary>,
     /// Whether more results follow this page.
     pub has_more: bool,
 }
 
-/// One resource inside a [`Dataset`] (`bndes.R5`).
+/// One resource inside a [`BndesDataset`] (`bndes.R5`).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DatasetResource {
+pub struct BndesDatasetResource {
     /// CKAN resource id.
     pub id: String,
     /// Resource name.
@@ -75,7 +75,7 @@ pub struct DatasetResource {
 
 /// Full dataset metadata returned by [`get_dataset`] (`bndes.R5`).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Dataset {
+pub struct BndesDataset {
     /// CKAN dataset id.
     pub id: String,
     /// CKAN dataset slug name.
@@ -95,7 +95,7 @@ pub struct Dataset {
     /// Tag names.
     pub tags: Vec<String>,
     /// Attached resources.
-    pub resources: Vec<DatasetResource>,
+    pub resources: Vec<BndesDatasetResource>,
 }
 
 #[derive(Deserialize)]
@@ -232,7 +232,7 @@ fn envelope_result(client: &Client, body: &str) -> Result<Box<RawValue>, ApiErro
 ///
 /// Returns `InvalidArgument` for invalid query or page values, `NotFound` on HTTP 404, or the
 /// standard `C-ERR-2` error kinds.
-pub fn search_datasets(query: &DatasetSearchQuery) -> Result<DatasetPage, ApiError> {
+pub fn search_datasets(query: &BndesDatasetSearchQuery) -> Result<BndesDatasetPage, ApiError> {
     search_datasets_with(query, ClientOptions::default())
 }
 
@@ -242,9 +242,9 @@ pub fn search_datasets(query: &DatasetSearchQuery) -> Result<DatasetPage, ApiErr
 ///
 /// As [`search_datasets`], plus `InvalidArgument` for bad options.
 pub fn search_datasets_with(
-    query: &DatasetSearchQuery,
+    query: &BndesDatasetSearchQuery,
     options: ClientOptions,
-) -> Result<DatasetPage, ApiError> {
+) -> Result<BndesDatasetPage, ApiError> {
     let client = Client::new(FN_SEARCH, BASE_URL, options)?;
     let text = clean_text(FN_SEARCH, "query", "bndes.R1", &query.query)?;
     let page = query.page.unwrap_or(1);
@@ -268,7 +268,7 @@ pub fn search_datasets_with(
     let count = whole_non_neg(&client, &parsed.count)?;
     let mut items = Vec::with_capacity(parsed.results.len());
     for row in parsed.results {
-        items.push(DatasetSummary {
+        items.push(BndesDatasetSummary {
             id: row.id,
             name: row.name,
             title: row.title,
@@ -280,7 +280,7 @@ pub fn search_datasets_with(
         });
     }
     let len = i64::try_from(items.len()).unwrap_or(i64::MAX);
-    Ok(DatasetPage {
+    Ok(BndesDatasetPage {
         items,
         has_more: start + len < count,
     })
@@ -291,7 +291,7 @@ pub fn search_datasets_with(
 /// # Errors
 ///
 /// Returns `InvalidArgument` for an empty or over-cap `name`, or standard `C-ERR-2` error kinds.
-pub fn get_dataset(name: &str) -> Result<Option<Dataset>, ApiError> {
+pub fn get_dataset(name: &str) -> Result<Option<BndesDataset>, ApiError> {
     get_dataset_with(name, ClientOptions::default())
 }
 
@@ -300,7 +300,10 @@ pub fn get_dataset(name: &str) -> Result<Option<Dataset>, ApiError> {
 /// # Errors
 ///
 /// As [`get_dataset`], plus `InvalidArgument` for bad options.
-pub fn get_dataset_with(name: &str, options: ClientOptions) -> Result<Option<Dataset>, ApiError> {
+pub fn get_dataset_with(
+    name: &str,
+    options: ClientOptions,
+) -> Result<Option<BndesDataset>, ApiError> {
     let client = Client::new(FN_GET, BASE_URL, options)?;
     let cleaned = clean_text(FN_GET, "name", "bndes.R2", name)?;
     let path = format!("/api/3/action/package_show?id={}", encode_value(cleaned));
@@ -313,7 +316,7 @@ pub fn get_dataset_with(name: &str, options: ClientOptions) -> Result<Option<Dat
     let tags = raw.tags.into_iter().map(|t| t.name).collect();
     let mut resources = Vec::with_capacity(raw.resources.len());
     for res in raw.resources {
-        resources.push(DatasetResource {
+        resources.push(BndesDatasetResource {
             id: res.id,
             name: res.name,
             format: res.format,
@@ -323,7 +326,7 @@ pub fn get_dataset_with(name: &str, options: ClientOptions) -> Result<Option<Dat
             last_modified: opt_str(&client, &res.last_modified, false)?,
         });
     }
-    Ok(Some(Dataset {
+    Ok(Some(BndesDataset {
         id: raw.id,
         name: raw.name,
         title: raw.title,

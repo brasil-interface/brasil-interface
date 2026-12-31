@@ -69,6 +69,7 @@ def test_the_recorded_requests_get_their_replies_and_an_empty_verdict(
     """A JSON body is sent as JSON and a text body as is. The server logs nothing."""
     status, headers, body = get(running, "/s1/demo/two/a?x=1/2")
     assert (status, headers["x-kind"], json.loads(body)) == (200, "json", [{"name": "Pará"}])
+    assert headers["connection"] == "close"  # else a client may reuse the dead connection for its next POST
     assert get(running, "/s1/demo/two/b")[::2] == (503, "busy")
     assert get(running, "/_check/s1/demo/two")[::2] == (200, "")
     assert capsys.readouterr().err == ""

@@ -6,10 +6,10 @@ using System.Text.Json;
 namespace BrasilInterface.Apis;
 
 /// <summary>Search parameters for BNDES CKAN datasets (bndes.R1).</summary>
-public sealed record DatasetSearchQuery(string Query, long? Page = null);
+public sealed record BndesDatasetSearchQuery(string Query, long? Page = null);
 
-/// <summary>One dataset summary returned by <see cref="Bndes.SearchDatasetsAsync(DatasetSearchQuery)"/> (bndes.R4).</summary>
-public sealed record DatasetSummary(
+/// <summary>One dataset summary returned by <see cref="Bndes.SearchDatasetsAsync(BndesDatasetSearchQuery)"/> (bndes.R4).</summary>
+public sealed record BndesDatasetSummary(
     string Id,
     string Name,
     string Title,
@@ -20,10 +20,10 @@ public sealed record DatasetSummary(
     long ResourceCount);
 
 /// <summary>One page of dataset search results (bndes.R4).</summary>
-public sealed record DatasetPage(IReadOnlyList<DatasetSummary> Items, bool HasMore);
+public sealed record BndesDatasetPage(IReadOnlyList<BndesDatasetSummary> Items, bool HasMore);
 
-/// <summary>One resource inside a <see cref="Dataset"/> (bndes.R5).</summary>
-public sealed record DatasetResource(
+/// <summary>One resource inside a <see cref="BndesDataset"/> (bndes.R5).</summary>
+public sealed record BndesDatasetResource(
     string Id,
     string Name,
     string Format,
@@ -33,7 +33,7 @@ public sealed record DatasetResource(
     string? LastModified);
 
 /// <summary>Full dataset metadata returned by <see cref="Bndes.GetDatasetAsync(string?)"/> (bndes.R5).</summary>
-public sealed record Dataset(
+public sealed record BndesDataset(
     string Id,
     string Name,
     string Title,
@@ -43,7 +43,7 @@ public sealed record Dataset(
     string? LicenseTitle,
     string? ModifiedAt,
     IReadOnlyList<string> Tags,
-    IReadOnlyList<DatasetResource> Resources);
+    IReadOnlyList<BndesDatasetResource> Resources);
 
 /// <summary>BNDES Dados Abertos CKAN v3 catalog client (bndes.R1 to R8).</summary>
 public static class Bndes
@@ -56,23 +56,23 @@ public static class Bndes
     private const long MaxPage = MaxWhole / PageSize;
 
     /// <summary>Search public datasets in the BNDES CKAN v3 catalog with default options.</summary>
-    public static Task<DatasetPage> SearchDatasetsAsync(DatasetSearchQuery? query) =>
+    public static Task<BndesDatasetPage> SearchDatasetsAsync(BndesDatasetSearchQuery? query) =>
         SearchDatasetsAsync(query, null);
 
     /// <summary>Search public datasets in the BNDES CKAN v3 catalog (20 per page).</summary>
-    public static Task<DatasetPage> SearchDatasetsAsync(DatasetSearchQuery? query, ClientOptions? options) =>
+    public static Task<BndesDatasetPage> SearchDatasetsAsync(BndesDatasetSearchQuery? query, ClientOptions? options) =>
         SearchDatasetsAsync(query, options, Http.Shared);
 
     /// <summary>Search public datasets with default options, until cancelled.</summary>
-    public static Task<DatasetPage> SearchDatasetsAsync(DatasetSearchQuery? query, CancellationToken cancellationToken = default) =>
+    public static Task<BndesDatasetPage> SearchDatasetsAsync(BndesDatasetSearchQuery? query, CancellationToken cancellationToken = default) =>
         SearchDatasetsAsync(query, null, cancellationToken);
 
     /// <summary>Search public datasets until cancelled.</summary>
-    public static Task<DatasetPage> SearchDatasetsAsync(DatasetSearchQuery? query, ClientOptions? options, CancellationToken cancellationToken = default) =>
+    public static Task<BndesDatasetPage> SearchDatasetsAsync(BndesDatasetSearchQuery? query, ClientOptions? options, CancellationToken cancellationToken = default) =>
         SearchDatasetsAsync(query, options, Http.Shared, cancellationToken);
 
-    internal static async Task<DatasetPage> SearchDatasetsAsync(
-        DatasetSearchQuery? query,
+    internal static async Task<BndesDatasetPage> SearchDatasetsAsync(
+        BndesDatasetSearchQuery? query,
         ClientOptions? options,
         HttpClient http,
         CancellationToken cancellationToken = default)
@@ -95,27 +95,27 @@ public static class Bndes
         JsonElement? body = await Http.GetJsonAsync(http, client, path, cancellationToken, notFoundRule: "C-ERR-2").ConfigureAwait(false);
         Item result = EnvelopeResult(FnSearch, body);
         long count = WholeOf(FnSearch, result, "count");
-        List<DatasetSummary> items = result.Items("results").Select(SummaryOf).ToList();
-        return new DatasetPage(items, start + items.Count < count);
+        List<BndesDatasetSummary> items = result.Items("results").Select(SummaryOf).ToList();
+        return new BndesDatasetPage(items, start + items.Count < count);
     }
 
     /// <summary>Fetch metadata and resources for a BNDES dataset with default options (null on 404).</summary>
-    public static Task<Dataset?> GetDatasetAsync(string? name) =>
+    public static Task<BndesDataset?> GetDatasetAsync(string? name) =>
         GetDatasetAsync(name, null);
 
     /// <summary>Fetch metadata and resources for a BNDES dataset (null on 404).</summary>
-    public static Task<Dataset?> GetDatasetAsync(string? name, ClientOptions? options) =>
+    public static Task<BndesDataset?> GetDatasetAsync(string? name, ClientOptions? options) =>
         GetDatasetAsync(name, options, Http.Shared);
 
     /// <summary>Fetch metadata and resources with default options, until cancelled.</summary>
-    public static Task<Dataset?> GetDatasetAsync(string? name, CancellationToken cancellationToken = default) =>
+    public static Task<BndesDataset?> GetDatasetAsync(string? name, CancellationToken cancellationToken = default) =>
         GetDatasetAsync(name, null, cancellationToken);
 
     /// <summary>Fetch metadata and resources until cancelled.</summary>
-    public static Task<Dataset?> GetDatasetAsync(string? name, ClientOptions? options, CancellationToken cancellationToken = default) =>
+    public static Task<BndesDataset?> GetDatasetAsync(string? name, ClientOptions? options, CancellationToken cancellationToken = default) =>
         GetDatasetAsync(name, options, Http.Shared, cancellationToken);
 
-    internal static async Task<Dataset?> GetDatasetAsync(
+    internal static async Task<BndesDataset?> GetDatasetAsync(
         string? name,
         ClientOptions? options,
         HttpClient http,
@@ -132,8 +132,8 @@ public static class Bndes
 
         Item result = EnvelopeResult(FnGet, Http.JsonOf(reply.Text));
         List<string> tags = result.Items("tags").Select(t => t.Text("name")).ToList();
-        List<DatasetResource> resources = result.Items("resources").Select(ResourceOf).ToList();
-        return new Dataset(
+        List<BndesDatasetResource> resources = result.Items("resources").Select(ResourceOf).ToList();
+        return new BndesDataset(
             result.Text("id"),
             result.Text("name"),
             result.Text("title"),
@@ -216,7 +216,7 @@ public static class Bndes
     private static long WholeOf(string fn, Item item, string key) =>
         item.OptCount(key) ?? throw Item.Mismatch(fn);
 
-    private static DatasetSummary SummaryOf(Item item) => new(
+    private static BndesDatasetSummary SummaryOf(Item item) => new(
         item.Text("id"),
         item.Text("name"),
         item.Text("title"),
@@ -226,7 +226,7 @@ public static class Bndes
         item.OptText("metadata_modified"),
         WholeOf(FnSearch, item, "num_resources"));
 
-    private static DatasetResource ResourceOf(Item item) => new(
+    private static BndesDatasetResource ResourceOf(Item item) => new(
         item.Text("id"),
         item.Text("name"),
         item.Text("format"),
