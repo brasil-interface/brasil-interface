@@ -80,7 +80,8 @@ function parseDate(fn: string, field: string, value: unknown): Ymd {
 }
 
 function toEpochDays(dt: Ymd): number {
-  return Math.floor(Date.UTC(dt.y, dt.m - 1, dt.d) / 86400000);
+  // Date.UTC reads the years 0 to 99 as 1900 to 1999.
+  return new Date(0).setUTCFullYear(dt.y, dt.m - 1, dt.d) / 86400000;
 }
 
 function fromEpochDays(days: number): Ymd {
