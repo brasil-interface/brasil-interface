@@ -4,8 +4,8 @@
 # secret and one without. Prints the outcome of each, and how many requests the server had by then. Run by
 # server_check_test.rb.
 require "brasil_interface/apis"
-require "invented_certificates"
 require "socket"
+require_relative "invented_certificates"
 
 Http = BrasilInterface::Apis::Http
 Context = OpenSSL::SSL::SSLContext

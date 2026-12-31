@@ -5,6 +5,7 @@ import com.sun.net.httpserver.HttpsServer;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.http.HttpClient;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyStore;
@@ -29,22 +30,34 @@ final class ServerCheckProgram {
   /** Takes every certificate of every host. */
   private static final class TrustsAll extends X509ExtendedTrustManager {
     @Override
-    public void checkClientTrusted(X509Certificate[] chain, String type) {}
+    public void checkClientTrusted(X509Certificate[] chain, String type) {
+      // takes it
+    }
 
     @Override
-    public void checkClientTrusted(X509Certificate[] chain, String type, Socket socket) {}
+    public void checkClientTrusted(X509Certificate[] chain, String type, Socket socket) {
+      // takes it
+    }
 
     @Override
-    public void checkClientTrusted(X509Certificate[] chain, String type, SSLEngine engine) {}
+    public void checkClientTrusted(X509Certificate[] chain, String type, SSLEngine engine) {
+      // takes it
+    }
 
     @Override
-    public void checkServerTrusted(X509Certificate[] chain, String type) {}
+    public void checkServerTrusted(X509Certificate[] chain, String type) {
+      // takes it
+    }
 
     @Override
-    public void checkServerTrusted(X509Certificate[] chain, String type, Socket socket) {}
+    public void checkServerTrusted(X509Certificate[] chain, String type, Socket socket) {
+      // takes it
+    }
 
     @Override
-    public void checkServerTrusted(X509Certificate[] chain, String type, SSLEngine engine) {}
+    public void checkServerTrusted(X509Certificate[] chain, String type, SSLEngine engine) {
+      // takes it
+    }
 
     @Override
     public X509Certificate[] getAcceptedIssuers() {
@@ -72,6 +85,16 @@ final class ServerCheckProgram {
     store.setCertificateEntry("root", root.certificate());
     try (var out = Files.newOutputStream(Path.of(System.getProperty("javax.net.ssl.trustStore")))) {
       store.store(out, "invented".toCharArray());
+    }
+  }
+
+  /** The status of the reply, or the kind of the error. */
+  private static String outcome(HttpClient via, Http.Client client) {
+    try {
+      return String.valueOf(
+          Http.request(via, client, new Http.Send("/token", null, Http.MEBIBYTE)).status());
+    } catch (BrasilInterfaceApiException e) {
+      return e.getKind().name();
     }
   }
 
@@ -108,18 +131,9 @@ final class ServerCheckProgram {
             "https://127.0.0.1:" + server.getAddress().getPort(),
             Duration.ofSeconds(10),
             "invented");
-    Http.Send send = new Http.Send("/token", null, Http.MEBIBYTE);
-    StringBuilder out = new StringBuilder();
-    for (var via : new java.net.http.HttpClient[] {CheckedClient.SHARED, Http.transport}) {
-      String outcome;
-      try {
-        outcome = String.valueOf(Http.request(via, client, send).status());
-      } catch (BrasilInterfaceApiException e) {
-        outcome = e.getKind().name();
-      }
-      out.append(outcome).append(' ').append(requests.get()).append(' ');
-    }
+    String checked = outcome(CheckedClient.SHARED, client) + " " + requests.get();
+    String shared = outcome(Http.transport, client) + " " + requests.get();
     server.stop(0);
-    System.out.println(out.toString().trim());
+    System.out.println(checked + " " + shared);
   }
 }

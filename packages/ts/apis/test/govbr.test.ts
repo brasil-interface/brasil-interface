@@ -389,8 +389,8 @@ describe("exchangeCode", () => {
       true,
     );
     // The token names port 9, so each connection to it comes here.
-    const here = () => connect((server.address() as AddressInfo).port);
-    vi.spyOn(Agent.prototype, "createConnection").mockImplementation(here);
+    const { port } = server.address() as AddressInfo;
+    vi.spyOn(Agent.prototype, "createConnection").mockImplementation(() => connect(port));
     jwkReply = { status: 200, body: JSON.stringify({ keys: [weak] }) };
     serve(`${input}.${WEAK_SIGNATURE}`);
     expect(await failure(() => exchange({ issuer: "http://127.0.0.1:9/" }))).toEqual([
