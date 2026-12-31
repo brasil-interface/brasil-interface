@@ -24,7 +24,8 @@ internal static class Registry
             IbgeRegistry.DeclaredOptions,
             IpeadataRegistry.DeclaredOptions,
             SenadoRegistry.DeclaredOptions,
-            SiconfiRegistry.DeclaredOptions
+            SiconfiRegistry.DeclaredOptions,
+            TcuRegistry.DeclaredOptions
         );
 
     // The arguments of each function, in order.
@@ -39,7 +40,8 @@ internal static class Registry
             IbgeRegistry.Params,
             IpeadataRegistry.Params,
             SenadoRegistry.Params,
-            SiconfiRegistry.Params
+            SiconfiRegistry.Params,
+            TcuRegistry.Params
         );
 
     internal static readonly IReadOnlyDictionary<string, Func<JsonElement, Task<object?>>> Calls =
@@ -53,7 +55,8 @@ internal static class Registry
             IbgeRegistry.Calls,
             IpeadataRegistry.Calls,
             SenadoRegistry.Calls,
-            SiconfiRegistry.Calls
+            SiconfiRegistry.Calls,
+            TcuRegistry.Calls
         );
 
     private static IReadOnlyDictionary<string, T> Merge<T>(params IReadOnlyDictionary<string, T>[] areas) =>

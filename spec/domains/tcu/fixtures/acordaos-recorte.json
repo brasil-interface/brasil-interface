@@ -1,0 +1,32 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://dados-abertos.apps.tcu.gov.br/api/acordao/recupera-acordaos?inicio=0&quantidade=1"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=UTF-8"
+      },
+      "body": [
+        {
+          "key": "ACORDAO-COMPLETO-0000001",
+          "tipo": "ACÓRDÃO DE RELAÇÃO",
+          "anoAcordao": "2026",
+          "titulo": "ACÓRDÃO DE RELAÇÃO 3406/2026 ATA 48/2026 - PLENÁRIO",
+          "numeroAcordao": "3406",
+          "numeroAta": "48/2026",
+          "colegiado": "Plenário",
+          "dataSessao": "02/12/2026",
+          "relator": "MARCOS BEMQUERER",
+          "situacao": "OFICIALIZADO",
+          "sumario": null,
+          "urlArquivo": "https://contas.tcu.gov.br/sisdoc/ObterDocumentoSisdoc?codVersao=editavel&codArqCatalogado=34019926",
+          "urlArquivoPdf": "https://contas.tcu.gov.br/sisdoc/ObterDocumentoSisdoc?codArqCatalogado=34019926",
+          "urlAcordao": "https://contas.tcu.gov.br/pesquisaJurisprudencia/#/detalhamento/11/*/KEY:%22ACORDAO-COMPLETO-0000001%22/DTRELEVANCIA%2520desc%252C%2520NUMACORDAOINT%2520desc/false/1/false"
+        }
+      ]
+    }
+  }
+]

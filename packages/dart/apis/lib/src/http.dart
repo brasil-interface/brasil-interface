@@ -246,7 +246,7 @@ typedef Refusal = ({String field, String rule});
 /// make the HTTP client fail outside this call, and that error must not end
 /// the process (DEC-340). The zone error waits one event turn, so a reply that
 /// came in the same packet is delivered first. The first outcome wins.
-Future<Reply> _request(Client c, String path) {
+Future<Reply> _request(Client c, String path, {String? body}) {
   final http = HttpClient();
   final done = Completer<Reply>();
   void abort(Object error) {
@@ -259,6 +259,7 @@ Future<Reply> _request(Client c, String path) {
         http,
         c,
         path,
+        body: body,
       ).timeout(c.timeout).then<void>(done.complete, onError: abort),
       (error, _) => Timer.run(() => abort(error)),
     ),
@@ -274,12 +275,25 @@ BrasilInterfaceApiException _failureOf(Client c, Object error) {
   return _error(ErrorKind.network, c.fn, 'C-ERR-2', 'network');
 }
 
-Future<Reply> _exchange(HttpClient http, Client c, String path) async {
-  final request = await http.getUrl(Uri.parse('${c.baseUrl}$path'));
-  request.followRedirects = false;
-  request.headers
-    ..set(HttpHeaders.acceptHeader, 'application/json')
-    ..set(HttpHeaders.userAgentHeader, c.userAgent);
+Future<Reply> _exchange(
+  HttpClient http,
+  Client c,
+  String path, {
+  String? body,
+}) async {
+  final uri = Uri.parse('${c.baseUrl}$path');
+  final request =
+      (body == null ? await http.getUrl(uri) : await http.postUrl(uri))
+        ..followRedirects = false
+        ..headers.set(HttpHeaders.acceptHeader, 'application/json')
+        ..headers.set(HttpHeaders.userAgentHeader, c.userAgent);
+  if (body != null) {
+    final encoded = utf8.encode(body);
+    request
+      ..headers.set(HttpHeaders.contentTypeHeader, 'application/json')
+      ..contentLength = encoded.length
+      ..add(encoded);
+  }
   final response = await request.close();
   if (response.statusCode == 429) {
     final header =
@@ -321,6 +335,16 @@ Future<Reply> _exchange(HttpClient http, Client c, String path) async {
     throw _error(ErrorKind.upstream, c.fn, 'C-ERR-2', 'the body is not UTF-8');
   }
   return Reply(status: status, text: text);
+}
+
+/// POST JSON with no retry (C-NET-3). Gives a 2xx or 404 reply, and raises for
+/// anything else.
+Future<Reply> post(Client c, String path, String body) async {
+  final reply = await _request(c, path, body: body);
+  if ((reply.status >= 200 && reply.status < 300) || reply.status == 404) {
+    return reply;
+  }
+  throw _error(ErrorKind.upstream, c.fn, 'C-ERR-2', 'HTTP ${reply.status}');
 }
 
 /// GET with the C-NET-3 retries. Gives a 2xx or 404 reply, and raises for

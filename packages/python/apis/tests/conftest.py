@@ -63,7 +63,7 @@ def offline(
             requests.append((client, path))
             return Reply(200, body)
 
-        monkeypatch.setattr(http, "_send", send)
+        monkeypatch.setattr(http, "send_request", send)
         return requests
 
     return start

@@ -1,0 +1,41 @@
+module BrasilInterface
+  module Tcu
+    class Ruling < Data
+      attr_reader key: String
+      attr_reader type: String
+      attr_reader year: String
+      attr_reader title: String
+      attr_reader number: String
+      attr_reader minutes_number: String?
+      attr_reader panel: String
+      attr_reader session_date: String
+      attr_reader rapporteur: String
+      attr_reader status: String
+      attr_reader summary: String?
+      attr_reader file: String?
+      attr_reader pdf: String?
+      attr_reader link: String?
+
+      def self.new: (key: String, type: String, year: String, title: String, number: String, minutes_number: String?, panel: String, session_date: String, rapporteur: String, status: String, summary: String?, file: String?, pdf: String?, link: String?) -> instance
+    end
+
+    class DebarredCompany < Data
+      attr_reader case_number: String
+      attr_reader name: String
+      attr_reader cnpj: String?
+      attr_reader municipality: String?
+      attr_reader state: String?
+      attr_reader ruling_number: String
+      attr_reader ruling_date: String
+      attr_reader final_judgment_date: String
+      attr_reader sanction_end_date: String
+      attr_reader deliberations: String
+      attr_reader tracking: String
+
+      def self.new: (case_number: String, name: String, cnpj: String?, municipality: String?, state: String?, ruling_number: String, ruling_date: String, final_judgment_date: String, sanction_end_date: String, deliberations: String, tracking: String) -> instance
+    end
+
+    def self?.list_rulings: (untyped offset, untyped limit, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Array[Ruling]
+    def self?.list_debarred_companies: (?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Array[DebarredCompany]
+  end
+end

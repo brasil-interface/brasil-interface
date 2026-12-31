@@ -18,6 +18,7 @@ require_relative "registry/ibge"
 require_relative "registry/ipeadata"
 require_relative "registry/senado"
 require_relative "registry/siconfi"
+require_relative "registry/tcu"
 
 module BrasilInterface
   module Apis

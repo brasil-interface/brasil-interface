@@ -248,20 +248,7 @@ func pause(ctx context.Context, d time.Duration) bool {
 
 // request is one try. The flag says whether another try can help.
 func (c *Client) request(ctx context.Context, path string) (Reply, bool, error) {
-	tryCtx, cancel := context.WithTimeout(ctx, c.timeout)
-	defer cancel()
-	req, err := http.NewRequestWithContext(tryCtx, http.MethodGet, c.baseURL+path, http.NoBody)
-	if err != nil {
-		return Reply{}, false, c.noReply(tryCtx, err)
-	}
-	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", c.userAgent)
-	resp, err := c.http.Do(req)
-	if err != nil {
-		return Reply{}, true, c.noReply(tryCtx, err)
-	}
-	defer func() { _ = resp.Body.Close() }()
-	return c.reply(tryCtx, resp)
+	return c.requestMethod(ctx, http.MethodGet, path, "")
 }
 
 // reply reads a 2xx or 404 reply, or makes the error of any other status. The flag says whether another try can
