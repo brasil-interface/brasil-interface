@@ -5,14 +5,18 @@ require "brasil_interface/apis"
 module ApisSupport
   Http = BrasilInterface::Apis::Http
 
-  # The transport a test can replace: `answer` is a proc of (client, path), or nil for the real request.
+  # The transport a test can replace: `answer` is a proc of (client, path), or nil for the real request. `options` are the
+  # others of the last request that was answered so.
   module Transport
     class << self
-      attr_accessor :answer
+      attr_accessor :answer, :options
     end
 
-    def send_request(client, path, **)
-      Transport.answer ? Transport.answer.call(client, path) : super
+    def send_request(client, path, **options)
+      return super unless Transport.answer
+
+      Transport.options = options
+      Transport.answer.call(client, path)
     end
   end
   Http.singleton_class.prepend(Transport)

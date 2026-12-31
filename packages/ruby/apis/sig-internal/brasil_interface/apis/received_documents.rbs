@@ -1,0 +1,27 @@
+module BrasilInterface
+  module Apis
+    module ReceivedDocuments
+      type status = :authorized | :denied | :cancelled
+
+      NFE: String
+      MAX_DOCUMENT: Integer
+      CHUNK: Integer
+      GZIP: Integer
+      BASE64: Regexp
+      PROTOCOL_STATUS: Hash[String, untyped]
+      SUMMARY_STATUS: Hash[String, untyped]
+
+      def self?.document_of: (Xml::Element zipped) -> ReceivedInvoice::Document
+      def self?.read: (Xml::Element root) -> Array[untyped]
+      def self?.invoice_of: (Xml::Element root) -> [String?, ReceivedInvoice::InvoiceSummary?]
+      def self?.event_of: (Xml::Element root) -> [String?, nil, ReceivedInvoice::EventSummary?]
+      def self?.summary_of: (status? status, String? issuer_tax_id, String? issuer_name, String? issued_at, String? total) -> ReceivedInvoice::InvoiceSummary?
+      def self?.event_summary_of: (String? code, String? sequence, String? description, String? occurred_at, String? protocol) -> ReceivedInvoice::EventSummary?
+      def self?.text_at: (Xml::Element? start, *String path) -> String?
+      def self?.tax_id_at: (Xml::Element? start) -> String?
+      def self?.unzipped: (String content) -> String?
+      def self?.gunzipped: (String packed) -> String?
+      def self?.member: (String packed, Integer start, String text) -> Integer?
+    end
+  end
+end
