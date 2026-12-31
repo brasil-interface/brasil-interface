@@ -315,6 +315,12 @@ final class GovbrTest extends TestCase
     }
 
     /** The library has one tolerance for the whole process. It does not reach this check. */
+    public function testATokenFromAClockAheadIsTaken(): void
+    {
+        self::$server->serve(self::$server->signed(self::$server->claims(['iat' => time() + 5])));
+        self::assertSame('00000000191', Govbr::exchangeCode(self::request())->sub);
+    }
+
     public function testTheGlobalToleranceOfTheLibraryIsNotUsed(): void
     {
         JWT::$leeway = 3600;

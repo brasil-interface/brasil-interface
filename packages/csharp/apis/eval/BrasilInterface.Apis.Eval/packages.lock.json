@@ -60,7 +60,7 @@
       "brasilinterface.apis": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.IdentityModel.JsonWebTokens": "[8.26.0, 8.26.0]"
+          "Microsoft.IdentityModel.JsonWebTokens": "[8.26.0, )"
         }
       }
     }

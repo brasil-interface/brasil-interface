@@ -41,7 +41,7 @@ defmodule BrasilInterface.Apis.MixProject do
   defp deps do
     [
       {:mint, "~> 1.12 and >= 1.12.2"},
-      {:jose, "1.11.13"},
+      {:jose, "~> 1.11 and >= 1.11.13"},
       {:credo, "1.7.19", only: [:dev, :test], runtime: false},
       {:ex_doc, "~> 0.40.5", only: :dev, runtime: false},
       {:dialyxir, "1.4.9", only: [:dev, :test], runtime: false}
