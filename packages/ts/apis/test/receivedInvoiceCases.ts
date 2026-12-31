@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { getByKey, getByNsu, listSince } from "../src/domains/receivedInvoice.js";
 import { encryptedKey, issue } from "./certificates.js";
+import { repoRoot } from "./replay.js";
 
 // The cases that every language must answer alike: how to read them is in `about`, at the top of the file.
 
@@ -84,7 +85,7 @@ interface Cases {
 
 type Run = (request: unknown, options?: unknown) => Promise<unknown>;
 
-const FILE = new URL("../../../../spec/domains/receivedInvoice/cases.json", import.meta.url);
+const FILE = new URL("spec/domains/receivedInvoice/cases.json", repoRoot());
 export const cases = JSON.parse(readFileSync(FILE, "utf8")) as Cases;
 export const FUNCTIONS = { listSince, getByNsu, getByKey } as Record<Fn, Run>;
 
