@@ -170,7 +170,7 @@ def _gunzip(packed: bytes) -> bytes:
 def _unzipped(content: str | None) -> str | None:
     """Return the text of a docZip, or None for bad base64, gzip or UTF-8, or one too long."""
     text = _XML_SPACES.sub("", content or "")
-    if _BASE64.fullmatch(text) is None:
+    if len(text) % 4 or _BASE64.fullmatch(text) is None:
         return None
     try:
         return _gunzip(base64.b64decode(text)).decode()

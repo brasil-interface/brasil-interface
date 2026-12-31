@@ -5,6 +5,7 @@ How to read the cases is in `about`, at the top of spec/domains/receivedInvoice/
 """
 
 import base64
+import contextlib
 import dataclasses
 import gzip
 import ipaddress
@@ -28,7 +29,7 @@ from cryptography.hazmat.primitives.serialization import (
     PrivateFormat,
 )
 
-from brasil_interface_apis import received_invoice
+from brasil_interface_apis import _received_invoice_tls, received_invoice
 from brasil_interface_apis.errors import BrasilInterfaceApiError
 from brasil_interface_apis.received_invoice import ReceivedInvoiceRequest
 from tests.support import Answer, failure
@@ -148,6 +149,7 @@ PEMS: Final[dict[str, str]] = CASES["pemTexts"] | {
     .private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption())
     .decode(),
 }
+KEY_LINES: Final = [pem.split("\n")[1] for name, pem in PEMS.items() if "Key" in name]
 HIDDEN: Final[list[str]] = [
     *CASES["secrets"],
     *(PEMS[name].split("\n")[1] for name in ("companyKey", "strangerKey", "company")),
@@ -247,13 +249,23 @@ def as_spec(result: object) -> object:
     return None if result is None else _spec_names(dataclasses.asdict(cast("Any", result)))
 
 
-def refused(run: Callable[[], object]) -> BrasilInterfaceApiError:
+def refused(run: Callable[[], object], *, frames: bool = True) -> BrasilInterfaceApiError:
     """Return the error of a call, which has no cause and shows nothing secret (R10)."""
     error = failure(run)
     assert error.__cause__ is None
     assert error.__context__ is None
     shown = "".join(traceback.format_exception(error)) + repr(error) + repr(vars(error))
     assert [secret for secret in HIDDEN if secret in shown] == []
+    # Tools that report errors print the values of each frame too.
+    package = str(Path(_received_invoice_tls.__file__).parent)
+    kept = [
+        repr(value)
+        for frame, _ in traceback.walk_tb(error.__traceback__)
+        if frames and frame.f_code.co_filename.startswith(package)
+        for name, value in frame.f_locals.items()
+        if name != "server_ca_pem"  # only for a fake server
+    ]
+    assert [line for line in KEY_LINES if line in "".join(kept)] == []
     return error
 
 
@@ -292,6 +304,7 @@ class FakeServer(ThreadingHTTPServer):
         context.load_cert_chain(folder / "own.pem")
         context.load_verify_locations(cadata=ROOT.pem)
         context.verify_mode = ssl.CERT_REQUIRED
+        self.tls = context
         # The handshake is in the thread of the connection, so a refused one does not stop others.
         self.socket = context.wrap_socket(
             self.socket,
@@ -316,7 +329,10 @@ class _Handler(BaseHTTPRequestHandler):
         server = cast("FakeServer", self.server)
         body = self.rfile.read(int(self.headers["content-length"])).decode()
         headers = {name.lower(): value for name, value in self.headers.items()}
-        peer = cast("Json", cast("ssl.SSLSocket", self.connection).getpeercert())
+        connection = cast("ssl.SSLSocket", self.connection)
+        if server.tls.post_handshake_auth:
+            self._ask_late(connection)
+        peer = cast("Json", connection.getpeercert())
         name = dict(pair for each in peer["subject"] for pair in each)["commonName"]
         server.seen.append(Seen(self.command, self.path, headers, body, name))
         if server.stream is not None:
@@ -329,3 +345,16 @@ class _Handler(BaseHTTPRequestHandler):
             self.send_header(header, value)
         self.end_headers()
         self.wfile.write(payload)
+
+    def _ask_late(self, connection: ssl.SSLSocket) -> None:
+        """Ask for the certificate now. It comes with the next read, after the next write."""
+        connection.verify_client_post_handshake()
+        self.send_response_only(100)
+        self.end_headers()
+        connection.settimeout(0.05)
+        for _ in range(100):
+            with contextlib.suppress(TimeoutError):
+                connection.recv(1)
+            if connection.getpeercert():
+                break
+        connection.settimeout(None)
