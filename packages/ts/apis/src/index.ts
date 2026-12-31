@@ -3,6 +3,7 @@ export * as bcbPtax from "./domains/bcbPtax.js";
 export * as bcbSgs from "./domains/bcbSgs.js";
 export * as brasilApi from "./domains/brasilApi.js";
 export * as cep from "./domains/cep.js";
+export * as govbr from "./domains/govbr.js";
 export * as ibge from "./domains/ibge.js";
 export * as ipeadata from "./domains/ipeadata.js";
 export * as siconfi from "./domains/siconfi.js";

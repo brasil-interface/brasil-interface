@@ -37,6 +37,7 @@ const RETRY_STATUS = [502, 503, 504];
 const MAX_WAIT = 2_147_483_647;
 /** The most body bytes a 2xx reply may have (DEC-340). */
 const MAX_BODY = 32 * 1024 * 1024;
+export const MEBIBYTE = 1024 * 1024;
 /**
  * `URL` alone also takes `https:host`, `https:///host`, spaces and line breaks. The path goes at the end: no `?`, `#` or
  * backslash (DEC-348). The characters are written out, not as ranges, and there is no `i` flag: it folds U+017F and
@@ -167,13 +168,26 @@ export function retryAfterOf(header: string): number | null {
   return seconds <= MAX_WAIT ? seconds : null;
 }
 
-/** One request, with no retry. A 429 raises here; any other status comes back. */
-async function request(client: Client, path: string): Promise<Reply> {
+/** What a request that is not a plain GET sends, and the most bytes its reply may have. */
+export interface RequestInitial {
+  readonly method?: "POST";
+  readonly headers?: Record<string, string>;
+  readonly body?: string;
+  readonly maxBody?: number;
+}
+
+/** One request, with no retry and no redirect. A 429 raises here; any other status comes back. */
+export async function request(
+  client: Client,
+  path: string,
+  { headers, maxBody = MAX_BODY, ...init }: RequestInitial = {},
+): Promise<Reply> {
   const { fn, baseUrl, timeout, userAgent } = client;
   const signal = AbortSignal.timeout(Math.min(timeout, LONGEST_TIMER));
   try {
     const response = await fetch(baseUrl + path, {
-      headers: { accept: "application/json", "user-agent": userAgent },
+      ...init,
+      headers: { accept: "application/json", "user-agent": userAgent, ...headers },
       redirect: "manual",
       signal,
     });
@@ -192,7 +206,7 @@ async function request(client: Client, path: string): Promise<Reply> {
       await response.body?.cancel();
       return { status, text: "" };
     }
-    return { status, text: await bodyOf(fn, response) };
+    return { status, text: await bodyOf(fn, response, maxBody) };
   } catch (error) {
     if (error instanceof BrasilInterfaceApiError) {
       throw error;
@@ -205,8 +219,8 @@ async function request(client: Client, path: string): Promise<Reply> {
   }
 }
 
-/** The text of a 2xx reply: at most MAX_BODY bytes (DEC-340), and valid UTF-8 only (DEC-341), else upstream. */
-async function bodyOf(fn: string, response: Response): Promise<string> {
+/** The text of a 2xx reply: at most `maxBody` bytes (DEC-340), and valid UTF-8 only (DEC-341), else upstream. */
+async function bodyOf(fn: string, response: Response, maxBody: number): Promise<string> {
   const reader = response.body?.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -216,11 +230,16 @@ async function bodyOf(fn: string, response: Response): Promise<string> {
     part = await reader?.read()
   ) {
     size += part.value.byteLength;
-    if (size > MAX_BODY) {
+    if (size > maxBody) {
       await reader?.cancel();
-      throw new BrasilInterfaceApiError("upstream", fn, `${fn}: the reply is over 32 MiB`, {
-        rule: "C-ERR-2",
-      });
+      throw new BrasilInterfaceApiError(
+        "upstream",
+        fn,
+        `${fn}: the reply is over ${maxBody / MEBIBYTE} MiB`,
+        {
+          rule: "C-ERR-2",
+        },
+      );
     }
     chunks.push(part.value);
   }

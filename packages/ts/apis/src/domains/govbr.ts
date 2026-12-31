@@ -1,384 +1,274 @@
 /**
- * gov.br Login Único OIDC client.
- *
- * Public bodies only: per https://manual-roteiro-integracao-login-unico.servicos.gov.br/,
- * only Brazilian public administration bodies and state-owned companies may register an
- * application with gov.br. Private companies cannot use Login Único.
+ * gov.br Login Único, for public bodies only: a production credential needs an official government domain.
+ * Rules and sources: `spec/domains/govbr/rules.en.md`.
  */
 
-export const PRODUCTION_ISSUER = "https://sso.acesso.gov.br";
-export const STAGING_ISSUER = "https://sso.staging.acesso.gov.br";
+import {
+  base64url,
+  createLocalJWKSet,
+  decodeProtectedHeader,
+  type JSONWebKeySet,
+  jwtVerify,
+} from "jose";
+import { BrasilInterfaceApiError, badArgument, badInput } from "../errors.js";
+import { type Client, type ClientOptions, clientOf, jsonOf, MEBIBYTE, request } from "../http.js";
 
-const TRAILING_SLASHES = /\/+$/u;
+export const PRODUCTION_ISSUER = "https://sso.acesso.gov.br/";
+export const STAGING_ISSUER = "https://sso.staging.acesso.gov.br/";
+export const DEFAULT_SCOPE =
+  "openid email profile govbr_confiabilidades govbr_confiabilidades_idtoken";
 
-export type GovbrErrorKind = "invalid_input" | "invalid_argument" | "network";
-
-export interface GovbrErrorInit {
-  kind: GovbrErrorKind;
-  functionName: string;
-  message: string;
-  rule: string;
-  field?: string;
-}
-
-export class GovbrError extends Error {
-  readonly kind: GovbrErrorKind;
-  readonly functionName: string;
-  readonly rule: string;
-  readonly field?: string | undefined;
-
-  constructor(init: GovbrErrorInit) {
-    super(init.message);
-    this.name = "GovbrError";
-    this.kind = init.kind;
-    this.functionName = init.functionName;
-    this.rule = init.rule;
-    this.field = init.field;
-  }
-}
-
-export interface GovbrAuthUrlRequest {
+export interface AuthorizationRequest {
   clientId: string;
   redirectUri: string;
-  scope: string;
+  /** New and random for each login. Keep it in the user's session. */
   state: string;
+  /** New and random for each login. Keep it in the user's session. */
   nonce: string;
-  codeChallenge: string;
+  /** New and random for each login, 43 to 128 characters (govbr.R3). Keep it in the user's session. */
+  codeVerifier: string;
+  /** Default DEFAULT_SCOPE. Must include `openid`. */
+  scope?: string;
+  /** PRODUCTION_ISSUER (the default), STAGING_ISSUER, or `http://127.0.0.1:<port>/` for the fake server. */
   issuer?: string;
-  allowInsecureLocalhost?: boolean;
 }
 
-export interface GovbrAuthUrlResult {
-  url: string;
-  issuer: string;
-  state: string;
-  nonce: string;
-}
-
-export interface GovbrExchangeRequest {
+export interface ExchangeRequest {
   clientId: string;
   clientSecret: string;
   redirectUri: string;
+  /** The `code` that came back to `redirectUri`. */
   code: string;
-  codeVerifier: string;
+  /** The `state` that came back to `redirectUri`. */
+  state: string;
+  /** The `state` kept in the user's session. */
+  expectedState: string;
+  /** The `nonce` kept in the user's session. */
   expectedNonce: string;
+  /** The `codeVerifier` kept in the user's session. */
+  codeVerifier: string;
+  /** As in AuthorizationRequest. */
   issuer?: string;
-  allowInsecureLocalhost?: boolean;
-  nowEpochSeconds?: number;
 }
 
+/** Who logged in. An optional value that gov.br did not send is null. */
 export interface GovbrSession {
+  /** The CPF, as gov.br sent it. */
   sub: string;
-  name?: string;
-  email?: string;
-  emailVerified?: boolean;
-  amr?: string[];
   issuer: string;
+  /** Seconds since 1970 when the ID token ends. */
   expiresAt: number;
+  name: string | null;
+  email: string | null;
+  emailVerified: boolean | null;
+  amr: string[] | null;
+  /** The account level, e.g. `gold`. */
+  level: string | null;
 }
 
-function fail(init: GovbrErrorInit): never {
-  throw new GovbrError(init);
+const LOCAL_ISSUER = /^http:\/\/127\.0\.0\.1:(?<port>[1-9][0-9]{0,4})\/$/u;
+const VERIFIER = /^[A-Za-z0-9\-._~]{43,128}$/u;
+
+function rejected(fn: string, rule: string, what: string): BrasilInterfaceApiError {
+  return new BrasilInterfaceApiError("upstream", fn, `${fn}: ${what}`, { rule });
 }
 
-function validateIssuer(
-  issuer: string | undefined,
-  allowInsecureLocalhost: boolean | undefined,
-  functionName: string,
-): string {
-  const raw = (issuer ?? PRODUCTION_ISSUER).replace(TRAILING_SLASHES, "");
-  let parsed: URL;
-  try {
-    parsed = new URL(raw);
-  } catch {
-    fail({
-      kind: "invalid_argument",
-      functionName,
-      message: "issuer must be a valid URL",
-      rule: "govbr.R1",
-      field: "issuer",
-    });
-  }
-  const isLocal =
-    parsed.protocol === "http:" &&
-    allowInsecureLocalhost === true &&
-    (parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost");
-  if (parsed.protocol === "https:" || isLocal) {
-    return raw;
-  }
-  fail({
-    kind: "invalid_argument",
-    functionName,
-    message: "issuer must use HTTPS (or http://127.0.0.1 with allowInsecureLocalhost)",
-    rule: "govbr.R1",
-    field: "issuer",
-  });
-}
-
-function requireNonEmpty(
-  value: string | undefined,
-  field: string,
-  functionName: string,
-  rule: string,
-): string {
-  if (!value || value.trim().length === 0) {
-    fail({
-      kind: "invalid_input",
-      functionName,
-      message: `${field} must not be empty`,
-      rule,
-      field,
-    });
-  }
-  return value;
-}
-
-function bytesToBase64Url(bytes: Uint8Array): string {
-  let bin = "";
-  for (const b of bytes) {
-    bin += String.fromCharCode(b);
-  }
-  return btoa(bin).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
-}
-
-function base64UrlToBytes(input: string): Uint8Array<ArrayBuffer> {
-  const pad = input.length % 4 === 0 ? "" : "=".repeat(4 - (input.length % 4));
-  const b64 = input.replaceAll("-", "+").replaceAll("_", "/") + pad;
-  const bin = atob(b64);
-  const buf = new ArrayBuffer(bin.length);
-  const out = new Uint8Array(buf);
-  for (let i = 0; i < bin.length; i += 1) {
-    out[i] = bin.charCodeAt(i);
-  }
-  return out;
-}
-
-function decodeJwtPart(segment: string): Record<string, unknown> {
-  const text = new TextDecoder().decode(base64UrlToBytes(segment));
-  return JSON.parse(text) as Record<string, unknown>;
-}
-
-/** Build a PKCE S256 code_challenge from a code_verifier using WebCrypto SHA-256. */
-export async function pkceChallengeS256(codeVerifier: string): Promise<string> {
-  requireNonEmpty(codeVerifier, "codeVerifier", "govbr.pkceChallengeS256", "govbr.R2");
-  const digest = await globalThis.crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(codeVerifier),
-  );
-  return bytesToBase64Url(new Uint8Array(digest));
-}
-
-/** Build the gov.br Login Único OIDC Authorization Code + PKCE URL. */
-export function authorizationUrl(request: GovbrAuthUrlRequest): GovbrAuthUrlResult {
-  const fn = "govbr.authorizationUrl";
-  const issuer = validateIssuer(request.issuer, request.allowInsecureLocalhost, fn);
-  const clientId = requireNonEmpty(request.clientId, "clientId", fn, "govbr.R2");
-  const redirectUri = requireNonEmpty(request.redirectUri, "redirectUri", fn, "govbr.R2");
-  const scope = requireNonEmpty(request.scope, "scope", fn, "govbr.R2");
-  const state = requireNonEmpty(request.state, "state", fn, "govbr.R2");
-  const nonce = requireNonEmpty(request.nonce, "nonce", fn, "govbr.R2");
-  const codeChallenge = requireNonEmpty(request.codeChallenge, "codeChallenge", fn, "govbr.R2");
-
-  const url = new URL(`${issuer}/authorize`);
-  url.searchParams.set("response_type", "code");
-  url.searchParams.set("client_id", clientId);
-  url.searchParams.set("scope", scope);
-  url.searchParams.set("redirect_uri", redirectUri);
-  url.searchParams.set("nonce", nonce);
-  url.searchParams.set("state", state);
-  url.searchParams.set("code_challenge", codeChallenge);
-  url.searchParams.set("code_challenge_method", "S256");
-
-  return { url: url.toString(), issuer, state, nonce };
-}
-
-async function fetchIdToken(issuer: string, request: GovbrExchangeRequest): Promise<string> {
-  const fn = "govbr.exchangeCode";
-  const basic = btoa(`${request.clientId}:${request.clientSecret}`);
-  const body = new URLSearchParams({
-    grant_type: "authorization_code",
-    code: request.code,
-    redirect_uri: request.redirectUri,
-    code_verifier: request.codeVerifier,
-  });
-  let resp: Response;
-  try {
-    resp = await fetch(`${issuer}/token`, {
-      method: "POST",
-      headers: {
-        authorization: `Basic ${basic}`,
-        "content-type": "application/x-www-form-urlencoded",
-      },
-      body: body.toString(),
-    });
-  } catch {
-    fail({
-      kind: "network",
-      functionName: fn,
-      message: "failed to reach token endpoint",
-      rule: "govbr.R3",
-    });
-  }
-  if (!resp.ok) {
-    fail({
-      kind: "invalid_input",
-      functionName: fn,
-      message: `token endpoint returned HTTP ${resp.status}`,
-      rule: "govbr.R3",
-    });
-  }
-  const json = (await resp.json()) as Record<string, unknown>;
-  const idToken = json["id_token"];
-  if (typeof idToken !== "string" || idToken.split(".").length !== 3) {
-    fail({
-      kind: "invalid_input",
-      functionName: fn,
-      message: "missing or malformed id_token",
-      rule: "govbr.R4",
-    });
-  }
-  return idToken;
-}
-
-async function verifySignature(
-  issuer: string,
-  header: Record<string, unknown>,
-  signingInput: string,
-  sigB64: string,
-): Promise<void> {
-  const fn = "govbr.exchangeCode";
-  if (header["alg"] !== "RS256") {
-    fail({
-      kind: "invalid_input",
-      functionName: fn,
-      message: "id_token alg must be RS256",
-      rule: "govbr.R4",
-    });
-  }
-  let jwkResp: Response;
-  try {
-    jwkResp = await fetch(`${issuer}/jwk`);
-  } catch {
-    fail({
-      kind: "network",
-      functionName: fn,
-      message: "failed to reach jwk endpoint",
-      rule: "govbr.R4",
-    });
-  }
-  if (!jwkResp.ok) {
-    fail({
-      kind: "invalid_input",
-      functionName: fn,
-      message: `jwk endpoint returned HTTP ${jwkResp.status}`,
-      rule: "govbr.R4",
-    });
-  }
-  const jwkDoc = (await jwkResp.json()) as {
-    keys?: Array<Record<string, unknown> & { kty?: string; kid?: string }>;
-  };
-  const kid = typeof header["kid"] === "string" ? header["kid"] : undefined;
-  const keys = (Array.isArray(jwkDoc.keys) ? jwkDoc.keys : []).filter(
-    (k) => k.kty === "RSA" && (!kid || k.kid === kid),
-  );
-  const sigBytes = base64UrlToBytes(sigB64);
-  const dataBytes = new TextEncoder().encode(signingInput);
-  for (const jwk of keys) {
-    try {
-      const key = await globalThis.crypto.subtle.importKey(
-        "jwk",
-        jwk,
-        { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-        false,
-        ["verify"],
-      );
-      if (await globalThis.crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, sigBytes, dataBytes)) {
-        return;
-      }
-    } catch {
-      // Try next JWK
+function requireText(fn: string, rule: string, values: Record<string, unknown>): void {
+  for (const [field, value] of Object.entries(values)) {
+    if (typeof value !== "string" || value.trim() === "") {
+      throw badArgument(fn, field, rule, `${field} must be text that is not blank`);
     }
   }
-  fail({
-    kind: "invalid_input",
-    functionName: fn,
-    message: "id_token signature verification failed",
-    rule: "govbr.R4",
+}
+
+function requireVerifier(fn: string, verifier: string): void {
+  if (typeof verifier !== "string" || !VERIFIER.test(verifier)) {
+    throw badArgument(
+      fn,
+      "codeVerifier",
+      "govbr.R3",
+      "codeVerifier must be 43 to 128 of A-Z a-z 0-9 - . _ ~",
+    );
+  }
+}
+
+/** The issuer with its final slash (govbr.R1). */
+function issuerOf(fn: string, given: string): string {
+  const issuer = String(given).endsWith("/") ? given : `${given}/`;
+  const port = Number(LOCAL_ISSUER.exec(issuer)?.groups?.["port"] ?? Number.NaN);
+  if (issuer === PRODUCTION_ISSUER || issuer === STAGING_ISSUER || port <= 65_535) {
+    return issuer;
+  }
+  throw badArgument(
+    fn,
+    "issuer",
+    "govbr.R1",
+    "issuer must be a gov.br issuer or http://127.0.0.1:<port>/",
+  );
+}
+
+/** The address of the gov.br login page, with PKCE (govbr.R2, govbr.R3). Async, as WebCrypto is. */
+export async function authorizationUrl({
+  clientId,
+  redirectUri,
+  state,
+  nonce,
+  codeVerifier,
+  scope = DEFAULT_SCOPE,
+  issuer = PRODUCTION_ISSUER,
+}: AuthorizationRequest): Promise<string> {
+  const fn = "govbr.authorizationUrl";
+  const root = issuerOf(fn, issuer);
+  requireText(fn, "govbr.R2", { clientId, redirectUri, state, nonce, scope });
+  if (!scope.split(" ").includes("openid")) {
+    throw badArgument(fn, "scope", "govbr.R2", "scope must include openid");
+  }
+  requireVerifier(fn, codeVerifier);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(codeVerifier));
+  const query = new URLSearchParams({
+    response_type: "code",
+    client_id: clientId,
+    scope,
+    redirect_uri: redirectUri,
+    nonce,
+    state,
+    code_challenge: base64url.encode(new Uint8Array(digest)),
+    code_challenge_method: "S256",
   });
+  return `${root}authorize?${query}`;
 }
 
-function extractSession(
-  payload: Record<string, unknown>,
-  issuer: string,
-  request: GovbrExchangeRequest,
-): GovbrSession {
+/** Trades the code for the ID token (govbr.R5), checks the token (govbr.R6) and returns who logged in. */
+export async function exchangeCode(
+  {
+    clientId,
+    clientSecret,
+    redirectUri,
+    code,
+    state,
+    expectedState,
+    expectedNonce,
+    codeVerifier,
+    issuer = PRODUCTION_ISSUER,
+  }: ExchangeRequest,
+  options: Pick<ClientOptions, "timeout" | "userAgent"> = {},
+): Promise<GovbrSession> {
   const fn = "govbr.exchangeCode";
-  const now = request.nowEpochSeconds ?? Math.floor(Date.now() / 1000);
-  const { aud, exp, iss, nonce, sub } = payload;
-  const audOk = aud === request.clientId || (Array.isArray(aud) && aud.includes(request.clientId));
-  if (iss !== issuer || !audOk || nonce !== request.expectedNonce) {
-    fail({
-      kind: "invalid_input",
-      functionName: fn,
-      message: "id_token claims mismatch",
-      rule: "govbr.R4",
+  const root = issuerOf(fn, issuer);
+  requireText(fn, "govbr.R4", {
+    clientId,
+    clientSecret,
+    redirectUri,
+    code,
+    state,
+    expectedState,
+    expectedNonce,
+  });
+  requireVerifier(fn, codeVerifier);
+  const client = clientOf(fn, root, options);
+  if (state !== expectedState) {
+    throw badInput(fn, "state", "govbr.R4", "state is not the one of this session");
+  }
+  const reply = await request(client, "/token", {
+    method: "POST",
+    headers: {
+      authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`,
+      "content-type": "application/x-www-form-urlencoded",
+    },
+    body: new URLSearchParams({
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: redirectUri,
+      code_verifier: codeVerifier,
+    }).toString(),
+    maxBody: MEBIBYTE,
+  });
+  if (reply.status === 400) {
+    throw badInput(fn, "code", "govbr.R5", "gov.br refused the code");
+  }
+  if (reply.status === 401 || reply.status === 403) {
+    throw new BrasilInterfaceApiError("auth", fn, `${fn}: HTTP ${reply.status}`, {
+      rule: "govbr.R5",
     });
   }
-  if (typeof exp !== "number" || exp <= now || typeof sub !== "string" || sub.length === 0) {
-    fail({
-      kind: "invalid_input",
-      functionName: fn,
-      message: "id_token expired or missing sub",
-      rule: "govbr.R4",
-    });
+  const token = objectOf(fn, reply.status, reply.text)["id_token"];
+  if (typeof token !== "string") {
+    throw rejected(fn, "govbr.R5", "the reply has no id_token");
   }
-  const name = payload["name"];
-  const email = payload["email"];
-  const emailVerified = payload["email_verified"];
-  const amr = payload["amr"];
-  return {
-    sub,
-    ...(typeof name === "string" ? { name } : {}),
-    ...(typeof email === "string" ? { email } : {}),
-    ...(typeof emailVerified === "boolean" ? { emailVerified } : {}),
-    ...(Array.isArray(amr) ? { amr: amr.filter((x): x is string => typeof x === "string") } : {}),
-    issuer,
-    expiresAt: exp,
-  };
+  return sessionOf(
+    await claimsOf(client, token, { issuer: root, clientId, nonce: expectedNonce }),
+    root,
+  );
 }
 
-/**
- * Exchange an authorization code + PKCE verifier at `<issuer>/token`,
- * verify the RS256 `id_token` against `<issuer>/jwk`, and return verified claims.
- */
-export async function exchangeCode(request: GovbrExchangeRequest): Promise<GovbrSession> {
-  const fn = "govbr.exchangeCode";
-  const issuer = validateIssuer(request.issuer, request.allowInsecureLocalhost, fn);
-  requireNonEmpty(request.clientId, "clientId", fn, "govbr.R3");
-  requireNonEmpty(request.clientSecret, "clientSecret", fn, "govbr.R3");
-  requireNonEmpty(request.redirectUri, "redirectUri", fn, "govbr.R3");
-  requireNonEmpty(request.code, "code", fn, "govbr.R3");
-  requireNonEmpty(request.codeVerifier, "codeVerifier", fn, "govbr.R3");
-  requireNonEmpty(request.expectedNonce, "expectedNonce", fn, "govbr.R4");
+/** The JSON object of a 200 reply, else `upstream` (govbr.R5). */
+function objectOf(fn: string, status: number, text: string): Record<string, unknown> {
+  if (status !== 200) {
+    throw rejected(fn, "govbr.R5", `HTTP ${status}`);
+  }
+  const body = jsonOf(text);
+  if (typeof body !== "object" || body === null) {
+    throw rejected(fn, "govbr.R5", "the reply is not a JSON object");
+  }
+  return body as Record<string, unknown>;
+}
 
-  const idToken = await fetchIdToken(issuer, request);
-  const parts = idToken.split(".");
-  const headerB64 = parts[0] ?? "";
-  const payloadB64 = parts[1] ?? "";
-  const sigB64 = parts[2] ?? "";
-  let header: Record<string, unknown>;
-  let payload: Record<string, unknown>;
+type Claims = Record<string, unknown> & { sub: string; exp: number };
+
+/** The claims of a token that passes every check of govbr.R6. `jose` checks all but `kid`, `azp`, `nonce` and a blank `sub`. */
+async function claimsOf(
+  client: Client,
+  token: string,
+  { issuer, clientId, nonce }: { issuer: string; clientId: string; nonce: string },
+): Promise<Claims> {
+  const { fn } = client;
+  const keys = await request(client, "/jwk", { maxBody: MEBIBYTE });
+  const keySet = objectOf(fn, keys.status, keys.text);
+  let claims: Record<string, unknown>;
   try {
-    header = decodeJwtPart(headerB64);
-    payload = decodeJwtPart(payloadB64);
+    // With one key and no `kid`, jose would use that key: govbr.R6 wants the token to name it.
+    if (typeof decodeProtectedHeader(token).kid !== "string") {
+      throw rejected(fn, "govbr.R6", "the id_token names no key");
+    }
+    const { payload } = await jwtVerify(
+      token,
+      createLocalJWKSet(keySet as unknown as JSONWebKeySet),
+      { algorithms: ["RS256"], issuer, audience: clientId, requiredClaims: ["exp"] },
+    );
+    claims = payload;
   } catch {
-    fail({
-      kind: "invalid_input",
-      functionName: fn,
-      message: "malformed id_token JSON",
-      rule: "govbr.R4",
-    });
+    // The errors of jose carry the claims, so none goes on as the cause (govbr.R8).
+    throw rejected(fn, "govbr.R6", "the id_token did not pass the checks");
   }
-  await verifySignature(issuer, header, `${headerB64}.${payloadB64}`, sigB64);
-  return extractSession(payload, issuer, request);
+  const { sub, azp } = claims;
+  if (
+    typeof sub !== "string" ||
+    sub.trim() === "" ||
+    claims["nonce"] !== nonce ||
+    (azp !== undefined && azp !== clientId)
+  ) {
+    throw rejected(fn, "govbr.R6", "the id_token did not pass the checks");
+  }
+  return claims as Claims;
+}
+
+function textOrNull(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
+}
+
+function sessionOf(claims: Claims, issuer: string): GovbrSession {
+  const { amr } = claims;
+  const verified = String(claims["email_verified"]);
+  const reliability = claims["reliability_info"] as { level?: unknown } | null | undefined;
+  return {
+    sub: claims.sub,
+    issuer,
+    expiresAt: claims.exp,
+    name: textOrNull(claims["name"]),
+    email: textOrNull(claims["email"]),
+    // The guide shows the text "true" where OpenID Connect has a boolean (govbr.R7).
+    emailVerified: ["true", "false"].includes(verified) ? verified === "true" : null,
+    amr: Array.isArray(amr) && amr.every((way) => typeof way === "string") ? amr : null,
+    level: textOrNull(reliability?.level),
+  };
 }
