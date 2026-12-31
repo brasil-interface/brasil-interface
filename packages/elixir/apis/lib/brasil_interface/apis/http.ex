@@ -174,6 +174,16 @@ defmodule BrasilInterface.Apis.Http do
   @typedoc "The field and rule of a 400 the service sends for the caller's value (brasilApi.R2)."
   @type refusal :: {String.t(), String.t()} | nil
 
+  @doc "POST JSON with no retry (C-NET-3). Gives a 2xx or 404 reply, and an error for anything else."
+  @spec post(map(), String.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
+  def post(client, path, body) do
+    case Transport.request(client, path, {[{"content-type", "application/json"}], body}) do
+      {:ok, %{status: status} = reply} when status in 200..299 or status == 404 -> {:ok, reply}
+      {:ok, %{status: status}} -> {:error, upstream(client, status)}
+      {:error, _error} = error -> error
+    end
+  end
+
   @doc """
   GET with the retries of C-NET-3. Gives a 2xx or 404 reply, and an error for anything else. A 400
   is `invalid_input` when `refusal` names its field and rule, else `upstream`.

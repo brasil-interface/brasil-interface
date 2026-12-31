@@ -47,6 +47,7 @@ List<Map<String, Object?>> _loadCases() {
       'ipeadata',
       'senado',
       'siconfi',
+      'tcu',
     ],
     'tools/replay/cases': [
       'bcbSgs',
@@ -57,6 +58,7 @@ List<Map<String, Object?>> _loadCases() {
       'ipeadata',
       'senado',
       'siconfi',
+      'tcu',
     ],
   };
   for (final dir in stems.keys) {

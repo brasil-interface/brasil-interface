@@ -73,8 +73,8 @@ final class Http {
    */
   record Raw(int status, @Nullable String retryAfter, @Nullable ByteBuffer body) {}
 
-  /** What a POST sends: the form-encoded body and the {@code Authorization} header. */
-  record Form(String body, String authorization) {}
+  /** What a POST sends: the body, its type and the {@code Authorization} header, if any. */
+  record Form(String body, String contentType, @Nullable String authorization) {}
 
   /** What one request sends: a POST of the form, or a GET with none. Its reply has a size limit. */
   record Send(String path, @Nullable Form form, int maxBody) {}
@@ -290,6 +290,16 @@ final class Http {
     return reply.status() == 404 ? Optional.empty() : Optional.of(Json.parseOrNone(reply.text()));
   }
 
+  /** POST JSON with no retry (C-NET-3). Gives a 2xx or 404 reply, and raises for anything else. */
+  static Reply post(Client client, String path, String body) {
+    Reply reply =
+        request(client, new Send(path, new Form(body, "application/json", null), ReplyBody.MAX));
+    if (reply.status() / 100 == 2 || reply.status() == 404) {
+      return reply;
+    }
+    throw error(ApiErrorKind.UPSTREAM, client.fn(), "C-ERR-2", "HTTP " + reply.status());
+  }
+
   /** One request, with no retry. A 429 raises here; any other status comes back. */
   static Reply request(Client client, Send send) {
     String fn = client.fn();
@@ -300,9 +310,11 @@ final class Http {
             .header("user-agent", client.userAgent());
     Form form = send.form();
     if (form != null) {
+      if (form.authorization() != null) {
+        request.header("authorization", form.authorization());
+      }
       request
-          .header("authorization", form.authorization())
-          .header("content-type", "application/x-www-form-urlencoded")
+          .header("content-type", form.contentType())
           .POST(HttpRequest.BodyPublishers.ofString(form.body()));
     }
     // The deadline runs over the whole exchange, body included: the body handler completes last.
@@ -330,7 +342,7 @@ final class Http {
       Thread.currentThread().interrupt();
       throw error(ApiErrorKind.NETWORK, fn, "C-ERR-2", "interrupted", e);
     }
-    // The JDK quotes a broken reply in its error, and a reply to a form may hold a token, so this
+    // The JDK quotes a broken reply in its error, and a reply to a login may hold a token, so this
     // error has no cause (govbr.R8).
     throw error(ApiErrorKind.NETWORK, fn, "C-ERR-2", "network");
   }

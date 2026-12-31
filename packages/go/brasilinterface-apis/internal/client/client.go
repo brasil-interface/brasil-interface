@@ -67,9 +67,11 @@ type Reply struct {
 	Body     []byte
 }
 
-// Request is what Send sends: a GET, or a POST of Form with the Basic credentials when Form is not nil.
+// Request is what Send sends: a GET, or a POST of JSON when it is not empty, or of Form with the Basic credentials when
+// Form is not nil.
 type Request struct {
 	Path     string
+	JSON     string
 	Form     url.Values
 	User     string
 	Password string
@@ -247,7 +249,7 @@ func (c *Client) Get(ctx context.Context, path string) (Reply, error) {
 
 // attempt is one try of Get. The flag says whether another try can help.
 func (c *Client) attempt(ctx context.Context, path string) (Reply, bool, error) {
-	reply, retry, err := c.request(ctx, Request{Path: path, MaxBody: maxBody})
+	reply, retry, err := c.request(ctx, &Request{Path: path, MaxBody: maxBody})
 	if err != nil {
 		return Reply{}, retry, err
 	}
@@ -255,7 +257,7 @@ func (c *Client) attempt(ctx context.Context, path string) (Reply, bool, error) 
 }
 
 // Send sends r once, with no retry. A 429 is an error, and any other status is a reply.
-func (c *Client) Send(ctx context.Context, r Request) (Reply, error) {
+func (c *Client) Send(ctx context.Context, r *Request) (Reply, error) {
 	reply, _, err := c.request(ctx, r)
 	return reply, err
 }
@@ -291,22 +293,12 @@ func pause(ctx context.Context, d time.Duration) bool {
 }
 
 // request is one try. The flag says whether another try can help.
-func (c *Client) request(ctx context.Context, r Request) (Reply, bool, error) {
+func (c *Client) request(ctx context.Context, r *Request) (Reply, bool, error) {
 	tryCtx, cancel := context.WithTimeout(ctx, c.timeout)
 	defer cancel()
-	method := http.MethodGet
-	if r.Form != nil {
-		method = http.MethodPost
-	}
-	req, err := http.NewRequestWithContext(tryCtx, method, c.baseURL+r.Path, strings.NewReader(r.Form.Encode()))
+	req, err := c.newRequest(tryCtx, r)
 	if err != nil {
-		return Reply{}, false, c.noReply(tryCtx, err)
-	}
-	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", c.userAgent)
-	if r.Form != nil {
-		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-		req.SetBasicAuth(r.User, r.Password)
+		return Reply{}, false, err
 	}
 	resp, err := c.http.Do(req)
 	if err != nil {

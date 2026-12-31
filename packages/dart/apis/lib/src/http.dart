@@ -352,6 +352,23 @@ Future<Reply> _exchange(
   return Reply(status: status, text: text);
 }
 
+/// POST JSON with no retry (C-NET-3). Gives a 2xx or 404 reply, and raises for
+/// anything else.
+Future<Reply> post(Client c, String path, String body) async {
+  final reply = await request(
+    c,
+    path,
+    post: (
+      headers: {HttpHeaders.contentTypeHeader: 'application/json'},
+      body: body,
+    ),
+  );
+  if ((reply.status >= 200 && reply.status < 300) || reply.status == 404) {
+    return reply;
+  }
+  throw _error(ErrorKind.upstream, c.fn, 'C-ERR-2', 'HTTP ${reply.status}');
+}
+
 /// GET with the C-NET-3 retries. Gives a 2xx or 404 reply, and raises for
 /// anything else. A 400 with a [refusal] is `invalid_input` for its field.
 Future<Reply> get(Client c, String path, {Refusal? refusal}) async {

@@ -120,6 +120,14 @@ module BrasilInterface
         path.split("/").any? { |segment| %w[. ..].include?(segment.gsub("%2e", ".").gsub("%2E", ".")) }
       end
 
+      # POST JSON with no retry (C-NET-3). Gives the reply of a 2xx or 404 status, and raises for any other.
+      def post(client, path, body)
+        reply = fetch(client, path, body:, headers: {"content-type" => "application/json"})
+        return reply if reply.status == 404 || reply.status.between?(200, 299)
+
+        raise status_error(client.fn, reply.status, nil)
+      end
+
       # GET with the retries of C-NET-3. Gives the reply of a 2xx or 404 status, and raises for any other.
       def get(client, path, attempt: 0, refusal: nil)
         failure = nil

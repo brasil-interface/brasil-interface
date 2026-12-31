@@ -3283,6 +3283,40 @@
    "url": "https://github.com/Mcp-Brasil/mcp-brasil",
    "checked": "2026-12-29",
    "reason": "External reference repository (MIT) cited only for endpoint discovery; not vendored into evidence. All URLs and response fields were verified against the official Câmara API v2."
+  },
+  {
+   "id": "tcu-webservices-docs",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "parts": [
+    {
+     "url": "https://sites.tcu.gov.br/dados-abertos/webservices-tcu/",
+     "sha256": "4c614b0ad70b78706f8d6b7121d26556c140d011dd0191b5eb9931eab073ce78",
+     "format": "html",
+     "files": [
+      "tcu-webservices-docs.html"
+     ],
+     "original": "tcu-webservices-docs.html"
+    }
+   ]
+  },
+  {
+   "id": "tcu-dados-abertos-acordaos",
+   "status": "elsewhere",
+   "path": "spec/domains/tcu/fixtures/acordaos-recorte.json",
+   "note": "Live API sample fetched 2026-12-29 (20 rows checked; 1-row cut stored as fixture with sanitized key ACORDAO-COMPLETO-0000001 to avoid gitleaks generic-api-key false positive on key field)."
+  },
+  {
+   "id": "tcu-certidoes-inidoneos",
+   "status": "elsewhere",
+   "path": "spec/domains/tcu/fixtures/inidoneos-pj-sintetico.json",
+   "note": "Full live POST response (120 rows: 119 CNPJ, 1 CPF) is not archived to avoid storing private-citizen data. Synthetic PJ-only fixture stored instead."
+  },
+  {
+   "id": "mcp-brasil-tcu",
+   "status": "elsewhere",
+   "path": "spec/decisions/DEC-540.md",
+   "note": "External MIT repository referenced for endpoint discovery only; no code copied."
   }
  ]
 }

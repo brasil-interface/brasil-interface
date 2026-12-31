@@ -209,7 +209,7 @@ func clientOf(ctx context.Context, r *ExchangeRequest, issuer string, opts []api
 
 // keySet is the key list of the issuer, a JSON object (govbr.R5).
 func keySet(ctx context.Context, c *client.Client) ([]byte, error) {
-	reply, err := c.Send(ctx, client.Request{Path: "/jwk", MaxBody: mebibyte})
+	reply, err := c.Send(ctx, &client.Request{Path: "/jwk", MaxBody: mebibyte})
 	if err != nil {
 		return nil, err
 	}
@@ -262,7 +262,7 @@ func checkTexts(function, rule string, verifier Secret, arguments []argument) er
 
 // idToken sends the code and gives the id_token of the reply (govbr.R5).
 func idToken(ctx context.Context, c *client.Client, r *ExchangeRequest) (string, error) {
-	reply, err := c.Send(ctx, client.Request{
+	reply, err := c.Send(ctx, &client.Request{
 		Path: "/token",
 		Form: url.Values{
 			"grant_type":    {"authorization_code"},

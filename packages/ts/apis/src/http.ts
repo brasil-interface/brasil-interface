@@ -308,6 +308,18 @@ export async function get(
   return get(client, path, refusal, attempt + 1);
 }
 
+/** POST JSON with no retry (C-NET-3). Gives a 2xx or 404 reply, and raises for anything else. */
+export async function post(client: Client, path: string, body: string): Promise<Reply> {
+  const headers = { "content-type": "application/json" };
+  const reply = await request(client, path, { method: "POST", headers, body });
+  if ((reply.status >= 200 && reply.status < 300) || reply.status === 404) {
+    return reply;
+  }
+  throw new BrasilInterfaceApiError("upstream", client.fn, `${client.fn}: HTTP ${reply.status}`, {
+    rule: "C-ERR-2",
+  });
+}
+
 // A string, or a JSON number. A string is matched first, so a number inside one is not a token. The closing quote
 // is optional: an unclosed string then takes the rest of the text, so matching never restarts inside it.
 const JSON_TOKEN = /"(?:[^"\\]|\\.)*"?|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/gu;

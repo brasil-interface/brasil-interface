@@ -2,7 +2,7 @@
 //! stalls after its headers, a body cut before its last chunk, two Retry-After headers, a byte order mark.
 
 use brasil_interface_apis::{
-    ApiErrorKind, ClientOptions, bcb_focus, bcb_ptax, brasil_api, cep, ibge, ipeadata,
+    ApiErrorKind, ClientOptions, bcb_focus, bcb_ptax, brasil_api, cep, ibge, ipeadata, tcu,
 };
 use std::error::Error;
 use std::io::{BufRead, BufReader, Write};
@@ -203,5 +203,54 @@ fn ipeadata_values_rejects_bad_envelope() -> TestResult {
         .err()
         .ok_or("values")?;
     assert_eq!(error.kind, ApiErrorKind::Upstream);
+    Ok(())
+}
+
+#[test]
+fn tcu_post_transport_and_bad_replies() -> TestResult {
+    let closed = TcpListener::bind("127.0.0.1:0")?;
+    let port = closed.local_addr()?.port();
+    drop(closed);
+    let options = ClientOptions {
+        base_url: Some(format!("http://127.0.0.1:{port}")),
+        ..ClientOptions::default()
+    };
+    assert_eq!(
+        tcu::list_debarred_companies_with(options).unwrap_err().kind,
+        ApiErrorKind::Network
+    );
+
+    let (address, _) = fake("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}")?;
+    assert_eq!(
+        tcu::list_rulings_with(0, 1, at(address)).unwrap_err().kind,
+        ApiErrorKind::Upstream
+    );
+
+    for body in [
+        "{}",
+        r#"[{"tipoRegistro":"CNPJ"}]"#,
+        r#"[{"tipoRegistro":"CNPJ","numeroProcessoFormatado":"1","nome":"X","numeroRegistro":1}]"#,
+    ] {
+        let listener = TcpListener::bind("127.0.0.1:0")?;
+        let addr = listener.local_addr()?;
+        let reply = format!(
+            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        );
+        let handle = thread::spawn(move || {
+            use std::io::Read;
+            let (mut sock, _) = listener.accept().unwrap();
+            let mut buf = [0u8; 1024];
+            let _ = sock.read(&mut buf);
+            sock.write_all(reply.as_bytes()).unwrap();
+        });
+        assert_eq!(
+            tcu::list_debarred_companies_with(at(addr))
+                .unwrap_err()
+                .kind,
+            ApiErrorKind::Upstream
+        );
+        handle.join().unwrap();
+    }
     Ok(())
 }

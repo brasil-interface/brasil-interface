@@ -1,0 +1,684 @@
+{
+  "$schema": "../../../spec/schema/contract.schema.json",
+  "domain": "tcu",
+  "status": "draft",
+  "specVersion": "0.1.0",
+  "title": {
+    "pt-BR": "TCU (Dados Abertos do Tribunal de Contas da União)",
+    "en": "TCU (Tribunal de Contas da União Open Data)"
+  },
+  "summary": {
+    "pt-BR": "Acórdãos públicos e licitantes jurídicos (CNPJ) declarados inidôneos pelo Tribunal de Contas da União. Cliente de rede (apis): sem chave.",
+    "en": "Public rulings and debarred legal entities (CNPJ) from Brazil's Federal Court of Accounts (TCU). Network client (apis): no key."
+  },
+  "types": {
+    "Ruling": {
+      "key": "string",
+      "type": "string",
+      "year": "string",
+      "title": "string",
+      "number": "string",
+      "minutesNumber": "optional<string>",
+      "panel": "string",
+      "sessionDate": "date",
+      "rapporteur": "string",
+      "status": "string",
+      "summary": "optional<string>",
+      "file": "optional<string>",
+      "pdf": "optional<string>",
+      "link": "optional<string>"
+    },
+    "DebarredCompany": {
+      "caseNumber": "string",
+      "name": "string",
+      "cnpj": "optional<string>",
+      "municipality": "optional<string>",
+      "state": "optional<string>",
+      "rulingNumber": "string",
+      "rulingDate": "date",
+      "finalJudgmentDate": "date",
+      "sanctionEndDate": "date",
+      "deliberations": "string",
+      "tracking": "string"
+    }
+  },
+  "rules": [
+    {
+      "id": "tcu.R1",
+      "text": {
+        "pt-BR": "`offset` é um inteiro (outro tipo, booleano incluído, gera `invalid_input`, campo `offset`). Menor que 0 ou maior que 2^53 - 1 (9007199254740991) gera `invalid_argument` (campo `offset`).",
+        "en": "`offset` is an integer (any other type, booleans included, raises `invalid_input`, field `offset`). Below 0 or above 2^53 - 1 (9007199254740991) raises `invalid_argument` (field `offset`)."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "tcu.R2",
+      "text": {
+        "pt-BR": "`limit` é um inteiro (outro tipo, booleano incluído, gera `invalid_input`, campo `limit`). Fora de 1 a 100 gera `invalid_argument` (campo `limit`, DEC-541).",
+        "en": "`limit` is an integer (any other type, booleans included, raises `invalid_input`, field `limit`). Outside 1 to 100 raises `invalid_argument` (field `limit`, DEC-541)."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "tcu.R3",
+      "text": {
+        "pt-BR": "`listRulings` faz um GET a `{baseUrl}/api/acordao/recupera-acordaos?inicio={offset}&quantidade={limit}`. A resposta de sucesso é uma lista JSON. Cada item vira `Ruling`: `key` (`key`), `type` (`tipo`), `year` (`anoAcordao`), `title` (`titulo`), `number` (`numeroAcordao`), `minutesNumber` (`numeroAta`, texto ou none), `panel` (`colegiado`), `sessionDate` (`dataSessao`, `DD/MM/AAAA` convertido para data ISO `AAAA-MM-DD`, C-SIG-10), `rapporteur` (`relator`), `status` (`situacao`), `summary` (`sumario`, texto ou none), `file` (`urlArquivo`, texto ou none), `pdf` (`urlArquivoPdf`, texto ou none; na resposta ao vivo é `Pdf`, não `PDF`, DEC-541) e `link` (`urlAcordao`, texto ou none). Campo ausente, tipo errado ou data inexistente gera `upstream`.",
+        "en": "`listRulings` makes one GET to `{baseUrl}/api/acordao/recupera-acordaos?inicio={offset}&quantidade={limit}`. A success reply is a JSON array. Each item becomes a `Ruling`: `key` (`key`), `type` (`tipo`), `year` (`anoAcordao`), `title` (`titulo`), `number` (`numeroAcordao`), `minutesNumber` (`numeroAta`, text or none), `panel` (`colegiado`), `sessionDate` (`dataSessao`, `DD/MM/YYYY` converted to ISO date `YYYY-MM-DD`, C-SIG-10), `rapporteur` (`relator`), `status` (`situacao`), `summary` (`sumario`, text or none), `file` (`urlArquivo`, text or none), `pdf` (`urlArquivoPdf`, text or none; the live reply uses `Pdf`, not `PDF`, DEC-541) and `link` (`urlAcordao`, text or none). A missing key, wrong type or invalid date raises `upstream`."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "tcu-webservices-docs",
+          "locator": "Consultar Acórdãos",
+          "status": "read"
+        },
+        {
+          "id": "tcu-dados-abertos-acordaos",
+          "locator": "live sample 2026-12-29 (20 rows)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "tcu.R4",
+      "text": {
+        "pt-BR": "A lista de `listRulings` mantém a ordem do serviço. Uma lista vazia (`[]`) retorna `[]` (C-NULL-2).",
+        "en": "The list from `listRulings` keeps the service order. An empty array (`[]`) returns `[]` (C-NULL-2)."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "tcu.R5",
+      "text": {
+        "pt-BR": "Em `listRulings`: GET tenta de novo no máximo 2 vezes, só em `network`, `timeout`, 502, 503 e 504, esperando 1 s e depois 2 s (C-NET-3). Opções (C-NET-2, C-OPT-1): `baseUrl` (padrão `https://dados-abertos.apps.tcu.gov.br`), `timeout` (padrão 10 s) e `userAgent` (padrão `brasil-interface/<version>`). 429 gera `rate_limited` com `retryAfter`; 404 gera `not_found`; 3xx (C-NET-6), 400, 5xx e corpo inválido geram `upstream`.",
+        "en": "In `listRulings`: GET retries at most 2 times, only on `network`, `timeout`, 502, 503 and 504, waiting 1 s and then 2 s (C-NET-3). Options (C-NET-2, C-OPT-1): `baseUrl` (default `https://dados-abertos.apps.tcu.gov.br`), `timeout` (default 10 s) and `userAgent` (default `brasil-interface/<version>`). 429 raises `rate_limited` with `retryAfter`; 404 raises `not_found`; 3xx (C-NET-6), 400, 5xx and malformed bodies raise `upstream`."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "tcu.R6",
+      "text": {
+        "pt-BR": "`listDebarredCompanies` faz um POST a `{baseUrl}/api/publico/responsaveis-inidoneos` com corpo JSON `{}` e cabeçalho `Content-Type: application/json`, sem nova tentativa (C-NET-3, DEC-540). Os endpoints GET antigos (`/api/licitantes-inidoneos/recupera-licitantes-inidoneos` e `/ords/condenacao/consulta/inidoneos`) responderam HTTP 404 em 2026-12-29.",
+        "en": "`listDebarredCompanies` makes one POST to `{baseUrl}/api/publico/responsaveis-inidoneos` with JSON body `{}` and header `Content-Type: application/json`, with no retry (C-NET-3, DEC-540). The legacy GET endpoints (`/api/licitantes-inidoneos/recupera-licitantes-inidoneos` and `/ords/condenacao/consulta/inidoneos`) returned HTTP 404 on 2026-12-29."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "tcu-webservices-docs",
+          "locator": "Webservice REST para Licitantes Inidôneos",
+          "status": "read"
+        },
+        {
+          "id": "tcu-certidoes-inidoneos",
+          "locator": "live POST check 2026-12-29 (GET returns 405)",
+          "status": "read"
+        },
+        {
+          "id": "mcp-brasil-tcu",
+          "locator": "constants.py (endpoint discovery reference only)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "tcu.R7",
+      "text": {
+        "pt-BR": "A resposta de sucesso de `listDebarredCompanies` é uma lista JSON. Cada item deve ter `tipoRegistro` como texto. Para não expor dados de pessoa física (DEC-540), apenas itens com `tipoRegistro == \"CNPJ\"` são retornados, na ordem do serviço; outros tipos são descartados. Cada item CNPJ vira `DebarredCompany`: `caseNumber` (`numeroProcessoFormatado`), `name` (`nome`), `cnpj` (`numeroRegistro`, texto ou none), `municipality` (`municipio`, texto ou none), `state` (`uf`, texto ou none), `rulingNumber` (`numeroAcordaoFormatado`), `rulingDate` (`dataAcordao`, ISO), `finalJudgmentDate` (`dataTransitoEmJulgado`, ISO), `sanctionEndDate` (`dataFinalSancao`, ISO), `deliberations` (`linkDeliberacoesProcesso`) e `tracking` (`linkAcompanhamentoProcesso`). Datas vêm em `DD/MM/AAAA` e são convertidas para `AAAA-MM-DD` (C-SIG-10). Campo ausente, tipo errado ou data inexistente gera `upstream`.",
+        "en": "A success reply from `listDebarredCompanies` is a JSON array. Each item must have `tipoRegistro` as a string. To avoid exposing private-citizen data (DEC-540), only items with `tipoRegistro == \"CNPJ\"` are returned, in service order; other types are skipped. Each CNPJ item becomes a `DebarredCompany`: `caseNumber` (`numeroProcessoFormatado`), `name` (`nome`), `cnpj` (`numeroRegistro`, text or none), `municipality` (`municipio`, text or none), `state` (`uf`, text or none), `rulingNumber` (`numeroAcordaoFormatado`), `rulingDate` (`dataAcordao`, ISO), `finalJudgmentDate` (`dataTransitoEmJulgado`, ISO), `sanctionEndDate` (`dataFinalSancao`, ISO), `deliberations` (`linkDeliberacoesProcesso`) and `tracking` (`linkAcompanhamentoProcesso`). Dates arrive as `DD/MM/YYYY` and are converted to `YYYY-MM-DD` (C-SIG-10). A missing key, wrong type or invalid date raises `upstream`."
+      },
+      "provenance": "consensus",
+      "sources": [
+        {
+          "id": "tcu-webservices-docs",
+          "locator": "Webservice REST para Licitantes Inidôneos",
+          "status": "read"
+        },
+        {
+          "id": "tcu-certidoes-inidoneos",
+          "locator": "live sample 2026-12-29 (120 rows: 119 CNPJ, 1 CPF; nulls in numeroRegistro, municipio, uf)",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "tcu.R8",
+      "text": {
+        "pt-BR": "Em `listDebarredCompanies`: POST não tenta de novo (C-NET-3). Opções (C-NET-2, C-OPT-1): `baseUrl` (padrão `https://certidoes.apps.tcu.gov.br`), `timeout` (padrão 10 s) e `userAgent` (padrão `brasil-interface/<version>`). 429 gera `rate_limited` com `retryAfter`; 404 gera `not_found`; 3xx (C-NET-6), 400, 5xx e corpo inválido geram `upstream`.",
+        "en": "In `listDebarredCompanies`: POST does not retry (C-NET-3). Options (C-NET-2, C-OPT-1): `baseUrl` (default `https://certidoes.apps.tcu.gov.br`), `timeout` (default 10 s) and `userAgent` (default `brasil-interface/<version>`). 429 raises `rate_limited` with `retryAfter`; 404 raises `not_found`; 3xx (C-NET-6), 400, 5xx and malformed bodies raise `upstream`."
+      },
+      "provenance": "convention",
+      "sources": []
+    },
+    {
+      "id": "tcu.R9",
+      "text": {
+        "pt-BR": "Ordem de checagem (C-SIG-12): primeiro as opções, depois `offset`, depois `limit`. A primeira falha decide o erro.",
+        "en": "Check order (C-SIG-12): options first, then `offset`, then `limit`. The first failure decides the error."
+      },
+      "provenance": "convention",
+      "sources": []
+    }
+  ],
+  "functions": {
+    "listRulings": {
+      "kind": "network",
+      "summary": {
+        "pt-BR": "Lista acórdãos públicos do TCU com paginação por início e quantidade.",
+        "en": "List public TCU rulings with offset and limit pagination."
+      },
+      "params": [
+        {
+          "name": "offset",
+          "type": "int"
+        },
+        {
+          "name": "limit",
+          "type": "int"
+        }
+      ],
+      "options": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "default": "https://dados-abertos.apps.tcu.gov.br",
+          "rule": "tcu.R5"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "default": 10,
+          "rule": "tcu.R5"
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "default": "brasil-interface/<version>",
+          "rule": "tcu.R5"
+        }
+      ],
+      "returns": {
+        "type": "list<Ruling>"
+      },
+      "rules": [
+        "tcu.R1",
+        "tcu.R2",
+        "tcu.R3",
+        "tcu.R4",
+        "tcu.R5",
+        "tcu.R9"
+      ],
+      "errors": [
+        "invalid_argument",
+        "invalid_input",
+        "network",
+        "timeout",
+        "not_found",
+        "rate_limited",
+        "upstream"
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{baseUrl}/api/acordao/recupera-acordaos",
+        "query": {
+          "inicio": "{offset}",
+          "quantidade": "{limit}"
+        }
+      },
+      "response": {
+        "noResult": "An empty JSON array (R4): returns [].",
+        "fields": {
+          "key": "key",
+          "type": "tipo",
+          "year": "anoAcordao",
+          "title": "titulo",
+          "number": "numeroAcordao",
+          "minutesNumber": "numeroAta (string or none)",
+          "panel": "colegiado",
+          "sessionDate": "dataSessao (DD/MM/YYYY -> ISO date)",
+          "rapporteur": "relator",
+          "status": "situacao",
+          "summary": "sumario (string or none)",
+          "file": "urlArquivo (string or none)",
+          "pdf": "urlArquivoPdf (string or none)",
+          "link": "urlAcordao (string or none)"
+        }
+      }
+    },
+    "listDebarredCompanies": {
+      "kind": "network",
+      "summary": {
+        "pt-BR": "Lista licitantes jurídicos (CNPJ) declarados inidôneos pelo TCU.",
+        "en": "List debarred legal entities (CNPJ) sanctioned by TCU."
+      },
+      "params": [],
+      "options": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "default": "https://certidoes.apps.tcu.gov.br",
+          "rule": "tcu.R8"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "default": 10,
+          "rule": "tcu.R8"
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "default": "brasil-interface/<version>",
+          "rule": "tcu.R8"
+        }
+      ],
+      "returns": {
+        "type": "list<DebarredCompany>"
+      },
+      "rules": [
+        "tcu.R6",
+        "tcu.R7",
+        "tcu.R8"
+      ],
+      "errors": [
+        "invalid_argument",
+        "network",
+        "timeout",
+        "not_found",
+        "rate_limited",
+        "upstream"
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{baseUrl}/api/publico/responsaveis-inidoneos",
+        "body": {}
+      },
+      "response": {
+        "noResult": "An empty JSON array or no CNPJ rows (R7): returns [].",
+        "fields": {
+          "caseNumber": "numeroProcessoFormatado",
+          "name": "nome",
+          "cnpj": "numeroRegistro (string or none)",
+          "municipality": "municipio (string or none)",
+          "state": "uf (string or none)",
+          "rulingNumber": "numeroAcordaoFormatado",
+          "rulingDate": "dataAcordao (DD/MM/YYYY -> ISO date)",
+          "finalJudgmentDate": "dataTransitoEmJulgado (DD/MM/YYYY -> ISO date)",
+          "sanctionEndDate": "dataFinalSancao (DD/MM/YYYY -> ISO date)",
+          "deliberations": "linkDeliberacoesProcesso",
+          "tracking": "linkAcompanhamentoProcesso"
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "tcu.listRulings.0001",
+      "fn": "tcu.listRulings",
+      "args": [
+        0,
+        1
+      ],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "key": "ACORDAO-COMPLETO-0000001",
+            "type": "ACÓRDÃO DE RELAÇÃO",
+            "year": "2026",
+            "title": "ACÓRDÃO DE RELAÇÃO 3406/2026 ATA 48/2026 - PLENÁRIO",
+            "number": "3406",
+            "minutesNumber": "48/2026",
+            "panel": "Plenário",
+            "sessionDate": "2026-12-02",
+            "rapporteur": "MARCOS BEMQUERER",
+            "status": "OFICIALIZADO",
+            "summary": null,
+            "file": "https://contas.tcu.gov.br/sisdoc/ObterDocumentoSisdoc?codVersao=editavel&codArqCatalogado=34019926",
+            "pdf": "https://contas.tcu.gov.br/sisdoc/ObterDocumentoSisdoc?codArqCatalogado=34019926",
+            "link": "https://contas.tcu.gov.br/pesquisaJurisprudencia/#/detalhamento/11/*/KEY:%22ACORDAO-COMPLETO-0000001%22/DTRELEVANCIA%2520desc%252C%2520NUMACORDAOINT%2520desc/false/1/false"
+          }
+        ]
+      },
+      "rules": [
+        "tcu.R3",
+        "tcu.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "tcu.R3"
+      },
+      "fixture": "acordaos-recorte",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "tcu.listRulings.0002",
+      "fn": "tcu.listRulings",
+      "args": [
+        999999,
+        1
+      ],
+      "options": {},
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "tcu.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "tcu.R4"
+      },
+      "fixture": "acordaos-vazio",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "tcu.listRulings.0003",
+      "fn": "tcu.listRulings",
+      "args": [
+        -1,
+        10
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "tcu.R1"
+        }
+      },
+      "rules": [
+        "tcu.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tcu.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "tcu.listRulings.0004",
+      "fn": "tcu.listRulings",
+      "args": [
+        0,
+        0
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "tcu.R2"
+        }
+      },
+      "rules": [
+        "tcu.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tcu.R2"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "tcu.listRulings.0005",
+      "fn": "tcu.listRulings",
+      "args": [
+        0,
+        101
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "tcu.R2"
+        }
+      },
+      "rules": [
+        "tcu.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tcu.R2"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "tcu.listRulings.0006",
+      "fn": "tcu.listRulings",
+      "args": [
+        "0",
+        10
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "tcu.R1"
+        }
+      },
+      "rules": [
+        "tcu.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tcu.R1"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "tcu.listRulings.0007",
+      "fn": "tcu.listRulings",
+      "args": [
+        0,
+        "10"
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "tcu.R2"
+        }
+      },
+      "rules": [
+        "tcu.R2"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tcu.R2"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "tcu.listRulings.0008",
+      "fn": "tcu.listRulings",
+      "args": [
+        0,
+        10
+      ],
+      "options": {
+        "timeout": 0
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-NET-2"
+        }
+      },
+      "rules": [
+        "tcu.R5"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tcu.R5"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "tcu.listRulings.0009",
+      "fn": "tcu.listRulings",
+      "args": [
+        -1,
+        10
+      ],
+      "options": {
+        "timeout": 0
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-NET-2"
+        }
+      },
+      "rules": [
+        "tcu.R5",
+        "tcu.R9"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tcu.R9"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "tcu.listRulings.0010",
+      "fn": "tcu.listRulings",
+      "args": [
+        0,
+        10
+      ],
+      "options": {
+        "mode": "strict"
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-1"
+        }
+      },
+      "rules": [
+        "tcu.R5"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tcu.R5"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "unknown-option"
+      ]
+    },
+    {
+      "id": "tcu.listDebarredCompanies.0001",
+      "fn": "tcu.listDebarredCompanies",
+      "args": [],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "caseNumber": "007.720/2012-2",
+            "name": "XPTO CONSTRUCOES LTDA",
+            "cnpj": "80.420.810/0001-36",
+            "municipality": "BRASILIA",
+            "state": "DF",
+            "rulingNumber": "AC-002099/2015-PL",
+            "rulingDate": "2015-08-19",
+            "finalJudgmentDate": "2021-09-30",
+            "sanctionEndDate": "2026-09-30",
+            "deliberations": "https://contas.tcu.gov.br/pesquisaJurisprudencia/#/resultado/acordao-completo/00772020122.PROC",
+            "tracking": "https://conecta-tcu.apps.tcu.gov.br/tvp/48116934"
+          },
+          {
+            "caseNumber": "012.345/2019-9",
+            "name": "EXEMPLO ENGENHARIA SA",
+            "cnpj": null,
+            "municipality": null,
+            "state": null,
+            "rulingNumber": "100/2021-PL",
+            "rulingDate": "2021-03-10",
+            "finalJudgmentDate": "2021-06-15",
+            "sanctionEndDate": "2026-06-15",
+            "deliberations": "https://contas.tcu.gov.br/pesquisaJurisprudencia/#/resultado/acordao-completo/01234520199.PROC",
+            "tracking": "https://conecta-tcu.apps.tcu.gov.br/tvp/12345678"
+          }
+        ]
+      },
+      "rules": [
+        "tcu.R6",
+        "tcu.R7"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "tcu.R7"
+      },
+      "fixture": "inidoneos-pj-sintetico",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "tcu.listDebarredCompanies.0002",
+      "fn": "tcu.listDebarredCompanies",
+      "args": [],
+      "options": {
+        "timeout": 0
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-NET-2"
+        }
+      },
+      "rules": [
+        "tcu.R8"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tcu.R8"
+      },
+      "fixture": "sem-requisicao",
+      "tags": []
+    },
+    {
+      "id": "tcu.listDebarredCompanies.0003",
+      "fn": "tcu.listDebarredCompanies",
+      "args": [],
+      "options": {
+        "mode": "strict"
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-1"
+        }
+      },
+      "rules": [
+        "tcu.R8"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "tcu.R8"
+      },
+      "fixture": "sem-requisicao",
+      "tags": [
+        "unknown-option"
+      ]
+    }
+  ]
+}

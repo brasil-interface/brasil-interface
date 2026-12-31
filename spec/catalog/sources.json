@@ -1725,6 +1725,42 @@
    "status": "cited",
    "url": "https://github.com/Mcp-Brasil/mcp-brasil",
    "note": "Referenced for endpoint discovery only; all URLs and response fields verified directly against the official Câmara API v2. No code copied."
+  },
+  {
+   "id": "tcu-webservices-docs",
+   "title": "Webservices TCU — Portal de Dados Abertos",
+   "issuer": "TCU",
+   "tier": 1,
+   "status": "read",
+   "url": "https://sites.tcu.gov.br/dados-abertos/webservices-tcu/",
+   "note": "Official documentation for TCU webservices, including acordao/recupera-acordaos (GET) and publico/responsaveis-inidoneos (POST). Read 2026-12-29."
+  },
+  {
+   "id": "tcu-dados-abertos-acordaos",
+   "title": "TCU Dados Abertos — recupera-acordaos API",
+   "issuer": "TCU",
+   "tier": 1,
+   "status": "read",
+   "url": "https://dados-abertos.apps.tcu.gov.br/api/acordao/recupera-acordaos",
+   "note": "Live response sampled 2026-12-29 (20 rows). Differs from docs: uses urlArquivoPdf (not urlArquivoPDF) and includes numeroAta."
+  },
+  {
+   "id": "tcu-certidoes-inidoneos",
+   "title": "TCU Certidões — responsaveis-inidoneos API",
+   "issuer": "TCU",
+   "tier": 1,
+   "status": "read",
+   "url": "https://certidoes.apps.tcu.gov.br/api/publico/responsaveis-inidoneos",
+   "note": "Live POST response checked 2026-12-29 (120 rows: 119 CNPJ, 1 CPF; GET returns 405). numeroRegistro, municipio, and uf can be null."
+  },
+  {
+   "id": "mcp-brasil-tcu",
+   "title": "Mcp-Brasil/mcp-brasil (MIT) — TCU endpoint discovery reference",
+   "issuer": "Mcp-Brasil",
+   "tier": 2,
+   "status": "read",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "note": "Reference only for endpoint discovery; no code copied. Its ORDS inidoneos URL returned 404 on 2026-12-29, so the official certidoes POST endpoint is used."
   }
  ]
 }

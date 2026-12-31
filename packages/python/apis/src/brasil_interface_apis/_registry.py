@@ -17,6 +17,7 @@ from brasil_interface_apis import (
     _registry_ipeadata,
     _registry_senado,
     _registry_siconfi,
+    _registry_tcu,
 )
 
 
@@ -40,4 +41,5 @@ REGISTRY: Final[Mapping[str, Entry]] = {
     **{k: Entry(*v) for k, v in _registry_ipeadata.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_senado.ENTRIES.items()},
     **{k: Entry(*v) for k, v in _registry_siconfi.ENTRIES.items()},
+    **{k: Entry(*v) for k, v in _registry_tcu.ENTRIES.items()},
 }

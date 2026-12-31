@@ -9,6 +9,7 @@ import { entries as ibge } from "./registry/ibge.js";
 import { entries as ipeadata } from "./registry/ipeadata.js";
 import { entries as senado } from "./registry/senado.js";
 import { entries as siconfi } from "./registry/siconfi.js";
+import { entries as tcu } from "./registry/tcu.js";
 
 /** One function: its number of arguments, its option names (another key is refused) and its call. */
 export interface Entry {
@@ -28,4 +29,5 @@ export const registry: Readonly<Record<string, Entry>> = {
   ...ipeadata,
   ...senado,
   ...siconfi,
+  ...tcu,
 };

@@ -136,7 +136,10 @@ public final class Govbr {
             fn,
             Http.request(
                 client,
-                new Http.Send("/token", new Http.Form(form, "Basic " + basic), Http.MEBIBYTE)));
+                new Http.Send(
+                    "/token",
+                    new Http.Form(form, "application/x-www-form-urlencoded", "Basic " + basic),
+                    Http.MEBIBYTE)));
     Http.Reply keys = Http.request(client, new Http.Send("/jwk", null, Http.MEBIBYTE));
     objectOf(fn, keys);
     return GovbrToken.sessionOf(token, keys.text(), new GovbrToken.Expected(root, clientId, nonce))

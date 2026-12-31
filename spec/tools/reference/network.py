@@ -95,6 +95,16 @@ def get(http: Http, url: str, also: tuple[int, ...] = ()) -> tuple[int, JSON]:
     raise RefError(kind="upstream")
 
 
+def post(http: Http, url: str, also: tuple[int, ...] = ()) -> tuple[int, JSON]:
+    """POST with no retry (C-NET-3). Returns (status, body) for 2xx, 404 and the statuses in `also`."""
+    status, _, body = http("POST", url)
+    if OK_FIRST <= status < OK_END or status == NOT_FOUND or status in also:
+        return status, body
+    if status == RATE_LIMITED:
+        raise RefError(kind="rate_limited")
+    raise RefError(kind="upstream")
+
+
 def run(answer_fn: Callable[[Replay], object], case: dict[str, Any], fixture_dir: Path) -> object:
     """Run a network case against its fixture; a harness failure becomes a `harness` error kind with detail."""
     replay = Replay(fixture_dir / f"{case['fixture']}.json")

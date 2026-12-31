@@ -131,6 +131,19 @@ final class Http
     }
 
     /**
+     * One POST JSON with no retry (C-NET-3). Gives a 2xx or a 404 reply, and raises for any other status.
+     */
+    public static function post(Client $client, string $path, string $body): Reply
+    {
+        $reply = self::send($client, $path, form: $body);
+        if (($reply->status >= 200 && $reply->status < 300) || $reply->status === 404) {
+            return $reply;
+        }
+
+        throw self::upstream($client->fn, "HTTP {$reply->status}");
+    }
+
+    /**
      * One GET with the C-NET-3 retries. Gives a 2xx or a 404 reply, and raises for any other status. A 400 raises
      * invalid_input when the call has a refusal (brasilApi.R2).
      */
@@ -261,7 +274,7 @@ final class Http
     /**
      * One request, with no retry: a POST when there is a form, else a GET. A 429 raises here; any other status comes back.
      *
-     * @param array<string, string> $form
+     * @param array<string, string>|string $form a form, or a JSON text
      * @param ?string               $basic the user and the password of Basic authorization, with a `:` between them
      */
     public static function send(
@@ -269,7 +282,7 @@ final class Http
         string $path,
         int $maxBody = self::MAX_BODY,
         #[\SensitiveParameter]
-        array $form = [],
+        array|string $form = [],
         #[\SensitiveParameter]
         ?string $basic = null,
     ): Reply {
@@ -295,14 +308,14 @@ final class Http
      * Only a 2xx or 404 body is kept, up to the limit; any other body is read and dropped (DEC-340). A 2xx or 404 body that is
      * not UTF-8 is upstream (DEC-341).
      *
-     * @param array<string, string> $form
+     * @param array<string, string>|string $form a form, or a JSON text
      */
     private static function curl(
         Client $client,
         string $url,
         int $maxBody,
         #[\SensitiveParameter]
-        array $form,
+        array|string $form,
         #[\SensitiveParameter]
         ?string $basic,
     ): Reply {
@@ -316,6 +329,7 @@ final class Http
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_HTTPHEADER => [
                 'accept: application/json',
+                ...(\is_string($form) ? ['content-type: application/json'] : []),
                 ...($basic === null ? [] : ['authorization: Basic ' . \base64_encode($basic)]),
             ],
             CURLOPT_USERAGENT => $client->userAgent,
@@ -343,7 +357,7 @@ final class Http
 
                 return \strlen($chunk);
             },
-        ] + ($form === [] ? [] : [CURLOPT_POSTFIELDS => \http_build_query($form, '', '&')]));
+        ] + ($form === [] ? [] : [CURLOPT_POSTFIELDS => \is_string($form) ? $form : \http_build_query($form, '', '&')]));
         $done = \curl_exec($curl);
         $status = \curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
         // One Retry-After header is read; two or more give no wait (DEC-343).

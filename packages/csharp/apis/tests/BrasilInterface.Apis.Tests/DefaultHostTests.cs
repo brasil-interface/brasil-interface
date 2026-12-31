@@ -262,4 +262,57 @@ public class DefaultHostTests
             Http.Shared = original;
         }
     }
+
+    [Fact]
+    public async Task EachTcuFunctionWithoutOptionsCallsItsDefaultHost()
+    {
+        using var script = new Script(Script.Reply(200, "[]"), Script.Reply(200, "[]"));
+        HttpClient original = Http.Shared;
+        Http.Shared = script.Http;
+        try
+        {
+            Assert.Empty(await Tcu.ListRulingsAsync(0, 1).ConfigureAwait(true));
+            Assert.Empty(await Tcu.ListDebarredCompaniesAsync().ConfigureAwait(true));
+        }
+        finally
+        {
+            Http.Shared = original;
+        }
+
+        string[] expected =
+        [
+            "https://dados-abertos.apps.tcu.gov.br/api/acordao/recupera-acordaos?inicio=0&quantidade=1",
+            "https://certidoes.apps.tcu.gov.br/api/publico/responsaveis-inidoneos",
+        ];
+        Assert.Equal(expected, script.Uris);
+    }
+
+    [Fact]
+    public async Task EachTcuFunctionStopsWithCancellationWhenItsTokenIsCancelled()
+    {
+        using var script = new Script(Enumerable.Range(0, 4).Select(_ => Script.Hang()).ToArray());
+        using var cancelled = new CancellationTokenSource();
+        await cancelled.CancelAsync().ConfigureAwait(true);
+        CancellationToken token = cancelled.Token;
+        HttpClient original = Http.Shared;
+        Http.Shared = script.Http;
+        try
+        {
+            Func<Task>[] calls =
+            [
+                () => Tcu.ListRulingsAsync(0, 1, token),
+                () => Tcu.ListRulingsAsync(0, 1, null, token),
+                () => Tcu.ListDebarredCompaniesAsync(token),
+                () => Tcu.ListDebarredCompaniesAsync(null, token),
+            ];
+            foreach (Func<Task> call in calls)
+            {
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(call).ConfigureAwait(true);
+            }
+        }
+        finally
+        {
+            Http.Shared = original;
+        }
+    }
 }

@@ -55,7 +55,8 @@ impl Reply {
 
 /// What a POST sends.
 pub struct Form {
-    pub authorization: String,
+    pub authorization: Option<String>,
+    pub content_type: &'static str,
     pub body: String,
 }
 
@@ -212,13 +213,14 @@ impl Client {
         let json = "application/json";
         let sent = match form {
             None => self.agent.get(url).header("accept", json).call(),
-            Some(form) => self
-                .agent
-                .post(url)
-                .header("accept", json)
-                .header("authorization", &form.authorization)
-                .content_type("application/x-www-form-urlencoded")
-                .send(&form.body),
+            Some(form) => {
+                let post = self.agent.post(url).header("accept", json);
+                let post = match &form.authorization {
+                    Some(value) => post.header("authorization", value),
+                    None => post,
+                };
+                post.content_type(form.content_type).send(&form.body)
+            }
         };
         let mut reply = sent.map_err(|e| self.transport(&e))?;
         let status = reply.status().as_u16();
@@ -261,6 +263,23 @@ impl Client {
     /// One GET, with its status checked.
     fn request(&self, path: &str, refusal: Option<Refusal>) -> Result<Reply, (ApiError, bool)> {
         let reply = self.send(path, None, MAX_BODY)?;
+        self.checked(reply, refusal)
+    }
+
+    /// POST JSON with no retry (C-NET-3).
+    pub fn post(&self, path: &str, body: &str) -> Result<Reply, ApiError> {
+        let form = Form {
+            authorization: None,
+            content_type: "application/json",
+            body: body.to_owned(),
+        };
+        self.send(path, Some(&form), MAX_BODY)
+            .and_then(|reply| self.checked(reply, None))
+            .map_err(|(error, _)| error)
+    }
+
+    /// The reply when its status is 2xx or 404, else the error of the status.
+    fn checked(&self, reply: Reply, refusal: Option<Refusal>) -> Result<Reply, (ApiError, bool)> {
         let status = reply.status;
         if let (BAD_REQUEST, Some(refusal)) = (status, refusal) {
             let error = ApiError::refused(

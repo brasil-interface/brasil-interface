@@ -347,6 +347,32 @@ class DefaultHostTest {
   }
 
   @Test
+  void theTcuRoutesUseTheirHosts() {
+    String ruling =
+        "[{\"key\":\"ACORDAO-COMPLETO-0000001\",\"tipo\":\"ACÓRDÃO\",\"anoAcordao\":\"2025\","
+            + "\"titulo\":\"Acórdão 1/2025\",\"numeroAcordao\":\"1\",\"numeroAta\":null,"
+            + "\"colegiado\":\"Plenário\",\"dataSessao\":\"01/02/2025\","
+            + "\"relator\":\"Relator Exemplo\",\"situacao\":\"OFICIALIZADO\","
+            + "\"sumario\":null,\"urlArquivo\":null,\"urlArquivoPdf\":null,\"urlAcordao\":null}]";
+    String debarred =
+        "[{\"numeroProcessoFormatado\":\"000.001/2025-0\",\"nome\":\"EMPRESA EXEMPLO LTDA\","
+            + "\"tipoRegistro\":\"CNPJ\",\"numeroRegistro\":\"00.000.000/0001-91\","
+            + "\"municipio\":\"BRASILIA\",\"uf\":\"DF\",\"numeroAcordaoFormatado\":\"1/2025\","
+            + "\"dataAcordao\":\"01/02/2025\",\"dataTransitoEmJulgado\":\"02/03/2025\","
+            + "\"dataFinalSancao\":\"03/04/2030\","
+            + "\"linkDeliberacoesProcesso\":\"https://example.test/d\","
+            + "\"linkAcompanhamentoProcesso\":\"https://example.test/t\"}]";
+    assertDefaultHost(
+        ruling,
+        "https://dados-abertos.apps.tcu.gov.br/api/acordao/recupera-acordaos?inicio=0&quantidade=1",
+        () -> Tcu.listRulings(0, 1));
+    assertDefaultHost(
+        debarred,
+        "https://certidoes.apps.tcu.gov.br/api/publico/responsaveis-inidoneos",
+        Tcu::listDebarredCompanies);
+  }
+
+  @Test
   void theBrasilApiRoutesUseTheBrasilApiHost() {
     String host = "https://brasilapi.com.br";
     assertDefaultHost(

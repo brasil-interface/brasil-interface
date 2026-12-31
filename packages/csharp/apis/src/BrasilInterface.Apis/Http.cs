@@ -187,15 +187,15 @@ internal static class Http
         return buffer.ToArray();
     }
 
-    /// <summary>One request, with no retry: a POST when there is a form, else a GET. A 429 raises here; any other status comes back. .NET quotes a bad reply line in its error, so for a secret reply no inner exception goes on (govbr.R8).</summary>
-    internal static async Task<Reply> SendAsync(HttpClient http, Client client, string path, CancellationToken cancellationToken, int maxBody = MaxBody, FormUrlEncodedContent? form = null, AuthenticationHeaderValue? authorization = null, bool secret = false)
+    /// <summary>One request, with no retry: a POST when there is content, else a GET. A 429 raises here; any other status comes back. .NET quotes a bad reply line in its error, so for a secret reply no inner exception goes on (govbr.R8).</summary>
+    internal static async Task<Reply> SendAsync(HttpClient http, Client client, string path, CancellationToken cancellationToken, int maxBody = MaxBody, HttpContent? content = null, AuthenticationHeaderValue? authorization = null, bool secret = false)
     {
         TimeSpan deadline = client.Timeout < LongestTimer ? client.Timeout : LongestTimer;
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         cancel.CancelAfter(deadline);
         try
         {
-            using var request = new HttpRequestMessage(form is null ? HttpMethod.Get : HttpMethod.Post, client.BaseUrl + path) { Content = form };
+            using var request = new HttpRequestMessage(content is null ? HttpMethod.Get : HttpMethod.Post, client.BaseUrl + path) { Content = content };
             request.Options.Set(BodyLimit, maxBody);
             request.Headers.Authorization = authorization;
             request.Headers.TryAddWithoutValidation("Accept", "application/json");
@@ -226,6 +226,19 @@ internal static class Http
             ApiErrorKind kind = cancel.IsCancellationRequested ? ApiErrorKind.Timeout : ApiErrorKind.Network;
             throw new BrasilInterfaceApiException(kind, client.Fn, "C-ERR-2", $"{client.Fn}: {kind}", inner: secret ? null : e);
         }
+    }
+
+    /// <summary>POST JSON with no retry (C-NET-3). Gives a 2xx or 404 reply, and raises for anything else.</summary>
+    internal static async Task<Reply> PostAsync(HttpClient http, Client client, string path, string body, CancellationToken cancellationToken)
+    {
+        using var content = new StringContent(body, Encoding.UTF8, new MediaTypeHeaderValue("application/json"));
+        Reply reply = await SendAsync(http, client, path, cancellationToken, content: content).ConfigureAwait(false);
+        if ((reply.Status is >= 200 and < 300) || reply.Status == 404)
+        {
+            return reply;
+        }
+
+        throw new BrasilInterfaceApiException(ApiErrorKind.Upstream, client.Fn, "C-ERR-2", $"{client.Fn}: HTTP {reply.Status}");
     }
 
     /// <summary>GET with the retries. Gives a 2xx or 404 reply, and raises for anything else.</summary>

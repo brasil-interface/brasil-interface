@@ -19,7 +19,8 @@ defmodule BrasilInterface.Apis.ConformanceTest do
       "ibge",
       "ipeadata",
       "senado",
-      "siconfi"
+      "siconfi",
+      "tcu"
     ],
     "tools/replay/cases" => [
       "bcbFocus",
@@ -31,7 +32,8 @@ defmodule BrasilInterface.Apis.ConformanceTest do
       "ibge",
       "ipeadata",
       "senado",
-      "siconfi"
+      "siconfi",
+      "tcu"
     ]
   }
 

@@ -1,0 +1,292 @@
+{
+  "$comment": "Error replies and odd bodies that no recorded fixture shows. Read by tools/conformance/run.py and served by tools/replay/server.py.",
+  "domain": "tcu",
+  "package": "apis",
+  "fixtures": {
+    "listRulings-x001": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dados-abertos.apps.tcu.gov.br/api/acordao/recupera-acordaos?inicio=0&quantidade=1"
+        },
+        "response": {
+          "status": 429,
+          "headers": {
+            "retry-after": "30"
+          },
+          "body": ""
+        }
+      }
+    ],
+    "listRulings-x002": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dados-abertos.apps.tcu.gov.br/api/acordao/recupera-acordaos?inicio=0&quantidade=1"
+        },
+        "response": {
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "error": "Not Found"
+          }
+        }
+      }
+    ],
+    "listRulings-x003": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dados-abertos.apps.tcu.gov.br/api/acordao/recupera-acordaos?inicio=0&quantidade=1"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": [
+            {
+              "key": "ACORDAO-1",
+              "tipo": "ACÓRDÃO",
+              "anoAcordao": "2026",
+              "titulo": "T",
+              "numeroAcordao": "1",
+              "numeroAta": "1/2026",
+              "colegiado": "Plenário",
+              "dataSessao": "31/02/2026",
+              "relator": "R",
+              "situacao": "OFICIALIZADO",
+              "sumario": null,
+              "urlArquivo": null,
+              "urlArquivoPdf": null,
+              "urlAcordao": null
+            }
+          ]
+        }
+      }
+    ],
+    "listRulings-x004": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dados-abertos.apps.tcu.gov.br/api/acordao/recupera-acordaos?inicio=0&quantidade=1"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": [
+            {
+              "key": "ACORDAO-1",
+              "tipo": "ACÓRDÃO",
+              "anoAcordao": "2026",
+              "titulo": "T",
+              "numeroAcordao": "1",
+              "numeroAta": "1/2026",
+              "colegiado": "Plenário",
+              "dataSessao": "03/02/2026\n",
+              "relator": "R",
+              "situacao": "OFICIALIZADO",
+              "sumario": null,
+              "urlArquivo": null,
+              "urlArquivoPdf": null,
+              "urlAcordao": null
+            }
+          ]
+        }
+      }
+    ],
+    "listDebarredCompanies-x001": [
+      {
+        "request": {
+          "method": "POST",
+          "url": "https://certidoes.apps.tcu.gov.br/api/publico/responsaveis-inidoneos",
+          "body": {}
+        },
+        "response": {
+          "status": 429,
+          "headers": {
+            "retry-after": "15"
+          },
+          "body": ""
+        }
+      }
+    ],
+    "listDebarredCompanies-x002": [
+      {
+        "request": {
+          "method": "POST",
+          "url": "https://certidoes.apps.tcu.gov.br/api/publico/responsaveis-inidoneos",
+          "body": {}
+        },
+        "response": {
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "error": "Not Found"
+          }
+        }
+      }
+    ],
+    "listDebarredCompanies-x003": [
+      {
+        "request": {
+          "method": "POST",
+          "url": "https://certidoes.apps.tcu.gov.br/api/publico/responsaveis-inidoneos",
+          "body": {}
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": [
+            {
+              "numeroProcessoFormatado": "007.720/2012-2",
+              "nome": "XPTO LTDA",
+              "tipoRegistro": "CNPJ",
+              "numeroRegistro": "80.420.810/0001-36",
+              "municipio": "BRASILIA",
+              "uf": "DF",
+              "numeroAcordaoFormatado": "1/2020-PL",
+              "dataAcordao": "30/02/2020",
+              "dataTransitoEmJulgado": "30/09/2021",
+              "dataFinalSancao": "30/09/2026",
+              "linkDeliberacoesProcesso": "https://contas.tcu.gov.br/a",
+              "linkAcompanhamentoProcesso": "https://conecta-tcu.apps.tcu.gov.br/b"
+            }
+          ]
+        }
+      }
+    ],
+    "listDebarredCompanies-x004": [
+      {
+        "request": {
+          "method": "POST",
+          "url": "https://certidoes.apps.tcu.gov.br/api/publico/responsaveis-inidoneos",
+          "body": {}
+        },
+        "response": {
+          "status": 503,
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "unavailable"
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "tcu.listRulings.x001",
+      "fn": "tcu.listRulings",
+      "args": [0, 1],
+      "expect": {
+        "error": {
+          "kind": "rate_limited",
+          "rule": "C-ERR-2",
+          "retryAfter": 30
+        }
+      },
+      "rules": ["tcu.R5"],
+      "fixture": "listRulings-x001"
+    },
+    {
+      "id": "tcu.listRulings.x002",
+      "fn": "tcu.listRulings",
+      "args": [0, 1],
+      "expect": {
+        "error": {
+          "kind": "not_found",
+          "rule": "tcu.R5"
+        }
+      },
+      "rules": ["tcu.R5"],
+      "fixture": "listRulings-x002"
+    },
+    {
+      "id": "tcu.listRulings.x003",
+      "fn": "tcu.listRulings",
+      "args": [0, 1],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": ["tcu.R3"],
+      "fixture": "listRulings-x003"
+    },
+    {
+      "id": "tcu.listRulings.x004",
+      "fn": "tcu.listRulings",
+      "args": [0, 1],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": ["tcu.R3"],
+      "fixture": "listRulings-x004"
+    },
+    {
+      "id": "tcu.listDebarredCompanies.x001",
+      "fn": "tcu.listDebarredCompanies",
+      "args": [],
+      "expect": {
+        "error": {
+          "kind": "rate_limited",
+          "rule": "C-ERR-2",
+          "retryAfter": 15
+        }
+      },
+      "rules": ["tcu.R8"],
+      "fixture": "listDebarredCompanies-x001"
+    },
+    {
+      "id": "tcu.listDebarredCompanies.x002",
+      "fn": "tcu.listDebarredCompanies",
+      "args": [],
+      "expect": {
+        "error": {
+          "kind": "not_found",
+          "rule": "tcu.R8"
+        }
+      },
+      "rules": ["tcu.R8"],
+      "fixture": "listDebarredCompanies-x002"
+    },
+    {
+      "id": "tcu.listDebarredCompanies.x003",
+      "fn": "tcu.listDebarredCompanies",
+      "args": [],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": ["tcu.R7"],
+      "fixture": "listDebarredCompanies-x003"
+    },
+    {
+      "id": "tcu.listDebarredCompanies.x004",
+      "fn": "tcu.listDebarredCompanies",
+      "args": [],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": ["tcu.R8"],
+      "fixture": "listDebarredCompanies-x004"
+    }
+  ]
+}
