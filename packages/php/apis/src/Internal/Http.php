@@ -357,10 +357,9 @@ final class Http
         $body = '';
         $tooBig = false;
         $headers = ['accept: application/json'];
-        $options = [
+        $options = self::limits($client) + [
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_USERAGENT => $client->userAgent,
-            CURLOPT_TIMEOUT_MS => $client->timeoutMs,
             CURLOPT_HEADERFUNCTION => static function (\CurlHandle $handle, string $line) use (&$retryAfter, &$headersDone): int {
                 if (\stripos($line, 'retry-after:') === 0) {
                     $retryAfter[] = \rtrim(\substr($line, 12), "\r\n");
@@ -412,6 +411,17 @@ final class Http
         }
 
         return new Reply($status, $body, $retryAfterHeader);
+    }
+
+    /**
+     * The time limits of one request. curl has a limit of its own for the connection, TLS included: 300 s unless it is set. So it is
+     * set to the timeout too (C-NET-2). The system can still give up on a connection first: Linux does after about 2 minutes.
+     *
+     * @return array<int, int>
+     */
+    public static function limits(Client $client): array
+    {
+        return [CURLOPT_TIMEOUT_MS => $client->timeoutMs, CURLOPT_CONNECTTIMEOUT_MS => $client->timeoutMs];
     }
 
     /** Whether the body of a reply with this status is read: a 2xx, and a 404 that can carry the reason (DEC-340). */
