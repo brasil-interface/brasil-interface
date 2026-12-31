@@ -94,10 +94,7 @@ const BAD_SEARCH_BODIES = [
   }),
   JSON.stringify({
     success: true,
-    result: {
-      count: 1,
-      results: [{ ...VALID_SUMMARY, organization: { title: 1 } }],
-    },
+    result: { count: 1, results: [{ ...VALID_SUMMARY, organization: { title: 1 } }] },
   }),
   JSON.stringify({
     success: true,
@@ -166,10 +163,7 @@ describe("bndes.getDataset", () => {
     nextStatus = 200;
     nextBody = JSON.stringify({
       success: true,
-      result: {
-        ...VALID_DATASET,
-        resources: [{ ...VALID_DATASET.resources[0], size: 512 }],
-      },
+      result: { ...VALID_DATASET, resources: [{ ...VALID_DATASET.resources[0], size: 512 }] },
     });
     expect((await bndes.getDataset("exemplo", { baseUrl }))?.resources[0]?.size).toBe(512);
 
@@ -184,14 +178,8 @@ describe("bndes.getDataset", () => {
   });
 
   it.each<string>([
-    JSON.stringify({
-      success: true,
-      result: { ...VALID_DATASET, tags: "nope" },
-    }),
-    JSON.stringify({
-      success: true,
-      result: { ...VALID_DATASET, resources: "nope" },
-    }),
+    JSON.stringify({ success: true, result: { ...VALID_DATASET, tags: "nope" } }),
+    JSON.stringify({ success: true, result: { ...VALID_DATASET, resources: "nope" } }),
     JSON.stringify({
       success: true,
       result: {

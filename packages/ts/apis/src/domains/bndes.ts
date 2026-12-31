@@ -67,12 +67,7 @@ function encodeValue(text: string): string {
 
 /** Validates a query or dataset name (bndes.R1, bndes.R2). */
 function cleanText(
-  spec: {
-    fn: string;
-    field: string;
-    rule: string;
-    notText: typeof badArgument | typeof badInput;
-  },
+  spec: { fn: string; field: string; rule: string; notText: typeof badArgument | typeof badInput },
   value: unknown,
 ): string {
   if (!withinCap(value)) {
@@ -234,9 +229,7 @@ export async function searchDatasets(
   const path = `/api/3/action/package_search?q=${encodeValue(text)}&rows=${PAGE_SIZE}&start=${start}`;
   const reply = await get(client, path);
   if (reply.status === 404) {
-    throw new BrasilInterfaceApiError("not_found", fn, `${fn}: HTTP 404`, {
-      rule: "C-ERR-2",
-    });
+    throw new BrasilInterfaceApiError("not_found", fn, `${fn}: HTTP 404`, { rule: "C-ERR-2" });
   }
   const result = envelopeOf(fn, reply.text);
   const count = wholeOf(fn, result["count"]);
