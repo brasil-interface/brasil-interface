@@ -92,6 +92,24 @@ final class Wide
         return ($reais === '' ? '0' : $reais) . '.' . \substr($digits, -2);
     }
 
+    /**
+     * The number as an int, held at the largest one.
+     *
+     * @param list<int> $a
+     */
+    public static function toInt(array $a): int
+    {
+        $n = 0;
+        foreach (\array_reverse($a) as $limb) {
+            if ($n > \intdiv(\PHP_INT_MAX - $limb, self::BASE)) {
+                return \PHP_INT_MAX;
+            }
+            $n = $n * self::BASE + $limb;
+        }
+
+        return $n;
+    }
+
     /** @return non-empty-list<int> */
     public static function limbs(int $n): array
     {

@@ -19,6 +19,7 @@ import pytest
 from brasil_interface_apis._eval import respond
 
 SPEC_STEMS: tuple[str, ...] = (
+    "aneel",
     "bcbFocus",
     "bcbPtax",
     "bcbRates",
@@ -38,6 +39,7 @@ SPEC_STEMS: tuple[str, ...] = (
     "transferegov",
 )  # cep.apis: the split apis half (DEC-3)
 REPLAY_STEMS: tuple[str, ...] = (
+    "aneel",
     "bcbFocus",
     "bcbPtax",
     "bcbSgs",

@@ -5,8 +5,9 @@ use brasil_interface_apis::{ApiError, ClientOptions, bndes};
 
 type Called<T> = Result<T, ApiError>;
 
-const _: fn(&bndes::DatasetSearchQuery) -> Called<bndes::DatasetPage> = bndes::search_datasets;
-const _: fn(&bndes::DatasetSearchQuery, ClientOptions) -> Called<bndes::DatasetPage> =
+const _: fn(&bndes::BndesDatasetSearchQuery) -> Called<bndes::BndesDatasetPage> =
+    bndes::search_datasets;
+const _: fn(&bndes::BndesDatasetSearchQuery, ClientOptions) -> Called<bndes::BndesDatasetPage> =
     bndes::search_datasets_with;
-const _: fn(&str) -> Called<Option<bndes::Dataset>> = bndes::get_dataset;
-const _: fn(&str, ClientOptions) -> Called<Option<bndes::Dataset>> = bndes::get_dataset_with;
+const _: fn(&str) -> Called<Option<bndes::BndesDataset>> = bndes::get_dataset;
+const _: fn(&str, ClientOptions) -> Called<Option<bndes::BndesDataset>> = bndes::get_dataset_with;

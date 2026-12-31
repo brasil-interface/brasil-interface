@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosDiariaPorInicioPeriodo?$filter=InicioPeriodo%20eq%20%272026-12-01%27&$top=101&$skip=100&$format=json"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=UTF-8;odata.metadata=minimal"
+      },
+      "body": "{\"@odata.context\": \"https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/$metadata#TaxasJurosDiariaPorInicioPeriodo\", \"value\": [{\"InicioPeriodo\": \"2026-12-01\", \"FimPeriodo\": \"2026-12-07\", \"codigoSegmento\": null, \"Segmento\": \"PESSOA FÍSICA\", \"codigoModalidade\": null, \"Modalidade\": \"Crédito pessoal não consignado - Prefixado\", \"Posicao\": 101, \"InstituicaoFinanceira\": \"BANCO SINTETICO 101\", \"TaxaJurosAoMes\": -0, \"TaxaJurosAoAno\": 26.82, \"cnpj8\": \"00000101\"}]}"
+    }
+  }
+]

@@ -79,7 +79,7 @@ def req_int32(row: dict[str, Any], name: str) -> int:
     """Return a required Edm.Int32 field or raise upstream."""
     v = present(row, name)
     text = decimal_text(v)
-    if not re.fullmatch(r"-?[0-9]+", text):
+    if not re.fullmatch(r"-?[0-9]{1,10}", text):  # int() raises above 4300 digits
         raise RefError(kind="upstream")
     n = int(text)
     if n < INT32_MIN or n > INT32_MAX:

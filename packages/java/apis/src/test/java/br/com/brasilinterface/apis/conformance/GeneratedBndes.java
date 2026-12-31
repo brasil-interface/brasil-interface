@@ -35,26 +35,27 @@ final class GeneratedBndes {
 
   private static @Nullable Object bndesSearchDatasets(List<?> args, Map<?, ?> o) {
     var options = Adapter.clientOptions("bndes.searchDatasets", o);
-    var query = datasetSearchQuery("bndes.searchDatasets", args, 0);
+    var query = bndesDatasetSearchQuery("bndes.searchDatasets", args, 0);
     var result = Bndes.searchDatasets(query, options);
-    return datasetPageJson(result);
+    return bndesDatasetPageJson(result);
   }
 
   private static @Nullable Object bndesGetDataset(List<?> args, Map<?, ?> o) {
     var options = Adapter.clientOptions("bndes.getDataset", o);
     var name = Adapter.text(args, 0);
     var result = Bndes.getDataset(name, options);
-    return Adapter.orNull(result.map(GeneratedBndes::datasetJson));
+    return Adapter.orNull(result.map(GeneratedBndes::bndesDatasetJson));
   }
 
-  private static Bndes.DatasetSearchQuery datasetSearchQuery(String fn, List<?> args, int index) {
-    var json = Adapter.object(fn, args, index, Bndes.DatasetSearchQuery.class, "bndes.R1");
-    return new Bndes.DatasetSearchQuery(
+  private static Bndes.BndesDatasetSearchQuery bndesDatasetSearchQuery(
+      String fn, List<?> args, int index) {
+    var json = Adapter.object(fn, args, index, Bndes.BndesDatasetSearchQuery.class, "bndes.R1");
+    return new Bndes.BndesDatasetSearchQuery(
         Adapter.field(json, fn, "query", "bndes.R1"),
         Adapter.optionalLong(json, fn, "page", "bndes.R1").orElse(null));
   }
 
-  private static Object datasetSummaryJson(Bndes.DatasetSummary i) {
+  private static Object bndesDatasetSummaryJson(Bndes.BndesDatasetSummary i) {
     Map<String, @Nullable Object> json = new LinkedHashMap<>();
     json.put("id", i.id());
     json.put("name", i.name());
@@ -67,14 +68,14 @@ final class GeneratedBndes {
     return json;
   }
 
-  private static Object datasetPageJson(Bndes.DatasetPage i) {
+  private static Object bndesDatasetPageJson(Bndes.BndesDatasetPage i) {
     Map<String, @Nullable Object> json = new LinkedHashMap<>();
-    json.put("items", i.items().stream().map(GeneratedBndes::datasetSummaryJson).toList());
+    json.put("items", i.items().stream().map(GeneratedBndes::bndesDatasetSummaryJson).toList());
     json.put("hasMore", i.hasMore());
     return json;
   }
 
-  private static Object datasetResourceJson(Bndes.DatasetResource i) {
+  private static Object bndesDatasetResourceJson(Bndes.BndesDatasetResource i) {
     Map<String, @Nullable Object> json = new LinkedHashMap<>();
     json.put("id", i.id());
     json.put("name", i.name());
@@ -86,7 +87,7 @@ final class GeneratedBndes {
     return json;
   }
 
-  private static Object datasetJson(Bndes.Dataset i) {
+  private static Object bndesDatasetJson(Bndes.BndesDataset i) {
     Map<String, @Nullable Object> json = new LinkedHashMap<>();
     json.put("id", i.id());
     json.put("name", i.name());
@@ -97,7 +98,8 @@ final class GeneratedBndes {
     json.put("licenseTitle", Adapter.orNull(i.licenseTitle()));
     json.put("modifiedAt", Adapter.orNull(i.modifiedAt()));
     json.put("tags", i.tags());
-    json.put("resources", i.resources().stream().map(GeneratedBndes::datasetResourceJson).toList());
+    json.put(
+        "resources", i.resources().stream().map(GeneratedBndes::bndesDatasetResourceJson).toList());
     return json;
   }
 }

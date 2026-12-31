@@ -130,7 +130,9 @@ describe("bndes.searchDatasets", () => {
     [{ query: "ok", page: 1.5 }, "page", "bndes.R1"],
     [{ query: "ok", page: 450_359_962_737_050 }, "page", "bndes.R1"],
   ])("refuses invalid query %j", async (input, field, rule) => {
-    const err = await errorOf(bndes.searchDatasets(input as bndes.DatasetSearchQuery, { baseUrl }));
+    const err = await errorOf(
+      bndes.searchDatasets(input as bndes.BndesDatasetSearchQuery, { baseUrl }),
+    );
     expect(err).toBeInstanceOf(BrasilInterfaceApiError);
     expect([err.kind, err.field, err.rule]).toEqual(["invalid_argument", field, rule]);
   });

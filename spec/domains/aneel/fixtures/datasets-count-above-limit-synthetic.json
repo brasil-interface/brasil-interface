@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://dadosabertos.aneel.gov.br/api/3/action/package_search?q=energia&rows=20&start=0"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=utf-8"
+      },
+      "body": "{\"help\": \"https://dadosabertos.aneel.gov.br/api/3/action/help_show?name=package_search\", \"success\": true, \"result\": {\"count\": 9007199254740992, \"facets\": {}, \"results\": [{\"id\": \"00000000-0000-4000-8000-000000000001\", \"name\": \"geracao-exemplo\", \"title\": \"Geracao de Energia (Exemplo)\", \"notes\": \"Conjunto sintetico de dados de geracao.\", \"organization\": {\"title\": \"Agencia Exemplo\"}, \"num_resources\": 3, \"metadata_modified\": \"2026-06-01T12:00:00.000000\", \"license_title\": \"Open Data Commons Open Database License (ODbL)\"}, {\"id\": \"00000000-0000-4000-8000-000000000002\", \"name\": \"tarifas-exemplo\", \"title\": \"Tarifas de Energia (Exemplo)\", \"notes\": null, \"organization\": null, \"num_resources\": 0, \"metadata_modified\": null, \"license_title\": \"\"}]}}"
+    }
+  }
+]

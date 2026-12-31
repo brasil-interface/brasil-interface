@@ -4,16 +4,16 @@ module BrasilInterface
   # BNDES Dados Abertos CKAN v3 catalog client (bndes.R1 to R8).
   module Bndes
     # Absent and nil optional fields are nil.
-    class DatasetSearchQuery < Data.define(:query, :page)
+    class BndesDatasetSearchQuery < Data.define(:query, :page)
       def initialize(query:, page: nil)
         super
       end
     end
 
-    DatasetSummary = Data.define(:id, :name, :title, :notes, :link, :organization, :modified_at, :resource_count)
-    DatasetPage = Data.define(:items, :has_more)
-    DatasetResource = Data.define(:id, :name, :format, :resource_link, :description, :size, :last_modified)
-    Dataset = Data.define(:id, :name, :title, :notes, :link, :organization, :license_title, :modified_at, :tags, :resources)
+    BndesDatasetSummary = Data.define(:id, :name, :title, :notes, :link, :organization, :modified_at, :resource_count)
+    BndesDatasetPage = Data.define(:items, :has_more)
+    BndesDatasetResource = Data.define(:id, :name, :format, :resource_link, :description, :size, :last_modified)
+    BndesDataset = Data.define(:id, :name, :title, :notes, :link, :organization, :license_title, :modified_at, :tags, :resources)
 
     BASE_URL = "https://dadosabertos.bndes.gov.br"
     PAGE_SIZE = 20
@@ -35,7 +35,7 @@ module BrasilInterface
       count = whole(fn, result, "count")
       rows = Apis::Item.array_of(fn, result["results"])
       items = rows.map { |raw| summary_of(fn, raw, client.number_key) }
-      DatasetPage.new(items:, has_more: start + items.size < count)
+      BndesDatasetPage.new(items:, has_more: start + items.size < count)
     end
 
     def get_dataset(name, base_url: BASE_URL, timeout: Apis::Http::DEFAULT_TIMEOUT, user_agent: Apis::Http::USER_AGENT)
@@ -49,7 +49,7 @@ module BrasilInterface
       tags = Apis::Item.array_of(fn, result["tags"]).map { |t| Apis::Item.new(fn, t, client.number_key).text("name") }
       resources = Apis::Item.array_of(fn, result["resources"]).map { |r| resource_of(fn, r, client.number_key) }
       item = Apis::Item.new(fn, result, client.number_key)
-      Dataset.new(id: item.text("id"), name: item.text("name"), title: item.text("title"), notes: opt_str(fn, result, "notes"),
+      BndesDataset.new(id: item.text("id"), name: item.text("name"), title: item.text("title"), notes: opt_str(fn, result, "notes"),
         link: opt_link(fn, result, "url"), organization: org_title(fn, result), license_title: opt_str(fn, result, "license_title"),
         modified_at: opt_str(fn, result, "metadata_modified"), tags:, resources:)
     end
@@ -73,7 +73,7 @@ module BrasilInterface
     end
 
     def parse_query(fn, query)
-      raise ApiError.bad_argument(fn, "query", "bndes.R1", "query must be a DatasetSearchQuery") unless query.is_a?(DatasetSearchQuery)
+      raise ApiError.bad_argument(fn, "query", "bndes.R1", "query must be a BndesDatasetSearchQuery") unless query.is_a?(BndesDatasetSearchQuery)
 
       text = clean_text(fn, "query", "bndes.R1", query.query, as_input: false)
       page = query.page
@@ -84,7 +84,7 @@ module BrasilInterface
     end
 
     def envelope(fn, text, _number_key)
-      body = Apis::Http.json_of(text)
+      body = Apis::Http.signed_json_of(text)
       raise Apis::Http.mismatch(fn) unless body.is_a?(Hash) && body["success"] == true && body["result"].is_a?(Hash)
 
       body["result"]
@@ -132,14 +132,14 @@ module BrasilInterface
 
     def summary_of(fn, raw, number_key)
       item = Apis::Item.new(fn, raw, number_key)
-      DatasetSummary.new(id: item.text("id"), name: item.text("name"), title: item.text("title"),
+      BndesDatasetSummary.new(id: item.text("id"), name: item.text("name"), title: item.text("title"),
         notes: opt_str(fn, raw, "notes"), link: opt_link(fn, raw, "url"), organization: org_title(fn, raw),
         modified_at: opt_str(fn, raw, "metadata_modified"), resource_count: whole(fn, raw, "num_resources"))
     end
 
     def resource_of(fn, raw, number_key)
       item = Apis::Item.new(fn, raw, number_key)
-      DatasetResource.new(id: item.text("id"), name: item.text("name"), format: item.text("format"),
+      BndesDatasetResource.new(id: item.text("id"), name: item.text("name"), format: item.text("format"),
         resource_link: opt_link(fn, raw, "url"), description: opt_str(fn, raw, "description"),
         size: opt_whole(fn, raw, "size"), last_modified: opt_str(fn, raw, "last_modified"))
     end

@@ -16,6 +16,7 @@ interface Case {
 
 const FILES = [
   ...[
+    "aneel",
     "bcbFocus",
     "bcbPtax",
     "bcbRates",
@@ -35,6 +36,7 @@ const FILES = [
     "transferegov",
   ].map((stem) => `spec/cases/${stem}.json`),
   ...[
+    "aneel",
     "bcbFocus",
     "bcbPtax",
     "bcbSgs",

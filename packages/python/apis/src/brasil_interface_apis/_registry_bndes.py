@@ -13,7 +13,7 @@ ENTRIES: Final[
 ] = {
     "bndes.searchDatasets": (
         lambda a, o: bndes.search_datasets(
-            record("bndes.searchDatasets", bndes.DatasetSearchQuery, a[0]),
+            record("bndes.searchDatasets", bndes.BndesDatasetSearchQuery, a[0]),
             **o,
         ),
         1,
