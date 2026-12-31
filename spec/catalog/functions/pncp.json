@@ -1,22 +1,44 @@
 [
   {
-    "id": "pncp.tenders",
+    "id": "pncp.listTenders",
     "domain": "pncp",
-    "op": "tenders",
+    "op": "listTenders",
     "family": "apis",
     "kind": "network",
     "package": "apis",
     "inBrazilianUtils": false,
-    "status": "hold",
-    "hold": {
-      "decision": "DEC-68",
-      "reason": "v1.1; host www.pncp.gov.br, pageSize <= 50, handle 204."
-    },
+    "status": "ship",
+    "hold": null,
     "partialHolds": [],
-    "doc": "pending",
-    "provenance": "unverified",
-    "sourceStatus": null,
-    "sources": [],
-    "note": ""
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "pncp-consulta-openapi",
+      "pncp-api-live",
+      "mcp-brasil-pncp"
+    ],
+    "note": "DEC-550, DEC-551, DEC-552, DEC-553. GET /api/consulta/v1/contratacoes/publicacao."
+  },
+  {
+    "id": "pncp.getOrgan",
+    "domain": "pncp",
+    "op": "getOrgan",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "unconfirmed",
+    "sources": [
+      "pncp-pncp-openapi",
+      "pncp-api-live",
+      "mcp-brasil-pncp"
+    ],
+    "note": "DEC-550, DEC-551. GET /api/pncp/v1/orgaos/{cnpj}; 404 returns none."
   }
 ]

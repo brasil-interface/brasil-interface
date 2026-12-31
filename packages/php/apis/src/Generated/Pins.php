@@ -23,6 +23,7 @@ final class Pins
             ...CepPins::check(),
             ...IbgePins::check(),
             ...IpeadataPins::check(),
+            ...PncpPins::check(),
             ...SenadoPins::check(),
             ...SiconfiPins::check(),
             ...TcuPins::check(),

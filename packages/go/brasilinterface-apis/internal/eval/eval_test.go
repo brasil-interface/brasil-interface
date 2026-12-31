@@ -136,6 +136,10 @@ func TestEveryFunctionRefusesABadOption(t *testing.T) {
 		"senado.listSenators": nil,
 		"senado.getSenator":   {5672},
 		"senado.getMatter":    {160000},
+		"pncp.listTenders": {
+			map[string]any{"startDate": day, "endDate": nextDay, "modality": float64(6)},
+		},
+		"pncp.getOrgan": {"11222333000181"},
 	}
 	coverEveryFunction(t, cases)
 	for fn, args := range cases {
@@ -350,6 +354,8 @@ func checkBrokenArg(t *testing.T, fn string, args []any, i int) {
 // refusal or a crash, and makes no request.
 func TestEveryEntryChecksItsArguments(t *testing.T) {
 	t.Parallel()
+	report := map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 3550308, keyPower: "E"}
+	tenders := map[string]any{"startDate": day, "endDate": nextDay, "modality": float64(6)}
 	entries := map[string][]any{
 		bcbSgs:                             {433, day, nextDay},
 		"bcbSgs.selic":                     {day, nextDay},
@@ -390,13 +396,13 @@ func TestEveryEntryChecksItsArguments(t *testing.T) {
 		getInfoByAddress:                   {"SP", "São Paulo", "Paulista"},
 		"siconfi.listEntities":             nil,
 		fnGetRreo:                          {map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 3550308}},
-		fnGetRgf: {
-			map[string]any{keyYear: 2024, keyPeriod: 1, keyEntity: 3550308, keyPower: "E"},
-		},
-		"siconfi.getDca":      {map[string]any{keyYear: 2023, keyEntity: 3550308}},
-		"senado.listSenators": {},
-		"senado.getSenator":   {5672},
-		"senado.getMatter":    {160000},
+		fnGetRgf:                           {report},
+		"siconfi.getDca":                   {map[string]any{keyYear: 2023, keyEntity: 3550308}},
+		"senado.listSenators":              {},
+		"senado.getSenator":                {5672},
+		"senado.getMatter":                 {160000},
+		"pncp.listTenders":                 {tenders},
+		"pncp.getOrgan":                    {"11222333000181"},
 	}
 	coverEveryFunction(t, entries)
 	for fn, args := range entries {

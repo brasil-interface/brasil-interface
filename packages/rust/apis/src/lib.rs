@@ -28,6 +28,7 @@ pub mod cep;
 pub mod govbr;
 pub mod ibge;
 pub mod ipeadata;
+pub mod pncp;
 pub mod senado;
 pub mod siconfi;
 pub mod tcu;

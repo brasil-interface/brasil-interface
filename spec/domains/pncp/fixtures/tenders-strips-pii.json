@@ -1,0 +1,49 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261202&codigoModalidadeContratacao=6&pagina=1&tamanhoPagina=10"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "data": [
+          {
+            "numeroControlePNCP": "11222333000181-1-000099/2026",
+            "numeroCompra": "PE-099",
+            "anoCompra": 2026,
+            "processo": "PROC-099/2026",
+            "situacaoCompraNome": "Divulgada no PNCP",
+            "orgaoEntidade": {
+              "cnpj": "11222333000181",
+              "razaoSocial": "PREFEITURA EXEMPLO"
+            },
+            "unidadeOrgao": {
+              "municipioNome": "Vila Exemplo",
+              "nomeUnidade": "SECRETARIA EXEMPLO DE COMPRAS",
+              "ufSigla": "SP"
+            },
+            "modalidadeId": 6,
+            "modalidadeNome": "Pregão - Eletrônico",
+            "objetoCompra": "Material de expediente.",
+            "valorTotalEstimado": 1000.5,
+            "dataPublicacaoPncp": "2026-12-01T12:00:00",
+            "usuarioNome": "Pessoa Ficticia Exemplo",
+            "niFornecedor": "00000000191",
+            "nomeRazaoSocialFornecedor": "Fornecedor Ficticio Exemplo",
+            "cpf": "00000000191",
+            "linkSistemaOrigem": "https://example.invalid/origem",
+            "linkProcessoEletronico": "https://example.invalid/processo"
+          }
+        ],
+        "numeroPagina": 1,
+        "totalPaginas": 1,
+        "paginasRestantes": 0,
+        "empty": false
+      }
+    }
+  }
+]

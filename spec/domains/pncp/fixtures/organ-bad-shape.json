@@ -1,0 +1,18 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://pncp.gov.br/api/pncp/v1/orgaos/11222333000181"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "cnpj": "11222333000181",
+        "statusAtivo": true
+      }
+    }
+  }
+]

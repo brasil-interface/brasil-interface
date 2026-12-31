@@ -3370,6 +3370,53 @@
    "url": "https://github.com/Mcp-Brasil/mcp-brasil",
    "checked": "2026-12-30",
    "reason": "Third-party MIT repository cited only for endpoint discovery; not archived in spec/evidence/. No code copied."
+  },
+  {
+   "id": "pncp-consulta-openapi",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "note": "Official OpenAPI 3.0 specification for PNCP Consulta API.",
+   "parts": [
+    {
+     "url": "https://pncp.gov.br/api/consulta/v3/api-docs",
+     "sha256": "68c2f747669d00c8047f4916a15ce274ab68a07eb397acfb5230df86a5f57652",
+     "format": "json",
+     "files": [
+      "pncp-consulta-openapi.json"
+     ],
+     "original": "pncp-consulta-openapi.json"
+    }
+   ]
+  },
+  {
+   "id": "pncp-pncp-openapi",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "note": "Official OpenAPI 3.0 specification for PNCP Core API.",
+   "parts": [
+    {
+     "url": "https://pncp.gov.br/api/pncp/v3/api-docs",
+     "sha256": "8cfbcd8f9897af5e5fc685c017b647252741a726220893313d4f6c4ec3e4f21b",
+     "format": "json",
+     "files": [
+      "pncp-pncp-openapi.json"
+     ],
+     "original": "pncp-pncp-openapi.json"
+    }
+   ]
+  },
+  {
+   "id": "pncp-api-live",
+   "status": "elsewhere",
+   "path": "spec/domains/pncp/fixtures/",
+   "note": "Live API behavior verified 2026-12-30; synthetic/anonymized slices are stored as domain fixtures."
+  },
+  {
+   "id": "mcp-brasil-pncp",
+   "status": "missing",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "checked": "2026-12-30",
+   "reason": "External MIT repository cited for endpoint discovery only; no files copied into evidence."
   }
  ]
 }
