@@ -159,7 +159,7 @@ final class Govbr
      *
      * @param array<mixed> $keySet
      */
-    private static function claimsOf(#[\SensitiveParameter] string $token, array $keySet): ?\stdClass
+    private static function claimsOf(#[\SensitiveParameter] string $token, array $keySet): ?object
     {
         try {
             $header = (array) JWT::jsonDecode(JWT::urlsafeB64Decode(\explode('.', $token)[0]));
@@ -180,9 +180,7 @@ final class Govbr
         } catch (BeforeValidException $early) {
             // The signature is good. The library refuses an `iat` in the future, which is no rule here: it would refuse a good
             // login when this clock is a second behind the one of gov.br. sessionOf checks `nbf`.
-            $claims = $early->getPayload();
-
-            return $claims instanceof \stdClass ? $claims : null;
+            return $early->getPayload();
         } catch (\Throwable) {
             // The errors of the library carry the claims, so none goes on (govbr.R8).
             return null;
@@ -195,7 +193,7 @@ final class Govbr
      */
     private static function sessionOf(
         #[\SensitiveParameter]
-        \stdClass $payload,
+        object $payload,
         string $issuer,
         #[\SensitiveParameter]
         GovbrExchangeRequest $request,
