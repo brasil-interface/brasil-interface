@@ -136,9 +136,19 @@ class ReceivedInvoiceTest {
     }
   }
 
-  /** With no root of its own, the call trusts what the platform does: here, the fake server. */
-  @Test
-  void trustsWhatThePlatformTrusts(@TempDir Path folder) throws Exception {
+  /**
+   * With no root of its own, the call trusts what the platform does: here, the fake server. When
+   * the JDK cannot read that trust store, it trusts no server.
+   */
+  @ParameterizedTest
+  @CsvSource({
+    "good, invented, PKCS12",
+    "damaged file, invented, PKCS12",
+    "wrong password, another, PKCS12",
+    "unknown type, invented, Unknown",
+  })
+  void trustsWhatThePlatformTrusts(String id, String password, String type, @TempDir Path folder)
+      throws Exception {
     Path file = folder.resolve("roots.p12");
     KeyStore store = KeyStore.getInstance("PKCS12");
     store.load(null, null);
@@ -146,9 +156,13 @@ class ReceivedInvoiceTest {
     try (OutputStream out = Files.newOutputStream(file)) {
       store.store(out, "invented".toCharArray());
     }
+    if ("damaged file".equals(id)) {
+      Files.write(file, new byte[] {1});
+    }
     Map<String, String> usual = new HashMap<>();
     Map<String, String> roots =
-        Map.of("trustStore", file.toString(), "trustStorePassword", "invented");
+        Map.of(
+            "trustStore", file.toString(), "trustStorePassword", password, "trustStoreType", type);
     roots.forEach(
         (name, value) -> usual.put(name, System.setProperty("javax.net.ssl." + name, value)));
     try {
@@ -161,7 +175,12 @@ class ReceivedInvoiceTest {
           Http.clientOf("fn", "", ClientOptions.builder().baseUrl(server.baseUrl()).build());
       var send = new Http.Send("/", new Http.Form("", Map.of(), true), Http.MEBIBYTE);
       try (var via = ReceivedInvoiceTls.clientOf(platform)) {
-        assertEquals(200, Http.request(via, client, send).status());
+        if ("good".equals(id)) {
+          assertEquals(200, Http.request(via, client, send).status());
+        } else {
+          network(refused(() -> Http.request(via, client, send)));
+          assertEquals(List.of(), server.seen);
+        }
       }
     } finally {
       usual.forEach(

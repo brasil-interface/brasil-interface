@@ -182,26 +182,40 @@ final class ReceivedInvoiceTls {
             throw new GeneralSecurityException("a weak certificate");
           }
           SSLContext context = SSLContext.getInstance("TLS");
-          // With no trust managers the JDK uses its own, of the platform.
           context.init(
               new KeyManager[] {new OnePair(chain, key)},
-              roots.isEmpty() ? null : trusted(roots),
+              roots.isEmpty() ? platformTrust() : trustIn(trusted(roots)),
               null);
           return context;
         });
   }
 
-  /** The trust in these roots alone. */
-  private static TrustManager[] trusted(List<X509Certificate> roots)
+  /** A store of these roots alone. */
+  private static KeyStore trusted(List<X509Certificate> roots)
       throws GeneralSecurityException, IOException {
     KeyStore store = KeyStore.getInstance("PKCS12");
     store.load(null, null);
     for (int i = 0; i < roots.size(); i++) {
       store.setCertificateEntry("root" + i, roots.get(i));
     }
-    TrustManagerFactory factory = TrustManagerFactory.getInstance("PKIX");
-    factory.init(store);
-    return factory.getTrustManagers();
+    return store;
+  }
+
+  /** The trust in the authorities of a store. Null takes the authorities of the platform. */
+  private static TrustManager[] trustIn(@Nullable KeyStore store) throws GeneralSecurityException {
+    // Named, because a program can change the default with ssl.TrustManagerFactory.algorithm.
+    TrustManagerFactory trust = TrustManagerFactory.getInstance("PKIX");
+    trust.init(store);
+    return trust.getTrustManagers();
+  }
+
+  /** The trust of the platform. When its file is damaged, no server is trusted: network. */
+  private static TrustManager[] platformTrust() {
+    try {
+      return trustIn(null);
+    } catch (GeneralSecurityException e) {
+      return new TrustManager[0]; // not null, which takes the default of the program
+    }
   }
 
   /** The client of one call: straight to the address, with no redirect. */
