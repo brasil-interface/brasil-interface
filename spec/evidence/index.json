@@ -3211,6 +3211,30 @@
      "original": "senado-detalhe-materia-v7.xsd"
     }
    ]
+  },
+  {
+   "id": "camara-dados-abertos-api",
+   "status": "present",
+   "fetched": "2026-12-29",
+   "note": "Official Câmara dos Deputados Dados Abertos API v2 OpenAPI specification as fetched.",
+   "parts": [
+    {
+     "url": "https://dadosabertos.camara.leg.br/api/v2/api-docs",
+     "sha256": "835ad07e95e1c902c8084a886b184310ee7361130774a5b7401b12ef46f0b2df",
+     "format": "json",
+     "files": [
+      "camara-dados-abertos-api.json"
+     ],
+     "original": "camara-dados-abertos-api.json"
+    }
+   ]
+  },
+  {
+   "id": "mcp-brasil-camara",
+   "status": "missing",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "checked": "2026-12-29",
+   "reason": "External reference repository (MIT) cited only for endpoint discovery; not vendored into evidence. All URLs and response fields were verified against the official Câmara API v2."
   }
  ]
 }

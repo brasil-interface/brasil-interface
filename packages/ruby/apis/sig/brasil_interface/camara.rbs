@@ -1,0 +1,75 @@
+module BrasilInterface
+  module Camara
+    class DeputySummary < Data
+      attr_reader id: Integer
+      attr_reader name: String
+      attr_reader party: String
+      attr_reader uf: String
+      attr_reader legislature: Integer
+      attr_reader photo: String?
+      attr_reader email: String?
+
+      def self.new: (id: Integer, name: String, party: String, uf: String, legislature: Integer, photo: String?, email: String?) -> instance
+    end
+
+    class Deputy < Data
+      attr_reader id: Integer
+      attr_reader name: String
+      attr_reader civil_name: String
+      attr_reader party: String
+      attr_reader uf: String
+      attr_reader legislature: Integer
+      attr_reader status: String?
+      attr_reader email: String?
+      attr_reader photo: String?
+      attr_reader education: String?
+      attr_reader birth_uf: String?
+      attr_reader birth_city: String?
+      attr_reader website: String?
+
+      def self.new: (id: Integer, name: String, civil_name: String, party: String, uf: String, legislature: Integer, status: String?, email: String?, photo: String?, education: String?, birth_uf: String?, birth_city: String?, website: String?) -> instance
+    end
+
+    class BillSummary < Data
+      attr_reader id: Integer
+      attr_reader bill_type: String
+      attr_reader type_code: Integer
+      attr_reader number: Integer
+      attr_reader year: Integer
+      attr_reader summary: String
+      attr_reader presented_at: String?
+
+      def self.new: (id: Integer, bill_type: String, type_code: Integer, number: Integer, year: Integer, summary: String, presented_at: String?) -> instance
+    end
+
+    class BillPage < Data
+      attr_reader items: Array[BillSummary]
+      attr_reader has_more: bool
+
+      def self.new: (items: Array[BillSummary], has_more: bool) -> instance
+    end
+
+    class Bill < Data
+      attr_reader id: Integer
+      attr_reader bill_type: String
+      attr_reader type_code: Integer
+      attr_reader number: Integer
+      attr_reader year: Integer
+      attr_reader summary: String
+      attr_reader presented_at: String?
+      attr_reader type_description: String?
+      attr_reader detailed_summary: String?
+      attr_reader keywords: String?
+      attr_reader status: String?
+      attr_reader status_body: String?
+      attr_reader full_text: String?
+
+      def self.new: (id: Integer, bill_type: String, type_code: Integer, number: Integer, year: Integer, summary: String, presented_at: String?, type_description: String?, detailed_summary: String?, keywords: String?, status: String?, status_body: String?, full_text: String?) -> instance
+    end
+
+    def self?.list_deputies: (untyped uf, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Array[DeputySummary]
+    def self?.get_deputy: (untyped deputy_id, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Deputy?
+    def self?.list_bills: (untyped bill_type, untyped year, ?untyped page, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> BillPage
+    def self?.get_bill: (untyped bill_id, ?base_url: String, ?timeout: Numeric, ?user_agent: String) -> Bill?
+  end
+end
