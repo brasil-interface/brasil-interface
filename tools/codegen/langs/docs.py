@@ -11,7 +11,14 @@ from typing import Any, NotRequired, TypedDict, cast
 
 from tools.codegen import model, names
 from tools.codegen.langs._docs_cli_mcp import build_cli_mcp
-from tools.codegen.langs._docs_snippets import LANG_SPECS, SEPARATOR, SnippetCtx, build_examples, build_snippets
+from tools.codegen.langs._docs_snippets import (
+    LANG_SPECS,
+    SEPARATOR,
+    Snippet,
+    SnippetCtx,
+    build_examples,
+    build_snippets,
+)
 
 
 class LangNaming(TypedDict):
@@ -260,6 +267,17 @@ def rule_anchor(rule_id: str) -> str:
     return rule_id.lower().replace(".", "-")
 
 
+def function_snippets(d: model.Domain, fn: model.Function, all_cases: list[model.Case]) -> list[Snippet]:
+    """Return the example of a function in each language."""
+    ctx: SnippetCtx = {
+        "naming": cast("dict[str, Any]", NAMING),
+        "call_name_fn": call_name,
+        "ns_fn": namespace,
+        "cli_cmd": fill(CLI_COMMAND, fn.domain, fn.op),
+    }
+    return build_snippets(d, fn, all_cases, ctx)
+
+
 def _build_function_data(d: model.Domain, fn: model.Function, all_cases: list[model.Case]) -> dict[str, Any]:
     """Serialize one function's full metadata, snippets, rules, and examples for catalog.json."""
     raw = d.contract["functions"][fn.op]
@@ -302,13 +320,6 @@ def _build_function_data(d: model.Domain, fn: model.Function, all_cases: list[mo
         }
         for lang, label, _ in LANG_SPECS
     ]
-    cli_cmd = fill(CLI_COMMAND, fn.domain, fn.op)
-    ctx: SnippetCtx = {
-        "naming": cast("dict[str, Any]", NAMING),
-        "call_name_fn": call_name,
-        "ns_fn": namespace,
-        "cli_cmd": cli_cmd,
-    }
     return {
         "id": fn.id,
         "domain": fn.domain,
@@ -329,7 +340,7 @@ def _build_function_data(d: model.Domain, fn: model.Function, all_cases: list[mo
         "provenanceSources": prov_sources,
         "rules": rule_list,
         "signatures": sigs,
-        "snippets": build_snippets(d, fn, all_cases, ctx),
+        "snippets": function_snippets(d, fn, all_cases),
         "examples": build_examples(all_cases, fn),
     }
 

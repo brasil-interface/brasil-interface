@@ -2,6 +2,7 @@
 
 import json
 import re
+import shlex
 from collections.abc import Callable
 from typing import Any, Protocol, TypedDict, cast
 
@@ -81,7 +82,8 @@ def result_comment(fn: model.Function, sample: model.Case | None, lang: str) -> 
     prefix = "# " if lang in {"python", "elixir", "cli"} else "# => " if lang == "ruby" else "// "
     if sample is None:
         return f"{prefix}test data only" if fn.kind == "generate" else f"{prefix}..."
-    text = json.dumps(sample["expect"].get("returns"), ensure_ascii=False)
+    returns = sample["expect"].get("returns")
+    text = json.dumps({"returns": returns} if lang == "cli" else returns, ensure_ascii=False)
     if len(text) > COMMENT_MAX:
         text = text[:COMMENT_HEAD] + "..."
     return f"{prefix}{text}"
@@ -139,14 +141,10 @@ def _cli_snippet(fn: model.Function, cmd: str, sample: model.Case | None) -> str
     raw_args = sample["args"] if sample is not None else []
     parts = [cmd]
     for a in raw_args:
-        if isinstance(a, dict):
-            parts.append("'" + json.dumps(a, ensure_ascii=False) + "'")
-        elif isinstance(a, list):
-            parts.append(",".join(cast("list[str]", a)) or '""')
-        elif isinstance(a, str):
-            parts.append(json.dumps(a, ensure_ascii=False) if (" " in a or not a) else a)
+        if isinstance(a, list):
+            parts.append(shlex.quote(",".join(cast("list[str]", a))))
         else:
-            parts.append(str(a))
+            parts.append(shlex.quote(a if isinstance(a, str) else json.dumps(a, ensure_ascii=False)))
     parts.append("--json")
     comment = result_comment(fn, sample, "cli")
     return "\n".join([" ".join(parts), comment])

@@ -14,6 +14,23 @@ LISTS = {"java": ("List.of(", ")"), "go": ("[]string{", "}"), "rust": ("&[", "]"
 # What a quoted text must escape, besides what JSON does, so that it is not read as an expression inside the text.
 INTERPOLATION = {"php": r"\$", "dart": r"\$", "ruby": r"#(?=[{$@])", "elixir": r"#(?=\{)"}
 SNAKE = {"python", "rust", "ruby", "elixir"}
+# The C# records made with a constructor. The others are set by property.
+CSHARP_POSITIONAL = {
+    "ActionPlanQuery",
+    "BndesDatasetSearchQuery",
+    "DailyRatesQuery",
+    "DcaQuery",
+    "HomeLoanRatesQuery",
+    "IbsCbsInput",
+    "NfeCheckInput",
+    "NfeCheckItemInput",
+    "RevenueQuery",
+    "RgfQuery",
+    "RreoQuery",
+    "SidraClassificationFilter",
+    "SidraQuery",
+    "TenderQuery",
+}
 WIDTH = 90
 # The indent of each language; two spaces where it is not listed.
 INDENTS = {"go": "\t", "python": "    ", "java": "    ", "php": "    ", "csharp": "    ", "rust": "    "}
@@ -41,7 +58,7 @@ def wrapped(lang: str, opening: str, parts: list[str], closing: str, pad: str = 
     if len(line) <= WIDTH and "\n" not in line:
         return line
     ind = INDENTS.get(lang, "  ")
-    comma = "" if lang == "java" else ","  # Java takes no comma after the last argument
+    comma = "" if lang == "java" or (lang == "csharp" and closing == ")") else ","  # these take none after an argument
     body = ",\n".join(ind + p.replace("\n", f"\n{ind}") for p in parts)
     return f"{opening}\n{body}{comma}\n{closing}"
 
@@ -64,7 +81,7 @@ def enum_value(lang: str, field: str, value: str, ns: str) -> str:
         "java": f"{typ}.{names.upper_snake(value)}",
         "php": f"{typ}::{member}",
         "csharp": f"{typ}.{member}",
-        "go": f"{ns}.{typ}{member}",
+        "go": f"{ns}.{typ.removesuffix('Type')}{member}",
         "rust": f"{ns}::{typ}::{member}",
         "dart": f"{ns}.{typ}.{value}",
     }.get(lang, text(lang, value))
@@ -107,6 +124,9 @@ def record(lang: str, d: model.Domain, name: str, value: dict[str, object], ns: 
         return wrapped(
             lang, f"{typ} {{", [f"{names.snake(k)}: {rust_field(t, given.get(k))}" for k, t in fields.items()], "}", " "
         )
+    if lang == "csharp" and name in CSHARP_POSITIONAL:
+        shown = given if d.package == "apis" else {k: given.get(k, "null") for k in fields}
+        return wrapped(lang, f"new {typ}(", [f"{names.pascal(k)}: {v}" for k, v in shown.items()], ")")
     if lang == "go":
         given = {
             k: f"&{names.camel(k)}" if model.inner(fields[k], "optional") and "{" not in v else v
