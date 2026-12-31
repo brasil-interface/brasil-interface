@@ -1,0 +1,20 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://dadosabertos.aneel.gov.br/api/3/action/datastore_search?resource_id=0591b8f6-fe54-437b-b72b-1aa2efd46e42&limit=50&offset=0"
+    },
+    "response": {
+      "status": 409,
+      "headers": {
+        "content-type": "application/json;charset=utf-8"
+      },
+      "body": {
+        "success": false,
+        "error": {
+          "__type": "Validation Error"
+        }
+      }
+    }
+  }
+]

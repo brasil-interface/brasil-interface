@@ -2,7 +2,8 @@
 //! stalls after its headers, a body cut before its last chunk, two Retry-After headers, a byte order mark.
 
 use brasil_interface_apis::{
-    ApiErrorKind, ClientOptions, bcb_focus, bcb_ptax, bndes, brasil_api, cep, ibge, ipeadata, tcu,
+    ApiErrorKind, ClientOptions, aneel, bcb_focus, bcb_ptax, bndes, brasil_api, cep, ibge,
+    ipeadata, tcu,
 };
 use std::error::Error;
 use std::io::{BufRead, BufReader, Write};
@@ -220,7 +221,13 @@ fn a_zero_timeout_is_refused_before_the_arguments() {
         query: String::new(),
         page: None,
     };
+    let aneel_query = aneel::AneelDatasetSearchQuery {
+        query: String::new(),
+        page: None,
+    };
     let errors = [
+        aneel::list_tariff_flags_with(0, zero()).err(),
+        aneel::search_datasets_with(&aneel_query, zero()).err(),
         bndes::search_datasets_with(&query, zero()).err(),
         bndes::get_dataset_with("", zero()).err(),
         ipeadata::get_metadata_with("", zero()).err(),
