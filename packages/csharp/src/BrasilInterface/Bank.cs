@@ -24,6 +24,6 @@ public static class Bank
     public static BankInfo? GetByIspb(string? ispb) =>
         Normalise.Canonical(ispb, IspbShape) is { } s ? Rows.Value.FirstOrDefault(r => r.Ispb == s) : null;
 
-    /// <summary>All 474 participants, in ascending ISPB order (bank.R7).</summary>
+    /// <summary>All 473 participants, in ascending ISPB order (bank.R7).</summary>
     public static IReadOnlyList<BankInfo> List() => Rows.Value;
 }

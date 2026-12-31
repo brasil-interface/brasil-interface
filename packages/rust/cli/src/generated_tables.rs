@@ -16,9 +16,9 @@ pub static DATA_TABLES: &[DataTable] = &[
     },
     DataTable {
         name: "banks",
-        data_version: "2026-12-20",
+        data_version: "2026-12-31",
         licence: "ODbL 1.0 (BCB ParticipantesSTR.csv; the notice travels with the data, DEC-66)",
-        sources: &[("bcb-participantes-str", "ParticipantesSTR.csv, 474 data rows (UTF-8 with BOM), sorted by ISPB; Número_Código n/a and 0 become null (DEC-110)")],
+        sources: &[("bcb-participantes-str", "ParticipantesSTR.csv, 473 data rows (UTF-8 with BOM), sorted by ISPB; Número_Código n/a and 0 become null (DEC-110)")],
         notice: Some(include_str!("../banks.NOTICE.md")),
         columns: &["ispb", "shortName", "code", "participatesInCompe", "mainAccess", "fullName", "startDate"],
         rows: banks_rows,
@@ -79,9 +79,9 @@ pub static DATA_TABLES: &[DataTable] = &[
     },
     DataTable {
         name: "class-trib",
-        data_version: "2026-12-20",
+        data_version: "2026-12-31",
         licence: "No licence stated on the page (DEC-133). Bundled as the code table of the page.",
-        sources: &[("svrs-cclasstrib", "cClassTrib list of the page: 173 rows `NNNNNN - descrição`; cst is the first three digits (classTrib.R1); validFrom and validUntil are the page's DthIniVig and DthFimVig (DEC-245)")],
+        sources: &[("svrs-cclasstrib", "cClassTrib list of the page: 182 rows `NNNNNN - descrição`; cst is the first three digits (classTrib.R1); validFrom and validUntil are the page's DthIniVig and DthFimVig (DEC-245)")],
         notice: None,
         columns: &["code", "description", "cst", "validFrom", "validUntil"],
         rows: class_trib_rows,
@@ -115,7 +115,7 @@ pub static DATA_TABLES: &[DataTable] = &[
     },
     DataTable {
         name: "cst-ibs-cbs",
-        data_version: "2026-12-20",
+        data_version: "2026-12-31",
         licence: "No licence stated on the page (DEC-133). Bundled as the code table of the page.",
         sources: &[("svrs-cclasstrib", "CST list of the page: 18 rows `NNN - descrição`; validFrom and validUntil are DthIniVig and DthFimVig (DEC-245)")],
         notice: None,

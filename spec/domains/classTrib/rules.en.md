@@ -6,19 +6,19 @@
 
 ## What it is
 
-The cClassTrib (Código de Classificação Tributária) is a six-digit code that gives the IBS and CBS tax treatment of an item in the electronic tax document layout. The SVRS portal lists 173 codes. The first three digits of each code are a CST code (see `cstIbsCbs`). Every archived code keeps that structure.
+The cClassTrib (Código de Classificação Tributária) is a six-digit code that gives the IBS and CBS tax treatment of an item in the electronic tax document layout. The SVRS portal lists 182 codes. The first three digits of each code are a CST code (see `cstIbsCbs`). Every archived code keeps that structure.
 
 ## Sources
 
 | Id | Source | Tier | Locator | Status | Notes |
 |---|---|---|---|---|---|
-| `svrs-cclasstrib` | SVRS portal, Classificação Tributária (CST and cClassTrib lists) | 2 | the cClassTrib list (173 codes) and the CST list (18) | read | Portal page snapshot, 2026-12-20. The page gives no version and no licence |
+| `svrs-cclasstrib` | SVRS portal, Classificação Tributária (CST and cClassTrib lists) | 2 | the cClassTrib list (182 codes) and the CST list (18) | read | Portal page snapshot, 2026-12-31. The page gives no version and no licence |
 | `svrs-informe-tecnico` | Informe Técnico 2025.002 v1.71 (October 2026), third-party copy | 1 | the version history (section 07) | read | Read 2026-12-22 from reformatributaria.com, not from SVRS. The text has no code list; the tables are in a spreadsheet and on the portal. It names the SVRS portal as the official location |
 | `lc-214-2025` | LC 214/2025 | 1 | the text on the IBS and CBS regime | read | Names the regime, not the codes |
 
-Data: licence not stated on the page (DEC-133). Version: the copy has every code that v1.70 created (000006, 200055, 200056, 400003, 400004, 550026 to 550029), so it is v1.70 or later. v1.71 changes indicators (indDIR for 410003 and 410999), which the copy does not have; so v1.70 and v1.71 are not told apart. dataVersion: 2026-12-20, the snapshot date (DEC-132).
+Data: licence not stated on the page (DEC-133). Version: the copy has every code that v1.70 created (000006, 200055, 200056, 400003, 400004, 550026 to 550029), and nine more (200057 to 200059, 410038, 410039, 510002, 550030, 550031 and 820010) that the page dates 2026-12-01, after v1.71 (October 2026). So it is later than v1.71. dataVersion: 2026-12-31, the snapshot date (DEC-132).
 
-What the sources do not settle: the exact version (v1.70 or v1.71), and the code list in the Informe's spreadsheet, which is not archived. Without the spreadsheet or an official copy, the label is `consensus`, not `official` (DEC-128).
+What the sources do not settle: the exact version (later than v1.71), and the code list in the Informe's spreadsheet, which is not archived. Without the spreadsheet or an official copy, the label is `consensus`, not `official` (DEC-128).
 
 ## Functions
 
@@ -43,7 +43,7 @@ A record is `{code, description, cst, validFrom, validUntil}`: the six-digit cod
 | Rule id | Statement | Applies to | Source (id + locator) | Provenance | Status |
 |---|---|---|---|---|---|
 | `classTrib.R1` | A cClassTrib code has six digits. Its first three are a CST code of the `cstIbsCbs` table, so every code begins with one of the 18 CST codes (DEC-129) | get, isValid | `svrs-cclasstrib`, cClassTrib list and CST list | consensus | read |
-| `classTrib.R2` | A value is valid when, after R1, it is one of the 173 codes on the SVRS list (DEC-128) | isValid | `svrs-cclasstrib`, cClassTrib list | consensus | read |
+| `classTrib.R2` | A value is valid when, after R1, it is one of the 182 codes on the SVRS list (DEC-128) | isValid | `svrs-cclasstrib`, cClassTrib list | consensus | read |
 | `classTrib.R3` | `get` returns `code` (six digits), `description` (as printed on the portal), `cst` (the first three digits) and its validity: `validFrom` (the page's start date) and `validUntil` (the end date, null while the row is in force). A row that ended is still valid (C-SIG-11, DEC-245). It returns `none` when R1 or R2 does not hold (C-NULL-1) | get | `svrs-cclasstrib`, cClassTrib list | convention | n/a |
 
 ## Edge cases
@@ -69,6 +69,6 @@ A record is `{code, description, cst, validFrom, validUntil}`: the six-digit cod
 ## Open points
 
 1. **Spreadsheet and official copy.** The Informe read is v1.71, from a third party. Its spreadsheet of tables is not archived. To label the rules `official`, archive the spreadsheet or the portal copy and confirm the version (DEC-128).
-2. **Snapshot.** The page is a snapshot of 2026-12-20. Changes after that date are not checked.
+2. **Snapshot.** The page is a snapshot of 2026-12-31. Changes after that date are not checked.
 3. **Structure.** R1 uses the code prefix. It is not a separate lookup of the CST, which the page's grouping view would give (DEC-129).
 4. **Licence.** The page states none (DEC-133).

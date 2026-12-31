@@ -4,7 +4,7 @@
 //! ```
 //! use brasil_interface::bank;
 //! assert_eq!(bank::get_by_code("001").unwrap().short_name, "BCO DO BRASIL S.A.");
-//! assert_eq!(bank::list().len(), 474);
+//! assert_eq!(bank::list().len(), 473);
 //! ```
 
 use crate::generated_bank_banks::{BANK_BANKS, BankBanksRow};
@@ -71,7 +71,7 @@ pub fn get_by_ispb(ispb: &str) -> Option<BankInfo> {
         .map(info)
 }
 
-/// All 474 participants, in ascending ISPB order (`bank.R7`).
+/// All 473 participants, in ascending ISPB order (`bank.R7`).
 #[must_use]
 pub fn list() -> Vec<BankInfo> {
     BANK_BANKS.iter().copied().map(info).collect()

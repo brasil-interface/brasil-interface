@@ -49,7 +49,7 @@ public final class Bank {
         .flatMap(key -> BANKS.stream().filter(b -> b.ispb().equals(key)).findFirst());
   }
 
-  /** All 474 participants, in ascending ISPB order (bank.R7). */
+  /** All 473 participants, in ascending ISPB order (bank.R7). */
   public static List<BankInfo> list() {
     return BANKS;
   }

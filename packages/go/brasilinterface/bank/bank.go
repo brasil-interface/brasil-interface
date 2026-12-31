@@ -76,7 +76,7 @@ func GetByIspb(ispb string) (Info, bool) {
 	return Info{}, false
 }
 
-// List returns all 474 participants, in ascending ISPB order (bank.R7).
+// List returns all 473 participants, in ascending ISPB order (bank.R7).
 func List() []Info {
 	out := make([]Info, 0, len(banks))
 	for i := range banks {

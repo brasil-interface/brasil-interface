@@ -66,7 +66,7 @@ final class BankTest extends TestCase
     public function testListGivesTheParticipantsInAscendingIspbOrder(): void
     {
         $everyone = Bank::list();
-        self::assertCount(474, $everyone);
+        self::assertCount(473, $everyone);
         self::assertSame('00000000', $everyone[0]->ispb);
         for ($i = 1; $i < count($everyone); $i++) {
             self::assertTrue($everyone[$i - 1]->ispb < $everyone[$i]->ispb);
