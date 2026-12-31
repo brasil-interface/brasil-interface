@@ -6,8 +6,9 @@ import pytest
 
 from tools.codegen import main, model, site_data
 from tools.codegen.langs import docs
+from tools.codegen.langs._docs_tables import tables
 
-FILES = ["catalog.json", "cli-mcp.json", "sources.json", "stats.json"]
+FILES = ["catalog.json", "cli-mcp.json", "sources.json", "stats.json", "tables.json"]
 
 
 def test_run_writes_every_site_data_file(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -24,3 +25,12 @@ def test_run_writes_every_site_data_file(monkeypatch: pytest.MonkeyPatch) -> Non
 
 def test_make_generate_leaves_the_site_data_out() -> None:
     assert not [f for f in docs.render(model.load()) if f.startswith(docs.DATA_DIR)]
+
+
+def test_a_function_gets_the_date_of_the_tables_its_rules_name() -> None:
+    found = tables(model.load())
+    assert [t["id"] for t in found["cest.get"]] == ["cest", "cestSegments"]
+    assert found["cest.get"][0]["validUntil"] is None
+    # a freight table ends on 20 January or 20 July
+    assert str(found["freight.calculate"][0]["validUntil"])[5:] in {"01-20", "07-20"}
+    assert "cpf.isValid" not in found

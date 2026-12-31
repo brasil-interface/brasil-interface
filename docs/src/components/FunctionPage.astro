@@ -2,6 +2,7 @@
 import { Aside, Code, TabItem, Tabs } from '@astrojs/starlight/components';
 import { fnHref, getFunction, specText, type Locale } from '../lib/catalog';
 import { OFFLINE_RUNNER_LABELS } from '../lib/ui-strings';
+import DataNotes from './DataNotes.astro';
 import TryItWidget from './TryItWidget';
 // The CBO, bank and CID-10 notices (DEC-203), inlined at build time; shown on every cbo, bank and cid10 page with the table's credit.
 import cboNotice from '../lib/cbo.NOTICE.md?raw';
@@ -32,7 +33,7 @@ const labels =
         options: 'Options',
         optHead: ['Name', 'Type', 'Default', 'Rule'],
         timeoutNote:
-          'timeout is in seconds in the contract. TypeScript and Elixir accept milliseconds.',
+          'timeout is in seconds in the contract. TypeScript and Elixir accept milliseconds. It is the limit of each try, not of the call: a GET that fails by network, timeout or HTTP 502, 503 or 504 is tried twice more, after 1 and 2 seconds. With the default of 10 seconds, one request can take 33 seconds, and a function that sends several can take longer. A reply over 32 MiB is refused with the error upstream.',
         errors: 'Possible errors',
         noErrors: 'None. Returns false on invalid input.',
         noErrorsLookup: 'None. Returns none on invalid input, with no error.',
@@ -72,7 +73,7 @@ const labels =
           options: 'Opciones',
           optHead: ['Nombre', 'Tipo', 'Por defecto', 'Regla'],
           timeoutNote:
-            'timeout se expresa en segundos en el contrato. TypeScript y Elixir aceptan milisegundos.',
+            'timeout se expresa en segundos en el contrato. TypeScript y Elixir aceptan milisegundos. Es el límite de cada intento, no de la llamada: un GET que falla por network, timeout o HTTP 502, 503 o 504 se intenta dos veces más, después de 1 y 2 segundos. Con el valor por defecto de 10 segundos, una petición puede tardar 33 segundos, y una función que envía varias puede tardar más. Una respuesta de más de 32 MiB se rechaza con el error upstream.',
           errors: 'Errores posibles',
           noErrors: 'Ninguno. Devuelve false ante una entrada inválida.',
           noErrorsLookup: 'Ninguno. Devuelve none ante una entrada inválida, sin error.',
@@ -111,7 +112,7 @@ const labels =
           options: 'Opções',
           optHead: ['Nome', 'Tipo', 'Padrão', 'Regra'],
           timeoutNote:
-            'timeout está em segundos no contrato. TypeScript e Elixir aceitam milissegundos.',
+            'timeout está em segundos no contrato. TypeScript e Elixir aceitam milissegundos. É o limite de cada tentativa, não da chamada: um GET que falha por network, timeout ou HTTP 502, 503 ou 504 é tentado mais duas vezes, depois de 1 e 2 segundos. Com o padrão de 10 segundos, uma requisição pode levar 33 segundos, e uma função que envia várias pode levar mais. Uma resposta acima de 32 MiB é recusada com o erro upstream.',
           errors: 'Erros possíveis',
           noErrors: 'Nenhum. Retorna false para entrada inválida.',
           noErrorsLookup: 'Nenhum. Retorna none para entrada inválida, sem erro.',
@@ -174,6 +175,8 @@ function splitCodeSpans(text: string): { text: string; code: boolean }[] {
   {fn.domain === 'cid10' && (
     <Aside type="caution">{labels.cid10Warning} <a href="#cid10-notice">{labels.cid10NoticeLink}</a></Aside>
   )}
+
+  <DataNotes locale={locale} fn={fn} />
 
   <div class="not-content">
     {isOffline ? (
