@@ -194,6 +194,27 @@ it("writes no file and no log (R10)", async () => {
   expect(server.seen).toHaveLength(1);
 });
 
+describe("a reply made to block the program", () => {
+  it("reads an NSU with a long run of spaces inside", async () => {
+    const nsu = `<ultNSU>1${" ".repeat(100_000)}1</ultNSU>`;
+    server.reply = replyOf({
+      text: "empty",
+      replace: [["<ultNSU>000000000000007</ultNSU>", nsu]],
+    });
+    const start = performance.now();
+    expect(await failure(() => list())).toEqual(["upstream", "receivedInvoice.R6", null]);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
+  it("gives the page when one document is very large", async () => {
+    const documents = [{ content: "A".repeat(8_000_000) }, { text: "invoice" }];
+    server.reply = replyOf({ text: "page", documents });
+    expect(await list()).toMatchObject({
+      documents: [{ type: "unreadable" }, { type: "invoice" }],
+    });
+  });
+});
+
 it("words the wait of a 656 with the position", async () => {
   server.reply = replyOf({ text: "empty", replace: [["<cStat>137<", "<cStat>656<"]] });
   await expect(list()).rejects.toThrow(

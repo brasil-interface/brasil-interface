@@ -6,7 +6,8 @@ import type { EventSummary, InvoiceSummary, ReceivedDocument } from "./receivedI
 export const NFE = "http://www.portalfiscal.inf.br/nfe";
 
 const XML_SPACES = /[ \t\r\n]+/gu;
-const BASE64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/u;
+/** With a length that is a multiple of 4. A group that repeats would overflow the stack on a long text. */
+const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/u;
 const KEY = /^[0-9]{6}[0-9A-Z]{12}[0-9]{26}$/u;
 /** The most `<` in one document (receivedInvoice.R5). */
 const MAX_TAGS = 150_000;
@@ -150,7 +151,7 @@ function contentOf(root: Element): Content {
 /** The text of a `docZip`, or null for bad base64, gzip or UTF-8, or a text over the limit. */
 function unzipped(base64: string | null): string | null {
   const text = base64?.replace(XML_SPACES, "") ?? "";
-  if (!BASE64.test(text)) {
+  if (text.length % 4 !== 0 || !BASE64.test(text)) {
     return null;
   }
   try {
