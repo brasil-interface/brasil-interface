@@ -162,7 +162,7 @@ export const catalog = catalogRaw.domains as DomainData[];
 export const stats = statsRaw as StatsData;
 export const cliMcp = cliMcpRaw as { commands: CliCommandData[]; mcpTools: McpToolData[] };
 
-const DOMAIN_TITLE_ES: Record<string, string> = {
+export const DOMAIN_TITLE_ES: Record<string, string> = {
   bank: 'Bancos (código y ISPB)',
   bcbFocus: 'BCB Focus (expectativas de mercado)',
   bcbPtax: 'BCB PTAX (tipo de cambio)',
@@ -211,6 +211,45 @@ const DOMAIN_TITLE_ES: Record<string, string> = {
   renavam: 'RENAVAM',
   senado: 'Senado Federal (senadores y materias)',
   voterId: 'Título electoral',
+  aneel: 'ANEEL (datos abiertos)',
+  areaCode: 'DDD (código de área)',
+  bcbRates: 'BCB tasas de interés (Olinda taxaJuros v2)',
+  bndes: 'BNDES (datos abiertos)',
+  camara: 'Cámara de Diputados (datos abiertos)',
+  cbo: 'CBO 2002 (ocupaciones)',
+  certidao: 'Código Nacional de Matrícula (CNM)',
+  classTrib: 'cClassTrib',
+  cnesType: 'Tipos de unidad CNES',
+  creditCard: 'Número de tarjeta de crédito',
+  cstIbsCbs: 'CST IBS/CBS',
+  gtin: 'GTIN',
+  ibsCbs: 'Cálculo de CBS e IBS',
+  ipeadata: 'IPEADATA (series temporales macroeconómicas y regionales)',
+  isbn: 'ISBN',
+  legalNature: 'Naturaleza jurídica',
+  legalProcess: 'Número de proceso CNJ',
+  nbs: 'NBS',
+  ncm: 'NCM',
+  nfeCheck: 'Verificación de la NF-e antes del envío',
+  nfeRejection: 'Rechazos de la NF-e (cStat)',
+  nfseDps: 'Identificador de DPS de la NFS-e',
+  number: 'Número en letras',
+  passport: 'Pasaporte brasileño',
+  payroll: 'Nómina',
+  phone: 'Teléfono',
+  pixKey: 'Clave Pix',
+  pncp: 'PNCP (Portal Nacional de Contrataciones Públicas)',
+  serviceItem: 'Ítem de la lista de servicios',
+  siconfi: 'SICONFI (Tesoro Nacional)',
+  sped: 'SPED',
+  state: 'Unidades federativas',
+  suframa: 'Inscripción SUFRAMA',
+  tceSp: 'TCE-SP (municipios e ingresos)',
+  tcu: 'TCU (datos abiertos del Tribunal de Cuentas de la Unión)',
+  termination: 'Liquidación por fin de contrato',
+  text: 'Texto',
+  transferegov: 'TransfereGov (planes de acción de transferencias especiales)',
+  vin: 'VIN (chasis)',
 };
 
 export function domainTitle(domain: DomainData, locale: Locale): string {
@@ -305,24 +344,54 @@ export const CATEGORY_GROUPS: {
     id: 'documents',
     label: { 'pt-BR': 'Documentos', en: 'Documents', es: 'Documentos' },
     package: 'core',
-    domains: ['cpf', 'cnpj', 'pis', 'cnh', 'voterId', 'renavam', 'ie', 'licensePlate', 'caepf', 'cei', 'cno', 'rg', 'cns', 'nfeKey', 'nfseKey', 'cteKey', 'mdfeKey', 'cfop', 'cest', 'cst', 'csosn'],
+    domains: [
+      'cpf', 'cnpj', 'pis', 'cnh', 'voterId', 'renavam', 'ie', 'licensePlate', 'vin', 'caepf', 'cei',
+      'cno', 'rg', 'passport', 'cns', 'suframa', 'certidao', 'legalProcess',
+    ],
+  },
+  {
+    id: 'tax',
+    label: { 'pt-BR': 'Notas Fiscais e Tributos', en: 'Invoices & Taxes', es: 'Facturas e Impuestos' },
+    package: 'core',
+    domains: [
+      'nfeKey', 'nfseKey', 'nfseDps', 'cteKey', 'mdfeKey', 'nfeCheck', 'nfeRejection', 'cfop', 'cest',
+      'cst', 'csosn', 'classTrib', 'cstIbsCbs', 'ibsCbs', 'ncm', 'nbs', 'serviceItem', 'sped', 'gtin',
+    ],
   },
   {
     id: 'payments',
     label: { 'pt-BR': 'Pagamentos', en: 'Payments', es: 'Pagos' },
     package: 'core',
-    domains: ['pixCode', 'pixCharge', 'pixPayment', 'pixAutomatic', 'boleto', 'iban', 'bank', 'rent'],
+    domains: [
+      'pixCode', 'pixKey', 'pixCharge', 'pixPayment', 'pixAutomatic', 'boleto', 'iban', 'bank',
+      'creditCard', 'rent',
+    ],
+  },
+  {
+    id: 'work',
+    label: { 'pt-BR': 'Trabalho e Frete', en: 'Work & Freight', es: 'Trabajo y Flete' },
+    package: 'core',
+    domains: [
+      'payroll', 'termination', 'freight',
+    ],
   },
   {
     id: 'data',
     label: { 'pt-BR': 'Dados e Formatação', en: 'Data & Formatting', es: 'Datos y Formato' },
     package: 'core',
-    domains: ['currency', 'date', 'municipality', 'cep', 'email', 'cid10', 'cnae', 'documentScan', 'legalDeadline', 'testPerson'],
+    domains: [
+      'currency', 'number', 'text', 'date', 'legalDeadline', 'municipality', 'state', 'areaCode', 'phone',
+      'cep', 'email', 'cid10', 'cnesType', 'cnae', 'cbo', 'legalNature', 'court', 'isbn', 'documentScan',
+      'testPerson',
+    ],
   },
   {
     id: 'apis',
     label: { 'pt-BR': 'APIs Públicas (rede)', en: 'Public APIs (network)', es: 'APIs Públicas (red)' },
     package: 'apis',
-    domains: ['ibge', 'ibgeSidra', 'bcbFocus', 'bcbPtax', 'bcbSgs', 'brasilApi', 'cep', 'senado'],
+    domains: [
+      'ibge', 'ibgeSidra', 'ipeadata', 'bcbFocus', 'bcbPtax', 'bcbRates', 'bcbSgs', 'brasilApi', 'cep',
+      'aneel', 'bndes', 'camara', 'senado', 'pncp', 'siconfi', 'tceSp', 'tcu', 'transferegov',
+    ],
   },
 ];
