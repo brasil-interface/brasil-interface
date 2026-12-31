@@ -2,12 +2,12 @@
 //! Uses `openssl` (`X509StoreContext`) for RFC 5280 path validation and `x509-cert` (RustCrypto)
 //! for parsed DER extension/attribute reading (never printed text). Kept out of `brasili` CLI (DEC-601).
 
+mod algorithms;
 pub mod roots;
 
-use openssl::nid::Nid;
 use openssl::stack::Stack;
 use openssl::x509::store::X509StoreBuilder;
-use openssl::x509::verify::X509VerifyParam;
+use openssl::x509::verify::{X509VerifyFlags, X509VerifyParam};
 use openssl::x509::{X509, X509Ref, X509StoreContext};
 use x509_cert::Certificate as ParsedCert;
 use x509_cert::der::asn1::{AnyRef, ObjectIdentifier};
@@ -17,6 +17,7 @@ use x509_cert::ext::pkix::{ExtendedKeyUsage, KeyUsage, KeyUsages};
 const OID_SAN: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.5.29.17");
 const OID_KU: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.5.29.15");
 const OID_EKU: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.5.29.37");
+const OID_POLICIES: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.5.29.32");
 const OID_CLIENT_AUTH: ObjectIdentifier = ObjectIdentifier::new_unwrap("1.3.6.1.5.5.7.3.2");
 const OID_ICP_CPF: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.16.76.1.3.1");
 const OID_ICP_CNPJ: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.16.76.1.3.3");
@@ -26,7 +27,10 @@ const OID_ICP_CPF_RESP: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.16.76
 const MAX_CHAIN_CAS: i32 = 3;
 /// icpCertificate.R1: the longest PEM text that is read.
 const MAX_PEM_CHARS: usize = 65_536;
-/// icpCertificate.R1: the most characters all entries of `intermediates_pem` can have together.
+const PEM_BEGIN: &str = "-----BEGIN CERTIFICATE-----";
+const PEM_END: &str = "-----END CERTIFICATE-----";
+/// icpCertificate.R1: the most entries of `intermediates_pem`, and the most characters they can have together.
+const MAX_INTERMEDIATES: usize = 128;
 const MAX_INTERMEDIATES_CHARS: usize = 524_288;
 /// The tag of an otherName in a SAN, and of the value in it: a constructed [0].
 const TAG_0: Tag = Tag::ContextSpecific {
@@ -82,7 +86,9 @@ pub fn inspect(cert_pem: &str, opts: &Options) -> Result<Info, Error> {
     };
     let purpose = opts.purpose.unwrap_or(Purpose::Any);
     let chars = |pem: &String| pem.chars().count();
-    if opts.intermediates_pem.iter().map(chars).sum::<usize>() > MAX_INTERMEDIATES_CHARS {
+    if opts.intermediates_pem.len() > MAX_INTERMEDIATES
+        || opts.intermediates_pem.iter().map(chars).sum::<usize>() > MAX_INTERMEDIATES_CHARS
+    {
         return Err(Error {
             kind: "invalid_argument",
             function: "icpCertificate.inspect",
@@ -92,16 +98,18 @@ pub fn inspect(cert_pem: &str, opts: &Options) -> Result<Info, Error> {
         });
     }
 
-    if !cert_pem.contains("BEGIN CERTIFICATE") {
-        return Err(invalid_pem_err());
-    }
     let cert = read_pem(cert_pem).ok_or_else(invalid_pem_err)?;
     let der = cert.to_der().map_err(|_| invalid_pem_err())?;
     let parsed = ParsedCert::from_der(&der).map_err(|_| invalid_pem_err())?;
+    let allowed = algorithms::read(&der).map_err(|_| invalid_pem_err())?;
 
     let (kind, cpf, cnpj) = extract_icp_holder(&parsed);
     let purposes = extract_purposes(&parsed);
-    let (chain_valid, failure_reason) = verify_chain(&cert, &purposes, opts, check_epoch, purpose);
+    let (chain_valid, failure_reason) = if allowed.signature && allowed.key {
+        verify_chain(&cert, &purposes, opts, check_epoch, purpose)
+    } else {
+        (false, Some("weak_algorithm".to_string()))
+    };
 
     let nb = parsed.tbs_certificate.validity.not_before.to_date_time();
     let na = parsed.tbs_certificate.validity.not_after.to_date_time();
@@ -136,7 +144,30 @@ fn read_pem(pem: &str) -> Option<X509> {
     if pem.chars().count() > MAX_PEM_CHARS {
         return None;
     }
-    X509::from_pem(pem.as_bytes()).ok()
+    // Only the first block is read (icpCertificate.R1).
+    let block = &pem[pem.find("-----BEGIN ")?..];
+    let end = block.find(PEM_END)? + PEM_END.len();
+    if !block.starts_with(PEM_BEGIN) {
+        return None;
+    }
+    X509::from_pem(&block.as_bytes()[..end]).ok()
+}
+
+/// An intermediate that cannot be read, or with an algorithm outside the list of icpCertificate.R3, is left out. OpenSSL
+/// fails the whole chain on policies it cannot read, also when a good copy of the CA is next to that one.
+fn read_intermediate(pem: &str) -> Option<X509> {
+    let cert = read_pem(pem)?;
+    let der = cert.to_der().ok()?;
+    let allowed = algorithms::read(&der).ok()?;
+    let bad_policies = ParsedCert::from_der(&der).is_ok_and(|parsed| {
+        let mut extensions = parsed.tbs_certificate.extensions.iter().flatten();
+        extensions.any(|ext| {
+            ext.extn_id == OID_POLICIES
+                && !AnyRef::from_der(ext.extn_value.as_bytes())
+                    .is_ok_and(|value| value.tag() == Tag::Sequence)
+        })
+    });
+    (allowed.signature && allowed.key && !bad_policies).then_some(cert)
 }
 
 fn invalid_pem_err() -> Error {
@@ -156,9 +187,6 @@ fn verify_chain(
     check_epoch: Option<i64>,
     purpose: Purpose,
 ) -> (bool, Option<String>) {
-    if is_weak_sig(cert) || is_weak_rsa(cert) {
-        return (false, Some("weak_algorithm".to_string()));
-    }
     if !matches_purpose(purposes, purpose) {
         return (false, Some("wrong_purpose".to_string()));
     }
@@ -172,6 +200,9 @@ fn verify_chain(
         Err(_) => return (false, Some("invalid_chain".to_string())),
     };
     param.set_depth(MAX_CHAIN_CAS);
+    if param.set_flags(X509VerifyFlags::POLICY_CHECK).is_err() {
+        return (false, Some("invalid_chain".to_string()));
+    }
     if let Some(epoch) = check_epoch {
         param.set_time(epoch);
     }
@@ -195,7 +226,7 @@ fn verify_chain(
     };
     // Skip unreadable extra intermediates so an unrelated bad extra cert never breaks a valid chain.
     for im in &opts.intermediates_pem {
-        if let Some(ic) = read_pem(im) {
+        if let Some(ic) = read_intermediate(im) {
             let _ = chain.push(ic);
         }
     }
@@ -229,38 +260,15 @@ fn verify_chain(
         {
             return Ok((false, Some("unknown_root".to_string())));
         }
-        for (idx, item) in built.iter().enumerate() {
-            let is_root = idx + 1 == built.len();
-            if (!is_root && is_weak_sig(item)) || is_weak_rsa(item) {
-                return Ok((false, Some("weak_algorithm".to_string())));
-            }
+        // The certificate and the CAs were checked before the search. The signature of the root is not checked.
+        if !algorithms::read(&last_der).is_ok_and(|root| root.key) {
+            return Ok((false, Some("weak_algorithm".to_string())));
         }
         Ok((true, None))
     }) {
         Ok(res) => res,
         Err(_) => (false, Some("invalid_chain".to_string())),
     }
-}
-
-fn is_weak_sig(cert: &X509Ref) -> bool {
-    matches!(
-        cert.signature_algorithm().object().nid(),
-        Nid::MD2WITHRSAENCRYPTION
-            | Nid::MD5WITHRSAENCRYPTION
-            | Nid::SHA1WITHRSAENCRYPTION
-            | Nid::ECDSA_WITH_SHA1
-            | Nid::DSAWITHSHA1
-    )
-}
-
-fn is_weak_rsa(cert: &X509Ref) -> bool {
-    let Ok(pkey) = cert.public_key() else {
-        return true;
-    };
-    if let Ok(rsa) = pkey.rsa() {
-        return rsa.size() * 8 < 2048;
-    }
-    false
 }
 
 fn matches_purpose(purposes: &[String], purpose: Purpose) -> bool {
