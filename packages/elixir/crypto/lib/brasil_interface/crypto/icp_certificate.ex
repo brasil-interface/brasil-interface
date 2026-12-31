@@ -59,7 +59,7 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
         field: "intermediatesPem"
     end
 
-    {der, otp_cert, info} = parse_cert(cert_pem)
+    {der, otp_cert, info} = parse_cert(cert_pem, purpose)
 
     failure_reason =
       precheck(info, now, purpose) ||
@@ -67,7 +67,7 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
 
     {:ok,
      info
-     |> Map.drop([:allowed, :ca_or_website, :not_before, :not_after])
+     |> Map.drop([:allowed, :unfit, :not_before, :not_after])
      |> Map.merge(%{
        chain_valid: failure_reason == nil,
        revocation: "not_checked",
@@ -116,9 +116,10 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
   end
 
   # OTP raises, throws and exits on malformed fields, and some fail only when they are read.
-  defp parse_cert(pem) do
+  defp parse_cert(pem, purpose) do
     {der, otp_cert} = decode_cert(pem)
-    {der, otp_cert, read_info(otp_cert)}
+    unfit = purpose == :signing and ca_or_website?(der, otp_cert)
+    {der, otp_cert, Map.put(read_info(otp_cert), :unfit, unfit)}
   catch
     _, _ ->
       raise Error,
@@ -130,7 +131,11 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
 
   defp decode_cert(pem) do
     [{:Certificate, der, :not_encrypted}] = pem_decode(pem)
-    {der, :public_key.pkix_decode_cert(der, :otp)}
+    otp_cert = :public_key.pkix_decode_cert(der, :otp)
+    ids = for {:Extension, id, _, _} <- extensions(otp_cert), do: id
+    # OTP accepts an extension that is there twice.
+    true = ids == Enum.uniq(ids)
+    {der, otp_cert}
   end
 
   defp read_info(otp_cert) do
@@ -145,7 +150,6 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
       valid_from: not_before |> DateTime.to_date() |> Date.to_iso8601(),
       valid_until: not_after |> DateTime.to_date() |> Date.to_iso8601(),
       purposes: extract_purposes(otp_cert),
-      ca_or_website: ca_or_website?(otp_cert),
       not_before: not_before,
       not_after: not_after,
       allowed: allowed?(otp_cert)
@@ -159,7 +163,7 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     cond do
       not info.allowed -> "weak_algorithm"
       not matches_purpose?(info.purposes, purpose) -> "wrong_purpose"
-      purpose == :signing and info.ca_or_website -> "wrong_purpose"
+      info.unfit -> "wrong_purpose"
       DateTime.compare(now, info.not_before) == :lt -> "not_yet_valid"
       DateTime.compare(now, info.not_after) == :gt -> "expired"
       true -> nil
@@ -168,7 +172,8 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
 
   # The reason of the failure, or nil.
   defp verify_chain(leaf_der, otp_cert, intermediates_pem, roots_pem, now) do
-    roots = read_certs(roots_pem || Roots.default_pem())
+    # One that cannot be read raises.
+    roots = Enum.map(roots_pem || Roots.default_pem(), &read_cert/1)
     # A CA outside the list of icpCertificate.R3 is left out before the search.
     inters = Enum.filter(read_certs(intermediates_pem), fn {_der, otp} -> allowed?(otp) end)
     chains = build_chains(leaf_der, otp_cert, inters, [])
@@ -177,13 +182,17 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     _, _ -> "invalid_chain"
   end
 
+  defp read_cert(pem) do
+    {_der, otp_cert} = cert = decode_cert(pem)
+    _ = read_info(otp_cert)
+    cert
+  end
+
   # What cannot be read is left out.
   defp read_certs(pems) do
     Enum.flat_map(pems, fn pem ->
       try do
-        {_der, otp_cert} = cert = decode_cert(pem)
-        _ = read_info(otp_cert)
-        [cert]
+        [read_cert(pem)]
       catch
         _, _ -> []
       end
@@ -302,16 +311,35 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
   defp matches_purpose?(purposes, :client_auth),
     do: "digitalSignature" in purposes and "clientAuth" in purposes
 
-  # Certificates that icpCertificate.R5 keeps out of signing.
-  defp ca_or_website?(otp_cert) do
-    exts = elem(elem(otp_cert, 1), 10)
+  @signing_types %{
+    @oid_ku => :KeyUsage,
+    @oid_eku => :ExtKeyUsageSyntax,
+    @oid_basic_constraints => :BasicConstraints
+  }
+  # DER leaves out a cA of FALSE, but some write it.
+  @written_false <<48, 3, 1, 1, 0>>
 
-    is_list(exts) and
-      Enum.any?(exts, fn
-        {:Extension, @oid_basic_constraints, _, {:BasicConstraints, ca, _}} -> ca
-        {:Extension, @oid_eku, _, usages} -> @oid_server_auth in usages
-        _ -> false
-      end)
+  # Certificates that icpCertificate.R5 keeps out of signing. An extension that cannot be read counts as one: OTP does
+  # not tell of data after a value, so what it read is written again and compared.
+  defp ca_or_website?(der, otp_cert) do
+    plain = extensions(:public_key.pkix_decode_cert(der, :plain))
+
+    [extensions(otp_cert), plain]
+    |> Enum.zip()
+    |> Enum.any?(fn {{:Extension, oid, _, value}, {:Extension, oid, _, raw}} ->
+      type = @signing_types[oid]
+
+      match?({:BasicConstraints, true, _}, value) or
+        (oid == @oid_eku and @oid_server_auth in value) or
+        (type != nil and raw not in [:public_key.der_encode(type, value), @written_false])
+    end)
+  end
+
+  defp extensions(cert) do
+    case elem(elem(cert, 1), 10) do
+      exts when is_list(exts) -> exts
+      :asn1_NOVALUE -> []
+    end
   end
 
   defp extract_purposes(otp_cert) do
