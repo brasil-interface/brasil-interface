@@ -237,8 +237,14 @@ async function bodyOf(fn: string, response: Response): Promise<string> {
     chunks.push(part.value);
   }
   try {
+    const body = new Uint8Array(size);
+    let at = 0;
+    for (const chunk of chunks) {
+      body.set(chunk, at);
+      at += chunk.byteLength;
+    }
     // A byte order mark stays in the text (DEC-341), so a body that starts with one does not parse.
-    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(Buffer.concat(chunks));
+    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(body);
   } catch (error) {
     throw new BrasilInterfaceApiError("upstream", fn, `${fn}: the reply is not UTF-8`, {
       rule: "C-ERR-2",

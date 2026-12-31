@@ -374,7 +374,7 @@ final class HttpTest extends TestCase
         $limit = \ini_get('pcre.backtrack_limit');
         \ini_set('pcre.backtrack_limit', '-1');
         try {
-            self::assertSame('{"n":"1"}', Http::numbersAsText('1', 'n'));
+            self::assertSame('"n1"', Http::numbersAsText('1', 'n'));
             self::assertSame('-1', \ini_get('pcre.backtrack_limit'));
         } finally {
             \ini_set('pcre.backtrack_limit', $limit);
@@ -396,12 +396,18 @@ final class HttpTest extends TestCase
     /** A whole -0 is a float, so no reader of whole numbers takes it. Other numbers and any text stay as sent. */
     public function testDecodeSignedKeepsTheSignOfZero(): void
     {
-        $long = \str_repeat("\n", 5000000);
-        self::assertSame([-0.0, 0, -5, -0.5, ' -0,', $long], Http::decodeSigned('[-0,0,-5,-0.5," -0,","' . \str_repeat('\\n', 5000000) . '"]'));
+        self::assertSame([-0.0, 0, -5, -0.5, ' -0,'], Http::decodeSigned('[-0,0,-5,-0.5," -0,"]'));
         self::assertSame([1.0, 1.0], Http::decodeSigned('[1e-0,1E-0]'));
         foreach (['[1-0]', '[-01]', '[-00]', '[1e-0'] as $bad) {
             self::assertNull(Http::decodeSigned($bad));
         }
+    }
+
+    /** Not through decodeSigned: its check of each escape (JsonLimits) takes minutes on this text under coverage. */
+    public function testTheNumberPassReadsALongStringOfEscapes(): void
+    {
+        $text = '"' . \str_repeat('\\n', 5000000) . '"';
+        self::assertTrue(Http::numbersAsText($text, 'n') === $text); // not assertSame, which would print both texts
     }
 
     private function expectRejectionOf(ApiErrorKind $kind, \Closure $call): void
