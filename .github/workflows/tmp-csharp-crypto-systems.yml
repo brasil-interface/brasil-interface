@@ -1,0 +1,30 @@
+# TEMPORARY, never merge: does the C# crypto package answer alike on Windows and macOS?
+name: C# crypto on other systems
+
+on:
+  push:
+    branches: [ci/csharp-crypto-systems]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Crypto tests
+        shell: bash
+        run: |
+          cd packages/csharp/crypto/tests/BrasilInterface.Crypto.Tests
+          dotnet test -p:TreatWarningsAsErrors=false -p:RunAnalyzers=false --logger "console;verbosity=normal"
