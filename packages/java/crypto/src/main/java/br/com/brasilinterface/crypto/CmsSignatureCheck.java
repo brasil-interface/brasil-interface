@@ -92,13 +92,13 @@ final class CmsSignatureCheck {
     CmsSignature.Options opts = options == null ? new CmsSignature.Options(null, null, null) : options;
     // A blank form field must not mean today (cmsSignature.R7).
     if ("".equals(opts.now())) throw CmsSignature.badOption("now", "must be YYYY-MM-DD", "C-SIG-10");
-    Instant now = IcpCertificate.parseNow(opts.now(), CmsSignature.FUNCTION).truncatedTo(ChronoUnit.SECONDS);
-    if (IcpCertificate.tooManyIntermediates(opts.intermediatesPem())) {
+    Instant now = IcpCertificateCheck.parseNow(opts.now(), CmsSignature.FUNCTION).truncatedTo(ChronoUnit.SECONDS);
+    if (IcpCertificateCheck.tooManyIntermediates(opts.intermediatesPem())) {
       throw CmsSignature.badOption("intermediatesPem", "too long", "cmsSignature.R7");
     }
     for (String root : opts.rootsPem()) {
       try {
-        IcpCertificate.readPem(root);
+        IcpCertificateCheck.readPem(root);
       } catch (CertificateException | RuntimeException ex) {
         throw CmsSignature.badOption("rootsPem");
       }
@@ -288,12 +288,12 @@ final class CmsSignatureCheck {
       if (!pem.equals(certificatePem)) intermediates.add(pem);
     }
     // The limit is for the options of the caller, checked before. Here the file went over it.
-    if (IcpCertificate.tooManyIntermediates(intermediates)) {
+    if (IcpCertificateCheck.tooManyIntermediates(intermediates)) {
       return new Outcome("certificate_not_accepted", "unknown_root", null, claimedTime);
     }
     IcpCertificate.Info info;
     try {
-      info = IcpCertificate.inspect(
+      info = IcpCertificateCheck.inspect(
           certificatePem,
           new IcpCertificate.Options(intermediates, opts.rootsPem(), null, IcpCertificate.Purpose.SIGNING),
           now);

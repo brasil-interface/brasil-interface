@@ -1,19 +1,11 @@
 package br.com.brasilinterface.crypto;
 
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
 
 public final class CmsSignature {
   public static final int MAX_SIGNATURE_BYTES = 1_048_576;
   public static final int MAX_SIGNERS = 16;
   public static final int MAX_CERTIFICATES = 64;
-
-  /**
-   * The library reads up to 50 levels, which overflows a small stack. An overflow while a class of the library loads
-   * breaks that class until the program ends, so neither the check nor its constants load on the stack of the caller.
-   */
-  private static final long STACK_BYTES = 1_048_576;
 
   static final String FUNCTION = "cmsSignature.inspect";
 
@@ -52,14 +44,7 @@ public final class CmsSignature {
    * when it had the file gives that date as {@code now}.
    */
   public static Info inspect(byte[] content, byte[] signature, Options options) {
-    try {
-      return CompletableFuture.supplyAsync(
-          () -> CmsSignatureCheck.inspect(content, signature, options),
-          task -> new Thread(null, task, FUNCTION, STACK_BYTES).start()).join();
-    } catch (CompletionException ex) {
-      if (ex.getCause() instanceof BrasilInterfaceCryptoException known) throw known;
-      throw ex;
-    }
+    return OwnStack.call(FUNCTION, () -> CmsSignatureCheck.inspect(content, signature, options));
   }
 
   static BrasilInterfaceCryptoException badOption(String field) {
