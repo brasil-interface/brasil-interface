@@ -396,16 +396,11 @@ final class HttpTest extends TestCase
         }
     }
 
-    public function testDecodeSignedReadsALongStringOfEscapes(): void
+    /** Not through decodeSigned: its check of each escape (JsonLimits) takes minutes on this text under coverage. */
+    public function testTheNumberPassReadsALongStringOfEscapes(): void
     {
-        // Enough escapes to fill the JIT stack when the pattern keeps a state for each, and far more than this limit allows.
-        $limit = \ini_get('pcre.backtrack_limit');
-        \ini_set('pcre.backtrack_limit', '10000');
-        try {
-            self::assertSame([-0.0, \str_repeat("\n", 50000)], Http::decodeSigned('[-0,"' . \str_repeat('\\n', 50000) . '"]'));
-        } finally {
-            \ini_set('pcre.backtrack_limit', $limit);
-        }
+        $text = '"' . \str_repeat('\\n', 5000000) . '"';
+        self::assertTrue(Http::numbersAsText($text, 'n') === $text); // not assertSame, which would print both texts
     }
 
     private function expectRejectionOf(ApiErrorKind $kind, \Closure $call): void
