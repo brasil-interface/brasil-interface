@@ -6,8 +6,8 @@ import { entries as brasilApi } from "./registry/brasilApi.js";
 import { entries as cep } from "./registry/cep.js";
 import { entries as ibge } from "./registry/ibge.js";
 import { entries as ipeadata } from "./registry/ipeadata.js";
-import { entries as siconfi } from "./registry/siconfi.js";
 import { entries as senado } from "./registry/senado.js";
+import { entries as siconfi } from "./registry/siconfi.js";
 
 /** One function: its number of arguments, its option names (another key is refused) and its call. */
 export interface Entry {
@@ -24,6 +24,6 @@ export const registry: Readonly<Record<string, Entry>> = {
   ...cep,
   ...ibge,
   ...ipeadata,
-  ...siconfi,
   ...senado,
+  ...siconfi,
 };
