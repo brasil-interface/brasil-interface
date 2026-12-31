@@ -37,6 +37,7 @@ List<Map<String, Object?>> _loadCases() {
   final out = <Map<String, Object?>>[];
   final stems = {
     'spec/cases': [
+      'aneel',
       'bcbFocus',
       'bcbPtax',
       'bcbRates',
@@ -56,6 +57,7 @@ List<Map<String, Object?>> _loadCases() {
       'transferegov',
     ],
     'tools/replay/cases': [
+      'aneel',
       'bcbSgs',
       'brasilApi',
       'camara',

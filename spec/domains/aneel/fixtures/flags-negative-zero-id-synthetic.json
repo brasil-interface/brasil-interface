@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://dadosabertos.aneel.gov.br/api/3/action/datastore_search?resource_id=0591b8f6-fe54-437b-b72b-1aa2efd46e42&limit=50&offset=0"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=utf-8"
+      },
+      "body": "{\"help\": \"https://dadosabertos.aneel.gov.br/api/3/action/help_show?name=datastore_search\", \"success\": true, \"result\": {\"include_next_page\": false, \"include_total\": true, \"limit\": 50, \"offset\": 0, \"records_format\": \"objects\", \"resource_id\": \"0591b8f6-fe54-437b-b72b-1aa2efd46e42\", \"records\": [{\"_id\": -0, \"DatGeracaoConjuntoDados\": \"2026-06-01\", \"DatCompetencia\": \"2026-01-01\", \"NomBandeiraAcionada\": \"Verde\", \"VlrAdicionalBandeira\": \",00\"}, {\"_id\": 2, \"DatGeracaoConjuntoDados\": \"2026-06-01\", \"DatCompetencia\": \"2026-02-01\", \"NomBandeiraAcionada\": \"Vermelha P1\", \"VlrAdicionalBandeira\": \"30,00\"}], \"total\": 52}}"
+    }
+  }
+]

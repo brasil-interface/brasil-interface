@@ -3692,6 +3692,18 @@
      "original": "cnj-tribunais.html"
     }
    ]
+  },
+  {
+   "id": "aneel-ckan-api",
+   "status": "missing",
+   "checked": "2026-12-30",
+   "reason": "Live CKAN v3 API endpoint verified directly on 2026-12-30 (no static document archived)."
+  },
+  {
+   "id": "mcp-brasil-aneel",
+   "status": "missing",
+   "checked": "2026-12-30",
+   "reason": "Third-party MIT repository cited for endpoint discovery only; no source archived or code copied."
   }
  ]
 }
