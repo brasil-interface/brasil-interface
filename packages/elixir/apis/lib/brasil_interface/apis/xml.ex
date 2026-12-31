@@ -23,7 +23,8 @@ defmodule BrasilInterface.Apis.Xml do
   def parse(text) do
     text = String.replace_prefix(text, @bom, "")
 
-    if not String.starts_with?(after_misc(text), [@bom, "<!DOCTYPE"]), do: read(text)
+    start = after_misc(text)
+    if not String.starts_with?(start, [@bom, "<!DOCTYPE"]), do: read(text)
   end
 
   # With a byte order mark the parser reads UTF-8, whatever encoding the text declares.
@@ -58,27 +59,11 @@ defmodule BrasilInterface.Apis.Xml do
   # The state is the open elements, the last one first; then the root, or :bad.
   defp event({:startElement, uri, name, {prefix, _name}, attributes}, _place, open)
        when is_list(open) do
-    prefixes = [
-      {uri, prefix} | for({uri, prefix, _name, _value} <- attributes, do: {uri, prefix})
-    ]
+    unknown? = Enum.any?(attributes, fn {uri, prefix, _name, _value} -> unknown?(uri, prefix) end)
 
-    if Enum.any?(prefixes, fn {uri, prefix} -> prefix != [] and uri == [] end) do
-      :bad
-    else
-      attributes =
-        for {[], [], name, value} <- attributes,
-            into: %{},
-            do: {List.to_string(name), List.to_string(value)}
-
-      [
-        %__MODULE__{
-          namespace: List.to_string(uri),
-          name: List.to_string(name),
-          attributes: attributes
-        }
-        | open
-      ]
-    end
+    if unknown? or unknown?(uri, prefix),
+      do: :bad,
+      else: [opened(uri, name, attributes) | open]
   end
 
   defp event({:endElement, _uri, _name, _qualified}, _place, [element | open]) do
@@ -96,6 +81,22 @@ defmodule BrasilInterface.Apis.Xml do
        do: [%{element | text: [element.text | List.to_string(text)]} | open]
 
   defp event(_other, _place, state), do: state
+
+  # A prefix without a namespace: the parser lets it pass.
+  defp unknown?(uri, prefix), do: prefix != [] and uri == []
+
+  defp opened(uri, name, attributes) do
+    attributes =
+      for {[], [], name, value} <- attributes,
+          into: %{},
+          do: {List.to_string(name), List.to_string(value)}
+
+    %__MODULE__{
+      namespace: List.to_string(uri),
+      name: List.to_string(name),
+      attributes: attributes
+    }
+  end
 
   defp closed(%__MODULE__{children: []} = element),
     do: %{element | text: IO.iodata_to_binary(element.text)}

@@ -6,6 +6,7 @@ defmodule BrasilInterface.ReceivedInvoice.Reply do
   alias BrasilInterface.Apis.Error
   alias BrasilInterface.Apis.Xml
   alias BrasilInterface.ReceivedInvoice.Document
+  alias BrasilInterface.ReceivedInvoice.Page
 
   @rule "receivedInvoice.R6"
   @soap "http://schemas.xmlsoap.org/soap/envelope/"
@@ -24,9 +25,10 @@ defmodule BrasilInterface.ReceivedInvoice.Reply do
   @spec read(map(), String.t(), String.t()) :: {:ok, t()} | {:error, Error.t()}
   def read(%{status: 200, text: text}, fun, field) do
     root = Xml.parse(text)
+    envelope = if Xml.named?(root, @soap, "Envelope"), do: root
 
     answer =
-      if(Xml.named?(root, @soap, "Envelope"), do: root)
+      envelope
       |> Xml.at(@soap, ["Body"])
       |> Xml.at(@wsdl, ["nfeDistDFeInteresseResponse", "nfeDistDFeInteresseResult"])
       |> Xml.at(@nfe, ["retDistDFeInt"])
@@ -44,14 +46,42 @@ defmodule BrasilInterface.ReceivedInvoice.Reply do
 
   def read(%{status: status}, fun, _field), do: upstream(fun, "HTTP #{status}")
 
-  @doc "The error of a reply that is not of the expected shape."
-  @spec bad_shape(String.t()) :: {:error, Error.t()}
-  def bad_shape(fun), do: upstream(fun, "the reply does not have the expected shape")
+  @doc "The page of a list. It needs both positions."
+  @spec page(String.t(), t()) :: {:ok, Page.t()} | {:error, Error.t()}
+  def page(fun, %{last_nsu: last, max_nsu: max}) when last == nil or max == nil,
+    do: bad_shape(fun)
+
+  # Only a 138 has documents: after a 137 the caller waits, whatever its numbers.
+  def page(_fun, reply) do
+    behind? = String.to_integer(reply.last_nsu) < String.to_integer(reply.max_nsu)
+    {:ok, struct!(Page, Map.put(reply, :has_more, reply.documents != [] and behind?))}
+  end
+
+  @doc "The one document, or nil. One that says it is of another NSU or key than `asked` is a bad reply."
+  @spec document(String.t(), String.t(), String.t(), t()) ::
+          {:ok, Document.t() | nil} | {:error, Error.t()}
+  def document(_fun, _field, _asked, %{documents: []}), do: {:ok, nil}
+
+  def document(fun, field, asked, %{documents: [document]}) do
+    if answers?(field, document, asked), do: {:ok, document}, else: bad_shape(fun)
+  end
+
+  defp answers?("key", %{key: key}, asked), do: key in [nil, asked]
+  defp answers?("nsu", %{nsu: nil}, _asked), do: true
+
+  # 7 is 000000000000007.
+  defp answers?("nsu", %{nsu: nsu}, asked) do
+    Regex.match?(~r/\A[0-9]+\z/, nsu) and
+      String.trim_leading(nsu, "0") == String.trim_leading(asked, "0")
+  end
+
+  defp bad_shape(fun), do: upstream(fun, "the reply does not have the expected shape")
 
   defp twice?(answer, name), do: length(Xml.children(answer, @nfe, name)) > 1
 
   defp documents("138", fun, field, answer) do
-    zipped = answer |> Xml.at(@nfe, ["loteDistDFeInt"]) |> Xml.children(@nfe, "docZip")
+    batch = Xml.at(answer, @nfe, ["loteDistDFeInt"])
+    zipped = Xml.children(batch, @nfe, "docZip")
     most = if field == "afterNsu", do: @page_size, else: 1
 
     if length(zipped) in 1..most,

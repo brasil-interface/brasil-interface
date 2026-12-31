@@ -77,29 +77,31 @@ defmodule BrasilInterface.Apis.ReceivedInvoiceServer do
   def issue(name, opts \\ []) do
     key = opts[:key] || ec(:secp256r1)
     issuer = opts[:issuer] || %{name: name, key: key}
-    authority = [{:Extension, @basic_constraints, true, {:BasicConstraints, true, :asn1_NOVALUE}}]
-
-    extensions =
-      if(String.ends_with?(name, "CA"), do: authority, else: []) ++
-        for san <- List.wrap(opts[:san]), do: {:Extension, @san, false, [san]}
-
-    now = DateTime.utc_now()
+    algorithm = opts[:algorithm] || {:SignatureAlgorithm, @ecdsa_sha256, :asn1_NOVALUE}
 
     tbs =
-      {:OTPTBSCertificate, :v3, System.unique_integer([:positive]),
-       opts[:algorithm] || {:SignatureAlgorithm, @ecdsa_sha256, :asn1_NOVALUE},
-       name_of(issuer.name),
-       {:Validity, time(DateTime.add(now, -1, :hour)), time(DateTime.add(now, 1, :hour))},
-       name_of(name), public_info(key), :asn1_NOVALUE, :asn1_NOVALUE,
-       if(extensions == [], do: :asn1_NOVALUE, else: extensions)}
+      {:OTPTBSCertificate, :v3, System.unique_integer([:positive]), algorithm,
+       name_of(issuer.name), {:Validity, hours_from_now(-1), hours_from_now(1)}, name_of(name),
+       public_info(key), :asn1_NOVALUE, :asn1_NOVALUE, extensions(name, opts[:san])}
 
     %{name: name, der: :public_key.pkix_sign(tbs, issuer.key), key: key}
+  end
+
+  defp extensions(name, san) do
+    basic = {:Extension, @basic_constraints, true, {:BasicConstraints, true, :asn1_NOVALUE}}
+    authority = if String.ends_with?(name, "CA"), do: [basic], else: []
+    all = if san, do: [{:Extension, @san, false, [san]} | authority], else: authority
+    if all == [], do: :asn1_NOVALUE, else: all
   end
 
   defp name_of(name),
     do: {:rdnSequence, [[{:AttributeTypeAndValue, @common_name, {:utf8String, name}}]]}
 
-  defp time(at), do: {:utcTime, at |> Calendar.strftime("%y%m%d%H%M%SZ") |> String.to_charlist()}
+  defp hours_from_now(count) do
+    at = DateTime.add(DateTime.utc_now(), count, :hour)
+    text = Calendar.strftime(at, "%y%m%d%H%M%SZ")
+    {:utcTime, String.to_charlist(text)}
+  end
 
   defp public_info(key) when elem(key, 0) == :RSAPrivateKey do
     {:OTPSubjectPublicKeyInfo, {:PublicKeyAlgorithm, {1, 2, 840, 113_549, 1, 1, 1}, :NULL},
@@ -192,12 +194,13 @@ defmodule BrasilInterface.Apis.ReceivedInvoiceServer do
     {:module, _module} = Code.ensure_loaded(module)
     base = Map.merge(@cases["base"]["request"], @cases["base"][fun])
 
-    struct!(
-      module,
+    fields =
       for {name, value} <- Map.merge(base, change) do
-        {String.to_existing_atom(Macro.underscore(name)), made(environment(name, value))}
+        field = Macro.underscore(name)
+        {String.to_existing_atom(field), made(environment(name, value))}
       end
-    )
+
+    struct!(module, fields)
   end
 
   defp environment("environment", "production"), do: :production
@@ -239,8 +242,7 @@ defmodule BrasilInterface.Apis.ReceivedInvoiceServer do
   @spec plain(term()) :: term()
   def plain(%_struct{} = value) do
     for {name, value} <- Map.from_struct(value), into: %{} do
-      {first, rest} = name |> Atom.to_string() |> Macro.camelize() |> String.split_at(1)
-      {String.downcase(first) <> rest, plain(value)}
+      {plain(name), plain(value)}
     end
   end
 
@@ -248,8 +250,9 @@ defmodule BrasilInterface.Apis.ReceivedInvoiceServer do
   def plain(value) when value in [nil, true, false] or is_binary(value), do: value
 
   def plain(name) when is_atom(name) do
-    {first, rest} = name |> Atom.to_string() |> Macro.camelize() |> String.split_at(1)
-    String.downcase(first) <> rest
+    text = Atom.to_string(name)
+    <<first, rest::binary>> = Macro.camelize(text)
+    <<first + 32, rest::binary>>
   end
 
   # The text of a recipe.
@@ -257,23 +260,21 @@ defmodule BrasilInterface.Apis.ReceivedInvoiceServer do
   def text(recipe) do
     text = Map.get(@cases["texts"], recipe["text"], recipe["text"])
 
-    text =
+    changed =
       Enum.reduce(recipe["replace"] || [], text, fn [from, to], text ->
         assert String.contains?(text, from)
         String.replace(text, from, to, global: false)
       end)
 
-    text =
-      case recipe["fill"] do
-        [mark, part, times] ->
-          String.replace(text, mark, String.duplicate(part, times), global: false)
-
-        nil ->
-          text
-      end
-
-    text <> String.duplicate(" ", max((recipe["padTo"] || 0) - byte_size(text), 0))
+    padded(filled_in(changed, recipe["fill"]), recipe["padTo"] || 0)
   end
+
+  defp filled_in(text, nil), do: text
+
+  defp filled_in(text, [mark, part, times]),
+    do: String.replace(text, mark, String.duplicate(part, times), global: false)
+
+  defp padded(text, size), do: text <> String.duplicate(" ", max(size - byte_size(text), 0))
 
   # The body of a reply of the cases.
   @spec body(map()) :: String.t()
@@ -282,11 +283,12 @@ defmodule BrasilInterface.Apis.ReceivedInvoiceServer do
       Enum.map_join(reply["documents"] || [], fn document ->
         nsu = attribute("NSU", Map.get(document, "nsu", "000000000000007"))
         schema = attribute("schema", Map.get(document, "schema", "x_v1.01.xsd"))
-        content = document["content"] || document |> text() |> :zlib.gzip() |> Base.encode64()
+        content = document["content"] || Base.encode64(:zlib.gzip(text(document)))
         "<docZip#{nsu}#{schema}>#{content}</docZip>"
       end)
 
-    String.replace(text(reply), "{documents}", documents)
+    text = text(reply)
+    String.replace(text, "{documents}", documents)
   end
 
   defp attribute(_name, nil), do: ""
@@ -372,16 +374,22 @@ defmodule BrasilInterface.Apis.ReceivedInvoiceServer do
     with {:ok, bytes} <- :ssl.recv(socket, 0, 5_000) do
       seen = before <> bytes
 
-      with [head, body] <- :binary.split(seen, "\r\n\r\n"),
-           [line | lines] = String.split(head, "\r\n"),
-           headers = Map.new(lines, &(&1 |> String.split(": ", parts: 2) |> List.to_tuple())),
-           true <- byte_size(body) == String.to_integer(headers["content-length"]) do
-        [method, path, _version] = String.split(line, " ")
-        {:ok, %{method: method, path: path, headers: headers, body: body}}
-      else
-        _more_to_come -> read(socket, seen)
+      case request_of(:binary.split(seen, "\r\n\r\n")) do
+        nil -> read(socket, seen)
+        request -> {:ok, request}
       end
     end
+  end
+
+  defp request_of([_head]), do: nil
+
+  defp request_of([head, body]) do
+    [line | lines] = String.split(head, "\r\n")
+    [method, path, _version] = String.split(line, " ")
+    headers = Map.new(lines, fn line -> List.to_tuple(String.split(line, ": ", parts: 2)) end)
+
+    if byte_size(body) == String.to_integer(headers["content-length"]),
+      do: %{method: method, path: path, headers: headers, body: body}
   end
 
   # The server of a reply of the cases.
@@ -414,10 +422,10 @@ defmodule BrasilInterface.Apis.ReceivedInvoiceServer do
     pems = pems()
 
     @cases["secrets"] ++
-      for(
-        name <- ["companyKey", "strangerKey", "company"],
-        do: Enum.at(String.split(pems[name], "\n"), 1)
-      )
+      Enum.map(["companyKey", "strangerKey", "company"], fn name ->
+        [_begin, line | _rest] = String.split(pems[name], "\n")
+        line
+      end)
   end
 
   @spec assert_no_secret(String.t()) :: :ok
@@ -430,12 +438,16 @@ defmodule BrasilInterface.Apis.ReceivedInvoiceServer do
   @spec assert_error(term(), map()) :: :ok
   def assert_error(result, wanted) do
     assert {:error, %Error{} = error} = result
-    assert Atom.to_string(error.kind) == wanted["kind"]
-    assert error.field == wanted["field"]
-    if is_map_key(wanted, "rule"), do: assert(error.rule == wanted["rule"])
-    if seconds = wanted["retryAfter"], do: assert(error.retry_after == seconds)
-    for text <- wanted["says"] || [], do: assert(error.message =~ text)
-    for text <- wanted["saysNot"] || [], do: refute(error.message =~ text)
+    kind = Atom.to_string(error.kind)
+    shown = %{"kind" => kind, "rule" => error.rule, "field" => error.field}
+    assert Map.take(shown, Map.keys(wanted)) == Map.take(wanted, Map.keys(shown))
+    assert error.retry_after == wanted["retryAfter"]
+    assert_says(error.message, wanted)
     assert_no_secret(inspect(error, structs: false) <> Exception.message(error))
+  end
+
+  defp assert_says(message, wanted) do
+    for text <- wanted["says"] || [], do: assert(message =~ text)
+    for text <- wanted["saysNot"] || [], do: refute(message =~ text)
   end
 end

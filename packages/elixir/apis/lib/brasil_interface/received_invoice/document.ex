@@ -161,8 +161,9 @@ defmodule BrasilInterface.ReceivedInvoice.Document do
 
   # The text of a docZip, or nil for bad base64, gzip or UTF-8, or a text over the limit.
   defp unzipped(content) do
-    with {:ok, zipped} <-
-           content |> String.replace([" ", "\t", "\r", "\n"], "") |> Base.decode64(),
+    packed = String.replace(content, [" ", "\t", "\r", "\n"], "")
+
+    with {:ok, zipped} <- Base.decode64(packed),
          {:ok, text} <- inflated(zipped),
          true <- String.valid?(text) do
       text

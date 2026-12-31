@@ -10,16 +10,16 @@ defmodule BrasilInterface.Apis.DocumentNumbers do
   @doc "The 14 characters of a valid CNPJ, letters included, or nil."
   @spec cnpj(term()) :: String.t() | nil
   def cnpj(value),
-    do: value |> bare([" ", ".", "/", "-"]) |> checked(~r/\A[0-9A-Z]{12}[0-9]{2}\z/, 2, 8)
+    do: checked(bare(value, [" ", ".", "/", "-"]), ~r/\A[0-9A-Z]{12}[0-9]{2}\z/, 2, 8)
 
   @doc "The 11 digits of a valid CPF, or nil. Eleven equal digits are no CPF."
   @spec cpf(term()) :: String.t() | nil
   def cpf(value),
-    do: value |> bare([" ", ".", "-"]) |> checked(~r/\A(?!([0-9])\1*\z)[0-9]{11}\z/, 2, 10)
+    do: checked(bare(value, [" ", ".", "-"]), ~r/\A(?!([0-9])\1*\z)[0-9]{11}\z/, 2, 10)
 
   @doc "The 44 characters of a valid NF-e key of any model, or nil."
   @spec nfe_key(term()) :: String.t() | nil
-  def nfe_key(value), do: value |> bare([" "]) |> checked(@nfe_key, 1, 8)
+  def nfe_key(value), do: checked(bare(value, [" "]), @nfe_key, 1, 8)
 
   @doc "Whether text is 6 digits, 12 digits or capital letters, and 26 digits (receivedInvoice.R8)."
   @spec key_shape?(String.t()) :: boolean()
@@ -27,9 +27,14 @@ defmodule BrasilInterface.Apis.DocumentNumbers do
 
   # The value without its mask, in capital letters, or empty when it is not text or is over 256 characters (C-NORM-8).
   defp bare(value, marks) do
-    if Text.over_cap?(value),
-      do: "",
-      else: value |> Text.trim() |> String.replace(marks, "") |> String.upcase(:ascii)
+    if Text.over_cap?(value) do
+      ""
+    else
+      value
+      |> Text.trim()
+      |> String.replace(marks, "")
+      |> String.upcase(:ascii)
+    end
   end
 
   # The text when it has this shape and its last `count` characters are the check digits of what is before each.

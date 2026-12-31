@@ -36,7 +36,8 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
     :erlang.trace(:all, true, [:call, :set_on_spawn])
 
     try do
-      result = call |> Task.async() |> Task.await(:infinity)
+      task = Task.async(call)
+      result = Task.await(task, :infinity)
       {result, asked()}
     after
       :erlang.trace(:all, false, [:call, :set_on_spawn])
@@ -68,8 +69,9 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
     end
 
     test "the real address trusts the roots of the platform, and checks the name" do
-      {result, [[client | arguments]]} =
-        traced(fn -> ReceivedInvoice.list_since(request("listSince", %{})) end)
+      request = request("listSince", %{})
+
+      {result, [[client | arguments]]} = traced(fn -> call("listSince", request, []) end)
 
       assert_error(result, @network)
       all = invented()
@@ -147,11 +149,7 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
           :ok = :ssl.send(socket, "HTTP/1.1 200 X\r\n\r\n")
           piece = String.duplicate(" ", @mebibyte)
 
-          send(
-            parent,
-            {:sent,
-             Enum.count(Stream.take_while(1..64, fn _ -> :ssl.send(socket, piece) == :ok end))}
-          )
+          send(parent, {:sent, sent(socket, piece, 0)})
         end)
 
       assert_error(list(port), @upstream)
@@ -183,7 +181,8 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
     end
 
     test "the client options are used" do
-      options = options_for(serve_reply(@empty)) ++ [user_agent: "invented"]
+      port = serve_reply(@empty)
+      options = [{:user_agent, "invented"} | options_for(port)]
       assert {:ok, _page} = call("listSince", request("listSince", %{}), options)
 
       assert_received {:request,
@@ -205,6 +204,12 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
       end
     end
   end
+
+  # How many times a piece could be sent, up to 64.
+  defp sent(_socket, _piece, 64), do: 64
+
+  defp sent(socket, piece, count),
+    do: if(:ssl.send(socket, piece) == :ok, do: sent(socket, piece, count + 1), else: count)
 
   defp drip(socket, piece) do
     if :ssl.send(socket, piece) == :ok do
@@ -286,7 +291,9 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
         {fields, log} =
           with_log(fn ->
             for at <- 0..(byte_size(target.der) - 1) do
-              case list(port, %{"certificatePem" => chain.(damaged(target, at))}) do
+              damaged = damaged(target, at)
+
+              case list(port, %{"certificatePem" => chain.(damaged)}) do
                 {:error, %Error{kind: :invalid_argument, field: field}} -> field
                 {:error, %Error{kind: :network}} -> nil
                 {:ok, _page} -> nil
@@ -295,7 +302,7 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
           end)
 
         assert Enum.count(fields, &(&1 != nil)) > 50
-        assert fields |> Enum.uniq() |> Enum.sort() == wanted
+        assert MapSet.new(fields) == MapSet.new(wanted)
         assert log == ""
       end
     end
@@ -375,8 +382,10 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
   end
 
   # The document of a docZip with these bytes.
-  defp unzipped(bytes),
-    do: Document.read(Xml.parse("<docZip>#{Base.encode64(bytes)}</docZip>"))
+  defp unzipped(bytes) do
+    zipped = Xml.parse("<docZip>#{Base.encode64(bytes)}</docZip>")
+    Document.read(zipped)
+  end
 
   describe "hostile documents" do
     test "a gzip that is cut or has more after it is unreadable" do
@@ -400,7 +409,9 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
     end
 
     test "a gzip of 512 MiB is read up to the limit" do
-      bomb = String.duplicate(:zlib.gzip(String.duplicate(" ", @mebibyte)), 512)
+      spaces = String.duplicate(" ", @mebibyte)
+      member = :zlib.gzip(spaces)
+      bomb = String.duplicate(member, 512)
       :erlang.garbage_collect()
       before = :erlang.memory(:total)
       {time, document} = :timer.tc(fn -> unzipped(bomb) end)
@@ -580,13 +591,16 @@ defmodule BrasilInterface.ReceivedInvoiceTest do
         end
 
       assert length(shown) > 3
-      assert :binary.match(:erlang.term_to_binary(shown), key) == :nomatch
+      bytes = :erlang.term_to_binary(shown)
+      assert :binary.match(bytes, key) == :nomatch
       Process.exit(caller, :kill)
     end
 
     test "a try that crashes logs no secret" do
+      request = request("listSince", %{})
+
       {_result, [[client, path, {headers, _body}, read]]} =
-        traced(fn -> ReceivedInvoice.list_since(request("listSince", %{})) end)
+        traced(fn -> call("listSince", request, []) end)
 
       {result, log} =
         with_log(fn ->

@@ -22,7 +22,9 @@ defmodule BrasilInterface.ReceivedInvoice.Certificates do
   def read(fun, field, rule, pem) do
     ders = for {:Certificate, der, _cipher} <- blocks(pem), do: der
 
-    if ders != [] and Enum.all?(ders, &(decoded(&1) != nil)),
+    read? = Enum.all?(ders, &(decoded(&1) != nil))
+
+    if ders != [] and read?,
       do: {:ok, ders},
       else: bad(fun, field, rule, "must be certificates in PEM")
   end
@@ -30,8 +32,10 @@ defmodule BrasilInterface.ReceivedInvoice.Certificates do
   @doc "The first key of a PEM, not encrypted, or invalid_argument."
   @spec read_key(String.t(), term()) :: {:ok, key()} | {:error, Error.t()}
   def read_key(fun, pem) do
-    with {type, der, :not_encrypted} = block <-
-           Enum.find(blocks(pem), fn {type, _der, _cipher} -> type in @keys end),
+    blocks = blocks(pem)
+    first = Enum.find(blocks, fn {type, _der, _cipher} -> type in @keys end)
+
+    with {type, der, :not_encrypted} = block <- first,
          key when key != nil <- attempt(fn -> :public_key.pem_entry_decode(block) end) do
       {:ok, {type, der}}
     else
