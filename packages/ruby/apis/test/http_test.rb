@@ -290,14 +290,14 @@ class ApisHttpTest < Minitest::Test
     assert_equal ["::1"], hosts
   end
 
-  def test_no_limit_of_net_http_ends_a_request_before_the_timeout # C-NET-2
+  def test_net_http_has_no_limit_of_its_own # C-NET-2
     limits = nil
     fake = ->(*_rest, **opts) { limits = opts.slice(:open_timeout, :read_timeout, :write_timeout) and raise IOError, "stop" }
     client = Http.client("f", "https://d", timeout: 90)
 
     fake_start(fake) { assert_raises(IOError) { Http.send_request(client, "/x") } }
 
-    assert_equal({open_timeout: 90, read_timeout: 90, write_timeout: 90}, limits)
+    assert_equal({open_timeout: nil, read_timeout: nil, write_timeout: nil}, limits)
   end
 
   def test_a_base_url_char_the_parser_refuses_is_percent_encoded_before_sending # DEC-348
