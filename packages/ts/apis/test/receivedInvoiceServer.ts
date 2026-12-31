@@ -1,4 +1,4 @@
-import type { IncomingHttpHeaders } from "node:http";
+import type { IncomingHttpHeaders, ServerResponse } from "node:http";
 import { createServer, type Server } from "node:https";
 import type { AddressInfo } from "node:net";
 import type { TLSSocket } from "node:tls";
@@ -19,8 +19,8 @@ interface Reply {
   status?: number;
   body?: string;
   headers?: Record<string, string>;
-  /** Never answers. */
-  silent?: boolean;
+  /** Writes the whole reply itself. */
+  stream?: (res: ServerResponse) => void;
 }
 
 /** An HTTPS server on 127.0.0.1 that takes only certificates of the invented company root. */
@@ -29,8 +29,9 @@ export class FakeServer {
   reply: Reply = {};
   readonly #server: Server;
 
-  constructor() {
-    const own = issue("127.0.0.1", "server", serverRoot);
+  /** The host is the name in its certificate. It always listens on 127.0.0.1. */
+  constructor(host = "127.0.0.1") {
+    const own = issue(host, "server", serverRoot);
     this.#server = createServer(
       {
         key: own.keyPem,
@@ -51,11 +52,13 @@ export class FakeServer {
             body: Buffer.concat(parts).toString(),
             client: peer.subject?.CN as string | undefined,
           });
-          const { status = 200, body = "", headers = {}, silent = false } = this.reply;
-          if (!silent) {
-            res.writeHead(status, headers);
-            res.end(body);
+          const { status = 200, body = "", headers = {}, stream } = this.reply;
+          if (stream !== undefined) {
+            stream(res);
+            return;
           }
+          res.writeHead(status, headers);
+          res.end(body);
         });
       },
     );

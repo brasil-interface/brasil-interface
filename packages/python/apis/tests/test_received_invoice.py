@@ -321,7 +321,9 @@ def test_wants_the_request_of_the_function(tax_authority: FakeServer, fn: str) -
     others = [request_of(name) for name in FUNCTIONS if name != fn]
     given: list[object] = ["text", 1, dataclasses.asdict(good), *others]
     for request in given:
-        check_error(refused(lambda own=request: FUNCTIONS[fn][0](own, **options)), wrong)
+        # A dict of the caller shows its own values.
+        error = refused(lambda own=request: FUNCTIONS[fn][0](own, **options), frames=False)
+        check_error(error, wrong)
     assert tax_authority.seen == []
 
 

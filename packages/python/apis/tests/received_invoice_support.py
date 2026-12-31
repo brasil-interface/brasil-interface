@@ -5,6 +5,7 @@ How to read the cases is in `about`, at the top of spec/domains/receivedInvoice/
 """
 
 import base64
+import contextlib
 import dataclasses
 import gzip
 import ipaddress
@@ -28,14 +29,21 @@ from cryptography.hazmat.primitives.serialization import (
     PrivateFormat,
 )
 
-from brasil_interface_apis import received_invoice
+from brasil_interface_apis import _received_invoice_tls, received_invoice
 from brasil_interface_apis.errors import BrasilInterfaceApiError
 from brasil_interface_apis.received_invoice import ReceivedInvoiceRequest
 from tests.support import Answer, failure
 
 type Json = dict[str, Any]
 
-NEEDS: Final = {"nullRequest", "nullField", "wrongType", "anyEnvironment"}
+NEEDS: Final = {
+    "nullRequest",
+    "nullField",
+    "wrongType",
+    "anyEnvironment",
+    "refusesWeakKey",
+    "checksVersion",
+}
 """What Python can pass. A name out of the signature is a TypeError of Python itself."""
 
 
@@ -59,7 +67,7 @@ class Issued:
     """A certificate with its key."""
 
     certificate: x509.Certificate
-    key: ec.EllipticCurvePrivateKey
+    key: ec.EllipticCurvePrivateKey | rsa.RSAPrivateKey
 
     @property
     def pem(self) -> str:
@@ -72,9 +80,20 @@ class Issued:
         return self.key.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, lock).decode()
 
 
-def issue(name: str, issuer: Issued | None = None, host: str | None = None) -> Issued:
+def _rsa_key(bits: int) -> rsa.RSAPrivateKey:
+    """Make an RSA key."""
+    return rsa.generate_private_key(65537, bits)
+
+
+def issue(
+    name: str,
+    issuer: Issued | None = None,
+    host: str | None = None,
+    rsa_bits: int | None = None,
+) -> Issued:
     """Make an invented certificate, self-signed without an issuer. With a host, of a server."""
-    key = ec.generate_private_key(ec.SECP256R1())
+    curve = ec.SECP256R1()
+    key = ec.generate_private_key(curve) if rsa_bits is None else _rsa_key(rsa_bits)
     subject = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, name)])
     now = datetime.now(UTC)
     builder = (
@@ -101,12 +120,28 @@ MIDDLE: Final = issue("Invented Company CA", ROOT)
 COMPANY: Final = issue("EMPRESA INVENTADA:12ABC34501DE35", MIDDLE)
 STRANGER: Final = issue("OUTRA EMPRESA INVENTADA", MIDDLE)
 SERVER_ROOT: Final = issue("Invented Server CA")
+WEAK: Final = issue("EMPRESA FRACA INVENTADA", MIDDLE, rsa_bits=1024)
+"""Its key is too small on purpose: the TLS must refuse it."""
+
+
+def damaged(old: str, new: str, start: int = 0) -> str:
+    """Return the certificate of the company with these bytes of its DER, in hex, changed."""
+    der = COMPANY.certificate.public_bytes(Encoding.DER)
+    at = der.index(bytes.fromhex(old), start)
+    changed = der[:at] + bytes.fromhex(new) + der[at + len(old) // 2 :]
+    return ssl.DER_cert_to_PEM_cert(changed)
+
+
 PEMS: Final[dict[str, str]] = CASES["pemTexts"] | {
     "root": ROOT.pem,
     "middle": MIDDLE.pem,
     "company": COMPANY.pem,
     "serverRoot": SERVER_ROOT.pem,
     "brokenMiddle": re.sub(r"\n.{20}", "\nAAAA", MIDDLE.pem, count=1),
+    "damaged": damaged("30", "31", 4),
+    "badVersion": damaged("a003020102", "a003020109"),
+    "weak": WEAK.pem,
+    "weakKey": WEAK.key_pem(),
     "companyKey": COMPANY.key_pem(),
     "strangerKey": STRANGER.key_pem(),
     "companyKeyEncrypted": COMPANY.key_pem(b"invented"),
@@ -114,6 +149,7 @@ PEMS: Final[dict[str, str]] = CASES["pemTexts"] | {
     .private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption())
     .decode(),
 }
+KEY_LINES: Final = [pem.split("\n")[1] for name, pem in PEMS.items() if "Key" in name]
 HIDDEN: Final[list[str]] = [
     *CASES["secrets"],
     *(PEMS[name].split("\n")[1] for name in ("companyKey", "strangerKey", "company")),
@@ -157,6 +193,9 @@ def text_of(recipe: Json) -> str:
     for old, new in recipe.get("replace", []):
         assert old in text
         text = text.replace(old, new, 1)
+    if "fill" in recipe:
+        mark, by, times = recipe["fill"]
+        text = text.replace(mark, by * times, 1)
     return text + " " * (recipe.get("padTo", 0) - len(text.encode()))
 
 
@@ -210,13 +249,23 @@ def as_spec(result: object) -> object:
     return None if result is None else _spec_names(dataclasses.asdict(cast("Any", result)))
 
 
-def refused(run: Callable[[], object]) -> BrasilInterfaceApiError:
+def refused(run: Callable[[], object], *, frames: bool = True) -> BrasilInterfaceApiError:
     """Return the error of a call, which has no cause and shows nothing secret (R10)."""
     error = failure(run)
     assert error.__cause__ is None
     assert error.__context__ is None
     shown = "".join(traceback.format_exception(error)) + repr(error) + repr(vars(error))
     assert [secret for secret in HIDDEN if secret in shown] == []
+    # Tools that report errors print the values of each frame too.
+    package = str(Path(_received_invoice_tls.__file__).parent)
+    kept = [
+        repr(value)
+        for frame, _ in traceback.walk_tb(error.__traceback__)
+        if frames and frame.f_code.co_filename.startswith(package)
+        for name, value in frame.f_locals.items()
+        if name != "server_ca_pem"  # only for a fake server
+    ]
+    assert [line for line in KEY_LINES if line in "".join(kept)] == []
     return error
 
 
@@ -255,6 +304,7 @@ class FakeServer(ThreadingHTTPServer):
         context.load_cert_chain(folder / "own.pem")
         context.load_verify_locations(cadata=ROOT.pem)
         context.verify_mode = ssl.CERT_REQUIRED
+        self.tls = context
         # The handshake is in the thread of the connection, so a refused one does not stop others.
         self.socket = context.wrap_socket(
             self.socket,
@@ -279,7 +329,10 @@ class _Handler(BaseHTTPRequestHandler):
         server = cast("FakeServer", self.server)
         body = self.rfile.read(int(self.headers["content-length"])).decode()
         headers = {name.lower(): value for name, value in self.headers.items()}
-        peer = cast("Json", cast("ssl.SSLSocket", self.connection).getpeercert())
+        connection = cast("ssl.SSLSocket", self.connection)
+        if server.tls.post_handshake_auth:
+            self._ask_late(connection)
+        peer = cast("Json", connection.getpeercert())
         name = dict(pair for each in peer["subject"] for pair in each)["commonName"]
         server.seen.append(Seen(self.command, self.path, headers, body, name))
         if server.stream is not None:
@@ -292,3 +345,16 @@ class _Handler(BaseHTTPRequestHandler):
             self.send_header(header, value)
         self.end_headers()
         self.wfile.write(payload)
+
+    def _ask_late(self, connection: ssl.SSLSocket) -> None:
+        """Ask for the certificate now. It comes with the next read, after the next write."""
+        connection.verify_client_post_handshake()
+        self.send_response_only(100)
+        self.end_headers()
+        connection.settimeout(0.05)
+        for _ in range(100):
+            with contextlib.suppress(TimeoutError):
+                connection.recv(1)
+            if connection.getpeercert():
+                break
+        connection.settimeout(None)
