@@ -68,14 +68,22 @@ const HTTP_DATES = [
 ];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** The client for a call, or `invalid_argument` for an option it does not have or a bad value (C-OPT-1). */
-export function clientOf(fn: string, defaultUrl: string, options?: ClientOptions | null): Client {
+/**
+ * The client for a call, or `invalid_argument` for an option it does not have or a bad value (C-OPT-1). `extra` names
+ * the options that only this function has: the caller checks their values.
+ */
+export function clientOf(
+  fn: string,
+  defaultUrl: string,
+  options?: ClientOptions | null,
+  extra: readonly string[] = [],
+): Client {
   const given: unknown = options ?? {}; // null is no options (DEC-334)
   if (Object.prototype.toString.call(given) !== "[object Object]") {
     throw badArgument(fn, "options", "C-OPT-1", "options must be an object");
   }
   const own = given as ClientOptions;
-  const bad = Object.keys(own).find((key) => !DECLARED.includes(key));
+  const bad = Object.keys(own).find((key) => !(DECLARED.includes(key) || extra.includes(key)));
   if (bad !== undefined) {
     throw badArgument(fn, bad, "C-OPT-1", `unknown option ${bad}`);
   }
@@ -176,18 +184,20 @@ export interface RequestInitial {
   readonly maxBody?: number;
   /** The reply holds a secret: undici's errors quote it, so none goes on as the cause (govbr.R8). */
   readonly secret?: boolean;
+  /** Sends the request in place of the global `fetch`, e.g. with a client certificate (receivedInvoice.R2). */
+  readonly send?: typeof fetch;
 }
 
 /** One request, with no retry and no redirect. A 429 raises here; any other status comes back. */
 export async function request(
   client: Client,
   path: string,
-  { headers, maxBody = MAX_BODY, secret = false, ...init }: RequestInitial = {},
+  { headers, maxBody = MAX_BODY, secret = false, send = fetch, ...init }: RequestInitial = {},
 ): Promise<Reply> {
   const { fn, baseUrl, timeout, userAgent } = client;
   const signal = AbortSignal.timeout(Math.min(timeout, LONGEST_TIMER));
   try {
-    const response = await fetch(baseUrl + path, {
+    const response = await send(baseUrl + path, {
       ...init,
       headers: { accept: "application/json", "user-agent": userAgent, ...headers },
       redirect: "manual",

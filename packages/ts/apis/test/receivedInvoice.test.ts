@@ -1,0 +1,264 @@
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { BrasilInterfaceApiError } from "../src/errors.js";
+import { receivedInvoice } from "../src/index.js";
+import { encryptedKey } from "./certificates.js";
+import { answer, KEY, keyOf, SUMMARY, soap, TAX_ID, WSDL, zip } from "./receivedInvoiceSamples.js";
+import {
+  certificatePem,
+  company,
+  companyMiddle,
+  FakeServer,
+  failure,
+  otherRoot,
+  serverRoot,
+  stranger,
+} from "./receivedInvoiceServer.js";
+
+const FIRST_BYTES = /\n.{20}/u;
+const { getByKey, getByNsu, listSince } = receivedInvoice;
+const base = { certificatePem, privateKeyPem: company.keyPem, taxId: TAX_ID };
+const server = new FakeServer();
+const EMPTY = { documents: [], lastNsu: "000000000000007", maxNsu: "000000000000007" };
+
+function options(change: object = {}): receivedInvoice.ReceivedInvoiceOptions {
+  return { baseUrl: server.baseUrl, serverCaPem: serverRoot.certPem, ...change };
+}
+
+function list(change: object = {}, optionChange: object = {}): Promise<unknown> {
+  return listSince({ ...base, ...change }, options(optionChange));
+}
+
+beforeAll(() => server.start());
+afterAll(() => server.stop());
+afterEach(() => vi.unstubAllEnvs());
+beforeEach(() => {
+  server.seen = [];
+  server.reply = { body: answer("137") };
+});
+
+describe("the request (R2, R3, R4)", () => {
+  function envelope(content: string): string {
+    return [
+      '<?xml version="1.0" encoding="utf-8"?>',
+      '<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body>',
+      '<nfeDistDFeInteresse xmlns="http://www.portalfiscal.inf.br/nfe/wsdl/NFeDistribuicaoDFe">',
+      '<nfeDadosMsg><distDFeInt xmlns="http://www.portalfiscal.inf.br/nfe" versao="1.01">',
+      `${content}</distDFeInt></nfeDadosMsg></nfeDistDFeInteresse></soap:Body></soap:Envelope>`,
+    ].join("");
+  }
+
+  it("sends distNSU with the certificate, and its intermediate one", async () => {
+    await list();
+    expect(server.seen).toHaveLength(1);
+    expect(server.seen[0]).toMatchObject({
+      line: "POST /NFeDistribuicaoDFe/NFeDistribuicaoDFe.asmx",
+      client: company.name,
+      headers: {
+        "content-type": "text/xml; charset=utf-8",
+        soapaction: `"${WSDL}/nfeDistDFeInteresse"`,
+      },
+      body: envelope(
+        "<tpAmb>1</tpAmb><CNPJ>12ABC34501DE35</CNPJ><distNSU><ultNSU>000000000000000</ultNSU></distNSU>",
+      ),
+    });
+  });
+
+  it("sends consNSU", async () => {
+    const request = { ...base, nsu: "42", environment: "test", stateCode: "35" } as const;
+    await getByNsu({ ...request, taxId: "123.456.789-09" }, options());
+    expect(server.seen.map(({ body }) => body)).toEqual([
+      envelope(
+        "<tpAmb>2</tpAmb><cUFAutor>35</cUFAutor><CPF>12345678909</CPF><consNSU><NSU>000000000000042</NSU></consNSU>",
+      ),
+    ]);
+  });
+
+  it("sends consChNFe", async () => {
+    const key = `${KEY.slice(0, 4)} ${KEY.slice(4)}`;
+    await getByKey({ ...base, taxId: "12.abc.345/01de-35", key }, options());
+    expect(server.seen.map(({ body }) => body)).toEqual([
+      envelope(
+        `<tpAmb>1</tpAmb><CNPJ>12ABC34501DE35</CNPJ><consChNFe><chNFe>${KEY}</chNFe></consChNFe>`,
+      ),
+    ]);
+  });
+
+  it("takes one file with the key and the certificates", async () => {
+    const pem = `Bag Attributes\n${company.keyPem}Bag Attributes\n${certificatePem}`;
+    await list({ certificatePem: pem, privateKeyPem: pem });
+    expect(server.seen[0]?.client).toBe(company.name);
+  });
+
+  const broken = company.certPem + companyMiddle.certPem.replace(FIRST_BYTES, "\nAAAA");
+  it.each([
+    [{ certificatePem: "" }, "certificatePem"],
+    [{ certificatePem: "not PEM" }, "certificatePem"],
+    [{ certificatePem: Buffer.from(company.certPem) }, "certificatePem"],
+    [{ certificatePem: broken }, "certificatePem"],
+    [{ privateKeyPem: "not PEM" }, "privateKeyPem"],
+    [{ privateKeyPem: company.key }, "privateKeyPem"],
+    [{ privateKeyPem: company.certPem }, "privateKeyPem"],
+    [{ privateKeyPem: encryptedKey(company) }, "privateKeyPem"],
+    [{ privateKeyPem: stranger.keyPem }, "privateKeyPem"],
+  ])("refuses a bad certificate or key %#", async (change, field) => {
+    expect(await failure(() => list(change))).toEqual([
+      "invalid_argument",
+      "receivedInvoice.R2",
+      field,
+    ]);
+    expect(server.seen).toEqual([]);
+  });
+
+  it.each([
+    [{ taxId: "12ABC34501DE36" }, "invalid_input", "taxId"],
+    [{ taxId: "11111111111" }, "invalid_input", "taxId"],
+    [{ taxId: "" }, "invalid_input", "taxId"],
+    [{ taxId: 12_345_678_909 }, "invalid_input", "taxId"],
+    [{ afterNsu: "" }, "invalid_argument", "afterNsu"],
+    [{ afterNsu: "1234567890123456" }, "invalid_argument", "afterNsu"],
+    [{ afterNsu: "-1" }, "invalid_argument", "afterNsu"],
+    [{ afterNsu: 1 }, "invalid_argument", "afterNsu"],
+    [{ stateCode: "20" }, "invalid_argument", "stateCode"],
+    [{ stateCode: "SP" }, "invalid_argument", "stateCode"],
+    [{ stateCode: 35 }, "invalid_argument", "stateCode"],
+  ])("refuses %j", async (change, kind, field) => {
+    expect(await failure(() => list(change))).toEqual([kind, "receivedInvoice.R3", field]);
+    expect(server.seen).toEqual([]);
+  });
+
+  it.each([keyOf("65"), `${KEY.slice(0, 43)}x`, KEY.slice(1), ""])(
+    "refuses the key %j",
+    async (key) => {
+      expect(await failure(() => getByKey({ ...base, key }, options()))).toEqual([
+        "invalid_input",
+        "receivedInvoice.R3",
+        "key",
+      ]);
+      expect(server.seen).toEqual([]);
+    },
+  );
+});
+
+describe("the options (R1)", () => {
+  it("refuses an option it does not have", async () => {
+    const got = await failure(() => list({}, { rejectUnauthorized: false }));
+    expect(got).toEqual(["invalid_argument", "C-OPT-1", "rejectUnauthorized"]);
+  });
+
+  it("always checks the certificate of the server", async () => {
+    vi.stubEnv("NODE_TLS_REJECT_UNAUTHORIZED", "0");
+    const got = await failure(() => list({}, { serverCaPem: otherRoot.certPem }));
+    expect(got).toEqual(["network", "C-ERR-2", null]);
+    expect(server.seen).toEqual([]);
+  });
+});
+
+describe("the reply (R4, R5, R6)", () => {
+  function byNsu(): Promise<unknown> {
+    return getByNsu({ ...base, nsu: "7" }, options());
+  }
+
+  function byKey(): Promise<unknown> {
+    return getByKey({ ...base, key: KEY }, options());
+  }
+
+  it("gives an empty page or none for 137", async () => {
+    expect(await list()).toEqual({ ...EMPTY, hasMore: false });
+    expect(await byNsu()).toBeNull();
+    expect(await byKey()).toBeNull();
+  });
+
+  it("gives none for 217, which is no answer to a list", async () => {
+    server.reply = { body: answer("217") };
+    expect(await byNsu()).toBeNull();
+    expect(await byKey()).toBeNull();
+    expect(await failure(() => list())).toEqual(["upstream", "receivedInvoice.R6", null]);
+  });
+
+  it("gives the one document of an NSU or a key", async () => {
+    server.reply = { body: answer("138", [zip(SUMMARY)]) };
+    expect(await byNsu()).toMatchObject({ type: "invoiceSummary", key: KEY });
+    expect(await byKey()).toMatchObject({ type: "invoiceSummary", key: KEY });
+  });
+
+  it.each([
+    ["000000000000007", "000000000000008", true],
+    ["000000000000009", "000000000000010", true],
+    ["9", "10", true],
+    ["000000000000008", "000000000000008", false],
+  ])("reads the position %s of %s", async (last, max, hasMore) => {
+    server.reply = { body: answer("138", [zip(SUMMARY)], { last, max }) };
+    expect(await list()).toMatchObject({ lastNsu: last, maxNsu: max, hasMore });
+  });
+
+  it("says to wait one hour for 656", async () => {
+    server.reply = { body: answer("656") };
+    const error: BrasilInterfaceApiError = await list().then(
+      () => Promise.reject(new Error("no error was raised")),
+      (raised) => raised,
+    );
+    expect(error).toMatchObject({ kind: "rate_limited", retryAfter: 3600 });
+    expect(error.message).toContain("cStat 656");
+    expect(await failure(() => list())).toEqual(["rate_limited", "receivedInvoice.R6", null]);
+  });
+
+  it.each([
+    ..."280 281 283 284 285 286 472 473 593".split(" ").map((code) => [code, "auth", null]),
+    ["589", "invalid_input", "afterNsu"],
+    ..."236 614 615 616 617 618 619 632 640 641 653 654"
+      .split(" ")
+      .map((code) => [code, "invalid_input", "key"]),
+    ..."108 109 214 215 252 279 287 489 613 620 655 999"
+      .split(" ")
+      .map((code) => [code, "upstream", null]),
+  ])("raises for %s", async (code, kind, field) => {
+    server.reply = { body: answer(code as string) };
+    expect(await failure(() => list())).toEqual([kind, "receivedInvoice.R6", field]);
+  });
+
+  it.each([201, 204, 302, 307, 401, 403, 404, 500, 503])(
+    "raises for HTTP %i, with one request",
+    async (status) => {
+      const headers = { location: server.baseUrl };
+      server.reply = { status, headers, body: status === 204 ? "" : answer("137") };
+      expect(await failure(() => list())).toEqual(["upstream", "receivedInvoice.R6", null]);
+      expect(server.seen).toHaveLength(1);
+    },
+  );
+
+  const good = answer("138", [zip(SUMMARY)]);
+  it.each([
+    ["nothing", ""],
+    ["no XML", "Service Unavailable"],
+    ["a DOCTYPE", good.replace("?>", '?><!DOCTYPE x [<!ENTITY e "138">]>')],
+    ["a DOCTYPE with an address", good.replace("?>", '?><!DOCTYPE x SYSTEM "file:///etc/passwd">')],
+    ["another namespace", soap("<cStat>137</cStat>", "urn:another")],
+    ["another envelope", good.replaceAll("schemas.xmlsoap.org", "another.example")],
+    ["another response", good.replaceAll(WSDL, "urn:another")],
+    ["no status", soap("")],
+    ["a status of letters", answer("abc")],
+    ["138 with no document", answer("138")],
+    ["51 documents", answer("138", Array(51).fill(zip(SUMMARY)))],
+    ["no position", soap("<cStat>137</cStat>")],
+    ["a bad position", answer("137", [], { max: "1e3" })],
+  ])("refuses a reply with %s", async (_, body) => {
+    server.reply = { body };
+    expect(await failure(() => list())).toEqual(["upstream", "receivedInvoice.R6", null]);
+  });
+
+  it("refuses two documents for one NSU", async () => {
+    server.reply = { body: answer("138", [zip(SUMMARY), zip(SUMMARY)]) };
+    expect(await failure(byNsu)).toEqual(["upstream", "receivedInvoice.R6", null]);
+  });
+
+  it("refuses a reply over 32 MiB", async () => {
+    server.reply = { body: Buffer.alloc(32 * 1024 * 1024 + 1, " ") };
+    expect(await failure(() => list())).toEqual(["upstream", "C-ERR-2", null]);
+  });
+
+  it("stops at the time limit", async () => {
+    server.reply = { silent: true };
+    expect(await failure(() => list({}, { timeout: 200 }))).toEqual(["timeout", "C-ERR-2", null]);
+    expect(server.seen.length).toBeLessThanOrEqual(1);
+  });
+});
