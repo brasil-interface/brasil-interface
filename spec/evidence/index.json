@@ -3369,6 +3369,19 @@
    "url": "https://github.com/Mcp-Brasil/mcp-brasil",
    "checked": "2026-12-30",
    "reason": "External MIT repository cited for endpoint discovery only; no files copied into evidence."
+  },
+  {
+   "id": "tce-sp-api-live",
+   "status": "elsewhere",
+   "path": "spec/domains/tceSp/fixtures/",
+   "note": "Official TCE-SP Transparência API verified live on 2026-12-30 (/api/json/municipios and /api/json/receitas/{municipio}/{ano}/{mes}); committed fixtures are synthetic and contain zero private-citizen PII."
+  },
+  {
+   "id": "mcp-brasil-tce-sp",
+   "status": "missing",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "checked": "2026-12-30",
+   "reason": "External MIT repository cited for endpoint discovery only; no files copied into evidence."
   }
  ]
 }

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "tceSp.listMunicipalities",
+    "domain": "tceSp",
+    "op": "listMunicipalities",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "cited",
+    "sources": [
+      "tce-sp-api-live",
+      "mcp-brasil-tce-sp"
+    ],
+    "note": "DEC-680, DEC-684. Verified live on 2026-12-30 (644 municipalities; excludes São Paulo capital under TCM-SP). Fixtures are synthetic."
+  },
+  {
+    "id": "tceSp.listRevenues",
+    "domain": "tceSp",
+    "op": "listRevenues",
+    "family": "apis",
+    "kind": "network",
+    "package": "apis",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "cited",
+    "sources": [
+      "tce-sp-api-live",
+      "mcp-brasil-tce-sp"
+    ],
+    "note": "DEC-680 to DEC-684. Verified live on 2026-12-30. Amounts stay verbatim in Brazilian format (e.g. \"3.792,38\"). Expenses are excluded (PII/size). Fixtures are synthetic."
+  }
+]

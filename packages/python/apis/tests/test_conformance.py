@@ -32,6 +32,7 @@ SPEC_STEMS: tuple[str, ...] = (
     "pncp",
     "senado",
     "siconfi",
+    "tceSp",
     "tcu",
 )  # cep.apis: the split apis half (DEC-3)
 REPLAY_STEMS: tuple[str, ...] = (
@@ -46,6 +47,7 @@ REPLAY_STEMS: tuple[str, ...] = (
     "pncp",
     "senado",
     "siconfi",
+    "tceSp",
     "tcu",
 )
 RETRY_SLACK: Final = 2  # seconds a retryAfter may differ from the spec's value

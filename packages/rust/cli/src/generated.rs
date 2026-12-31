@@ -77,6 +77,7 @@ mod service_item;
 mod siconfi;
 mod state;
 mod suframa;
+mod tce_sp;
 mod tcu;
 mod test_person;
 mod text;
@@ -224,6 +225,7 @@ pub const DOMAINS: &[&[DomainSpec]] = &[
     siconfi::DOMAINS,
     state::DOMAINS,
     suframa::DOMAINS,
+    tce_sp::DOMAINS,
     tcu::DOMAINS,
     test_person::DOMAINS,
     text::DOMAINS,
@@ -304,6 +306,7 @@ pub const COMMANDS: &[&[CommandSpec]] = &[
     siconfi::COMMANDS,
     state::COMMANDS,
     suframa::COMMANDS,
+    tce_sp::COMMANDS,
     tcu::COMMANDS,
     test_person::COMMANDS,
     text::COMMANDS,
@@ -384,6 +387,7 @@ pub const MCP_MEMBERS: &[&[McpMember]] = &[
     siconfi::MCP_MEMBERS,
     state::MCP_MEMBERS,
     suframa::MCP_MEMBERS,
+    tce_sp::MCP_MEMBERS,
     tcu::MCP_MEMBERS,
     test_person::MCP_MEMBERS,
     text::MCP_MEMBERS,
@@ -565,6 +569,7 @@ pub fn call(request: &Request) -> Result<Value, Failure> {
         "siconfi" => siconfi::call(op, request),
         "state" => state::call(op, request),
         "suframa" => suframa::call(op, request),
+        "tceSp" => tce_sp::call(op, request),
         "tcu" => tcu::call(op, request),
         "testPerson" => test_person::call(op, request),
         "text" => text::call(op, request),

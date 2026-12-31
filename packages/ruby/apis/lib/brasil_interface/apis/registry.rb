@@ -21,6 +21,7 @@ require_relative "registry/ipeadata"
 require_relative "registry/pncp"
 require_relative "registry/senado"
 require_relative "registry/siconfi"
+require_relative "registry/tce_sp"
 require_relative "registry/tcu"
 
 module BrasilInterface

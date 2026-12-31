@@ -50,6 +50,7 @@ List<Map<String, Object?>> _loadCases() {
       'pncp',
       'senado',
       'siconfi',
+      'tceSp',
       'tcu',
     ],
     'tools/replay/cases': [
@@ -62,6 +63,7 @@ List<Map<String, Object?>> _loadCases() {
       'pncp',
       'senado',
       'siconfi',
+      'tceSp',
       'tcu',
     ],
   };

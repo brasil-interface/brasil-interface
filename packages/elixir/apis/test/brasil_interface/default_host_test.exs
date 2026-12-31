@@ -15,6 +15,7 @@ defmodule BrasilInterface.Apis.DefaultHostTest do
   alias BrasilInterface.Ibge
   alias BrasilInterface.Senado
   alias BrasilInterface.Siconfi
+  alias BrasilInterface.TceSp
   alias BrasilInterface.Tcu
 
   test "without options, SICONFI calls go to apidatalake.tesouro.gov.br" do
@@ -96,6 +97,16 @@ defmodule BrasilInterface.Apis.DefaultHostTest do
 
     assert Enum.all?(results, &match?({:error, %Error{kind: :network}}, &1))
     assert MapSet.new(hosts) == MapSet.new(["legis.senado.leg.br"])
+  end
+
+  test "without options, the TCE-SP calls go to their public host and to no other" do
+    query = %TceSp.RevenueQuery{municipality: "alfa", year: 2024, month: 1}
+
+    {results, hosts} =
+      asked([fn -> TceSp.list_municipalities() end, fn -> TceSp.list_revenues(query) end], 2)
+
+    assert Enum.all?(results, &match?({:error, %Error{kind: :network}}, &1))
+    assert MapSet.new(hosts) == MapSet.new(["transparencia.tce.sp.gov.br"])
   end
 
   test "without options, the TCU calls go to their public hosts and to no other" do

@@ -29,6 +29,7 @@ READERS = {
     "bcbrates.DailyRatesQuery": "argDailyRatesQuery",
     "bndes.DatasetSearchQuery": "argDatasetSearchQuery",
     "pncp.TenderQuery": "argTenderQuery",
+    "tcesp.RevenueQuery": "argRevenueQuery",
     "*nfecheck.Input": "argNfeCheckInput",
     "*nfecheck.ItemInput": "argNfeCheckItemInput",
     "ibscbs.Input": "argIbsCbsInput",

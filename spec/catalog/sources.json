@@ -1815,6 +1815,24 @@
    "status": "cited",
    "url": "https://github.com/Mcp-Brasil/mcp-brasil",
    "note": "Used only to discover the PNCP endpoint list. No code was copied; every URL, parameter, and JSON field was verified directly against the official PNCP OpenAPI specs and live API."
+  },
+  {
+   "id": "tce-sp-api-live",
+   "title": "TCE-SP Transparência API (live responses)",
+   "issuer": "TCE-SP",
+   "tier": 1,
+   "status": "read",
+   "url": "https://transparencia.tce.sp.gov.br/api",
+   "note": "Official TCE-SP Transparência API verified live on 2026-12-30 for /api/json/municipios (644 items, excluding São Paulo capital) and /api/json/receitas/{municipio}/{ano}/{mes} (2014, 2024, 2025, plus empty replies for sao-paulo, unknown slug, month 0/13, year 2013/2099)."
+  },
+  {
+   "id": "mcp-brasil-tce-sp",
+   "title": "Mcp-Brasil/mcp-brasil (MIT) — endpoint discovery reference",
+   "issuer": "Mcp-Brasil",
+   "tier": 2,
+   "status": "cited",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "note": "Used only to discover the TCE-SP endpoint paths. No code was copied; every URL, parameter, and JSON field was verified live against the official TCE-SP Transparência API on 2026-12-30."
   }
  ]
 }

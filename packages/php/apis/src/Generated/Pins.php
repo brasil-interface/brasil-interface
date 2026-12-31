@@ -26,6 +26,7 @@ final class Pins
             ...PncpPins::check(),
             ...SenadoPins::check(),
             ...SiconfiPins::check(),
+            ...TceSpPins::check(),
             ...TcuPins::check(),
         ];
     }

@@ -13,6 +13,7 @@ import 'package:brasil_interface_apis/src/generated/registry/ipeadata.dart';
 import 'package:brasil_interface_apis/src/generated/registry/pncp.dart';
 import 'package:brasil_interface_apis/src/generated/registry/senado.dart';
 import 'package:brasil_interface_apis/src/generated/registry/siconfi.dart';
+import 'package:brasil_interface_apis/src/generated/registry/tce_sp.dart';
 import 'package:brasil_interface_apis/src/generated/registry/tcu.dart';
 
 /// One eval call: the JSON arguments and options in, the result out.
@@ -54,6 +55,7 @@ const Map<String, List<String>> declared = {
   ...pncpDeclared,
   ...senadoDeclared,
   ...siconfiDeclared,
+  ...tceSpDeclared,
   ...tcuDeclared,
 };
 
@@ -72,6 +74,7 @@ const Map<String, List<String>> params = {
   ...pncpParams,
   ...senadoParams,
   ...siconfiParams,
+  ...tceSpParams,
   ...tcuParams,
 };
 
@@ -160,5 +163,6 @@ final Map<String, Entry> registry = {
   ...pncpEntries,
   ...senadoEntries,
   ...siconfiEntries,
+  ...tceSpEntries,
   ...tcuEntries,
 };
