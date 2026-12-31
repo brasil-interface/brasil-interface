@@ -14,6 +14,8 @@ import {
   stranger,
 } from "./receivedInvoiceServer.js";
 
+const LAST = /<ultNSU>.*<\/ultNSU>/u;
+const MAX = /<maxNSU>.*<\/maxNSU>/u;
 const FIRST_BYTES = /\n.{20}/u;
 const { getByKey, getByNsu, listSince } = receivedInvoice;
 const base = { certificatePem, privateKeyPem: company.keyPem, taxId: TAX_ID };
@@ -26,6 +28,22 @@ function options(change: object = {}): receivedInvoice.ReceivedInvoiceOptions {
 
 function list(change: object = {}, optionChange: object = {}): Promise<unknown> {
   return listSince({ ...base, ...change }, options(optionChange));
+}
+
+/** The same object with getters, which count the reads of each name. */
+function watched<T extends object>(target: T, reads: Map<string, number>): T {
+  const getters = Object.entries(target).map(([name, value]) => {
+    function get(): unknown {
+      reads.set(name, (reads.get(name) ?? 0) + 1);
+      return value;
+    }
+    return [name, { enumerable: true, get }];
+  });
+  return Object.defineProperties({} as T, Object.fromEntries(getters));
+}
+
+function refused(field: string): unknown[] {
+  return ["invalid_input", "receivedInvoice.R6", field];
 }
 
 beforeAll(() => server.start());
@@ -81,6 +99,36 @@ describe("the request (R2, R3, R4)", () => {
         `<tpAmb>1</tpAmb><CNPJ>12ABC34501DE35</CNPJ><consChNFe><chNFe>${KEY}</chNFe></consChNFe>`,
       ),
     ]);
+  });
+
+  it("takes a null environment, afterNsu and stateCode as none", async () => {
+    await list({ environment: null, afterNsu: null, stateCode: null });
+    await list();
+    expect(server.seen[0]?.body).toBe(server.seen[1]?.body);
+  });
+
+  it.each([null, undefined, "text", 1, []])("refuses the request %j", async (request) => {
+    for (const run of [listSince, getByNsu, getByKey]) {
+      const got = await failure(() => run(request as never, options()));
+      expect(got).toEqual(["invalid_argument", "receivedInvoice.R3", "request"]);
+    }
+    expect(server.seen).toEqual([]);
+  });
+
+  it("reads each field once", async () => {
+    const request = { ...base, environment: "test", stateCode: "35" } as const;
+    const given = options({ timeout: 5000, userAgent: "x" });
+    const calls = [
+      [listSince, { ...request, afterNsu: "1" }],
+      [getByNsu, { ...request, nsu: "1" }],
+      [getByKey, { ...request, key: KEY }],
+    ] as const;
+    for (const [run, fields] of calls) {
+      const reads = new Map<string, number>();
+      await run(watched(fields, reads) as never, watched(given, reads));
+      const names = [...Object.keys(fields), ...Object.keys(given)];
+      expect(reads).toEqual(new Map(names.map((name) => [name, 1])));
+    }
   });
 
   it("takes one file with the key and the certificates", async () => {
@@ -171,6 +219,11 @@ describe("the reply (R4, R5, R6)", () => {
     expect(await byKey()).toBeNull();
   });
 
+  it("has no more after a 137, whatever its numbers", async () => {
+    server.reply = { body: answer("137", [], { last: "7", max: "9" }) };
+    expect(await list()).toEqual({ documents: [], lastNsu: "7", maxNsu: "9", hasMore: false });
+  });
+
   it("gives none for 217, which is no answer to a list", async () => {
     server.reply = { body: answer("217") };
     expect(await byNsu()).toBeNull();
@@ -182,6 +235,23 @@ describe("the reply (R4, R5, R6)", () => {
     server.reply = { body: answer("138", [zip(SUMMARY)]) };
     expect(await byNsu()).toMatchObject({ type: "invoiceSummary", key: KEY });
     expect(await byKey()).toMatchObject({ type: "invoiceSummary", key: KEY });
+  });
+
+  it("compares the NSU as a number, and takes a document that does not say which it is", async () => {
+    server.reply = { body: answer("138", [zip(SUMMARY, "7")]) };
+    expect(await byNsu()).toMatchObject({ nsu: "7" });
+    server.reply = { body: answer("138", [zip("<a>").replace(' NSU="000000000000007"', "")]) };
+    expect(await byNsu()).toMatchObject({ nsu: null, type: "unreadable" });
+    expect(await byKey()).toMatchObject({ key: null, type: "unreadable" });
+  });
+
+  it("refuses a document of another NSU or key", async () => {
+    server.reply = { body: answer("138", [zip(SUMMARY, "000000000000008")]) };
+    expect(await failure(byNsu)).toEqual(["upstream", "receivedInvoice.R6", null]);
+    expect(await byKey()).toMatchObject({ key: KEY });
+    server.reply = { body: answer("138", [zip(SUMMARY.replace(KEY, keyOf("65")))]) };
+    expect(await failure(byKey)).toEqual(["upstream", "receivedInvoice.R6", null]);
+    expect(await byNsu()).toMatchObject({ key: keyOf("65") });
   });
 
   it.each([
@@ -234,11 +304,6 @@ describe("the reply (R4, R5, R6)", () => {
     expect(await failure(() => list())).toEqual(["rate_limited", "receivedInvoice.R6", null]);
   });
 
-  it("names the nsu for a 589 on one NSU", async () => {
-    server.reply = { body: answer("589") };
-    expect(await failure(byNsu)).toEqual(["invalid_input", "receivedInvoice.R6", "nsu"]);
-  });
-
   it("raises rate_limited for HTTP 429, with one request", async () => {
     server.reply = { status: 429, headers: { "retry-after": "60" }, body: answer("137") };
     expect(await failure(() => list())).toEqual(["rate_limited", "C-ERR-2", null]);
@@ -249,16 +314,28 @@ describe("the reply (R4, R5, R6)", () => {
     ..."280 281 283 284 285 286 472 473 593".split(" ").map((code) => [code, "auth", null]),
     ["489", "invalid_input", "taxId"],
     ["490", "invalid_input", "taxId"],
-    ["589", "invalid_input", "afterNsu"],
-    ..."236 614 615 616 617 618 619 632 640 641 653 654"
-      .split(" ")
-      .map((code) => [code, "invalid_input", "key"]),
     ..."108 109 214 215 252 279 287 488 491 613 620 655 999"
       .split(" ")
       .map((code) => [code, "upstream", null]),
   ])("raises for %s", async (code, kind, field) => {
     server.reply = { body: answer(code as string) };
-    expect(await failure(() => list())).toEqual([kind, "receivedInvoice.R6", field]);
+    for (const run of [list, byNsu, byKey]) {
+      expect(await failure(() => run())).toEqual([kind, "receivedInvoice.R6", field]);
+    }
+  });
+
+  it("names the argument a code is about, or raises upstream when there is none", async () => {
+    const other = ["upstream", "receivedInvoice.R6", null];
+    server.reply = { body: answer("589") };
+    expect(await failure(() => list())).toEqual(refused("afterNsu"));
+    expect(await failure(byNsu)).toEqual(refused("nsu"));
+    expect(await failure(byKey)).toEqual(other);
+    for (const code of "236 614 615 616 617 618 619 632 640 641 653 654".split(" ")) {
+      server.reply = { body: answer(code) };
+      expect(await failure(() => list())).toEqual(other);
+      expect(await failure(byNsu)).toEqual(other);
+      expect(await failure(byKey)).toEqual(refused("key"));
+    }
   });
 
   it.each([201, 204, 302, 307, 401, 403, 404, 500, 503])(
@@ -279,16 +356,50 @@ describe("the reply (R4, R5, R6)", () => {
     ["a DOCTYPE with an address", good.replace("?>", '?><!DOCTYPE x SYSTEM "file:///etc/passwd">')],
     ["another namespace", soap("<cStat>137</cStat>", "urn:another")],
     ["another envelope", good.replaceAll("schemas.xmlsoap.org", "another.example")],
+    ["another root", good.replaceAll("soap:Envelope", "soap:Other")],
+    ["a root of no namespace", good.replaceAll("soap:Envelope", "Envelope")],
     ["another response", good.replaceAll(WSDL, "urn:another")],
     ["no status", soap("")],
     ["a status of letters", answer("abc")],
     ["138 with no document", answer("138")],
     ["51 documents", answer("138", Array(51).fill(zip(SUMMARY)))],
     ["no position", soap("<cStat>137</cStat>")],
+    ["no last position", soap("<cStat>137</cStat><maxNSU>7</maxNSU>")],
+    ["138 with no last position", good.replace(LAST, "")],
+    ["138 with no top position", good.replace(MAX, "")],
+    [
+      "an element in the status",
+      soap("<cStat>137<x/></cStat><ultNSU>7</ultNSU><maxNSU>7</maxNSU>"),
+    ],
+    ["137 with two batches", answer("137", [`${zip(SUMMARY)}</loteDistDFeInt><loteDistDFeInt>`])],
     ["a bad position", answer("137", [], { max: "1e3" })],
   ])("refuses a reply with %s", async (_, body) => {
     server.reply = { body };
     expect(await failure(() => list())).toEqual(["upstream", "receivedInvoice.R6", null]);
+  });
+
+  it.each([
+    "soap:Body",
+    "nfeDistDFeInteresseResponse",
+    "nfeDistDFeInteresseResult",
+    "retDistDFeInt",
+    "cStat",
+    "ultNSU",
+    "maxNSU",
+    "loteDistDFeInt",
+  ])("refuses a reply with %s twice", async (name) => {
+    const twice = good.replace(new RegExp(`<${name}[ >].*</${name}>`, "u"), "$&$&");
+    expect(twice).not.toBe(good);
+    server.reply = { body: twice };
+    for (const run of [list, byNsu, byKey]) {
+      expect(await failure(() => run())).toEqual(["upstream", "receivedInvoice.R6", null]);
+    }
+  });
+
+  it("reads CDATA, and skips comments", async () => {
+    const body = good.replace("<cStat>138<", "<cStat>1<!-- 9 --><![CDATA[3]]>8<");
+    server.reply = { body };
+    expect(await list()).toMatchObject({ documents: [{ key: KEY }] });
   });
 
   it("refuses two documents for one NSU", async () => {

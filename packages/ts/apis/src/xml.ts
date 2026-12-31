@@ -31,14 +31,24 @@ export function childrenOf(parent: Element, namespace: string, name: string): El
   return found;
 }
 
-/** The element at a path of child names, all in one namespace, or null. */
+/** The element at a path of child names, all in one namespace, or null when a step is absent or comes twice. */
 export function elementAt(
   from: Element | null,
   namespace: string,
   ...path: readonly string[]
 ): Element | null {
-  return path.reduce<Element | null>(
-    (parent, name) => (parent === null ? null : (childrenOf(parent, namespace, name)[0] ?? null)),
-    from,
-  );
+  return path.reduce<Element | null>((parent, name) => {
+    const [found, second] = parent === null ? [] : childrenOf(parent, namespace, name);
+    return found === undefined || second !== undefined ? null : found;
+  }, from);
+}
+
+/** All the text and CDATA of an element, without comments, or null when it has a child element (receivedInvoice.R5). */
+export function textOf(element: Element): string | null {
+  for (let node = element.firstChild; node !== null; node = node.nextSibling) {
+    if (node.nodeType === node.ELEMENT_NODE) {
+      return null;
+    }
+  }
+  return element.textContent;
 }

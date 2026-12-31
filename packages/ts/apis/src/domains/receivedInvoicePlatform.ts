@@ -88,5 +88,14 @@ export async function withTls<T>(
 
 /** The bytes inside a gzip. Throws for bad gzip, and stops at the limit, before a gzip bomb fills the memory. */
 export function gunzip(bytes: Buffer): Buffer {
-  return gunzipSync(bytes, { maxOutputLength: MAX_DOCUMENT });
+  // The types do not know what `info` changes: the result also says how many bytes were read.
+  const { buffer, engine } = gunzipSync(bytes, {
+    maxOutputLength: MAX_DOCUMENT,
+    info: true,
+  }) as unknown as { buffer: Buffer; engine: { bytesWritten: number } };
+  // Node.js itself refuses other bytes after the end, but skips all that follows a zero (receivedInvoice.R8).
+  if (engine.bytesWritten !== bytes.length) {
+    throw new RangeError("bytes after the end");
+  }
+  return buffer;
 }

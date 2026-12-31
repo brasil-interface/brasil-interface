@@ -5,7 +5,7 @@
 
 import { cnpjOf, cpfOf, nfeKeyOf } from "../documentNumbers.js";
 import { BrasilInterfaceApiError, badArgument, badInput } from "../errors.js";
-import { type Client, clientOf, MEBIBYTE, request } from "../http.js";
+import { type Client, clientOf, MEBIBYTE, optionsOf, request } from "../http.js";
 import { childrenOf, type Element, elementAt, isNamed, rootOf } from "../xml.js";
 import { documentOf, NFE, textAt } from "./receivedInvoiceDocument.js";
 import { tlsOf, withTls } from "./receivedInvoicePlatform.js";
@@ -34,8 +34,11 @@ const ZEROS = /^0+$/u;
 const NSU = /^[0-9]{1,15}$/u;
 const MODEL = "55";
 const PAGE_SIZE = 50;
+const OWN_OPTIONS = ["serverCaPem"];
 /** The most bytes of a reply (receivedInvoice.R4). */
 const MAX_REPLY = 16 * MEBIBYTE;
+/** What a reply has at most once, with `cStat` and what is around it (receivedInvoice.R6). */
+const ONCE = ["ultNSU", "maxNSU", "loteDistDFeInt"];
 const HOUR = 3600;
 const STATUS = /^[0-9]{3}$/u;
 const AUTH = /^(?:28[0-6]|47[23]|593)$/u;
@@ -70,18 +73,24 @@ function addressOf(
   if (known === undefined) {
     throw badArgument(fn, "environment", rule, "environment must be production or test");
   }
-  const client = clientOf(fn, known.root, options, ["serverCaPem"]);
-  const baseUrl = options?.baseUrl ?? undefined;
-  const serverCaPem = options?.serverCaPem ?? undefined;
-  // A getter may answer the second read with another address, so the one in use is compared too.
-  const expected = baseUrl === undefined ? known.root : baseUrl.slice(0, -1);
-  if (client.baseUrl !== expected || !(baseUrl === undefined || FAKE_SERVER.test(baseUrl))) {
+  const given = optionsOf(fn, options, OWN_OPTIONS);
+  const client = clientOf(fn, known.root, given, OWN_OPTIONS);
+  const baseUrl = given.baseUrl ?? undefined;
+  const serverCaPem = given.serverCaPem ?? undefined;
+  if (baseUrl !== undefined && !FAKE_SERVER.test(baseUrl)) {
     throw badArgument(fn, "baseUrl", rule, "baseUrl must be https://127.0.0.1:<port>/");
   }
   if ((baseUrl === undefined) !== (serverCaPem === undefined)) {
     throw badArgument(fn, "serverCaPem", rule, "baseUrl and serverCaPem go together");
   }
   return { client, code: known.code, serverCaPem };
+}
+
+/** Refuses a request that is null or not an object (receivedInvoice.R3). */
+function checkRequest(fn: string, given: unknown): void {
+  if (Object.prototype.toString.call(given) !== "[object Object]") {
+    throw badArgument(fn, "request", "receivedInvoice.R3", "request must be an object");
+  }
 }
 
 /** The `CNPJ` or `CPF` element (receivedInvoice.R3). */
@@ -123,16 +132,10 @@ function nsuOf(fn: string, field: string, value: string): string {
 /** Sends one query and reads the status of the reply (receivedInvoice.R4, receivedInvoice.R6). */
 async function ask(
   { fn, xml, field }: Query,
-  {
-    certificatePem,
-    privateKeyPem,
-    taxId,
-    environment = "production",
-    stateCode,
-  }: ReceivedInvoiceRequest,
+  { certificatePem, privateKeyPem, taxId, environment, stateCode }: ReceivedInvoiceRequest,
   options: ReceivedInvoiceOptions | undefined,
 ): Promise<Answer> {
-  const { client, code, serverCaPem } = addressOf(fn, environment, options);
+  const { client, code, serverCaPem } = addressOf(fn, environment ?? "production", options);
   const tls = tlsOf(fn, certificatePem, privateKeyPem, serverCaPem);
   // Every value here has passed a pattern of digits and capital letters, so none needs an escape.
   const body = [
@@ -176,7 +179,11 @@ function answerOf(fn: string, field: string, text: string): Answer {
     "retDistDFeInt",
   );
   const status = textAt(answer, "cStat") ?? "";
-  if (answer === null || !STATUS.test(status)) {
+  if (
+    answer === null ||
+    !STATUS.test(status) ||
+    ONCE.some((name) => childrenOf(answer, NFE, name).length > 1)
+  ) {
     throw badShape(fn);
   }
   // A list has no "none", and `listSince` sends no key, so a 217 there is no answer to it.
@@ -220,13 +227,26 @@ function refusal(fn: string, field: string, status: string, last = ""): BrasilIn
   if (BAD_TAX_ID.test(status)) {
     return badInput(fn, "taxId", rule, `cStat ${status}: the taxId was refused`);
   }
-  if (status === "589") {
+  // A code about an argument that the function does not have is no answer to it.
+  if (status === "589" && field !== "key") {
     return badInput(fn, field, rule, `cStat ${status}: the NSU is over the last one`);
   }
-  if (BAD_KEY.test(status)) {
+  if (BAD_KEY.test(status) && field === "key") {
     return badInput(fn, "key", rule, `cStat ${status}: no invoice is given for this key`);
   }
   return upstream(fn, rule, `cStat ${status}: the query was refused`);
+}
+
+/** The one document of an answer, or null. One that says it is not the one asked is `upstream` (receivedInvoice.R6). */
+function oneOf(
+  fn: string,
+  [document]: readonly ReceivedDocument[],
+  isAsked: (document: ReceivedDocument) => boolean,
+): ReceivedDocument | null {
+  if (document !== undefined && !isAsked(document)) {
+    throw badShape(fn);
+  }
+  return document ?? null;
 }
 
 /** An NSU of the reply, else `upstream`. */
@@ -240,7 +260,9 @@ function nsuAt(fn: string, answer: Element, name: string): string {
 
 /**
  * The next documents after an NSU, at most 50. Keep `lastNsu` and send it as the next `afterNsu`. When `hasMore` is
- * false, wait one hour: a call before that, or out of order, blocks the CNPJ for one hour (receivedInvoice.R7).
+ * false, wait one hour: a call before that, or out of order, blocks the CNPJ for one hour, and each call during the
+ * block starts the hour again. After 60 days without a call the service stops giving NSU to the CNPJ, and what came in
+ * between never gets one (receivedInvoice.R7).
  */
 export async function listSince(
   query: ListSinceRequest,
@@ -248,12 +270,15 @@ export async function listSince(
 ): Promise<ReceivedInvoicePage> {
   const fn = "receivedInvoice.listSince";
   const field = "afterNsu";
+  checkRequest(fn, query);
   const after = nsuOf(fn, field, query.afterNsu ?? "0");
   const xml = `<distNSU><ultNSU>${after}</ultNSU></distNSU>`;
   const { answer, documents } = await ask({ fn, field, xml }, query, options);
   const lastNsu = nsuAt(fn, answer, "ultNSU");
   const maxNsu = nsuAt(fn, answer, "maxNSU");
-  return { documents, lastNsu, maxNsu, hasMore: Number(lastNsu) < Number(maxNsu) };
+  // Only a 138 has documents: after a 137 the caller waits, whatever its numbers.
+  const hasMore = documents.length > 0 && Number(lastNsu) < Number(maxNsu);
+  return { documents, lastNsu, maxNsu, hasMore };
 }
 
 /** The document of one NSU, or null. The service allows 20 calls an hour (receivedInvoice.R7). */
@@ -263,9 +288,11 @@ export async function getByNsu(
 ): Promise<ReceivedDocument | null> {
   const fn = "receivedInvoice.getByNsu";
   const field = "nsu";
-  const xml = `<consNSU><NSU>${nsuOf(fn, field, query.nsu)}</NSU></consNSU>`;
+  checkRequest(fn, query);
+  const asked = nsuOf(fn, field, query.nsu);
+  const xml = `<consNSU><NSU>${asked}</NSU></consNSU>`;
   const { documents } = await ask({ fn, field, xml }, query, options);
-  return documents[0] ?? null;
+  return oneOf(fn, documents, ({ nsu }) => nsu === null || Number(nsu) === Number(asked));
 }
 
 /** The invoice of one key, or null. The service allows 20 calls an hour (receivedInvoice.R7). */
@@ -275,11 +302,12 @@ export async function getByKey(
 ): Promise<ReceivedDocument | null> {
   const fn = "receivedInvoice.getByKey";
   const field = "key";
+  checkRequest(fn, query);
   const key = nfeKeyOf(query.key);
   if (key?.slice(20, 22) !== MODEL) {
     throw badInput(fn, field, "receivedInvoice.R3", "key is not a valid NF-e key of model 55");
   }
   const xml = `<consChNFe><chNFe>${key}</chNFe></consChNFe>`;
   const { documents } = await ask({ fn, field, xml }, query, options);
-  return documents[0] ?? null;
+  return oneOf(fn, documents, (document) => document.key === null || document.key === key);
 }

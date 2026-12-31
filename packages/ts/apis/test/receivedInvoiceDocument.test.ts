@@ -155,6 +155,7 @@ describe("documents (R8, R9)", () => {
     ["2", "denied"],
     ["3", "cancelled"],
     ["4", null],
+    ["", null],
   ])("reads the summary status %s", async (code, status) => {
     const xml = SUMMARY.replace("<cSitNFe>1<", `<cSitNFe>${code}<`);
     expect(await read(zip(xml))).toMatchObject([{ type: "invoiceSummary", invoice: { status } }]);
@@ -179,7 +180,7 @@ describe("documents (R8, R9)", () => {
     const zipped = [zip(SUMMARY), zip("<a>")].map((text) => text.replace(SCHEMA_ATTRIBUTE, ""));
     expect(await read(...zipped)).toMatchObject([
       { schema: null, type: "invoiceSummary", key: KEY, xml: SUMMARY },
-      { schema: null, type: "unreadable", xml: null },
+      { schema: null, type: "unreadable", xml: "<a>" },
     ]);
   });
 
@@ -206,41 +207,25 @@ describe("documents (R8, R9)", () => {
 });
 
 describe("documents that cannot be read (R5, R8)", () => {
-  function without(xml: string, name: string): string {
-    return xml.replace(new RegExp(`<${name}>[^<]*</${name}>`, "u"), "");
-  }
-
   const deflated = gzipSync(SUMMARY).toString("base64");
+
+  function followedBy(bytes: Buffer): string {
+    return raw(Buffer.concat([gzipSync(SUMMARY), bytes]).toString("base64"));
+  }
 
   it.each([
     ["bad base64", raw(`*${deflated}`)],
     ["base64 cut short", raw(deflated.slice(0, 41))],
     ["no gzip", raw(Buffer.from(SUMMARY).toString("base64"))],
     ["gzip cut short", raw(deflated.slice(0, 80))],
+    ["a zero after the gzip", followedBy(Buffer.alloc(1))],
+    ["text after the gzip", followedBy(Buffer.from("x"))],
+    ["a gzip after a zero", followedBy(Buffer.concat([Buffer.alloc(1), gzipSync("x")]))],
     ["nothing", raw("")],
-    ["bad XML", zip("<resNFe>")],
+    ["an element in the base64", raw(`${deflated}<x/>`)],
     ["text that is not UTF-8", zip(Buffer.from([0x3c, 0x61, 0x3e, 0xff, 0x3c, 0x2f, 0x61, 0x3e]))],
-    ["an entity nobody defines", zip(SUMMARY.replace("&amp;", "&nbsp;"))],
-    ["an attribute with no quotes", zip(SUMMARY.replace('"1.01"', "1.01"))],
     ["UTF-16", zip(Buffer.from(`\uFEFF${SUMMARY}`, "utf16le"))],
-    ["a DOCTYPE", zip(`<!DOCTYPE resNFe>${SUMMARY}`)],
-    [
-      "an entity of its own",
-      zip(`<!DOCTYPE a [<!ENTITY e "x">]>${SUMMARY.replace("&amp;", "&e;")}`),
-    ],
     ["a gzip bomb", zip(`${SUMMARY}<!--${"x".repeat(1024 * 1024)}-->`)],
-    ["a bad key", zip(SUMMARY.replace(KEY, KEY.slice(1)))],
-    ["no Id", zip(INVOICE.replace(ID_ATTRIBUTE, ""))],
-    ["an invoice of another namespace", zip(INVOICE.replace("<NFe>", '<NFe xmlns="urn:another">'))],
-    ...["chNFe", "CNPJ", "xNome", "dhEmi", "vNF", "cSitNFe"].map((name) => [
-      `a summary with no ${name}`,
-      zip(without(SUMMARY, name)),
-    ]),
-    ...["chNFe", "tpEvento", "nSeqEvento", "xEvento", "dhEvento", "nProt"].map((name) => [
-      `an event summary with no ${name}`,
-      zip(without(EVENT_SUMMARY, name)),
-    ]),
-    ["an event with no reply", zip(EVENT.replace(EVENT_REPLY, ""))],
   ])("gives %s as unreadable, among good ones", async (_, zipped) => {
     const documents = await read(zip(EVENT), zipped as string, zip(INVOICE));
     expect(documents.map(({ type }) => type)).toEqual(["event", "unreadable", "invoice"]);
@@ -250,5 +235,96 @@ describe("documents that cannot be read (R5, R8)", () => {
   it("takes a document of 1 MiB", async () => {
     const xml = SUMMARY + " ".repeat(1024 * 1024 - Buffer.byteLength(SUMMARY));
     expect(await read(zip(xml))).toMatchObject([{ type: "invoiceSummary" }]);
+  });
+
+  it.each([
+    ["bad XML", "<resNFe>"],
+    ["an entity nobody defines", SUMMARY.replace("&amp;", "&nbsp;")],
+    ["an attribute with no quotes", SUMMARY.replace('"1.01"', "1.01")],
+    ["no text", ""],
+    ["a DOCTYPE", `<!DOCTYPE resNFe>${SUMMARY}`],
+    ["an entity of its own", `<!DOCTYPE a [<!ENTITY e "x">]>${SUMMARY.replace("&amp;", "&e;")}`],
+  ])("keeps the text of one with %s", async (_, xml) => {
+    expect(await read(zip(EVENT), zip(xml), zip(INVOICE))).toMatchObject([
+      { type: "event" },
+      { ...UNREADABLE, xml },
+      { type: "invoice" },
+    ]);
+  });
+
+  it("joins the members of one gzip", async () => {
+    const parts = [SUMMARY.slice(0, 90), SUMMARY.slice(90)].map((part) => gzipSync(part));
+    const zipped = raw(Buffer.concat(parts).toString("base64"));
+    expect(await read(zipped)).toMatchObject([{ type: "invoiceSummary", xml: SUMMARY }]);
+  });
+});
+
+describe("documents with a bad field (R5, R8, R9)", () => {
+  const ALL = [
+    ["invoice", INVOICE, ["CNPJ", "xNome", "dhEmi", "vNF"]],
+    ["invoiceSummary", SUMMARY, ["CNPJ", "xNome", "dhEmi", "vNF"]],
+    ["event", EVENT, ["tpEvento", "nSeqEvento", "descEvento", "dhEvento"]],
+    ["eventSummary", EVENT_SUMMARY, ["tpEvento", "nSeqEvento", "xEvento", "dhEvento", "nProt"]],
+  ] as const;
+  const cases = ALL.flatMap(([type, xml, names]) =>
+    names.map((name) => [type, name, xml] as const),
+  );
+
+  it.each(cases)("gives null for the fields of an %s with a bad %s", async (type, name, xml) => {
+    // The first one of the name is the one that counts in each sample.
+    const element = new RegExp(`<${name}>([^<]*)</${name}>`, "u");
+    const changed = ["", `<${name}/>`, "$&$&", `<${name}>$1<x/></${name}>`].map((by) =>
+      xml.replace(element, by),
+    );
+    expect(await read(...changed.map((each) => zip(each)))).toEqual(
+      changed.map((each) => ({ ...UNREADABLE, type, xml: each, key: KEY })),
+    );
+  });
+
+  it("wants the protocol of the event itself", async () => {
+    const xml = EVENT.replace(EVENT_REPLY, "");
+    expect(await read(zip(xml))).toEqual([{ ...UNREADABLE, type: "event", xml, key: KEY }]);
+  });
+
+  it("refuses an issuer with both a CNPJ and a CPF", async () => {
+    const xml = SUMMARY.replace("<CNPJ>", "<CPF>12345678909</CPF><CNPJ>");
+    expect(await read(zip(xml))).toMatchObject([
+      { type: "invoiceSummary", key: KEY, invoice: null },
+    ]);
+  });
+
+  it.each([
+    ["invoice", INVOICE],
+    ["invoiceSummary", SUMMARY],
+    ["event", EVENT],
+    ["eventSummary", EVENT_SUMMARY],
+  ])("gives a null key to an %s with a key of another shape", async (type, xml) => {
+    const [good] = await read(zip(xml));
+    const changed = [KEY.slice(1), `${KEY}1`, `A${KEY.slice(1)}`, KEY.replace("112223", "11222a")];
+    const documents = changed.map((key) => xml.replace(KEY, key));
+    expect(await read(...documents.map((each) => zip(each)))).toEqual(
+      documents.map((each) => ({ ...good, type, xml: each, key: null })),
+    );
+  });
+
+  it("gives a null key when there is none", async () => {
+    const documents = [
+      INVOICE.replace(ID_ATTRIBUTE, ""),
+      INVOICE.replace("<NFe>", '<NFe xmlns="urn:another">'),
+      SUMMARY.replace(KEY, ""),
+    ];
+    expect(await read(...documents.map((each) => zip(each)))).toMatchObject([
+      { type: "invoice", key: null, invoice: { total: "10.00" } },
+      { type: "invoice", key: null, invoice: null },
+      { type: "invoiceSummary", key: null, invoice: { total: "1234.50" } },
+    ]);
+  });
+
+  it("joins text and CDATA, without comments", async () => {
+    const xml = SUMMARY.replace(
+      "Empresa Inventada &amp; Cia",
+      "Um <!-- x --><![CDATA[& <Dois>]]> C",
+    );
+    expect(await read(zip(xml))).toMatchObject([{ invoice: { issuerName: "Um & <Dois> C" } }]);
   });
 });

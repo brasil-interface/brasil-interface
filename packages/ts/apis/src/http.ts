@@ -69,6 +69,28 @@ const HTTP_DATES = [
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /**
+ * The options of a call, each read once, so the value that is checked is the value that is used. `invalid_argument` for
+ * an option the call does not have (C-OPT-1). `extra` names the options that only this function has.
+ */
+export function optionsOf<T extends ClientOptions>(
+  fn: string,
+  options: T | null | undefined,
+  extra: readonly string[],
+): T {
+  const given: unknown = options ?? {}; // null is no options (DEC-334)
+  if (Object.prototype.toString.call(given) !== "[object Object]") {
+    throw badArgument(fn, "options", "C-OPT-1", "options must be an object");
+  }
+  const own = given as Record<string, unknown>;
+  const names = [...DECLARED, ...extra];
+  const bad = Object.keys(own).find((key) => !names.includes(key));
+  if (bad !== undefined) {
+    throw badArgument(fn, bad, "C-OPT-1", `unknown option ${bad}`);
+  }
+  return Object.fromEntries(names.map((name) => [name, own[name]])) as unknown as T;
+}
+
+/**
  * The client for a call, or `invalid_argument` for an option it does not have or a bad value (C-OPT-1). `extra` names
  * the options that only this function has: the caller checks their values.
  */
@@ -78,15 +100,7 @@ export function clientOf(
   options?: ClientOptions | null,
   extra: readonly string[] = [],
 ): Client {
-  const given: unknown = options ?? {}; // null is no options (DEC-334)
-  if (Object.prototype.toString.call(given) !== "[object Object]") {
-    throw badArgument(fn, "options", "C-OPT-1", "options must be an object");
-  }
-  const own = given as ClientOptions;
-  const bad = Object.keys(own).find((key) => !(DECLARED.includes(key) || extra.includes(key)));
-  if (bad !== undefined) {
-    throw badArgument(fn, bad, "C-OPT-1", `unknown option ${bad}`);
-  }
+  const own = optionsOf(fn, options, extra);
   // A null value is not given (DEC-334). A wrong type is C-OPT-2; a bad value is C-NET-2.
   const baseUrl = own.baseUrl ?? defaultUrl;
   const timeout = own.timeout ?? DEFAULT_TIMEOUT;
