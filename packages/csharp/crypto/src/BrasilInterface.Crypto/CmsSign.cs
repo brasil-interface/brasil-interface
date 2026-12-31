@@ -16,7 +16,7 @@ public sealed record CmsSignInput(
         $"CmsSignInput {{ Content = <{Content.Length} bytes>, Pfx = <redacted>, Password = <redacted>, HashAlgorithm = {HashAlgorithm} }}";
 }
 
-public sealed record CmsSignature(
+public sealed record CmsSignResult(
     ReadOnlyMemory<byte> Signature,
     string Format,
     string HashAlgorithm,
@@ -108,7 +108,7 @@ public static class CmsSign
     /// if (!info.ChainValid) throw new InvalidOperationException(info.FailureReason); // such as "expired"
     /// var signed = CmsSign.Sign(new CmsSignInput(content, pfx, password));
     /// </code></example>
-    public static CmsSignature Sign(CmsSignInput input)
+    public static CmsSignResult Sign(CmsSignInput input)
     {
         if (input is null || input.Content.IsEmpty)
         {
@@ -234,7 +234,7 @@ public static class CmsSign
             var serial = Convert.ToHexStringLower(signerCert.SerialNumberBytes.Span).TrimStart('0');
             if (string.IsNullOrEmpty(serial)) serial = "0";
 
-            return new CmsSignature(
+            return new CmsSignResult(
                 der,
                 "cms_detached_der",
                 hashAlg,

@@ -107,7 +107,11 @@ public static partial class IcpCertificate
     /// <summary>Reads a certificate and checks its chain offline; revocation is not checked.</summary>
     /// <remarks>On macOS a chain with an RSA-PSS signature is refused, as the system does not check it for .NET.
     /// On every system .NET also takes CAs from the certificate store of the machine: one there can make a good chain fail.</remarks>
-    public static IcpCertificateInfo Inspect(string certPem, IcpCertificateOptions? options = null)
+    public static IcpCertificateInfo Inspect(string certPem, IcpCertificateOptions? options = null) =>
+        Inspect(certPem, options, null);
+
+    /// <summary>With an instant, the <c>Now</c> of the options is not read.</summary>
+    internal static IcpCertificateInfo Inspect(string certPem, IcpCertificateOptions? options, DateTimeOffset? instant)
     {
         var purpose = options?.Purpose ?? CertificatePurpose.Any;
         if (!Enum.IsDefined(purpose))
@@ -116,20 +120,9 @@ public static partial class IcpCertificate
                 CryptoErrorKind.InvalidArgument, "icpCertificate.inspect", "unsupported purpose", "icpCertificate.R5", "purpose");
         }
 
-        DateTimeOffset now = DateTimeOffset.UtcNow;
-        if (!string.IsNullOrEmpty(options?.Now))
-        {
-            if (!DateTimeOffset.TryParseExact(
-                    options.Now, "yyyy-MM-dd", CultureInfo.InvariantCulture,
-                    DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out now))
-            {
-                throw new BrasilInterfaceCryptoException(
-                    CryptoErrorKind.InvalidArgument, "icpCertificate.inspect", "now must be YYYY-MM-DD", "C-SIG-10", "now");
-            }
-        }
+        DateTimeOffset now = instant ?? ParseNow(options?.Now, "icpCertificate.inspect");
 
-        if (options?.IntermediatesPem?.Count > MaxIntermediates
-            || options?.IntermediatesPem?.Sum(pem => (long)pem.Length) > MaxIntermediatesChars)
+        if (TooManyIntermediates(options?.IntermediatesPem))
         {
             throw new BrasilInterfaceCryptoException(
                 CryptoErrorKind.InvalidArgument, "icpCertificate.inspect", "IntermediatesPem too long", "icpCertificate.R1", "intermediatesPem");
@@ -166,8 +159,29 @@ public static partial class IcpCertificate
         }
     }
 
+    /// <summary>The first second of a day, or the present time without one.</summary>
+    internal static DateTimeOffset ParseNow(string? text, string function)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return DateTimeOffset.UtcNow;
+        }
+        if (!DateTimeOffset.TryParseExact(
+                text, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var now))
+        {
+            throw new BrasilInterfaceCryptoException(
+                CryptoErrorKind.InvalidArgument, function, "now must be YYYY-MM-DD", "C-SIG-10", "now");
+        }
+        return now;
+    }
+
+    /// <summary>The limits of icpCertificate.R1.</summary>
+    internal static bool TooManyIntermediates(IReadOnlyCollection<string>? pems) =>
+        pems?.Count > MaxIntermediates || pems?.Sum(pem => (long)pem.Length) > MaxIntermediatesChars;
+
     /// <summary>What .NET throws for a malformed certificate, some of it only when a field is read.</summary>
-    private static bool IsMalformed(Exception ex) =>
+    internal static bool IsMalformed(Exception ex) =>
         ex is CryptographicException or ArgumentException or AsnContentException or FormatException
             or InvalidOperationException or NotSupportedException or OverflowException;
 
@@ -210,7 +224,7 @@ public static partial class IcpCertificate
     }
 
     /// <summary>Reads the first PEM block of a text.</summary>
-    private static X509Certificate2 ReadPem(string pem)
+    internal static X509Certificate2 ReadPem(string pem)
     {
         var start = pem.Length > MaxPemChars ? -1 : pem.IndexOf("-----BEGIN ", StringComparison.Ordinal);
         var end = start < 0 ? -1 : pem.IndexOf(PemEnd, start, StringComparison.Ordinal);
