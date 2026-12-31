@@ -352,6 +352,7 @@ fn a_key_list_that_does_not_fit_is_refused() -> TestResult {
         json!({ "keys": [with(jwk(&KEY), &json!({ "alg": "RSA-OAEP" }))] }),
         json!({ "keys": [jwk(&KEY), jwk(&KEY)] }),
         json!({ "keys": [] }),
+        json!({ "keys": "none" }),
         json!({}),
     ] {
         server.jwk_reply(200, &keys.to_string());

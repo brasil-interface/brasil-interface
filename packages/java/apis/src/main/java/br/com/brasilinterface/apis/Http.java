@@ -335,7 +335,7 @@ final class Http {
       pending.cancel(true);
       throw error(ApiErrorKind.TIMEOUT, fn, "C-ERR-2", "timeout", e);
     } catch (ExecutionException e) {
-      if (form == null) {
+      if (form == null || form.authorization() == null) {
         throw error(ApiErrorKind.NETWORK, fn, "C-ERR-2", "network", e);
       }
     } catch (InterruptedException e) {
