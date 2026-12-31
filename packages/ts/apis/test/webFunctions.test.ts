@@ -13,8 +13,8 @@ it("reads a reply with standard web functions only, for a runtime that has no Bu
   const parts = [...new TextEncoder().encode(text)].map((byte) => new Uint8Array([byte]));
   // A reader made by hand: Node's own ReadableStream needs Buffer.
   const reader = {
-    async read() {
-      return { done: parts.length === 0, value: parts.shift() };
+    read() {
+      return Promise.resolve({ done: parts.length === 0, value: parts.shift() });
     },
   };
   vi.stubGlobal("Buffer", undefined);
