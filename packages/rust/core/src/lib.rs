@@ -75,6 +75,7 @@ pub mod service_item;
 pub mod sped;
 pub mod state;
 pub mod suframa;
+pub mod termination;
 pub mod test_person;
 pub mod text;
 pub mod vin;

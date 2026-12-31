@@ -3458,6 +3458,70 @@
      "original": "sped-guia-pratico-3-2-2-extract.txt"
     }
    ]
+  },
+  {
+   "id": "clt-1943",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5452-1-maio-1943-415500-normaatualizada-pe.html",
+     "sha256": "deb3a0f5d30fbae957b2769b1657095c0c76fe451be40232a1376632c98ef215",
+     "format": "html",
+     "files": [
+      "clt-1943.html"
+     ],
+     "original": "clt-1943.html"
+    }
+   ]
+  },
+  {
+   "id": "lei-12506-2011",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://legis.senado.leg.br/norma/584362/publicacao/15760822",
+     "sha256": "388ff86b022dc12498931f4028f25c2cd575ecfd60bdac1de892b4dd52027f53",
+     "format": "html",
+     "files": [
+      "lei-12506-2011.html"
+     ],
+     "original": "lei-12506-2011.html"
+    }
+   ]
+  },
+  {
+   "id": "lei-4090-1962",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://legis.senado.leg.br/norma/545928/publicacao/34620254",
+     "sha256": "20c9449912bc810d8eb90ab16f97474ce06cead62f899dab731a67f831c012d6",
+     "format": "html",
+     "files": [
+      "lei-4090-1962.html"
+     ],
+     "original": "lei-4090-1962.html"
+    }
+   ]
+  },
+  {
+   "id": "lei-8036-1990",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://legis.senado.leg.br/norma/549912/publicacao/34619927",
+     "sha256": "9c55910b2cb9b8044c9fda01bbf5970bb3e2a2a83d1f787194bcd2ea5f20637b",
+     "format": "html",
+     "files": [
+      "lei-8036-1990.html"
+     ],
+     "original": "lei-8036-1990.html"
+    }
+   ]
   }
  ]
 }

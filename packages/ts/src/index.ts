@@ -59,6 +59,7 @@ export * as serviceItem from "./domains/serviceItem.js";
 export * as sped from "./domains/sped.js";
 export * as state from "./domains/state.js";
 export * as suframa from "./domains/suframa.js";
+export * as termination from "./domains/termination.js";
 export * as testPerson from "./domains/testPerson.js";
 export * as text from "./domains/text.js";
 export * as vin from "./domains/vin.js";

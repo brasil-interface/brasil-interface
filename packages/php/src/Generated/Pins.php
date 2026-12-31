@@ -74,6 +74,7 @@ final class Pins
             ...SpedPins::check(),
             ...StatePins::check(),
             ...SuframaPins::check(),
+            ...TerminationPins::check(),
             ...TestPersonPins::check(),
             ...TextPins::check(),
             ...VinPins::check(),

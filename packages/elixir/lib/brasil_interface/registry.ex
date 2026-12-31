@@ -70,6 +70,7 @@ defmodule BrasilInterface.Registry do
     "sped" => "Sped",
     "state" => "State",
     "suframa" => "Suframa",
+    "termination" => "Termination",
     "testPerson" => "TestPerson",
     "text" => "Text",
     "vin" => "Vin",

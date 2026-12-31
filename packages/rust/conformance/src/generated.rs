@@ -78,6 +78,7 @@ mod state;
 mod suframa;
 mod tce_sp;
 mod tcu;
+mod termination;
 mod test_person;
 mod text;
 mod transferegov;
