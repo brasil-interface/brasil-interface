@@ -28,6 +28,8 @@ internal readonly record struct CmsAlgorithm(string Oid, ReadOnlyMemory<byte> Pa
         }
     }
 
+    public bool HasNoParameters => Parameters.Span.SequenceEqual(Null);
+
     public bool Same(CmsAlgorithm other) => Oid == other.Oid && Parameters.Span.SequenceEqual(other.Parameters.Span);
 }
 
@@ -75,11 +77,14 @@ internal static class CmsAlgorithms
         Hashes.TryGetValue(hash, out var name) ? CryptographicOperations.HashData(name, bytes) : null;
 
     /// <summary>The FailureReason for the two algorithms of a signer, or null when they are accepted.</summary>
-    public static string? Failure(string hash, string signature)
+    public static string? Failure(CmsAlgorithm hash, CmsAlgorithm signature)
     {
-        if (Weak.Contains(hash) || Weak.Contains(signature)) return "weak_algorithm";
-        var accepted = Hashes.TryGetValue(hash, out var name)
-            && (signature == Rsa || (RsaWithHash.TryGetValue(signature, out var named) && named == name));
+        if (Weak.Contains(hash.Oid) || Weak.Contains(signature.Oid)) return "weak_algorithm";
+        // SignedCms calls a signature with odd parameters a bad signature, which would hide the reason.
+        var accepted = hash.HasNoParameters
+            && signature.HasNoParameters
+            && Hashes.TryGetValue(hash.Oid, out var name)
+            && (signature.Oid == Rsa || (RsaWithHash.TryGetValue(signature.Oid, out var named) && named == name));
         return accepted ? null : "unsupported_algorithm";
     }
 

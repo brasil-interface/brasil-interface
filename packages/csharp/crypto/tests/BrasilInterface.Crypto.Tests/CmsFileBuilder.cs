@@ -23,6 +23,7 @@ internal sealed class CmsFileBuilder
     public List<byte[]> Unsigned { get; init; } = [];
     public byte[]? Id { get; init; }
     public byte[] Parameters { get; init; } = [5, 0];
+    public byte[] SignatureParameters { get; init; } = [5, 0];
 
     public static List<byte[]> Required() =>
     [
@@ -133,7 +134,7 @@ internal sealed class CmsFileBuilder
                         w.WriteEncodedValue(Id ?? IssuerAndSerial(Person));
                         WriteAlgorithm(w, Sha256, Parameters);
                         using (w.PushSetOf(Tag0)) WriteAll(w, Attributes);
-                        WriteAlgorithm(w, "1.2.840.113549.1.1.1", [5, 0]);
+                        WriteAlgorithm(w, "1.2.840.113549.1.1.1", SignatureParameters);
                         w.WriteOctetString(signature);
                         if (Unsigned.Count > 0)
                         {

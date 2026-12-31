@@ -212,6 +212,21 @@ public sealed class CmsSignatureTests
             new CmsFileBuilder { Attributes = [.. Required(), [0x30, 7, 6, 1, 42, 0x31, 0, 5, 0]] }.Inspect());
     }
 
+    /// <summary>An algorithm that is not read is never told as a bad signature (cmsSignature.R4).</summary>
+    [Fact]
+    public void OddParametersAreAnUnsupportedAlgorithm()
+    {
+        AssertFails("unsupported_algorithm", new CmsFileBuilder { Parameters = [2, 1, 1] }.Inspect());
+        AssertFails("unsupported_algorithm", new CmsFileBuilder { SignatureParameters = [2, 1, 1] }.Inspect());
+    }
+
+    [Theory]
+    [InlineData("020101")]
+    [InlineData("30030A0101")]
+    [InlineData("A003020101")]
+    public void ASignerNameThatCannotBeReadNamesNoCertificate(string id) =>
+        AssertFails("signer_certificate_missing", new CmsFileBuilder { Id = Convert.FromHexString(id) }.Inspect());
+
     private static CmsFileBuilder Deep(string place, int depth)
     {
         var value = Nested(depth);

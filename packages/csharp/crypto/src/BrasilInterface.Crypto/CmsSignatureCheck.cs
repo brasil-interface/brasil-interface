@@ -160,7 +160,7 @@ internal sealed class CmsSignatureCheck
         {
             return new Outcome("malformed_signed_attributes");
         }
-        if (CmsAlgorithms.Failure(signer.Hash.Oid, signer.SignatureAlgorithm.Oid) is { } failure) return new Outcome(failure);
+        if (CmsAlgorithms.Failure(signer.Hash, signer.SignatureAlgorithm) is { } failure) return new Outcome(failure);
 
         var named = _file.Named(signer);
         if (named.Count == 0) return new Outcome("signer_certificate_missing");
