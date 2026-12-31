@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.net.ssl.KeyManagerFactory;
@@ -47,6 +48,7 @@ final class ReceivedInvoiceServer implements AutoCloseable {
   }
 
   private final SSLServerSocket socket;
+  private final AtomicBoolean late = new AtomicBoolean();
   final List<Seen> seen = new CopyOnWriteArrayList<>();
   final AtomicInteger stopped = new AtomicInteger();
   final AtomicReference<Reply> reply = new AtomicReference<>(out -> {});
@@ -148,8 +150,7 @@ final class ReceivedInvoiceServer implements AutoCloseable {
 
   /** Asks for the certificate only after the request, with TLS 1.2. */
   void asksLate() {
-    socket.setNeedClientAuth(false);
-    socket.setEnabledProtocols(new String[] {"TLSv1.2"});
+    late.set(true);
   }
 
   private static void renegotiate(SSLSocket client) throws IOException {
@@ -181,6 +182,10 @@ final class ReceivedInvoiceServer implements AutoCloseable {
   private void answer(SSLSocket client) {
     try (client) {
       client.setTcpNoDelay(true); // else each reply waits 40 ms for the client
+      if (late.get()) { // not on the server socket: accept() reads its settings before it waits
+        client.setNeedClientAuth(false);
+        client.setEnabledProtocols(new String[] {"TLSv1.2"});
+      }
       answer(client, new BufferedInputStream(client.getInputStream()));
     } catch (IOException e) {
       stopped.incrementAndGet(); // many tests cut the connection
