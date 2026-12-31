@@ -1,0 +1,80 @@
+---
+// What a function takes and returns, from its contract. A record is followed by one row for each of its fields.
+import type { DomainData, FunctionData, Locale } from '../lib/catalog';
+
+interface Props {
+  locale: Locale;
+  types: DomainData['types'];
+  fn: FunctionData;
+}
+
+interface Row {
+  name: string;
+  type: string;
+}
+
+const { locale, types, fn } = Astro.props;
+
+function rowsOf(name: string, type: string, parents: string[] = []): Row[] {
+  const record = type.match(/[A-Z]\w*/)?.[0];
+  if (record === undefined || parents.includes(record)) return [{ name, type }];
+  const prefix = type.includes('list<') ? `${name}[]` : name;
+  const fields = Object.entries(types[record] ?? {});
+  return [
+    { name, type },
+    ...fields.flatMap(([field, fieldType]) => rowsOf(`${prefix}.${field}`, fieldType, [...parents, record])),
+  ];
+}
+
+const labels =
+  locale === 'en'
+    ? {
+        params: 'Parameters',
+        returns: 'Result',
+        head: ['Name', 'Type'],
+        value: 'result',
+        note: 'Types as the specification names them. Each language uses its own types and its own naming style. A decimal is an exact number, a date is YYYY-MM-DD, and optional means that the value can be absent.',
+      }
+    : locale === 'es'
+      ? {
+          params: 'Parámetros',
+          returns: 'Resultado',
+          head: ['Nombre', 'Tipo'],
+          value: 'resultado',
+          note: 'Tipos con los nombres de la especificación. Cada lenguaje usa sus propios tipos y su propio estilo de nombres. Un decimal es un número exacto, una date es AAAA-MM-DD, y optional significa que el valor puede faltar.',
+        }
+      : {
+          params: 'Parâmetros',
+          returns: 'Resultado',
+          head: ['Nome', 'Tipo'],
+          value: 'resultado',
+          note: 'Tipos com os nomes da especificação. Cada linguagem usa os próprios tipos e o próprio estilo de nomes. Um decimal é um número exato, uma date é AAAA-MM-DD, e optional significa que o valor pode faltar.',
+        };
+
+const tables = [
+  { id: 'params', title: labels.params, rows: fn.params.flatMap((p) => rowsOf(p.name, p.type)) },
+  { id: 'returns', title: labels.returns, rows: rowsOf(labels.value, fn.returns) },
+].filter((t) => t.rows.length > 0);
+---
+
+{tables.map((table) => (
+  <>
+    <h2 id={table.id}>{table.title}</h2>
+    <div class="bi-table-wrap not-content">
+      <table class="bi-table">
+        <thead>
+          <tr>{labels.head.map((h) => <th>{h}</th>)}</tr>
+        </thead>
+        <tbody>
+          {table.rows.map((row) => (
+            <tr>
+              <td><code>{row.name}</code></td>
+              <td><code>{row.type}</code></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </>
+))}
+<p class="bi-note">{labels.note}</p>
