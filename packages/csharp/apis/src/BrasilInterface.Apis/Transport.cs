@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Security;
 using System.Net.Sockets;
 
 namespace BrasilInterface.Apis;
@@ -10,10 +11,19 @@ namespace BrasilInterface.Apis;
 /// </summary>
 internal sealed class OneTryHandler : DelegatingHandler
 {
+    /// <summary>The TLS of a call that shows a certificate, or null for the usual one. It goes straight to the address, past any proxy.</summary>
+    internal SslClientAuthenticationOptions? Tls { get; init; }
+
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellation)
     {
         var once = new OneConnection();
         using var transport = new SocketsHttpHandler { AllowAutoRedirect = false, ConnectCallback = (context, token) => once.ConnectAsync(context.DnsEndPoint, token) };
+        if (Tls is not null)
+        {
+            transport.SslOptions = Tls;
+            transport.UseProxy = false;
+        }
+
         using var invoker = new HttpMessageInvoker(transport);
         HttpResponseMessage response = await invoker.SendAsync(request, cancellation).ConfigureAwait(false);
         // Only a status whose body is read is read, and only up to the limit plus one byte: Http decides what the body means (DEC-340).

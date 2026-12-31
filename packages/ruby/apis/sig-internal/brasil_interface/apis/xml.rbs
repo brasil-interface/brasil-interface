@@ -1,0 +1,31 @@
+module BrasilInterface
+  module Apis
+    module Xml
+      class Element < Struct[untyped]
+        attr_reader namespace: String?
+        attr_reader name: String
+        attr_reader attributes: Hash[String, String]
+        attr_reader children: Array[Element]
+        attr_reader text: String
+
+        def self.new: (String? namespace, String name, Hash[String, String] attributes, Array[Element] children, String text) -> instance
+                    | (children: Array[Element], text: String) -> instance
+      end
+
+      class Utf8Source < REXML::Source
+        def encoding=: (untyped _declared) -> untyped
+      end
+
+      XML_NAMESPACE: String
+      BAD_REFERENCE: Regexp
+
+      def self?.root_of: (String text) -> Element?
+      def self?.read: (REXML::Parsers::BaseParser parser, Element top) -> void
+      def self?.started: (String tag, Hash[String, String] raw, Hash[String, Array[String?]] uris) -> [Element, Array[String]]
+      def self?.decoded: (String raw) -> String
+      def self?.children_of: (Element? parent, String namespace, String name) -> Array[Element]
+      def self?.element_at: (Element? start, String namespace, *String path) -> Element?
+      def self?.text_of: (Element element) -> String?
+    end
+  end
+end

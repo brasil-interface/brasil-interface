@@ -1,0 +1,38 @@
+# The part of openssl that apis/client_certificate.rb uses.
+module OpenSSL
+  class OpenSSLError < StandardError
+  end
+
+  module PKey
+    def self.read: (String data, String password) -> PKey
+
+    class PKey
+      def private_to_der: () -> String
+    end
+  end
+
+  module X509
+    class Certificate
+      def initialize: (String data) -> void
+      def public_key: () -> PKey::PKey
+      def check_private_key: (PKey::PKey key) -> bool
+    end
+
+    class Store
+      def initialize: () -> void
+      def add_cert: (Certificate certificate) -> self
+    end
+  end
+
+  module SSL
+    VERIFY_PEER: Integer
+
+    class SSLError < OpenSSLError
+    end
+
+    class SSLContext
+      def initialize: () -> void
+      def add_certificate: (X509::Certificate certificate, PKey::PKey key, Array[X509::Certificate] chain) -> self
+    end
+  end
+end
