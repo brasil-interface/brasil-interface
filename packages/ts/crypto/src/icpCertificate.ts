@@ -3,14 +3,12 @@ import * as asn1js from "asn1js";
 import * as pkijs from "pkijs";
 import { DEFAULT_ROOTS_PEM } from "./roots.js";
 
-pkijs.setEngine(
-  "node",
-  new pkijs.CryptoEngine({
-    name: "node",
-    crypto: webcrypto as unknown as Crypto,
-    subtle: webcrypto.subtle as unknown as SubtleCrypto,
-  }),
-);
+const ENGINE = {
+  name: "node",
+  crypto: webcrypto as unknown as Crypto,
+  subtle: webcrypto.subtle as unknown as SubtleCrypto,
+};
+pkijs.setEngine("node", new pkijs.CryptoEngine(ENGINE));
 
 function toArrayBuffer(buf: Buffer): ArrayBuffer {
   return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
@@ -76,31 +74,104 @@ const WEAK_SIG_OIDS = new Set([
 
 /** icpCertificate.R3: the most CA certificates allowed between the certificate and the root. */
 const MAX_CHAIN_CAS = 3;
+/**
+ * icpCertificate.R3: pkijs follows every route and checks the signature against every candidate, so
+ * its search stops after this many issuer lookups or signature checks.
+ */
+const MAX_ISSUER_LOOKUPS = 100;
+const MAX_SIGNATURE_CHECKS = 500;
+/** icpCertificate.R1: the longest PEM text that is read. */
+const MAX_PEM_CHARS = 65_536;
+
+/** ChainValidationCode of pkijs, and the codes of its basicCheck, that have a reason of their own. */
+const PKIJS_REASONS = new Map([
+  [8, "expired"],
+  [9, "unknown_root"], // the path has one certificate
+  [10, "unknown_root"], // the names do not chain
+  [60, "unknown_root"], // noPath
+  [97, "unknown_root"], // noValidPath
+]);
 
 /**
- * Issuer lookup for one pkijs validation. pkijs has no limit on the length of a path and no guard
- * against loops, so this hook counts the CAs. A certificate given back as its own issuer ends that
- * path; pkijs then drops it, because it has no trusted root.
+ * icpCertificate.R2: only spaces are dropped around a value, and the eight characters before the
+ * CPF are printable ASCII, so another character in front never shifts the digits.
  */
-function limitedFindIssuer(): pkijs.FindIssuerCallback {
+const CPF_VALUE = /^ *[\x21-\x7e][\x20-\x7e]{7}([0-9]{11})/;
+const CNPJ_VALUE = /^ *([0-9A-Za-z]{12}[0-9]{2}) *$/;
+
+function tbsKey(certificate: pkijs.Certificate): string {
+  return Buffer.from(certificate.tbsView).toString("base64");
+}
+
+class SearchLimitError extends Error {}
+
+/** Crypto engine of one pkijs validation: past the limit every signature check fails at once. */
+class LimitedCryptoEngine extends pkijs.CryptoEngine {
+  signatureChecks = 0;
+
+  override verifyWithPublicKey(
+    ...args: Parameters<pkijs.CryptoEngine["verifyWithPublicKey"]>
+  ): Promise<boolean> {
+    this.signatureChecks += 1;
+    if (this.signatureChecks > MAX_SIGNATURE_CHECKS) throw new SearchLimitError();
+    return super.verifyWithPublicKey(...args);
+  }
+}
+
+/**
+ * Issuer lookup for one pkijs validation. pkijs has no limit on the length of a path or on its
+ * search and no guard against loops, so this hook counts the CAs and the lookups. A certificate
+ * given back as its own issuer ends that path; pkijs then drops it, because it has no trusted root.
+ * pkijs checks the dates only on the path it picked, so CAs valid at checkDate hide the others.
+ */
+function limitedFindIssuer(
+  checkDate: Date,
+  limited: LimitedCryptoEngine,
+): pkijs.FindIssuerCallback {
   const depths = new WeakMap<pkijs.Certificate, number>();
   const known = new Map<string, Promise<pkijs.Certificate[]>>();
+  let lookups = 0;
   return async (certificate, engine, crypto) => {
-    const key = Buffer.from(certificate.tbsView).toString("base64");
+    lookups += 1;
+    const key = tbsKey(certificate);
     const issuers = known.get(key) ?? engine.defaultFindIssuer(certificate, engine, crypto);
     known.set(key, issuers);
     const depth = depths.get(certificate) ?? 0;
-    const next = (await issuers)
-      .filter((c) => depth < MAX_CHAIN_CAS || engine.trustedCerts.includes(c))
-      .map((c) => {
-        if (engine.trustedCerts.includes(c)) return c;
-        // A copy, because the same CA can be at another depth of another path.
-        const copy = new pkijs.Certificate({ schema: c.toSchema() });
-        depths.set(copy, depth + 1);
-        return copy;
-      });
+    const found = await issuers;
+    if (lookups > MAX_ISSUER_LOOKUPS || limited.signatureChecks > MAX_SIGNATURE_CHECKS) {
+      throw new SearchLimitError();
+    }
+    const allowed = found.filter((c) => depth < MAX_CHAIN_CAS || engine.trustedCerts.includes(c));
+    const current = allowed.filter(
+      (c) => c.notBefore.value <= checkDate && c.notAfter.value >= checkDate,
+    );
+    const next = (current.length > 0 ? current : allowed).map((c) => {
+      if (engine.trustedCerts.includes(c)) return c;
+      // A copy, because the same CA can be at another depth of another path.
+      const copy = new pkijs.Certificate({ schema: c.toSchema() });
+      depths.set(copy, depth + 1);
+      return copy;
+    });
     return next.length > 0 ? next : [certificate];
   };
+}
+
+/** RFC 5280, 4.2.1.9, which pkijs does not check. The path goes from the certificate to the root. */
+function breaksPathLen(path: pkijs.Certificate[]): boolean {
+  let casBelow = 0;
+  for (const ca of path.slice(1)) {
+    for (const ext of ca.extensions ?? []) {
+      const limit =
+        ext.parsedValue instanceof pkijs.BasicConstraints
+          ? ext.parsedValue.pathLenConstraint
+          : undefined;
+      if (limit === undefined) continue;
+      const most = typeof limit === "number" ? BigInt(limit) : limit.toBigInt();
+      if (BigInt(casBelow) > most) return true;
+    }
+    if (!ca.subject.isEqual(ca.issuer)) casBelow += 1;
+  }
+  return false;
 }
 
 export async function inspect(
@@ -173,6 +244,11 @@ function parseNow(now?: string): Date {
   return d;
 }
 
+function readPem(pem: string): X509Certificate {
+  if (pem.length > MAX_PEM_CHARS) throw new RangeError("PEM text too long");
+  return new X509Certificate(pem);
+}
+
 function parseCert(certPem: string): X509Certificate {
   if (typeof certPem !== "string" || !certPem.includes("BEGIN CERTIFICATE")) {
     throw new BrasilInterfaceCryptoError(
@@ -183,7 +259,7 @@ function parseCert(certPem: string): X509Certificate {
     );
   }
   try {
-    return new X509Certificate(certPem);
+    return readPem(certPem);
   } catch {
     throw new BrasilInterfaceCryptoError(
       "invalid_input",
@@ -216,41 +292,49 @@ async function verifyChain(
   }
 
   try {
-    const roots = (rootsPem && rootsPem.length > 0 ? rootsPem : DEFAULT_ROOTS_PEM).map((p) =>
-      pkijs.Certificate.fromBER(toArrayBuffer(new X509Certificate(p).raw)),
-    );
+    const raws = new Map([[pkiCert, cert.raw]]);
+    const roots = (rootsPem && rootsPem.length > 0 ? rootsPem : DEFAULT_ROOTS_PEM).map((p) => {
+      const { raw } = readPem(p);
+      const root = pkijs.Certificate.fromBER(toArrayBuffer(raw));
+      raws.set(root, raw);
+      return root;
+    });
+    // pkijs drops doubles by tbsView and then checks the last certificate that is left, so nothing
+    // in the list may be a double of the given one. A root that is given needs no other certificate.
+    const own = roots.filter((root) => raws.get(root)?.equals(cert.raw));
+    const seen = new Set([...roots, pkiCert].map(tbsKey));
     const inters: pkijs.Certificate[] = [];
-    for (const p of intermediatesPem) {
+    for (const p of own.length > 0 ? [] : intermediatesPem) {
       try {
-        inters.push(pkijs.Certificate.fromBER(toArrayBuffer(new X509Certificate(p).raw)));
+        const inter = pkijs.Certificate.fromBER(toArrayBuffer(readPem(p).raw));
+        if (!seen.has(tbsKey(inter))) inters.push(inter);
+        seen.add(tbsKey(inter));
       } catch {
         // Ignore unreadable extra intermediates
       }
     }
+    const limited = new LimitedCryptoEngine(ENGINE);
     const engine = new pkijs.CertificateChainValidationEngine({
-      trustedCerts: roots,
+      trustedCerts: own.length > 0 ? own : roots,
       certs: [...inters, pkiCert],
       checkDate,
-      findIssuer: limitedFindIssuer(),
+      findIssuer: limitedFindIssuer(checkDate, limited),
     });
-    const res = await engine.verify();
+    const res = await engine.verify({}, limited);
     if (!res.result) {
-      const msg = (res.resultMessage ?? "").toLowerCase();
-      if (msg.includes("expired") || msg.includes("validity"))
-        return { chainValid: false, failureReason: "expired" };
-      if (
-        msg.includes("trust") ||
-        msg.includes("root") ||
-        msg.includes("issuer") ||
-        msg.includes("chain") ||
-        msg.includes("path") ||
-        res.resultCode === 60
-      ) {
+      if (res.error instanceof SearchLimitError) {
         return { chainValid: false, failureReason: "unknown_root" };
       }
-      return { chainValid: false, failureReason: "invalid_chain" };
+      const failureReason = PKIJS_REASONS.get(res.resultCode) ?? "invalid_chain";
+      return { chainValid: false, failureReason };
     }
     const built = res.certificatePath ?? [];
+    const first = raws.get(built[0]);
+    const last = raws.get(built[built.length - 1]);
+    if (!first?.equals(cert.raw) || !roots.some((root) => last && raws.get(root)?.equals(last))) {
+      return { chainValid: false, failureReason: "unknown_root" };
+    }
+    if (breaksPathLen(built)) return { chainValid: false, failureReason: "invalid_chain" };
     for (let i = 0; i < built.length; i++) {
       const c = built[i];
       const isRoot = i === built.length - 1;
@@ -324,16 +408,11 @@ function extractIcpHolder(pkiCert: pkijs.Certificate): {
           const vals = (item.valueBlock as { value: asn1js.AsnType[] }).value;
           if (vals.length >= 2 && vals[0] instanceof asn1js.ObjectIdentifier) {
             const oid = vals[0].valueBlock.toString();
-            const raw = decodeAsn1String(vals[1]);
-            if ((oid === OID_ICP_CPF || oid === OID_ICP_CPF_RESP) && raw.length >= 19) {
-              const cand = raw.slice(8, 19);
-              if (/^\d{11}$/.test(cand)) {
-                if (oid === OID_ICP_CPF) cpf = cand;
-                else cpfResp = cand;
-              }
-            } else if (oid === OID_ICP_CNPJ) {
-              const up = raw.toUpperCase();
-              if (/^[0-9A-Z]{12}\d{2}$/.test(up)) cnpj = up;
+            const raw = stringValue(vals[1]);
+            if (oid === OID_ICP_CPF) cpf = CPF_VALUE.exec(raw)?.[1] ?? cpf;
+            else if (oid === OID_ICP_CPF_RESP) cpfResp = CPF_VALUE.exec(raw)?.[1] ?? cpfResp;
+            else if (oid === OID_ICP_CNPJ) {
+              cnpj = CNPJ_VALUE.exec(raw)?.[1].toUpperCase() ?? cnpj;
             }
           }
         }
@@ -346,17 +425,17 @@ function extractIcpHolder(pkiCert: pkijs.Certificate): {
   return { kind: "other", cpf: null, cnpj: null };
 }
 
-function decodeAsn1String(node: asn1js.AsnType): string {
+/** The bytes in an otherName's [0] as Latin-1 text; "" for a type R2 does not allow. */
+function stringValue(node: asn1js.AsnType): string {
+  const inner = node instanceof asn1js.Constructed ? node.valueBlock.value[0] : undefined;
   if (
-    "value" in node.valueBlock &&
-    Array.isArray((node.valueBlock as { value: asn1js.AsnType[] }).value)
+    (inner instanceof asn1js.OctetString ||
+      inner instanceof asn1js.PrintableString ||
+      inner instanceof asn1js.Utf8String ||
+      inner instanceof asn1js.IA5String) &&
+    !inner.idBlock.isConstructed
   ) {
-    const inner = (node.valueBlock as { value: asn1js.AsnType[] }).value[0];
-    if (inner && "valueHexView" in inner.valueBlock) {
-      return new TextDecoder()
-        .decode((inner.valueBlock as { valueHexView: Uint8Array }).valueHexView)
-        .trim();
-    }
+    return Buffer.from(inner.valueBlock.valueHexView).toString("latin1");
   }
   return "";
 }

@@ -20,7 +20,8 @@ interface SharedCase {
       chainValid: boolean;
       revocation: string;
       status: string;
-      failureReason: string | null;
+      /** A list holds the reasons the rule allows (icpCertificate.R3). */
+      failureReason: string | string[] | null;
     };
     error?: { kind: string; rule: string; field?: string };
   };
@@ -57,7 +58,7 @@ describe("icpCertificate shared cases", () => {
       expect(info.chainValid).toBe(want?.chainValid);
       expect(info.revocation).toBe(want?.revocation);
       expect(info.status).toBe(want?.status);
-      expect(info.failureReason).toBe(want?.failureReason);
+      expect([want?.failureReason].flat()).toContain(info.failureReason);
     });
   }
 });

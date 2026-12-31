@@ -144,30 +144,57 @@ describe("icpCertificate.inspect", () => {
     await expect(inspect("not-a-pem")).rejects.toThrow(BrasilInterfaceCryptoError);
   });
 
-  const hostile = JSON.parse(
-    readFileSync(
-      resolve(
-        import.meta.dirname,
-        "../../../../spec/domains/icpCertificate/hostile-chains.json",
-      ),
-      "utf8",
-    ),
-  ) as {
-    now: string;
-    root: string;
-    sets: { id: string; leaf: string; intermediates: string[] }[];
-  };
-  for (const set of hostile.sets) {
-    for (const rootsPem of [[], [hostile.root]]) {
-      it(`ends fast on hostile CAs: ${set.id}, ${rootsPem.length} own roots`, async () => {
-        const info = await inspect(set.leaf, {
-          intermediatesPem: set.intermediates,
-          rootsPem,
-          now: hostile.now,
-        });
-        expect(info.chainValid).toBe(false);
-        expect(info.failureReason).toBe("unknown_root");
-      }, 2000);
+  for (const file of ["hostile-chains.json", "hostile-chains-signed.json"]) {
+    const path = resolve(import.meta.dirname, "../../../../spec/domains/icpCertificate", file);
+    const hostile = JSON.parse(readFileSync(path, "utf8")) as {
+      now: string;
+      root: string;
+      sets: { id: string; leaf: string; intermediates: string[] }[];
+    };
+    for (const set of hostile.sets) {
+      for (const rootsPem of [[], [hostile.root]]) {
+        it(`ends fast on hostile CAs: ${set.id}, ${rootsPem.length} own roots`, async () => {
+          const info = await inspect(set.leaf, {
+            intermediatesPem: set.intermediates,
+            rootsPem,
+            now: hostile.now,
+          });
+          expect(info.chainValid).toBe(false);
+          expect(info.failureReason).toBe("unknown_root");
+        }, 2000);
+      }
     }
   }
+
+  it("ends fast when many CAs share a key identifier and have bad signatures", async () => {
+    const path = "../../../../spec/domains/icpCertificate/hostile-chains-signed.json";
+    const doc = JSON.parse(readFileSync(resolve(import.meta.dirname, path), "utf8")) as {
+      now: string;
+      sets: { id: string; leaf: string; intermediates: string[] }[];
+    };
+    const set = doc.sets.find((s) => s.id === "same_key_identifier");
+    if (!set) throw new Error("no such set");
+    const der = Buffer.from(set.intermediates[0].replace(/-----.*-----/g, ""), "base64");
+    const copies = Array.from({ length: 300 }, (_, i) => {
+      der.writeUInt16BE(0x1000 + i, 15); // the serial number
+      return `-----BEGIN CERTIFICATE-----\n${der.toString("base64")}\n-----END CERTIFICATE-----\n`;
+    });
+    const info = await inspect(set.leaf, { intermediatesPem: copies, now: doc.now });
+    expect(info.failureReason).toBe("unknown_root");
+  }, 2000);
+
+  it("handles a root over the PEM limit as a malformed one", async () => {
+    const [caPem, leafPem] = makeChain(
+      "20260101000000Z",
+      "20280101000000Z",
+      "digitalSignature",
+      null,
+      null,
+      null,
+    );
+    for (const root of ["not-a-pem", caPem + "x".repeat(65_537 - caPem.length)]) {
+      const info = await inspect(leafPem, { rootsPem: [caPem, root], now: "2027-06-01" });
+      expect(info.failureReason).toBe("invalid_chain");
+    }
+  });
 });
