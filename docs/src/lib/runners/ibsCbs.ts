@@ -1,7 +1,7 @@
 import { ibsCbs } from '@brasil-interface/core';
 import type { AreaRunners } from '../runner';
 
-/** A number from a text input. An empty one is not a number, so the core refuses it instead of reading 0. */
+/** A number from a text input. An empty one is not a number, instead of 0. */
 function number(text = ''): number {
   return text.trim() === '' ? Number.NaN : Number(text);
 }

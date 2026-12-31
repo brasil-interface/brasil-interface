@@ -162,7 +162,7 @@ export const catalog = catalogRaw.domains as DomainData[];
 export const stats = statsRaw as StatsData;
 export const cliMcp = cliMcpRaw as { commands: CliCommandData[]; mcpTools: McpToolData[] };
 
-const DOMAIN_TITLE_ES: Record<string, string> = {
+export const DOMAIN_TITLE_ES: Record<string, string> = {
   bank: 'Bancos (código y ISPB)',
   bcbFocus: 'BCB Focus (expectativas de mercado)',
   bcbPtax: 'BCB PTAX (tipo de cambio)',
@@ -211,6 +211,45 @@ const DOMAIN_TITLE_ES: Record<string, string> = {
   renavam: 'RENAVAM',
   senado: 'Senado Federal (senadores y materias)',
   voterId: 'Título electoral',
+  aneel: 'ANEEL (datos abiertos)',
+  areaCode: 'DDD (código de área)',
+  bcbRates: 'BCB tasas de interés (Olinda taxaJuros v2)',
+  bndes: 'BNDES (datos abiertos)',
+  camara: 'Cámara de Diputados (datos abiertos)',
+  cbo: 'CBO 2002 (ocupaciones)',
+  certidao: 'Código Nacional de Matrícula (CNM)',
+  classTrib: 'cClassTrib',
+  cnesType: 'Tipos de unidad CNES',
+  creditCard: 'Número de tarjeta de crédito',
+  cstIbsCbs: 'CST IBS/CBS',
+  gtin: 'GTIN',
+  ibsCbs: 'Cálculo de CBS e IBS',
+  ipeadata: 'IPEADATA (series temporales macroeconómicas y regionales)',
+  isbn: 'ISBN',
+  legalNature: 'Naturaleza jurídica',
+  legalProcess: 'Número de proceso CNJ',
+  nbs: 'NBS',
+  ncm: 'NCM',
+  nfeCheck: 'Verificación de la NF-e antes del envío',
+  nfeRejection: 'Rechazos de la NF-e (cStat)',
+  nfseDps: 'Identificador de DPS de la NFS-e',
+  number: 'Número en letras',
+  passport: 'Pasaporte brasileño',
+  payroll: 'Nómina',
+  phone: 'Teléfono',
+  pixKey: 'Clave Pix',
+  pncp: 'PNCP (Portal Nacional de Contrataciones Públicas)',
+  serviceItem: 'Ítem de la lista de servicios',
+  siconfi: 'SICONFI (Tesoro Nacional)',
+  sped: 'SPED',
+  state: 'Unidades federativas',
+  suframa: 'Inscripción SUFRAMA',
+  tceSp: 'TCE-SP (municipios e ingresos)',
+  tcu: 'TCU (datos abiertos del Tribunal de Cuentas de la Unión)',
+  termination: 'Liquidación por fin de contrato',
+  text: 'Texto',
+  transferegov: 'TransfereGov (planes de acción de transferencias especiales)',
+  vin: 'VIN (chasis)',
 };
 
 export function domainTitle(domain: DomainData, locale: Locale): string {
@@ -330,7 +369,7 @@ export const CATEGORY_GROUPS: {
   },
   {
     id: 'work',
-    label: { 'pt-BR': 'Trabalho e Transporte', en: 'Work & Freight', es: 'Trabajo y Transporte' },
+    label: { 'pt-BR': 'Trabalho e Frete', en: 'Work & Freight', es: 'Trabajo y Flete' },
     package: 'core',
     domains: [
       'payroll', 'termination', 'freight',
