@@ -91,8 +91,9 @@ fn validates_bill_type_and_int_fields() {
         check_bill_type("f", "ıſ").unwrap_err().kind,
         ApiErrorKind::InvalidArgument
     );
+    let zero = serde_json::value::to_raw_value(&0).unwrap();
     assert_eq!(
-        check_int_field(&client, 0, 1).unwrap_err().kind,
+        check_int_field(&client, &zero, 1).unwrap_err().kind,
         ApiErrorKind::Upstream
     );
 }

@@ -103,7 +103,8 @@ public final class Camara {
     if (reply.status() == 404) {
       return Optional.empty();
     }
-    return Optional.of(deputyOf(new Item(fn, Json.parseKeepingNumbers(reply.text())).item("dados")));
+    return Optional.of(
+        deputyOf(new Item(fn, Json.parseKeepingNumbers(reply.text())).item("dados")));
   }
 
   /** List one page of legislative bills by type code, year and page (up to 100 per call). */

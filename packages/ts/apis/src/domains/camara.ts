@@ -118,22 +118,11 @@ function reqObj(fn: string, record: Record<string, unknown>, key: string): Recor
   return value as Record<string, unknown>;
 }
 
-function optObj(
-  fn: string,
-  record: Record<string, unknown>,
-  key: string,
-): Record<string, unknown> | null {
+function optItem(fn: string, record: Record<string, unknown>, key: string): Item | null {
   if (!(key in record)) {
     throw mismatch(fn);
   }
-  const value = record[key];
-  if (value === null) {
-    return null;
-  }
-  if (typeof value !== "object" || Array.isArray(value)) {
-    throw mismatch(fn);
-  }
-  return value as Record<string, unknown>;
+  return record[key] === null ? null : new Item(fn, record[key]);
 }
 
 /** A whole number from `lo` to 2^53 - 1, from the text of the JSON number, so `144.0` is 144 (DEC-585). */
@@ -208,9 +197,9 @@ function deputyOf(fn: string, raw: unknown): Deputy {
   const statusRec = reqObj(fn, record, "ultimoStatus");
   const status = new Item(fn, statusRec);
   let email = status.optText("email");
-  const cabinet = optObj(fn, statusRec, "gabinete");
+  const cabinet = optItem(fn, statusRec, "gabinete");
   if (email === null && cabinet !== null) {
-    email = new Item(fn, cabinet).optText("email");
+    email = cabinet.optText("email");
   }
   return {
     id: reqInt(fn, item, "id", 1),
@@ -246,8 +235,7 @@ function billOf(fn: string, raw: unknown): Bill {
   const base = billSummaryOf(fn, raw);
   const item = new Item(fn, raw);
   const record = raw as Record<string, unknown>;
-  const procRec = optObj(fn, record, "statusProposicao");
-  const proc = procRec === null ? null : new Item(fn, procRec);
+  const proc = optItem(fn, record, "statusProposicao");
   return {
     ...base,
     typeDescription: item.optText("descricaoTipo"),
