@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="pt" >
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Passo-a-Passo para Integrar &mdash; Documentação Roteiro de Integração do Login Único Ultima atualização: 07/12/2026</title>
+      <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+        <script src="_static/jquery.js"></script>
+        <script src="_static/underscore.js"></script>
+        <script src="_static/doctools.js"></script>
+        <script src="_static/translations.js"></script>
+        <script src="_static/js/external-links.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Índice" href="genindex.html" />
+    <link rel="search" title="Pesquisar" href="search.html" />
+    <link rel="next" title="Presença do Segundo Fator de Autenticação (2FA) no Login Único" href="presenca2faautenticacao.html" />
+    <link rel="prev" title="Administração das chaves PGP para credenciais do Login Único" href="chavepgp.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+            <a href="index.html" class="icon icon-home"> Roteiro de Integração do Login Único
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Pesquisar docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu de navegação">
+              <p class="caption" role="heading"><span class="caption-text">Informações Técnicas</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="solicitacaocredencialprocesso.html">Solicitar Credencial do Login Único</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solicitarconfiguracao.html">Alteração de URLs, dúvidas e outras solicitações</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chavepgp.html">Administração das chaves PGP para credenciais do Login Único</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Passo-a-Passo para Integrar</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#autenticacao">Autenticação</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#passo-1">Passo 1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#passo-2">Passo 2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#passo-3">Passo 3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#passo-4">Passo 4</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#passo-5">Passo 5</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#passo-6">Passo 6</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#passo-7">Passo 7</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#passo-8">Passo 8</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#passo-9">Passo 9</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#passo-10">Passo 10</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#passo-11">Passo 11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#passo-12">Passo 12</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#passo-13">Passo 13</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#acesso-ao-servico-de-log-out">Acesso ao Serviço de Log Out</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#orientacoes-para-homologacao-do-servico-integrado">Orientações para homologação do serviço integrado</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sequencia-visual-passos-autenticacao">Sequência Visual Passos Autenticação</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#resultado-esperado-do-acesso-ao-servico-de-confiabilidade-cadastral-niveis">Resultado Esperado do Acesso ao Serviço de Confiabilidade Cadastral (Níveis)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#resultado-esperado-do-acesso-ao-servico-de-confiabilidade-cadastral-selos">Resultado Esperado do Acesso ao Serviço de Confiabilidade Cadastral (Selos)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#acesso-ao-servico-de-cadastro-de-pessoas-juridicas">Acesso ao Serviço de Cadastro de Pessoas Jurídicas</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#acesso-ao-servico-de-recuperacao-do-tipo-de-certificado">Acesso ao Serviço de Recuperação do Tipo de Certificado</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#comunicado-sobre-atualizacoes-na-api">Comunicado sobre Atualizações na API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#resultados-esperados-ou-erros-do-acesso-ao-servicos-do-login-unico">Resultados Esperados ou Erros do Acesso ao Serviços do Login Único</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#termo-de-uso-e-aviso-de-privacidade">Termo de Uso e Aviso de Privacidade.</a></li>
+<li class="toctree-l1"><a class="reference internal" href="#integracoes-de-portais-de-servico">Integrações de portais de serviço</a></li>
+<li class="toctree-l1"><a class="reference internal" href="#integracoes-disponibilizadas-para-diversos-outros-orgaos-ou-entidades-publicas">Integrações disponibilizadas para diversos outros órgãos ou entidades públicas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="presenca2faautenticacao.html">Presença do Segundo Fator de Autenticação (2FA) no Login Único</a></li>
+<li class="toctree-l1"><a class="reference internal" href="erroscomuns.html">Erros Comuns para Implementação do Login Único</a></li>
+<li class="toctree-l1"><a class="reference internal" href="retornoapi.html">Retornos Padrão de APIs REST</a></li>
+<li class="toctree-l1"><a class="reference internal" href="exemplointegracao.html">Exemplo de implementação</a></li>
+<li class="toctree-l1"><a class="reference internal" href="execucaoexemplo.html">Execução do Exemplo de Integração</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Serviço de Procuração Eletrônica</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="procuracaoeletronica.html">API de Procuração - Roteiro Técnico</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Menu de navegação móvel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Roteiro de Integração do Login Único</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Navegação da página">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home"></a> &raquo;</li>
+      <li>Passo-a-Passo para Integrar</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/iniciarintegracao.rst.txt" rel="nofollow"> Ver código-fonte da página</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="passo-a-passo-para-integrar">
+<h1>Passo-a-Passo para Integrar<a class="headerlink" href="#passo-a-passo-para-integrar" title="Link permanente para este título"></a></h1>
+<section id="autenticacao">
+<h2>Autenticação<a class="headerlink" href="#autenticacao" title="Link permanente para este título"></a></h2>
+<p>Para que a autenticação aconteça, todo o canal de comunicação deve ser realizado com o protocolo HTTPS e, não utilizar a tecnologia WebView no ambiente mobile, mas navegador nativo. Será feito um redirecionamento para uma URL de autorização do Login Único e, após a autenticação ser concluída, retornará um código de autenticação para a aplicação cliente com intuito de adquirir um ticket de acesso para os serviços protegidos.</p>
+<p>Para configuração do ambiente local dos desenvolvedores deve-se considerar a criação de um domínio para o ambiente de desenvolvimento das soluções clientes, por exemplo, «local.minha_aplicacao.gov.br» (configurando nas máquinas dos desenvolvedores - hosts), evitando, desta forma, a necessidade de configuração de URLs de redirecionamento e logout fixadas em IPs dos desenvolvedores.</p>
+<p>A utilização da autenticação do Login Único depende dos seguintes passos:</p>
+<section id="passo-1">
+<h3>Passo 1<a class="headerlink" href="#passo-1" title="Link permanente para este título"></a></h3>
+<p>A chamada para autenticação deverá ocorrer pelo botão com o conteúdo <strong>Entrar com GOV.BR</strong>. Para o formato do botão, seguir as orientações do <a class="reference external" href="https://webcomponent-ds.estaleiro.serpro.gov.br/?path=/story/componentes-signin--tipo-externo-com-texto">Design System de Governo</a> <img alt="site externo" src="_images/site-ext.gif" />.</p>
+</section>
+<section id="passo-2">
+<h3>Passo 2<a class="headerlink" href="#passo-2" title="Link permanente para este título"></a></h3>
+<p>Ao requisitar autenticação via Provedor, o mesmo verifica se o usuário está logado. Caso o usuário não esteja logado o provedor redireciona para a página de login.</p>
+</section>
+<section id="passo-3">
+<h3>Passo 3<a class="headerlink" href="#passo-3" title="Link permanente para este título"></a></h3>
+<p>A requisição é feita através de um GET para o endereço <a class="reference external" href="https://sso.staging.acesso.gov.br/authorize">https://sso.staging.acesso.gov.br/authorize</a> passando as seguintes informações:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 90%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><strong>Variavél</strong></p></td>
+<td><p><strong>Descrição</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>response_type</strong></p></td>
+<td><p>Especifica para o provedor o tipo de autorização. Neste caso será <strong>code</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>client_id</strong></p></td>
+<td><p>Chave de acesso, que identifica o serviço consumidor fornecido pelo Login Único para a aplicação cadastrada</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>scope</strong></p></td>
+<td><p>Especifica os recursos que o serviço consumidor quer obter. Um ou mais escopos inseridos para a aplicação cadastrada. Informação a ser preenchida por padrão: <strong>openid+email+profile+govbr_confiabilidades+govbr_confiabilidades_idtoken</strong>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>redirect_uri</strong></p></td>
+<td><p>URI de retorno cadastrada para a aplicação cliente no formato <em>URL Encode</em>. Este parâmetro não pode conter caracteres especiais conforme consta na especificação <a class="reference external" href="https://tools.ietf.org/html/rfc6749#section-3.1.2">auth 2.0 Redirection Endpoint</a></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>nonce</strong></p></td>
+<td><p>Sequência de caracteres usado para associar uma sessão do serviço consumidor a um <em>Token</em> de ID e para atenuar os ataques de repetição. Pode ser um valor aleatório, mas que não seja de fácil dedução. Item obrigatório.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>state</strong></p></td>
+<td><p>Valor usado para manter o estado entre a solicitação e o retorno de chamada.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>code_challenge</strong></p></td>
+<td><p>Senha gerada pelo cliente para proteger o code da requisicao do Authorize. Seguir o padrão BASE64URL-ENCODE(SHA256(ASCII(Valor da Atributo do code_verifier a ser utilizado no /Token))).</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>code_challenge_method</strong></p></td>
+<td><p>Será o método para proteger a senha enviada no parâmetro code_challenge. O padrão será «S256».</p></td>
+</tr>
+</tbody>
+</table>
+<p>Exemplo de requisição:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>https://sso.staging.acesso.gov.br/authorize?response_type=code&amp;client_id=h-client.teste.gov.br&amp;scope=openid+email+profile+govbr_confiabilidades+govbr_confiabilidades_idtoken&amp;redirect_uri=http%3A%2F%2Fappcliente.gov.br%2Fphpcliente%2Floginecidadao.php&amp;nonce=3ed8657fd74c&amp;state=358578ce6728b&amp;code_challenge=J7rD2y0WG26mzgvdEizXMOdDPbB_Z5wpPULzv1KmVEg&amp;code_challenge_method=S256
+</pre></div>
+</div>
+<p><strong>Observações para Passo 3:</strong></p>
+<ul class="simple">
+<li><p>No parâmetro <strong>SCOPE</strong>, a aplicação integrada pode solicitar o atributo email, o atributo phone ou ambos. A escolha dos atributos a serem solicitados é uma decisão de negócio do serviço integrado, de acordo com suas necessidades.</p></li>
+</ul>
+<blockquote>
+<div><p>Quando o serviço integrado solicita, por meio do parâmetro scope, um ou mais desses atributos, o Login gov.br verifica se os dados correspondentes estão disponíveis na conta do cidadão. Caso algum dos dados solicitados não esteja cadastrado, o cidadão deverá informá-lo e realizar a respectiva validação para prosseguir com a autenticação.</p>
+<p>Exemplos de funcionamento:</p>
+<p>Serviço solicita apenas email: se a conta do cidadão possuir somente um telefone cadastrado, será necessário informar e validar um endereço de e-mail para prosseguir com a autenticação.</p>
+<p>Serviço solicita email e phone: se a conta possuir apenas o telefone cadastrado, o cidadão deverá informar e validar um endereço de e-mail para prosseguir com a autenticação. O telefone já cadastrado atenderá à solicitação desse atributo, desde que esteja válido e disponível para o fluxo de autenticação.</p>
+<p>Serviço solicita apenas phone: se a conta do cidadão possuir um telefone cadastrado, a autenticação poderá prosseguir normalmente, mesmo que não exista um endereço de e-mail cadastrado, pois esse atributo não foi solicitado pelo serviço integrado.</p>
+<p>Portanto, a exigência de informar ou complementar os dados depende dos atributos solicitados pelo serviço integrado no parâmetro scope. O Login gov.br verifica a disponibilidade dos dados na conta e solicita o preenchimento e a validação daqueles que forem exigidos e estiverem ausentes.</p>
+</div></blockquote>
+<ul class="simple">
+<li><p>Parâmetro <strong>STATE</strong> deve obrigatoriamente ser usado e deve ser validado no cliente (validado que foi previamente emitido pelo cliente)</p></li>
+<li><p>Parâmetros <strong>code_challenge e code_challenge_method</strong> devem obrigatoriamente ser usado evitando que a resposta do «authorize» possa ser utilizada por um terceiro agente. Detalhes na <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc7636">RFC PKCE</a></p></li>
+<li><p>O site <a class="reference external" href="https://tonyxu-io.github.io/pkce-generator/">Ajuda para geração do code_challenge</a> orientará para geração do conteúdo do code_challenge.</p></li>
+</ul>
+</section>
+<section id="passo-4">
+<h3>Passo 4<a class="headerlink" href="#passo-4" title="Link permanente para este título"></a></h3>
+<p>Após a autorização, a requisição é retornada para a URL especificada no redirect_uri do serviço <a class="reference external" href="https://sso.staging.acesso.gov.br/authorize">https://sso.staging.acesso.gov.br/authorize</a>, enviando os parâmetros:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 93%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><strong>Variavél</strong></p></td>
+<td><p><strong>Descrição</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>code</strong></p></td>
+<td><p>Código de autenticação gerado pelo provedor. Será utilizado para obtenção do Token de Resposta. Possui tempo de expiração e só pode ser utilizado uma única vez.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>state</strong></p></td>
+<td><p><em>State</em> passado anteriormente do <a class="reference external" href="https://sso.staging.acesso.gov.br/authorize">https://sso.staging.acesso.gov.br/authorize</a> que pode ser utilizado para controle da aplicação cliente. Pode correlacionar com o <em>code</em> gerado. O cliente consegue saber se o CODE veio de um state gerado por ele.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="passo-5">
+<h3>Passo 5<a class="headerlink" href="#passo-5" title="Link permanente para este título"></a></h3>
+<p>Após autenticado, o provedor redireciona para a página de autorização. O usuário habilitará o consumidor no sistema para os escopos solicitados. Caso o usuário da solicitação autorize o acesso, é gerado um “ticket de acesso”, conforme demonstra na especificação <a class="reference external" href="https://openid.net/specs/openid-connect-core-1_0.html#TokenResponse">OpenID Connect</a> ;</p>
+<figure class="align-center">
+<img alt="" src="_images/autorizacao_uso_dados_pessoais.png" />
+</figure>
+</section>
+<section id="passo-6">
+<h3>Passo 6<a class="headerlink" href="#passo-6" title="Link permanente para este título"></a></h3>
+<p>Para obter o <em>ticket de acesso</em>, o consumidor deve fazer uma requisição POST para o endereço <a class="reference external" href="https://sso.staging.acesso.gov.br/token">https://sso.staging.acesso.gov.br/token</a> passando as seguintes informações:</p>
+<p>Parâmetros do Header para requisição Post <a class="reference external" href="https://sso.staging.acesso.gov.br/token">https://sso.staging.acesso.gov.br/token</a></p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 93%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><strong>Variavél</strong></p></td>
+<td><p><strong>Descrição</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Content-Type</strong></p></td>
+<td><p>Tipo do conteúdo da requisição que está sendo enviada. Nesse caso estamos enviando como um formulário</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Authorization</strong></p></td>
+<td><p>Informação codificada em <em>Base64</em>, no seguinte formato: CLIENT_ID:CLIENT_SECRET (senha de acesso do serviço consumidor)(utilizar <a class="reference external" href="https://www.base64decode.org/">codificador para Base64</a> <img alt="site externo" src="_images/site-ext.gif" />  para gerar codificação). A palavra Basic deve está antes da informação.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Exemplo de <em>header</em>:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">Content-Type:application/x-www-form-urlencoded</span>
+<span class="go">Authorization: Basic</span>
+<span class="go">ZWM0MzE4ZDYtZjc5Ny00ZDY1LWI0ZjctMzlhMzNiZjRkNTQ0OkFJSDRoaXBfTUJYcVJkWEVQSVJkWkdBX2dRdjdWRWZqYlRFT2NWMHlFQll4aE1iYUJzS0xwSzRzdUVkSU5FcS1kNzlyYWpaZ3I0SGJuVUM2WlRXV1lJOA==</span>
+</pre></div>
+</div>
+<p>Parâmetros do Body para requisição Post <a class="reference external" href="https://sso.staging.acesso.gov.br/token">https://sso.staging.acesso.gov.br/token</a></p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 93%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><strong>Variavél</strong></p></td>
+<td><p><strong>Descrição</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>grant_type</strong></p></td>
+<td><p>Especifica para o provedor o tipo de autorização. Neste caso será <strong>authorization_code</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>code</strong></p></td>
+<td><p>Código retornado pela requisição anterior (exemplo: eyJraWQiOiJjb2RlQ3J5cHRvZ3JhcGh5IiwiYWxnIjoiZGlyIiwiZW5jIjoiQTI1NkdDTSJ9..TiO6SsOtn9bUpiVP.uD296wQVDIp5SXRXCg8gzAiZRSJTiwqY0AfqfAvkXgdzuA.RPKulpcQgfCo8kPgVsOE0g)</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>redirect_uri</strong></p></td>
+<td><p>URI de retorno cadastrada para a aplicação cliente no formato <em>URL Encode</em>. Este parâmetro não pode conter caracteres especiais conforme consta na especificação <a class="reference external" href="https://tools.ietf.org/html/rfc6749#section-3.1.2">auth 2.0 Redirection Endpoint</a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>code_verifier</strong></p></td>
+<td><p>Senha sem criptografia enviada do parâmetro <strong>code_challenge</strong> presente no <a class="reference external" href="iniciarintegracao.html#passo-3">Passo 3</a></p></td>
+</tr>
+</tbody>
+</table>
+<p>Exemplo de <em>query</em></p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">curl -X POST -d &#39;grant_type=authorization_code&amp;code=eyJraWQiOiJjb2RlQ3J5cHRvZ3JhcGh5IiwiYWxnIjoiZGlyIiwiZW5jIjoiQTI1NkdDTSJ9..TiO6SsOtn9bUpiVP.uD296wQVDIp5SXRXCg8gzAiZRSJTiwqY0AfqfAvkXgdzuA.RPKulpcQgfCo8kPgVsOE0g&amp;redirect_uri=http%3A%2F%2Fappcliente.com.br%2Fphpcliente%2Floginecidadao.php&#39;&amp;code_verifier=&#39;LUnicoAplicacaoCodeVerifierTamanhoComMinimo&#39; https://sso.staging.acesso.gov.br/token</span>
+</pre></div>
+</div>
+<p>O serviço retornará, em caso de sucesso, no formato JSON, as seguintes informações:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 84%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><strong>Parâmetro</strong></p></td>
+<td><p><strong>Descrição</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>access_token</strong></p></td>
+<td><p>Token de acesso a recursos protegidos do autenticador, bem como serviços do Login Único</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>token_type</strong></p></td>
+<td><p>O tipo do token gerado. Padrão: Bearer</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>expires_in</strong></p></td>
+<td><p>Tempo de vida do token em segundos</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>scope</strong></p></td>
+<td><p>Escopos utilizados na chamada authorize</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>id_token</strong></p></td>
+<td><p>Token de autenticação com informações básicas do usuário</p></td>
+</tr>
+</tbody>
+</table>
+<p>Exemplo de Json:</p>
+<div class="highlight-JSON notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+        <span class="nt">&quot;access_token&quot;</span><span class="p">:</span> <span class="s2">&quot;eyJraWQiOiJyc2ExIiwiYWxnIjoiUlMyNTYifQ.eyJhdWQiOi ...&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;token_type&quot;</span><span class="p">:</span> <span class="s2">&quot;Bearer&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;expires_in&quot;</span><span class="p">:</span> <span class="mi">3599</span><span class="p">,</span>
+        <span class="nt">&quot;scope&quot;</span><span class="p">:</span> <span class="s2">&quot;phone openid email govbr_confiabilidades_idtoken profile&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;id_token&quot;</span><span class="p">:</span> <span class="s2">&quot;eyJraWQiOiJyc2ExIiwiYWxnIjoiUlMyNTYifQ.eyJzdWIiOiIwMD ...&quot;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>Observações para Passo 6:</strong></p>
+<ul class="simple">
+<li><p>Tokens do Acesso gov.br devem ser preferencialmente armazenados no backend ou, na hipótese de necessidade de armazenamento no frontend, devem ser obrigatoriamente criptografados no backend;</p></li>
+<li><p>A tela da aplicação cliente que recebe o parâmetro code deve obrigatoriamente realizar um redirect para outra página</p></li>
+<li><p>A aplicação cliente deve ter sessão com mecanismo próprio, evitando múltiplas solicitações de autorização ao provedor de identidade do Acesso gov.br. O mecanismo próprio isolará a sessão da aplicação cliente de regras de negócio e segurança do Acesso gov.br (ou seja, o token do Acesso gov.br não deve ser utilizado), permitirá autonomia e controle próprios.</p></li>
+<li><p>Parâmetro <strong>code_verifier</strong> deverá ter o <strong>tamanho mínimo de 43 caracteres e tamanho máximo de 128 caracteres</strong> e deve obrigatoriamente ser usado evitando que a resposta do «token» possa ser utilizada por um terceiro agente. Detalhes na <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc7636">RFC PKCE</a></p></li>
+<li><p><strong>Access tokens</strong> são projetados especificamente para <strong>autorização</strong> e são a forma correta de conceder acesso a recursos protegidos.</p></li>
+<li><p><strong>ID tokens</strong> são projetados para <strong>identificação</strong>, e são utilizados para a obtenção das informações da conta do usuário logado.</p></li>
+<li><p>O tempo de duração do id_token é de 60 segundos.</p></li>
+</ul>
+<blockquote>
+<div><ul class="simple">
+<li><p><strong>ATENÇÃO:</strong> O <strong>id_token</strong>, pode conter <strong>informações</strong> sensíveis do <strong>cidadão</strong>, portanto <strong>nunca</strong> deve ser enviado à <strong>API</strong>, somente o <strong>access_token</strong> deve ser enviado no header das requisições</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="passo-7">
+<h3>Passo 7<a class="headerlink" href="#passo-7" title="Link permanente para este título"></a></h3>
+<p>Antes de utilizar as informações do JSON anterior, de forma especifica os <strong>ACCESS_TOKEN</strong> e <strong>ID_TOKEN</strong>, para buscar informações referente ao método de acesso e cadastro básico do usuário, há necessidade da aplicação consumidora validar se as informações foram geradas pelos serviços do Login Único. Esta validação ocorrerá por meio da consulta da chave pública disponível no serviço <a class="reference external" href="https://sso.staging.acesso.gov.br/jwk">https://sso.staging.acesso.gov.br/jwk</a>.
+Para isso, deverá acessar, pelo método GET ou POST, o serviço <a class="reference external" href="https://sso.staging.acesso.gov.br/jwk">https://sso.staging.acesso.gov.br/jwk</a></p>
+<p>O serviço retornará, em caso de sucesso, no formato JSON, as informações conforme exemplo:</p>
+<div class="highlight-JSON notranslate"><div class="highlight"><pre><span></span>    <span class="p">{</span>
+<span class="nt">&quot;keys&quot;</span><span class="p">:</span> <span class="p">[</span>
+    <span class="p">{</span>
+        <span class="nt">&quot;kty&quot;</span><span class="p">:</span> <span class="s2">&quot;RSA&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;e&quot;</span><span class="p">:</span> <span class="s2">&quot;AQAB&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;kid&quot;</span><span class="p">:</span> <span class="s2">&quot;rsa1&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;alg&quot;</span><span class="p">:</span> <span class="s2">&quot;RS256&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;n&quot;</span><span class="p">:</span> <span class="s2">&quot;yKqGRQyJtqxRm_Mo2YTCCAkPSDb7uNgC7tXjgVzNv2_XB8r4vMibBpZFPbwyVUk0wGhPk8qLjrIj_K8IMu_IYtkq87pc1_1FAOub7e3xUrMx66GCq8QG94xROSfDWuMy7twILwjbkzNEU6bNibM0IQbCvdybFPhq4YHvlwOjfuMl2mNUma8wT1_l2MZenV1dmeLTg_kYGe9PGmn9JiY4t01Nj1FJQj9rH863KAa3LadQ4l8aBOpaIZwjANo3GCJJd4uSB67G-p0wuuDDYbiUGtN55degXjDKrv3v5bLgpPMX6ynvt2bi0olb_QZfovTnUaLfsZpCXTk_CvUXr2Q2Kw&quot;</span>
+    <span class="p">}</span>
+        <span class="p">]</span>
+    <span class="p">}</span>
+</pre></div>
+</div>
+<p>Deve-se então, validar a chave recebida, comparando-a com a chave recebida no ACCESS_TOKEN e ID_TOKEN</p>
+</section>
+<section id="passo-8">
+<h3>Passo 8<a class="headerlink" href="#passo-8" title="Link permanente para este título"></a></h3>
+<p>De posse das informações do json anterior, a aplicação consumidora está habilitada para consultar dados de recursos protegidos, que são as informações e método de acesso do usuário ou serviços externos do Login Único.</p>
+</section>
+<section id="passo-9">
+<h3>Passo 9<a class="headerlink" href="#passo-9" title="Link permanente para este título"></a></h3>
+<p>Neste momento, com as informações do ACCESS_TOKEN e do ID_TOKEN, já é possível conhecer o nível da conta que se autenticou no seu sistema, se ela utilizou 2FA e qual o método de autenticação utilizado. Essas informações podem ser usadas na integração que está sendo realizada, obedecendo às definições do gestor responsável pelo serviço integrado à Plataforma gov.br, com base na análise de riscos prevista nos incisos I e II do art. 7º da <a class="reference external" href="https://www.in.gov.br/en/web/dou/-/portaria-sgd/mgi-n-11.229-de-12-de-dezembro-de-2025-675504520">PORTARIA SGD/MGI Nº 11.229, DE 12 DE DEZEMBRO DE 2025</a>.</p>
+<p>A utilização das informações do <strong>ACCESS_TOKEN</strong> e <strong>ID_TOKEN</strong> ocorrerá ao extrair do JSON codificado os seguintes parâmetros:</p>
+<p><strong>Parâmetros do JSON do ACCESS_TOKEN</strong></p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 85%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><strong>Parâmetro</strong></p></td>
+<td><p><strong>Descrição</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>aud</strong></p></td>
+<td><p>Client ID da aplicação onde o usuário se autenticou</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>sub</strong></p></td>
+<td><p>CPF do usuário autenticado</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>scope</strong></p></td>
+<td><p>Escopos autorizados pelo provedor de autenticação.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>amr</strong></p></td>
+<td><p>Listagem dos fatores de autenticação do usuário com detalhamento. Verificar nas observações para os detalhamentos</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>iss</strong></p></td>
+<td><p>URL do provedor de autenticação que emitiu o token</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>preferred_username</strong></p></td>
+<td><p>CPF do usuário autenticado</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>exp</strong></p></td>
+<td><p>Data/hora de expiração do token</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>iat</strong></p></td>
+<td><p>Data/hora em que o token foi emitido</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>jti</strong></p></td>
+<td><p>Identificador único do token, reconhecido internamente pelo provedor de autenticação</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>cnpj</strong></p></td>
+<td><p>CNPJ vinculado ao usuário autenticado. Atributo será preenchido quando autenticação ocorrer por certificado digital de pessoal jurídica</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>JSON do ACCESS_TOKEN</strong></p>
+<div class="highlight-JSON notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+        <span class="nt">&quot;aud&quot;</span><span class="p">:</span> <span class="s2">&quot;h-client.teste.gov.br&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;sub&quot;</span><span class="p">:</span> <span class="s2">&quot;12345678900&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;scope&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;phone&quot;</span><span class="p">,</span><span class="s2">&quot;openid&quot;</span><span class="p">,</span><span class="s2">&quot;profile&quot;</span><span class="p">,</span><span class="s2">&quot;email&quot;</span><span class="p">,</span><span class="s2">&quot;govbr_confiabilidades_idtoken&quot;</span><span class="p">],</span>
+        <span class="nt">&quot;amr&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;passwd&quot;</span><span class="p">,</span><span class="s2">&quot;captcha&quot;</span><span class="p">,</span><span class="s2">&quot;mfa&quot;</span><span class="p">,</span><span class="s2">&quot;otp_offline&quot;</span><span class="p">],</span>
+        <span class="nt">&quot;iss&quot;</span><span class="p">:</span> <span class="s2">&quot;https://sso.staging.acesso.gov.br/&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;exp&quot;</span><span class="p">:</span> <span class="mi">1755810406</span><span class="p">,</span>
+        <span class="nt">&quot;iat&quot;</span><span class="p">:</span> <span class="mi">1755806806</span><span class="p">,</span>
+        <span class="nt">&quot;preferred_username&quot;</span><span class="p">:</span> <span class="s2">&quot;12345678900&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;jti&quot;</span><span class="p">:</span> <span class="nt">&quot;ac459315-f7a0-437f-9fce-30ab2e057cd2&quot;</span>
+        <span class="nt">&quot;cnpj&quot;</span><span class="p">:</span> <span class="s2">&quot;12.345.678/0001-00&quot;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>Observações para ACCESS_TOKEN:</strong></p>
+<ul class="simple">
+<li><p>Caso um novo método de autenticação seja adicionado, será listado no atributo <em>AMR</em>. As integrações devem contemplar futuras adições.</p></li>
+<li><p>O AMR apresentará o detalhamento do método de autenticação com as seguintes informações:</p></li>
+</ul>
+<ol class="arabic simple">
+<li><p><strong>passwd</strong>: Sem detalhamento;</p></li>
+<li><p><strong>x509</strong>: Certificado de token A1 ou A3 (<strong>x509_token</strong>), Certificado de Nuvem NeoId (<strong>x509_neoid</strong>), Certificado de Nuvem SAFEID (<strong>x509_safeid</strong>) , Certificado de Nuvem BIRDID (<strong>x509_birdid</strong>), Certificado de Nuvem SERASA (<strong>x509_serasa</strong>), Certificado de Nuvem VIDASS (<strong>x509_vidaas</strong>), Certificado de Nuvem RemoteID (<strong>x509_remoteid</strong>);</p></li>
+<li><p><strong>bank</strong>: Banco do Brasil (<strong>bank001</strong>), Agibank (<strong>bank121</strong>), BancoDeBrasilia (<strong>bank070</strong>), Banrisul (<strong>bank041</strong>), Bradesco (<strong>bank237</strong>), CaixaEconomica (<strong>bank104</strong>), Itau (<strong>bank341</strong>), Mercantil (<strong>bank389</strong>), Santander (<strong>bank033</strong>), Sicoob (<strong>bank756</strong>), Sicredi (<strong>bank748</strong>);</p></li>
+<li><p><strong>app</strong>: Acesso por QR_CODE do aplicativo gov.br (<strong>app_qrcode</strong>)</p></li>
+<li><p><strong>mfa</strong>: Acesso sobre segundo fator de autenticação (<strong>otp</strong>). Aparecerá caso a conta do cidadão esteja com segundo fator de autenticação ativado, e <strong>OTP_OFFLINE</strong> significa que o código foi gerado no aplicativo vinculado a conta do cidadão.</p></li>
+</ol>
+<p><strong>Parâmetros do JSON do ID_TOKEN</strong></p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 88%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><strong>Parâmetro</strong></p></td>
+<td><p><strong>Descrição</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>sub</strong></p></td>
+<td><p>CPF do usuário autenticado</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>social_name</strong></p></td>
+<td><p>Nome Social cadastrado no Gov.br do usuário autenticado. Aparecerá apenas se existir no cadastro</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>email_verified</strong></p></td>
+<td><p>Confirma se o email foi validado no cadastro do gov.br. Poderá ter o valor «true» ou «false»</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>amr</strong></p></td>
+<td><p>Listagem dos fatores de autenticação do usuário com detalhamento. Verificar nas observações para os detalhamentos</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>profile</strong></p></td>
+<td><p>URL do perfil de usuário no provedor de acesso</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>iss</strong></p></td>
+<td><p>URL do provedor de autenticação que emitiu o token</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>phone_number_verified</strong></p></td>
+<td><p>Confirma se o telefone foi validado no cadastro do Gov.br. Poderá ter o valor «true» ou «false»</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>preferred_username</strong></p></td>
+<td><p>CPF do usuário autenticado</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>nonce</strong></p></td>
+<td><p>Parâmetro nonce utilizado para obtenção do token</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>picture</strong></p></td>
+<td><p>URL de acesso à foto do usuário cadastrada no Gov.br. A mesma é protegida e pode ser acessada passando o access token recebido</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>reliability_info</strong></p></td>
+<td><p>Nível da conta e listagem das confiabilidades do usuário autenticado. Verificar nas observações para os detalhamentos</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>aud</strong></p></td>
+<td><p>Client ID da aplicação onde o usuário se autenticou</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>auth_time</strong></p></td>
+<td><p>Data/hora da autenticação</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>scope</strong></p></td>
+<td><p>Escopos autorizados pelo provedor de autenticação</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>name</strong></p></td>
+<td><p>Nome cadastrado no Gov.br do usuário autenticado</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>phone_number</strong></p></td>
+<td><p>Número de telefone cadastrado no Gov.br do usuário autenticado. Caso o atributo phone_number_verified do ID_TOKEN tiver o valor false, o atributo phone_number não virá no ID_TOKEN</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>exp</strong></p></td>
+<td><p>Data/hora de expiração do token</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>iat</strong></p></td>
+<td><p>Data/hora em que o token foi emitido</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>jti</strong></p></td>
+<td><p>Identificador único do token, reconhecido internamente pelo provedor de autenticação</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>email</strong></p></td>
+<td><p>Endereço de e-mail cadastrado no Gov.br do usuário autenticado. Caso o atributo email_verified do ID_TOKEN tiver o valor false, o atributo email não virá no ID_TOKEN</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>cnpj_certificate_name</strong></p></td>
+<td><p>Nome da empresa vinculada ao usuário autenticado. Atributo será preenchido quando autenticação ocorrer por certificado digital de pessoal jurídica</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>cnpj</strong></p></td>
+<td><p>CNPJ vinculado ao usuário autenticado. Atributo será preenchido quando autenticação ocorrer por certificado digital de pessoal jurídica</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>JSON do ID_TOKEN</strong></p>
+<div class="highlight-JSON notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="nt">&quot;sub&quot;</span><span class="p">:</span> <span class="s2">&quot;123456789-00&quot;</span><span class="p">,</span>
+<span class="nt">&quot;social_name&quot;</span><span class="p">:</span> <span class="s2">&quot;Nome Social Cidadão&quot;</span><span class="p">,</span>
+<span class="nt">&quot;email_verified&quot;</span><span class="p">:</span> <span class="s2">&quot;true&quot;</span><span class="p">,</span>
+<span class="nt">&quot;amr&quot;</span><span class="p">:</span> <span class="p">[</span>
+  <span class="s2">&quot;passwd&quot;</span><span class="p">,</span>
+  <span class="s2">&quot;captcha&quot;</span><span class="p">,</span>
+  <span class="s2">&quot;mfa&quot;</span><span class="p">,</span>
+  <span class="s2">&quot;otp_offline&quot;</span>
+<span class="p">],</span>
+<span class="nt">&quot;profile&quot;</span><span class="p">:</span> <span class="s2">&quot;https://servicos.staging.acesso.gov.br/&quot;</span><span class="p">,</span>
+<span class="nt">&quot;kid&quot;</span><span class="p">:</span> <span class="s2">&quot;rsa1&quot;</span><span class="p">,</span>
+<span class="nt">&quot;iss&quot;</span><span class="p">:</span> <span class="s2">&quot;https://sso.staging.acesso.gov.br/&quot;</span><span class="p">,</span>
+<span class="nt">&quot;phone_number_verified&quot;</span><span class="p">:</span> <span class="s2">&quot;true&quot;</span><span class="p">,</span>
+<span class="nt">&quot;preferred_username&quot;</span><span class="p">:</span> <span class="s2">&quot;12345678900&quot;</span><span class="p">,</span>
+<span class="nt">&quot;nonce&quot;</span><span class="p">:</span> <span class="s2">&quot;nonce_teste_login&quot;</span><span class="p">,</span>
+<span class="nt">&quot;picture&quot;</span><span class="p">:</span> <span class="s2">&quot;https://sso.staging.acesso.gov.br/userinfo/picture&quot;</span><span class="p">,</span>
+<span class="nt">&quot;reliability_info&quot;</span><span class="p">:</span> <span class="p">{</span>
+  <span class="nt">&quot;level&quot;</span><span class="p">:</span> <span class="s2">&quot;gold&quot;</span><span class="p">,</span>
+  <span class="nt">&quot;reliabilities&quot;</span><span class="p">:</span> <span class="p">[</span>
+    <span class="p">{</span>
+      <span class="nt">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;601&quot;</span><span class="p">,</span>
+      <span class="nt">&quot;updatedAt&quot;</span><span class="p">:</span> <span class="s2">&quot;2025-07-02T14:17:16.001-0300&quot;</span>
+    <span class="p">},</span>
+    <span class="p">{</span>
+      <span class="nt">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;626&quot;</span><span class="p">,</span>
+      <span class="nt">&quot;updatedAt&quot;</span><span class="p">:</span> <span class="s2">&quot;2025-07-02T14:17:16.001-0300&quot;</span>
+    <span class="p">},</span>
+    <span class="p">{</span>
+      <span class="nt">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;901&quot;</span><span class="p">,</span>
+      <span class="nt">&quot;updatedAt&quot;</span><span class="p">:</span> <span class="s2">&quot;2025-08-19T16:41:24.853-0300&quot;</span>
+    <span class="p">}</span>
+  <span class="p">]</span>
+<span class="p">},</span>
+<span class="nt">&quot;aud&quot;</span><span class="p">:</span> <span class="s2">&quot;teste.login&quot;</span><span class="p">,</span>
+<span class="nt">&quot;auth_time&quot;</span><span class="p">:</span> <span class="mi">1755801679</span><span class="p">,</span>
+<span class="nt">&quot;scope&quot;</span><span class="p">:</span> <span class="p">[</span>
+  <span class="s2">&quot;phone&quot;</span><span class="p">,</span>
+  <span class="s2">&quot;openid&quot;</span><span class="p">,</span>
+  <span class="s2">&quot;profile&quot;</span><span class="p">,</span>
+  <span class="s2">&quot;email&quot;</span><span class="p">,</span>
+  <span class="s2">&quot;govbr_confiabilidades_idtoken&quot;</span>
+<span class="p">],</span>
+<span class="nt">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Nome Cidadão&quot;</span><span class="p">,</span>
+<span class="nt">&quot;phone_number&quot;</span><span class="p">:</span> <span class="s2">&quot;99999999999&quot;</span><span class="p">,</span>
+<span class="nt">&quot;exp&quot;</span><span class="p">:</span> <span class="mi">1755807406</span><span class="p">,</span>
+<span class="nt">&quot;iat&quot;</span><span class="p">:</span> <span class="mi">1755806806</span><span class="p">,</span>
+<span class="nt">&quot;jti&quot;</span><span class="p">:</span> <span class="s2">&quot;96f85920-ca1a-459e-bdfe-73bf95f31456&quot;</span><span class="p">,</span>
+<span class="nt">&quot;email&quot;</span><span class="p">:</span> <span class="s2">&quot;email@email.com&quot;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>Observações para ID_TOKEN:</strong></p>
+<ul class="simple">
+<li><p>Os paramêtros email, phone_number e picture não são obrigatórios. Ambos podem estar preenchidos ou não.</p></li>
+<li><p>Caso um novo método de autenticação seja adicionado, será listado no atributo <em>AMR</em>. As integrações devem contemplar futuras adições.</p></li>
+<li><p>O AMR apresentará o detalhamento do método de autenticação com as seguintes informações:</p></li>
+</ul>
+<ol class="arabic simple">
+<li><p><strong>passwd</strong>: Sem detalhamento;</p></li>
+<li><p><strong>x509</strong>: Certificado de token A1 ou A3 (<strong>x509_token</strong>), Certificado de Nuvem NeoId (<strong>x509_neoid</strong>), Certificado de Nuvem SAFEID (<strong>x509_safeid</strong>) , Certificado de Nuvem BIRDID (<strong>x509_birdid</strong>), Certificado de Nuvem SERASA (<strong>x509_serasa</strong>), Certificado de Nuvem VIDASS (<strong>x509_vidaas</strong>), Certificado de Nuvem RemoteID (<strong>x509_remoteid</strong>);</p></li>
+<li><p><strong>bank</strong>: Banco do Brasil (<strong>bank001</strong>), Agibank (<strong>bank121</strong>), BancoDeBrasilia (<strong>bank070</strong>), Banrisul (<strong>bank041</strong>), Bradesco (<strong>bank237</strong>), CaixaEconomica (<strong>bank104</strong>), Itau (<strong>bank341</strong>), Mercantil (<strong>bank389</strong>), Santander (<strong>bank033</strong>), Sicoob (<strong>bank756</strong>), Sicredi (<strong>bank748</strong>);</p></li>
+<li><p><strong>app</strong>: Acesso por QR_CODE do aplicativo gov.br (<strong>app_qrcode</strong>)</p></li>
+<li><p><strong>mfa</strong>: Acesso sobre segundo fator de autenticação (<strong>otp</strong>). Aparecerá caso a conta do cidadão esteja com segundo fator de autenticação ativado.</p></li>
+<li><p><strong>reliability_info</strong>: level: gold, silver ou bronze. reliabilities: [id: número dos selos do usuário logado]. Verificar quais selos de confiabilidade estão disponíveis, acesse <a class="reference external" href="iniciarintegracao.html#resultado-esperado-do-acesso-ao-servico-de-confiabilidade-cadastral-selos">Resultado Esperado do Acesso ao Serviço de Confiabilidade Cadastral (Selos)</a></p></li>
+</ol>
+<p><strong>Caso seja necessário as informações do usuário  também podem ser obtidas utilizando a chamada userinfo:</strong>
+Endpoint  - <a class="reference external" href="https://sso.staging.acesso.gov.br/userinfo">https://sso.staging.acesso.gov.br/userinfo</a></p>
+<p>Para solicitação dos dados no cadastro do cidadão, deverá acessar, pelo método GET, o serviço <a class="reference external" href="https://sso.staging.acesso.gov.br/userinfo">https://sso.staging.acesso.gov.br/userinfo</a> e acrescentar o atributo Authorization ao header do HTTP da requisição:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 86%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><strong>Variavél</strong></p></td>
+<td><p><strong>Descrição</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Authorization</strong></p></td>
+<td><p>palavra <strong>Bearer</strong> e o <strong>ACCESS_TOKEN</strong> da requisição POST do <a class="reference external" href="https://sso.staging.acesso.gov.br/token">https://sso.staging.acesso.gov.br/token</a></p></td>
+</tr>
+</tbody>
+</table>
+<p>O serviço retornará, em caso de sucesso, no formato JSON, as informações conforme exemplo:</p>
+<div class="highlight-JSON notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+        <span class="nt">&quot;sub&quot;</span><span class="p">:</span> <span class="s2">&quot;12345678900&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Nome do Cidadão&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;social_name&quot;</span><span class="p">:</span> <span class="s2">&quot;Nome Social&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;profile&quot;</span><span class="p">:</span> <span class="s2">&quot;https://servicos.staging.acesso.gov.br/&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;picture&quot;</span><span class="p">:</span> <span class="s2">&quot;https://sso.staging.acesso.gov.br/userinfo/picture&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;email&quot;</span><span class="p">:</span> <span class="s2">&quot;email@acesso.gov.br&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;email_verified&quot;</span><span class="p">:</span> <span class="kc">true</span><span class="p">,</span>
+        <span class="nt">&quot;phone_number&quot;</span><span class="p">:</span> <span class="s2">&quot;61999999999&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;phone_number_verified&quot;</span><span class="p">:</span> <span class="kc">true</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="passo-10">
+<h3>Passo 10<a class="headerlink" href="#passo-10" title="Link permanente para este título"></a></h3>
+<p>Para solicitação do conteúdo da foto salva no cadastro do cidadão, deverá acessar, pelo método GET, o serviço <a class="reference external" href="https://sso.staging.acesso.gov.br/userinfo/picture">https://sso.staging.acesso.gov.br/userinfo/picture</a> e acrescentar o atributo Authorization ao header do HTTP da requisição:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 86%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><strong>Variavél</strong></p></td>
+<td><p><strong>Descrição</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Authorization</strong></p></td>
+<td><p>palavra <strong>Bearer</strong> e o <strong>ACCESS_TOKEN</strong> da requisição POST do <a class="reference external" href="https://sso.staging.acesso.gov.br/token">https://sso.staging.acesso.gov.br/token</a></p></td>
+</tr>
+</tbody>
+</table>
+<p>O serviço retornará, em caso de sucesso a informação em formato Base64</p>
+</section>
+<section id="passo-11">
+<h3>Passo 11<a class="headerlink" href="#passo-11" title="Link permanente para este título"></a></h3>
+<p>OBS: Método obsoleto, para obter os níveis da conta, verificar o json do id_token no Passo 9, ainda mantido por compatibilidade com integrações antigas, porém as novas integrações não devem utilizar este método.</p>
+<p>Para verificar quais níveis da conta do cidadão está localizada, bronze, prata ou ouro, deverá acessar, pelo método GET, o serviço <a class="reference external" href="https://api.staging.acesso.gov.br/confiabilidades/v3/contas/">https://api.staging.acesso.gov.br/confiabilidades/v3/contas/</a><strong>cpf</strong>/niveis?response-type=ids</p>
+<p>Parâmetros para requisição GET <a class="reference external" href="https://api.staging.acesso.gov.br/confiabilidades/v3/contas/">https://api.staging.acesso.gov.br/confiabilidades/v3/contas/</a><strong>cpf</strong>/niveis?response-type=ids</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 86%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><strong>Variavél</strong></p></td>
+<td><p><strong>Descrição</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Authorization</strong></p></td>
+<td><p>palavra <strong>Bearer</strong> e o <strong>ACCESS_TOKEN</strong> da requisição POST do <a class="reference external" href="https://sso.staging.acesso.gov.br/token">https://sso.staging.acesso.gov.br/token</a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>cpf</strong></p></td>
+<td><p>CPF do cidadão (sem ponto, barra etc).</p></td>
+</tr>
+</tbody>
+</table>
+<p>A resposta em caso de sucesso retorna sempre um <strong>array</strong> de objetos JSON no seguinte formato:</p>
+<div class="highlight-JSON notranslate"><div class="highlight"><pre><span></span><span class="p">[</span>
+        <span class="p">{</span>
+        <span class="nt">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;(Identificação para reconhecer o nível)&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;dataAtualizacao&quot;</span><span class="p">:</span> <span class="s2">&quot;(Mostra a data e hora que ocorreu atualização do nível na conta do usuário. A mascará será YYYY-MM-DD HH:MM:SS)&quot;</span>
+        <span class="p">}</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+<p>Verificar quais níveis estão disponíveis, acesse <a class="reference internal" href="#resultado-esperado-do-acesso-ao-servico-de-confiabilidade-cadastral-niveis">Resultado Esperado do Acesso ao Serviço de Confiabilidade Cadastral (Níveis)</a></p>
+</section>
+<section id="passo-12">
+<h3>Passo 12<a class="headerlink" href="#passo-12" title="Link permanente para este título"></a></h3>
+<p>Para serviços que precisem acessar de forma obrigatoria com os níveis prata ou ouro, deverão acessar o <strong>Serviço de Catálogo de Confiabilidades (Selos)</strong>:</p>
+<ol class="arabic simple">
+<li><p>Com usuário autenticado, deverá acessar, por meio do método GET ou POST, a URL <a class="reference external" href="https://confiabilidades.staging.acesso.gov.br/">https://confiabilidades.staging.acesso.gov.br/</a></p></li>
+</ol>
+<p>Parâmetros da Query para requisição GET <a class="reference external" href="https://confiabilidades.staging.acesso.gov.br/">https://confiabilidades.staging.acesso.gov.br/</a></p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 88%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><strong>Variavél</strong></p></td>
+<td><p><strong>Descrição</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>client_id</strong></p></td>
+<td><p>Chave de acesso, que identifica o serviço consumidor fornecido pelo Login Único para a aplicação cadastrada</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>niveis</strong></p></td>
+<td><p>Recurso de segurança da informação da identidade, que permitem flexibilidade para realização do acesso. <strong>Atributo opcional</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>redirect_uri</strong></p></td>
+<td><p>URI de retorno cadastrada para a aplicação cliente no formato <em>URL Encode</em>. Este parâmetro não pode conter caracteres especiais conforme consta na especificação <a class="reference external" href="https://tools.ietf.org/html/rfc6749#section-3.1.2">auth 2.0 Redirection Endpoint</a></p></td>
+</tr>
+</tbody>
+</table>
+<ol class="arabic simple" start="2">
+<li><p>O resultado será o Catálogo apresentado com as configurações solicitadas. Após atendido as configurações, o Login Único devolverá o fluxo para aplicação por meio da <strong>Redirect URI adicionada na credencial</strong>, conforme <a class="reference external" href="solicitacaocredencialprocesso.html">Credencial de Teste para Login Único</a> ou <a class="reference external" href="solicitacaocredencialprocesso.html">Credencial de Produção para Login Único</a>.</p></li>
+</ol>
+<p><strong>Observações sobre as variáveis do serviço de catálogo</strong></p>
+<ol class="arabic simple">
+<li><p>Conteúdo para variável <em>niveis</em> : Será a informação do atributo id presente em cada nível no <a class="reference internal" href="#resultado-esperado-do-acesso-ao-servico-de-confiabilidade-cadastral-niveis">Resultado Esperado do Acesso ao Serviço de Confiabilidade Cadastral (Níveis)</a></p></li>
+<li><p>Tratamento do conteúdo para cada variável:</p></li>
+</ol>
+<ul class="simple">
+<li><p>Todos são obrigatórios, deve-se separá-los por vírgula. <strong>Exemplo (niveis=2,3)</strong></p></li>
+<li><p>Apenas um é obrigatório, deve-se separar por barra invertida. <strong>Exemplo (niveis=(2/3))</strong></p></li>
+</ul>
+</section>
+<section id="passo-13">
+<h3>Passo 13<a class="headerlink" href="#passo-13" title="Link permanente para este título"></a></h3>
+<p>Para verificar quais selos de confiabilidade a conta do cidadão possui, deverá acessar, pelo método GET, o serviço <a class="reference external" href="https://api.staging.acesso.gov.br/confiabilidades/v3/contas/">https://api.staging.acesso.gov.br/confiabilidades/v3/contas/</a><strong>cpf</strong>/confiabilidades?response-type=ids</p>
+<p>Parâmetros para requisição GET <a class="reference external" href="https://api.staging.acesso.gov.br/confiabilidades/v3/contas/">https://api.staging.acesso.gov.br/confiabilidades/v3/contas/</a><strong>cpf</strong>/confiabilidades?response-type=ids</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 86%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><strong>Variavél</strong></p></td>
+<td><p><strong>Descrição</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Authorization</strong></p></td>
+<td><p>palavra <strong>Bearer</strong> e o <strong>ACCESS_TOKEN</strong> da requisição POST do <a class="reference external" href="https://sso.staging.acesso.gov.br/token">https://sso.staging.acesso.gov.br/token</a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>cpf</strong></p></td>
+<td><p>CPF do cidadão (sem ponto, barra etc).</p></td>
+</tr>
+</tbody>
+</table>
+<p>A resposta em caso de sucesso retorna sempre um <strong>array</strong> de objetos JSON no seguinte formato:</p>
+<div class="highlight-JSON notranslate"><div class="highlight"><pre><span></span><span class="p">[</span>
+        <span class="p">{</span>
+        <span class="nt">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;(Identificação para reconhecer a confiabilidade)&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;dataAtualizacao&quot;</span><span class="p">:</span> <span class="s2">&quot;(Mostra a data e hora que ocorreu atualização da confiabilidade na conta do usuário. A mascará será YYYY-MM-DD HH:MM:SS)&quot;</span>
+        <span class="p">}</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+<p>Verificar quais selos de confiabilidade estão disponíveis, acesse <a class="reference external" href="iniciarintegracao.html#resultado-esperado-do-acesso-ao-servico-de-confiabilidade-cadastral-selos">Resultado Esperado do Acesso ao Serviço de Confiabilidade Cadastral (Selos)</a></p>
+</section>
+</section>
+<section id="acesso-ao-servico-de-log-out">
+<h2>Acesso ao Serviço de Log Out<a class="headerlink" href="#acesso-ao-servico-de-log-out" title="Link permanente para este título"></a></h2>
+<ol class="arabic simple">
+<li><p><strong>Implementação obrigatória</strong> a fim de encerrar a sessão do usuário com o Login Único.</p></li>
+<li><p>Com usuário autenticado, deverá acessar, por meio do método GET ou POST, a URL: <a class="reference external" href="https://sso.staging.acesso.gov.br/logout">https://sso.staging.acesso.gov.br/logout</a>. O acesso ao Log Out deverá ser pelo <strong>Front End</strong> da aplicação a ser integrada com Login Único.</p></li>
+</ol>
+<p>Parâmetros da Query para requisição GET <a class="reference external" href="https://sso.staging.acesso.gov.br/logout">https://sso.staging.acesso.gov.br/logout</a></p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 91%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><strong>Variavél</strong></p></td>
+<td><p><strong>Descrição</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>post_logout_redirect_uri</strong></p></td>
+<td><p>URL que direciona ao Login Único qual página deverá ser aberta quando o token for invalidado. A URL deverá ser previamente liberada por meio do preenchimento do campo <strong>URL de Log Out</strong> presente na <a class="reference external" href="solicitacaocredencialprocesso.html">Credencial de Teste para Login Único</a> ou <a class="reference external" href="solicitacaocredencialprocesso.html">Credencial de Produção para Login Único</a>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Exemplo 1 de <strong>execução</strong> no front end em javascript</p>
+<div class="highlight-javascript notranslate"><div class="highlight"><pre><span></span>    <span class="kd">var</span> <span class="nx">form</span> <span class="o">=</span> <span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s2">&quot;form&quot;</span><span class="p">);</span>
+    <span class="nx">form</span><span class="p">.</span><span class="nx">setAttribute</span><span class="p">(</span><span class="s2">&quot;method&quot;</span><span class="p">,</span> <span class="s2">&quot;post&quot;</span><span class="p">);</span>
+<span class="nx">form</span><span class="p">.</span><span class="nx">setAttribute</span><span class="p">(</span><span class="s2">&quot;action&quot;</span><span class="p">,</span> <span class="s2">&quot;https://sso.staging.acesso.gov.br/logout?post_logout_redirect_uri=https://www.minha-aplicacao.gov.br/retorno.html&quot;</span><span class="p">);</span>
+<span class="nb">document</span><span class="p">.</span><span class="nx">body</span><span class="p">.</span><span class="nx">appendChild</span><span class="p">(</span><span class="nx">form</span><span class="p">);</span>
+    <span class="nx">form</span><span class="p">.</span><span class="nx">submit</span><span class="p">();</span>
+</pre></div>
+</div>
+<p>Exemplo 2 de <strong>execução</strong> no front end em javascript</p>
+<div class="highlight-javascript notranslate"><div class="highlight"><pre><span></span><span class="nb">window</span><span class="p">.</span><span class="nx">location</span><span class="p">.</span><span class="nx">href</span><span class="o">=</span><span class="s1">&#39;https://sso.staging.acesso.gov.br/logout?post_logout_redirect_uri=https://www.minha-aplicacao.gov.br/retorno.html&#39;</span><span class="p">;</span>
+</pre></div>
+</div>
+</section>
+<section id="orientacoes-para-homologacao-do-servico-integrado">
+<h2>Orientações para homologação do serviço integrado<a class="headerlink" href="#orientacoes-para-homologacao-do-servico-integrado" title="Link permanente para este título"></a></h2>
+<p>A homologação do serviço integrado será realizada por vídeo anexado ao processo, que demonstre o correto funcionamento dos fluxos abaixo:</p>
+<ol class="arabic simple">
+<li><p>Tela da aplicação cliente, com o botão de redirecionamento para autenticação com o texto “Entrar com gov.br”;</p></li>
+<li><p>Fluxo completo do login do usuário, preferencialmente utilizando CPF e senha, exceto em casos que a aplicação cliente exija outra forma de acesso.</p></li>
+<li><p>O redirecionamento para a área logada do serviço integrado, (redirect_uri);</p></li>
+<li><p>Fluxo completo de logout, com redirecionamento para a área externa do serviço integrado, (post_logout_redirect_uri).</p></li>
+</ol>
+<p>Atenção: Em serviços web, durante todo o processo, é obrigatório que a barra de enderços do navegador fique visível, de forma possam ser lidas as URLs.</p>
+</section>
+<section id="sequencia-visual-passos-autenticacao">
+<h2>Sequência Visual Passos Autenticação<a class="headerlink" href="#sequencia-visual-passos-autenticacao" title="Link permanente para este título"></a></h2>
+<p>O objetivo do diagrama de sequência é apresentar, de forma visual, a ordem de implementação das chamadas para autenticação.</p>
+<p>Verificar em cada passo os parâmetros necessários.</p>
+<figure class="align-center">
+<img alt="" src="_images/diagramasequenciaautenticacaobasica.png" />
+</figure>
+</section>
+<section id="resultado-esperado-do-acesso-ao-servico-de-confiabilidade-cadastral-niveis">
+<h2>Resultado Esperado do Acesso ao Serviço de Confiabilidade Cadastral (Níveis)<a class="headerlink" href="#resultado-esperado-do-acesso-ao-servico-de-confiabilidade-cadastral-niveis" title="Link permanente para este título"></a></h2>
+<p>As categorias existentes no Login Único são:</p>
+<div class="highlight-JSON notranslate"><div class="highlight"><pre><span></span><span class="p">[</span>
+        <span class="p">{</span>
+                <span class="nt">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;1 (Bronze)&quot;</span><span class="p">,</span>
+                <span class="nt">&quot;dataAtualizacao&quot;</span><span class="p">:</span> <span class="s2">&quot;(Mostra a data e hora que ocorreu atualização da categoria na conta do usuário. A mascará será YYYY-MM-DD HH:MM:SS)&quot;</span>
+        <span class="p">},</span>
+
+        <span class="p">{</span>
+                <span class="nt">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;2 (Prata)&quot;</span><span class="p">,</span>
+                <span class="nt">&quot;dataAtualizacao&quot;</span><span class="p">:</span> <span class="s2">&quot;(Mostra a data e hora que ocorreu atualização da categoria na conta do usuário. A mascará será YYYY-MM-DD HH:MM:SS)&quot;</span>
+        <span class="p">},</span>
+
+        <span class="p">{</span>
+                <span class="nt">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;3 (Ouro)&quot;</span><span class="p">,</span>
+                <span class="nt">&quot;dataAtualizacao&quot;</span><span class="p">:</span> <span class="s2">&quot;(Mostra a data e hora que ocorreu atualização da categoria na conta do usuário. A mascará será YYYY-MM-DD HH:MM:SS)&quot;</span>
+        <span class="p">}</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+</section>
+<section id="resultado-esperado-do-acesso-ao-servico-de-confiabilidade-cadastral-selos">
+<h2>Resultado Esperado do Acesso ao Serviço de Confiabilidade Cadastral (Selos)<a class="headerlink" href="#resultado-esperado-do-acesso-ao-servico-de-confiabilidade-cadastral-selos" title="Link permanente para este título"></a></h2>
+<p>Os selos existentes no Login Único são:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 36%" />
+<col style="width: 36%" />
+<col style="width: 13%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><strong>id:</strong></p></td>
+<td><p><strong>Selo</strong></p></td>
+<td><p><strong>Descrição</strong></p></td>
+<td><p><strong>Nível</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>101</strong></p></td>
+<td><p>kba_previdencia</p></td>
+<td><p>INSS</p></td>
+<td><p>Bronze</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>201</strong></p></td>
+<td><p>cadastro_basico</p></td>
+<td><p>Receita Federal</p></td>
+<td><p>Bronze</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>301</strong></p></td>
+<td><p>servidor_publico *</p></td>
+<td><p>Base Servidores Públicos</p></td>
+<td><p>Prata</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>401</strong></p></td>
+<td><p>biovalid_facial</p></td>
+<td><p>Biometria Facial (Senatran)</p></td>
+<td><p>Prata</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>501</strong></p></td>
+<td><p>balcao_sat_previdencia</p></td>
+<td><p>Balcão do INSS</p></td>
+<td><p>Bronze</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>502</strong></p></td>
+<td><p>balcao_denatran</p></td>
+<td><p>Balcão Detran</p></td>
+<td><p>Bronze</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>503</strong></p></td>
+<td><p>balcao_correios</p></td>
+<td><p>Balcão dos Correios</p></td>
+<td><p>Bronze</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>504</strong></p></td>
+<td><p>balcao</p></td>
+<td><p>Balcão Presencial gov.br</p></td>
+<td><p>Bronze</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>601</strong></p></td>
+<td><p>balcao_nai_previdencia</p></td>
+<td><p>Internet Banking</p></td>
+<td><p>Bronze</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>602</strong></p></td>
+<td><p>bb_internet_banking</p></td>
+<td><p>Banco do Brasil</p></td>
+<td><p>Prata</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>603</strong></p></td>
+<td><p>banrisul_internet_banking</p></td>
+<td><p>Banrisul</p></td>
+<td><p>Prata</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>604</strong></p></td>
+<td><p>bradesco_internet_banking</p></td>
+<td><p>Bradesco</p></td>
+<td><p>Prata</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>605</strong></p></td>
+<td><p>cef_internet_banking</p></td>
+<td><p>Caixa Econômica Federal</p></td>
+<td><p>Prata</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>606</strong></p></td>
+<td><p>brb_internet_banking</p></td>
+<td><p>Banco de Brasília</p></td>
+<td><p>Prata</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>607</strong></p></td>
+<td><p>sicoob_internet_banking</p></td>
+<td><p>Sicoob</p></td>
+<td><p>Prata</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>608</strong></p></td>
+<td><p>santander_internet_banking</p></td>
+<td><p>Santander</p></td>
+<td><p>Prata</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>609</strong></p></td>
+<td><p>agibank_internet_banking</p></td>
+<td><p>Agibank</p></td>
+<td><p>Prata</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>610</strong></p></td>
+<td><p>itau_internet_banking</p></td>
+<td><p>Itaú</p></td>
+<td><p>Prata</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>618</strong></p></td>
+<td><p>mercantil_internet_banking</p></td>
+<td><p>Banco Mercantil</p></td>
+<td><p>Prata</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>624</strong></p></td>
+<td><p>sicred_internet_banking</p></td>
+<td><p>Sicredi</p></td>
+<td><p>Prata</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>625</strong></p></td>
+<td><p>picpay_internet_banking</p></td>
+<td><p>PicPay/Original</p></td>
+<td><p>Prata</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>626</strong></p></td>
+<td><p>nubank_internet_banking</p></td>
+<td><p>Nubank</p></td>
+<td><p>Prata</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>627</strong></p></td>
+<td><p>btgpactual_internet_banking</p></td>
+<td><p>BTG Pactual</p></td>
+<td><p>Prata</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>628</strong></p></td>
+<td><p>inter_internet_banking</p></td>
+<td><p>Banco Inter</p></td>
+<td><p>Prata</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>629</strong></p></td>
+<td><p>c6_internet_banking</p></td>
+<td><p>C6Bank</p></td>
+<td><p>Prata</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>630</strong></p></td>
+<td><p>bmg_internet_banking</p></td>
+<td><p>Banco BMG</p></td>
+<td><p>Prata</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>701</strong></p></td>
+<td><p>tse_facial</p></td>
+<td><p>Biometria Facial (TSE)</p></td>
+<td><p>Ouro</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>702</strong></p></td>
+<td><p>biometria_digital</p></td>
+<td><p>Biometria Digital</p></td>
+<td><p>Ouro</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>801</strong></p></td>
+<td><p>certificado_digital</p></td>
+<td><p>Certificado digital</p></td>
+<td><p>Ouro</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>901</strong></p></td>
+<td><p>cin_facial</p></td>
+<td><p>Carteira de Identidade (CIN)</p></td>
+<td><p>Ouro</p></td>
+</tr>
+</tbody>
+</table>
+<p>* Aquisição de selo descontinuada.</p>
+<p>Exemplo de resultado da consulta:</p>
+<div class="highlight-JSON notranslate"><div class="highlight"><pre><span></span><span class="p">[</span>
+        <span class="p">{</span>
+                <span class="nt">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;101 (kba_previdencia)&quot;</span><span class="p">,</span>
+                <span class="nt">&quot;dataAtualizacao&quot;</span><span class="p">:</span> <span class="s2">&quot;(Mostra a data e hora que ocorreu atualização da confiabilidade na conta do usuário. A mascará será YYYY-MM-DD HH:MM:SS)&quot;</span>
+        <span class="p">},</span>
+
+        <span class="p">{</span>
+                <span class="nt">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;201 (cadastro_basico)&quot;</span><span class="p">,</span>
+                <span class="nt">&quot;dataAtualizacao&quot;</span><span class="p">:</span> <span class="s2">&quot;(Mostra a data e hora que ocorreu atualização da confiabilidade na conta do usuário. A mascará será YYYY-MM-DD HH:MM:SS)&quot;</span>
+        <span class="p">},</span>
+
+<span class="p">]</span>
+</pre></div>
+</div>
+</section>
+<section id="acesso-ao-servico-de-cadastro-de-pessoas-juridicas">
+<h2>Acesso ao Serviço de Cadastro de Pessoas Jurídicas<a class="headerlink" href="#acesso-ao-servico-de-cadastro-de-pessoas-juridicas" title="Link permanente para este título"></a></h2>
+<p>O Login Único disponibiliza dois serviços para acesso a informações de Pessoa Jurídica. O primeiro apresenta todos os CNPJs cadastrados para um determinado usuário. O segundo, utiliza desse CNPJ para extrair informações cadastradas no Login Único para aquela pessoa e empresa.</p>
+<p>Para acessar o serviço que disponibiliza os CNPJs vinculados a um determinado usuário, é necessário o seguinte:</p>
+<ol class="arabic simple">
+<li><p>Na requisição de autenticação, adicionar o escopo “govbr_empresa“, conforme exemplo:</p></li>
+</ol>
+<p>Exemplo de requisição</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">https://sso.staging.acesso.gov.br/authorize?response_type=code&amp;client_id=minha-aplicacao&amp;scope=openid+(email/phone)+profile+govbr_empresa&amp;redirect_uri=http%3A%2F%2Fappcliente.com.br%2Fphpcliente%</span>2Floginecidadao.Php<span class="p">&amp;</span><span class="nv">nonce</span><span class="o">=</span>3ed8657fd74c<span class="p">&amp;</span><span class="nv">state</span><span class="o">=</span>358578ce6728b
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>Com o usuário autenticado, a aplicação deverá realizar uma requisição por meio do método GET a URL <a class="reference external" href="https://api.staging.acesso.gov.br/empresas/v2/empresas?filtrar-por-participante=**cpf**">https://api.staging.acesso.gov.br/empresas/v2/empresas?filtrar-por-participante=**cpf**</a> enviando as seguintes informações:</p></li>
+</ol>
+<p>Parâmetros para requisição GET <a class="reference external" href="https://api.staging.acesso.gov.br/empresas/v2/empresas?filtrar-por-participante=cpf">https://api.staging.acesso.gov.br/empresas/v2/empresas?filtrar-por-participante=cpf</a></p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 78%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><strong>Variavél</strong></p></td>
+<td><p><strong>Descrição</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Authorization</strong></p></td>
+<td><p>palavra <strong>Bearer</strong> e o <strong>ACCESS_TOKEN</strong> da requisição POST do <a class="reference external" href="https://sso.staging.acesso.gov.br/token">https://sso.staging.acesso.gov.br/token</a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>cpf</strong></p></td>
+<td><p>CPF do cidadão (sem ponto, barra etc).</p></td>
+</tr>
+</tbody>
+</table>
+<ol class="arabic simple" start="3">
+<li><p>O resultado em formato JSON é a lista de CNPJs do CPF autenticado, conforme o exemplo abaixo:</p></li>
+</ol>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 78%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><strong>cnpj</strong></p></td>
+<td><p>Número de CNPJ da empresa vinculada</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>razaoSocial</strong></p></td>
+<td><p>Razão Social (Nome da empresa) cadastrada na Receita Federal</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>dataCriacao</strong></p></td>
+<td><p>Mostra a data e hora da vinculação do CNPJ a conta do usuário. A mascará será YYYY-MM-DD HH:MM:SS</p></td>
+</tr>
+</tbody>
+</table>
+<p>Exemplo de requisição</p>
+<div class="highlight-JSON notranslate"><div class="highlight"><pre><span></span><span class="p">[</span>
+        <span class="p">{</span>
+        <span class="nt">&quot;cnpj&quot;</span><span class="p">:</span> <span class="s2">&quot;12345678000100&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;razaoSocial&quot;</span><span class="p">:</span> <span class="s2">&quot;Razao Social da Empresa&quot;</span><span class="p">,</span>
+        <span class="nt">&quot;dataCriacao&quot;</span><span class="p">:</span> <span class="s2">&quot;2025-05-28T16:54:53.871-0300&quot;</span>
+        <span class="p">}</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="4">
+<li><p>Com o usuário autenticado, a aplicação cliente deverá acessar, por meio do método GET, a URL <a class="reference external" href="https://api.staging.acesso.gov.br/empresas/v2/empresas/">https://api.staging.acesso.gov.br/empresas/v2/empresas/</a><strong>cnpj</strong>/participantes/<strong>cpf</strong> enviando as seguintes informações:</p></li>
+</ol>
+<p>Parâmetros para requisição GET <a class="reference external" href="https://api.staging.acesso.gov.br/empresas/v2/empresas/">https://api.staging.acesso.gov.br/empresas/v2/empresas/</a><strong>cnpj</strong>/participantes/<strong>cpf</strong></p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 78%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><strong>Variavél</strong></p></td>
+<td><p><strong>Descrição</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Authorization</strong></p></td>
+<td><p>palavra <strong>Bearer</strong> e o <strong>ACCESS_TOKEN</strong> da requisição POST do <a class="reference external" href="https://sso.staging.acesso.gov.br/token">https://sso.staging.acesso.gov.br/token</a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>cpf</strong></p></td>
+<td><p>CPF do cidadão (sem ponto, barra etc).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>cnpj</strong></p></td>
+<td><p>CNPJ da empresa (sem ponto, barra etc).</p></td>
+</tr>
+</tbody>
+</table>
+<ol class="arabic simple" start="5">
+<li><p>O resultado em formato JSON é o detalhamento do CNPJ do CPF autenticado, conforme o exemplo abaixo:</p></li>
+</ol>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 89%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><strong>cpf</strong></p></td>
+<td><p>Número do CPF que pode atuar com empresa</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>atuacao</strong></p></td>
+<td><p>Papel do CPF na empresa na Receita Federal.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>cadastrador</strong></p></td>
+<td><p>Identifica se o CPF pode realizar cadastro de colaboradores para CNPJ. O conteúdo false determinar que o CPF é um colaborador da empresa. O conteúdo true determina CPF é representante da empresa com certificado digital de pessoal jurídica</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>cpfCadastrador</strong></p></td>
+<td><p>CPF responsável por realizar cadastro do Colaborador. Se CPF apresentar atributo cadastrador com conteúdo true, o atributo cpfCadastrador não aparecerá</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>dataCriacao</strong></p></td>
+<td><p>Mostra a data e hora da vinculação do CPF ao CNPJ. A mascará será YYYY-MM-DD HH:MM:SS</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>dataExpiracao</strong></p></td>
+<td><p>Mostra a data e hora que o CPF poderá atuar com CNPJ. A mascará será YYYY-MM-DD HH:MM:SS</p></td>
+</tr>
+</tbody>
+</table>
+<p>Detalhamento da <strong>atuacao</strong></p>
+<p>Se o CPF possui papel na empresa na Receita Federal, o conteúdo será <strong>SOCIO</strong>, <strong>CONTADOR</strong>, <strong>REPRESENTANTE_LEGAL</strong> ou <strong>COLABORADOR</strong>.</p>
+<p>Se o CPF possui certificado digital de pessoa jurídica, porém não possui um papel na empresa na base da Receita Federal, o resultado será <strong>NAO_ATUANTE</strong>.</p>
+<p>Exemplo de requisição</p>
+<div class="highlight-JSON notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="nt">&quot;cpf&quot;</span><span class="p">:</span> <span class="s2">&quot;12345678900&quot;</span><span class="p">,</span>
+<span class="nt">&quot;atuacao&quot;</span><span class="p">:</span> <span class="s2">&quot;CONTADOR&quot;</span><span class="p">,</span>
+<span class="nt">&quot;cadastrador&quot;</span><span class="p">:</span> <span class="s2">&quot;false&quot;</span><span class="p">,</span>
+<span class="nt">&quot;cpfCadastrador&quot;</span><span class="p">:</span> <span class="s2">&quot;98765432100&quot;</span><span class="p">,</span>
+<span class="nt">&quot;dataCriacao&quot;</span><span class="p">:</span> <span class="s2">&quot;2025-07-25T11:21:37.262-0300&quot;</span><span class="p">,</span>
+<span class="nt">&quot;dataExpiracao&quot;</span><span class="p">:</span> <span class="s2">&quot;2025-07-31T00:00:00.000-0300&quot;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="acesso-ao-servico-de-recuperacao-do-tipo-de-certificado">
+<h2>Acesso ao Serviço de Recuperação do Tipo de Certificado<a class="headerlink" href="#acesso-ao-servico-de-recuperacao-do-tipo-de-certificado" title="Link permanente para este título"></a></h2>
+<ol class="arabic simple">
+<li><p>Na requisição de autenticação, adicionar o escopo “govbr_recupera_certificadox509“, conforme exemplo:</p></li>
+</ol>
+<p>Exemplo de requisição</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">https://sso.staging.acesso.gov.br/authorize?response_type=code&amp;client_id=minha-aplicacao&amp;scope=openid+email+phone+profile+govbr_recupera_certificadox509&amp;redirect_uri=http%3A%2F%2Fappcliente.com.br%2Fphpcliente%</span>2Floginecidadao.Php<span class="p">&amp;</span><span class="nv">nonce</span><span class="o">=</span>3ed8657fd74c<span class="p">&amp;</span><span class="nv">state</span><span class="o">=</span>358578ce6728b
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>Com o usuário autenticado, a aplicação deverá realizar uma requisição por meio do método GET a URL <a class="reference external" href="https://sso.staging.acesso.gov.br/api/x509/info">https://sso.staging.acesso.gov.br/api/x509/info</a> enviando as seguintes informações:</p></li>
+</ol>
+<p>Parâmetros para requisição GET <a class="reference external" href="https://sso.staging.acesso.gov.br/api/x509/info">https://sso.staging.acesso.gov.br/api/x509/info</a></p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 78%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><strong>Variavél</strong></p></td>
+<td><p><strong>Descrição</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Authorization</strong></p></td>
+<td><p>palavra <strong>Bearer</strong> e o <strong>ACCESS_TOKEN</strong> da requisição POST do <a class="reference external" href="https://sso.staging.acesso.gov.br/token">https://sso.staging.acesso.gov.br/token</a></p></td>
+</tr>
+</tbody>
+</table>
+<ol class="arabic simple" start="3">
+<li><p>O resultado em formato JSON é tipo de certificado da autenticação, conforme o exemplo abaixo:</p></li>
+</ol>
+<p>Exemplo de requisição</p>
+<div class="highlight-JSON notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+  <span class="nt">&quot;provider&quot;</span><span class="p">:</span><span class="s2">&quot;(Indicará qual o provedor disponibilizará o certificado. Aparecerá para certificado em nuvem)&quot;</span><span class="p">,</span>
+  <span class="nt">&quot;amr&quot;</span><span class="p">:[</span><span class="s2">&quot;(Lista de forma de certificados autenticados. Padrão é x509)&quot;</span><span class="p">],</span>
+  <span class="nt">&quot;certificate&quot;</span><span class="p">:</span><span class="s2">&quot;(Demonstra o nome do cerfificado da autenticação)&quot;</span><span class="p">,</span>
+  <span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="s2">&quot;(Informa qual tipo de certificado utilizado para autenticação. O contéudo será &lt;device&gt; para certificados A1 e A3 e &lt;cloud&gt; para indicar certificado em núvem)&quot;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="comunicado-sobre-atualizacoes-na-api">
+<h2>Comunicado sobre Atualizações na API<a class="headerlink" href="#comunicado-sobre-atualizacoes-na-api" title="Link permanente para este título"></a></h2>
+<p>Informamos que a manutenção do conhecimento técnico sobre o funcionamento das APIs disponibilizadas pelo gov.br é de responsabilidade dos órgãos que a utilizam.</p>
+<p>Todas as alterações, melhorias ou atualizações na estrutura, nos parâmetros ou nos fluxos das APIs são devidamente registradas e documentadas neste Roteiro de Integração do Login Único.</p>
+<p>Dessa forma, é imprescindível que os órgãos usuários acompanhem regularmente o Roteiro de Integração do Login Único, a fim de garantir a conformidade de suas integrações e evitar impactos nos sistemas que consomem as APIs.</p>
+<p>A ausência de acompanhamento das atualizações poderá resultar em falhas de integração ou descontinuidade no serviço, não sendo o gov.br responsável por eventuais prejuízos decorrentes da não observância das instruções técnicas atualizadas.</p>
+</section>
+<section id="resultados-esperados-ou-erros-do-acesso-ao-servicos-do-login-unico">
+<h2>Resultados Esperados ou Erros do Acesso ao Serviços do Login Único<a class="headerlink" href="#resultados-esperados-ou-erros-do-acesso-ao-servicos-do-login-unico" title="Link permanente para este título"></a></h2>
+<p>Os acessos aos serviços do Login Único ocorrem por meio de chamadas de URLs e as respostas são códigos presentes conforme padrão do protocolo http por meio do retorno JSON, conforme exemplo:</p>
+<div class="highlight-JSON notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+      <span class="nt">&quot;error&quot;</span><span class="p">:</span> <span class="s2">&quot;(Código HTTP do erro)&quot;</span><span class="p">,</span>
+      <span class="nt">&quot;erro_description&quot;</span><span class="p">:</span> <span class="s2">&quot;(Descrição detalhada do erro ocorrido. )&quot;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="termo-de-uso-e-aviso-de-privacidade">
+<h1>Termo de Uso e Aviso de Privacidade.<a class="headerlink" href="#termo-de-uso-e-aviso-de-privacidade" title="Link permanente para este título"></a></h1>
+<blockquote>
+<div><p>O órgão fica ciente que, ao integrar os serviços de identidade digital, como o Login Único, Prova de Vida e Assinatura Eletrônica, fica responsável pelo tratamento dos dados dos usuários em conformidade com a LGPD (Lei 13.709/2018). Isso inclui:</p>
+</div></blockquote>
+<ul class="simple">
+<li><p>Controlar o uso dos dados recebidos (ex.: nome, e-mail) e garantir sua correta gestão;</p></li>
+<li><p>Elaborar um Aviso de Privacidade transparente;</p></li>
+<li><p>Fornecer informações claras aos usuários e manter canais para solicitações de privacidade.</p></li>
+</ul>
+<p>Sugestão: Guia para elaboração do Aviso de Privacidade: <a class="reference external" href="https://www.gov.br/governodigital/pt-br/privacidade-e-seguranca/framework-guias-e-modelos">https://www.gov.br/governodigital/pt-br/privacidade-e-seguranca/framework-guias-e-modelos</a></p>
+</section>
+<section id="integracoes-de-portais-de-servico">
+<h1>Integrações de portais de serviço<a class="headerlink" href="#integracoes-de-portais-de-servico" title="Link permanente para este título"></a></h1>
+<p>As informações sobre a disponibilização de novos serviços nos portais já integrados devem ser enviadas à Secretaria de Governo Digital pelo órgão gestor responsável pela respectiva integração.</p>
+<p><strong>Regras para o envio:</strong></p>
+<ul class="simple">
+<li><p>Acesse o <a class="reference external" href="https://www.gov.br/governodigital/pt-br/estrategias-e-governanca-digital/transformacao-digital/servico-de-pos-integracao-aos-produtos-do-ecossistema-da-identidade-digital-gov.br">Portal do Serviço de Pós-Integração aos Produtos do Ecossistema da Identidade Digital GOV.BR</a>  e clique no botão <strong>«Iniciar»</strong>.</p></li>
+<li><p>Na aba <strong>«Dados da Solicitação»</strong> do seu protocolo, selecione o tipo de solicitação <strong>«Atualização das integrações dos portais de serviço»</strong> e preencha os campos necessários.</p></li>
+<li><p>As informações devem ser enviadas <strong>mensalmente até o dia 05 de cada mês</strong>, contendo os dados referentes às integrações realizadas no mês anterior.</p></li>
+<li><p>Após o primeiro envio, os envios subsequentes devem incluir <strong>apenas as informações incrementais</strong>, ou seja, <strong>novos serviços</strong>.</p></li>
+</ul>
+<blockquote>
+<div><p>Em caso de dúvidas sobre este procedimento, utilize o canal de comunicação oficial: <a class="reference external" href="mailto:integracaoid&#37;&#52;&#48;gestao&#46;gov&#46;br">integracaoid<span>&#64;</span>gestao<span>&#46;</span>gov<span>&#46;</span>br</a>.</p>
+</div></blockquote>
+</section>
+<section id="integracoes-disponibilizadas-para-diversos-outros-orgaos-ou-entidades-publicas">
+<h1>Integrações disponibilizadas para diversos outros órgãos ou entidades públicas<a class="headerlink" href="#integracoes-disponibilizadas-para-diversos-outros-orgaos-ou-entidades-publicas" title="Link permanente para este título"></a></h1>
+<p>De acordo com o artigo 13 da Portarla SGD/MGI nº 7.076, de 2 de outubro de 2024, as informações sobre adesão às integrações disponibilizadas a diferentes órgãos ou entidades públicas devem ser enviadas á Secretaria de Governo Digital pelo órgão gestor da respectiva integração.</p>
+<p><strong>Regras para o envio:</strong></p>
+<ul class="simple">
+<li><p>Acesse o <a class="reference external" href="https://www.gov.br/governodigital/pt-br/estrategias-e-governanca-digital/transformacao-digital/servico-de-pos-integracao-aos-produtos-do-ecossistema-da-identidade-digital-gov.br">Portal do Serviço de Pós-Integração aos Produtos do Ecossistema da Identidade Digital GOV.BR</a>  e clique no botão <strong>«Iniciar»</strong>.</p></li>
+<li><p>Na aba <strong>«Dados da Solicitação»</strong> do seu protocolo, selecione o tipo de solicitação <strong>«Atualização de integrações disponibilizadas para diversos órgãos/entidades públicas»</strong> e preencha os campos necessários.</p></li>
+<li><p>As informações devem ser enviadas <strong>mensalmente até o dia 05 de cada mês</strong>, contendo os dados referentes às integrações realizadas no mês anterior.</p></li>
+<li><p>Após o primeiro envio, os envios subsequentes devem incluir <strong>apenas as informações incrementais</strong>, ou seja, <strong>novas integrações ou novas adesões</strong>.</p></li>
+</ul>
+<blockquote>
+<div><p>Em caso de dúvidas sobre este procedimento, utilize o canal de comunicação oficial: <a class="reference external" href="mailto:integracaoid&#37;&#52;&#48;gestao&#46;gov&#46;br">integracaoid<span>&#64;</span>gestao<span>&#46;</span>gov<span>&#46;</span>br</a>.</p>
+</div></blockquote>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Rodapé">
+        <a href="chavepgp.html" class="btn btn-neutral float-left" title="Administração das chaves PGP para credenciais do Login Único" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Anterior</a>
+        <a href="presenca2faautenticacao.html" class="btn btn-neutral float-right" title="Presença do Segundo Fator de Autenticação (2FA) no Login Único" accesskey="n" rel="next">Seguinte <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, gov.br.</p>
+  </div>
+
+  Compilado com <a href="https://www.sphinx-doc.org/">Sphinx</a> usando um
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">tema</a>
+    fornecido por <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
