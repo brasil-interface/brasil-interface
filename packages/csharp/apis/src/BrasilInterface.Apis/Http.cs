@@ -150,7 +150,7 @@ internal static class Http
     internal static bool ReadsBody(int status) => status is (>= 200 and < 300) or 404;
 
     /// <summary>The text of a read body: at most maxBody bytes and valid UTF-8, else upstream (DEC-340, DEC-341). A byte order mark is kept: it is not JSON.</summary>
-    private static string TextOf(string fn, byte[] body, int maxBody, bool secret)
+    private static string TextOf(string fn, byte[] body, int maxBody)
     {
         if (body.Length > maxBody)
         {
@@ -161,9 +161,9 @@ internal static class Http
         {
             return StrictUtf8.GetString(body);
         }
-        catch (DecoderFallbackException e)
+        catch (DecoderFallbackException)
         {
-            throw new BrasilInterfaceApiException(ApiErrorKind.Upstream, fn, "C-ERR-2", $"{fn}: reply body is not UTF-8", inner: secret ? null : e);
+            throw new BrasilInterfaceApiException(ApiErrorKind.Upstream, fn, "C-ERR-2", $"{fn}: reply body is not UTF-8");
         }
     }
 
@@ -217,7 +217,7 @@ internal static class Http
             }
 
             byte[] body = await ReadCappedAsync(response.Content, maxBody, cancel.Token).ConfigureAwait(false);
-            return new Reply(status, TextOf(client.Fn, body, maxBody, secret));
+            return new Reply(status, TextOf(client.Fn, body, maxBody));
         }
         catch (Exception e) when (e is HttpRequestException or IOException or OperationCanceledException)
         {
