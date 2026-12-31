@@ -3,6 +3,7 @@ import { entries as bcbFocus } from "./registry/bcbFocus.js";
 import { entries as bcbPtax } from "./registry/bcbPtax.js";
 import { entries as bcbRates } from "./registry/bcbRates.js";
 import { entries as bcbSgs } from "./registry/bcbSgs.js";
+import { entries as bndes } from "./registry/bndes.js";
 import { entries as brasilApi } from "./registry/brasilApi.js";
 import { entries as camara } from "./registry/camara.js";
 import { entries as cep } from "./registry/cep.js";
@@ -24,6 +25,7 @@ export const registry: Readonly<Record<string, Entry>> = {
   ...bcbPtax,
   ...bcbRates,
   ...bcbSgs,
+  ...bndes,
   ...brasilApi,
   ...camara,
   ...cep,

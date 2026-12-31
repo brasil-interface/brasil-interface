@@ -88,6 +88,15 @@ func (q *queryReader) optStr(key, rule string) *string {
 	return &s
 }
 
+func (q *queryReader) optPage(rule string) *int64 {
+	if q.err != nil {
+		return nil
+	}
+	page, err := optPage(q.m, rule)
+	q.err = err
+	return page
+}
+
 func optEnum[T ~string](q *queryReader, key string, allowed []T) *T {
 	s := q.optStr(key, q.rule)
 	if q.err != nil || s == nil {

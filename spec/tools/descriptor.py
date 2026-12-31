@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "reference"))  # -I lea
 
 import bcb_rates
 import bcbsgs
+import bndes
 import boleto
 import brasilapi
 import camara
@@ -481,6 +482,7 @@ NETWORK: dict[str, Callable[[dict[str, Any], dict[str, Any], network.Http], obje
     "bcbPtax": ptax.answer,
     "bcbRates": bcb_rates.answer,
     "bcbSgs": bcbsgs.answer,
+    "bndes": bndes.answer,
     "brasilApi": brasilapi.answer,
     "camara": camara.answer,
     "cep": cep.answer,

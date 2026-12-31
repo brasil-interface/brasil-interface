@@ -128,6 +128,45 @@ fn a_record_takes_its_own_fields_only() -> TestResult {
 }
 
 #[test]
+fn bad_bndes_query_fields_are_refused() -> TestResult {
+    let options = Map::new();
+    for (arg, want_rule) in [
+        (json!({"query": 1}), "bndes.R1"),
+        (json!({"page": 1}), "bndes.R1"),
+        (json!({"query": "ok", "page": "x"}), "bndes.R1"),
+        (json!({"query": "ok", "extra": 1}), "C-OPT-1"),
+    ] {
+        let args = [arg];
+        let res = call::run(&Request {
+            id: "bndes.searchDatasets",
+            args: &args,
+            options: &options,
+        });
+        match res {
+            Err(Failure::Request { rule, .. }) => assert_eq!(rule, want_rule),
+            other => return Err(format!("expected Request failure, got {other:?}").into()),
+        }
+    }
+    assert_ne!(
+        refusal("bndes.searchDatasets", &[json!("nope")], &json!({}))?,
+        ""
+    );
+    for arg in [
+        json!({"query": "", "page": null}),
+        json!({"query": "", "page": 1}),
+    ] {
+        let args = [arg];
+        let res = call::run(&Request {
+            id: "bndes.searchDatasets",
+            args: &args,
+            options: &options,
+        });
+        assert!(matches!(res, Err(Failure::Library { .. })));
+    }
+    Ok(())
+}
+
+#[test]
 fn an_unknown_function_is_refused() -> TestResult {
     for id in ["", "cpf", "nope.isValid", "cpf.nope"] {
         assert_eq!(

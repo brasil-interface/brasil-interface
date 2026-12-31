@@ -14,6 +14,7 @@ defmodule BrasilInterface.Apis.ConformanceTest do
       "bcbPtax",
       "bcbRates",
       "bcbSgs",
+      "bndes",
       "brasilApi",
       "camara",
       "cep.apis",

@@ -20,6 +20,7 @@ const FILES = [
     "bcbPtax",
     "bcbRates",
     "bcbSgs",
+    "bndes",
     "brasilApi",
     "camara",
     "cep.apis",

@@ -41,6 +41,7 @@ List<Map<String, Object?>> _loadCases() {
       'bcbPtax',
       'bcbRates',
       'bcbSgs',
+      'bndes',
       'brasilApi',
       'camara',
       'cep.apis',

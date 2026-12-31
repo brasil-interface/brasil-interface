@@ -1761,6 +1761,24 @@
    "status": "read",
    "url": "https://github.com/Mcp-Brasil/mcp-brasil",
    "note": "Credited for taxaJuros v2 endpoint discovery only; no code copied."
+  },
+  {
+   "id": "bndes-ckan-api",
+   "title": "BNDES Dados Abertos CKAN v3 API",
+   "issuer": "BNDES",
+   "tier": 1,
+   "status": "read",
+   "url": "https://dadosabertos.bndes.gov.br/api/3/action/",
+   "note": "Live checked on 2026-12-30: package_search returned 47 datasets and 688 resources (1 resource had empty url, null size, null last_modified); package_show accepts slug or UUID and returns HTTP 404 JSON on unknown id."
+  },
+  {
+   "id": "mcp-brasil",
+   "title": "Mcp-Brasil/mcp-brasil (MIT)",
+   "issuer": "Mcp-Brasil",
+   "tier": 3,
+   "status": "cited",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "note": "Endpoint discovery only. No code copied; every URL and field verified live against official APIs."
   }
  ]
 }

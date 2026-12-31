@@ -1,0 +1,21 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://dadosabertos.bndes.gov.br/api/3/action/package_show?id=exemplo-erro"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=utf-8"
+      },
+      "body": {
+        "help": "https://dadosabertos.bndes.gov.br/api/3/action/help_show?name=package_show",
+        "success": false,
+        "error": {
+          "message": "Erro sintetico"
+        }
+      }
+    }
+  }
+]

@@ -23,6 +23,7 @@ SPEC_STEMS: tuple[str, ...] = (
     "bcbPtax",
     "bcbRates",
     "bcbSgs",
+    "bndes",
     "brasilApi",
     "camara",
     "cep.apis",
