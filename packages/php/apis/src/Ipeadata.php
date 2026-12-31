@@ -153,12 +153,8 @@ final class Ipeadata
         if ($value === null) {
             return null;
         }
-        if (!$value instanceof \stdClass) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
-        }
-        $fields = \get_object_vars($value);
-        $token = $fields[$numberKey] ?? null;
-        if (\count($fields) !== 1 || !\is_string($token) || \preg_match(self::DECIMAL_TOKEN, $token, $m) !== 1) {
+        $token = Http::numberText($value, $numberKey);
+        if ($token === null || \preg_match(self::DECIMAL_TOKEN, $token, $m) !== 1) {
             throw Http::upstream($fn, 'the reply has an unknown shape');
         }
         $sign = $m[1];
