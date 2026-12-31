@@ -3365,6 +3365,12 @@
      "original": "nfe-web-services.html"
     }
    ]
+  },
+  {
+   "id": "nfe-dist-dfe-wsdl-nfelib",
+   "status": "missing",
+   "reason": "Not bundled: a third-party copy, read only for the SOAPAction. Kept as a link: https://github.com/akretion/nfelib/blob/c157e4bd4396ac3a5068a41150448c6003cdc860/nfelib/nfe/wsdl/v4_0/nfedistribuicaodfe.wsdl, fetched 2026-12-30, sha256 0888ac8bdbe5f231f2ee37e2cc8afdd08a529b83ace521bab135278258ad3e0a.",
+   "checked": "2026-12-30"
   }
  ]
 }
