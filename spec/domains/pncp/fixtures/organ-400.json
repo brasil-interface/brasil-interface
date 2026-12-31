@@ -1,0 +1,22 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://pncp.gov.br/api/pncp/v1/orgaos/00000000000000"
+    },
+    "response": {
+      "status": 400,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "erros": [
+          {
+            "nomeCampo": "recuperarEnte.cnpj",
+            "mensagem": "CNPJ inválido"
+          }
+        ]
+      }
+    }
+  }
+]

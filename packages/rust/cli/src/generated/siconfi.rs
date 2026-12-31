@@ -207,7 +207,7 @@ fn call_siconfi_get_rreo(request: &Request) -> Result<Value, Failure> {
     let base_url = request.option_text("baseUrl")?;
     let timeout = request.seconds("timeout")?;
     let user_agent = request.option_text("userAgent")?;
-    let query = &siconfi_rreo_query(&request.record(0, "siconfi.R4")?)?;
+    let query = &siconfi_rreo_query(&request.record(0, "query", "siconfi.R4")?)?;
     let options = ClientOptions {
         base_url,
         timeout,
@@ -221,7 +221,7 @@ fn call_siconfi_get_rgf(request: &Request) -> Result<Value, Failure> {
     let base_url = request.option_text("baseUrl")?;
     let timeout = request.seconds("timeout")?;
     let user_agent = request.option_text("userAgent")?;
-    let query = &siconfi_rgf_query(&request.record(0, "siconfi.R5")?)?;
+    let query = &siconfi_rgf_query(&request.record(0, "query", "siconfi.R5")?)?;
     let options = ClientOptions {
         base_url,
         timeout,
@@ -235,7 +235,7 @@ fn call_siconfi_get_dca(request: &Request) -> Result<Value, Failure> {
     let base_url = request.option_text("baseUrl")?;
     let timeout = request.seconds("timeout")?;
     let user_agent = request.option_text("userAgent")?;
-    let query = &siconfi_dca_query(&request.record(0, "siconfi.R6")?)?;
+    let query = &siconfi_dca_query(&request.record(0, "query", "siconfi.R6")?)?;
     let options = ClientOptions {
         base_url,
         timeout,

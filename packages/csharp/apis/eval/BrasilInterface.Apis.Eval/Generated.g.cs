@@ -17,15 +17,21 @@ internal static class Registry
         Merge<IReadOnlyList<string>>(
             BcbFocusRegistry.DeclaredOptions,
             BcbPtaxRegistry.DeclaredOptions,
+            BcbRatesRegistry.DeclaredOptions,
             BcbSgsRegistry.DeclaredOptions,
+            BndesRegistry.DeclaredOptions,
             BrasilApiRegistry.DeclaredOptions,
             CamaraRegistry.DeclaredOptions,
             CepRegistry.DeclaredOptions,
             IbgeRegistry.DeclaredOptions,
+            IbgeSidraRegistry.DeclaredOptions,
             IpeadataRegistry.DeclaredOptions,
+            PncpRegistry.DeclaredOptions,
             SenadoRegistry.DeclaredOptions,
             SiconfiRegistry.DeclaredOptions,
-            TcuRegistry.DeclaredOptions
+            TceSpRegistry.DeclaredOptions,
+            TcuRegistry.DeclaredOptions,
+            TransferegovRegistry.DeclaredOptions
         );
 
     // The arguments of each function, in order.
@@ -33,30 +39,42 @@ internal static class Registry
         Merge<IReadOnlyList<string>>(
             BcbFocusRegistry.Params,
             BcbPtaxRegistry.Params,
+            BcbRatesRegistry.Params,
             BcbSgsRegistry.Params,
+            BndesRegistry.Params,
             BrasilApiRegistry.Params,
             CamaraRegistry.Params,
             CepRegistry.Params,
             IbgeRegistry.Params,
+            IbgeSidraRegistry.Params,
             IpeadataRegistry.Params,
+            PncpRegistry.Params,
             SenadoRegistry.Params,
             SiconfiRegistry.Params,
-            TcuRegistry.Params
+            TceSpRegistry.Params,
+            TcuRegistry.Params,
+            TransferegovRegistry.Params
         );
 
     internal static readonly IReadOnlyDictionary<string, Func<JsonElement, Task<object?>>> Calls =
         Merge<Func<JsonElement, Task<object?>>>(
             BcbFocusRegistry.Calls,
             BcbPtaxRegistry.Calls,
+            BcbRatesRegistry.Calls,
             BcbSgsRegistry.Calls,
+            BndesRegistry.Calls,
             BrasilApiRegistry.Calls,
             CamaraRegistry.Calls,
             CepRegistry.Calls,
             IbgeRegistry.Calls,
+            IbgeSidraRegistry.Calls,
             IpeadataRegistry.Calls,
+            PncpRegistry.Calls,
             SenadoRegistry.Calls,
             SiconfiRegistry.Calls,
-            TcuRegistry.Calls
+            TceSpRegistry.Calls,
+            TcuRegistry.Calls,
+            TransferegovRegistry.Calls
         );
 
     private static IReadOnlyDictionary<string, T> Merge<T>(params IReadOnlyDictionary<string, T>[] areas) =>

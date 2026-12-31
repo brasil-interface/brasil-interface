@@ -19,15 +19,21 @@ pub const SPEC_VERSION: &str = "0.1.0";
 
 pub mod bcb_focus;
 pub mod bcb_ptax;
+pub mod bcb_rates;
 pub mod bcb_sgs;
+pub mod bndes;
 pub mod brasil_api;
 pub mod camara;
 pub mod cep;
 pub mod ibge;
+pub mod ibge_sidra;
 pub mod ipeadata;
+pub mod pncp;
 pub mod senado;
 pub mod siconfi;
+pub mod tce_sp;
 pub mod tcu;
+pub mod transferegov;
 
 mod calendar;
 mod http;

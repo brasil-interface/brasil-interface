@@ -26,7 +26,9 @@ from typing import Any, TypeIs
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "reference"))  # -I leaves the script dir out
 
+import bcb_rates
 import bcbsgs
+import bndes
 import boleto
 import brasilapi
 import camara
@@ -36,14 +38,18 @@ import date
 import dfekey
 import focus
 import ibge
+import ibge_sidra
 import ipeadata
 import network
 import phone
 import pixcode
+import pncp
 import ptax
 import senado
 import siconfi
+import tce_sp
 import tcu
+import transferegov
 from norm import CAP, CASE_OFFSET, WHITE, RefError, collapse, fold, trim
 from norm import uf as norm_uf
 
@@ -478,7 +484,9 @@ TYPES: dict[str, type] = {"bool": bool, "int": int, "string": str}
 NETWORK: dict[str, Callable[[dict[str, Any], dict[str, Any], network.Http], object]] = {
     "bcbFocus": focus.answer,
     "bcbPtax": ptax.answer,
+    "bcbRates": bcb_rates.answer,
     "bcbSgs": bcbsgs.answer,
+    "bndes": bndes.answer,
     "brasilApi": brasilapi.answer,
     "camara": camara.answer,
     "cep": cep.answer,
@@ -487,6 +495,10 @@ NETWORK: dict[str, Callable[[dict[str, Any], dict[str, Any], network.Http], obje
     "senado": senado.answer,
     "siconfi": siconfi.answer,
     "tcu": tcu.answer,
+    "pncp": pncp.answer,
+    "tceSp": tce_sp.answer,
+    "ibgeSidra": ibge_sidra.answer,
+    "transferegov": transferegov.answer,
 }
 
 

@@ -14,15 +14,21 @@ final class Registry
         return [
             ...BcbFocusRegistry::calls(),
             ...BcbPtaxRegistry::calls(),
+            ...BcbRatesRegistry::calls(),
             ...BcbSgsRegistry::calls(),
+            ...BndesRegistry::calls(),
             ...BrasilApiRegistry::calls(),
             ...CamaraRegistry::calls(),
             ...CepRegistry::calls(),
             ...IbgeRegistry::calls(),
+            ...IbgeSidraRegistry::calls(),
             ...IpeadataRegistry::calls(),
+            ...PncpRegistry::calls(),
             ...SenadoRegistry::calls(),
             ...SiconfiRegistry::calls(),
+            ...TceSpRegistry::calls(),
             ...TcuRegistry::calls(),
+            ...TransferegovRegistry::calls(),
         ];
     }
 
@@ -32,15 +38,21 @@ final class Registry
         return [
             ...BcbFocusRegistry::options(),
             ...BcbPtaxRegistry::options(),
+            ...BcbRatesRegistry::options(),
             ...BcbSgsRegistry::options(),
+            ...BndesRegistry::options(),
             ...BrasilApiRegistry::options(),
             ...CamaraRegistry::options(),
             ...CepRegistry::options(),
             ...IbgeRegistry::options(),
+            ...IbgeSidraRegistry::options(),
             ...IpeadataRegistry::options(),
+            ...PncpRegistry::options(),
             ...SenadoRegistry::options(),
             ...SiconfiRegistry::options(),
+            ...TceSpRegistry::options(),
             ...TcuRegistry::options(),
+            ...TransferegovRegistry::options(),
         ];
     }
 
@@ -67,15 +79,21 @@ final class Registry
         $areas = [
             ...BcbFocusRegistry::params(),
             ...BcbPtaxRegistry::params(),
+            ...BcbRatesRegistry::params(),
             ...BcbSgsRegistry::params(),
+            ...BndesRegistry::params(),
             ...BrasilApiRegistry::params(),
             ...CamaraRegistry::params(),
             ...CepRegistry::params(),
             ...IbgeRegistry::params(),
+            ...IbgeSidraRegistry::params(),
             ...IpeadataRegistry::params(),
+            ...PncpRegistry::params(),
             ...SenadoRegistry::params(),
             ...SiconfiRegistry::params(),
+            ...TceSpRegistry::params(),
             ...TcuRegistry::params(),
+            ...TransferegovRegistry::params(),
         ];
 
         return $areas[$fn] ?? throw new \LogicException("unknown function: {$fn}");

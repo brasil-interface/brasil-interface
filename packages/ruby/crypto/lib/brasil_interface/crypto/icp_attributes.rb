@@ -100,7 +100,7 @@ module BrasilInterface
         cert.extensions.each { |e| OpenSSL::ASN1.decode(e.value_der) if SIGNING_EXTENSIONS.include?(e.oid) }
         (ext_value(cert, "basicConstraints") || "").include?("CA:TRUE") ||
           (ext_value(cert, "extendedKeyUsage") || "").include?("TLS Web Server Authentication")
-      rescue OpenSSL::ASN1::ASN1Error, SystemStackError
+      rescue StandardError, SystemStackError # also ArgumentError and OpenSSLError, for a bad date or number
         true
       end
 

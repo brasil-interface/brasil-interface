@@ -103,7 +103,7 @@ pub(super) fn call(op: &str, request: &Request) -> Result<Value, Failure> {
 }
 
 fn call_pix_payment_build_refund(request: &Request) -> Result<Value, Failure> {
-    let fields = &pix_payment_refund_input(&request.record(0, "pixPayment.R1")?)?;
+    let fields = &pix_payment_refund_input(&request.record(0, "fields", "pixPayment.R1")?)?;
     let result = pix_payment::build_refund(fields)?;
     Ok(Value::from(result))
 }

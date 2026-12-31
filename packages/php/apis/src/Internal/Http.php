@@ -188,7 +188,14 @@ final class Http
         if (!$keepNumbers) {
             return \json_decode($reply->body);
         }
-        $text = self::numbersAsText($reply->body, $client->numberKey);
+
+        return self::decodeKeepingNumbers($client, $reply->body);
+    }
+
+    /** Decodes JSON keeping every number as its raw text (`numbersAsText`). */
+    public static function decodeKeepingNumbers(Client $client, string $body): mixed
+    {
+        $text = self::numbersAsText($body, $client->numberKey);
         if ($text === null) {
             throw self::upstream($client->fn, 'reply body could not be read');
         }

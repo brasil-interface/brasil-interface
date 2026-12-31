@@ -50,7 +50,7 @@ Map<String, Object?> _jsonCnaeSubclass(ibge.CnaeSubclass r) => {
 final Map<String, Entry> ibgeEntries = {
   'ibge.listStates': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final result = await ibge.listStates(
       baseUrl: baseUrl,
@@ -61,7 +61,7 @@ final Map<String, Entry> ibgeEntries = {
   },
   'ibge.listRegions': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final result = await ibge.listRegions(
       baseUrl: baseUrl,
@@ -72,7 +72,7 @@ final Map<String, Entry> ibgeEntries = {
   },
   'ibge.listMunicipalities': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = readUf(a, 0);
     final result = await ibge.listMunicipalities(
@@ -85,7 +85,7 @@ final Map<String, Entry> ibgeEntries = {
   },
   'ibge.getMunicipality': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = readText(a, 0);
     final result = await ibge.getMunicipality(
@@ -98,7 +98,7 @@ final Map<String, Entry> ibgeEntries = {
   },
   'ibge.getCnae': (a, o) async {
     final baseUrl = o.read<String?>('baseUrl', null);
-    final timeout = Duration(seconds: o.read('timeout', 10));
+    final timeout = readSeconds(o, 'timeout', 10);
     final userAgent = o.read<String?>('userAgent', null);
     final arg0 = readText(a, 0);
     final result = await ibge.getCnae(

@@ -24,7 +24,7 @@ final class ConformanceTest extends TestCase
     private static array $pipes = [];
     private static string $root = '';
 
-    /** @return iterable<string, array{array<mixed>}> */
+    /** @return iterable<string, array{array<mixed>, list<mixed>}> */
     public static function cases(): iterable
     {
         $naTags = self::strings(self::decodeFile(dirname(__DIR__) . '/conformance.json')['na_tags'] ?? []);
@@ -33,14 +33,18 @@ final class ConformanceTest extends TestCase
             if (($doc['package'] ?? 'core') !== 'apis') {
                 continue;
             }
-            foreach (self::asArray($doc['cases'] ?? []) as $case) {
+            $rawDoc = json_decode((string) file_get_contents($file), false, 512, JSON_THROW_ON_ERROR);
+            $rawCases = $rawDoc instanceof \stdClass && is_array($rawDoc->cases ?? null) ? $rawDoc->cases : [];
+            foreach (self::asArray($doc['cases'] ?? []) as $index => $case) {
                 $case = self::asArray($case);
                 $expect = self::asArray($case['expect'] ?? []);
                 $tags = self::strings($case['tags'] ?? []);
                 if (array_key_exists('property', $expect) || array_intersect($tags, $naTags) !== []) {
                     continue;
                 }
-                yield basename($file) . ' ' . self::str($case['id'] ?? '') => [$case];
+                $rawCase = $rawCases[$index] ?? null;
+                $rawArgs = $rawCase instanceof \stdClass && is_array($rawCase->args ?? null) ? array_values($rawCase->args) : [];
+                yield basename($file) . ' ' . self::str($case['id'] ?? '') => [$case, $rawArgs];
             }
         }
     }
@@ -60,9 +64,12 @@ final class ConformanceTest extends TestCase
         self::assertNotEmpty(iterator_to_array(self::cases()));
     }
 
-    /** @param array<mixed> $case */
+    /**
+     * @param array<mixed> $case
+     * @param list<mixed> $args
+     */
     #[DataProvider('cases')]
-    public function testCase(array $case): void
+    public function testCase(array $case, array $args): void
     {
         $fn = self::str($case['fn'] ?? '');
         $options = self::asArray($case['options'] ?? []);
@@ -77,7 +84,7 @@ final class ConformanceTest extends TestCase
         }
 
         // Options are an object on the wire, so an empty set is {} and not the list [] (C-OPT-1).
-        $line = json_encode(['fn' => $fn, 'args' => $case['args'] ?? [], 'options' => (object) $options], JSON_THROW_ON_ERROR);
+        $line = json_encode(['fn' => $fn, 'args' => $args, 'options' => (object) $options], JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION);
         $got = self::wire(Respond::line($line));
         $expect = self::asArray($case['expect'] ?? []);
 

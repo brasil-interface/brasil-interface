@@ -3,19 +3,39 @@
 from tools.codegen import model
 
 
+def seconds_helper() -> list[str]:
+    """Return the reader of an option that is a time in seconds."""
+    return [
+        "/// Option [key], a time in seconds above 0. It is refused here, before the",
+        "/// arguments are read (C-NET-2, C-SIG-12).",
+        "Duration readSeconds(Options o, String key, int fallback) {",
+        "  final seconds = o.read(key, fallback);",
+        "  if (seconds > 0) return Duration(seconds: seconds);",
+        "  throw badArgument(o.fn, key, 'C-NET-2', '$key must be above 0');",
+        "}",
+        "",
+    ]
+
+
 def record_helpers(*, with_enum: bool = False) -> list[str]:
     """Return the readers of a record argument and its fields."""
     out = [
-        "/// A record argument of [fn]. One that is not an object breaks [rule].",
-        "Map<String, Object?> readRecord(Object? value, String fn, String rule) =>",
-        "    value is Map<String, Object?>",
+        "/// The record argument [name] of [fn]. One that is not an object breaks [rule].",
+        "Map<String, Object?> readRecord(",
+        "  Object? value,",
+        "  String fn,",
+        "  String name,",
+        "  String rule,",
+        ") => value is Map<String, Object?>",
         "    ? value",
-        "    : throw badArgument(fn, 'fields', rule, 'not an object');",
+        "    : throw badArgument(fn, name, rule, 'not an object');",
         "",
         "/// Field [key] of a record argument of [fn]. One that is not a [T] breaks",
-        "/// [rule]: missing or null when it is required, or not text.",
+        "/// [rule]: missing or null when it is required, or not text. A whole number",
+        "/// written `2.0` is an int (DEC-336).",
         "T readField<T>(Map<String, Object?> r, String key, String fn, String rule) {",
-        "  final value = r[key];",
+        "  final raw = r[key];",
+        "  final value = raw is double ? readInt(raw) : raw;",
         "  if (value is T) return value;",
         "  throw badArgument(fn, key, rule, 'bad $key');",
         "}",

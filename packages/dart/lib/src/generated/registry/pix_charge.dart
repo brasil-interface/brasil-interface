@@ -23,7 +23,7 @@ pix_charge.ImmediateChargeInput _immediateChargeInput(
   Object? value,
   String fn,
 ) {
-  final r = readRecord(value, fn, 'pixCharge.R3');
+  final r = readRecord(value, fn, 'fields', 'pixCharge.R3');
   const keys = [
     'amount',
     'expiration',
@@ -48,7 +48,7 @@ pix_charge.ImmediateChargeInput _immediateChargeInput(
 }
 
 pix_charge.DueChargeInput _dueChargeInput(Object? value, String fn) {
-  final r = readRecord(value, fn, 'pixCharge.R3');
+  final r = readRecord(value, fn, 'fields', 'pixCharge.R3');
   const keys = [
     'amount',
     'discountDate',

@@ -1,0 +1,21 @@
+[
+  {
+    "id": "sped.checkStructure",
+    "domain": "sped",
+    "op": "checkStructure",
+    "family": "payroll",
+    "kind": "convert",
+    "package": "core",
+    "inBrazilianUtils": false,
+    "status": "ship",
+    "hold": null,
+    "partialHolds": [],
+    "doc": "written",
+    "provenance": "consensus",
+    "sourceStatus": "cited",
+    "sources": [
+      "ato-cotepe-icms-44-2018"
+    ],
+    "note": "DEC-702: Offline pre-submission structural checker for pipe-delimited SPED EFD files; sends nothing."
+  }
+]

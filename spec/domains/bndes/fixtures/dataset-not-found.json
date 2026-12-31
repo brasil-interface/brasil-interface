@@ -1,0 +1,22 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://dadosabertos.bndes.gov.br/api/3/action/package_show?id=nao-existe-sintetico"
+    },
+    "response": {
+      "status": 404,
+      "headers": {
+        "content-type": "application/json;charset=utf-8"
+      },
+      "body": {
+        "help": "https://dadosabertos.bndes.gov.br/api/3/action/help_show?name=package_show",
+        "error": {
+          "__type": "Not Found Error",
+          "message": "Não encontrado"
+        },
+        "success": false
+      }
+    }
+  }
+]

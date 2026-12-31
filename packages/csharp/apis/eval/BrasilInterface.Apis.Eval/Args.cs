@@ -30,7 +30,11 @@ internal static class Args
     /// </summary>
     internal static long Whole(JsonElement request, int index)
     {
-        JsonElement value = request.GetProperty("args")[index];
+        return AsWhole(request.GetProperty("args")[index]);
+    }
+
+    private static long AsWhole(JsonElement value)
+    {
         if (value.ValueKind != JsonValueKind.Number)
         {
             return -1;
@@ -65,11 +69,20 @@ internal static class Args
     private static readonly JsonSerializerOptions RecordJson = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false), new WholeNumber() },
     };
 
-    /// <summary>Reads a record argument by spec field name, rejecting undeclared keys (C-OPT-1).</summary>
-    internal static T? Record<T>(JsonElement request, int index, string rule)
+    /// <summary>An integer field of a record, read as an integer argument is: <c>2.0</c> is 2 (DEC-336).</summary>
+    private sealed class WholeNumber : JsonConverter<long>
+    {
+        public override long Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+            AsWhole(JsonElement.ParseValue(ref reader));
+
+        public override void Write(Utf8JsonWriter writer, long value, JsonSerializerOptions options) => writer.WriteNumberValue(value);
+    }
+
+    /// <summary>Reads a record argument by spec field name, rejecting undeclared keys (C-OPT-1). A wrong field is `rule`, or its own of `fieldRules`.</summary>
+    internal static T? Record<T>(JsonElement request, int index, string rule, params (string Field, string Rule)[] fieldRules)
         where T : class
     {
         string fn = Function(request);
@@ -84,20 +97,7 @@ internal static class Args
             throw BrasilInterfaceApiException.BadArgument(fn, "query", rule, "query must be an object");
         }
 
-        System.Reflection.PropertyInfo[] props = typeof(T).GetProperties();
-        var allowed = new HashSet<string>(props.Length);
-        foreach (System.Reflection.PropertyInfo p in props)
-        {
-            allowed.Add(JsonNamingPolicy.CamelCase.ConvertName(p.Name));
-        }
-
-        foreach (JsonProperty property in value.EnumerateObject())
-        {
-            if (!allowed.Contains(property.Name))
-            {
-                throw BrasilInterfaceApiException.BadArgument(fn, property.Name, "C-OPT-1", $"unknown field {property.Name}");
-            }
-        }
+        CheckKeys(fn, value, typeof(T), rule);
 
         try
         {
@@ -105,8 +105,37 @@ internal static class Args
         }
         catch (JsonException ex)
         {
-            string field = ex.Path is { Length: > 2 } path && path.StartsWith("$.", StringComparison.Ordinal) ? path[2..] : "query";
-            throw BrasilInterfaceApiException.BadArgument(fn, field, rule, ex.Message);
+            string field = ex.Path is { Length: > 2 } path ? path[(path.LastIndexOf('.') + 1)..] : "query";
+            string? own = Array.Find(fieldRules, x => x.Field == field).Rule;
+            throw BrasilInterfaceApiException.BadArgument(fn, field, own ?? rule, ex.Message);
+        }
+    }
+
+    /// <summary>Refuses a key the record does not declare (C-OPT-1), in it and in each record of its list fields.</summary>
+    private static void CheckKeys(string fn, JsonElement value, Type record, string rule)
+    {
+        var fields = record.GetProperties().ToDictionary(p => JsonNamingPolicy.CamelCase.ConvertName(p.Name), p => p.PropertyType);
+        foreach (JsonProperty property in value.EnumerateObject())
+        {
+            if (!fields.TryGetValue(property.Name, out Type? type))
+            {
+                throw BrasilInterfaceApiException.BadArgument(fn, property.Name, "C-OPT-1", $"unknown field {property.Name}");
+            }
+
+            if (property.Value.ValueKind != JsonValueKind.Array || !type.IsGenericType || type.GetGenericTypeDefinition() != typeof(IReadOnlyList<>))
+            {
+                continue;
+            }
+
+            foreach (JsonElement item in property.Value.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.Object)
+                {
+                    throw BrasilInterfaceApiException.BadArgument(fn, property.Name, rule, $"{property.Name} entries must be objects");
+                }
+
+                CheckKeys(fn, item, type.GetGenericArguments()[0], rule);
+            }
         }
     }
 

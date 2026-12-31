@@ -1430,6 +1430,15 @@
    "note": "Official name of SGS 11 from the BCB SGS web service: daily, unit '% a.d.'. Read 2026-12-23; the request and reply are saved as evidence."
   },
   {
+   "id": "transferegov-especiais-openapi",
+   "title": "TransfereGov Transferências Especiais OpenAPI (PostgREST 11.2.0)",
+   "issuer": "MGI",
+   "tier": 1,
+   "status": "read",
+   "url": "https://api.transferegov.gestao.gov.br/transferenciasespeciais/",
+   "note": "Official OpenAPI schema for /transferenciasespeciais/plano_acao_especial (EC 105/2019, art. 166-A). Subset saved on 2026-12-30. Endpoint discovery credited to github.com/Mcp-Brasil/mcp-brasil (MIT); no code copied."
+  },
+  {
    "id": "cte-moc-400",
    "title": "MOC CT-e 4.00, Visão Geral",
    "issuer": "ENCAT/CONFAZ",
@@ -1752,6 +1761,195 @@
    "status": "read",
    "url": "https://github.com/Mcp-Brasil/mcp-brasil",
    "note": "Reference only for endpoint discovery; no code copied. Its ORDS inidoneos URL returned 404 on 2026-12-29, so the official certidoes POST endpoint is used."
+  },
+  {
+   "id": "bcb-olinda-taxajuros-metadata",
+   "title": "Olinda taxaJuros v2 service metadata (OData $metadata)",
+   "issuer": "BCB",
+   "tier": 1,
+   "status": "read",
+   "url": "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/$metadata",
+   "note": "Entity sets TaxasJurosMensalPorMes (anoMes lowercase, 6 home-loan modalities M), TaxasJurosDiariaPorInicioPeriodo (InicioPeriodo PascalCase, uppercase Segmento), ConsultaDatas (tipoModalidade lowercase, 3748 D periods), and ParametrosConsulta. Verified live on 2026-12-30."
+  },
+  {
+   "id": "bcb-txjuros-methodology",
+   "title": "BCB Taxas de juros de operações de crédito por instituição financeira (Dados Abertos)",
+   "issuer": "BCB",
+   "tier": 1,
+   "status": "read",
+   "url": "https://dadosabertos.bcb.gov.br/dataset/taxas-de-juros-de-operacoes-de-credito",
+   "note": "Also published at https://www.bcb.gov.br/estatisticas/txjuros. States that rates are weighted arithmetic averages of effective rates on operations executed over the reference period (including taxes and fees), varying per customer by risk, guarantees, down payment, history and term; historical averages per bank, not a credit offer."
+  },
+  {
+   "id": "mcp-brasil-endpoint-discovery",
+   "title": "mcp-brasil (endpoint discovery reference, MIT)",
+   "issuer": "Mcp-Brasil",
+   "tier": 2,
+   "status": "read",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "note": "Credited for taxaJuros v2 endpoint discovery only; no code copied."
+  },
+  {
+   "id": "bndes-ckan-api",
+   "title": "BNDES Dados Abertos CKAN v3 API",
+   "issuer": "BNDES",
+   "tier": 1,
+   "status": "read",
+   "url": "https://dadosabertos.bndes.gov.br/api/3/action/",
+   "note": "Live checked on 2026-12-30: package_search returned 47 datasets and 688 resources (1 resource had empty url, null size, null last_modified); package_show accepts slug or UUID and returns HTTP 404 JSON on unknown id."
+  },
+  {
+   "id": "mcp-brasil",
+   "title": "Mcp-Brasil/mcp-brasil (MIT)",
+   "issuer": "Mcp-Brasil",
+   "tier": 3,
+   "status": "cited",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "note": "Endpoint discovery only. No code copied; every URL and field verified live against official APIs."
+  },
+  {
+   "id": "pncp-consulta-openapi",
+   "title": "PNCP Consulta API OpenAPI 3.0 specification",
+   "issuer": "PNCP",
+   "tier": 1,
+   "status": "read",
+   "url": "https://pncp.gov.br/api/consulta/v3/api-docs",
+   "note": "Official OpenAPI 3.0 spec for /v1/contratacoes/publicacao. Saved in spec/evidence/pncp-consulta-openapi.json on 2026-12-30."
+  },
+  {
+   "id": "pncp-pncp-openapi",
+   "title": "PNCP Core API OpenAPI 3.0 specification",
+   "issuer": "PNCP",
+   "tier": 1,
+   "status": "read",
+   "url": "https://pncp.gov.br/api/pncp/v3/api-docs",
+   "note": "Official OpenAPI 3.0 spec for /v1/orgaos/{cnpj}. Saved in spec/evidence/pncp-pncp-openapi.json on 2026-12-30."
+  },
+  {
+   "id": "pncp-api-live",
+   "title": "PNCP live API responses",
+   "issuer": "PNCP",
+   "tier": 1,
+   "status": "read",
+   "url": "https://pncp.gov.br/api/",
+   "note": "Verified live 2026-12-30 for /consulta/v1/contratacoes/publicacao (200 page 1, 200 last page, 204 empty/past end, 400 tamanhoPagina=5, 422 inverted dates, 404 unknown modality) and /pncp/v1/orgaos/{cnpj} (200 found, 400 invalid CNPJ, 404 not registered)."
+  },
+  {
+   "id": "mcp-brasil-pncp",
+   "title": "Mcp-Brasil/mcp-brasil (MIT) — endpoint discovery reference",
+   "issuer": "Mcp-Brasil",
+   "tier": 2,
+   "status": "cited",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "note": "Used only to discover the PNCP endpoint list. No code was copied; every URL, parameter, and JSON field was verified directly against the official PNCP OpenAPI specs and live API."
+  },
+  {
+   "id": "tce-sp-api-live",
+   "title": "TCE-SP Transparência API (live responses)",
+   "issuer": "TCE-SP",
+   "tier": 1,
+   "status": "read",
+   "url": "https://transparencia.tce.sp.gov.br/api",
+   "note": "Official TCE-SP Transparência API verified live on 2026-12-30 for /api/json/municipios (644 items, excluding São Paulo capital) and /api/json/receitas/{municipio}/{ano}/{mes} (2014, 2024, 2025, plus empty replies for sao-paulo, unknown slug, month 0/13, year 2013/2099)."
+  },
+  {
+   "id": "mcp-brasil-tce-sp",
+   "title": "Mcp-Brasil/mcp-brasil (MIT) — endpoint discovery reference",
+   "issuer": "Mcp-Brasil",
+   "tier": 2,
+   "status": "cited",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "note": "Used only to discover the TCE-SP endpoint paths. No code was copied; every URL, parameter, and JSON field was verified live against the official TCE-SP Transparência API on 2026-12-30."
+  },
+  {
+   "id": "ibge-sidra-api-live",
+   "title": "IBGE SIDRA aggregate tables API (apisidra.ibge.gov.br)",
+   "issuer": "IBGE",
+   "tier": 1,
+   "status": "read",
+   "url": "https://apisidra.ibge.gov.br/values/",
+   "note": "Verified live on 2026-12-30: tables 1612 (filtered and unfiltered), 1737, 5938, 9514 (3 classifications D4/D5/D6, filtered with c2 and c287 and unfiltered), negative decimal (-0.08), last N/first N, empty header-only response, special marks (-, .., ...), invalid table 999999 HTTP 400 plain text, and live 100,000-value limit HTTP 400 plain text."
+  },
+  {
+   "id": "ibge-normas-tabulares",
+   "title": "IBGE Normas de Apresentação Tabular (conventional symbols)",
+   "issuer": "IBGE",
+   "tier": 1,
+   "status": "read",
+   "url": "https://biblioteca.ibge.gov.br/visualizacao/livros/liv23907.pdf",
+   "note": "Read section 4.8.1, printed p. 18 (PDF p. 19) on 2026-12-30 (3rd ed., 1993). Lists '-', '..' (not applicable), '...' (not available), 'X' (omitted to avoid individualization), and rounded '0'/'-0'. Matches ibge-sidra-ajuda on those four marks; range letters A-Z (except X) are defined by ibge-sidra-ajuda."
+  },
+  {
+   "id": "ibge-sidra-ajuda",
+   "title": "IBGE SIDRA API help page — Caracteres especiais",
+   "issuer": "IBGE",
+   "tier": 1,
+   "status": "read",
+   "url": "https://apisidra.ibge.gov.br/home/ajuda",
+   "note": "Verified in browser on 2026-12-30 (section 'Caracteres especiais'): confirms '-', '..', '...', 'X' and defines 'Letra A a Z (exceto X): Significa uma faixa de valores. Varia em função da tabela (se for o caso). Ex: O nível de precisão da produção estimada de combustíveis está na faixa A (até 5%).'"
+  },
+  {
+   "id": "mcp-brasil-ibge-sidra",
+   "title": "Mcp-Brasil/mcp-brasil (MIT) — endpoint discovery reference",
+   "issuer": "Mcp-Brasil",
+   "tier": 2,
+   "status": "cited",
+   "url": "https://github.com/Mcp-Brasil/mcp-brasil",
+   "note": "Used only to discover the IBGE SIDRA endpoint. No code was copied; every URL, error body, special symbol, and value limit was verified directly against the live IBGE SIDRA API on 2026-12-30."
+  },
+  {
+   "id": "ato-cotepe-icms-44-2018",
+   "title": "Ato COTEPE/ICMS nº 44/2018 — Manual de Orientação do Leiaute da EFD-ICMS/IPI",
+   "issuer": "CONFAZ",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.confaz.fazenda.gov.br/legislacao/atos/2018/ato-cotepe-icms-44-18",
+   "note": "Enabling act fetched from CONFAZ; names Nota Técnica EFD ICMS IPI 2026.001 v1.0 and Guia Prático 3.2.5."
+  },
+  {
+   "id": "sped-guia-pratico-3-2-2",
+   "title": "Guia Prático EFD-ICMS/IPI — Versão 3.2.2 (seções de estrutura, 0000, 0990, 9900, 9990, 9999)",
+   "issuer": "RFB / SPED",
+   "tier": 1,
+   "status": "read",
+   "url": "http://sped.rfb.gov.br/arquivo/download/8112",
+   "note": "Newest Guia Prático PDF available on sped.rfb.gov.br/pasta/show/1573 (MD5 8dbecfa861114de61564d91e9709f09b); 3.2.5 (MD5 F89F107BB4B7E88C39BB0A0DCA9E5EBD) was not published there as of 2026-12-30. Text extract archived and verified for sped.R2 to R7."
+  },
+  {
+   "id": "clt-1943",
+   "title": "Consolidação das Leis do Trabalho (Decreto-Lei nº 5.452/1943, texto atualizado)",
+   "issuer": "Câmara dos Deputados",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5452-1-maio-1943-415500-normaatualizada-pe.html",
+   "note": "Compiled CLT text fetched from Câmara; arts. 64, 146, 147, 484-A and 487 verified."
+  },
+  {
+   "id": "lei-12506-2011",
+   "title": "Lei nº 12.506/2011 — Aviso prévio proporcional ao tempo de serviço",
+   "issuer": "Senado Federal",
+   "tier": 1,
+   "status": "read",
+   "url": "https://legis.senado.leg.br/norma/584362/publicacao/15760822",
+   "note": "Official text fetched from Senado; art. 1º (30 days + 3 days/year up to 90 days) verified."
+  },
+  {
+   "id": "lei-4090-1962",
+   "title": "Lei nº 4.090/1962 — Gratificação de Natal (13º salário, texto compilado)",
+   "issuer": "Senado Federal",
+   "tier": 1,
+   "status": "read",
+   "url": "https://legis.senado.leg.br/norma/545928/publicacao/34620254",
+   "note": "Compiled text fetched from Senado; art. 1º (1/12 per month, >=15 days = full month) verified."
+  },
+  {
+   "id": "lei-8036-1990",
+   "title": "Lei nº 8.036/1990 — Fundo de Garantia do Tempo de Serviço (FGTS, texto compilado)",
+   "issuer": "Senado Federal",
+   "tier": 1,
+   "status": "read",
+   "url": "https://legis.senado.leg.br/norma/549912/publicacao/34619927",
+   "note": "Compiled text fetched from Senado; arts. 15 and 18 (8%/2% deposit, 40%/20% fine) verified."
   }
  ]
 }

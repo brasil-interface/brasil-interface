@@ -1,0 +1,46 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://dadosabertos.bndes.gov.br/api/3/action/package_search?q=infraestrutura&rows=20&start=0"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=utf-8"
+      },
+      "body": {
+        "help": "https://dadosabertos.bndes.gov.br/api/3/action/help_show?name=package_search",
+        "success": true,
+        "result": {
+          "count": 25,
+          "facets": {},
+          "results": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "name": "exemplo-infraestrutura-sintetica",
+              "title": "Exemplo de Infraestrutura Sintetica",
+              "notes": "Conjunto sintetico para testes de catalogo.",
+              "url": "https://dadosabertos.bndes.gov.br/dataset/exemplo-infraestrutura-sintetica",
+              "organization": {
+                "title": "BNDES"
+              },
+              "metadata_modified": "2026-12-01T12:00:00.000000",
+              "num_resources": 2
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "name": "exemplo-sem-org",
+              "title": "Exemplo Sem Organizacao",
+              "notes": null,
+              "url": "",
+              "organization": null,
+              "metadata_modified": null,
+              "num_resources": 0
+            }
+          ]
+        }
+      }
+    }
+  }
+]

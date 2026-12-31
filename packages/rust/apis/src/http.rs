@@ -42,6 +42,7 @@ pub struct Client {
 
 /// A 2xx or 404 reply.
 pub struct Reply {
+    pub status: u16,
     pub not_found: bool,
     pub body: String,
 }
@@ -262,6 +263,7 @@ impl Client {
             )
         })?;
         Ok(Reply {
+            status,
             not_found: status == NOT_FOUND,
             body,
         })

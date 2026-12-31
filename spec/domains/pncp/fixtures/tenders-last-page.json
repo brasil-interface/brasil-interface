@@ -1,0 +1,44 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261202&codigoModalidadeContratacao=6&pagina=3&tamanhoPagina=10"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "data": [
+          {
+            "numeroControlePNCP": "11222333000181-1-000003/2026",
+            "numeroCompra": "PE-003",
+            "anoCompra": 2026,
+            "processo": "PROC-003/2026",
+            "situacaoCompraNome": "Divulgada no PNCP",
+            "orgaoEntidade": {
+              "cnpj": "11222333000181",
+              "razaoSocial": "PREFEITURA EXEMPLO"
+            },
+            "unidadeOrgao": {
+              "municipioNome": "Vila Exemplo",
+              "nomeUnidade": "SECRETARIA EXEMPLO DE SAUDE",
+              "ufSigla": "SP"
+            },
+            "modalidadeId": 6,
+            "modalidadeNome": "Pregão - Eletrônico",
+            "objetoCompra": "Aquisição de equipamentos laboratoriais.",
+            "valorTotalEstimado": 80000.00,
+            "dataPublicacaoPncp": "2026-12-02T22:10:00"
+          }
+        ],
+        "empty": false,
+        "numeroPagina": 3,
+        "paginasRestantes": 0,
+        "totalPaginas": 3,
+        "totalRegistros": 21
+      }
+    }
+  }
+]

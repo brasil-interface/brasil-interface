@@ -54,9 +54,15 @@ final class Respond
         }
     }
 
-    /** A whole float (2.0, 1e20) as the integer, held at the ends of the int range (DEC-336). Other values stay. */
+    /** A whole float (2.0, 1e20) as the integer, held at the ends of the int range (DEC-336). Other values stay, and a record or list is read the same way inside. */
     private static function whole(mixed $value): mixed
     {
+        if (\is_array($value)) {
+            return \array_map(self::whole(...), $value);
+        }
+        if ($value instanceof \stdClass) {
+            return (object) \array_map(self::whole(...), \get_object_vars($value));
+        }
         if (!\is_float($value) || \floor($value) !== $value) {
             return $value;
         }

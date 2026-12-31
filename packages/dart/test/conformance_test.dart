@@ -100,6 +100,18 @@ void main() {
   // these two run in process.
   test('an enum option outside its choices is invalid_argument', () {
     expect(
+      respond('{"fn": "termination.calculate", "args": [{"unknownKey": "x"}]}'),
+      {
+        'error': {
+          'kind': 'invalid_argument',
+          'function': 'termination.calculate',
+          'message': isNotEmpty,
+          'rule': 'C-OPT-1',
+          'field': 'unknownKey',
+        },
+      },
+    );
+    expect(
       respond(
         '{"fn": "ie.isValid", "args": ["123", "SP"], '
         '"options": {"mode": "x"}}',

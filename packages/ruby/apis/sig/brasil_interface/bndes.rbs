@@ -1,0 +1,68 @@
+# frozen_string_literal: true
+
+module BrasilInterface
+  module Bndes
+    class DatasetSearchQuery < Data
+      attr_reader query: String
+      attr_reader page: Integer?
+
+      def self.new: (query: String, ?page: Integer?) -> DatasetSearchQuery
+      def initialize: (query: String, ?page: Integer?) -> void
+    end
+
+    class DatasetSummary < Data
+      attr_reader id: String
+      attr_reader name: String
+      attr_reader title: String
+      attr_reader notes: String?
+      attr_reader link: String?
+      attr_reader organization: String?
+      attr_reader modified_at: String?
+      attr_reader resource_count: Integer
+
+      def self.new: (id: String, name: String, title: String, notes: String?, link: String?, organization: String?, modified_at: String?, resource_count: Integer) -> DatasetSummary
+    end
+
+    class DatasetPage < Data
+      attr_reader items: Array[DatasetSummary]
+      attr_reader has_more: bool
+
+      def self.new: (items: Array[DatasetSummary], has_more: bool) -> DatasetPage
+    end
+
+    class DatasetResource < Data
+      attr_reader id: String
+      attr_reader name: String
+      attr_reader format: String
+      attr_reader resource_link: String?
+      attr_reader description: String?
+      attr_reader size: Integer?
+      attr_reader last_modified: String?
+
+      def self.new: (id: String, name: String, format: String, resource_link: String?, description: String?, size: Integer?, last_modified: String?) -> DatasetResource
+    end
+
+    class Dataset < Data
+      attr_reader id: String
+      attr_reader name: String
+      attr_reader title: String
+      attr_reader notes: String?
+      attr_reader link: String?
+      attr_reader organization: String?
+      attr_reader license_title: String?
+      attr_reader modified_at: String?
+      attr_reader tags: Array[String]
+      attr_reader resources: Array[DatasetResource]
+
+      def self.new: (id: String, name: String, title: String, notes: String?, link: String?, organization: String?, license_title: String?, modified_at: String?, tags: Array[String], resources: Array[DatasetResource]) -> Dataset
+    end
+
+    BASE_URL: String
+    PAGE_SIZE: Integer
+    COUNT_MAX: Integer
+    MAX_PAGE: Integer
+
+    def self?.search_datasets: (DatasetSearchQuery query, ?base_url: String?, ?timeout: Numeric, ?user_agent: String?) -> DatasetPage
+    def self?.get_dataset: (String name, ?base_url: String?, ?timeout: Numeric, ?user_agent: String?) -> Dataset?
+  end
+end
