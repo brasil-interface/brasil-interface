@@ -116,8 +116,8 @@
     {
       "id": "payroll.R5",
       "text": {
-        "pt-BR": "O IRRF escolhe automaticamente o maior valor entre as deduções legais (INSS + dependentes × 189,59 + pensão + outras deduções) e o desconto simplificado (607,20), aplica a tabela progressiva e depois subtrai o redutor mensal da Lei nº 15.270/2025. Cada produto (base × alíquota e 0,133145 × salário bruto) é arredondado half-up em 2 casas decimais antes da subtração (DEC-700). `dependents` é um número inteiro a partir de 0 (padrão 0); caso contrário levanta `invalid_argument`.",
-        "en": "IRRF automatically chooses the larger of legal deductions (INSS + dependents × 189.59 + alimony + other deductions) and the simplified discount (607.20), applies the progressive table, and then subtracts the Lei nº 15.270/2025 monthly reduction. Each product (base × rate and 0.133145 × gross salary) is rounded half-up to 2 decimal places before the subtraction (DEC-700). `dependents` is a whole number from 0 up (default 0); otherwise `invalid_argument` is raised."
+        "pt-BR": "O IRRF escolhe automaticamente o maior valor entre as deduções legais (INSS + dependentes × 189,59 + pensão + outras deduções) e o desconto simplificado (607,20) (se forem iguais, valem as deduções legais e `usedSimplified` é `false`), aplica a tabela progressiva e depois subtrai o redutor mensal da Lei nº 15.270/2025. Cada produto (base × alíquota e 0,133145 × salário bruto) é arredondado half-up em 2 casas decimais antes da subtração (DEC-700). `dependents` é um número inteiro a partir de 0 (padrão 0); caso contrário levanta `invalid_argument`.",
+        "en": "IRRF automatically chooses the larger of legal deductions (INSS + dependents × 189.59 + alimony + other deductions) and the simplified discount (607.20) (when they are equal, the legal deductions are used and `usedSimplified` is `false`), applies the progressive table, and then subtracts the Lei nº 15.270/2025 monthly reduction. Each product (base × rate and 0.133145 × gross salary) is rounded half-up to 2 decimal places before the subtraction (DEC-700). `dependents` is a whole number from 0 up (default 0); otherwise `invalid_argument` is raised."
       },
       "provenance": "official",
       "sources": [
@@ -1328,6 +1328,35 @@
           "reduction": "179.75",
           "taxableBase": "5358.50",
           "deductionUsed": "641.50",
+          "usedSimplified": false,
+          "act": "Lei nº 15.191/2025; Lei nº 15.270/2025"
+        }
+      },
+      "rules": [
+        "payroll.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "payroll.R5"
+      }
+    },
+    {
+      "id": "payroll.calculateIrpf.0024",
+      "fn": "payroll.calculateIrpf",
+      "args": [
+        {
+          "grossSalary": "5000.00",
+          "month": "2026-06",
+          "inss": "607.20"
+        }
+      ],
+      "expect": {
+        "returns": {
+          "tax": "0.00",
+          "taxBeforeReduction": "312.89",
+          "reduction": "312.89",
+          "taxableBase": "4392.80",
+          "deductionUsed": "607.20",
           "usedSimplified": false,
           "act": "Lei nº 15.191/2025; Lei nº 15.270/2025"
         }

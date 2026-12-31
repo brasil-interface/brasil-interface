@@ -132,4 +132,9 @@ class NfeCheckTest < Minitest::Test
       assert_equal ["invalid_amount"], CHECK.check_item(item_input(**overrides))
     end
   end
+
+  def test_a_missing_record_is_a_bad_argument
+    assert_error(:invalid_argument, "nfeCheck.check", "nfeCheck.R3") { CHECK.check(nil) }
+    assert_error(:invalid_argument, "nfeCheck.checkItem", "nfeCheck.R4") { CHECK.check_item(nil) }
+  end
 end

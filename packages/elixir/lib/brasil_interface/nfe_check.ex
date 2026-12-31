@@ -136,9 +136,19 @@ defmodule BrasilInterface.NfeCheck do
     |> Enum.reverse()
   end
 
+  def check(_other), do: bad_record!("nfeCheck.check", "nfeCheck.R3", "NfeCheck.Input")
+
   @doc "Checks NCM, CFOP, CST/CSOSN, and item total (`qCom * vUnCom` vs `vProd` with R$ 0.01 tolerance per MOC 7.0 I11-10) of one NF-e item (nfeCheck.R4)."
   @spec check_item(ItemInput.t()) :: [String.t()]
   def check_item(%ItemInput{} = fields), do: Item.check(fields)
+
+  def check_item(_other),
+    do: bad_record!("nfeCheck.checkItem", "nfeCheck.R4", "NfeCheck.ItemInput")
+
+  @spec bad_record!(String.t(), String.t(), String.t()) :: no_return()
+  defp bad_record!(function, rule, type),
+    do:
+      raise(Error.bad_argument(function, "fields", rule, "#{function}: fields must be a #{type}"))
 
   defp non_negative_int?(value), do: is_integer(value) and value >= 0
 

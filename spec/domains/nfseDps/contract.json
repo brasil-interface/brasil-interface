@@ -75,8 +75,8 @@
     {
       "id": "nfseDps.R3",
       "text": {
-        "pt-BR": "`buildId` exige `municipalityCode` com 7 dígitos, `inscType` `\"1\"` (com `insc` de 11 dígitos) ou `\"2\"` (com `insc` de 14 caracteres `[0-9A-Z]{14}`), `series` de 1 a 5 dígitos (completada com zeros à esquerda para 5) e `number` de 1 a 15 dígitos (completado com zeros à esquerda para 15), devolvendo o `Id` de 45 caracteres; fora disso gera `invalid_input`",
-        "en": "`buildId` requires 7-digit `municipalityCode`, `inscType` `\"1\"` (with 11-digit `insc`) or `\"2\"` (with 14-char `[0-9A-Z]{14}` `insc`), 1–5 digit `series` (left-padded with zeros to 5), and 1–15 digit `number` (left-padded with zeros to 15), returning the 45-char `Id`; otherwise raises `invalid_input`"
+        "pt-BR": "`buildId` exige `municipalityCode` com 7 dígitos, `inscType` `\"1\"` (com `insc` de 11 dígitos) ou `\"2\"` (com `insc` de 14 caracteres `[0-9A-Z]{14}`; letras ASCII de `a` a `z` são lidas como maiúsculas), `series` de 1 a 5 dígitos (completada com zeros à esquerda para 5) e `number` de 1 a 15 dígitos (completado com zeros à esquerda para 15), devolvendo o `Id` de 45 caracteres; fora disso gera `invalid_input`",
+        "en": "`buildId` requires 7-digit `municipalityCode`, `inscType` `\"1\"` (with 11-digit `insc`) or `\"2\"` (with 14-char `[0-9A-Z]{14}` `insc`; ASCII `a` to `z` are read as upper case), 1–5 digit `series` (left-padded with zeros to 5), and 1–15 digit `number` (left-padded with zeros to 15), returning the 45-char `Id`; otherwise raises `invalid_input`"
       },
       "provenance": "official",
       "sources": [
@@ -300,6 +300,29 @@
           "kind": "invalid_input",
           "rule": "nfseDps.R3"
         }
+      },
+      "rules": [
+        "nfseDps.R3"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "nfseDps.R3"
+      }
+    },
+    {
+      "id": "nfseDps.buildId.0006",
+      "fn": "nfseDps.buildId",
+      "args": [
+        {
+          "municipalityCode": "3550308",
+          "inscType": "2",
+          "insc": "12abczde000135",
+          "series": "1",
+          "number": "1"
+        }
+      ],
+      "expect": {
+        "returns": "DPS3550308212ABCZDE00013500001000000000000001"
       },
       "rules": [
         "nfseDps.R3"

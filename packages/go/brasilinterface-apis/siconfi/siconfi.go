@@ -74,7 +74,7 @@ func powerArg(raw string) (string, error) {
 		return "", client.Refuse(fnRgf, apis.KindInvalidArgument, "power", ruleRgf, "power is over 256 code points")
 	}
 	if !utf8.ValidString(raw) {
-		return "", client.Refuse(fnRgf, apis.KindInvalidInput, "power", ruleRgf, "power is not valid text")
+		return "", client.Refuse(fnRgf, apis.KindInvalidArgument, "power", ruleRgf, "power is not valid text")
 	}
 	text := client.Trim(raw)
 	if len(text) != 1 {

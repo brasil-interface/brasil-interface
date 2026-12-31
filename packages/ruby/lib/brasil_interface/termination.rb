@@ -141,12 +141,6 @@ module BrasilInterface
       [y, 0].max
     end
 
-    def add_years_clamped(dt, years)
-      y = dt.year + years
-      max_d = Date.new(y, dt.month, -1, Date::GREGORIAN).day
-      Date.new(y, dt.month, [dt.day, max_d].min, Date::GREGORIAN)
-    end
-
     def compute_notice(ttype, notice_mode, gross, adm, term)
       notice_days = case ttype
       when "dismissal_without_cause", "mutual_agreement" then [90, 30 + 3 * completed_years(adm, term)].min
@@ -184,17 +178,14 @@ module BrasilInterface
     end
 
     def avos_vac(adm, term, eff_end)
-      end_years = completed_years(adm, eff_end)
-      extra_years = end_years - completed_years(adm, term)
-      anniv = add_years_clamped(adm, end_years)
-      months = (eff_end.year - anniv.year) * 12 + (eff_end.month - anniv.month)
-      months -= 1 if eff_end.day < anniv.day
-      total_months = anniv.month - 1 + months
-      ny = anniv.year + total_months / 12
-      nm = total_months % 12 + 1
-      nd = [anniv.day, Date.new(ny, nm, -1, Date::GREGORIAN).day].min
-      rem_days = eff_end.jd - Date.new(ny, nm, nd, Date::GREGORIAN).jd + 1
-      extra_years * 12 + months + ((rem_days >= 15) ? 1 : 0)
+      months = (eff_end.year - adm.year) * 12 + eff_end.month - adm.month
+      months -= 1 if eff_end.day < adm.day
+      total_months = adm.month - 1 + months
+      last = Date.new(adm.year + total_months / 12, total_months % 12 + 1, -1, Date::GREGORIAN)
+      # A month of service starts on the day of the admission, or on the 1st of the next month when its month lacks
+      # that day (termination.R6).
+      start = last.jd + [adm.day - last.day, 1].min
+      months + ((eff_end.jd - start + 1 >= 15) ? 1 : 0) - completed_years(adm, term) * 12
     end
 
     def compute_fgts_fine(ttype, fgts_balance)
@@ -206,7 +197,7 @@ module BrasilInterface
     end
 
     private_class_method :parse_cents, :parse_date, :check_enum, :parse_periods, :div_half_up, :format_cents,
-      :completed_years, :add_years_clamped, :compute_notice, :compute_accruals, :avos_13, :avos_vac, :compute_fgts_fine
+      :completed_years, :compute_notice, :compute_accruals, :avos_13, :avos_vac, :compute_fgts_fine
     private_constant :FN, :DECIMAL_RE, :TERMINATION_TYPES, :NOTICE_MODES
   end
 end

@@ -238,18 +238,16 @@ func monthWorkedDays(y, m int, start13, effEnd ymd) int64 {
 }
 
 func propVacationCalc(gross *big.Int, adm, term, effEnd ymd) *big.Int {
-	yrsEnd := completedYears(adm, effEnd)
-	anniv := addYearsClamped(adm, yrsEnd)
-	months := (effEnd.y-anniv.y)*12 + (effEnd.m - anniv.m)
-	if effEnd.d < anniv.d {
+	months := (effEnd.y-adm.y)*12 + effEnd.m - adm.m
+	if effEnd.d < adm.d {
 		months--
 	}
-	ny := anniv.y + (anniv.m-1+months)/12
-	nm := ((anniv.m - 1 + months) % 12) + 1
-	nd := min(anniv.d, daysInMonth(ny, nm))
-	remDays := toEpochDays(effEnd) - toEpochDays(ymd{y: ny, m: nm, d: nd}) + 1
-	avosVac := months + (yrsEnd-completedYears(adm, term))*12
-	if remDays >= 15 {
+	// A month of service starts on the day of the admission, or on the 1st of the next month when its month lacks that
+	// day (termination.R6).
+	first := ymd{y: adm.y + (adm.m-1+months)/12, m: (adm.m-1+months)%12 + 1, d: 1}
+	start := toEpochDays(first) + int64(min(adm.d-1, daysInMonth(first.y, first.m)))
+	avosVac := months - completedYears(adm, term)*12
+	if toEpochDays(effEnd)-start+1 >= 15 {
 		avosVac++
 	}
 	return divHalfUp(mulInt(gross, avosVac), 12)
@@ -339,11 +337,6 @@ func completedYears(adm, end ymd) int {
 		y--
 	}
 	return y
-}
-
-func addYearsClamped(dt ymd, years int) ymd {
-	y := dt.y + years
-	return ymd{y: y, m: dt.m, d: min(dt.d, daysInMonth(y, dt.m))}
 }
 
 func parseCents(field, value string) (*big.Int, error) {

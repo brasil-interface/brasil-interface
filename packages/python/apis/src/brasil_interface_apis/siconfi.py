@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Final, Literal, cast
 
 from brasil_interface_apis._decimal import count_of, decimal_of
-from brasil_interface_apis._text import check_text, trim, within_cap
+from brasil_interface_apis._text import trim, within_cap
 from brasil_interface_apis.errors import (
     ApiErrorKind,
     BrasilInterfaceApiError,
@@ -180,10 +180,9 @@ def _whole_arg(fn: str, field: str, rule: str, value: object, lo: int, hi: int) 
 
 def _power_arg(fn: str, value: object) -> str:
     if not isinstance(value, str):
-        raise bad_input(fn, "power", "siconfi.R5", "power must be a string")
+        raise bad_argument(fn, "power", "siconfi.R5", "power must be a string")
     if not within_cap(value):
         raise bad_argument(fn, "power", "siconfi.R5", "power is longer than 256 code points")
-    check_text(fn, "power", value)
     text = trim(value)
     if len(text) != 1 or text.upper() not in _POWERS:
         raise bad_argument(fn, "power", "siconfi.R5", "power must be E, L, J, M or D")

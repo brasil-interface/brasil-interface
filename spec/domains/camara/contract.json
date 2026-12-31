@@ -116,8 +116,8 @@
     {
       "id": "camara.R5",
       "text": {
-        "pt-BR": "`listDeputies` lê `dados` (lista) e mapeia cada item para `DeputySummary`: `id` (`id`, inteiro >= 1), `name` (`nome`), `party` (`siglaPartido`), `uf` (`siglaUf`), `legislature` (`idLegislatura`, inteiro >= 0), `photo` (`urlFoto`, texto ou none) e `email` (`email`, texto ou none). Mantém a ordem do serviço. Lista vazia dá `[]` (C-NULL-2). Chave ausente ou tipo errado gera `upstream`. Campo inteiro que chega como `-0` gera `upstream`.",
-        "en": "`listDeputies` reads `dados` (list) and maps each item to `DeputySummary`: `id` (`id`, integer >= 1), `name` (`nome`), `party` (`siglaPartido`), `uf` (`siglaUf`), `legislature` (`idLegislatura`, integer >= 0), `photo` (`urlFoto`, text or none) and `email` (`email`, text or none). Keeps service order. Empty list gives `[]` (C-NULL-2). Missing key or wrong type raises `upstream`. A whole-number field that arrives as `-0` raises `upstream`."
+        "pt-BR": "`listDeputies` lê `dados` (lista) e mapeia cada item para `DeputySummary`: `id` (`id`, inteiro >= 1), `name` (`nome`), `party` (`siglaPartido`), `uf` (`siglaUf`), `legislature` (`idLegislatura`, inteiro >= 0), `photo` (`urlFoto`, texto ou none) e `email` (`email`, texto ou none). Mantém a ordem do serviço. Lista vazia dá `[]` (C-NULL-2). Chave ausente ou tipo errado gera `upstream`. Um inteiro é lido do texto do número JSON: `144.0` vale 144; uma fração (`144.5`), um expoente, um número negativo, `-0` ou um acima de 2^53 - 1 gera `upstream` (DEC-585).",
+        "en": "`listDeputies` reads `dados` (list) and maps each item to `DeputySummary`: `id` (`id`, integer >= 1), `name` (`nome`), `party` (`siglaPartido`), `uf` (`siglaUf`), `legislature` (`idLegislatura`, integer >= 0), `photo` (`urlFoto`, text or none) and `email` (`email`, text or none). Keeps service order. Empty list gives `[]` (C-NULL-2). Missing key or wrong type raises `upstream`. An integer is read from the text of the JSON number, so `144.0` gives 144; a fraction (`144.5`), an exponent, a negative number, `-0` or one above 2^53 - 1 raises `upstream` (DEC-585)."
       },
       "provenance": "consensus",
       "sources": [
@@ -131,8 +131,8 @@
     {
       "id": "camara.R6",
       "text": {
-        "pt-BR": "`getDeputy` lê `dados` (objeto) e mapeia para `Deputy`: `id`, `name` (`ultimoStatus.nome`), `civilName` (`nomeCivil`), `party` (`ultimoStatus.siglaPartido`), `uf` (`ultimoStatus.siglaUf`), `legislature` (`ultimoStatus.idLegislatura`), `status` (`ultimoStatus.situacao`, opcional), `email` (`ultimoStatus.email`, ou `ultimoStatus.gabinete.email` quando `ultimoStatus.email` é `null` e `gabinete` é objeto; opcional), `photo` (`ultimoStatus.urlFoto`, opcional), `education` (`escolaridade`, opcional), `birthUf` (`ufNascimento`, opcional), `birthCity` (`municipioNascimento`, opcional) e `website` (`urlWebsite`, opcional). `cpf` e `dataNascimento` são omitidos (DEC-501). Chave ausente ou tipo errado gera `upstream`. Campo inteiro que chega como `-0` gera `upstream`.",
-        "en": "`getDeputy` reads `dados` (object) and maps to `Deputy`: `id`, `name` (`ultimoStatus.nome`), `civilName` (`nomeCivil`), `party` (`ultimoStatus.siglaPartido`), `uf` (`ultimoStatus.siglaUf`), `legislature` (`ultimoStatus.idLegislatura`), `status` (`ultimoStatus.situacao`, optional), `email` (`ultimoStatus.email`, or `ultimoStatus.gabinete.email` when `ultimoStatus.email` is `null` and `gabinete` is an object; optional), `photo` (`ultimoStatus.urlFoto`, optional), `education` (`escolaridade`, optional), `birthUf` (`ufNascimento`, optional), `birthCity` (`municipioNascimento`, optional) and `website` (`urlWebsite`, optional). `cpf` and `dataNascimento` are omitted (DEC-501). Missing key or wrong type raises `upstream`. A whole-number field that arrives as `-0` raises `upstream`."
+        "pt-BR": "`getDeputy` lê `dados` (objeto) e mapeia para `Deputy`: `id`, `name` (`ultimoStatus.nome`), `civilName` (`nomeCivil`), `party` (`ultimoStatus.siglaPartido`), `uf` (`ultimoStatus.siglaUf`), `legislature` (`ultimoStatus.idLegislatura`), `status` (`ultimoStatus.situacao`, opcional), `email` (`ultimoStatus.email`, ou `ultimoStatus.gabinete.email` quando `ultimoStatus.email` é `null` e `gabinete` é objeto; opcional; quando `ultimoStatus.email` é texto, `gabinete` ainda precisa ser objeto ou `null`, e o seu `email` não é lido), `photo` (`ultimoStatus.urlFoto`, opcional), `education` (`escolaridade`, opcional), `birthUf` (`ufNascimento`, opcional), `birthCity` (`municipioNascimento`, opcional) e `website` (`urlWebsite`, opcional). `cpf` e `dataNascimento` são omitidos (DEC-501). Chave ausente ou tipo errado gera `upstream`. Um inteiro é lido do texto do número JSON: `144.0` vale 144; uma fração (`144.5`), um expoente, um número negativo, `-0` ou um acima de 2^53 - 1 gera `upstream` (DEC-585).",
+        "en": "`getDeputy` reads `dados` (object) and maps to `Deputy`: `id`, `name` (`ultimoStatus.nome`), `civilName` (`nomeCivil`), `party` (`ultimoStatus.siglaPartido`), `uf` (`ultimoStatus.siglaUf`), `legislature` (`ultimoStatus.idLegislatura`), `status` (`ultimoStatus.situacao`, optional), `email` (`ultimoStatus.email`, or `ultimoStatus.gabinete.email` when `ultimoStatus.email` is `null` and `gabinete` is an object; optional; when `ultimoStatus.email` is a text, `gabinete` must still be an object or `null`, and its `email` is not read), `photo` (`ultimoStatus.urlFoto`, optional), `education` (`escolaridade`, optional), `birthUf` (`ufNascimento`, optional), `birthCity` (`municipioNascimento`, optional) and `website` (`urlWebsite`, optional). `cpf` and `dataNascimento` are omitted (DEC-501). Missing key or wrong type raises `upstream`. An integer is read from the text of the JSON number, so `144.0` gives 144; a fraction (`144.5`), an exponent, a negative number, `-0` or one above 2^53 - 1 raises `upstream` (DEC-585)."
       },
       "provenance": "consensus",
       "sources": [
@@ -146,8 +146,8 @@
     {
       "id": "camara.R7",
       "text": {
-        "pt-BR": "`listBills` devolve `BillPage`: `items` (de `dados`, lista de `BillSummary`, mantendo a ordem do serviço; lista vazia dá `[]`, C-NULL-2) e `hasMore` (`true` se `links` contiver objeto com `rel == \"next\"`, senão `false`; não busca as próximas páginas). `BillSummary` tem `id` (>= 1), `billType` (`siglaTipo`), `typeCode` (`codTipo`, >= 0), `number` (`numero`, >= 0), `year` (`ano`, >= 0), `summary` (`ementa`) e `presentedAt` (`dataApresentacao`, opcional). `getBill` lê `dados` (objeto) e mapeia os mesmos campos mais `typeDescription` (`descricaoTipo`, opcional), `detailedSummary` (`ementaDetalhada`, opcional), `keywords` (`keywords`, opcional), `status` (`statusProposicao.descricaoSituacao` se `statusProposicao` for objeto, senão none), `statusBody` (`statusProposicao.siglaOrgao` se `statusProposicao` for objeto, senão none) e `fullText` (`urlInteiroTeor`, opcional). Chave ausente ou tipo errado (inclusive `links` ou `rel`) gera `upstream`. Campo inteiro que chega como `-0` gera `upstream`.",
-        "en": "`listBills` returns `BillPage`: `items` (from `dados`, list of `BillSummary`, keeping service order; empty list gives `[]`, C-NULL-2) and `hasMore` (`true` if `links` contains an object with `rel == \"next\"`, else `false`; does not auto-fetch subsequent pages). `BillSummary` has `id` (>= 1), `billType` (`siglaTipo`), `typeCode` (`codTipo`, >= 0), `number` (`numero`, >= 0), `year` (`ano`, >= 0), `summary` (`ementa`) and `presentedAt` (`dataApresentacao`, optional). `getBill` reads `dados` (object) and maps the same fields plus `typeDescription` (`descricaoTipo`, optional), `detailedSummary` (`ementaDetalhada`, optional), `keywords` (`keywords`, optional), `status` (`statusProposicao.descricaoSituacao` if `statusProposicao` is an object, else none), `statusBody` (`statusProposicao.siglaOrgao` if `statusProposicao` is an object, else none) and `fullText` (`urlInteiroTeor`, optional). Missing key or wrong type (including `links` or `rel`) raises `upstream`. A whole-number field that arrives as `-0` raises `upstream`."
+        "pt-BR": "`listBills` devolve `BillPage`: `items` (de `dados`, lista de `BillSummary`, mantendo a ordem do serviço; lista vazia dá `[]`, C-NULL-2) e `hasMore` (`true` se `links` contiver objeto com `rel == \"next\"`, senão `false`; não busca as próximas páginas). `BillSummary` tem `id` (>= 1), `billType` (`siglaTipo`), `typeCode` (`codTipo`, >= 0), `number` (`numero`, >= 0), `year` (`ano`, >= 0), `summary` (`ementa`) e `presentedAt` (`dataApresentacao`, opcional). `getBill` lê `dados` (objeto) e mapeia os mesmos campos mais `typeDescription` (`descricaoTipo`, opcional), `detailedSummary` (`ementaDetalhada`, opcional), `keywords` (`keywords`, opcional), `status` (`statusProposicao.descricaoSituacao` se `statusProposicao` for objeto, senão none), `statusBody` (`statusProposicao.siglaOrgao` se `statusProposicao` for objeto, senão none) e `fullText` (`urlInteiroTeor`, opcional). Chave ausente ou tipo errado (inclusive `links` ou `rel`) gera `upstream`. Um inteiro é lido do texto do número JSON: `144.0` vale 144; uma fração (`144.5`), um expoente, um número negativo, `-0` ou um acima de 2^53 - 1 gera `upstream` (DEC-585).",
+        "en": "`listBills` returns `BillPage`: `items` (from `dados`, list of `BillSummary`, keeping service order; empty list gives `[]`, C-NULL-2) and `hasMore` (`true` if `links` contains an object with `rel == \"next\"`, else `false`; does not auto-fetch subsequent pages). `BillSummary` has `id` (>= 1), `billType` (`siglaTipo`), `typeCode` (`codTipo`, >= 0), `number` (`numero`, >= 0), `year` (`ano`, >= 0), `summary` (`ementa`) and `presentedAt` (`dataApresentacao`, optional). `getBill` reads `dados` (object) and maps the same fields plus `typeDescription` (`descricaoTipo`, optional), `detailedSummary` (`ementaDetalhada`, optional), `keywords` (`keywords`, optional), `status` (`statusProposicao.descricaoSituacao` if `statusProposicao` is an object, else none), `statusBody` (`statusProposicao.siglaOrgao` if `statusProposicao` is an object, else none) and `fullText` (`urlInteiroTeor`, optional). Missing key or wrong type (including `links` or `rel`) raises `upstream`. An integer is read from the text of the JSON number, so `144.0` gives 144; a fraction (`144.5`), an exponent, a negative number, `-0` or one above 2^53 - 1 raises `upstream` (DEC-585)."
       },
       "provenance": "consensus",
       "sources": [
@@ -785,6 +785,38 @@
       ]
     },
     {
+      "id": "camara.listDeputies.0007",
+      "fn": "camara.listDeputies",
+      "args": [
+        "RR"
+      ],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "id": 220538,
+            "name": "Albuquerque",
+            "party": "REPUBLICANOS",
+            "uf": "RR",
+            "legislature": 57,
+            "photo": "https://www.camara.leg.br/internet/deputado/bandep/220538.jpg",
+            "email": "dep.albuquerque@camara.leg.br"
+          }
+        ]
+      },
+      "rules": [
+        "camara.R5"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "camara.R5"
+      },
+      "fixture": "deputies-whole-decimals-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
       "id": "camara.getDeputy.0001",
       "fn": "camara.getDeputy",
       "args": [
@@ -950,6 +982,153 @@
         "rule": "camara.R6"
       },
       "fixture": "negative-zero-deputy-legislature-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "camara.getDeputy.0007",
+      "fn": "camara.getDeputy",
+      "args": [
+        204554
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "id": 204554,
+          "name": "Abílio Santana",
+          "civilName": "JOSE ABILIO SILVA DE SANTANA",
+          "party": "PSC",
+          "uf": "BA",
+          "legislature": 56,
+          "status": "Fim de Mandato",
+          "email": null,
+          "photo": "https://www.camara.leg.br/internet/deputado/bandep/204554.jpg",
+          "education": "Superior Incompleto",
+          "birthUf": "BA",
+          "birthCity": "Salvador",
+          "website": null
+        }
+      },
+      "rules": [
+        "camara.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "camara.R6"
+      },
+      "fixture": "deputy-whole-decimals-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "camara.getDeputy.0008",
+      "fn": "camara.getDeputy",
+      "args": [
+        204554
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "camara.R6"
+      },
+      "fixture": "deputy-exponent-legislature-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "camara.getDeputy.0009",
+      "fn": "camara.getDeputy",
+      "args": [
+        204554
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "camara.R6"
+      },
+      "fixture": "deputy-number-cabinet-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "camara.getDeputy.0010",
+      "fn": "camara.getDeputy",
+      "args": [
+        204554
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "id": 204554,
+          "name": "Abílio Santana",
+          "civilName": "JOSE ABILIO SILVA DE SANTANA",
+          "party": "PSC",
+          "uf": "BA",
+          "legislature": 56,
+          "status": "Fim de Mandato",
+          "email": "nome@example.com",
+          "photo": "https://www.camara.leg.br/internet/deputado/bandep/204554.jpg",
+          "education": "Superior Incompleto",
+          "birthUf": "BA",
+          "birthCity": "Salvador",
+          "website": null
+        }
+      },
+      "rules": [
+        "camara.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "camara.R6"
+      },
+      "fixture": "deputy-empty-cabinet-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "camara.getDeputy.0011",
+      "fn": "camara.getDeputy",
+      "args": [
+        204554
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "camara.R6"
+      },
+      "fixture": "deputy-empty-cabinet-no-email-synthetic",
       "tags": [
         "network"
       ]
@@ -1742,6 +1921,117 @@
         "rule": "camara.R7"
       },
       "fixture": "negative-zero-bill-year-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "camara.getBill.0005",
+      "fn": "camara.getBill",
+      "args": [
+        2196833
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "id": 2196833,
+          "billType": "PEC",
+          "typeCode": 136,
+          "number": 9007199254740991,
+          "year": 2019,
+          "summary": "Altera o Sistema Tributário Nacional e dá outras providências.\r\n\r\nNOVA EMENTA: Altera o Sistema Tributário Nacional.",
+          "presentedAt": "2019-04-03T21:31",
+          "typeDescription": "Proposta de Emenda à Constituição",
+          "detailedSummary": "",
+          "keywords": "Constituição Federal (1988), alteração, Sistema Tributário Nacional, criação, Imposto sobre bens e serviços (IBS), Imposto único, Unificação, Imposto sobre Produtos Industrializados (IPI), Programa de Integração Social (PIS),  Imposto sobre Operações relativas à Circulação de Mercadorias e sobre Prestações de Serviços de Transporte Interestadual e Intermunicipal e de Comunicação (ICMS), Imposto sobre Serviços de Qualquer Natureza (ISS), Contribuição para Financiamento da Seguridade Social (Cofins), diretrizes. _Reforma tributária, tributação.",
+          "status": "Transformado em Norma Jurídica",
+          "statusBody": "MESA",
+          "fullText": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1728369"
+        }
+      },
+      "rules": [
+        "camara.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "camara.R7"
+      },
+      "fixture": "bill-whole-decimals-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "camara.getBill.0006",
+      "fn": "camara.getBill",
+      "args": [
+        2196833
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "camara.R7"
+      },
+      "fixture": "bill-fraction-id-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "camara.getBill.0007",
+      "fn": "camara.getBill",
+      "args": [
+        2196833
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "camara.R7"
+      },
+      "fixture": "bill-exponent-year-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "camara.getBill.0008",
+      "fn": "camara.getBill",
+      "args": [
+        2196833
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "camara.R7"
+      },
+      "fixture": "bill-number-above-limit-synthetic",
       "tags": [
         "network"
       ]
@@ -2814,6 +3104,70 @@
         "rule": "camara.R7"
       },
       "fixture": "leading-zero-number-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "camara.listBills.0018",
+      "fn": "camara.listBills",
+      "args": [
+        "PEC",
+        2023,
+        1
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "items": [
+            {
+              "id": 2350490,
+              "billType": "PEC",
+              "typeCode": 136,
+              "number": 2,
+              "year": 2023,
+              "summary": "Dá nova redação ao art. 6º da Constituição Federal, ao inserir a CULTURA no rol de nossos direitos sociais.",
+              "presentedAt": "2023-03-08T12:25"
+            }
+          ],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "camara.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "camara.R7"
+      },
+      "fixture": "bills-whole-decimals-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "camara.listBills.0019",
+      "fn": "camara.listBills",
+      "args": [
+        "PEC",
+        2023,
+        1
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "camara.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "camara.R7"
+      },
+      "fixture": "bills-negative-code-synthetic",
       "tags": [
         "network"
       ]

@@ -185,7 +185,7 @@ func TestGetRgfOptionsAndErrors(t *testing.T) {
 	})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R5")
 	_, err = siconfi.GetRgf(ctx, siconfi.RgfQuery{Year: 2024, Period: 1, EntityCode: 35, Power: "\xff"})
-	wantKind(t, err, apis.KindInvalidInput, "siconfi.R5")
+	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R5")
 	_, err = siconfi.GetRgf(ctx, siconfi.RgfQuery{Year: 2024, Period: 1, EntityCode: 35, Power: "EE"})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R5")
 	_, err = siconfi.GetRgf(ctx, siconfi.RgfQuery{Year: 2024, Period: 1, EntityCode: 35, Power: "X"})

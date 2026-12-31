@@ -40,7 +40,7 @@ STATIC_PAGES = (
 
 def main() -> int:
     missing = [p for p in STATIC_PAGES if not (SITE / p).exists()]
-    for name in ("catalog.json", "stats.json", "sources.json", "cli-mcp.json"):
+    for name in ("catalog.json", "stats.json", "sources.json", "cli-mcp.json", "tables.json"):
         path = DATA / name
         if not path.exists():
             missing.append(f"src/data/generated/{name}")

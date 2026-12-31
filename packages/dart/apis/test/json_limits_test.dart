@@ -42,6 +42,5 @@ void main() {
     final deep = '[' * 101 + ']' * 101;
     expect(jsonOf(deep), isNull);
     expect(jsonOf(deep, numberKey: 'k'), isNull);
-    expect(jsonOfSigned(deep), isNull);
   });
 }

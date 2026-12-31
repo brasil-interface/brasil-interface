@@ -1,4 +1,4 @@
-import { BrasilInterfaceError } from "../errors.js";
+import { BrasilInterfaceError, badArgument } from "../errors.js";
 import { trim } from "../normalise.js";
 import * as cfop from "./cfop.js";
 import * as cnpj from "./cnpj.js";
@@ -65,12 +65,19 @@ export function expectedTotal(
   return productsTotalCents - discountCents - icmsDesonCents + additionsCents;
 }
 
+function checkRecord(fn: string, rule: string, fields: unknown): void {
+  if (fields === null || typeof fields !== "object" || Array.isArray(fields)) {
+    throw badArgument(fn, "fields", rule, "fields must be an object");
+  }
+}
+
 /**
  * Checks access key, issuer/recipient documents, and MOC 7.0 W16-10 total over already-read NF-e fields (`nfeCheck.R3`).
  * Does not apply the three official W16-10 exceptions (direct billing of new vehicles, imports with CFOP 3xxx,
  * NT 2013/005 for `vICMSDeson`) or NT 2025.002's `W60` (`vNFTot` with IBS/CBS/IS).
  */
 export function check(fields: NfeCheckInput): string[] {
+  checkRecord("nfeCheck.check", "nfeCheck.R3", fields);
   const {
     accessKey,
     issuerCnpj,
@@ -154,6 +161,7 @@ function roundHalfEvenDiv(numerator: bigint, denom: bigint): bigint {
  * Checks NCM, CFOP, CST/CSOSN, and item total (`qCom * vUnCom` vs `vProd` with R$ 0.01 tolerance per MOC 7.0 I11-10) of one NF-e item (`nfeCheck.R4`).
  */
 export function checkItem(fields: NfeCheckItemInput): string[] {
+  checkRecord("nfeCheck.checkItem", "nfeCheck.R4", fields);
   const { ncmCode, cfopCode, taxSituation, quantity, unitPrice, itemTotalCents } = fields;
   const issues: string[] = [];
   if (!ncm.isValid(ncmCode)) {
