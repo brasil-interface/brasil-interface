@@ -7,7 +7,7 @@ from typing import Final
 
 from brasil_interface import cfop, cnpj, cpf, csosn, cst, ncm, nfe_key
 from brasil_interface._normalise import trim
-from brasil_interface.errors import BrasilInterfaceError, ErrorKind
+from brasil_interface.errors import BrasilInterfaceError, ErrorKind, bad_argument
 
 __all__ = [
     "NfeCheckInput",
@@ -79,6 +79,11 @@ def expected_total(
     return products_total_cents - discount_cents - icms_deson_cents + additions_cents
 
 
+def _require_record(fields: object, record: type, function: str, rule: str) -> None:
+    if not isinstance(fields, record):
+        raise bad_argument(function, "fields", rule, f"fields must be an {record.__name__}")
+
+
 def check(fields: NfeCheckInput) -> list[str]:
     """Check access key, documents, and MOC 7.0 W16-10 total over NF-e fields (nfeCheck.R3).
 
@@ -86,6 +91,7 @@ def check(fields: NfeCheckInput) -> list[str]:
     imports with CFOP 3xxx, NT 2013/005 for `vICMSDeson`) or NT 2025.002's `W60` (`vNFTot`
     with IBS/CBS/IS).
     """
+    _require_record(fields, NfeCheckInput, "nfeCheck.check", "nfeCheck.R3")
     issues: list[str] = []
     key_valid = nfe_key.is_valid(fields.access_key)
     if not key_valid:
@@ -149,6 +155,7 @@ def _round_half_even_div(numerator: int, denom: int) -> int:
 
 def check_item(fields: NfeCheckItemInput) -> list[str]:
     """Check NCM, CFOP, CST/CSOSN, and item total (`qCom * vUnCom`, I11-10) (nfeCheck.R4)."""
+    _require_record(fields, NfeCheckItemInput, "nfeCheck.checkItem", "nfeCheck.R4")
     issues: list[str] = []
     if not ncm.is_valid(fields.ncm_code):
         issues.append("invalid_ncm")

@@ -58,6 +58,11 @@ public static class Ie
     public static bool IsValid(string? value, string? uf, IsValidOptions? options)
     {
         options ??= new IsValidOptions();
+        if (!Enum.IsDefined(options.Mode))
+        {
+            throw BrasilInterfaceException.BadArgument("ie.isValid", "mode", "C-OPT-2", "mode must be Permissive or Strict");
+        }
+
         RequireSupported("ie.isValid", uf);
         return Canonical(value) is { } s && CheckDigitsOk(s);
     }

@@ -170,6 +170,14 @@ public class CnpjTests
 public class IeTests
 {
     [Fact]
+    public void AModeThatIsNotAModeIsABadArgument()
+    {
+        BrasilInterfaceException e = Assert.Throws<BrasilInterfaceException>(
+            () => Ie.IsValid("110042490114", "SP", new Ie.IsValidOptions { Mode = (Mode)99 }));
+        Assert.Equal((ErrorKind.InvalidArgument, "ie.isValid", "mode", "C-OPT-2"), (e.Kind, e.Function, e.Field, e.Rule));
+    }
+
+    [Fact]
     public void FormatNamesTheShapeRuleOfSaoPaulo() =>
         Assert.Equal("ie.R2", Assert.Throws<BrasilInterfaceException>(() => Ie.Format("1234", "SP")).Rule);
 

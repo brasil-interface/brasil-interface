@@ -43,6 +43,23 @@ void main() {
         ),
       ),
     );
+    await expectLater(
+      siconfi.getRgf(
+        const siconfi.RgfQuery(
+          year: 2024,
+          period: 1,
+          entityCode: 35,
+          power: '\uD800',
+        ),
+      ),
+      throwsA(
+        isA<BrasilInterfaceApiException>().having(
+          (e) => (e.kind, e.rule),
+          'kind and rule',
+          (ErrorKind.invalidArgument, 'siconfi.R5'),
+        ),
+      ),
+    );
     final nonObj = await serve(body: '[]');
     await expectLater(
       siconfi.listEntities(baseUrl: nonObj.url.toString()),

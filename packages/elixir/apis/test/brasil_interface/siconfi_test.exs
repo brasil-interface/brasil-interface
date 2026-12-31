@@ -67,7 +67,7 @@ defmodule BrasilInterface.SiconfiTest do
                power: String.duplicate("E", 257)
              })
 
-    assert {:error, %Error{kind: :invalid_input, rule: "siconfi.R5"}} =
+    assert {:error, %Error{kind: :invalid_argument, rule: "siconfi.R5"}} =
              Siconfi.get_rgf(%RgfQuery{
                year: 2024,
                period: 1,

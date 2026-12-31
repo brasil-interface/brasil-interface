@@ -51,6 +51,8 @@ module BrasilInterface
     # Does not apply the three official W16-10 exceptions (direct billing of new vehicles, imports with CFOP 3xxx,
     # NT 2013/005 for vICMSDeson) or NT 2025.002's W60 (vNFTot with IBS/CBS/IS).
     def check(fields)
+      raise Error.bad_argument("nfeCheck.check", "fields", "nfeCheck.R3", "fields must be an NfeCheckInput") unless fields.is_a?(NfeCheckInput)
+
       access_key = fields.access_key
       issuer_cnpj = fields.issuer_cnpj
       recipient_document = fields.recipient_document
@@ -95,6 +97,8 @@ module BrasilInterface
 
     # Check NCM, CFOP, CST/CSOSN, and item total (qCom * vUnCom vs vProd with R$ 0.01 tolerance per MOC 7.0 I11-10) of one NF-e item (nfeCheck.R4).
     def check_item(fields)
+      raise Error.bad_argument("nfeCheck.checkItem", "fields", "nfeCheck.R4", "fields must be an NfeCheckItemInput") unless fields.is_a?(NfeCheckItemInput)
+
       ncm_code = fields.ncm_code
       cfop_code = fields.cfop_code
       tax_situation = fields.tax_situation
