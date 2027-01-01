@@ -44,7 +44,7 @@ public class ClientTests
         using var script = new Script(Script.Reply(200, "[]"), Script.Reply(200, "[]"));
         await Ibge.ListRegionsAsync(null, script.Http);
         await Ibge.ListRegionsAsync(new ClientOptions { UserAgent = "tool/1.2" }, script.Http);
-        Assert.Equal("brasil-interface/1.1.0,tool/1.2", string.Join(",", script.Agents));
+        Assert.Equal("brasil-interface/1.2.0,tool/1.2", string.Join(",", script.Agents));
     }
 
     [Fact]

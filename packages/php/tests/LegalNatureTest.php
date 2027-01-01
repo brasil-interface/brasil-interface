@@ -6,6 +6,8 @@ namespace BrasilInterface\Tests;
 
 use BrasilInterface\BrasilInterfaceException;
 use BrasilInterface\ErrorKind;
+use BrasilInterface\Generated\LegalNatureData;
+use BrasilInterface\Internal\Random;
 use BrasilInterface\LegalNature;
 use BrasilInterface\LegalNatureInfo;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -160,6 +162,19 @@ final class LegalNatureTest extends TestCase
         self::assertSame('legalNature.listByCategory', $e->function);
         self::assertSame('legalNature.R10', $e->rule);
         self::assertSame('category', $e->field);
+    }
+
+    public function testGenerateDrawsFromTheFirstToTheLastCode(): void
+    {
+        $codes = \array_column(LegalNatureData::LEGAL_NATURE, 0);
+        try {
+            Random::$source = static fn(int $min, int $max): int => $min;
+            self::assertSame($codes[0], LegalNature::generate());
+            Random::$source = static fn(int $min, int $max): int => $max;
+            self::assertSame($codes[\count($codes) - 1], LegalNature::generate());
+        } finally {
+            RandomScript::reset();
+        }
     }
 
     private function raised(\Closure $call): BrasilInterfaceException

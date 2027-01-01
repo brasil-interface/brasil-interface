@@ -25,7 +25,7 @@ import (
 const (
 	defaultTimeout = 10 * time.Second
 	longestTimeout = 365 * 24 * time.Hour // the HTTP client adds the timeout to a clock; a longer one overflows
-	userAgent      = "brasil-interface/1.1.0"
+	userAgent      = "brasil-interface/1.2.0"
 	maxBody        = 32 << 20  // bytes of a 2xx or 404 body, after any gzip the HTTP library undoes (DEC-340)
 	maxWait        = 1<<31 - 1 // seconds: the largest Retry-After wait (DEC-343)
 )

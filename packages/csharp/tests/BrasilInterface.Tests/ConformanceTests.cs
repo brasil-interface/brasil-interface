@@ -65,11 +65,20 @@ public class ConformanceTests
             string message = reply["message"]?.GetValue<string>() ?? "";
             Assert.StartsWith($"{fn}: ", message, StringComparison.Ordinal);
             Assert.True(message.Length > fn.Length + 2, $"{id}: no text after the function name");
-            Assert.True(reply["rule"] is not null, $"{id}: no rule");
+            Assert.Equal(error.GetProperty("rule").GetString(), reply["rule"]?.GetValue<string>());
             Assert.True(reply.ContainsKey("field"), $"{id}: no field");
-            if (kind == "invalid_argument")
+            if (error.TryGetProperty("field", out JsonElement field))
             {
-                Assert.Matches(@"\A[a-z][A-Za-z0-9]*\z", reply["field"]?.GetValue<string>() ?? "");
+                Assert.Equal(field.GetString(), reply["field"]?.GetValue<string>());
+            }
+
+            // The error names an argument or a field, or the unknown key the case passes, which can be any text (C-ERR-4).
+            string name = reply["field"]?.GetValue<string>() ?? "";
+            bool passed = c.GetProperty("args").EnumerateArray()
+                .Any(arg => arg.ValueKind == JsonValueKind.Object && arg.TryGetProperty(name, out _));
+            if ((kind == "invalid_argument" || reply["field"] is not null) && !passed)
+            {
+                Assert.Matches(@"\A[a-z][A-Za-z0-9]*\z", name);
             }
         }
         else if (expect.TryGetProperty("matches", out JsonElement matches))

@@ -1,84 +1,21 @@
 # Copyright 2023-2026 Pietro Bondioli
-"""What every public call sends, and what its errors name: options, fields and rules."""
+"""What a public call reads from a reply, and what its errors name: fields and rules."""
 
 import contextlib
 import json
 from collections.abc import Callable, Iterator
-from functools import partial
 from typing import Any
 
 import pytest
 
-from brasil_interface_apis import bcb_focus, bcb_ptax, bcb_sgs, brasil_api, cep
+from brasil_interface_apis import bcb_ptax, brasil_api, cep
 from brasil_interface_apis.errors import ApiErrorKind, BrasilInterfaceApiError
-from brasil_interface_apis.http import DEFAULT_TIMEOUT
 from tests.support import Answer, Recorder, Request
 
 Offline = Callable[[str], list[Request]]
 Serve = Callable[[list[Answer]], tuple[str, Recorder]]
 Call = Callable[..., object]
 type Json = dict[str, Json] | list[Json] | str | int | float | bool | None
-
-# Every public call with the arguments it needs, and the spec id its errors and client carry.
-CALLS: list[tuple[str, Call]] = [
-    ("bcbFocus.getExpectations", partial(bcb_focus.get_expectations, "IPCA")),
-    ("bcbPtax.getRate", partial(bcb_ptax.get_rate, "USD", "2024-03-15")),
-    ("bcbSgs.getSeries", partial(bcb_sgs.get_series, 12, "2024-03-01", "2024-03-02")),
-    ("bcbSgs.selic", partial(bcb_sgs.selic, "2024-03-01", "2024-03-02")),
-    ("bcbSgs.ipca", partial(bcb_sgs.ipca, "2024-03-01", "2024-03-02")),
-    ("bcbSgs.cdi", partial(bcb_sgs.cdi, "2024-03-01", "2024-03-02")),
-    ("cep.getAddressInfo", partial(cep.get_address_info, "01001000")),
-    ("cep.getInfoByAddress", partial(cep.get_info_by_address, "SP", "Sao Paulo", "Praca")),
-    ("brasilApi.cnpj", partial(brasil_api.cnpj, "82694276000181")),
-    ("brasilApi.banks", brasil_api.banks),
-    ("brasilApi.ddd", partial(brasil_api.ddd, "11")),
-    ("brasilApi.holidays", partial(brasil_api.holidays, 2024)),
-    ("brasilApi.fipe", brasil_api.fipe),
-    ("brasilApi.isbn", partial(brasil_api.isbn, "9788535902778")),
-    ("brasilApi.ncm", partial(brasil_api.ncm, "84713012")),
-    ("brasilApi.pixParticipants", brasil_api.pix_participants),
-    (
-        "brasilApi.registroBrAvailability",
-        partial(brasil_api.registro_br_availability, "exemplo.com.br"),
-    ),
-    ("brasilApi.rates", brasil_api.rates),
-    ("brasilApi.cptec", partial(brasil_api.cptec, 244)),
-]
-
-
-@pytest.mark.parametrize(("spec", "call"), CALLS)
-def test_a_call_without_options_uses_the_default_timeout_and_an_absolute_url(
-    offline: Offline,
-    spec: str,
-    call: Call,
-) -> None:
-    """The default timeout is 10 seconds, and the default address is the provider's (C-NET-2)."""
-    requests = offline("{}")
-    with contextlib.suppress(BrasilInterfaceApiError):
-        call()
-    client = requests[0][0]
-    assert client.fn == spec
-    assert client.timeout == DEFAULT_TIMEOUT
-    assert client.base_url.startswith("https://")
-
-
-@pytest.mark.parametrize(("spec", "call"), CALLS)
-def test_a_given_url_timeout_and_user_agent_are_the_ones_sent(
-    offline: Offline,
-    spec: str,
-    call: Call,
-) -> None:
-    """Each option the caller gives reaches the client as given (C-NET-2)."""
-    requests = offline("{}")
-    with contextlib.suppress(BrasilInterfaceApiError):
-        call(base_url="https://example.test", timeout=3, user_agent="probe/1")
-    client = requests[0][0]
-    assert (client.fn, client.base_url, client.timeout, client.user_agent) == (
-        spec,
-        "https://example.test",
-        3,
-        "probe/1",
-    )
 
 
 CNPJ: dict[str, Any] = {

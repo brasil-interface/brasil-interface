@@ -1883,6 +1883,36 @@
       "tags": [
         "unknown-option"
       ]
+    },
+    {
+      "id": "freight.calculate.0059",
+      "fn": "freight.calculate",
+      "args": [
+        {
+          "date": "2026-10-15",
+          "table": "A",
+          "cargo": "granel_solido",
+          "axles": 7,
+          "distanceKm": "300",
+          "1": "x"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-1"
+        }
+      },
+      "tags": [
+        "unknown-option"
+      ],
+      "rules": [
+        "freight.R1"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "freight.R1"
+      }
     }
   ]
 }

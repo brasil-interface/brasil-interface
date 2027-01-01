@@ -498,6 +498,64 @@
    ]
   },
   {
+   "id": "cest.get.0013",
+   "fn": "cest.get",
+   "args": [
+    "13.005.00"
+   ],
+   "expect": {
+    "returns": {
+     "cest": "1300500",
+     "segment": "Medicamentos de uso humano e outros produtos farmacêuticos para uso humano ou veterinário",
+     "items": [
+      {
+       "annex": "XIV",
+       "item": "5.0",
+       "ncm": [
+        "3006.60.00"
+       ],
+       "description": "Preparações químicas contraceptivas de referência, à base de hormônios, de outros produtos da posição 29.37 ou de espermicidas"
+      }
+     ]
+    }
+   },
+   "rules": [
+    "cest.R1",
+    "cest.R2",
+    "cest.R3",
+    "cest.R4",
+    "cest.R6",
+    "cest.R9"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "conv-icms-142-2018",
+    "locator": "Anexo XIV, item 5.0, redação do Convênio ICMS 166/26"
+   }
+  },
+  {
+   "id": "cest.get.0014",
+   "fn": "cest.get",
+   "args": [
+    "13.005.01"
+   ],
+   "expect": {
+    "returns": null
+   },
+   "rules": [
+    "cest.R1",
+    "cest.R2",
+    "cest.R3",
+    "cest.R4",
+    "cest.R6"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "conv-icms-142-2018",
+    "locator": "Anexo XIV, item 5.1, fora do anexo desde 01.01.2027 pelo Convênio ICMS 166/26"
+   }
+  },
+  {
    "id": "cest.isValid.0001",
    "fn": "cest.isValid",
    "args": [
@@ -762,6 +820,46 @@
    "source": {
     "kind": "convention",
     "rule": "C-NORM-8"
+   }
+  },
+  {
+   "id": "cest.isValid.0015",
+   "fn": "cest.isValid",
+   "args": [
+    "13.005.00"
+   ],
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "cest.R1",
+    "cest.R2",
+    "cest.R3",
+    "cest.R4",
+    "cest.R5"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "conv-icms-142-2018",
+    "locator": "Anexo XIV, item 5.0, redação do Convênio ICMS 166/26"
+   }
+  },
+  {
+   "id": "cest.isValid.0016",
+   "fn": "cest.isValid",
+   "args": [
+    "13.005.01"
+   ],
+   "expect": {
+    "returns": false
+   },
+   "rules": [
+    "cest.R5"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "conv-icms-142-2018",
+    "locator": "Anexo XIV, item 5.1, fora do anexo desde 01.01.2027 pelo Convênio ICMS 166/26"
    }
   },
   {
