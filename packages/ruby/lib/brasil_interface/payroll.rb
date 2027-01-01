@@ -263,9 +263,8 @@ module BrasilInterface
       if gross <= table.reduction_zero_up_to
         [tax_before_reduction, table.reduction_max].min
       elsif gross <= table.reduction_fade_up_to
-        num = table.reduction_intercept * table.reduction_slope_den - gross * table.reduction_slope_num
-        raw_reduction = [div_half_up(num, table.reduction_slope_den), 0].max
-        [tax_before_reduction, raw_reduction].min
+        slope = div_half_up(gross * table.reduction_slope_num, table.reduction_slope_den)
+        [tax_before_reduction, table.reduction_intercept - slope].min
       else
         0
       end

@@ -118,7 +118,7 @@ module BrasilInterface
 
     def power_arg(fn, value)
       raise ApiError.bad_argument(fn, "power", "siconfi.R5", "power is over 256 code points") unless Apis::Text.within_cap?(value)
-      raise ApiError.new(:invalid_input, fn, "siconfi.R5", "#{fn}: power is not valid text", field: "power") if Apis::Http.text(value).nil?
+      raise ApiError.bad_argument(fn, "power", "siconfi.R5", "power is not valid text") if Apis::Http.text(value).nil?
 
       text = Apis::Text.trimmed(value).upcase(:ascii)
       raise ApiError.bad_argument(fn, "power", "siconfi.R5", "power must be E, L, J, M or D") unless POWERS.include?(text)

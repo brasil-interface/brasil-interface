@@ -11,7 +11,7 @@ from typing import Any, NotRequired, TypedDict, cast
 
 from tools.codegen import model, names
 from tools.codegen.langs._docs_cli_mcp import build_cli_mcp
-from tools.codegen.langs._docs_snippets import LANG_SPECS, SEPARATOR, SnippetCtx, build_examples, build_snippets
+from tools.codegen.langs._docs_snippets import LANG_SPECS, SEPARATOR, Snippet, build_examples, build_snippets
 
 
 class LangNaming(TypedDict):
@@ -260,6 +260,21 @@ def rule_anchor(rule_id: str) -> str:
     return rule_id.lower().replace(".", "-")
 
 
+def function_snippets(d: model.Domain, fn: model.Function, all_cases: list[model.Case]) -> list[Snippet]:
+    """Return the example of a function in each language."""
+    return build_snippets(
+        d,
+        fn,
+        all_cases,
+        {
+            "naming": cast("dict[str, Any]", NAMING),
+            "call_name_fn": call_name,
+            "ns_fn": namespace,
+            "cli_cmd": fill(CLI_COMMAND, fn.domain, fn.op),
+        },
+    )
+
+
 def _build_function_data(d: model.Domain, fn: model.Function, all_cases: list[model.Case]) -> dict[str, Any]:
     """Serialize one function's full metadata, snippets, rules, and examples for catalog.json."""
     raw = d.contract["functions"][fn.op]
@@ -302,13 +317,6 @@ def _build_function_data(d: model.Domain, fn: model.Function, all_cases: list[mo
         }
         for lang, label, _ in LANG_SPECS
     ]
-    cli_cmd = fill(CLI_COMMAND, fn.domain, fn.op)
-    ctx: SnippetCtx = {
-        "naming": cast("dict[str, Any]", NAMING),
-        "call_name_fn": call_name,
-        "ns_fn": namespace,
-        "cli_cmd": cli_cmd,
-    }
     return {
         "id": fn.id,
         "domain": fn.domain,
@@ -316,7 +324,6 @@ def _build_function_data(d: model.Domain, fn: model.Function, all_cases: list[mo
         "slug": f"{fn.domain.lower()}/{fn.op.lower()}",
         "kind": fn.kind,
         "package": d.package,
-        "unsupportedLanguages": fn.unsupported_languages,
         "provenance": fn.provenance,
         "mcpTool": fn.mcp_tool,
         "canFail": fn.can_fail,
@@ -330,7 +337,7 @@ def _build_function_data(d: model.Domain, fn: model.Function, all_cases: list[mo
         "provenanceSources": prov_sources,
         "rules": rule_list,
         "signatures": sigs,
-        "snippets": build_snippets(d, fn, all_cases, ctx),
+        "snippets": function_snippets(d, fn, all_cases),
         "examples": build_examples(all_cases, fn),
     }
 
@@ -355,6 +362,7 @@ def _build_catalog(domains: list[model.Domain]) -> dict[str, Any]:
                 "package": d.package,
                 "title": d.contract["title"],
                 "summary": d.contract["summary"],
+                "types": d.contract.get("types", {}),
                 "proofFile": pfile,
                 "proofUrl": f"{REPO_BLOB}/{pfile}" if pfile is not None else None,
                 "behaviourUrl": BEHAVIOUR_URL.format(d=d.id),
@@ -402,7 +410,6 @@ def _build_stats(domains: list[model.Domain]) -> dict[str, Any]:
         "functions": len(funcs),
         "coreFunctions": sum(1 for d in domains if d.package == "core" for _ in d.functions),
         "apisFunctions": sum(1 for d in domains if d.package == "apis" for _ in d.functions),
-        "cryptoFunctions": sum(1 for d in domains if d.package == "crypto" for _ in d.functions),
         "cases": total_cases,
         "sourcesTotal": len(srcs),
         "sourcesTier1": sum(1 for s in srcs if s.get("tier") == 1),

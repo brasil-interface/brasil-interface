@@ -37,7 +37,7 @@ fn canonical(value: &str) -> Option<String> {
     norm::canonical("classTrib.get", value, &SHAPE).ok()
 }
 
-/// Whether `value` is one of the 173 codes of the table, after the shape check (`classTrib.R2`).
+/// Whether `value` is one of the 182 codes of the table, after the shape check (`classTrib.R2`).
 ///
 /// Never fails: any bad value gives `false`.
 #[must_use]
@@ -46,7 +46,7 @@ pub fn is_valid(value: &str) -> bool {
 }
 
 /// The record of a code (`classTrib.R2`, `classTrib.R3`), or `None` when the value is not one of
-/// the 173 codes, malformed values included (`C-NULL-1`). Never fails.
+/// the 182 codes, malformed values included (`C-NULL-1`). Never fails.
 #[must_use]
 pub fn get(value: &str) -> Option<ClassTribInfo> {
     let code = canonical(value)?;

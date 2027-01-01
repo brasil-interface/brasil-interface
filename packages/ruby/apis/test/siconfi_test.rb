@@ -49,7 +49,7 @@ class ApisSiconfiTest < Minitest::Test
     expect_error(:invalid_argument, "siconfi.R7") { BrasilInterface::Siconfi.get_rreo(rreo(annex: "a\xED\xA0\x80")) }
     expect_error(:invalid_argument, "siconfi.R7") { BrasilInterface::Siconfi.get_rreo(rreo(annex: "   ")) }
     expect_error(:invalid_argument, "siconfi.R5") { BrasilInterface::Siconfi.get_rgf(rgf(power: "E" * 257)) }
-    expect_error(:invalid_input, "siconfi.R5") { BrasilInterface::Siconfi.get_rgf(rgf(power: "E\xED\xA0\x80")) }
+    expect_error(:invalid_argument, "siconfi.R5") { BrasilInterface::Siconfi.get_rgf(rgf(power: "E\xED\xA0\x80")) }
     expect_error(:invalid_argument, "siconfi.R5") { BrasilInterface::Siconfi.get_rgf(rgf(power: "EE")) }
     expect_error(:invalid_argument, "siconfi.R5") { BrasilInterface::Siconfi.get_rgf(rgf(period: 3, periodicity: :semestral)) }
     expect_error(:invalid_argument, "siconfi.R5") { BrasilInterface::Siconfi.get_rgf(rgf(periodicity: :bad)) }

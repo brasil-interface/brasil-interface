@@ -8,7 +8,7 @@ use BrasilInterface\Generated\ClassTribData;
 use BrasilInterface\Internal\Normalise;
 
 /**
- * cClassTrib, the tax classification of an item under IBS and CBS. `get()` reads the 173 codes of the table;
+ * cClassTrib, the tax classification of an item under IBS and CBS. `get()` reads the 182 codes of the table;
  * `isValid()` is true when `get()` finds one.
  */
 final class ClassTrib
@@ -17,7 +17,7 @@ final class ClassTrib
     private const PATTERN = '/\A[0-9]{6}\z/';
 
     /**
-     * Whether the value is one of the 173 codes of the table (classTrib.R2).
+     * Whether the value is one of the 182 codes of the table (classTrib.R2).
      */
     public static function isValid(string $value): bool
     {

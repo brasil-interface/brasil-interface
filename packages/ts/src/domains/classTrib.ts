@@ -23,12 +23,12 @@ const SHAPE: Shape = {
   rule: "classTrib.R1",
 };
 
-/** Whether the value is one of the 173 codes of the table, after R1 (R2). */
+/** Whether the value is one of the 182 codes of the table, after R1 (R2). */
 export function isValid(value: string): boolean {
   return get(value) !== null;
 }
 
-/** The record of a code, or `null` when the value is not one of the 173 codes (C-NULL-1). Never throws. */
+/** The record of a code, or `null` when the value is not one of the 182 codes (C-NULL-1). Never throws. */
 export function get(value: string): ClassTribInfo | null {
   const s = canonical(value, SHAPE);
   if (s === undefined) {

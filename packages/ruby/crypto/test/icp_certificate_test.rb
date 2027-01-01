@@ -203,4 +203,21 @@ class IcpCertificateTest < Minitest::Test
     assert_equal %w[unknown_root wrong_purpose], [unk.failure_reason, wrong.failure_reason]
     assert_raises(BrasilInterface::Crypto::Error) { BrasilInterface::Crypto::IcpCertificate.inspect_certificate("bad") }
   end
+
+  def test_refuses_an_option_that_is_not_a_list_of_texts
+    [{intermediates_pem: "one text"}, {intermediates_pem: [1]}, {roots_pem: "one text"}, {roots_pem: [1]}].each do |options|
+      error = assert_raises(BrasilInterface::Crypto::Error) do
+        BrasilInterface::Crypto::IcpCertificate.inspect_certificate("not-a-pem", **options)
+      end
+      assert_equal [:invalid_argument, "C-OPT-2"], [error.kind, error.rule]
+    end
+  end
+
+  def test_an_option_that_is_nil_is_absent
+    absent = {intermediates_pem: nil, roots_pem: nil, now: nil, purpose: nil}
+    error = assert_raises(BrasilInterface::Crypto::Error) do
+      BrasilInterface::Crypto::IcpCertificate.inspect_certificate("not-a-pem", **absent)
+    end
+    assert_equal :invalid_input, error.kind
+  end
 end

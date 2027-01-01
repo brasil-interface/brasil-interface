@@ -35,7 +35,7 @@ internal static class ClassTribClassTribData
         200012|Situação de emergência de saúde pública reconhecida pelo Poder público|200|2025-05-05|
         200013|Fornecimento de tampões higiênicos, absorventes higiênicos internos ou externos|200|2025-05-05|
         200014|Fornecimento dos produtos hortícolas, frutas e ovos (Anexo XV)|200|2025-05-05|
-        200015|Venda de automóveis de passageiros de fabricação nacional adquiridos por motoristas profissionais ou pessoas com deficiência|200|2025-05-05|
+        200015|Venda de automóveis de passageiros de fabricação nacional adquiridos por motoristas profissionais|200|2025-05-05|
         200016|Prestação de serviços de pesquisa e desenvolvimento por Instituição Científica, Tecnológica e de Inovação (ICT)|200|2025-05-05|
         200017|Operações relacionadas ao FGTS|200|2025-05-05|
         200018|Operações de resseguro e retrocessão|200|2025-05-05|
@@ -77,6 +77,9 @@ internal static class ClassTribClassTribData
         200054|Fornecimento de bem material pela cooperativa de produção agropecuária a associado não sujeito ao regime regular do IBS e da CBS|200|2026-01-01|
         200055|Fornecimento dos serviços com redução de alíquota de 60% realizado por autônomo|200|2026-01-01|
         200056|Fornecimento dos serviços com redução de alíquota de 30% realizado por autônomo|200|2026-01-01|
+        200057|Venda de automóveis de passageiros de fabricação nacional adquiridos por pessoas com deficiência física, visual ou auditiva|200|2026-01-01|
+        200058|Venda de automóveis de passageiros de fabricação nacional adquiridos por pessoas com deficiência mental severa ou profunda|200|2026-01-01|
+        200059|Venda de automóveis de passageiros de fabricação nacional adquiridos por pessoas com transtorno do espectro autista|200|2026-01-01|
         220001|Incorporação imobiliária submetida ao regime especial de tributação|220|2025-05-05|2026-01-01
         220002|Incorporação imobiliária submetida ao regime especial de tributação|220|2025-05-05|2026-01-01
         220003|Alienação de imóvel decorrente de parcelamento do solo|220|2025-05-05|2026-01-01
@@ -118,7 +121,7 @@ internal static class ClassTribClassTribData
         410027|Exportação de serviço ou de bem imaterial|410|2025-11-19|
         410028|Operações com bens imóveis realizadas por pessoas físicas não consideradas contribuintes|410|2025-11-19|
         410029|Operações acobertadas somente pelo ICMS|410|2025-11-19|
-        410030|Estorno de crédito por perecimento, deteriorização, roubo, furto ou extravio.|410|2025-11-19|
+        410030|Estorno de crédito por perecimento, deterioração, roubo, furto ou extravio.|410|2025-11-19|
         410031|Fornecimento em período anterior ao início de vigência de incidências de CBS e IBS|410|2025-11-19|
         410032|Tributos incidentes na operação que não integram a base de cálculo do IBS e da CBS|410|2026-01-01|
         410033|Operações de Fundos de Investimento Imobiliário (FII) e Fundos de Investimento nas Cadeias Produtivas do Agronegócio (Fiagro)|410|2026-01-01|
@@ -126,8 +129,11 @@ internal static class ClassTribClassTribData
         410035|Fornecimento realizado por nanoempreendedor|410|2026-01-01|
         410036|Descontos financeiros em nota fatura|410|2026-01-01|
         410037|Importação de bens materiais sem incidência de IBS e CBS|410|2026-01-01|
+        410038|Incorporação do bem ao ativo imobilizado pelo fabricante|410|2026-01-01|
+        410039|Extração de bem mineral|410|2026-01-01|
         410999|Operações não onerosas sem previsão de tributação, não especificadas anteriormente|410|2025-05-05|
         510001|Operações, sujeitas a diferimento, com energia elétrica, relativas à importação, geração, comercialização, distribuição e transmissão|510|2025-05-05|
+        510002|Operações, sujeitas a diferimento, com insumos agropecuários e aquícolas (Anexo IX) - DUIMP|510|2026-01-01|
         515001|Operações, sujeitas a diferimento, com insumos agropecuários e aquícolas (Anexo IX)|515|2025-09-30|
         550001|Exportações de bens materiais|550|2025-05-05|
         550002|Regime de Trânsito|550|2025-05-05|
@@ -158,13 +164,15 @@ internal static class ClassTribClassTribData
         550027|Regimes de Aperfeiçoamento (Drawback)|550|2026-01-01|
         550028|Regimes de Aperfeiçoamento (Admissão temporária)|550|2026-01-01|
         550029|Zona de Processamento de Exportação|550|2026-01-01|
+        550030|Regimes de Permanência Temporária para utilização econômica com pagamento proporcional|550|2026-01-01|
+        550031|Regimes de Permanência Temporária de aeronaves, seus componentes e motores, com dispensa de pagamento|550|2026-01-01|
         620001|Tributação monofásica sobre combustíveis|620|2025-05-05|
         620002|Tributação monofásica com responsabilidade pela retenção sobre combustíveis|620|2025-05-05|
         620003|Tributação monofásica com responsabilidade de retenção de tributos por terceiros|620|2025-05-05|
         620004|Tributação monofásica sobre mistura de EAC com gasolina A em percentual superior ao obrigatório|620|2025-05-05|
         620005|Tributação monofásica sobre mistura de EAC com gasolina A em percentual inferior ao obrigatório|620|2025-05-05|
         620006|Tributação monofásica sobre combustíveis cobrada anteriormente|620|2025-05-05|
-        620007|Perecimento, deteriorização, roubo, furto ou extravio no regime monofásico|620|2026-01-01|
+        620007|Perecimento, deterioração, roubo, furto ou extravio no regime monofásico|620|2026-01-01|
         800001|Fusão, cisão ou incorporação|800|2025-05-05|
         800002|Transferência de crédito do associado, inclusive as cooperativas singulares|800|2025-05-05|
         810001|Crédito presumido sobre o valor apurado nos fornecimentos a partir da ZFM|810|2025-05-05|
@@ -174,12 +182,13 @@ internal static class ClassTribClassTribData
         820001|Documento com informações de fornecimento de serviços de planos de assistência à saúde elencados no art. 234 da Lei Complementar nº214, de 2025|820|2025-05-05|
         820002|Documento com informações de fornecimento de serviços de planos de assinstência funerária|820|2025-05-05|
         820003|Documento com informações de fornecimento de serviços de planos de assistência à saúde de animais domésticos|820|2025-05-05|
-        820004|Documento com informações de prestação de serviços de consursos de prognósticos|820|2025-05-05|
+        820004|Documento com informações de prestação de serviços de concursos de prognósticos|820|2025-05-05|
         820005|Documento com informações de alienação de bens imóveis|820|2025-05-05|
         820006|Documento com informações de fornecimento de serviços de exploração de via|820|2025-09-30|
         820007|Documento com informações de fornecimento de serviços financeiros|820|2025-11-19|
         820008|Documento com informações de fornecimento de serviço continuado, mas com tributação realizada em fatura anterior|820|2025-11-19|
         820009|Fornecimentos declarados e tributados em outro documento|820|2026-01-01|
+        820010|Contranota para registro da aquisição de bens e serviços de produtor rural contribuinte|820|2026-01-01|
         830001|Documento com exclusão da BC da CBS e do IBS de energia elétrica fornecida pela distribuidora à UC|830|2025-05-05|
         """;
 }

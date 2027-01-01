@@ -288,4 +288,27 @@ defmodule BrasilInterface.Crypto.IcpCertificateTest do
                intermediates_pem: ["x" | at_the_limit]
              )
   end
+
+  test "refuses an unknown option and one of the wrong type" do
+    for {opts, rule, field} <- [
+          {[purpos: :signing], "C-OPT-1", "purpos"},
+          {[purpos: nil], "C-OPT-1", "purpos"},
+          {%{purpose: :signing}, "C-OPT-2", "options"},
+          {[intermediates_pem: "one text"], "C-OPT-2", "intermediatesPem"},
+          {[roots_pem: [1]], "C-OPT-2", "rootsPem"},
+          {[now: 20_260_601], "C-SIG-10", "now"}
+        ] do
+      assert {:error, %{kind: :invalid_argument, rule: ^rule, field: ^field}} =
+               IcpCertificate.inspect_certificate("not-a-pem", opts)
+    end
+  end
+
+  test "an option that is nil is absent" do
+    absent = [intermediates_pem: nil, roots_pem: nil, now: nil, purpose: nil]
+
+    for opts <- [nil, absent] do
+      assert {:error, %{kind: :invalid_input}} =
+               IcpCertificate.inspect_certificate("not-a-pem", opts)
+    end
+  end
 end

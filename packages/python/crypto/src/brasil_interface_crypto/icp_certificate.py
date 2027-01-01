@@ -119,9 +119,10 @@ def inspect_certificate(
     intermediates_pem: list[str] | None = None,
     roots_pem: list[str] | None = None,
     now: str | None = None,
-    purpose: str = "any",
+    purpose: str | None = "any",
 ) -> IcpCertificateInfo:
     """Inspect a PEM X.509 certificate and verify its ICP-Brasil chain offline."""
+    purpose = "any" if purpose is None else purpose
     if purpose not in VALID_PURPOSES:
         raise BrasilInterfaceCryptoError(
             CryptoErrorKind.INVALID_ARGUMENT,
@@ -132,6 +133,8 @@ def inspect_certificate(
         )
 
     check_time = _parse_now(now)
+    _check_texts("intermediatesPem", intermediates_pem)
+    _check_texts("rootsPem", roots_pem)
     pems = intermediates_pem or []
     if len(pems) > MAX_INTERMEDIATES or sum(map(len, pems)) > MAX_INTERMEDIATES_CHARS:
         raise BrasilInterfaceCryptoError(
@@ -149,6 +152,21 @@ def inspect_certificate(
         chain_valid=reason is None,
         status="invalid" if reason else "chain_ok_revocation_unchecked",
         failure_reason=reason,
+    )
+
+
+def _check_texts(field: str, value: object) -> None:
+    """Refuse a single text, or anything else that is not a list of texts (C-OPT-2)."""
+    if value is None or (
+        isinstance(value, (list, tuple)) and all(isinstance(text, str) for text in value)
+    ):
+        return
+    raise BrasilInterfaceCryptoError(
+        CryptoErrorKind.INVALID_ARGUMENT,
+        "icpCertificate.inspect",
+        f"{field} must be a list of PEM texts",
+        "C-OPT-2",
+        field=field,
     )
 
 

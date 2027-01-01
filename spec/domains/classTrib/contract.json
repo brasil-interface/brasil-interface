@@ -9,8 +9,8 @@
     "en": "cClassTrib"
   },
   "summary": {
-    "pt-BR": "cClassTrib: 6 dígitos, dos quais os três primeiros são o código CST. 173 códigos do portal SVRS.",
-    "en": "cClassTrib: 6 digits, the first three of which are the CST code. 173 codes from the SVRS portal."
+    "pt-BR": "cClassTrib: 6 dígitos, dos quais os três primeiros são o código CST. 182 códigos do portal SVRS.",
+    "en": "cClassTrib: 6 digits, the first three of which are the CST code. 182 codes from the SVRS portal."
   },
   "normalisation": {
     "separators": [
@@ -50,7 +50,7 @@
       "sources": [
         {
           "id": "svrs-cclasstrib",
-          "locator": "lista de cClassTrib (173 códigos) e lista de CST (18)",
+          "locator": "lista de cClassTrib (182 códigos) e lista de CST (18)",
           "status": "read"
         }
       ]
@@ -58,14 +58,14 @@
     {
       "id": "classTrib.R2",
       "text": {
-        "pt-BR": "Um valor é válido quando, depois de R1, é um dos 173 códigos da lista do portal SVRS (DEC-128)",
-        "en": "A value is valid when, after R1, it is one of the 173 codes on the SVRS list (DEC-128)"
+        "pt-BR": "Um valor é válido quando, depois de R1, é um dos 182 códigos da lista do portal SVRS (DEC-128)",
+        "en": "A value is valid when, after R1, it is one of the 182 codes on the SVRS list (DEC-128)"
       },
       "provenance": "consensus",
       "sources": [
         {
           "id": "svrs-cclasstrib",
-          "locator": "lista de cClassTrib (173 códigos)",
+          "locator": "lista de cClassTrib (182 códigos)",
           "status": "read"
         }
       ]
@@ -84,8 +84,8 @@
     "get": {
       "kind": "lookup",
       "summary": {
-        "pt-BR": "Registro do código cClassTrib: código, descrição como impressa, CST e vigência (`validFrom`, `validUntil`). `none` se o valor não é um dos 173 códigos.",
-        "en": "cClassTrib record: code, description as printed, CST, and validity (`validFrom`, `validUntil`). `none` if the value is not one of the 173 codes."
+        "pt-BR": "Registro do código cClassTrib: código, descrição como impressa, CST e vigência (`validFrom`, `validUntil`). `none` se o valor não é um dos 182 códigos.",
+        "en": "cClassTrib record: code, description as printed, CST, and validity (`validFrom`, `validUntil`). `none` if the value is not one of the 182 codes."
       },
       "params": [
         {
@@ -117,8 +117,8 @@
     "isValid": {
       "kind": "predicate",
       "summary": {
-        "pt-BR": "Diz se o valor é um dos 173 códigos cClassTrib.",
-        "en": "Tells whether the value is one of the 173 cClassTrib codes."
+        "pt-BR": "Diz se o valor é um dos 182 códigos cClassTrib.",
+        "en": "Tells whether the value is one of the 182 cClassTrib codes."
       },
       "params": [
         {
@@ -925,6 +925,75 @@
         "kind": "official",
         "id": "svrs-cclasstrib",
         "locator": "cClassTrib list, 220001 (ended 2026-01-01, still valid by C-SIG-11)"
+      }
+    },
+    {
+      "id": "classTrib.get.0014",
+      "fn": "classTrib.get",
+      "args": [
+        "200015"
+      ],
+      "expect": {
+        "returns": {
+          "code": "200015",
+          "description": "Venda de automóveis de passageiros de fabricação nacional adquiridos por motoristas profissionais",
+          "cst": "200",
+          "validFrom": "2025-05-05",
+          "validUntil": null
+        }
+      },
+      "rules": [
+        "classTrib.R1",
+        "classTrib.R3"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "svrs-cclasstrib",
+        "locator": "cClassTrib list, 200015"
+      }
+    },
+    {
+      "id": "classTrib.get.0015",
+      "fn": "classTrib.get",
+      "args": [
+        "200057"
+      ],
+      "expect": {
+        "returns": {
+          "code": "200057",
+          "description": "Venda de automóveis de passageiros de fabricação nacional adquiridos por pessoas com deficiência física, visual ou auditiva",
+          "cst": "200",
+          "validFrom": "2026-01-01",
+          "validUntil": null
+        }
+      },
+      "rules": [
+        "classTrib.R1",
+        "classTrib.R3"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "svrs-cclasstrib",
+        "locator": "cClassTrib list, 200057"
+      }
+    },
+    {
+      "id": "classTrib.isValid.0031",
+      "fn": "classTrib.isValid",
+      "args": [
+        "820010"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "classTrib.R1",
+        "classTrib.R2"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "svrs-cclasstrib",
+        "locator": "cClassTrib list, 820010"
       }
     }
   ]

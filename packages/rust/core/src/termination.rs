@@ -117,12 +117,6 @@ const fn completed_years(adm: Ymd, end: Ymd) -> i64 {
     y
 }
 
-const fn add_years_clamped(dt: Ymd, years: i64) -> Ymd {
-    let y = dt.y + years;
-    let max_d = days_in_month(y, dt.m);
-    ymd(y, dt.m, if dt.d > max_d { max_d } else { dt.d })
-}
-
 fn parse_cents(field: &'static str, value: &str) -> Result<u128, Error> {
     let err = || bad_arg(field, "termination.R1", "invalid decimal amount");
     let (int_part, frac_part) = value
@@ -189,20 +183,17 @@ fn accrued_thirteenth_and_vacation(adm: Ymd, term: Ymd, eff_end: Ymd, gross: u12
         .unwrap_or(0);
     let thirteenth = div_half_up(gross * to_u128(avos13), 12);
 
-    let (yrs_term, yrs_end) = (completed_years(adm, term), completed_years(adm, eff_end));
-    let anniv = add_years_clamped(adm, yrs_end);
-    let mut months = (eff_end.y - anniv.y) * 12 + (eff_end.m - anniv.m);
-    if eff_end.d < anniv.d {
+    let mut months = (eff_end.y - adm.y) * 12 + eff_end.m - adm.m;
+    if eff_end.d < adm.d {
         months -= 1;
     }
-    let total_months = anniv.m - 1 + months;
-    let (ny, nm) = (
-        anniv.y + total_months.div_euclid(12),
-        total_months.rem_euclid(12) + 1,
-    );
-    let anchor = ymd(ny, nm, anniv.d.min(days_in_month(ny, nm)));
-    let rem_days = to_epoch_days(eff_end) - to_epoch_days(anchor) + 1;
-    let avos_vac = months + i64::from(rem_days >= 15) + (yrs_end - yrs_term) * 12;
+    let total_months = adm.m - 1 + months;
+    let (ny, nm) = (adm.y + total_months / 12, total_months % 12 + 1);
+    // A month of service starts on the day of the admission, or on the 1st of the next month when its month lacks that
+    // day (termination.R6).
+    let start = to_epoch_days(ymd(ny, nm, 1)) + (adm.d - 1).min(days_in_month(ny, nm));
+    let rem_days = to_epoch_days(eff_end) - start + 1;
+    let avos_vac = months + i64::from(rem_days >= 15) - completed_years(adm, term) * 12;
     (thirteenth, div_half_up(gross * to_u128(avos_vac), 12))
 }
 

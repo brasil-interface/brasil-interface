@@ -36,8 +36,6 @@ defmodule BrasilInterface.Camara.Deputy do
           website: String.t() | nil
         }
 
-  @max_id 9_007_199_254_740_991
-
   @spec read(String.t(), map()) :: t()
   def read(fun, raw) do
     map = Shape.object(fun, raw)
@@ -51,12 +49,12 @@ defmodule BrasilInterface.Camara.Deputy do
         else: raw_email
 
     %__MODULE__{
-      id: req_int(fun, map, "id", 1),
+      id: Shape.whole(fun, map, "id", 1),
       name: Shape.text(fun, status, "nome"),
       civil_name: Shape.text(fun, map, "nomeCivil"),
       party: Shape.text(fun, status, "siglaPartido"),
       uf: Shape.text(fun, status, "siglaUf"),
-      legislature: req_int(fun, status, "idLegislatura", 0),
+      legislature: Shape.whole(fun, status, "idLegislatura", 0),
       status: Shape.optional_text(fun, status, "situacao"),
       email: email,
       photo: Shape.optional_text(fun, status, "urlFoto"),
@@ -65,13 +63,6 @@ defmodule BrasilInterface.Camara.Deputy do
       birth_city: Shape.optional_text(fun, map, "municipioNascimento"),
       website: Shape.optional_text(fun, map, "urlWebsite")
     }
-  end
-
-  defp req_int(fun, map, key, lo) do
-    case Map.fetch(map, key) do
-      {:ok, v} when is_integer(v) and v >= lo and v <= @max_id -> v
-      _other -> raise Shape.mismatch(fun)
-    end
   end
 
   defp opt_obj(fun, map, key) do

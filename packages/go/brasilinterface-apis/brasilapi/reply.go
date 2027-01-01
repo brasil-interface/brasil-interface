@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"regexp"
 	"strings"
+
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/strictjson"
 )
 
 // decimal is a JSON number in short decimal form: no exponent (brasilApi.R18). The raw bytes are checked, so a
@@ -105,7 +107,7 @@ func optInt(raw json.RawMessage) (*int, bool) {
 		return nil, true
 	}
 	var n int64
-	if json.Unmarshal(raw, &n) != nil || n > maxSafeInteger || n < -maxSafeInteger {
+	if strictjson.Unmarshal(raw, &n) != nil || n > maxSafeInteger || n < -maxSafeInteger {
 		return nil, false
 	}
 	v := int(n)
@@ -121,7 +123,7 @@ func optString(raw json.RawMessage) (*string, bool) {
 		return nil, true
 	}
 	var s string
-	if json.Unmarshal(raw, &s) != nil {
+	if strictjson.Unmarshal(raw, &s) != nil {
 		return nil, false
 	}
 	return &s, true

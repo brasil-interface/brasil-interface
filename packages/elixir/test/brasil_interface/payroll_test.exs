@@ -80,8 +80,8 @@ defmodule BrasilInterface.PayrollTest do
              used_simplified: false
            } = Payroll.calculate_irpf!(%IrpfInput{gross_salary: "6000.00", month: "2026-06"})
 
-    # Lei 15.270/2025 linear reduction rounds the final difference half-up (46.605 -> 46.61)
-    assert %IrpfResult{reduction: "46.61"} =
+    # Lei 15.270/2025 linear reduction rounds the product half-up (932.015 -> 932.02), then subtracts
+    assert %IrpfResult{reduction: "46.60"} =
              Payroll.calculate_irpf!(%IrpfInput{gross_salary: "7000.00", month: "2026-06"})
 
     assert %IrpfResult{

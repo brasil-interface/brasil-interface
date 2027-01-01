@@ -80,7 +80,8 @@ function parseDate(fn: string, field: string, value: unknown): Ymd {
 }
 
 function toEpochDays(dt: Ymd): number {
-  return Math.floor(Date.UTC(dt.y, dt.m - 1, dt.d) / 86400000);
+  // Date.UTC reads the years 0 to 99 as 1900 to 1999.
+  return new Date(0).setUTCFullYear(dt.y, dt.m - 1, dt.d) / 86400000;
 }
 
 function fromEpochDays(days: number): Ymd {
@@ -98,12 +99,6 @@ function completedYears(adm: Ymd, end: Ymd): number {
     y -= 1;
   }
   return Math.max(y, 0);
-}
-
-function addYearsClamped(dt: Ymd, years: number): Ymd {
-  const y = dt.y + years;
-  const maxD = daysInMonth(y, dt.m);
-  return { y, m: dt.m, d: Math.min(dt.d, maxD) };
 }
 
 function parseCents(fn: string, field: string, value: unknown): bigint {
@@ -235,17 +230,17 @@ export function calculate(fields: TerminationInput): TerminationResult {
     }
     thirteenth = divHalfUp(gross * BigInt(avos13), 12n);
 
-    const extraYears = completedYears(adm, effEnd) - completedYears(adm, term);
-    const anniv = addYearsClamped(adm, completedYears(adm, effEnd));
-    let months = (effEnd.y - anniv.y) * 12 + (effEnd.m - anniv.m);
-    if (effEnd.d < anniv.d) {
+    let months = (effEnd.y - adm.y) * 12 + effEnd.m - adm.m;
+    if (effEnd.d < adm.d) {
       months -= 1;
     }
-    const ny = anniv.y + Math.floor((anniv.m - 1 + months) / 12);
-    const nm = ((anniv.m - 1 + months) % 12) + 1;
-    const nd = Math.min(anniv.d, daysInMonth(ny, nm));
-    const remDays = toEpochDays(effEnd) - toEpochDays({ y: ny, m: nm, d: nd }) + 1;
-    const avosVac = extraYears * 12 + months + (remDays >= 15 ? 1 : 0);
+    // A month of service starts on the day of the admission, or on the 1st of the next month when its month lacks
+    // that day (termination.R6).
+    const ny = adm.y + Math.floor((adm.m - 1 + months) / 12);
+    const nm = ((adm.m - 1 + months) % 12) + 1;
+    const start = toEpochDays({ y: ny, m: nm, d: 1 }) + Math.min(adm.d - 1, daysInMonth(ny, nm));
+    const fraction = toEpochDays(effEnd) - start + 1 >= 15 ? 1 : 0;
+    const avosVac = months + fraction - completedYears(adm, term) * 12;
     propVac = divHalfUp(gross * BigInt(avosVac), 12n);
   }
 

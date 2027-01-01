@@ -3,7 +3,6 @@ package ibge
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"regexp"
 	"slices"
@@ -13,6 +12,7 @@ import (
 
 	apis "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/client"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/strictjson"
 )
 
 const baseURL = "https://servicodados.ibge.gov.br"
@@ -70,12 +70,12 @@ type ident string
 
 func (i *ident) UnmarshalJSON(b []byte) error {
 	var s string
-	if err := json.Unmarshal(b, &s); err == nil {
+	if err := strictjson.Unmarshal(b, &s); err == nil {
 		*i = ident(s)
 		return nil
 	}
 	var n uint64
-	if err := json.Unmarshal(b, &n); err != nil {
+	if err := strictjson.Unmarshal(b, &n); err != nil {
 		return fmt.Errorf("id: %w", err)
 	}
 	*i = ident(strconv.FormatUint(n, 10))

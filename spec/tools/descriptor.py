@@ -622,9 +622,10 @@ def case_errors(c: dict[str, Any], path: Path, kinds: dict[str, str]) -> list[st
     for k in c["cases"]:
         fn = c["functions"].get(k["fn"].split(".")[1], {})
         kind = k["expect"].get("error", {}).get("kind")
-        undeclared = (
-            kind == "invalid_argument" and k.get("options") and not fn.get("options")
-        )  # the JSON boundary refuses it
+        undeclared = kind == "invalid_argument" and (
+            (k.get("options") and not fn.get("options"))
+            or ("unknown-option" in k.get("tags", []) and k["expect"]["error"].get("rule") == "C-OPT-1")
+        )  # the JSON boundary refuses it, and a dynamic language too when it is a field
         if kind and kind not in fn.get("errors", [kind]) and not undeclared:
             errs.append(f"{k['id']}: expects {kind}, which {k['fn']} does not list in errors")
         fx = k.get("fixture")

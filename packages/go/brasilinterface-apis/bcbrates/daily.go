@@ -7,6 +7,7 @@ import (
 	apis "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/calendar"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/client"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/strictjson"
 )
 
 const periodsPath = periodRoute + "?$filter=tipoModalidade%20eq%20%27D%27&$orderby=inicioPeriodo%20desc&$format=json"
@@ -70,7 +71,7 @@ type dailyParams struct {
 
 func parseDailyRow(raw json.RawMessage) (DailyRate, bool) {
 	var row rawDailyRow
-	if len(raw) == 0 || raw[0] != '{' || json.Unmarshal(raw, &row) != nil {
+	if len(raw) == 0 || raw[0] != '{' || strictjson.Unmarshal(raw, &row) != nil {
 		return DailyRate{}, false
 	}
 	r := reader{ok: true}
@@ -134,7 +135,7 @@ func parsePeriodRows(c *client.Client, values []json.RawMessage) ([]DailyPeriod,
 	out := make([]DailyPeriod, 0, len(values))
 	for _, raw := range values {
 		var row rawPeriodRow
-		if len(raw) == 0 || raw[0] != '{' || json.Unmarshal(raw, &row) != nil {
+		if len(raw) == 0 || raw[0] != '{' || strictjson.Unmarshal(raw, &row) != nil {
 			return nil, c.Shape()
 		}
 		r := reader{ok: true}

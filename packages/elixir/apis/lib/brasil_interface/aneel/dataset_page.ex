@@ -17,7 +17,7 @@ defmodule BrasilInterface.Aneel.DatasetPage do
   @spec read(String.t(), term(), integer()) :: t()
   def read(fun, body, start) do
     result = TariffFlagPage.envelope(fun, body)
-    count = TariffFlagPage.read_int(fun, result, "count")
+    count = Shape.whole(fun, result, "count", 0)
 
     items =
       result

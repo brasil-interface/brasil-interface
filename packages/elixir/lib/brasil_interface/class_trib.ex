@@ -3,7 +3,7 @@ defmodule BrasilInterface.ClassTrib do
   @moduledoc """
   cClassTrib, the tax classification of an item under IBS and CBS: 6 digits (classTrib.R1 to classTrib.R3).
 
-  `valid?/1` and `get/1` answer for the 173 codes of the SVRS table. The space is the only separator.
+  `valid?/1` and `get/1` answer for the 182 codes of the SVRS table. The space is the only separator.
   """
 
   alias BrasilInterface.Data.ClassTribClassTrib
@@ -25,11 +25,11 @@ defmodule BrasilInterface.ClassTrib do
   @separators " "
   @shape ~r/\A[0-9]{6}\z/
 
-  @doc "Whether `value` is one of the 173 codes of the table (classTrib.R2). A bad value gives `false`."
+  @doc "Whether `value` is one of the 182 codes of the table (classTrib.R2). A bad value gives `false`."
   @spec valid?(String.t()) :: boolean()
   def valid?(value), do: get(value) != nil
 
-  @doc "The record of a code, or nil when the value is not one of the 173 codes. Never raises for its key."
+  @doc "The record of a code, or nil when the value is not one of the 182 codes. Never raises for its key."
   @spec get(String.t()) :: Info.t() | nil
   def get(value) do
     case Normalise.canonical("classTrib.get", value, @separators, @shape, "classTrib.R1") do

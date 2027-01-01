@@ -43,9 +43,9 @@ describe("bank", () => {
     expect(bank.getByIspb(0 as unknown as string)).toBeNull();
   });
 
-  it("lists the 474 participants in ascending ISPB order", () => {
+  it("lists the 473 participants in ascending ISPB order", () => {
     const all = bank.list();
-    expect(all).toHaveLength(474);
+    expect(all).toHaveLength(473);
     expect(all[0]?.ispb).toBe("00000000");
     expect(all.every((row, i) => i === 0 || (all[i - 1]?.ispb ?? "") < row.ispb)).toBe(true);
   });

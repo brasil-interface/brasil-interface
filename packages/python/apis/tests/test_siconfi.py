@@ -59,7 +59,7 @@ def test_validation_and_option_errors() -> None:
     )
     _expect(
         lambda: siconfi.get_rgf(siconfi.RgfQuery(2024, 1, 35, 1)),  # type: ignore[arg-type]
-        ApiErrorKind.INVALID_INPUT,
+        ApiErrorKind.INVALID_ARGUMENT,
         "siconfi.R5",
     )
     _expect(
@@ -69,8 +69,8 @@ def test_validation_and_option_errors() -> None:
     )
     _expect(
         lambda: siconfi.get_rgf(siconfi.RgfQuery(2024, 1, 35, "E\ud800")),
-        ApiErrorKind.INVALID_INPUT,
-        "C-NORM-1",
+        ApiErrorKind.INVALID_ARGUMENT,
+        "siconfi.R5",
     )
     _expect(
         lambda: siconfi.get_rgf(siconfi.RgfQuery(2024, 1, 35, "EE")),

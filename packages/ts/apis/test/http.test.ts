@@ -33,7 +33,7 @@ describe("client options (C-OPT-1, C-OPT-2, C-NET-2)", () => {
       fn: "svc.fn",
       baseUrl: base,
       timeout: 10_000,
-      userAgent: "brasil-interface/1.1.0",
+      userAgent: "brasil-interface/1.2.0",
     });
   });
 

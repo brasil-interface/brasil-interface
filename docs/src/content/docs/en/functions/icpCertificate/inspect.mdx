@@ -1,0 +1,36 @@
+---
+title: "icpCertificate.inspect"
+description: "Reads an ICP-Brasil certificate and checks its chain, with no network."
+---
+
+import WrittenExamples from "../../../../../components/WrittenExamples.astro";
+
+Reads an ICP-Brasil certificate in PEM, returns the CPF or the CNPJ of its holder and says whether the chain ends at a root of ICP-Brasil. It does not use the network.
+
+The function is in the `crypto` package, separate from the core, in Python, Java, C#, Go, Rust, Ruby and Elixir. It does not exist in TypeScript, PHP and Dart. The package comes out after version 1.2.0.
+
+This page has no box to try it: the code does not run in a browser, and a certificate should not be pasted into a website.
+
+## Example
+
+Both files are in the folder where the program runs. `certificate.pem` is the certificate, and `intermediate.pem` is that of the authority that issued it.
+
+<WrittenExamples domain="icpCertificate" />
+
+A good certificate gives `chain_ok_revocation_unchecked`. A refused one gives `invalid` and the reason, such as `expired` or `unknown_root`.
+
+## What it does not say
+
+- **Revocation:** the function does not read the list of revoked certificates. A revoked certificate also gives `chain_ok_revocation_unchecked`.
+- **Possession:** a good certificate does not prove who sent it. For that, check a signature made with its key.
+
+## Options
+
+| Name | Default | What it is for |
+|---|---|---|
+| `intermediatesPem` | none | the certificates of the authorities between the holder and the root |
+| `rootsPem` | the roots of ICP-Brasil | other roots, for tests |
+| `now` | now | the date of the check, `YYYY-MM-DD` |
+| `purpose` | `any` | `signing` asks for a certificate for signing, and `clientAuth` for one for client authentication |
+
+An option with a wrong name is refused. The full rules, with what each language refuses beyond them, are in the [specification](https://github.com/brasil-interface/brasil-interface/blob/main/spec/domains/icpCertificate/rules.en.md).
