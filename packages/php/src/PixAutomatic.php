@@ -52,20 +52,6 @@ final class PixAutomatic
     public static function buildRecurrence(RecurrenceInput $fields): string
     {
         $fn = 'pixAutomatic.buildRecurrence';
-        PixFields::utf8($fn, 'pixAutomatic.R3', [
-            'contract' => $fields->contract,
-            'payerTaxId' => $fields->payerTaxId,
-            'payerName' => $fields->payerName,
-            'startDate' => $fields->startDate,
-            'frequency' => $fields->frequency,
-            'retryPolicy' => $fields->retryPolicy,
-            'endDate' => $fields->endDate,
-            'description' => $fields->description,
-            'amount' => $fields->amount,
-            'minimumAmount' => $fields->minimumAmount,
-            'location' => $fields->location,
-            'txid' => $fields->txid,
-        ]);
         $contract = PixFields::text($fn, 'contract', 'pixAutomatic.R4', 35, $fields->contract);
         $document = PixFields::document($fn, $fields->payerTaxId, 'pixAutomatic.R4');
         $name = PixFields::text($fn, 'payerName', 'pixAutomatic.R4', 140, $fields->payerName);
@@ -87,14 +73,14 @@ final class PixAutomatic
         $loc = '';
         if ($fields->location !== null) {
             if (\preg_match(self::LOCATION, $fields->location) !== 1 || (int) $fields->location > self::MAX_LOCATION) {
-                throw PixFields::bad($fn, 'location', 'pixAutomatic.R8');
+                throw PixFields::bad($fn, 'location', 'pixAutomatic.R8', $fields->location);
             }
             $loc = ',"loc":' . (int) $fields->location;
         }
         $journey = '';
         if ($fields->txid !== null) {
             if (!PixCharge::isValidTxid($fields->txid) || Normalise::trimmed($fields->txid) !== $fields->txid) {
-                throw PixFields::bad($fn, 'txid', 'pixAutomatic.R8');
+                throw PixFields::bad($fn, 'txid', 'pixAutomatic.R8', $fields->txid);
             }
             $journey = ',"ativacao":{"dadosJornada":{"txid":"' . $fields->txid . '"}}';
         }
@@ -114,21 +100,13 @@ final class PixAutomatic
     public static function buildConfirmation(ConfirmationInput $fields): string
     {
         $fn = 'pixAutomatic.buildConfirmation';
-        PixFields::utf8($fn, 'pixAutomatic.R3', [
-            'recurrenceId' => $fields->recurrenceId,
-            'expiresAt' => $fields->expiresAt,
-            'payerTaxId' => $fields->payerTaxId,
-            'ispb' => $fields->ispb,
-            'account' => $fields->account,
-            'branch' => $fields->branch,
-        ]);
         $id = self::id($fn, $fields->recurrenceId);
         if (\preg_match(self::TIME, $fields->expiresAt, $m) !== 1 || Isodate::parseDay($m[1]) === null) {
-            throw PixFields::bad($fn, 'expiresAt', 'pixAutomatic.R10');
+            throw PixFields::bad($fn, 'expiresAt', 'pixAutomatic.R10', $fields->expiresAt);
         }
         $document = PixFields::document($fn, $fields->payerTaxId, 'pixAutomatic.R11');
         if (\preg_match(self::ISPB, $fields->ispb) !== 1) {
-            throw PixFields::bad($fn, 'ispb', 'pixAutomatic.R11');
+            throw PixFields::bad($fn, 'ispb', 'pixAutomatic.R11', $fields->ispb);
         }
         $account = self::account($fn, $fields->account);
         $branch = self::member($fn, 'agencia', 'branch', 'pixAutomatic.R11', 4, $fields->branch);
@@ -147,16 +125,6 @@ final class PixAutomatic
     public static function buildCharge(RecurringChargeInput $fields): string
     {
         $fn = 'pixAutomatic.buildCharge';
-        PixFields::utf8($fn, 'pixAutomatic.R3', [
-            'recurrenceId' => $fields->recurrenceId,
-            'amount' => $fields->amount,
-            'dueDate' => $fields->dueDate,
-            'account' => $fields->account,
-            'accountType' => $fields->accountType,
-            'branch' => $fields->branch,
-            'adjustToBusinessDay' => $fields->adjustToBusinessDay,
-            'message' => $fields->message,
-        ]);
         $id = self::id($fn, $fields->recurrenceId);
         $amount = PixFields::money(PixFields::hundredths($fn, 'amount', 'pixAutomatic.R7', $fields->amount));
         self::day($fn, 'dueDate', $fields->dueDate);
@@ -233,7 +201,7 @@ final class PixAutomatic
     private static function id(string $fn, string $value): string
     {
         if (!self::isValidRecurrenceId($value)) {
-            throw PixFields::bad($fn, 'recurrenceId', 'pixAutomatic.R9');
+            throw PixFields::bad($fn, 'recurrenceId', 'pixAutomatic.R9', $value);
         }
 
         return '"idRec":"' . Normalise::trimmed($value) . '"';
@@ -242,7 +210,7 @@ final class PixAutomatic
     /** A day that exists, from its `YYYY-MM-DD` text, as its day number (pixAutomatic.R6). */
     private static function day(string $fn, string $field, string $text): int
     {
-        return Isodate::parseDay($text) ?? throw PixFields::bad($fn, $field, 'pixAutomatic.R6');
+        return Isodate::parseDay($text) ?? throw PixFields::bad($fn, $field, 'pixAutomatic.R6', $text);
     }
 
     /** The account, as `"conta"` (pixAutomatic.R11). */
