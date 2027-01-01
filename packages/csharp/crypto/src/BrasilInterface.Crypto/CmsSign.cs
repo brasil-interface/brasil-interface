@@ -16,7 +16,7 @@ public sealed record CmsSignInput(
         $"CmsSignInput {{ Content = <{Content.Length} bytes>, Pfx = <redacted>, Password = <redacted>, HashAlgorithm = {HashAlgorithm} }}";
 }
 
-public sealed record CmsSignature(
+public sealed record CmsSignResult(
     ReadOnlyMemory<byte> Signature,
     string Format,
     string HashAlgorithm,
@@ -35,6 +35,8 @@ public static class CmsSign
         ["SHA-512"] = new Oid("2.16.840.1.101.3.4.2.3"),
     };
 
+    private const string EncryptedData = "1.2.840.113549.1.7.6";
+    private const string Pbes2 = "1.2.840.113549.1.5.13";
     private const int MaxKdfIterations = 600_000;
     private const int MaxTotalKdfIterations = 2_000_000;
 
@@ -75,11 +77,51 @@ public static class CmsSign
         }
     }
 
-    /// <summary>The private keys of a file the loader took: the loader drops a key that has no certificate.</summary>
+    /// <summary>Refuses a file with a part encrypted with too many iterations, which .NET does not show before it decrypts.</summary>
+    private static void CheckPartIterations(ReadOnlyMemory<byte> pfx)
+    {
+        var tag0 = new Asn1Tag(TagClass.ContextSpecific, 0);
+        AsnReader file = new AsnReader(pfx, AsnEncodingRules.BER).ReadSequence();
+        file.ReadEncodedValue(); // version
+        AsnReader authSafe = file.ReadSequence();
+        authSafe.ReadEncodedValue(); // the type
+        AsnReader parts = new AsnReader(authSafe.ReadSequence(tag0).ReadOctetString(), AsnEncodingRules.BER).ReadSequence();
+        long total = MacIterations(pfx);
+        while (parts.HasData)
+        {
+            AsnReader part = parts.ReadSequence();
+            if (part.ReadObjectIdentifier() != EncryptedData) continue;
+            AsnReader encrypted = part.ReadSequence(tag0).ReadSequence();
+            encrypted.ReadEncodedValue(); // version
+            AsnReader content = encrypted.ReadSequence();
+            content.ReadEncodedValue(); // the type
+            AsnReader algorithm = content.ReadSequence();
+            bool pbes2 = algorithm.ReadObjectIdentifier() == Pbes2;
+            AsnReader parameters = algorithm.ReadSequence();
+            if (pbes2)
+            {
+                parameters = parameters.ReadSequence();
+                parameters.ReadEncodedValue(); // PBKDF2, or the loader refuses it
+                parameters = parameters.ReadSequence();
+            }
+            parameters.ReadEncodedValue(); // salt
+            if (!parameters.TryReadInt32(out int count) || count is < 1 or > MaxKdfIterations || (total += count) > MaxTotalKdfIterations)
+            {
+                throw new CryptographicException("too many iterations");
+            }
+        }
+    }
+
+    /// <summary>
+    /// The private keys of the file: the loader drops a key that has no certificate. Checks each certificate too, before
+    /// the loader reads it. Nothing is decrypted before the MAC is checked: the time would tell which part was damaged.
+    /// </summary>
     private static int CountKeys(ReadOnlyMemory<byte> pfx, string password)
     {
         int keys = 0;
-        foreach (Pkcs12SafeContents contents in Pkcs12Info.Decode(pfx, out _, skipCopy: true).AuthenticatedSafe)
+        var file = Pkcs12Info.Decode(pfx, out _, skipCopy: true);
+        if (!file.VerifyMac(password)) throw new CryptographicException("wrong password");
+        foreach (Pkcs12SafeContents contents in file.AuthenticatedSafe)
         {
             if (contents.ConfidentialityMode == Pkcs12ConfidentialityMode.Password)
             {
@@ -90,6 +132,10 @@ public static class CmsSign
                 if (bag is Pkcs12SafeContentsBag)
                 {
                     throw new CryptographicException("nested safe contents");
+                }
+                if (bag is Pkcs12CertBag { IsX509Certificate: true } certificate)
+                {
+                    ExtensionCheck.Check(new AsnReader(certificate.EncodedCertificate, AsnEncodingRules.BER).ReadOctetString());
                 }
                 keys += bag is Pkcs12KeyBag or Pkcs12ShroudedKeyBag ? 1 : 0;
             }
@@ -108,7 +154,7 @@ public static class CmsSign
     /// if (!info.ChainValid) throw new InvalidOperationException(info.FailureReason); // such as "expired"
     /// var signed = CmsSign.Sign(new CmsSignInput(content, pfx, password));
     /// </code></example>
-    public static CmsSignature Sign(CmsSignInput input)
+    public static CmsSignResult Sign(CmsSignInput input)
     {
         if (input is null || input.Content.IsEmpty)
         {
@@ -151,15 +197,17 @@ public static class CmsSign
                 ? X509KeyStorageFlags.DefaultKeySet
                 : X509KeyStorageFlags.EphemeralKeySet;
             CheckMac(input.Pfx);
-            collection = X509CertificateLoader.LoadPkcs12Collection(
-                input.Pfx.Span,
-                pw,
-                storageFlags,
-                LimitsOf(input.Pfx));
+            var limits = LimitsOf(input.Pfx);
+            CheckPartIterations(input.Pfx);
             if (CountKeys(input.Pfx, pw) != 1)
             {
                 throw new CryptographicException("not one private key");
             }
+            collection = X509CertificateLoader.LoadPkcs12Collection(
+                input.Pfx.Span,
+                pw,
+                storageFlags,
+                limits);
         }
         catch (Exception)
         {
@@ -234,7 +282,7 @@ public static class CmsSign
             var serial = Convert.ToHexStringLower(signerCert.SerialNumberBytes.Span).TrimStart('0');
             if (string.IsNullOrEmpty(serial)) serial = "0";
 
-            return new CmsSignature(
+            return new CmsSignResult(
                 der,
                 "cms_detached_der",
                 hashAlg,

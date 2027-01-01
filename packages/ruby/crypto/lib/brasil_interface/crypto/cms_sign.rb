@@ -87,9 +87,17 @@ module BrasilInterface
         if p12.key.nil? || p12.certificate.nil?
           raise pfx_error("PKCS#12 missing key or certificate")
         end
+        check_crl_names!([p12.certificate, *p12.ca_certs])
         p12
       end
       private_class_method :parse_pkcs12!
+
+      def self.check_crl_names!(certificates)
+        certificates.each { |certificate| IcpAttributes.check_crl_names(certificate.to_der) }
+      rescue StandardError, SystemStackError # deep nesting, in a Thread or a Fiber
+        raise pfx_error("PKCS#12 has a certificate that cannot be read")
+      end
+      private_class_method :check_crl_names!
 
       # OpenSSL 3 keeps RC2, used by old .pfx files, in its "legacy" provider. It is loaded only for
       # such a file, after the password was checked, and unloaded right after.

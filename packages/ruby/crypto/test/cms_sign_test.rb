@@ -1,11 +1,12 @@
 # frozen_string_literal: true
 
+require "json"
 require "minitest/autorun"
 require "openssl"
 require_relative "../lib/brasil_interface/crypto/cms_sign"
 
 class CmsSignTest < Minitest::Test
-  def make_test_material(bits: 2048, password: "pw-#{Process.pid}")
+  def make_test_material(bits: 2048, password: "pw-#{Process.pid}", others: [])
     key = OpenSSL::PKey::RSA.new(bits)
     cert = OpenSSL::X509::Certificate.new
     cert.version = 2
@@ -20,7 +21,7 @@ class CmsSignTest < Minitest::Test
     ef.issuer_certificate = cert
     cert.add_extension(ef.create_extension("keyUsage", "digitalSignature,nonRepudiation", true))
     cert.sign(key, OpenSSL::Digest.new("SHA256"))
-    p12 = OpenSSL::PKCS12.create(password, "test-a1", key, cert)
+    p12 = OpenSSL::PKCS12.create(password, "test-a1", key, cert, others)
     [p12.to_der, cert, password]
   end
 
@@ -102,5 +103,21 @@ class CmsSignTest < Minitest::Test
   # OpenSSL raises the parent of ASN1Error for it.
   def test_a_file_that_openssl_cannot_read_is_malformed
     refute BrasilInterface::Crypto::PfxLimits.within?("\x0A\x01\xFF".b)
+  end
+
+  # A certificate next to the one of the signer. The key is made here, so that none is saved.
+  def test_refuses_a_file_with_a_relative_crl_name
+    cases = JSON.parse(File.read(File.expand_path("../../../../spec/cases/icpCertificate.json", __dir__)))["cases"]
+    pfx = %w[crl_full_urls crl_relative_name].map do |name|
+      pem = cases.find { |c| c["id"] == "icpCertificate.inspect.#{name}" }["args"][0]
+      make_test_material(password: "pw", others: [OpenSSL::X509::Certificate.new(pem)])[0]
+    end
+
+    refute_empty BrasilInterface::Crypto::CmsSign.sign(content: "abc", pfx: pfx[0], password: "pw").signature
+    err = assert_raises(BrasilInterface::Crypto::Error) do
+      BrasilInterface::Crypto::CmsSign.sign(content: "abc", pfx: pfx[1], password: "pw")
+    end
+
+    assert_equal [:invalid_input, "cmsSign.R2"], [err.kind, err.rule]
   end
 end

@@ -17,6 +17,15 @@ public sealed class SharedCasesTests
         }
     }
 
+    /// <summary>The certificate that a case inspects.</summary>
+    internal static string Certificate(string name)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(CasesPath));
+        return doc.RootElement.GetProperty("cases").EnumerateArray()
+            .First(c => c.GetProperty("id").GetString() == "icpCertificate.inspect." + name)
+            .GetProperty("args")[0].GetString()!;
+    }
+
     [Theory]
     [MemberData(nameof(Cases))]
     public void SharedCase(string id, string rawJson)

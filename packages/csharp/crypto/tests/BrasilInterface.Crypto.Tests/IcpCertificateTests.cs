@@ -201,4 +201,21 @@ public sealed class IcpCertificateTests
 
         Assert.Throws<BrasilInterfaceCryptoException>(() => IcpCertificate.Inspect("not-a-pem"));
     }
+
+    [Fact]
+    public void NeverReadsPemInsideACertificate()
+    {
+        // .NET looks for PEM text in what it cannot read as DER, and the check before it does not see that certificate.
+        var hidden = CmsFileBuilder.Encode(w =>
+        {
+            using (w.PushSequence())
+            {
+                using (w.PushSequence()) w.WriteNull();
+                w.WriteOctetString(System.Text.Encoding.ASCII.GetBytes("\n" + SharedCasesTests.Certificate("crl_full_urls")));
+            }
+        });
+        var pem = PemEncoding.WriteString("CERTIFICATE", hidden);
+        var err = Assert.Throws<BrasilInterfaceCryptoException>(() => IcpCertificate.Inspect(pem));
+        Assert.Equal(CryptoErrorKind.InvalidInput, err.Kind);
+    }
 }

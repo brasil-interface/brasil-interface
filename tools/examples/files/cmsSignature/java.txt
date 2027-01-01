@@ -1,0 +1,26 @@
+import br.com.brasilinterface.crypto.CmsSignature;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+class Example {
+  public static void main(String[] args) throws Exception {
+    var options =
+        new CmsSignature.Options(
+            List.of(), // the file usually has the certificates of the authorities
+            null, // the roots of ICP-Brasil
+            null); // now
+    var info =
+        CmsSignature.inspect(
+            Files.readAllBytes(Path.of("document.txt")),
+            Files.readAllBytes(Path.of("document.p7s")),
+            options);
+    for (var signer : info.signers()) {
+      if (signer.failureReason() == null) {
+        System.out.println(signer.certificate().cpf() + " signed");
+      } else {
+        System.out.println(signer.status() + " " + signer.failureReason());
+      }
+    }
+  }
+}

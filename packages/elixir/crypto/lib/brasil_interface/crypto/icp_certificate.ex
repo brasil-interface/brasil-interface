@@ -16,6 +16,7 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
   @oid_ku {2, 5, 29, 15}
   @oid_eku {2, 5, 29, 37}
   @oid_basic_constraints {2, 5, 29, 19}
+  @oid_crl_points {2, 5, 29, 31}
   # nameConstraints, policyConstraints and inhibitAnyPolicy.
   @oids_limits [{2, 5, 29, 30}, {2, 5, 29, 36}, {2, 5, 29, 54}]
   @oid_server_auth {1, 3, 6, 1, 5, 5, 7, 3, 1}
@@ -176,6 +177,15 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     ids = for {:Extension, id, _, _} <- extensions(otp_cert), do: id
     # OTP accepts an extension that is there twice.
     true = ids == Enum.uniq(ids)
+
+    # Older versions of OpenSSL take seconds and hundreds of megabytes to read many CRL addresses that are relative to
+    # the name of the issuer (CVE-2026-35189). ICP-Brasil uses only full ones (icpCertificate.R1).
+    raw = get_ext(otp_cert, @oid_crl_points)
+    points = if raw, do: :public_key.der_decode(:CRLDistributionPoints, raw), else: []
+
+    false =
+      Enum.any?(points, &match?({:DistributionPoint, {:nameRelativeToCRLIssuer, _}, _, _}, &1))
+
     {der, otp_cert}
   end
 

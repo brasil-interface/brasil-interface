@@ -1,6 +1,6 @@
 export {
 	type CmsSignInput,
-	type CmsSignature,
+	type CmsSignResult,
 	type HashAlgorithm,
 	MAX_PASSWORD_BYTES,
 	MAX_PFX_BYTES,

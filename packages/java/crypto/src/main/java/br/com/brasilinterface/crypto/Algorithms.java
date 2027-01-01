@@ -55,6 +55,10 @@ final class Algorithms {
       return info.getAlgorithm().getParameters() instanceof ASN1ObjectIdentifier curve && CURVES.contains(curve.getId());
     }
     if (!algorithm.equals(RSA) && !algorithm.equals(RSA_PSS)) return false;
+    return rsaAllowed(info);
+  }
+
+  static boolean rsaAllowed(SubjectPublicKeyInfo info) throws IOException {
     RSAPublicKey key = RSAPublicKey.getInstance(info.parsePublicKey());
     BigInteger exponent = key.getPublicExponent();
     int bits = key.getModulus().bitLength();

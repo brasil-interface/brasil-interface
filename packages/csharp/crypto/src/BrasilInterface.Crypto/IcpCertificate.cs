@@ -63,6 +63,12 @@ public sealed record IcpCertificateOptions
     public CertificatePurpose Purpose { get; init; } = CertificatePurpose.Any;
 }
 
+/// <summary>What the certificate says, and if its chain passes. Nobody checked if it was revoked (cancelled).</summary>
+/// <param name="FailureReason">
+/// Null when the chain passes. <c>chain_too_complex</c> says that the certificates ask for more checking work than the limit
+/// (icpCertificate.R3): the chain was not checked, so nothing was found out about the certificate. Try again with only the
+/// intermediates of its chain, or check it with another tool.
+/// </param>
 public sealed record IcpCertificateInfo(
     string Kind,
     string? Cpf,
@@ -97,9 +103,16 @@ public static partial class IcpCertificate
     /// <summary>icpCertificate.R1: the most intermediates.</summary>
     private const int MaxIntermediates = 128;
 
+    /// <summary>
+    /// icpCertificate.R3: the most bytes of names times bytes of name constraints in one search. Over it, the reason is
+    /// chain_too_complex.
+    /// </summary>
+    internal const long MaxNameWork = 300_000_000;
+
     private const string PemBegin = "-----BEGIN CERTIFICATE-----";
     private const string PemEnd = "-----END CERTIFICATE-----";
     private const string OidPolicyConstraints = "2.5.29.36";
+    private const string OidNameConstraints = "2.5.29.30";
 
     /// <summary>icpCertificate.R1: the most characters all intermediates can have together.</summary>
     private const int MaxIntermediatesChars = 524_288;
@@ -107,7 +120,12 @@ public static partial class IcpCertificate
     /// <summary>Reads a certificate and checks its chain offline; revocation is not checked.</summary>
     /// <remarks>On macOS a chain with an RSA-PSS signature is refused, as the system does not check it for .NET.
     /// On every system .NET also takes CAs from the certificate store of the machine: one there can make a good chain fail.</remarks>
-    public static IcpCertificateInfo Inspect(string certPem, IcpCertificateOptions? options = null)
+    public static IcpCertificateInfo Inspect(string certPem, IcpCertificateOptions? options = null) =>
+        Inspect(certPem, options, null);
+
+    /// <summary>With an instant, the <c>Now</c> of the options is not read.</summary>
+    internal static IcpCertificateInfo Inspect(
+        string certPem, IcpCertificateOptions? options, DateTimeOffset? instant, long maxNameWork = MaxNameWork)
     {
         var purpose = options?.Purpose ?? CertificatePurpose.Any;
         if (!Enum.IsDefined(purpose))
@@ -116,22 +134,11 @@ public static partial class IcpCertificate
                 CryptoErrorKind.InvalidArgument, "icpCertificate.inspect", "unsupported purpose", "icpCertificate.R5", "purpose");
         }
 
-        DateTimeOffset now = DateTimeOffset.UtcNow;
-        if (options?.Now is not null)
-        {
-            if (!DateTimeOffset.TryParseExact(
-                    options.Now, "yyyy-MM-dd", CultureInfo.InvariantCulture,
-                    DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out now))
-            {
-                throw new BrasilInterfaceCryptoException(
-                    CryptoErrorKind.InvalidArgument, "icpCertificate.inspect", "now must be YYYY-MM-DD", "C-SIG-10", "now");
-            }
-        }
+        DateTimeOffset now = instant ?? ParseNow(options?.Now, "icpCertificate.inspect");
 
         CheckTexts(options?.IntermediatesPem, "intermediatesPem");
         CheckTexts(options?.RootsPem, "rootsPem");
-        if (options?.IntermediatesPem?.Count > MaxIntermediates
-            || options?.IntermediatesPem?.Sum(pem => (long)pem.Length) > MaxIntermediatesChars)
+        if (TooManyIntermediates(options?.IntermediatesPem))
         {
             throw new BrasilInterfaceCryptoException(
                 CryptoErrorKind.InvalidArgument, "icpCertificate.inspect", "IntermediatesPem too long", "icpCertificate.R1", "intermediatesPem");
@@ -157,7 +164,7 @@ public static partial class IcpCertificate
                     CryptoErrorKind.InvalidInput, "icpCertificate.inspect", "invalid PEM certificate", "icpCertificate.R1");
             }
             var failureReason = Precheck(cert, allowed, fits, now)
-                ?? VerifyChain(cert, options?.IntermediatesPem, options?.RootsPem, now);
+                ?? VerifyChain(cert, options?.IntermediatesPem, options?.RootsPem, now, maxNameWork);
             return failureReason is null
                 ? info with { ChainValid = true, Status = "chain_ok_revocation_unchecked" }
                 : info with { FailureReason = failureReason };
@@ -167,6 +174,24 @@ public static partial class IcpCertificate
             cert?.Dispose();
         }
     }
+
+    /// <summary>The first second of a day, or the present time without one.</summary>
+    internal static DateTimeOffset ParseNow(string? text, string function)
+    {
+        if (text is null) return DateTimeOffset.UtcNow;
+        if (!DateTimeOffset.TryParseExact(
+                text, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var now))
+        {
+            throw new BrasilInterfaceCryptoException(
+                CryptoErrorKind.InvalidArgument, function, "now must be YYYY-MM-DD", "C-SIG-10", "now");
+        }
+        return now;
+    }
+
+    /// <summary>The limits of icpCertificate.R1.</summary>
+    internal static bool TooManyIntermediates(IReadOnlyCollection<string>? pems) =>
+        pems?.Count > MaxIntermediates || pems?.Sum(pem => (long)pem.Length) > MaxIntermediatesChars;
 
     private static void CheckTexts(IReadOnlyList<string>? texts, string field)
     {
@@ -178,7 +203,7 @@ public static partial class IcpCertificate
     }
 
     /// <summary>What .NET throws for a malformed certificate, some of it only when a field is read.</summary>
-    private static bool IsMalformed(Exception ex) =>
+    internal static bool IsMalformed(Exception ex) =>
         ex is CryptographicException or ArgumentException or AsnContentException or FormatException
             or InvalidOperationException or NotSupportedException or OverflowException;
 
@@ -221,7 +246,7 @@ public static partial class IcpCertificate
     }
 
     /// <summary>Reads the first PEM block of a text.</summary>
-    private static X509Certificate2 ReadPem(string pem)
+    internal static X509Certificate2 ReadPem(string pem)
     {
         var start = pem.Length > MaxPemChars ? -1 : pem.IndexOf("-----BEGIN ", StringComparison.Ordinal);
         var end = start < 0 ? -1 : pem.IndexOf(PemEnd, start, StringComparison.Ordinal);
@@ -230,7 +255,10 @@ public static partial class IcpCertificate
         {
             throw new CryptographicException("no PEM certificate");
         }
-        return X509Certificate2.CreateFromPem(pem.AsSpan(start, end + PemEnd.Length - start));
+        var block = pem.AsSpan(start, end + PemEnd.Length - start);
+        var der = Convert.FromBase64String(block[PemEncoding.Find(block).Base64Data].ToString());
+        ExtensionCheck.Check(der);
+        return X509CertificateLoader.LoadCertificate(der);
     }
 
     private static bool SameBytes(X509Certificate2 a, X509Certificate2 b) =>
@@ -250,9 +278,18 @@ public static partial class IcpCertificate
         }
     }
 
+    /// <summary>The work that icpCertificate.R3 limits.</summary>
+    private static long NameWork(X509Certificate2 cert, X509Certificate2[] cas)
+    {
+        static long Size(X509Certificate2 c, string oid) => c.Extensions[oid]?.RawData.Length ?? 0;
+        return cas.Append(cert).Sum(c => c.SubjectName.RawData.Length + Size(c, OidSan))
+            * cas.Sum(c => Size(c, OidNameConstraints));
+    }
+
     /// <summary>The reason why the chain does not pass, or null.</summary>
     private static string? VerifyChain(
-        X509Certificate2 cert, IReadOnlyList<string>? intermediatesPem, IReadOnlyList<string>? rootsPem, DateTimeOffset now)
+        X509Certificate2 cert, IReadOnlyList<string>? intermediatesPem, IReadOnlyList<string>? rootsPem, DateTimeOffset now,
+        long maxNameWork)
     {
         using var chain = new X509Chain();
         chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
@@ -286,6 +323,11 @@ public static partial class IcpCertificate
                 continue;
             }
             if (!IsUsable(store[^1])) store.RemoveAt(store.Count - 1);
+        }
+
+        if (NameWork(cert, [.. chain.ChainPolicy.ExtraStore, .. chain.ChainPolicy.CustomTrustStore]) > maxNameWork)
+        {
+            return "chain_too_complex";
         }
 
         bool built;

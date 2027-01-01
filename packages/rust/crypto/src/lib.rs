@@ -4,6 +4,7 @@
 
 mod algorithms;
 pub mod cms_sign;
+mod crl_names;
 mod pfx_limits;
 pub mod roots;
 mod subject_name;
@@ -147,7 +148,8 @@ pub fn inspect(cert_pem: &str, opts: &Options) -> Result<Info, Error> {
     })
 }
 
-fn read_pem(pem: &str) -> Option<X509> {
+/// The bytes of the first certificate of a text.
+fn read_pem(pem: &str) -> Option<Vec<u8>> {
     if pem.chars().count() > MAX_PEM_CHARS {
         return None;
     }
@@ -158,18 +160,19 @@ fn read_pem(pem: &str) -> Option<X509> {
     if !block.starts_with(PEM_BEGIN) || block.rfind("-----BEGIN ") != Some(0) {
         return None;
     }
-    let body = &block[PEM_BEGIN.len()..block.len() - PEM_END.len()];
-    let body: String = body.split_ascii_whitespace().collect();
-    // OpenSSL leaves out what follows the certificate in the block.
-    AnyRef::from_der(&openssl::base64::decode_block(&body).ok()?).ok()?;
-    X509::from_pem(block.as_bytes()).ok()
+    let text = block.strip_prefix(PEM_BEGIN)?.strip_suffix(PEM_END)?;
+    let text: String = text.split_ascii_whitespace().collect();
+    openssl::base64::decode_block(&text).ok()
 }
 
 /// OpenSSL reads some fields only when they are used, and takes an extension it does not know twice.
 fn read_cert(pem: &str) -> Option<(X509, Vec<u8>, ParsedCert)> {
-    let cert = read_pem(pem)?;
-    let der = cert.to_der().ok()?;
+    let der = read_pem(pem)?;
     let parsed = ParsedCert::from_der(&der).ok()?;
+    if crl_names::has_relative_crl_name(&parsed) {
+        return None;
+    }
+    let cert = X509::from_der(&der).ok()?;
     let mut seen = HashSet::new();
     let mut extensions = parsed.tbs_certificate.extensions.iter().flatten();
     let unique = extensions.all(|ext| seen.insert(ext.extn_id));

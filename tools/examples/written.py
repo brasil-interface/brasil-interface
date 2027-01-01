@@ -38,11 +38,21 @@ def a1_file() -> dict[str, str | bytes]:
     return {"document.txt": given["contentUtf8"], "a1.pfx": base64.b64decode(given["pfxBase64"])}
 
 
+def signed_file() -> dict[str, str | bytes]:
+    """Return a document and its signature, made with an invented certificate."""
+    given = case("cmsSignature", "cmsSignature.inspect.sha256_bound")["args"][0]
+    return {
+        "document.txt": base64.b64decode(given["contentBase64"]),
+        "document.p7s": base64.b64decode(given["signatureBase64"]),
+    }
+
+
 # For each domain: the files its examples read, and the line they print. An invented certificate never reaches a root of
-# ICP-Brasil, so icpCertificate refuses it.
+# ICP-Brasil, so icpCertificate and cmsSignature refuse it.
 DOMAINS: dict[str, tuple[Callable[[], dict[str, str | bytes]], str]] = {
     "icpCertificate": (certificate, "eCPF invalid unknown_root"),
     "cmsSign": (a1_file, "cms_detached_der SHA-256 abc1234"),
+    "cmsSignature": (signed_file, "failed certificate_not_accepted"),
 }
 
 

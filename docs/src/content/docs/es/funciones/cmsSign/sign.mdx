@@ -17,6 +17,8 @@ El programa lee `document.txt` y `a1.pfx` de la carpeta donde corre, y la contra
 
 <WrittenExamples domain="cmsSign" />
 
+Para comprobar una firma, use [`cmsSignature.inspect`](/es/funciones/cmssignature/inspect/), en Java y C#.
+
 ## Compruebe antes el certificado
 
 La función **no** comprueba el certificado: firma también con uno vencido o revocado. Antes de firmar, use [`icpCertificate.inspect`](/es/funciones/icpcertificate/inspect/) con `purpose: signing`, y no firme cuando `chainValid` sea falso. No existe en TypeScript: en ese caso, compruébelo en otro lenguaje.

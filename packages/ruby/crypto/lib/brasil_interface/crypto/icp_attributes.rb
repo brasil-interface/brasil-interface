@@ -21,6 +21,7 @@ module BrasilInterface
     # Helpers for extracting ICP-Brasil SAN OIDs and key-usage purposes.
     module IcpAttributes
       OID_SAN = "2.5.29.17"
+      OID_CRL_POINTS = "2.5.29.31"
       OID_ICP_CPF = "2.16.76.1.3.1"
       OID_ICP_CNPJ = "2.16.76.1.3.3"
       OID_ICP_CPF_RESP = "2.16.76.1.3.4"
@@ -46,16 +47,37 @@ module BrasilInterface
       def read_pem(pem)
         raise OpenSSL::X509::CertificateError, "PEM text too long" if pem.length > MAX_PEM_CHARS
 
-        block = first_block(pem)
-        cert = OpenSSL::X509::Certificate.new(block)
-        # OpenSSL leaves out what follows the certificate in the block, and this raises for it.
-        OpenSSL::ASN1.decode(block.delete_prefix(PEM_BEGIN).delete_suffix(PEM_END).delete("\r\n\t ").unpack1("m0"))
+        der = first_block(pem).delete_prefix(PEM_BEGIN).delete_suffix(PEM_END).delete("\r\n\t ").unpack1("m0")
+        check_crl_names(der)
+        cert = OpenSSL::X509::Certificate.new(der)
+        OpenSSL::ASN1.decode(der) # raises for what follows the certificate, which OpenSSL leaves out
         ids = cert.extensions.map(&:oid)
         unless ids == ids.uniq && cert.not_before && cert.not_after
           raise OpenSSL::X509::CertificateError, "an extension twice or no date"
         end
 
         cert
+      end
+
+      # Older versions of OpenSSL copy the name of the issuer once for each nameRelativeToCRLIssuer, so 38 kB take
+      # seconds and hundreds of megabytes (CVE-2026-35189). ICP-Brasil uses only full addresses. Raises for such a
+      # certificate and for one that cannot be read (icpCertificate.R1).
+      def check_crl_names(der)
+        # Ruby looks for PEM text inside what it cannot read as DER, and this did not check that certificate.
+        raise OpenSSL::X509::CertificateError, "PEM inside a certificate" if der.b.include?("-----BEGIN ")
+
+        signed = OpenSSL::ASN1.decode_all(der).first.value.first.value
+        lists = signed.select { |part| part.tag_class == :CONTEXT_SPECIFIC && part.tag == 3 }
+        extensions = lists.flat_map { |list| list.value.first.value }
+        points = extensions.select { |extension| extension.value.first.oid == OID_CRL_POINTS }
+        relative = points.any? do |extension|
+          OpenSSL::ASN1.decode(extension.value.last.value).value.any? { |point| relative_crl_name?(point) }
+        end
+        raise OpenSSL::X509::CertificateError, "a relative CRL name" if relative
+      end
+
+      def relative_crl_name?(point)
+        point.value.any? { |part| part.tag.zero? && part.value.any? { |name| name.tag == 1 } }
       end
 
       def first_block(pem)

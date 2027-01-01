@@ -1,12 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { signCms } from "../src/cmsSign.js";
 import { BrasilInterfaceCryptoError } from "../src/error.js";
 
-function makeTestPfx(bits: number, password: string): { pfx: Uint8Array; certPem: Uint8Array } {
+function makeTestPfx(bits: number, password: string, otherPem = ""): { pfx: Uint8Array; certPem: Uint8Array } {
 	const dir = mkdtempSync(join(tmpdir(), "ts-cms-"));
 	try {
 		const key = join(dir, "k.pem");
@@ -31,6 +31,7 @@ function makeTestPfx(bits: number, password: string): { pfx: Uint8Array; certPem
 			"-addext",
 			"keyUsage=critical,digitalSignature,nonRepudiation",
 		]);
+		appendFileSync(crt, otherPem);
 		execFileSync("openssl", [
 			"pkcs12",
 			"-export",
@@ -181,5 +182,18 @@ describe("cmsSign.sign", () => {
 			expect(ce.kind).toBe("invalid_input");
 			expect(ce.rule).toBe("cmsSign.R3");
 		}
+	});
+
+	// A certificate next to the one of the signer. The key is made here, so that none is saved.
+	it("refuses a file with a relative CRL name", async () => {
+		const file = new URL("../../../../spec/cases/icpCertificate.json", import.meta.url);
+		const { cases } = JSON.parse(readFileSync(file, "utf8")) as { cases: { id: string; args: string[] }[] };
+		const signNextTo = (name: string) => {
+			const other = cases.find((c) => c.id === `icpCertificate.inspect.${name}`)?.args[0];
+			const { pfx } = makeTestPfx(2048, "test-only-pass", other);
+			return signCms({ content: Buffer.from("abc"), pfx, password: "test-only-pass" });
+		};
+		expect((await signNextTo("crl_full_urls")).signature.byteLength).toBeGreaterThan(0);
+		await expect(signNextTo("crl_relative_name")).rejects.toMatchObject({ kind: "invalid_input", rule: "cmsSign.R2" });
 	});
 });

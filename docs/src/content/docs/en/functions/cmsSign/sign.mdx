@@ -17,6 +17,8 @@ The program reads `document.txt` and `a1.pfx` from the folder where it runs, and
 
 <WrittenExamples domain="cmsSign" />
 
+To check a signature, use [`cmsSignature.inspect`](/en/functions/cmssignature/inspect/), in Java and C#.
+
 ## Check the certificate first
 
 The function does **not** check the certificate: it signs with an expired or a revoked one too. Before you sign, use [`icpCertificate.inspect`](/en/functions/icpcertificate/inspect/) with `purpose: signing`, and do not sign when `chainValid` is false. It does not exist in TypeScript: there, check it in another language.

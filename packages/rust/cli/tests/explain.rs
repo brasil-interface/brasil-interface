@@ -18,14 +18,11 @@ type TestResult = Result<(), Box<dyn Error>>;
 fn contracts() -> Result<Vec<Value>, Box<dyn Error>> {
     let mut out = Vec::new();
     for dir in fs::read_dir(spec().join("domains"))? {
-        let dir = dir?;
-        // DEC-601: crypto domains live in the separate crypto package and stay out of the CLI.
-        if dir.file_name() == "icpCertificate" || dir.file_name() == "cmsSign" {
-            continue;
+        let contract = dir?.path().join("contract.json");
+        // The crypto domains (DEC-601) have none: their functions are not in the CLI.
+        if contract.exists() {
+            out.push(serde_json::from_str(&fs::read_to_string(contract)?)?);
         }
-        out.push(serde_json::from_str(&fs::read_to_string(
-            dir.path().join("contract.json"),
-        )?)?);
     }
     Ok(out)
 }

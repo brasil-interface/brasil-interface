@@ -17,6 +17,8 @@ O programa lê `document.txt` e `a1.pfx` da pasta onde roda, e a senha da variá
 
 <WrittenExamples domain="cmsSign" />
 
+Para conferir uma assinatura, use [`cmsSignature.inspect`](/funcoes/cmssignature/inspect/), em Java e C#.
+
 ## Confira o certificado antes
 
 A função **não** confere o certificado: ela assina também com um vencido ou revogado. Antes de assinar, use [`icpCertificate.inspect`](/funcoes/icpcertificate/inspect/) com `purpose: signing`, e não assine quando `chainValid` for falso. Ela não existe em TypeScript: nesse caso, confira em outra linguagem.

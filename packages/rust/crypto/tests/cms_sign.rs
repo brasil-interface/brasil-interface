@@ -7,6 +7,10 @@ use std::sync::atomic::{AtomicU64, Ordering};
 static COUNTER: AtomicU64 = AtomicU64::new(0);
 
 fn make_test_pfx(bits: u32, password: &str) -> (Vec<u8>, Vec<u8>) {
+    make_test_pfx_with(bits, password, "")
+}
+
+fn make_test_pfx_with(bits: u32, password: &str, other_pem: &str) -> (Vec<u8>, Vec<u8>) {
     let n = COUNTER.fetch_add(1, Ordering::Relaxed);
     let dir = std::env::temp_dir().join(format!("rust-cms-{}-{bits}-{n}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
@@ -41,6 +45,8 @@ fn make_test_pfx(bits: u32, password: &str) -> (Vec<u8>, Vec<u8>) {
             .success()
     );
 
+    let own = fs::read_to_string(&crt).unwrap();
+    fs::write(&crt, own + other_pem).unwrap();
     assert!(
         Command::new("openssl")
             .args([
@@ -183,4 +189,30 @@ fn rejects_bad_inputs_without_leaking_password() {
     .unwrap_err();
     assert_eq!(err_weak.kind, "invalid_input");
     assert_eq!(err_weak.rule, "cmsSign.R3");
+}
+
+/// A certificate next to the one of the signer. The key is made here, so that none is saved.
+#[test]
+fn refuses_a_file_with_a_relative_crl_name() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../spec/cases/icpCertificate.json"
+    );
+    let doc: serde_json::Value = serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
+    let sign_next_to = |name: &str| {
+        let id = format!("icpCertificate.inspect.{name}");
+        let mut cases = doc["cases"].as_array().unwrap().iter();
+        let case = cases.find(|c| c["id"] == id.as_str()).unwrap();
+        let pw = runtime_pw();
+        let (pfx, _) = make_test_pfx_with(2048, &pw, case["args"][0].as_str().unwrap());
+        sign(&CmsSignInput {
+            content: b"abc",
+            pfx: &pfx,
+            password: &pw,
+            hash_algorithm: "SHA-256",
+        })
+    };
+    assert!(sign_next_to("crl_full_urls").is_ok());
+    let err = sign_next_to("crl_relative_name").unwrap_err();
+    assert_eq!((err.kind, err.rule), ("invalid_input", "cmsSign.R2"));
 }

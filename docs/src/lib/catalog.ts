@@ -181,6 +181,7 @@ export const DOMAIN_TITLE_ES: Record<string, string> = {
   cnae: 'CNAE (clasificación nacional de actividades económicas)',
   cns: 'CNS (Cartão Nacional de Saúde)',
   cmsSign: 'Firma CMS (.p7s)',
+  cmsSignature: 'Comprobación de firma CMS',
   cnpj: 'CNPJ',
   cpf: 'CPF',
   csosn: 'CSOSN (Simples Nacional)',
@@ -276,6 +277,12 @@ export const WRITTEN_DOMAINS: MenuDomain[] = [
     package: 'crypto',
     title: { 'pt-BR': 'Assinatura CMS (.p7s)', en: 'CMS signature (.p7s)' },
     functions: [{ op: 'sign', slug: 'cmssign/sign' }],
+  },
+  {
+    id: 'cmsSignature',
+    package: 'crypto',
+    title: { 'pt-BR': 'Conferência de assinatura CMS', en: 'CMS signature check' },
+    functions: [{ op: 'inspect', slug: 'cmssignature/inspect' }],
   },
 ];
 
@@ -416,7 +423,7 @@ export const CATEGORY_GROUPS: {
     id: 'crypto',
     label: { 'pt-BR': 'Certificados e Assinatura', en: 'Certificates & Signing', es: 'Certificados y Firma' },
     package: 'crypto',
-    domains: ['icpCertificate', 'cmsSign'],
+    domains: ['icpCertificate', 'cmsSign', 'cmsSignature'],
   },
   {
     id: 'apis',
