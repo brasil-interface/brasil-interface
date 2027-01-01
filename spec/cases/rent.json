@@ -5301,6 +5301,40 @@
     "kind": "convention",
     "rule": "rent.R8"
    }
+  },
+  {
+   "id": "rent.adjust.0071",
+   "fn": "rent.adjust",
+   "args": [
+    "500000000000.00",
+    [
+     "100",
+     "0.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "0.00"
+    ]
+   ],
+   "expect": {
+    "error": {
+     "kind": "out_of_range",
+     "rule": "rent.R8"
+    }
+   },
+   "rules": [
+    "rent.R8"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "rent.R8"
+   }
   }
  ]
 }

@@ -124,4 +124,30 @@ public class SenadoTests
         Assert.False(second.InProgress);
         Assert.Null(second.Document);
     }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(9_007_199_254_740_991)]
+    public async Task ACodeAndAnIdAreFrom1ToTheLargestSafeInteger(long code)
+    {
+        string body = $$"""[{"id":{{code}},"codigoMateria":{{code}},"identificacao":"PL 1/2020","tramitando":"Sim"}]""";
+        using var script = new Script(Script.Reply(200, body));
+        Assert.Equal(new Matter(code, code, "PL 1/2020", true, null, null, null, null, null, null), await Senado.GetMatterAsync(code, null, script.Http));
+        Assert.Equal([$"https://legis.senado.leg.br/dadosabertos/processo?codigoMateria={code}"], script.Uris);
+    }
+
+    [Fact]
+    public async Task ACodeOutsideTheRangeNamesItsField()
+    {
+        await Refused.ArgumentAsync("senado.getSenator", "code", "senado.R1", http => Senado.GetSenatorAsync(0, null, http));
+        await Refused.ArgumentAsync("senado.getMatter", "code", "senado.R1", http => Senado.GetMatterAsync(9_007_199_254_740_992, null, http));
+    }
+
+    [Fact]
+    public async Task A404NamesTheErrorRule()
+    {
+        await Refused.NotFoundAsync("senado.listSenators", "senado.R8", http => Senado.ListSenatorsAsync(null, http));
+        await Refused.NotFoundAsync("senado.getSenator", "senado.R8", http => Senado.GetSenatorAsync(1, null, http));
+        await Refused.NotFoundAsync("senado.getMatter", "senado.R8", http => Senado.GetMatterAsync(1, null, http));
+    }
 }

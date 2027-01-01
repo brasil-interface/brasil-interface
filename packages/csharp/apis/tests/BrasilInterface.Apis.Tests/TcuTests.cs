@@ -46,4 +46,29 @@ public class TcuTests
         IReadOnlyList<DebarredCompany> rows = await Tcu.ListDebarredCompaniesAsync(null, script.Http);
         Assert.Empty(rows);
     }
+
+    [Fact]
+    public async Task TheUrlTakesTheFirstAndTheLastOffsetAndLimit()
+    {
+        const string root = "https://dados-abertos.apps.tcu.gov.br/api/acordao/recupera-acordaos";
+        Assert.Equal($"{root}?inicio=0&quantidade=1", await Refused.UrlAsync("[]", http => Tcu.ListRulingsAsync(0, 1, null, http)));
+        Assert.Equal($"{root}?inicio=9007199254740991&quantidade=100", await Refused.UrlAsync("[]", http => Tcu.ListRulingsAsync(9_007_199_254_740_991, 100, null, http)));
+    }
+
+    [Fact]
+    public async Task ABadArgumentNamesItsField()
+    {
+        const string fn = "tcu.listRulings";
+        await Refused.ArgumentAsync(fn, "offset", "tcu.R1", http => Tcu.ListRulingsAsync(-1, 1, null, http));
+        await Refused.ArgumentAsync(fn, "offset", "tcu.R1", http => Tcu.ListRulingsAsync(9_007_199_254_740_992, 1, null, http));
+        await Refused.ArgumentAsync(fn, "limit", "tcu.R2", http => Tcu.ListRulingsAsync(0, 0, null, http));
+        await Refused.ArgumentAsync(fn, "limit", "tcu.R2", http => Tcu.ListRulingsAsync(0, 101, null, http));
+    }
+
+    [Fact]
+    public async Task A404NamesTheErrorRule()
+    {
+        await Refused.NotFoundAsync("tcu.listRulings", "tcu.R5", http => Tcu.ListRulingsAsync(0, 1, null, http));
+        await Refused.NotFoundAsync("tcu.listDebarredCompanies", "tcu.R8", http => Tcu.ListDebarredCompaniesAsync(null, http));
+    }
 }

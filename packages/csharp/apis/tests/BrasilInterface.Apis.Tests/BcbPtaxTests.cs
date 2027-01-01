@@ -160,4 +160,8 @@ public class BcbPtaxTests
         BrasilInterfaceApiException error = await Assert.ThrowsAsync<BrasilInterfaceApiException>(() => BcbPtax.GetRateAsync("USD", "2024-03-15", null, script.Http));
         Assert.Equal(ApiErrorKind.NotFound, error.Kind);
     }
+
+    [Fact]
+    public Task ACurrencyIsCappedBeforeItIsTrimmed() =>
+        Refused.ArgumentAsync("bcbPtax.getRate", "currency", "bcbPtax.R1", http => BcbPtax.GetRateAsync("USD".PadRight(257), "2024-03-15", null, http));
 }
