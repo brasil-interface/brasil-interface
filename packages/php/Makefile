@@ -10,6 +10,8 @@ BIN := ./vendor/bin
 # so four mutants that eat memory fit in a 16 GB runner beside Infection. A mutant that hits its limit fails its test.
 MEMORY_KIB := 3145728
 INFECTION_KIB := 8388608
+# infection.json5 sets a timeout of 1800 s: Infection skips a mutant, untested, when the test classes covering it take longer than
+# the timeout with coverage on.
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
