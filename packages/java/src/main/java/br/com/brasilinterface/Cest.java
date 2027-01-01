@@ -35,7 +35,7 @@ public final class Cest {
   /** The record of a CEST code (cest.R6): the code, the segment name and the items in force. */
   public record CestInfo(String cest, String segment, List<CestItem> items) {}
 
-  /** Whether the value is an item in force in the table of 22/12/2026 (cest.R5). Never throws. */
+  /** Whether the value is an item in force in the table of 01/01/2027 (cest.R5). Never throws. */
   public static boolean isValid(@Nullable String value) {
     return get(value).isPresent();
   }

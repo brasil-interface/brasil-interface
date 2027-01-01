@@ -106,8 +106,8 @@
     {
       "id": "cest.R5",
       "text": {
-        "pt-BR": "`isValid` é verdadeiro quando o código passa em R1, R2 e R4 e é um item vigente em `spec/data/cest.json` (CEST, ANEXO, ITEM, NCM, DESCRICAO) na data da tabela, que é a data de leitura da fonte (22/12/2026). Para outra data, a fonte precisa ser lida nessa data. Uma linha está vigente quando não é REVOGADO, não é texto anterior e, se tem nota, o período da nota inclui a data (início até a data; fim depois da data, se houver). Texto anterior são as notas \"Redação original\", \"Redação anterior\" e \"sem efeitos\", e as linhas em cor de texto superado sem nota. \"Nova redação\", \"Redação dada\", \"Acrescido\" e \"Redação acrescida\" valem quando o período inclui a data; a nota vence a cor. Revogado: uma linha com REVOGADO e nota que começa com \"Revogado\" está revogada. Não está em vigor, qualquer que seja a data ou outra nota. Retificação: as cinco linhas do Anexo XXIX com \"onde se lê\" e \"leia-se\" (2018) repetem os itens 6 e 7 do Anexo XXVII, substituídos pelas notas de 150/20, e ficam fora de vigor. Um leitor literal contaria quatro delas e somaria itens extras a `get` de 03.006.00 e 03.007.00",
-        "en": "`isValid` is true when the code passes R1, R2 and R4 and is an item in force in `spec/data/cest.json` (CEST, ANEXO, ITEM, NCM, DESCRICAO) on the table's date, which is the read date of the source (22/12/2026). For another date, the source must be read on that date. A row is in force when it is not REVOGADO, is not prior text and, if it has a note, the note's period includes the date (from its start to the date, and from the date to its end, when there is one). Prior text is the notes \"Redação original\", \"Redação anterior\" and \"sem efeitos\", and the rows in the superseded colour with no note. \"Nova redação\", \"Redação dada\", \"Acrescido\" and \"Redação acrescida\" count when their period includes the date; the note beats the colour. Revoked: a row marked REVOGADO with a note that starts with \"Revogado\" is revoked. It is not in force, whatever the date or other note. Errata: the five rows of Annex XXIX with \"onde se lê\" and \"leia-se\" (2018) repeat items 6 and 7 of Annex XXVII, replaced by the notes of 150/20, and are not in force. A literal reader of R5 would count four of them and add extra items to `get` for 03.006.00 and 03.007.00"
+        "pt-BR": "`isValid` é verdadeiro quando o código passa em R1, R2 e R4 e é um item vigente em `spec/data/cest.json` (CEST, ANEXO, ITEM, NCM, DESCRICAO) na data da tabela, que é a data de leitura da fonte (01/01/2027). Para outra data, a fonte precisa ser lida nessa data. Uma linha está vigente quando não é REVOGADO, não é texto anterior e, se tem nota, o período da nota inclui a data (início até a data; fim depois da data, se houver). Texto anterior são as notas \"Redação original\", \"Redação anterior\" e \"sem efeitos\", e as linhas em cor de texto superado sem nota. \"Nova redação\", \"Redação dada\", \"Acrescido\" e \"Redação acrescida\" valem quando o período inclui a data; a nota vence a cor. Uma nota impressa acima do título de um anexo vale para as linhas desse anexo que não têm nota própria. Revogado: uma linha com REVOGADO e nota que começa com \"Revogado\" está revogada. Não está em vigor, qualquer que seja a data ou outra nota. Retificação: as cinco linhas do Anexo XXIX com \"onde se lê\" e \"leia-se\" (2018) repetem os itens 6 e 7 do Anexo XXVII, substituídos pelas notas de 150/20, e ficam fora de vigor. Um leitor literal contaria quatro delas e somaria itens extras a `get` de 03.006.00 e 03.007.00",
+        "en": "`isValid` is true when the code passes R1, R2 and R4 and is an item in force in `spec/data/cest.json` (CEST, ANEXO, ITEM, NCM, DESCRICAO) on the table's date, which is the read date of the source (01/01/2027). For another date, the source must be read on that date. A row is in force when it is not REVOGADO, is not prior text and, if it has a note, the note's period includes the date (from its start to the date, and from the date to its end, when there is one). Prior text is the notes \"Redação original\", \"Redação anterior\" and \"sem efeitos\", and the rows in the superseded colour with no note. \"Nova redação\", \"Redação dada\", \"Acrescido\" and \"Redação acrescida\" count when their period includes the date; the note beats the colour. A note printed above the title of an annex covers the rows of that annex that have no note of their own. Revoked: a row marked REVOGADO with a note that starts with \"Revogado\" is revoked. It is not in force, whatever the date or other note. Errata: the five rows of Annex XXIX with \"onde se lê\" and \"leia-se\" (2018) repeat items 6 and 7 of Annex XXVII, replaced by the notes of 150/20, and are not in force. A literal reader of R5 would count four of them and add extra items to `get` for 03.006.00 and 03.007.00"
       },
       "provenance": "official",
       "sources": [
@@ -221,8 +221,8 @@
     "isValid": {
       "kind": "predicate",
       "summary": {
-        "pt-BR": "Diz se o código é um item em vigor na tabela de 22/12/2026.",
-        "en": "Tells whether the code is an item in force in the table of 22/12/2026."
+        "pt-BR": "Diz se o código é um item em vigor na tabela de 01/01/2027.",
+        "en": "Tells whether the code is an item in force in the table of 01/01/2027."
       },
       "params": [
         {
@@ -1221,6 +1221,104 @@
       "source": {
         "kind": "convention",
         "rule": "C-NORM-8"
+      }
+    },
+    {
+      "id": "cest.get.0013",
+      "fn": "cest.get",
+      "args": [
+        "13.005.00"
+      ],
+      "expect": {
+        "returns": {
+          "cest": "1300500",
+          "segment": "Medicamentos de uso humano e outros produtos farmacêuticos para uso humano ou veterinário",
+          "items": [
+            {
+              "annex": "XIV",
+              "item": "5.0",
+              "ncm": [
+                "3006.60.00"
+              ],
+              "description": "Preparações químicas contraceptivas de referência, à base de hormônios, de outros produtos da posição 29.37 ou de espermicidas"
+            }
+          ]
+        }
+      },
+      "rules": [
+        "cest.R1",
+        "cest.R2",
+        "cest.R3",
+        "cest.R4",
+        "cest.R6",
+        "cest.R9"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "conv-icms-142-2018",
+        "locator": "Anexo XIV, item 5.0, redação do Convênio ICMS 166/26"
+      }
+    },
+    {
+      "id": "cest.get.0014",
+      "fn": "cest.get",
+      "args": [
+        "13.005.01"
+      ],
+      "expect": {
+        "returns": null
+      },
+      "rules": [
+        "cest.R1",
+        "cest.R2",
+        "cest.R3",
+        "cest.R4",
+        "cest.R6"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "conv-icms-142-2018",
+        "locator": "Anexo XIV, item 5.1, fora do anexo desde 01.01.2027 pelo Convênio ICMS 166/26"
+      }
+    },
+    {
+      "id": "cest.isValid.0015",
+      "fn": "cest.isValid",
+      "args": [
+        "13.005.00"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "cest.R1",
+        "cest.R2",
+        "cest.R3",
+        "cest.R4",
+        "cest.R5"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "conv-icms-142-2018",
+        "locator": "Anexo XIV, item 5.0, redação do Convênio ICMS 166/26"
+      }
+    },
+    {
+      "id": "cest.isValid.0016",
+      "fn": "cest.isValid",
+      "args": [
+        "13.005.01"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "cest.R5"
+      ],
+      "source": {
+        "kind": "official",
+        "id": "conv-icms-142-2018",
+        "locator": "Anexo XIV, item 5.1, fora do anexo desde 01.01.2027 pelo Convênio ICMS 166/26"
       }
     }
   ]
