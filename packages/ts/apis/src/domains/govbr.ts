@@ -275,7 +275,7 @@ async function claimsOf(
       { algorithms: ["RS256"], issuer, audience: clientId, requiredClaims: ["exp"] },
     );
     // With the exponent 1, anyone can make a signature. This array has no leading zeros.
-    const { publicExponent } = (key as { algorithm: { publicExponent: Uint8Array } }).algorithm;
+    const { publicExponent } = key.algorithm as { name: string; publicExponent: Uint8Array };
     if (publicExponent.length === 1 && Number(publicExponent[0]) < 3) {
       throw rejected(fn, "govbr.R6", "the exponent of the key is too small");
     }
