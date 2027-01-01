@@ -164,7 +164,7 @@ def test_docs_snippet_helpers_cover_fallback_branches() -> None:
     assert _docs_snippets.pick_sample_case(cpf_fn, [fallback_case]) == fallback_case
 
 
-def test_docs_never_show_a_case_only_dynamic_languages_can_write() -> None:
+def test_code_tabs_never_show_a_case_only_dynamic_languages_can_write() -> None:
     fn = make_fn(op="custom")
     fn.id = "pis.custom"
     text: model.Case = {
