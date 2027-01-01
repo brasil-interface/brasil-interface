@@ -242,17 +242,19 @@ export async function signCms(input: CmsSignInput): Promise<CmsSignature> {
 			"cmsSign.sign",
 			"unsupported hash algorithm",
 			"cmsSign.R4",
-			"hash_algorithm",
+			"hashAlgorithm",
 		);
 	}
 
+	// Before the first wait: the caller may change its bytes meanwhile.
+	const content = toArrayBuffer(input.content);
 	ensureCryptoEngine();
 
 	let extracted: { privateKeyDer: ArrayBuffer; certs: pkijs.Certificate[] } | null = null;
 	try {
 		const asn1 = asn1js.fromBER(toArrayBuffer(input.pfx));
-		if (asn1.offset === -1) {
-			throw new Error("invalid ASN.1");
+		if (asn1.offset !== input.pfx.byteLength) {
+			throw new Error("invalid ASN.1, or data after the file");
 		}
 		const pwBuf = toArrayBuffer(Buffer.from(pw, "utf8"));
 		const pfxObj = new pkijs.PFX({ schema: asn1.result });
@@ -346,7 +348,6 @@ export async function signCms(input: CmsSignInput): Promise<CmsSignature> {
 			["sign"],
 		);
 
-		const content = toArrayBuffer(input.content);
 		const digest = await webcrypto.subtle.digest(hashAlgorithm, content);
 		// Without signed attributes the signature covers the bare content, and also fits another
 		// document. In DER order, as pkijs does not sort them.
@@ -398,12 +399,17 @@ export async function signCms(input: CmsSignInput): Promise<CmsSignature> {
 			content: cmsSigned.toSchema(true),
 		});
 		der = new Uint8Array(contentInfo.toSchema().toBER(false));
+		// A damaged key signs too, and nobody can check that signature.
+		const signed = new pkijs.SignedData({ schema: pkijs.ContentInfo.fromBER(toArrayBuffer(der)).content });
+		if (!(await signed.verify({ signer: 0, data: content }))) {
+			throw new Error("the signature does not match the certificate");
+		}
 	} catch {
 		throw new BrasilInterfaceCryptoError(
 			"invalid_input",
 			"cmsSign.sign",
 			"failed to sign CMS payload",
-			"cmsSign.R5",
+			"cmsSign.R2",
 			"pfx",
 		);
 	}

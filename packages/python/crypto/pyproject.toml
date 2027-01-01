@@ -10,6 +10,7 @@ license = "MIT"
 license-files = ["NOTICE"]
 requires-python = ">=3.12"
 dependencies = [
+    "asn1crypto==1.5.1",
     "cryptography==51.0.1",
     "pyhanko-certvalidator==0.33.2",
 ]

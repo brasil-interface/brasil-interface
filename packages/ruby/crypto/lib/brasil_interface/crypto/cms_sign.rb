@@ -35,8 +35,10 @@ module BrasilInterface
         flags = OpenSSL::PKCS7::DETACHED | OpenSSL::PKCS7::BINARY
         begin
           p7 = OpenSSL::PKCS7.sign(p12.certificate, p12.key, content, p12.ca_certs || [], flags)
+          # A damaged key signs too, and nobody can check that signature.
+          p7.verify([p12.certificate], OpenSSL::X509::Store.new, content, flags | OpenSSL::PKCS7::NOVERIFY) || raise(p7.error_string)
         rescue
-          raise Error.new(kind: :invalid_input, function: "cmsSign.sign", field: "pfx", rule: "cmsSign.R5", message: "failed to sign CMS payload")
+          raise Error.new(kind: :invalid_input, function: "cmsSign.sign", field: "pfx", rule: "cmsSign.R2", message: "failed to sign CMS payload")
         end
         Signature.new(
           signature: p7.to_der,
@@ -72,7 +74,7 @@ module BrasilInterface
           raise Error.new(kind: :invalid_argument, function: "cmsSign.sign", field: "password", rule: "cmsSign.R1", message: "password must not have a NUL character")
         end
         unless ALLOWED_HASHES.include?(hash_algorithm)
-          raise Error.new(kind: :invalid_argument, function: "cmsSign.sign", field: "hash_algorithm", rule: "cmsSign.R4", message: "unsupported hash algorithm")
+          raise Error.new(kind: :invalid_argument, function: "cmsSign.sign", field: "hashAlgorithm", rule: "cmsSign.R4", message: "unsupported hash algorithm")
         end
       end
       private_class_method :validate_inputs!

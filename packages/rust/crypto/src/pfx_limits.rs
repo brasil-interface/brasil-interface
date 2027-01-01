@@ -3,7 +3,7 @@
 
 use std::convert::Infallible;
 
-use bcder::decode::{Constructed, DecodeError, Source};
+use bcder::decode::{Constructed, DecodeError, IntoSource, Source};
 use bcder::{Mode, OctetString, Oid, Tag};
 
 const MAX_KDF_ITERATIONS: u32 = 600_000;
@@ -27,11 +27,12 @@ struct Asks {
 }
 
 /// Whether the counts are within the caps and no second private key is in sight.
-/// `None` when the file is malformed, has no MAC, or has a MAC with a count of its own (PBMAC1).
+/// `None` when the file is malformed or has data after it, has no MAC, or has a MAC with a count of its own (PBMAC1).
 pub(crate) fn within(pfx: &[u8]) -> Option<bool> {
     let mut asks = Asks::default();
+    let mut source = pfx.into_source();
     let safe = Mode::Ber
-        .decode(pfx, |cons| {
+        .decode(&mut source, |cons| {
             cons.take_sequence(|cons| {
                 cons.take_u8()?;
                 let safe = cons.take_sequence(|cons| {
@@ -43,6 +44,9 @@ pub(crate) fn within(pfx: &[u8]) -> Option<bool> {
             })
         })
         .ok()?;
+    if source.request(1).ok()? > 0 {
+        return None; // data after the file
+    }
     read_safe(&safe, &mut asks).ok()?;
     let total = asks
         .counts

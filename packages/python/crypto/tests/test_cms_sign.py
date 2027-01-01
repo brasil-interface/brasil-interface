@@ -170,7 +170,27 @@ def test_refuses_a_value_of_the_wrong_type(field: str, value: object, kind: str)
     given = {"content": b"abc", "pfx": b"abc", "password": "test-only-pass", field: value}
     with pytest.raises(BrasilInterfaceCryptoError) as exc:
         sign_cms(CmsSignInput(**given))
-    assert (exc.value.kind, exc.value.field) == (kind, field)
+    want = "hashAlgorithm" if field == "hash_algorithm" else field
+    assert (exc.value.kind, exc.value.field) == (kind, want)
+
+
+@pytest.mark.parametrize("given", [None, 5, {"content": b"abc"}])
+def test_refuses_what_is_not_an_input(given: object) -> None:
+    with pytest.raises(BrasilInterfaceCryptoError) as exc:
+        sign_cms(given)  # type: ignore[arg-type]
+    assert (exc.value.kind, exc.value.field, exc.value.rule) == (
+        "invalid_argument",
+        "data",
+        "C-OPT-2",
+    )
+
+
+def test_an_empty_hash_is_not_the_default() -> None:
+    pfx, _ = _make_test_pfx()
+    given = CmsSignInput(b"abc", pfx, "test-only-pass", "")  # type: ignore[arg-type]
+    with pytest.raises(BrasilInterfaceCryptoError) as exc:
+        sign_cms(given)
+    assert exc.value.rule == "cmsSign.R4"
 
 
 def test_a_hash_that_is_none_is_the_default() -> None:

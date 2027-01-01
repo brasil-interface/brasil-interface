@@ -15,7 +15,7 @@ class CmsSignSharedCasesTest < Minitest::Test
       arg = tc["args"][0]
       if arg["hashAlgorithm"]
         # cmsSign.R4: Ruby's OpenSSL signs CMS with SHA-256 only.
-        assert_case_error(arg, {"kind" => "invalid_argument", "rule" => "cmsSign.R4", "field" => "hash_algorithm"})
+        assert_case_error(arg, {"kind" => "invalid_argument", "rule" => "cmsSign.R4", "field" => "hashAlgorithm"})
       elsif tc["expect"]["error"]
         assert_case_error(arg, tc["expect"]["error"])
       else

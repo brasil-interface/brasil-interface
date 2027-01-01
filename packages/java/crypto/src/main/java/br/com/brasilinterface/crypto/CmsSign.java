@@ -85,7 +85,7 @@ public final class CmsSign {
     String sigAlg = SIG_ALGS.get(hashAlg);
     if (sigAlg == null) {
       throw new BrasilInterfaceCryptoException(
-          BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT, "cmsSign.sign", "unsupported hash algorithm", "cmsSign.R4", "hash_algorithm");
+          BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT, "cmsSign.sign", "unsupported hash algorithm", "cmsSign.R4", "hashAlgorithm");
     }
 
     PfxFile.Contents file;
@@ -136,7 +136,7 @@ public final class CmsSign {
           signerCert.getSerialNumber().toString(16));
     } catch (Exception ex) {
       throw new BrasilInterfaceCryptoException(
-          BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, "cmsSign.sign", "failed to sign CMS payload", "cmsSign.R5", "pfx");
+          BrasilInterfaceCryptoException.ErrorKind.INVALID_INPUT, "cmsSign.sign", "failed to sign CMS payload", "cmsSign.R2", "pfx");
     }
   }
 
