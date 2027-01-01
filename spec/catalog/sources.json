@@ -1691,6 +1691,33 @@
    "note": "Fetched 2026-12-29 (DetalheParlamentarv6.xsd and /v3/api-docs schema processo). Confirms element types and minOccurs=\"0\" for optional senator fields and the /dadosabertos/processo response shape."
   },
   {
+   "id": "govbr-login-guide",
+   "title": "Roteiro de Integração do Login Único",
+   "issuer": "MGI / SGD",
+   "tier": 1,
+   "status": "read",
+   "url": "https://roteiro-tecnico.acesso.gov.br/iniciarintegracao.html",
+   "note": "Read 2026-12-30, page dated 2026-12-07: steps 3 to 9 of the login, the token reply, the claims, the 60 second id_token. The old host manual-roteiro-integracao-login-unico.servicos.gov.br now presents the certificate of this one."
+  },
+  {
+   "id": "govbr-login-credential",
+   "title": "Solicitar Credencial do Login Único",
+   "issuer": "MGI / SGD",
+   "tier": 1,
+   "status": "read",
+   "url": "https://roteiro-tecnico.acesso.gov.br/solicitacaocredencialprocesso.html",
+   "note": "Read 2026-12-30: production needs an official government domain, Portaria SGD/MGI 7.076/2024, art. 3."
+  },
+  {
+   "id": "govbr-openid-configuration",
+   "title": "OpenID configuration of gov.br Login Único (production)",
+   "issuer": "MGI / SGD",
+   "tier": 1,
+   "status": "read",
+   "url": "https://sso.acesso.gov.br/.well-known/openid-configuration",
+   "note": "Read 2026-12-30: the issuer ends with a slash; endpoints /authorize, /token and /jwk."
+  },
+  {
    "id": "camara-dados-abertos-api",
    "title": "Câmara dos Deputados Dados Abertos API v2 (OpenAPI)",
    "issuer": "Câmara dos Deputados",

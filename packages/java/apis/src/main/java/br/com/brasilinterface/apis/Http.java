@@ -20,7 +20,8 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The transport of the clients: one GET with its C-NET-3 retries, and the C-NET-6 no-redirect rule.
+ * The transport of the clients: one GET with its C-NET-3 retries, one request with none, and the
+ * C-NET-6 no-redirect rule.
  *
  * <p>java.net.http resends a GET once by itself when the server closes the connection before it
  * sends any bytes. So a server that drops three connections is seen four times in Java, and the
@@ -34,6 +35,7 @@ final class Http {
   private static final List<Integer> RETRY_STATUS = List.of(502, 503, 504);
   // A longer timeout is capped here: it is still far beyond any real request.
   private static final Duration LONGEST = Duration.ofSeconds(Integer.MAX_VALUE);
+  static final int MEBIBYTE = 1024 * 1024;
   private static final int MAX_PORT = 65_535;
   // The scheme in ASCII letters (DEC-349). The host is a name or an IPv6 literal, with no user info
   // and no `%` (DEC-348). A port is 1 to 5 digits with no leading zero (DEC-350). The host is
@@ -47,17 +49,6 @@ final class Http {
   private static final Pattern REFUSED =
       Pattern.compile("[\"<>\\\\^`{|}\\[\\]]|%(?![0-9A-Fa-f]{2})");
 
-  /**
-   * The one client of every call. Tests that need the default host replace it, one at a time (see
-   * DefaultHostTest). It has no connect timeout: the deadline in {@link #request} covers the
-   * connect.
-   */
-  static HttpClient transport =
-      HttpClient.newBuilder()
-          .version(HttpClient.Version.HTTP_1_1)
-          .followRedirects(HttpClient.Redirect.NEVER)
-          .build();
-
   private Http() {}
 
   /** Where and how one call sends its requests. {@code fn} is the spec id its errors carry. */
@@ -70,6 +61,12 @@ final class Http {
    * The status, the Retry-After header and the body; the body is null when it is over the limit.
    */
   record Raw(int status, @Nullable String retryAfter, @Nullable ByteBuffer body) {}
+
+  /** What a POST sends: the body, its type and the {@code Authorization} header, if any. */
+  record Form(String body, String contentType, @Nullable String authorization) {}
+
+  /** What one request sends: a POST of the form, or a GET with none. Its reply has a size limit. */
+  record Send(String path, @Nullable Form form, int maxBody) {}
 
   /** The field and rule of a 400 the service sends for the caller's value (brasilApi.R2). */
   record Refusal(String field, String rule) {}
@@ -211,7 +208,7 @@ final class Http {
   private static Reply attempt(Client client, String path, @Nullable Refusal refusal, int attempt) {
     BrasilInterfaceApiException failure;
     try {
-      Reply reply = request(client, path);
+      Reply reply = request(client, new Send(path, null, ReplyBody.MAX));
       if (reply.status() / 100 == 2 || reply.status() == 404) {
         return reply;
       }
@@ -284,7 +281,8 @@ final class Http {
 
   /** POST JSON with no retry (C-NET-3). Gives a 2xx or 404 reply, and raises for anything else. */
   static Reply post(Client client, String path, String body) {
-    Reply reply = request(client, path, body);
+    Reply reply =
+        request(client, new Send(path, new Form(body, "application/json", null), ReplyBody.MAX));
     if (reply.status() / 100 == 2 || reply.status() == 404) {
       return reply;
     }
@@ -292,28 +290,30 @@ final class Http {
   }
 
   /** One request, with no retry. A 429 raises here; any other status comes back. */
-  private static Reply request(Client client, String path) {
-    return request(client, path, null);
+  static Reply request(Client client, Send send) {
+    return request(SharedClient.transport, client, send);
   }
 
-  /** One GET or POST request, with no retry. A 429 raises here; any other status comes back. */
-  private static Reply request(Client client, String path, @Nullable String body) {
+  /** As {@link #request(Client, Send)}, through another client than the shared one. */
+  static Reply request(HttpClient via, Client client, Send send) {
     String fn = client.fn();
     Duration limit = client.timeout().compareTo(LONGEST) > 0 ? LONGEST : client.timeout();
-    HttpRequest.Builder builder =
-        HttpRequest.newBuilder(URI.create(wire(client.baseUrl()) + path))
+    HttpRequest.Builder request =
+        HttpRequest.newBuilder(URI.create(wire(client.baseUrl()) + send.path()))
             .header("accept", "application/json")
             .header("user-agent", client.userAgent());
-    HttpRequest request =
-        body == null
-            ? builder.GET().build()
-            : builder
-                .header("content-type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
-                .build();
+    Form form = send.form();
+    if (form != null) {
+      if (form.authorization() != null) {
+        request.header("authorization", form.authorization());
+      }
+      request
+          .header("content-type", form.contentType())
+          .POST(HttpRequest.BodyPublishers.ofString(form.body()));
+    }
     // The deadline runs over the whole exchange, body included: the body handler completes last.
     CompletableFuture<HttpResponse<byte[]>> pending =
-        transport.sendAsync(request, ReplyBody::handlerFor);
+        via.sendAsync(request.build(), info -> ReplyBody.handlerFor(info, send.maxBody()));
     try {
       HttpResponse<byte[]> response = pending.get(limit.toNanos(), TimeUnit.NANOSECONDS);
       // One Retry-After header is read. Two or more give no wait (DEC-343).
@@ -323,22 +323,28 @@ final class Http {
           new Raw(
               response.statusCode(),
               retryAfter.size() == 1 ? retryAfter.get(0) : null,
-              ReplyBody.wrapped(response.body())));
+              ReplyBody.wrapped(response.body())),
+          send.maxBody());
     } catch (TimeoutException e) {
       pending.cancel(true);
       throw error(ApiErrorKind.TIMEOUT, fn, "C-ERR-2", "timeout", e);
     } catch (ExecutionException e) {
-      throw error(ApiErrorKind.NETWORK, fn, "C-ERR-2", "network", e);
+      if (form == null || form.authorization() == null) {
+        throw error(ApiErrorKind.NETWORK, fn, "C-ERR-2", "network", e);
+      }
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
       throw error(ApiErrorKind.NETWORK, fn, "C-ERR-2", "interrupted", e);
     }
+    // The JDK quotes a broken reply in its error, and a reply to a login may hold a token, so this
+    // error has no cause (govbr.R8).
+    throw error(ApiErrorKind.NETWORK, fn, "C-ERR-2", "network");
   }
 
   /**
    * The reply, or the error a 429, an over-size body or a body that is not UTF-8 gives (C-ERR-2).
    */
-  private static Reply reply(String fn, Raw raw) {
+  private static Reply reply(String fn, Raw raw, int maxBody) {
     if (raw.status() == 429) {
       Optional<Duration> retryAfter =
           RetryAfter.retryAfterOf(raw.retryAfter() == null ? "" : raw.retryAfter());
@@ -355,7 +361,11 @@ final class Http {
     }
     ByteBuffer body = raw.body();
     if (body == null) {
-      throw error(ApiErrorKind.UPSTREAM, fn, "C-ERR-2", "reply body is over 32 MiB");
+      throw error(
+          ApiErrorKind.UPSTREAM,
+          fn,
+          "C-ERR-2",
+          "reply body is over " + maxBody / MEBIBYTE + " MiB");
     }
     try {
       String text = StandardCharsets.UTF_8.newDecoder().decode(body).toString();
@@ -374,7 +384,7 @@ final class Http {
     }
   }
 
-  private static BrasilInterfaceApiException error(
+  static BrasilInterfaceApiException error(
       ApiErrorKind kind, String fn, String rule, String detail) {
     return new BrasilInterfaceApiException(
         kind, fn, rule, fn + ": " + detail, Optional.empty(), Optional.empty());

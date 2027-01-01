@@ -41,7 +41,7 @@
   </properties>
 
   <dependencies>
-    <!-- The library has no runtime dependencies. Provided: the JSpecify nullness annotations are compile-time only. -->
+    <!-- Core has no runtime dependencies; apis lists its own (DEC-602). Provided: the JSpecify nullness annotations are compile-time only. -->
     <dependency>
       <groupId>org.jspecify</groupId>
       <artifactId>jspecify</artifactId>

@@ -8,16 +8,20 @@ require "uri"
 
 module BrasilInterface
   module Apis
-    # The HTTP client of the apis: GET only, no redirects, a deadline over each request (C-NET-1 to C-NET-6).
+    # The HTTP client of the apis: no redirects, retries of a GET, a deadline over each request (C-NET-1 to C-NET-6).
     module Http
       VERSION = "1.2.0"
       USER_AGENT = "brasil-interface/#{VERSION}"
       DEFAULT_TIMEOUT = 10 # seconds
       LONGEST_TIMEOUT = 1_000_000_000 # seconds; a longer timeout is clamped (C-NET-2)
       MAX_WAIT = 2_147_483_647 # the largest Retry-After wait, in seconds (DEC-343)
-      MAX_BODY = 33_554_432 # a 2xx or 404 body over this, after any gzip the HTTP library undoes, is upstream (DEC-340)
+      MEBIBYTE = 1_048_576
+      MAX_BODY = 32 * MEBIBYTE # a 2xx or 404 body over this, after any gzip the HTTP library undoes, is upstream (DEC-340)
       WAITS = [1, 2].freeze # seconds before the first and the second retry (C-NET-3)
       RETRY_STATUS = [502, 503, 504].freeze
+      # The TLS options of a request with a secret, all given, so no default that the program changed is used (govbr.R5).
+      # The mode is a number: `OpenSSL::SSL::VERIFY_PEER = OpenSSL::SSL::VERIFY_NONE` is a common way to turn the check off.
+      CHECKED = {verify_mode: 1, verify_hostname: true, verify_callback: ->(ok, _) { ok }}.freeze
       # Printable ASCII and not only spaces: a line break would start another header (C-NET-2).
       AGENT = /\A *[!-~][ -~]*\z/
       # The clock of an HTTP date: hour, minute and second. A leap second (60) names no instant here (DEC-344).
@@ -121,7 +125,7 @@ module BrasilInterface
 
       # POST JSON with no retry (C-NET-3). Gives the reply of a 2xx or 404 status, and raises for any other.
       def post(client, path, body)
-        reply = fetch(client, path, body:)
+        reply = fetch(client, path, body:, headers: {"content-type" => "application/json"})
         return reply if reply.status == 404 || reply.status.between?(200, 299)
 
         raise status_error(client.fn, reply.status, nil)
@@ -207,10 +211,11 @@ module BrasilInterface
         ApiError.new(:upstream, fn, "C-ERR-2", "#{fn}: the reply has an unknown shape")
       end
 
-      # One request with no retry. A 429 raises here; any other status comes back.
-      def fetch(client, path, body: nil)
+      # One request with no retry: a POST when it has a body, else a GET. A 429 raises here; any other status comes back.
+      # With `secret`, the server is checked whatever the program changed in OpenSSL.
+      def fetch(client, path, body: nil, headers: {}, max_body: MAX_BODY, secret: false)
         fn = client.fn
-        reply = Timeout.timeout(client.timeout) { send_request(client, path, body:) }
+        reply = Timeout.timeout(client.timeout) { send_request(client, path, body:, headers:, max_body:, secret:) }
         raise ApiError.new(:rate_limited, fn, "C-ERR-2", "#{fn}: HTTP 429", retry_after: retry_after(reply.retry_after)) if reply.status == 429
 
         reply
@@ -222,39 +227,35 @@ module BrasilInterface
         raise ApiError.new(:network, client.fn, "C-ERR-2", "#{client.fn}: network error")
       end
 
-      # The whole reply to one GET or POST. Net::HTTP does not follow a redirect, so a 3xx is the reply.
-      def send_request(client, path, body: nil)
+      # The whole reply to one request. Net::HTTP does not follow a redirect, so a 3xx is the reply.
+      def send_request(client, path, body: nil, headers: {}, max_body: MAX_BODY, secret: false)
         uri = URI.parse(encoded("#{client.base_url}#{path}")) #: URI::HTTP
 
         # A path, not the URI: Net::HTTP would rewrite the URI's host, and an IPv6 host fails there (uri 1.1.4).
-        headers = {"accept" => "application/json", "user-agent" => client.user_agent}
-        if body
-          headers["content-type"] = "application/json"
-          request = Net::HTTP::Post.new(uri.request_uri, headers)
-          request.body = body
-        else
-          request = Net::HTTP::Get.new(uri.request_uri, headers)
-        end
+        sent = {"accept" => "application/json", "user-agent" => client.user_agent, **headers}
+        request = (body ? Net::HTTP::Post : Net::HTTP::Get).new(uri.request_uri, sent)
+        request.body = body
+        tls = secret ? CHECKED : {} #: Hash[Symbol, untyped]
         # max_retries = 0: Net::HTTP would retry a dropped GET once on its own; the retries of C-NET-3 are ours.
         # ignore_eof = false: a body shorter than Content-Length raises EOFError, which is network (DEC-340).
         # The deadline of `fetch` is the only one. Net::HTTP's own limits are 60 s each, and would end a request with a longer
         # timeout. A limit equal to the deadline would raise a second time, in the caller's code.
         limits = {open_timeout: nil, read_timeout: nil, write_timeout: nil}
-        Net::HTTP.start(uri.hostname.to_s, uri.port, use_ssl: uri.scheme == "https", **limits) do |http|
+        Net::HTTP.start(uri.hostname.to_s, uri.port, use_ssl: uri.scheme == "https", **limits, **tls) do |http|
           http.max_retries = 0
           http.ignore_eof = false
-          fetch_reply(http, request, client.fn)
+          fetch_reply(http, request, client.fn, max_body)
         end
       end
 
       # The reply to one request, read by `reply_of` while the response is open. The block leaves with a throw, so
       # Net::HTTP does not read on to the end of a body that is not read here (DEC-340).
-      def fetch_reply(http, request, fn)
-        catch(:reply) { http.request(request) { |response| throw :reply, reply_of(fn, response) } }
+      def fetch_reply(http, request, fn, max_body)
+        catch(:reply) { http.request(request) { |response| throw :reply, reply_of(fn, response, max_body) } }
       end
 
-      # The reply of a response. Only a 2xx or 404 body is read, up to 32 MiB, and it must be UTF-8 (DEC-340, DEC-341).
-      def reply_of(fn, response)
+      # The reply of a response. Only a 2xx or 404 body is read, up to `max_body` bytes, and it must be UTF-8 (DEC-340, DEC-341).
+      def reply_of(fn, response, max_body)
         status = response.code.to_i
         retry_after = response["retry-after"]
         return Reply.new(status:, retry_after:, text: "") unless status.between?(200, 299) || status == 404
@@ -262,7 +263,7 @@ module BrasilInterface
         body = "".b
         response.read_body do |chunk|
           body << chunk
-          raise ApiError.new(:upstream, fn, "C-ERR-2", "#{fn}: the body is over 32 MiB") if body.bytesize > MAX_BODY
+          raise ApiError.new(:upstream, fn, "C-ERR-2", "#{fn}: the body is over #{max_body / MEBIBYTE} MiB") if body.bytesize > max_body
         end
         text = text(body) || raise(ApiError.new(:upstream, fn, "C-ERR-2", "#{fn}: the body is not UTF-8"))
         Reply.new(status:, retry_after:, text:)

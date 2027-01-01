@@ -3230,6 +3230,54 @@
    ]
   },
   {
+   "id": "govbr-login-guide",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://roteiro-tecnico.acesso.gov.br/iniciarintegracao.html",
+     "format": "html",
+     "files": [
+      "govbr-login-guide.html"
+     ],
+     "original": "govbr-login-guide.html",
+     "sha256": "69b4331c8647bc2560f1edd7fee6c728d0f22bb0f12570052b66b22ecfbb13a3"
+    }
+   ]
+  },
+  {
+   "id": "govbr-login-credential",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://roteiro-tecnico.acesso.gov.br/solicitacaocredencialprocesso.html",
+     "format": "html",
+     "files": [
+      "govbr-login-credential.html"
+     ],
+     "original": "govbr-login-credential.html",
+     "sha256": "14d2e8bfb8ec260a1abc96af2f54a25b7f9c7bde6f673b165a84802ae6d49e9d"
+    }
+   ]
+  },
+  {
+   "id": "govbr-openid-configuration",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://sso.acesso.gov.br/.well-known/openid-configuration",
+     "format": "json",
+     "files": [
+      "govbr-openid-configuration.json"
+     ],
+     "original": "govbr-openid-configuration.json",
+     "sha256": "68c0cef4281447b5af35b12e41b84f6841599284aebcc9b53fbaea1b455c9b7f"
+    }
+   ]
+  },
+  {
    "id": "camara-dados-abertos-api",
    "status": "present",
    "fetched": "2026-12-29",

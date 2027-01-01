@@ -238,7 +238,7 @@ def ruby(examples: list[Example], unit: Path, _package: str) -> Program:
         + lines(examples, "run('@FN@', <<~'EXAMPLE')\n@CALL@\nEXAMPLE")
     )
     paths = f"-I {unit}/lib -I {unit}/apis/lib"
-    return Program("examples.rb", source, f"ruby {paths} {{file}}")
+    return Program("examples.rb", source, f"bundle exec ruby {paths} {{file}}")
 
 
 def dart(examples: list[Example], _unit: Path, package: str) -> Program:

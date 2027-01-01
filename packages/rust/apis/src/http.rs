@@ -17,7 +17,8 @@ const WAITS: [Duration; 2] = [Duration::from_secs(1), Duration::from_secs(2)];
 const NOT_FOUND: u16 = 404;
 const BAD_REQUEST: u16 = 400;
 /// The most body bytes a 2xx or 404 reply may have (DEC-340).
-const MAX_BODY: u64 = 32 * 1024 * 1024;
+const MAX_BODY: u64 = 32 * MEBIBYTE;
+pub const MEBIBYTE: u64 = 1024 * 1024;
 /// The longest wait a `Retry-After` gives, in seconds (DEC-343).
 const MAX_WAIT: u64 = 2_147_483_647;
 /// Characters that C-NET-2 allows and `http::Uri` refuses: each goes out percent-encoded (DEC-348).
@@ -40,10 +41,17 @@ pub struct Client {
     agent: ureq::Agent,
 }
 
-/// A 2xx or 404 reply.
+/// A reply that is not a 429. The body is read only when the status is 2xx or 404.
 pub struct Reply {
     pub status: u16,
     pub not_found: bool,
+    pub body: String,
+}
+
+/// What a POST sends.
+pub struct Form {
+    pub authorization: Option<String>,
+    pub content_type: &'static str,
     pub body: String,
 }
 
@@ -188,36 +196,28 @@ impl Client {
         }
     }
 
-    /// POST JSON with no retry (C-NET-3).
-    pub fn post(&self, path: &str, body: &str) -> Result<Reply, ApiError> {
-        let url = format!("{}{path}", self.base_url);
-        let reply = self
-            .agent
-            .post(url)
-            .header("Accept", "application/json")
-            .header("content-type", "application/json")
-            .send(body)
-            .map_err(|e| self.transport(&e).0)?;
-        self.handle_reply(reply, None).map_err(|(e, _)| e)
-    }
-
-    /// One request. The flag of a failure says whether another try can help.
-    fn request(&self, path: &str, refusal: Option<Refusal>) -> Result<Reply, (ApiError, bool)> {
-        let url = format!("{}{path}", self.base_url);
-        let reply = self
-            .agent
-            .get(url)
-            .header("Accept", "application/json")
-            .call()
-            .map_err(|e| self.transport(&e))?;
-        self.handle_reply(reply, refusal)
-    }
-
-    fn handle_reply(
+    /// One request, with no retry and no redirect: a POST when there is a form. A 429 fails here; any
+    /// other status comes back. The flag of a failure says whether another try can help.
+    pub fn send(
         &self,
-        mut reply: ureq::http::Response<ureq::Body>,
-        refusal: Option<Refusal>,
+        path: &str,
+        form: Option<&Form>,
+        max_body: u64,
     ) -> Result<Reply, (ApiError, bool)> {
+        let url = format!("{}{path}", self.base_url);
+        let json = "application/json";
+        let sent = match form {
+            None => self.agent.get(url).header("accept", json).call(),
+            Some(form) => {
+                let post = self.agent.post(url).header("accept", json);
+                let post = match &form.authorization {
+                    Some(value) => post.header("authorization", value),
+                    None => post,
+                };
+                post.content_type(form.content_type).send(&form.body)
+            }
+        };
+        let mut reply = sent.map_err(|e| self.transport(&e))?;
         let status = reply.status().as_u16();
         if status == 429 {
             // Two Retry-After headers give no wait (DEC-343).
@@ -235,6 +235,55 @@ impl Client {
                 false,
             ));
         }
+        let not_found = status == NOT_FOUND;
+        if !(200..300).contains(&status) && !not_found {
+            return Ok(Reply {
+                status,
+                not_found,
+                body: String::new(),
+            });
+        }
+        // At most `max_body` bytes, and valid UTF-8 (DEC-340, DEC-341).
+        let bytes = reply
+            .body_mut()
+            .with_config()
+            .limit(max_body)
+            .read_to_vec()
+            .map_err(|e| self.body(&e, max_body))?;
+        let body = String::from_utf8(bytes).map_err(|_| {
+            (
+                self.error(ApiErrorKind::Upstream, "the reply is not UTF-8"),
+                false,
+            )
+        })?;
+        Ok(Reply {
+            status,
+            not_found,
+            body,
+        })
+    }
+
+    /// One GET, with its status checked.
+    fn request(&self, path: &str, refusal: Option<Refusal>) -> Result<Reply, (ApiError, bool)> {
+        let reply = self.send(path, None, MAX_BODY)?;
+        self.checked(reply, refusal)
+    }
+
+    /// POST JSON with no retry (C-NET-3).
+    pub fn post(&self, path: &str, body: &str) -> Result<Reply, ApiError> {
+        let form = Form {
+            authorization: None,
+            content_type: "application/json",
+            body: body.to_owned(),
+        };
+        self.send(path, Some(&form), MAX_BODY)
+            .and_then(|reply| self.checked(reply, None))
+            .map_err(|(error, _)| error)
+    }
+
+    /// The reply when its status is 2xx or 404, else the error of the status.
+    fn checked(&self, reply: Reply, refusal: Option<Refusal>) -> Result<Reply, (ApiError, bool)> {
+        let status = reply.status;
         if let (BAD_REQUEST, Some(refusal)) = (status, refusal) {
             let error = ApiError::refused(
                 ApiErrorKind::InvalidInput,
@@ -249,24 +298,7 @@ impl Client {
             let error = self.error(ApiErrorKind::Upstream, format_args!("HTTP {status}"));
             return Err((error, matches!(status, 502..=504)));
         }
-        // A 2xx or 404 body: at most MAX_BODY bytes, and valid UTF-8 (DEC-340, DEC-341).
-        let bytes = reply
-            .body_mut()
-            .with_config()
-            .limit(MAX_BODY)
-            .read_to_vec()
-            .map_err(|e| self.body(&e))?;
-        let body = String::from_utf8(bytes).map_err(|_| {
-            (
-                self.error(ApiErrorKind::Upstream, "the reply is not UTF-8"),
-                false,
-            )
-        })?;
-        Ok(Reply {
-            status,
-            not_found: status == NOT_FOUND,
-            body,
-        })
+        Ok(reply)
     }
 
     /// The error of a request that got no reply. The message is fixed: the error text holds the URL.
@@ -280,12 +312,10 @@ impl Client {
     }
 
     /// The error of a body that could not be read. Over the limit is `upstream` with no retry (DEC-340).
-    fn body(&self, error: &ureq::Error) -> (ApiError, bool) {
+    fn body(&self, error: &ureq::Error, max_body: u64) -> (ApiError, bool) {
         if matches!(error, ureq::Error::BodyExceedsLimit(_)) {
-            return (
-                self.error(ApiErrorKind::Upstream, "the reply is over 32 MiB"),
-                false,
-            );
+            let message = format_args!("the reply is over {} MiB", max_body / MEBIBYTE);
+            return (self.error(ApiErrorKind::Upstream, message), false);
         }
         self.transport(error)
     }

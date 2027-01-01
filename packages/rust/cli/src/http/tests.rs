@@ -1,4 +1,4 @@
-use super::{Request, local, read};
+use super::{Request, local, pairs, read};
 
 use std::io::{Cursor, Read, Result, Write};
 
@@ -36,17 +36,17 @@ fn ask(sent: impl AsRef<[u8]>) -> (Option<Request>, Vec<u8>) {
 #[test]
 fn a_request_has_its_path_query_and_body_decoded() {
     let (request, got) = ask(
-        "PUT /webhook/a%40b.c%zz%4?x=1%2B&y&z=%C3%A9 HTTP/1.1\r\nHost: LocalHost:8080\r\nAccept: */*\r\nContent-Length: 2\r\n\r\n{}extra",
+        "PUT /webhook/a%40b.c%zz%4?x=1%2B&y&z=%C3%A9 HTTP/1.1\r\nHost: LocalHost:8080\r\nAccept: */*\r\nAuthorization: Basic eDp5\r\nContent-Length: 2\r\n\r\n{}extra",
     );
     let expected = Request {
         method: "PUT".to_owned(),
         path: vec!["webhook".to_owned(), "a@b.c%zz%4".to_owned()],
-        query: vec![
-            ("x".to_owned(), "1+".to_owned()),
-            ("z".to_owned(), "é".to_owned()),
-        ],
+        query: "x=1%2B&y&z=%C3%A9".to_owned(),
+        authorization: "Basic eDp5".to_owned(),
         body: b"{}".to_vec(),
     };
+    let query = [("x", "1+"), ("z", "é")].map(|(name, value)| (name.to_owned(), value.to_owned()));
+    assert_eq!(pairs(&expected.query), query);
     assert_eq!((request, got), (Some(expected), Vec::new()));
 }
 

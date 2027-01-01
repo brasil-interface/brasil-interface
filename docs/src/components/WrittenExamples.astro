@@ -1,0 +1,38 @@
+---
+// The example programs of a domain with no contract, as tabs. tools/examples runs the same files.
+import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
+
+interface Props {
+  domain: string;
+}
+
+const { domain } = Astro.props;
+const LANGUAGES = [
+  { label: 'TypeScript', lang: 'ts' },
+  { label: 'Python', lang: 'python' },
+  { label: 'Java', lang: 'java' },
+  { label: 'PHP', lang: 'php' },
+  { label: 'C#', lang: 'csharp' },
+  { label: 'Go', lang: 'go' },
+  { label: 'Rust', lang: 'rust' },
+  { label: 'Ruby', lang: 'ruby' },
+  { label: 'Dart', lang: 'dart' },
+  { label: 'Elixir', lang: 'elixir' },
+];
+const files = import.meta.glob<string>('../../../tools/examples/files/*/*.txt', { query: '?raw', import: 'default', eager: true });
+const examples = LANGUAGES.flatMap(({ label, lang }) => {
+  const code = files[`../../../tools/examples/files/${domain}/${lang}.txt`];
+  return code === undefined ? [] : [{ label, lang, code }];
+});
+if (examples.length === 0) throw new Error(`no example in tools/examples/files/${domain}`);
+---
+
+<div class="not-content">
+  <Tabs syncKey="lang">
+    {examples.map(({ label, lang, code }) => (
+      <TabItem label={label}>
+        <Code code={code} lang={lang} />
+      </TabItem>
+    ))}
+  </Tabs>
+</div>

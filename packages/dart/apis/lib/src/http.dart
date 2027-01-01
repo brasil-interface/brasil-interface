@@ -32,7 +32,10 @@ const List<int> _retryStatus = [502, 503, 504];
 final RegExp _seconds = RegExp(r'^[0-9]+$');
 const int _maxWait = 2147483647; // seconds: the cap of DEC-343
 // Bytes the HTTP library hands over, after any gzip it undoes itself (DEC-340).
-const int _maxBody = 33554432;
+const int _maxBody = 32 * mebibyte;
+
+/// The bytes of 1 MiB.
+const int mebibyte = 1024 * 1024;
 const List<String> _months = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', //
@@ -242,13 +245,28 @@ BrasilInterfaceApiException mismatch(String fn) {
 /// (brasilApi.R2).
 typedef Refusal = ({String field, String rule});
 
-/// One request, with no retry. A 429 raises here; any other status comes back.
+/// What a POST sends: its headers, and its body as text.
+typedef Post = ({Map<String, String> headers, String body});
+
+final class _NoOverrides extends HttpOverrides;
+
+/// One request, a GET or the given [post], with no retry and no redirect. A
+/// 2xx or 404 body has at most [maxBody] bytes. A 429 raises here; any other
+/// status comes back. One that [hasSecret] does not use the HTTP client of the
+/// [HttpOverrides] of the program: one that takes every certificate is common,
+/// and would give the secret to anyone. A proxy set there is still used.
 /// The exchange runs in a guarded zone: bytes the server sends after a reply
 /// make the HTTP client fail outside this call, and that error must not end
 /// the process (DEC-340). The zone error waits one event turn, so a reply that
 /// came in the same packet is delivered first. The first outcome wins.
-Future<Reply> _request(Client c, String path, {String? body}) {
-  final http = HttpClient();
+Future<Reply> request(
+  Client c,
+  String path, {
+  Post? post,
+  int maxBody = _maxBody,
+  bool hasSecret = false,
+}) {
+  final http = hasSecret ? _NoOverrides().createHttpClient(null) : HttpClient();
   final done = Completer<Reply>();
   void abort(Object error) {
     if (!done.isCompleted) done.completeError(_failureOf(c, error));
@@ -260,7 +278,8 @@ Future<Reply> _request(Client c, String path, {String? body}) {
         http,
         c,
         path,
-        body: body,
+        post,
+        maxBody,
       ).timeout(c.timeout).then<void>(done.complete, onError: abort),
       (error, _) => Timer.run(() => abort(error)),
     ),
@@ -279,21 +298,22 @@ BrasilInterfaceApiException _failureOf(Client c, Object error) {
 Future<Reply> _exchange(
   HttpClient http,
   Client c,
-  String path, {
-  String? body,
-}) async {
-  final uri = Uri.parse('${c.baseUrl}$path');
-  final request =
-      (body == null ? await http.getUrl(uri) : await http.postUrl(uri))
-        ..followRedirects = false
-        ..headers.set(HttpHeaders.acceptHeader, 'application/json')
-        ..headers.set(HttpHeaders.userAgentHeader, c.userAgent);
-  if (body != null) {
-    final encoded = utf8.encode(body);
+  String path,
+  Post? post,
+  int maxBody,
+) async {
+  final url = Uri.parse('${c.baseUrl}$path');
+  final request = await (post == null ? http.getUrl(url) : http.postUrl(url));
+  request.followRedirects = false;
+  request.headers
+    ..set(HttpHeaders.acceptHeader, 'application/json')
+    ..set(HttpHeaders.userAgentHeader, c.userAgent);
+  if (post != null) {
+    final body = utf8.encode(post.body);
+    post.headers.forEach(request.headers.set);
     request
-      ..headers.set(HttpHeaders.contentTypeHeader, 'application/json')
-      ..contentLength = encoded.length
-      ..add(encoded);
+      ..contentLength = body.length
+      ..add(body);
   }
   final response = await request.close();
   if (response.statusCode == 429) {
@@ -315,12 +335,12 @@ Future<Reply> _exchange(
   final bytes = BytesBuilder(copy: false);
   await for (final chunk in response) {
     bytes.add(chunk);
-    if (bytes.length > _maxBody) {
+    if (bytes.length > maxBody) {
       throw _error(
         ErrorKind.upstream,
         c.fn,
         'C-ERR-2',
-        'the body is over 32 MiB',
+        'the body is over ${maxBody ~/ mebibyte} MiB',
       );
     }
   }
@@ -341,7 +361,14 @@ Future<Reply> _exchange(
 /// POST JSON with no retry (C-NET-3). Gives a 2xx or 404 reply, and raises for
 /// anything else.
 Future<Reply> post(Client c, String path, String body) async {
-  final reply = await _request(c, path, body: body);
+  final reply = await request(
+    c,
+    path,
+    post: (
+      headers: {HttpHeaders.contentTypeHeader: 'application/json'},
+      body: body,
+    ),
+  );
   if ((reply.status >= 200 && reply.status < 300) || reply.status == 404) {
     return reply;
   }
@@ -355,7 +382,7 @@ Future<Reply> get(Client c, String path, {Refusal? refusal}) async {
   while (true) {
     BrasilInterfaceApiException failure;
     try {
-      final reply = await _request(c, path);
+      final reply = await request(c, path);
       if ((reply.status >= 200 && reply.status < 300) || reply.status == 404) {
         return reply;
       }

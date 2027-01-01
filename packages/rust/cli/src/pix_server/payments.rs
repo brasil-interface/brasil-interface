@@ -3,8 +3,8 @@
 use super::bank::{Bank, ISPB, Reply};
 use super::clock::{instant, now};
 use super::forms::{COBR, REFUND};
-use super::http::Answer;
 use super::record::{checked, problem, set, text, violation};
+use crate::http::Answer;
 
 use serde_json::{Value, json};
 

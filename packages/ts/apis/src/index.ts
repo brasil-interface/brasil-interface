@@ -7,6 +7,7 @@ export * as bndes from "./domains/bndes.js";
 export * as brasilApi from "./domains/brasilApi.js";
 export * as camara from "./domains/camara.js";
 export * as cep from "./domains/cep.js";
+export * as govbr from "./domains/govbr.js";
 export * as ibge from "./domains/ibge.js";
 export * as ipeadata from "./domains/ipeadata.js";
 export * as senado from "./domains/senado.js";

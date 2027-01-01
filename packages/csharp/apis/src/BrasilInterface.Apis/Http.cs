@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -11,7 +12,7 @@ internal sealed record Client(string Fn, string BaseUrl, TimeSpan Timeout, strin
 /// <summary>A 2xx or 404 reply, or any other reply that is not an error yet (502 is retried).</summary>
 internal sealed record Reply(int Status, string Text);
 
-/// <summary>GET with the C-NET-3 rules: at most two retries, after 1 s and 2 s; redirects are never followed.</summary>
+/// <summary>One request (SendAsync), and GET with the C-NET-3 rules: at most two retries, after 1 s and 2 s; redirects are never followed.</summary>
 internal static class Http
 {
     internal const string Version = "1.2.0";
@@ -21,7 +22,12 @@ internal static class Http
     private const long MaxWait = int.MaxValue;
 
     /// <summary>The body of a 2xx or 404 reply is read up to this many bytes (DEC-340).</summary>
-    internal const int MaxBody = 32 * 1024 * 1024;
+    internal const int MaxBody = 32 * Mebibyte;
+
+    internal const int Mebibyte = 1024 * 1024;
+
+    /// <summary>The body limit of one request, for the transport: it stops reading there.</summary>
+    internal static readonly HttpRequestOptionsKey<int> BodyLimit = new("BrasilInterface.BodyLimit");
 
     // Strict: a byte that is not UTF-8 throws, so it is upstream and not a replacement character (DEC-341).
     private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
@@ -143,31 +149,31 @@ internal static class Http
     /// <summary>Whether the body of a reply with this status is read: a 2xx, and a 404 that can carry the reason (DEC-340).</summary>
     internal static bool ReadsBody(int status) => status is (>= 200 and < 300) or 404;
 
-    /// <summary>The text of a read body: at most 32 MiB and valid UTF-8, else upstream (DEC-340, DEC-341). A byte order mark is kept: it is not JSON.</summary>
-    private static string TextOf(string fn, byte[] body)
+    /// <summary>The text of a read body: at most maxBody bytes and valid UTF-8, else upstream (DEC-340, DEC-341). A byte order mark is kept: it is not JSON.</summary>
+    private static string TextOf(string fn, byte[] body, int maxBody)
     {
-        if (body.Length > MaxBody)
+        if (body.Length > maxBody)
         {
-            throw new BrasilInterfaceApiException(ApiErrorKind.Upstream, fn, "C-ERR-2", $"{fn}: reply body is over 32 MiB");
+            throw new BrasilInterfaceApiException(ApiErrorKind.Upstream, fn, "C-ERR-2", $"{fn}: reply body is over {maxBody / Mebibyte} MiB");
         }
 
         try
         {
             return StrictUtf8.GetString(body);
         }
-        catch (DecoderFallbackException e)
+        catch (DecoderFallbackException)
         {
-            throw new BrasilInterfaceApiException(ApiErrorKind.Upstream, fn, "C-ERR-2", $"{fn}: reply body is not UTF-8", inner: e);
+            throw new BrasilInterfaceApiException(ApiErrorKind.Upstream, fn, "C-ERR-2", $"{fn}: reply body is not UTF-8");
         }
     }
 
     /// <summary>The body, read only up to one chunk past the limit, so an over-size body is never held whole (DEC-340).</summary>
-    private static async Task<byte[]> ReadCappedAsync(HttpContent content, CancellationToken cancellationToken)
+    private static async Task<byte[]> ReadCappedAsync(HttpContent content, int maxBody, CancellationToken cancellationToken)
     {
         using Stream stream = await content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
         using var buffer = new MemoryStream();
         byte[] chunk = new byte[81_920];
-        while (buffer.Length <= MaxBody)
+        while (buffer.Length <= maxBody)
         {
             int read = await stream.ReadAsync(chunk, cancellationToken).ConfigureAwait(false);
             if (read == 0)
@@ -181,21 +187,19 @@ internal static class Http
         return buffer.ToArray();
     }
 
-    /// <summary>One request, with no retry. A 429 raises here; any other status comes back.</summary>
-    private static async Task<Reply> SendAsync(HttpClient http, Client client, string path, CancellationToken cancellationToken, string? requestBody = null)
+    /// <summary>One request, with no retry: a POST when there is content, else a GET. A 429 raises here; any other status comes back. .NET quotes a bad reply line in its error, so for a secret reply no inner exception goes on (govbr.R8).</summary>
+    internal static async Task<Reply> SendAsync(HttpClient http, Client client, string path, CancellationToken cancellationToken, int maxBody = MaxBody, HttpContent? content = null, AuthenticationHeaderValue? authorization = null, bool secret = false)
     {
         TimeSpan deadline = client.Timeout < LongestTimer ? client.Timeout : LongestTimer;
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         cancel.CancelAfter(deadline);
         try
         {
-            using var request = new HttpRequestMessage(requestBody is null ? HttpMethod.Get : HttpMethod.Post, client.BaseUrl + path);
+            using var request = new HttpRequestMessage(content is null ? HttpMethod.Get : HttpMethod.Post, client.BaseUrl + path) { Content = content };
+            request.Options.Set(BodyLimit, maxBody);
+            request.Headers.Authorization = authorization;
             request.Headers.TryAddWithoutValidation("Accept", "application/json");
             request.Headers.TryAddWithoutValidation("User-Agent", client.UserAgent);
-            if (requestBody is not null)
-            {
-                request.Content = new StringContent(requestBody, System.Text.Encoding.UTF8, new System.Net.Http.Headers.MediaTypeHeaderValue("application/json"));
-            }
             using HttpResponseMessage response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancel.Token).ConfigureAwait(false);
             if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
             {
@@ -212,22 +216,23 @@ internal static class Http
                 return new Reply(status, "");
             }
 
-            byte[] body = await ReadCappedAsync(response.Content, cancel.Token).ConfigureAwait(false);
-            return new Reply(status, TextOf(client.Fn, body));
+            byte[] body = await ReadCappedAsync(response.Content, maxBody, cancel.Token).ConfigureAwait(false);
+            return new Reply(status, TextOf(client.Fn, body, maxBody));
         }
         catch (Exception e) when (e is HttpRequestException or IOException or OperationCanceledException)
         {
             // The caller's own cancellation is not a timeout: it surfaces as OperationCanceledException.
             cancellationToken.ThrowIfCancellationRequested();
             ApiErrorKind kind = cancel.IsCancellationRequested ? ApiErrorKind.Timeout : ApiErrorKind.Network;
-            throw new BrasilInterfaceApiException(kind, client.Fn, "C-ERR-2", $"{client.Fn}: {kind}", inner: e);
+            throw new BrasilInterfaceApiException(kind, client.Fn, "C-ERR-2", $"{client.Fn}: {kind}", inner: secret ? null : e);
         }
     }
 
     /// <summary>POST JSON with no retry (C-NET-3). Gives a 2xx or 404 reply, and raises for anything else.</summary>
     internal static async Task<Reply> PostAsync(HttpClient http, Client client, string path, string body, CancellationToken cancellationToken)
     {
-        Reply reply = await SendAsync(http, client, path, cancellationToken, body).ConfigureAwait(false);
+        using var content = new StringContent(body, Encoding.UTF8, new MediaTypeHeaderValue("application/json"));
+        Reply reply = await SendAsync(http, client, path, cancellationToken, content: content).ConfigureAwait(false);
         if ((reply.Status is >= 200 and < 300) || reply.Status == 404)
         {
             return reply;

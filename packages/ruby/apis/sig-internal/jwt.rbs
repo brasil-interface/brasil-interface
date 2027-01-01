@@ -1,0 +1,13 @@
+# The part of the jwt gem that govbr.rb uses: the gem ships no signatures.
+module JWT
+  def self.decode: (String token, untyped key, bool verify, Hash[Symbol, untyped] options) -> Array[Hash[String, untyped]]
+
+  class EncodedToken
+    def initialize: (String jwt, ?strict_base64url: bool) -> void
+    def header: () -> Hash[String, untyped]
+  end
+
+  module JWK
+    def self.new: (Hash[String, untyped] key) -> untyped
+  end
+end

@@ -1,0 +1,46 @@
+---
+title: "govbr.authorizationUrl"
+description: "Monta o endereço da página de login do gov.br, com PKCE."
+---
+
+import WrittenExamples from "../../../../components/WrittenExamples.astro";
+
+Monta o endereço da página de login do gov.br, para onde o seu programa envia o usuário. Não usa a rede.
+
+:::caution[Só para órgãos públicos]
+O gov.br só dá credencial de produção para um domínio oficial de governo. Uma empresa privada não pode usar o Login Único.
+:::
+
+A função está no pacote `apis`, nas dez linguagens. Ela sai depois da versão 1.2.0. Testamos só com um servidor falso, nunca com o gov.br.
+
+## Exemplo
+
+<WrittenExamples domain="govbr.authorizationUrl" />
+
+Crie `state`, `nonce` e `codeVerifier` novos e aleatórios a cada login, com o gerador aleatório seguro da sua linguagem. Guarde os três na sessão do usuário: [`govbr.exchangeCode`](/funcoes/govbr/exchangecode/) precisa deles.
+
+## Campos
+
+| Nome | Padrão | Para que serve |
+|---|---|---|
+| `clientId` | obrigatório | o id que o gov.br deu a você |
+| `redirectUri` | obrigatório | para onde o gov.br devolve o usuário, como foi registrado |
+| `state` | obrigatório | liga a resposta à sessão deste usuário |
+| `nonce` | obrigatório | liga o token a este login |
+| `codeVerifier` | obrigatório | de 43 a 128 caracteres de `A-Z a-z 0-9 - . _ ~`; só o hash dele vai no endereço |
+| `scope` | os cinco escopos do roteiro do gov.br | precisa ter `openid` |
+| `issuer` | `https://sso.acesso.gov.br/` | `https://sso.staging.acesso.gov.br/` para testes, ou `http://127.0.0.1:<porta>/` para o servidor falso |
+
+Cada linguagem escreve os nomes no seu estilo. Um valor ruim gera `invalid_argument`.
+
+## Teste sem credencial
+
+`brasili govbr-server` abre no seu computador um login gov.br falso. Ele imprime o seu emissor e o id e o segredo do único cliente que aceita. Não há página de login, e a pessoa é sempre a mesma, inventada.
+
+```sh
+brasili govbr-server --port 8080
+```
+
+`--fault expired`, `--fault wrong-nonce` e outros fazem o servidor enviar um token ruim, para testar se o seu programa o recusa.
+
+As regras completas estão na [especificação](https://github.com/brasil-interface/brasil-interface/blob/main/spec/domains/govbr/rules.pt-br.md).

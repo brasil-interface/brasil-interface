@@ -1,6 +1,7 @@
 package br.com.brasilinterface.apis;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.Duration;
@@ -86,6 +87,17 @@ class TcuTest {
       try (LocalServer server = new LocalServer(LocalServer.reply(reply(200, body)))) {
         assertKind(ApiErrorKind.UPSTREAM, () -> Tcu.listRulings(0, 2, at(server)));
       }
+    }
+  }
+
+  @Test
+  void failedPostWithNoSecretKeepsItsCause() throws Exception {
+    try (LocalServer server = new LocalServer(LocalServer.reply("not http\r\n\r\n"))) {
+      BrasilInterfaceApiException error =
+          assertThrows(
+              BrasilInterfaceApiException.class, () -> Tcu.listDebarredCompanies(at(server)));
+      assertEquals(ApiErrorKind.NETWORK, error.getKind());
+      assertNotNull(error.getCause());
     }
   }
 

@@ -45,6 +45,14 @@ def test_examples_are_the_ones_of_the_docs() -> None:
     assert "bcbPtax.getRate" in {e.fn for e in run.examples("python", "apis")}
 
 
+@pytest.mark.parametrize("lang", sorted(set(PROGRAMS) - {"cli"}))
+def test_the_written_examples_are_in_every_language(lang: str) -> None:
+    found = {e.fn: e for e in run.examples(lang, "apis")}
+    for fn in ("govbr.authorizationUrl", "govbr.exchangeCode"):
+        assert found[fn].imports
+        assert "the-id-gov.br-gave-you" in found[fn].expr
+
+
 @pytest.mark.parametrize(
     ("lang", "expect", "got"),
     [
@@ -117,6 +125,8 @@ def test_check_reports_each_wrong_example(monkeypatch: pytest.MonkeyPatch, tmp_p
     monkeypatch.setattr(run, "CALLED", {"sh"})
     outcome["source"] = "printf 'demo.f\\tnetwork\\ndemo.g\\ta real reply\\n'"
     assert run.check("sh", "apis", tmp_path) == ["sh demo.g: a real reply\nf(1)"]
+    monkeypatch.setattr(run, "BUILT", {"demo.g": "a real"})
+    assert run.check("sh", "apis", tmp_path) == []
     outcome["source"] = "true"
     assert len(run.check("sh", "apis", tmp_path)) == len(given)
 

@@ -7,7 +7,7 @@ namespace BrasilInterface\Apis\Internal;
 use BrasilInterface\Apis\ApiErrorKind;
 use BrasilInterface\Apis\BrasilInterfaceApiException;
 
-/** The HTTP client of every call: GET, no redirects, a timeout over the whole request, and the retries of C-NET-3. */
+/** The HTTP client of every call: one request with send(), or a GET with the retries of C-NET-3. No redirects, and a timeout over the whole request. */
 final class Http
 {
     public const VERSION = '1.2.0';
@@ -17,11 +17,9 @@ final class Http
     private const RETRY_STATUS = [502, 503, 504];
     /** Printable ASCII and not only spaces: curl sends a line break as it is, which starts another header (C-NET-2). */
     private const USER_AGENT = '/\A *[!-~][ -~]*\z/';
-    private const SECONDS = '/\A[0-9]+\z/';
     /** The body limit of a 2xx or 404 reply, after any gzip the HTTP library undoes (DEC-340). */
-    private const MAX_BODY = 33554432;
-    /** The longest wait a Retry-After gives, in whole seconds (DEC-343). */
-    private const MAX_WAIT = 2147483647;
+    private const MAX_BODY = 32 * self::MEBIBYTE;
+    public const MEBIBYTE = 1048576;
     /**
      * An absolute http or https URL: the scheme in ASCII letters of any case (DEC-349), a host that is a name (an underscore
      * allowed, DEC-350) or an IPv6 literal, a port, and a path with no query or fragment (C-NET-2).
@@ -33,17 +31,6 @@ final class Http
     private const REFUSED = '/["<>\\\\^`{|}\[\]]|%(?![0-9A-Fa-f]{2})/';
     // A host has no brackets but an IPv6 literal, which keeps them. A host has no % (DEC-350).
     private const REFUSED_HOST = '/["<>\\\\^`{|}]/';
-    private const DAY = 'Mon|Tue|Wed|Thu|Fri|Sat|Sun';
-    private const DAY_LONG = 'Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday';
-    private const MONTH = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
-    /** hh:mm:ss. A leap second (60) is refused: it names no instant (DEC-344). */
-    private const TIME = '(?<time>(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9])';
-    /** The three forms of an HTTP date: `Sun, 06 Nov 1994`, `Sunday, 06-Nov-94` and `Sun Nov  6 1994`, each with GMT or without. */
-    private const HTTP_DATES = [
-        '/\A(?:' . self::DAY . '), (?<day>[0-9]{2}) (?<month>' . self::MONTH . ') (?<year>[0-9]{4}) ' . self::TIME . ' GMT\z/',
-        '/\A(?:' . self::DAY_LONG . '), (?<day>[0-9]{2})-(?<month>' . self::MONTH . ')-(?<year>[0-9]{2}) ' . self::TIME . ' GMT\z/',
-        '/\A(?:' . self::DAY . ') (?<month>' . self::MONTH . ') (?<day>[ 0-9][0-9]) ' . self::TIME . ' (?<year>[0-9]{4})\z/',
-    ];
 
     /**
      * Test seam: answers a call without the network. Null in production.
@@ -134,16 +121,7 @@ final class Http
      */
     public static function post(Client $client, string $path, string $body): Reply
     {
-        $reply = self::send($client, $path, $body);
-        if ($reply->status === 429) {
-            throw new BrasilInterfaceApiException(
-                ApiErrorKind::RateLimited,
-                $client->fn,
-                "{$client->fn}: HTTP 429",
-                rule: 'C-ERR-2',
-                retryAfter: self::retryAfterOf($reply->retryAfter),
-            );
-        }
+        $reply = self::send($client, $path, form: $body);
         if (($reply->status >= 200 && $reply->status < 300) || $reply->status === 404) {
             return $reply;
         }
@@ -312,15 +290,6 @@ final class Http
 
             throw $e;
         }
-        if ($reply->status === 429) {
-            throw new BrasilInterfaceApiException(
-                ApiErrorKind::RateLimited,
-                $client->fn,
-                "{$client->fn}: HTTP 429",
-                rule: 'C-ERR-2',
-                retryAfter: self::retryAfterOf($reply->retryAfter),
-            );
-        }
         if (($reply->status >= 200 && $reply->status < 300) || $reply->status === 404) {
             return $reply;
         }
@@ -341,32 +310,67 @@ final class Http
         throw $failure;
     }
 
-    /** The request itself. Only a network error or a timeout is raised here; every status comes back. */
-    private static function send(Client $client, string $path, ?string $body = null): Reply
-    {
+    /**
+     * One request, with no retry: a POST when there is a form, else a GET. A 429 raises here; any other status comes back.
+     *
+     * @param array<string, string>|string $form a form, or a JSON text
+     * @param ?string               $basic the user and the password of Basic authorization, with a `:` between them
+     */
+    public static function send(
+        Client $client,
+        string $path,
+        int $maxBody = self::MAX_BODY,
+        #[\SensitiveParameter]
+        array|string $form = [],
+        #[\SensitiveParameter]
+        ?string $basic = null,
+    ): Reply {
         $url = self::wire($client->baseUrl) . $path;
-        if (self::$transport !== null) {
-            return (self::$transport)($url, $client);
+        $reply = self::$transport !== null
+            ? (self::$transport)($url, $client)
+            : self::curl($client, $url, $maxBody, $form, $basic);
+        if ($reply->status === 429) {
+            throw new BrasilInterfaceApiException(
+                ApiErrorKind::RateLimited,
+                $client->fn,
+                "{$client->fn}: HTTP 429",
+                rule: 'C-ERR-2',
+                retryAfter: RetryAfter::secondsOf($reply->retryAfter),
+            );
         }
 
-        return self::curl($client, $url, $body);
+        return $reply;
     }
 
     /**
      * One request with curl. The timeout covers the whole transfer, body included (C-NET-2); redirects are not followed (C-NET-6).
      * Only a 2xx or 404 body is kept, up to the limit; any other body is read and dropped (DEC-340). A 2xx or 404 body that is
      * not UTF-8 is upstream (DEC-341).
+     *
+     * @param array<string, string>|string $form a form, or a JSON text
      */
-    private static function curl(Client $client, string $url, ?string $requestBody = null): Reply
-    {
+    private static function curl(
+        Client $client,
+        string $url,
+        int $maxBody,
+        #[\SensitiveParameter]
+        array|string $form,
+        #[\SensitiveParameter]
+        ?string $basic,
+    ): Reply {
         /** @var list<string> $retryAfter */
         $retryAfter = [];
         $headersDone = false;
         $body = '';
         $tooBig = false;
-        $headers = ['accept: application/json'];
-        $options = self::limits($client) + [
+        $curl = \curl_init($url);
+        \curl_setopt_array($curl, self::limits($client) + [
             CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_HTTPHEADER => [
+                'accept: application/json',
+                ...(\is_string($form) ? ['content-type: application/json'] : []),
+                ...($basic === null ? [] : ['authorization: Basic ' . \base64_encode($basic)]),
+            ],
             CURLOPT_USERAGENT => $client->userAgent,
             CURLOPT_HEADERFUNCTION => static function (\CurlHandle $handle, string $line) use (&$retryAfter, &$headersDone): int {
                 if (\stripos($line, 'retry-after:') === 0) {
@@ -381,8 +385,8 @@ final class Http
 
                 return $status >= 200 && !self::readsBody($status) ? 0 : \strlen($line);
             },
-            CURLOPT_WRITEFUNCTION => static function (\CurlHandle $handle, string $chunk) use (&$body, &$tooBig): int {
-                if (\strlen($body) + \strlen($chunk) > self::MAX_BODY) {
+            CURLOPT_WRITEFUNCTION => static function (\CurlHandle $handle, string $chunk) use (&$body, &$tooBig, $maxBody): int {
+                if (\strlen($body) + \strlen($chunk) > $maxBody) {
                     $tooBig = true;
 
                     return 0;
@@ -391,15 +395,7 @@ final class Http
 
                 return \strlen($chunk);
             },
-        ];
-        if ($requestBody !== null) {
-            $headers[] = 'content-type: application/json';
-            $options[CURLOPT_POST] = true;
-            $options[CURLOPT_POSTFIELDS] = $requestBody;
-        }
-        $options[CURLOPT_HTTPHEADER] = $headers;
-        $curl = \curl_init($url);
-        \curl_setopt_array($curl, $options);
+        ] + ($form === [] ? [] : [CURLOPT_POSTFIELDS => \is_string($form) ? $form : \http_build_query($form, '', '&')]));
         $done = \curl_exec($curl);
         $status = \curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
         // One Retry-After header is read; two or more give no wait (DEC-343).
@@ -408,7 +404,7 @@ final class Http
             return new Reply($status, '', $retryAfterHeader);
         }
         if ($tooBig) {
-            throw self::upstream($client->fn, 'reply body is over 32 MiB');
+            throw self::upstream($client->fn, 'reply body is over ' . $maxBody / self::MEBIBYTE . ' MiB');
         }
         if ($done !== true) {
             $kind = \curl_errno($curl) === CURLE_OPERATION_TIMEDOUT ? ApiErrorKind::Timeout : ApiErrorKind::Network;
@@ -436,64 +432,5 @@ final class Http
     private static function readsBody(int $status): bool
     {
         return ($status >= 200 && $status < 300) || $status === 404;
-    }
-
-    /** Seconds a Retry-After header asks for, as seconds or as a date (C-NET-3); null for text in neither. A date in the past gives 0. */
-    public static function retryAfterOf(?string $header, ?int $now = null): ?int
-    {
-        if ($header === null) {
-            return null;
-        }
-        $text = \trim($header, " \t");
-        if (\preg_match(self::SECONDS, $text) === 1) {
-            // Leading zeros do not count. More digits than the cap holds, or a count above it, gives no value (DEC-343).
-            $digits = \ltrim($text, '0');
-
-            return \strlen($digits) <= 10 && (float) $digits <= self::MAX_WAIT ? (int) $digits : null;
-        }
-        $at = self::httpDate($text);
-        if ($at === null) {
-            return null;
-        }
-        $wait = \max(0.0, $at - ($now ?? \time()));
-
-        return $wait > self::MAX_WAIT ? null : (int) $wait;
-    }
-
-    /**
-     * The instant of an HTTP date in one of its three forms, read in UTC from its fields: no locale, no default time zone.
-     * An impossible date (`Sun, 31 Feb 2027`) is null, not a rolled-over day.
-     */
-    private static function httpDate(string $text): ?float
-    {
-        foreach (self::HTTP_DATES as $form) {
-            if (\preg_match($form, $text, $m) !== 1) {
-                continue;
-            }
-            $year = (int) $m['year'];
-            if (\strlen($m['year']) === 2) {
-                $year = self::fullYear($year);
-            }
-            $month = (int) \array_search($m['month'], \explode('|', self::MONTH), true) + 1;
-            $day = (int) $m['day'];
-            if (!\checkdate($month, $day, $year)) {
-                return null;
-            }
-            [$hour, $minute, $second] = \array_map('intval', \explode(':', $m['time']));
-
-            // A float: seconds since 1970 do not fit a 32-bit int after 2038 or before 1901.
-            return Isodate::ofDate($year, $month, $day) * 86400.0 + $hour * 3600 + $minute * 60 + $second;
-        }
-
-        return null;
-    }
-
-    /** A two-digit year is in this century, or in the last one when that would be over 50 years ahead (C-NET-3). */
-    private static function fullYear(int $year): int
-    {
-        $now = (int) \gmdate('Y');
-        $near = $now - $now % 100 + $year;
-
-        return $near > $now + 50 ? $near - 100 : $near;
     }
 }

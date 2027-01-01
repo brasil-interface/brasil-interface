@@ -15,6 +15,7 @@ target :apis do
   signature "apis/sig", "apis/sig-internal"
   check "apis/lib"
   library "date"
+  library "digest"
   library "json"
   library "net-http"
   library "timeout"

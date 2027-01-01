@@ -26,6 +26,11 @@ CHECKS = {"rust": ["rust", "cli"]}
 # The languages that run a call of apis, with no network. The others only compile it.
 CALLED = {"python", "ruby", "php"}
 RESULT_MAX = 300
+# The examples of a domain with no contract are not generated. Each is a file here, <function>/<language>.txt, which its
+# page shows too. Plain .txt, so that no linter of this folder reads them as its own code.
+WRITTEN = model.ROOT / "tools/examples/files"
+# What a call of apis gives when it sends nothing.
+BUILT = {"govbr.authorizationUrl": "https://sso.acesso.gov.br/authorize?response_type=code&"}
 
 
 def examples(lang: str, package: str) -> list[Example]:
@@ -41,6 +46,15 @@ def examples(lang: str, package: str) -> list[Example]:
             code = code.removesuffix(snippets.result_comment(fn, sample, lang)).rstrip()
             head, _, call = code.rpartition("\n\n")
             out.append(Example(fn.id, head, call, None if sample is None else sample["expect"].get("returns")))
+    return out + (written(lang) if package == "apis" else [])
+
+
+def written(lang: str) -> list[Example]:
+    """Return the examples of apis that are written by hand."""
+    out: list[Example] = []
+    for path in sorted(WRITTEN.glob(f"*.*/{lang}.txt")):
+        head, _, call = path.read_text(encoding="utf-8").rstrip().rpartition("\n\n")
+        out.append(Example(path.parent.name, head, call, None))
     return out
 
 
@@ -106,7 +120,8 @@ def check(lang: str, package: str, unit: Path) -> list[str]:
     got = dict(cast("tuple[str, str]", line.split("\t", 1)) for line in done.stdout.splitlines() if "\t" in line)
     if package == "apis":
         # A call that worked would mean that it left this computer.
-        found = [(e, got.get(e.fn, "it did not run")) for e in given if lang in CALLED and got.get(e.fn) != "network"]
+        ran = [(e, got.get(e.fn, "it did not run")) for e in given if lang in CALLED]
+        found = [(e, why) for e, why in ran if why != "network" and not why.startswith(BUILT.get(e.fn, "network"))]
     else:
         found = [(e, problem(lang, e, got.get(e.fn))) for e in given]
     return [f"{lang} {e.fn}: {why}\n{e.call}" for e, why in found if why is not None]

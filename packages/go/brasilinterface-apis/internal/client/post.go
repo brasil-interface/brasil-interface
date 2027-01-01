@@ -2,38 +2,43 @@ package client
 
 import (
 	"context"
-	"io"
 	"net/http"
 	"strings"
 )
 
 // Post sends POST path with a JSON body and no retry (C-NET-3).
 func (c *Client) Post(ctx context.Context, path, body string) (Reply, error) {
-	reply, _, err := c.requestMethod(ctx, http.MethodPost, path, body)
-	return reply, err
+	reply, err := c.Send(ctx, &Request{Path: path, JSON: body, MaxBody: maxBody})
+	if err != nil {
+		return Reply{}, err
+	}
+	if err := c.refused(reply); err != nil {
+		return Reply{}, err
+	}
+	return reply, nil
 }
 
-// requestMethod sends one HTTP request. The flag says whether another try can help.
-func (c *Client) requestMethod(ctx context.Context, method, path, body string) (Reply, bool, error) {
-	tryCtx, cancel := context.WithTimeout(ctx, c.timeout)
-	defer cancel()
-	var bodyReader io.Reader = http.NoBody
-	if method == http.MethodPost {
-		bodyReader = strings.NewReader(body)
+// newRequest is the HTTP request of r: a GET, or a POST of its JSON or its form.
+func (c *Client) newRequest(ctx context.Context, r *Request) (*http.Request, error) {
+	method, body, contentType := http.MethodGet, "", ""
+	switch {
+	case r.JSON != "":
+		method, body, contentType = http.MethodPost, r.JSON, "application/json"
+	case r.Form != nil:
+		method, body, contentType = http.MethodPost, r.Form.Encode(), "application/x-www-form-urlencoded"
+	default: // a GET
 	}
-	req, err := http.NewRequestWithContext(tryCtx, method, c.baseURL+path, bodyReader)
+	req, err := http.NewRequestWithContext(ctx, method, c.baseURL+r.Path, strings.NewReader(body))
 	if err != nil {
-		return Reply{}, false, c.noReply(tryCtx, err)
+		return nil, c.noReply(ctx, err)
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", c.userAgent)
-	if method == http.MethodPost {
-		req.Header.Set("Content-Type", "application/json")
+	if contentType != "" {
+		req.Header.Set("Content-Type", contentType)
 	}
-	resp, err := c.http.Do(req)
-	if err != nil {
-		return Reply{}, true, c.noReply(tryCtx, err)
+	if r.Form != nil {
+		req.SetBasicAuth(r.User, r.Password)
 	}
-	defer func() { _ = resp.Body.Close() }()
-	return c.reply(tryCtx, resp)
+	return req, nil
 }

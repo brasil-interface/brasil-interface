@@ -1,7 +1,8 @@
 # Copyright 2023-2026 Pietro Bondioli
 defmodule BrasilInterface.Apis do
   @moduledoc """
-  Network clients for the Brazilian public APIs: BCB SGS, IBGE, BrasilAPI and CEP (ViaCEP, BrasilAPI).
+  Network clients for the Brazilian public APIs: BCB SGS, IBGE, BrasilAPI, CEP (ViaCEP, BrasilAPI)
+  and the gov.br login.
   """
 
   @spec_version "0.1.0"

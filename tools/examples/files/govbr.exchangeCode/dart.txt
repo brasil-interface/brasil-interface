@@ -1,0 +1,14 @@
+import 'package:brasil_interface_apis/govbr.dart' as govbr;
+
+govbr.exchangeCode(
+  const govbr.ExchangeRequest(
+    clientId: 'the-id-gov.br-gave-you',
+    clientSecret: 'the-secret-gov.br-gave-you',
+    redirectUri: 'https://example.gov.br/login/callback',
+    code: 'the-code-that-came-back',
+    state: 'the-state-that-came-back',
+    expectedState: 'the-state-that-came-back',
+    expectedNonce: 'the-nonce-of-the-session',
+    codeVerifier: 'a-new-random-text-of-43-to-128-characters-for-each-login',
+  ),
+);

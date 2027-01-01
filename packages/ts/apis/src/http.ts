@@ -1,6 +1,7 @@
 import { BrasilInterfaceApiError, badArgument } from "./errors.js";
 import { readable } from "./json.js";
 import { Item, NUMBER_KEY } from "./reply.js";
+import type { Answer, SendSecret } from "./secretRequest.js";
 
 /** Options of every client (C-NET-2). */
 export interface ClientOptions {
@@ -38,6 +39,7 @@ const RETRY_STATUS = [502, 503, 504];
 const MAX_WAIT = 2_147_483_647;
 /** The most body bytes a 2xx reply may have (DEC-340). */
 const MAX_BODY = 32 * 1024 * 1024;
+export const MEBIBYTE = 1024 * 1024;
 /**
  * `URL` alone also takes `https:host`, `https:///host`, spaces and line breaks. The path goes at the end: no `?`, `#` or
  * backslash (DEC-348). The characters are written out, not as ranges, and there is no `i` flag: it folds U+017F and
@@ -168,24 +170,47 @@ export function retryAfterOf(header: string): number | null {
   return seconds <= MAX_WAIT ? seconds : null;
 }
 
-/** One request, with no retry. A 429 raises here; any other status comes back. */
-async function request(
+/** What a request that is not a plain GET sends, and the most bytes its reply may have. */
+export interface RequestInitial {
+  readonly method?: "POST";
+  readonly headers?: Record<string, string>;
+  readonly body?: string;
+  readonly maxBody?: number;
+  /**
+   * The request or its reply holds a secret. It goes with `sendSecret`, which always checks the server (govbr.R5). The
+   * errors of Node.js quote the reply, so none goes on as the cause (govbr.R8).
+   */
+  readonly secret?: boolean;
+}
+
+/**
+ * `sendSecret`, loaded only when a request has a secret: it needs Node.js, and the other clients do not. The load is in
+ * the time of the request. With no such module the request fails, and never goes with `fetch` (govbr.R5).
+ */
+async function loadSendSecret(fn: string, signal: AbortSignal): Promise<SendSecret> {
+  const late = new Promise<never>((_, reject) => {
+    signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+  });
+  const load = import("./secretRequest.js").catch((cause: unknown) => {
+    const message = `${fn}: this function needs Node.js (node:https), which did not load`;
+    throw new BrasilInterfaceApiError("network", fn, message, { rule: "C-ERR-2", cause });
+  });
+  return (await Promise.race([load, late])).sendSecret;
+}
+
+/** One request, with no retry and no redirect. A 429 raises here; any other status comes back. */
+export async function request(
   client: Client,
   path: string,
-  method = "GET",
-  body?: string,
+  { headers, maxBody = MAX_BODY, secret = false, ...init }: RequestInitial = {},
 ): Promise<Reply> {
   const { fn, baseUrl, timeout, userAgent } = client;
   const signal = AbortSignal.timeout(Math.min(timeout, LONGEST_TIMER));
-  const headers: Record<string, string> = { accept: "application/json", "user-agent": userAgent };
-  if (body !== undefined) {
-    headers["content-type"] = "application/json";
-  }
   try {
-    const response = await fetch(baseUrl + path, {
-      method,
-      headers,
-      ...(body === undefined ? {} : { body }),
+    const send = secret ? await loadSendSecret(fn, signal) : fetch;
+    const response: Answer = await send(baseUrl + path, {
+      ...init,
+      headers: { accept: "application/json", "user-agent": userAgent, ...headers },
       redirect: "manual",
       signal,
     });
@@ -204,7 +229,7 @@ async function request(
       await response.body?.cancel();
       return { status, text: "" };
     }
-    return { status, text: await bodyOf(fn, response) };
+    return { status, text: await bodyOf(fn, response, maxBody) };
   } catch (error) {
     if (error instanceof BrasilInterfaceApiError) {
       throw error;
@@ -212,13 +237,13 @@ async function request(
     const kind = signal.aborted ? "timeout" : "network";
     throw new BrasilInterfaceApiError(kind, fn, `${fn}: ${kind}`, {
       rule: "C-ERR-2",
-      cause: error,
+      ...(secret ? {} : { cause: error }),
     });
   }
 }
 
-/** The text of a 2xx reply: at most MAX_BODY bytes (DEC-340), and valid UTF-8 only (DEC-341), else upstream. */
-async function bodyOf(fn: string, response: Response): Promise<string> {
+/** The text of a 2xx reply: at most `maxBody` bytes (DEC-340), and valid UTF-8 only (DEC-341), else upstream. */
+async function bodyOf(fn: string, response: Answer, maxBody: number): Promise<string> {
   const reader = response.body?.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -228,11 +253,16 @@ async function bodyOf(fn: string, response: Response): Promise<string> {
     part = await reader?.read()
   ) {
     size += part.value.byteLength;
-    if (size > MAX_BODY) {
+    if (size > maxBody) {
       await reader?.cancel();
-      throw new BrasilInterfaceApiError("upstream", fn, `${fn}: the reply is over 32 MiB`, {
-        rule: "C-ERR-2",
-      });
+      throw new BrasilInterfaceApiError(
+        "upstream",
+        fn,
+        `${fn}: the reply is over ${maxBody / MEBIBYTE} MiB`,
+        {
+          rule: "C-ERR-2",
+        },
+      );
     }
     chunks.push(part.value);
   }
@@ -307,7 +337,8 @@ export async function get(
 
 /** POST JSON with no retry (C-NET-3). Gives a 2xx or 404 reply, and raises for anything else. */
 export async function post(client: Client, path: string, body: string): Promise<Reply> {
-  const reply = await request(client, path, "POST", body);
+  const headers = { "content-type": "application/json" };
+  const reply = await request(client, path, { method: "POST", headers, body });
   if ((reply.status >= 200 && reply.status < 300) || reply.status === 404) {
     return reply;
   }

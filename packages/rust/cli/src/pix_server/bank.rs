@@ -3,9 +3,9 @@
 
 use super::clock::{now, today};
 use super::forms::{COB, COBR, COBV, Form, REC, REFUND, SOLICREC, merged};
-use super::http::{Answer, Notice, Request, local};
 use super::payments::refunds;
 use super::record::{Record, checked, no_endpoint, problem, set, text, violation};
+use crate::http::{Answer, Notice, Request, local, pairs};
 
 use brasil_interface::{pix_charge, pix_key};
 use serde_json::{Value, json};
@@ -63,7 +63,7 @@ impl Bank {
             }
             ("POST", ["rec"]) => self.create_recurrence(&body()?),
             ("POST", ["solicrec"]) => self.create_confirmation(&body()?),
-            ("GET", ["pix"]) => self.list_payments(&request.query),
+            ("GET", ["pix"]) => self.list_payments(&pairs(&request.query)),
             ("GET", ["pix", id]) => Ok(Answer {
                 status: 200,
                 body: self.payment(id)?.clone(),

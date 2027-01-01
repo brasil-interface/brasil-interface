@@ -42,7 +42,7 @@ def test_a_non_string_identifier_is_invalid_input_before_any_request(
         msg = f"a request was sent to {client!r}{path}"
         raise AssertionError(msg)
 
-    monkeypatch.setattr("brasil_interface_apis.http.send_request", no_request)
+    monkeypatch.setattr("brasil_interface_apis.http.send", no_request)
     with pytest.raises(BrasilInterfaceApiError) as caught:
         call(*args)
     assert caught.value.kind is ApiErrorKind.INVALID_INPUT
@@ -96,7 +96,7 @@ def test_a_value_over_256_code_points_is_invalid_argument_before_any_request(
         msg = f"a request was sent to {client!r}{path}"
         raise AssertionError(msg)
 
-    monkeypatch.setattr("brasil_interface_apis.http.send_request", no_request)
+    monkeypatch.setattr("brasil_interface_apis.http.send", no_request)
     with pytest.raises(BrasilInterfaceApiError) as caught:
         call(*args)
     assert (caught.value.kind, caught.value.field, caught.value.rule) == (
@@ -122,7 +122,7 @@ def test_a_cep_city_or_street_over_256_code_points_is_invalid_input(
         msg = f"a request was sent to {client!r}{path}"
         raise AssertionError(msg)
 
-    monkeypatch.setattr("brasil_interface_apis.http.send_request", no_request)
+    monkeypatch.setattr("brasil_interface_apis.http.send", no_request)
     with pytest.raises(BrasilInterfaceApiError) as caught:
         cep.get_info_by_address(*args)
     assert (caught.value.kind, caught.value.rule) == (ApiErrorKind.INVALID_INPUT, "cep.R13")

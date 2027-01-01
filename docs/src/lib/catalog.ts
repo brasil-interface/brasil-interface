@@ -188,6 +188,7 @@ export const DOMAIN_TITLE_ES: Record<string, string> = {
   date: 'Fechas y feriados',
   documentScan: 'Búsqueda de documentos en texto',
   email: 'Correo electrónico',
+  govbr: 'Inicio de sesión gov.br',
   ibge: 'IBGE (localidades y CNAE)',
   ibgeSidra: 'IBGE SIDRA (tablas agregadas)',
   ie: 'Inscripción estatal (SP)',
@@ -253,7 +254,28 @@ export const DOMAIN_TITLE_ES: Record<string, string> = {
   vin: 'VIN (chasis)',
 };
 
-export function domainTitle(domain: DomainData, locale: Locale): string {
+/** What the menu shows of a domain. */
+export interface MenuDomain {
+  id: string;
+  package: 'core' | 'apis' | 'crypto';
+  title: LocalizedText;
+  functions: { op: string; slug: string }[];
+}
+
+// A domain with no contract yet is not in catalog.json. Its pages are written by hand, at the address a generated one has.
+export const WRITTEN_DOMAINS: MenuDomain[] = [
+  {
+    id: 'govbr',
+    package: 'apis',
+    title: { 'pt-BR': 'Login gov.br', en: 'gov.br login' },
+    functions: [
+      { op: 'authorizationUrl', slug: 'govbr/authorizationurl' },
+      { op: 'exchangeCode', slug: 'govbr/exchangecode' },
+    ],
+  },
+];
+
+export function domainTitle(domain: Pick<MenuDomain, 'id' | 'title'>, locale: Locale): string {
   if (locale === 'es') return DOMAIN_TITLE_ES[domain.id] ?? domain.title['pt-BR'];
   return domain.title[locale];
 }
@@ -338,7 +360,7 @@ export function sqlHref(locale: Locale): string {
 export const CATEGORY_GROUPS: {
   id: string;
   label: TriText;
-  package: 'core' | 'apis';
+  package: MenuDomain['package'];
   domains: string[];
 }[] = [
   {
@@ -392,7 +414,7 @@ export const CATEGORY_GROUPS: {
     package: 'apis',
     domains: [
       'ibge', 'ibgeSidra', 'ipeadata', 'bcbFocus', 'bcbPtax', 'bcbRates', 'bcbSgs', 'brasilApi', 'cep',
-      'aneel', 'bndes', 'camara', 'senado', 'pncp', 'siconfi', 'tceSp', 'tcu', 'transferegov',
+      'aneel', 'bndes', 'camara', 'senado', 'pncp', 'siconfi', 'tceSp', 'tcu', 'transferegov', 'govbr',
     ],
   },
 ];

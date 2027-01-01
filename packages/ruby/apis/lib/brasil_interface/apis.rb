@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Network clients of the apis package: BCB SGS, IBGE, BrasilAPI and CEP (conventions C-NET). It does not use the core gem.
+# Network clients of the apis package: BCB SGS, IBGE, BrasilAPI, CEP and the gov.br login (conventions C-NET). It does not use the core gem.
 require_relative "api_error"
 require_relative "apis/version"
 require_relative "apis/iso_date"
@@ -24,6 +24,7 @@ require_relative "camara"
 require_relative "cep"
 require_relative "senado"
 require_relative "siconfi"
+require_relative "govbr"
 require_relative "pncp"
 require_relative "tce_sp"
 require_relative "transferegov"
