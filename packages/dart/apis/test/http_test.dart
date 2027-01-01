@@ -67,7 +67,7 @@ void main() {
         timeout: const Duration(seconds: 3),
       );
       expect(c.baseUrl, 'https://host');
-      expect(c.userAgent, 'brasil-interface/1.1.0');
+      expect(c.userAgent, 'brasil-interface/1.2.0');
       expect(c.timeout, const Duration(seconds: 3));
     });
 

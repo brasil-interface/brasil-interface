@@ -8,7 +8,7 @@ import 'package:brasil_interface_apis/src/errors.dart';
 import 'package:brasil_interface_apis/src/json_limits.dart';
 
 /// The version in the default `User-Agent` (C-NET-2).
-const String version = '1.1.0';
+const String version = '1.2.0';
 
 /// The longest timeout the timer takes: the same clamp as the TypeScript
 /// package (32-bit milliseconds).
