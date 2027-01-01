@@ -1,4 +1,4 @@
-"""The docs' examples of the `crypto` package, which are whole programs in docs/src/examples/<domain>/.
+"""The docs' examples of the `crypto` package, which are whole programs in tools/examples/files/<domain>/.
 
 A domain with no contract has no generated example: its page shows these files, and this runs the same files. They read
 their input from files, which are invented here, and use no network. Each program prints one line.
@@ -7,12 +7,12 @@ their input from files, which are invented here, and use no network. Each progra
 import json
 from collections.abc import Callable
 from pathlib import Path
-from typing import cast
 
 from tools.codegen import model
 from tools.examples.programs import Program
 
-EXAMPLES = model.ROOT / "docs/src/examples"
+# Plain .txt, so that no linter of this folder reads them as its own code.
+EXAMPLES = model.ROOT / "tools/examples/files"
 
 
 def certificate() -> dict[str, str]:
@@ -31,7 +31,9 @@ DOMAINS: dict[str, tuple[Callable[[], dict[str, str]], str]] = {
 
 def python(source: str, _unit: Path) -> Program:
     """Return the Python program."""
-    return Program("example.py", source, 'project="$PWD/crypto"; cd {dir} && uv run --locked --project "$project" {file}')
+    return Program(
+        "example.py", source, 'project="$PWD/crypto"; cd {dir} && uv run --locked --project "$project" {file}'
+    )
 
 
 def ruby(source: str, unit: Path) -> Program:
@@ -101,11 +103,11 @@ PROGRAMS: dict[str, Callable[[str, Path], Program]] = {
 
 
 def programs(lang: str, unit: Path) -> list[tuple[str, Program, str]]:
-    """Return, for each example in one language, its domain, its program with its input files, and the line it prints."""
+    """Return each example in one language: its domain, its program with the files it reads, and the line it prints."""
     out: list[tuple[str, Program, str]] = []
     for domain, (files, line) in DOMAINS.items():
-        for path in sorted((EXAMPLES / domain).glob(f"{lang}.*")):
+        path = EXAMPLES / domain / f"{lang}.txt"
+        if path.exists():
             program = PROGRAMS[lang](path.read_text(encoding="utf-8"), unit)
-            extra = (*program.extra, *cast("dict[str, str]", files()).items())
-            out.append((domain, program._replace(extra=extra), line))
+            out.append((domain, program._replace(extra=(*program.extra, *files().items())), line))
     return out

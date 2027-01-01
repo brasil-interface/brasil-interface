@@ -4,8 +4,8 @@ Usage: python3 -E -s -m tools.examples.run UNIT (from the repo root, after the u
 
 A core example must run, and give the result its comment shows when that is a text, a number or a boolean. A call of
 `apis` must compile, or run up to the network, which this check refuses. A record or a list is not compared, and the
-command line runs only its core commands. The examples of `crypto` are whole programs, and written.py says what each must
-print.
+command line runs only its core commands. The examples of `crypto` are whole programs:
+written.py says what each must print.
 """
 
 import json

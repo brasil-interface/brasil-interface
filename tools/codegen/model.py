@@ -5,7 +5,7 @@ Contracts come from spec/domains/<d>/contract.json. Only catalog functions with 
 """
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import NotRequired, TypedDict, cast
 
@@ -213,7 +213,6 @@ class Function:
     provenance: str
     mcp_tool: str
     package: str | None = None
-    unsupported_languages: dict[str, str] = field(default_factory=dict[str, str])
 
     @property
     def can_fail(self) -> bool:
@@ -419,7 +418,6 @@ def load() -> list[Domain]:
                     provenance=cat["provenance"],
                     mcp_tool=MCP_TOOL[f["kind"]],
                     package=package,
-                    unsupported_languages=dict(cat.get("unsupportedLanguages", {})),
                 )
             )
         if len(by_package) <= 1:
