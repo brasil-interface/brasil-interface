@@ -72,9 +72,13 @@ public class ConformanceTests
                 Assert.Equal(field.GetString(), reply["field"]?.GetValue<string>());
             }
 
-            if (kind == "invalid_argument" || reply["field"] is not null)
+            // The error names an argument or a field, or the unknown key the case passes, which can be any text (C-ERR-4).
+            string name = reply["field"]?.GetValue<string>() ?? "";
+            bool passed = c.GetProperty("args").EnumerateArray()
+                .Any(arg => arg.ValueKind == JsonValueKind.Object && arg.TryGetProperty(name, out _));
+            if ((kind == "invalid_argument" || reply["field"] is not null) && !passed)
             {
-                Assert.Matches(@"\A[a-z][A-Za-z0-9]*\z", reply["field"]?.GetValue<string>() ?? "");
+                Assert.Matches(@"\A[a-z][A-Za-z0-9]*\z", name);
             }
         }
         else if (expect.TryGetProperty("matches", out JsonElement matches))

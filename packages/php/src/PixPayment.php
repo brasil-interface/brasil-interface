@@ -21,7 +21,6 @@ final class PixPayment
     public static function buildRefund(RefundInput $fields): string
     {
         $fn = 'pixPayment.buildRefund';
-        PixFields::utf8($fn, 'pixPayment.R1', ['amount' => $fields->amount, 'nature' => $fields->nature, 'description' => $fields->description]);
         $body = '{"valor":' . PixFields::money(PixFields::hundredths($fn, 'amount', 'pixPayment.R2', $fields->amount));
         if ($fields->nature !== null) {
             $nature = PixFields::choice($fn, 'nature', 'pixPayment.R3', ['ORIGINAL', 'RETIRADA'], $fields->nature);

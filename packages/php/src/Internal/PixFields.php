@@ -17,25 +17,17 @@ final class PixFields
     private const MONEY = '/\A(0|[1-9][0-9]{0,9})(?:\.([0-9]{1,2}))?\z/'; // pixCharge.R5
     private const CONTROL = '/\p{Cc}/u'; // pixCharge.R2
 
-    /** The invalid_argument error of a field that breaks `$rule`. */
-    public static function bad(string $fn, string $field, string $rule): BrasilInterfaceException
-    {
-        return BrasilInterfaceException::badArgument($fn, $field, $rule, "bad {$field}");
-    }
-
     /**
-     * Refuses the first field, in order, that is not valid UTF-8: such a field is not text (C-NORM-1), so it breaks `$rule`, the rule of
-     * a field that is not text, and never reaches the output. A null field is absent.
-     *
-     * @param array<string, ?string> $fields
+     * The invalid_argument error of a field that breaks `$rule`. A `$text` that is not valid UTF-8 is not text (C-NORM-1), so it breaks
+     * the rule of a field that is not text instead: R1 for a refund, else R3.
      */
-    public static function utf8(string $fn, string $rule, array $fields): void
+    public static function bad(string $fn, string $field, string $rule, ?string $text = null): BrasilInterfaceException
     {
-        foreach ($fields as $field => $text) {
-            if ($text !== null && !\mb_check_encoding($text, 'UTF-8')) {
-                throw self::bad($fn, $field, $rule);
-            }
+        if ($text !== null && !\mb_check_encoding($text, 'UTF-8')) {
+            $rule = \str_starts_with($fn, 'pixPayment.') ? 'pixPayment.R1' : \substr($rule, 0, (int) \strpos($rule, '.')) . '.R3';
         }
+
+        return BrasilInterfaceException::badArgument($fn, $field, $rule, "bad {$field}");
     }
 
     /** Text as a JSON string. It has no control character, so only `"` and `\` take a backslash (pixCharge.R3). */
@@ -54,7 +46,7 @@ final class PixFields
     public static function hundredths(string $fn, string $field, string $rule, string $text): int
     {
         if (\preg_match(self::MONEY, $text, $m) !== 1) {
-            throw self::bad($fn, $field, $rule);
+            throw self::bad($fn, $field, $rule, $text);
         }
         $value = (int) ($m[1] . \str_pad($m[2] ?? '', 2, '0'));
         if ($value === 0) {
@@ -66,13 +58,13 @@ final class PixFields
 
     /**
      * The text as a JSON string, when it has from 1 to `$max` code points and no control character (pixCharge.R2). A control character
-     * breaks `$control`, or `$rule` when it is null. The builder has checked that the text is UTF-8 with {@see utf8} first.
+     * breaks `$control`, or `$rule` when it is null.
      */
     public static function text(string $fn, string $field, string $rule, int $max, string $text, ?string $control = null): string
     {
         $length = \mb_strlen($text, 'UTF-8');
-        if ($length < 1 || $length > $max) {
-            throw self::bad($fn, $field, $rule);
+        if ($length < 1 || $length > $max || !\mb_check_encoding($text, 'UTF-8')) {
+            throw self::bad($fn, $field, $rule, $text);
         }
         if (\preg_match(self::CONTROL, $text) === 1) {
             throw self::bad($fn, $field, $control ?? $rule);
@@ -91,7 +83,7 @@ final class PixFields
             return '"cnpj":"' . Cnpj::parse($id) . '"';
         }
 
-        throw self::bad($fn, 'payerTaxId', $rule);
+        throw self::bad($fn, 'payerTaxId', $rule, $id);
     }
 
     /**
@@ -102,7 +94,7 @@ final class PixFields
     public static function choice(string $fn, string $field, string $rule, array $codes, string $text): string
     {
         if (!\in_array($text, $codes, true)) {
-            throw self::bad($fn, $field, $rule);
+            throw self::bad($fn, $field, $rule, $text);
         }
 
         return $text;

@@ -40,14 +40,6 @@ final class PixCharge
     public static function buildImmediate(ImmediateChargeInput $fields): string
     {
         $fn = 'pixCharge.buildImmediate';
-        PixFields::utf8($fn, 'pixCharge.R3', [
-            'receiver' => $fields->receiver,
-            'amount' => $fields->amount,
-            'payerTaxId' => $fields->payerTaxId,
-            'payerName' => $fields->payerName,
-            'expiration' => $fields->expiration,
-            'message' => $fields->message,
-        ]);
         $receiver = self::receiver($fn, $fields->receiver);
         $amount = PixFields::hundredths($fn, 'amount', 'pixCharge.R5', $fields->amount);
         $payer = self::payer($fn, $fields->payerTaxId, $fields->payerName);
@@ -70,27 +62,9 @@ final class PixCharge
     public static function buildDue(DueChargeInput $fields): string
     {
         $fn = 'pixCharge.buildDue';
-        PixFields::utf8($fn, 'pixCharge.R3', [
-            'receiver' => $fields->receiver,
-            'amount' => $fields->amount,
-            'dueDate' => $fields->dueDate,
-            'payerTaxId' => $fields->payerTaxId,
-            'payerName' => $fields->payerName,
-            'validityDays' => $fields->validityDays,
-            'fineType' => $fields->fineType,
-            'fineValue' => $fields->fineValue,
-            'interestType' => $fields->interestType,
-            'interestValue' => $fields->interestValue,
-            'rebateType' => $fields->rebateType,
-            'rebateValue' => $fields->rebateValue,
-            'discountType' => $fields->discountType,
-            'discountValue' => $fields->discountValue,
-            'discountDate' => $fields->discountDate,
-            'message' => $fields->message,
-        ]);
         $receiver = self::receiver($fn, $fields->receiver);
         $amount = PixFields::hundredths($fn, 'amount', 'pixCharge.R5', $fields->amount);
-        $due = Isodate::parseDay($fields->dueDate) ?? throw PixFields::bad($fn, 'dueDate', 'pixCharge.R10');
+        $due = Isodate::parseDay($fields->dueDate) ?? throw PixFields::bad($fn, 'dueDate', 'pixCharge.R10', $fields->dueDate);
         $payer = self::payer($fn, $fields->payerTaxId, $fields->payerName);
         $days = self::whole($fn, 'validityDays', 'pixCharge.R11', self::DAYS, $fields->validityDays, self::DEFAULT_DAYS);
         $fine = self::pair($fn, 'fine', 'pixCharge.R12', '12', $fields->fineType, $fields->fineValue);
@@ -106,7 +80,7 @@ final class PixCharge
         $fixed = $discount !== null && \str_contains('12', $discount[0]);
         $last = Isodate::parseDay($fields->discountDate);
         if ($fixed ? ($last === null || $last > $due) : $fields->discountDate !== null) {
-            throw PixFields::bad($fn, 'discountDate', 'pixCharge.R15');
+            throw PixFields::bad($fn, 'discountDate', 'pixCharge.R15', $fields->discountDate);
         }
         $message = self::message($fn, $fields->message);
 
@@ -167,7 +141,7 @@ final class PixCharge
     private static function receiver(string $fn, string $receiver): string
     {
         if (!PixKey::isValid($receiver)) {
-            throw PixFields::bad($fn, 'receiver', 'pixCharge.R4');
+            throw PixFields::bad($fn, 'receiver', 'pixCharge.R4', $receiver);
         }
 
         return PixFields::quote(Normalise::trimmed($receiver));
@@ -183,7 +157,7 @@ final class PixCharge
             return '';
         }
         if ($document === null || $name === null) {
-            throw PixFields::bad($fn, 'payerName', 'pixCharge.R7');
+            throw PixFields::bad($fn, 'payerName', 'pixCharge.R7', $name);
         }
 
         return ',"devedor":{' . $document . ',"nome":' . PixFields::text($fn, 'payerName', 'pixCharge.R7', 200, $name, 'pixCharge.R2') . '}';
@@ -196,7 +170,7 @@ final class PixCharge
             return $standard;
         }
         if (\preg_match($shape, $text) !== 1) {
-            throw PixFields::bad($fn, $field, $rule);
+            throw PixFields::bad($fn, $field, $rule, $text);
         }
 
         return (int) $text;
@@ -211,13 +185,13 @@ final class PixCharge
     private static function pair(string $fn, string $name, string $rule, string $types, ?string $type, ?string $value): ?array
     {
         if ($type !== null && (\strlen($type) !== 1 || !\str_contains($types, $type))) {
-            throw PixFields::bad($fn, "{$name}Type", $rule);
+            throw PixFields::bad($fn, "{$name}Type", $rule, $type);
         }
         if ($type === null && $value === null) {
             return null;
         }
         if ($type === null || $value === null) {
-            throw PixFields::bad($fn, "{$name}Value", $rule);
+            throw PixFields::bad($fn, "{$name}Value", $rule, $value);
         }
 
         return [$type, PixFields::hundredths($fn, "{$name}Value", $rule, $value)];

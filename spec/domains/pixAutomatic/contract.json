@@ -7562,6 +7562,35 @@
         "kind": "derived",
         "rule": "pixAutomatic.R14"
       }
+    },
+    {
+      "id": "pixAutomatic.buildRecurrence.0074",
+      "fn": "pixAutomatic.buildRecurrence",
+      "args": [
+        {
+          "contract": "63100862",
+          "payerTaxId": "12345678909",
+          "payerName": "Fulano de Tal",
+          "startDate": "2024-04-01",
+          "frequency": "MENSAL",
+          "retryPolicy": "NAO_PERMITE",
+          "endDate": "2025-04-01",
+          "description": "Serviço de Streamming de Música.abc",
+          "amount": "35.00",
+          "location": "108",
+          "txid": "33beb661beda44a8928fef47dbeb2dc5"
+        }
+      ],
+      "expect": {
+        "returns": "{\"vinculo\":{\"contrato\":\"63100862\",\"devedor\":{\"cpf\":\"12345678909\",\"nome\":\"Fulano de Tal\"},\"objeto\":\"Serviço de Streamming de Música.abc\"},\"calendario\":{\"dataInicial\":\"2024-04-01\",\"dataFinal\":\"2025-04-01\",\"periodicidade\":\"MENSAL\"},\"valor\":{\"valorRec\":\"35.00\"},\"politicaRetentativa\":\"NAO_PERMITE\",\"loc\":108,\"ativacao\":{\"dadosJornada\":{\"txid\":\"33beb661beda44a8928fef47dbeb2dc5\"}}}"
+      },
+      "rules": [
+        "pixAutomatic.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "pixAutomatic.R4"
+      }
     }
   ]
 }
