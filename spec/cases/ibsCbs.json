@@ -121,6 +121,255 @@
    }
   },
   {
+   "id": "ibsCbs.calculate.0005",
+   "fn": "ibsCbs.calculate",
+   "args": [
+    {
+     "baseCents": 100000,
+     "cbsRate": 1000001,
+     "ibsUfRate": 1000,
+     "ibsMunRate": 500,
+     "reductionRate": 0
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "invalid_input",
+     "rule": "ibsCbs.R1"
+    }
+   },
+   "rules": [
+    "ibsCbs.R1"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "ibsCbs.R1"
+   }
+  },
+  {
+   "id": "ibsCbs.calculate.0006",
+   "fn": "ibsCbs.calculate",
+   "args": [
+    {
+     "baseCents": 100000,
+     "cbsRate": 9000,
+     "ibsUfRate": 1000001,
+     "ibsMunRate": 500,
+     "reductionRate": 0
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "invalid_input",
+     "rule": "ibsCbs.R1"
+    }
+   },
+   "rules": [
+    "ibsCbs.R1"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "ibsCbs.R1"
+   }
+  },
+  {
+   "id": "ibsCbs.calculate.0007",
+   "fn": "ibsCbs.calculate",
+   "args": [
+    {
+     "baseCents": 100000,
+     "cbsRate": 9000,
+     "ibsUfRate": 1000,
+     "ibsMunRate": 1000001,
+     "reductionRate": 0
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "invalid_input",
+     "rule": "ibsCbs.R1"
+    }
+   },
+   "rules": [
+    "ibsCbs.R1"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "ibsCbs.R1"
+   }
+  },
+  {
+   "id": "ibsCbs.calculate.0008",
+   "fn": "ibsCbs.calculate",
+   "args": [
+    {
+     "baseCents": 100000,
+     "cbsRate": 9000,
+     "ibsUfRate": 1000,
+     "ibsMunRate": 500,
+     "reductionRate": 1000001
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "invalid_input",
+     "rule": "ibsCbs.R1"
+    }
+   },
+   "rules": [
+    "ibsCbs.R1"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "ibsCbs.R1"
+   }
+  },
+  {
+   "id": "ibsCbs.calculate.0009",
+   "fn": "ibsCbs.calculate",
+   "args": [
+    {
+     "baseCents": 100000,
+     "cbsRate": 0,
+     "ibsUfRate": 1000,
+     "ibsMunRate": 500,
+     "reductionRate": 0
+    }
+   ],
+   "expect": {
+    "returns": {
+     "cbsCents": 0,
+     "ibsUfCents": 100,
+     "ibsMunCents": 50,
+     "ibsTotalCents": 150,
+     "totalCents": 150
+    }
+   },
+   "rules": [
+    "ibsCbs.R1"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "ibsCbs.R1"
+   }
+  },
+  {
+   "id": "ibsCbs.calculate.0010",
+   "fn": "ibsCbs.calculate",
+   "args": [
+    {
+     "baseCents": 100000,
+     "cbsRate": 1000000,
+     "ibsUfRate": 1000,
+     "ibsMunRate": 500,
+     "reductionRate": 0
+    }
+   ],
+   "expect": {
+    "returns": {
+     "cbsCents": 100000,
+     "ibsUfCents": 100,
+     "ibsMunCents": 50,
+     "ibsTotalCents": 150,
+     "totalCents": 100150
+    }
+   },
+   "rules": [
+    "ibsCbs.R1"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "ibsCbs.R1"
+   }
+  },
+  {
+   "id": "ibsCbs.calculate.0011",
+   "fn": "ibsCbs.calculate",
+   "args": [
+    {
+     "baseCents": 100000,
+     "cbsRate": 9000,
+     "ibsUfRate": 1000000,
+     "ibsMunRate": 500,
+     "reductionRate": 0
+    }
+   ],
+   "expect": {
+    "returns": {
+     "cbsCents": 900,
+     "ibsUfCents": 100000,
+     "ibsMunCents": 50,
+     "ibsTotalCents": 100050,
+     "totalCents": 100950
+    }
+   },
+   "rules": [
+    "ibsCbs.R1"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "ibsCbs.R1"
+   }
+  },
+  {
+   "id": "ibsCbs.calculate.0012",
+   "fn": "ibsCbs.calculate",
+   "args": [
+    {
+     "baseCents": 100000,
+     "cbsRate": 9000,
+     "ibsUfRate": 1000,
+     "ibsMunRate": 1000000,
+     "reductionRate": 0
+    }
+   ],
+   "expect": {
+    "returns": {
+     "cbsCents": 900,
+     "ibsUfCents": 100,
+     "ibsMunCents": 100000,
+     "ibsTotalCents": 100100,
+     "totalCents": 101000
+    }
+   },
+   "rules": [
+    "ibsCbs.R1"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "ibsCbs.R1"
+   }
+  },
+  {
+   "id": "ibsCbs.calculate.0013",
+   "fn": "ibsCbs.calculate",
+   "args": [
+    {
+     "baseCents": 100000,
+     "cbsRate": 9000,
+     "ibsUfRate": 1000,
+     "ibsMunRate": 500,
+     "reductionRate": 1000000
+    }
+   ],
+   "expect": {
+    "returns": {
+     "cbsCents": 0,
+     "ibsUfCents": 0,
+     "ibsMunCents": 0,
+     "ibsTotalCents": 0,
+     "totalCents": 0
+    }
+   },
+   "rules": [
+    "ibsCbs.R1"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "ibsCbs.R1"
+   }
+  },
+  {
    "id": "ibsCbs.effectiveRate.0001",
    "fn": "ibsCbs.effectiveRate",
    "args": [

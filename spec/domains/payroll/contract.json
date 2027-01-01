@@ -1368,6 +1368,58 @@
         "kind": "derived",
         "rule": "payroll.R5"
       }
+    },
+    {
+      "id": "payroll.calculateInss.0007",
+      "fn": "payroll.calculateInss",
+      "args": [
+        {
+          "grossSalary": "3016.00",
+          "month": "2026-06"
+        }
+      ],
+      "expect": {
+        "returns": {
+          "contribution": "250.50",
+          "contributionBase": "3016.00",
+          "ceiling": "8475.55",
+          "effectiveRate": "8.31",
+          "act": "Portaria Interministerial MPS/MF nº 13/2026"
+        }
+      },
+      "rules": [
+        "payroll.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "payroll.R4"
+      }
+    },
+    {
+      "id": "payroll.calculateInss.0008",
+      "fn": "payroll.calculateInss",
+      "args": [
+        {
+          "grossSalary": "3007.00",
+          "month": "2026-06"
+        }
+      ],
+      "expect": {
+        "returns": {
+          "contribution": "249.42",
+          "contributionBase": "3007.00",
+          "ceiling": "8475.55",
+          "effectiveRate": "8.29",
+          "act": "Portaria Interministerial MPS/MF nº 13/2026"
+        }
+      },
+      "rules": [
+        "payroll.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "payroll.R4"
+      }
     }
   ]
 }
