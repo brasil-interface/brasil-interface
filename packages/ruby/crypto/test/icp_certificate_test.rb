@@ -227,6 +227,15 @@ class IcpCertificateTest < Minitest::Test
     end
   end
 
+  def test_refuses_a_now_that_is_not_a_date
+    ["", "2026-06-01\xff", 20_260_601].each do |now|
+      error = assert_raises(BrasilInterface::Crypto::Error) do
+        BrasilInterface::Crypto::IcpCertificate.inspect_certificate("not-a-pem", now: now)
+      end
+      assert_equal [:invalid_argument, "C-SIG-10"], [error.kind, error.rule]
+    end
+  end
+
   def test_an_option_that_is_nil_is_absent
     absent = {intermediates_pem: nil, roots_pem: nil, now: nil, purpose: nil}
     error = assert_raises(BrasilInterface::Crypto::Error) do

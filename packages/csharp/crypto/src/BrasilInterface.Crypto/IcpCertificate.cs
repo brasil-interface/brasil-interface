@@ -136,6 +136,8 @@ public static partial class IcpCertificate
 
         DateTimeOffset now = instant ?? ParseNow(options?.Now, "icpCertificate.inspect");
 
+        CheckTexts(options?.IntermediatesPem, "intermediatesPem");
+        CheckTexts(options?.RootsPem, "rootsPem");
         if (TooManyIntermediates(options?.IntermediatesPem))
         {
             throw new BrasilInterfaceCryptoException(
@@ -176,10 +178,7 @@ public static partial class IcpCertificate
     /// <summary>The first second of a day, or the present time without one.</summary>
     internal static DateTimeOffset ParseNow(string? text, string function)
     {
-        if (string.IsNullOrEmpty(text))
-        {
-            return DateTimeOffset.UtcNow;
-        }
+        if (text is null) return DateTimeOffset.UtcNow;
         if (!DateTimeOffset.TryParseExact(
                 text, "yyyy-MM-dd", CultureInfo.InvariantCulture,
                 DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var now))
@@ -193,6 +192,15 @@ public static partial class IcpCertificate
     /// <summary>The limits of icpCertificate.R1.</summary>
     internal static bool TooManyIntermediates(IReadOnlyCollection<string>? pems) =>
         pems?.Count > MaxIntermediates || pems?.Sum(pem => (long)pem.Length) > MaxIntermediatesChars;
+
+    private static void CheckTexts(IReadOnlyList<string>? texts, string field)
+    {
+        if (texts?.Any(text => text is null) is true)
+        {
+            throw new BrasilInterfaceCryptoException(
+                CryptoErrorKind.InvalidArgument, "icpCertificate.inspect", "null in a list of PEM texts", "C-OPT-2", field);
+        }
+    }
 
     /// <summary>What .NET throws for a malformed certificate, some of it only when a field is read.</summary>
     internal static bool IsMalformed(Exception ex) =>

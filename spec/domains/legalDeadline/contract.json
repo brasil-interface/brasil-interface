@@ -4744,6 +4744,50 @@
         "kind": "convention",
         "rule": "legalDeadline.R14"
       }
+    },
+    {
+      "id": "legalDeadline.getCivilDueDate.0062",
+      "fn": "legalDeadline.getCivilDueDate",
+      "args": [
+        "2025-12-01",
+        1,
+        []
+      ],
+      "options": {
+        "federalCourt": true
+      },
+      "expect": {
+        "returns": "2025-12-02"
+      },
+      "rules": [
+        "legalDeadline.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "legalDeadline.R6"
+      }
+    },
+    {
+      "id": "legalDeadline.getUrgentCriminalDueDate.0039",
+      "fn": "legalDeadline.getUrgentCriminalDueDate",
+      "args": [
+        "2024-12-19",
+        1,
+        []
+      ],
+      "options": {
+        "federalCourt": true
+      },
+      "expect": {
+        "returns": "2025-01-07"
+      },
+      "rules": [
+        "legalDeadline.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "legalDeadline.R6"
+      }
     }
   ]
 }

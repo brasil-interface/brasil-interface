@@ -83,11 +83,11 @@ module BrasilInterface
 
       def parse_now(now)
         return Time.now.utc if now.nil?
-        raise TypeError unless now.is_a?(String) && now.match?(/\A\d{4}-\d{2}-\d{2}\z/)
+        raise TypeError unless now.is_a?(String) && now.match?(/\A(?!0000)\d{4}-\d{2}-\d{2}\z/)
 
         d = Date.iso8601(now)
         Time.utc(d.year, d.month, d.day)
-      rescue Date::Error, TypeError
+      rescue ArgumentError, TypeError # a text that is not valid UTF-8 too
         raise Error.new(
           kind: :invalid_argument, function: "icpCertificate.inspect",
           message: "now must be YYYY-MM-DD", rule: "C-SIG-10", field: "now"

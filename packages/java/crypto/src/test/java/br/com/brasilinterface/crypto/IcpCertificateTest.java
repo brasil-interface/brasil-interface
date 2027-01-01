@@ -129,6 +129,21 @@ final class IcpCertificateTest {
   }
 
   @Test
+  void refusesANullTextAndAnEmptyNow() {
+    List<String> withNull = Collections.singletonList(null);
+    BrasilInterfaceCryptoException ex = assertThrows(
+        BrasilInterfaceCryptoException.class, () -> new IcpCertificate.Options(withNull, null, null, null));
+    assertEquals("C-OPT-2", ex.getRule());
+    assertEquals("intermediatesPem", ex.getField());
+    ex = assertThrows(
+        BrasilInterfaceCryptoException.class, () -> new IcpCertificate.Options(null, withNull, null, null));
+    assertEquals("rootsPem", ex.getField());
+    IcpCertificate.Options empty = new IcpCertificate.Options(null, null, "", null);
+    ex = assertThrows(BrasilInterfaceCryptoException.class, () -> IcpCertificate.inspect("not-a-pem", empty));
+    assertEquals("C-SIG-10", ex.getRule());
+  }
+
+  @Test
   void malformedCertificatesGiveInvalidInputOrAResult() throws Exception {
     Path path = Path.of("../../../spec/domains/icpCertificate/malformed.json");
     JsonObject doc = JsonParser.parseString(Files.readString(path)).getAsJsonObject();

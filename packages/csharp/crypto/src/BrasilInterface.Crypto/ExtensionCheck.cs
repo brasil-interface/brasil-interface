@@ -25,7 +25,9 @@ internal static class ExtensionCheck
     {
         // The loader looks for PEM text inside what it cannot read as DER, and this did not check that certificate.
         if (der.Span.IndexOf("-----BEGIN "u8) >= 0) throw new AsnContentException("PEM inside a certificate");
-        var signed = new AsnReader(der, AsnEncodingRules.DER).ReadSequence().ReadSequence();
+        var file = new AsnReader(der, AsnEncodingRules.DER);
+        var signed = file.ReadSequence().ReadSequence();
+        file.ThrowIfNotEmpty(); // .NET leaves out what follows the certificate
         var found = 0;
         while (signed.HasData)
         {

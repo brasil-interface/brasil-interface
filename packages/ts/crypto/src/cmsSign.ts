@@ -100,8 +100,8 @@ function hasRelativeCrlName(cert: pkijs.Certificate): boolean {
 		}
 		const value = extension.parsedValue;
 		return (
+			value?.parsingError !== undefined ||
 			!(value instanceof pkijs.CRLDistributionPoints) ||
-			value.parsingError !== undefined ||
 			value.distributionPoints.some((point) => point.distributionPoint instanceof pkijs.RelativeDistinguishedNames)
 		);
 	});
