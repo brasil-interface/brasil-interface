@@ -10,17 +10,13 @@ Legislação
 
 Canais
 
-Ir para o conteúdo
-1
+Ir para o conteúdo 1
 
-Ir para o menu
-2
+Ir para o menu 2
 
-Ir para a busca
-3
+Ir para a busca 3
 
-Ir para o rodapé
-4
+Ir para o rodapé 4
 
 Acessibilidade
 
@@ -34,8 +30,7 @@ CONFAZ
 
 MINISTÉRIO DA FAZENDA
 
-Buscar no portal
-Buscar no portal
+Buscar no portal Buscar no portal
 
 Links
 
@@ -43,25 +38,7 @@ Fale conosco
 
 Ambiente Restrito
 
-Você está aqui:
-
-Página Inicial
-
->
-
-Legislação
-
->
-
-Convênios ICMS
-
->
-
-2018
-
->
-
-CONVÊNIO ICMS 142/18
+Você está aqui: Página Inicial > Legislação > Convênios ICMS > 2018 > CONVÊNIO ICMS 142/18
 
 Menu
 
@@ -399,6 +376,8 @@ CONVÊNIO ICMS 142/18
 
 Tweet
 
+Tweet
+
 Dispõe sobre os regimes de substituição tributária e de antecipação de recolhimento do Imposto sobre Operações relativas à Circulação de Mercadorias e sobre Prestações de Serviço de Transporte Interestadual e de Comunicação (ICMS) com encerramento de tributação, relativos ao imposto devido pelas operações subsequentes.
 
 Imprimir
@@ -411,9 +390,11 @@ Retificação publicada no DOU de 31.12.18.
 
 Vide Conv. ICMS 50/19, que trata de ST de energia elétrica para AM.
 
-Alterado pelo Conv. ICMS 38/19, 130/19, 142/19, 165/19, 240/19, 72/20, 120/20, 150/20, 74/21, 04/22, 66/22, 108/22, 154/22, 195/22, 53/23, 171/23, 206/23, 225/23, 51/24, 95/24, 123/24, 174/24, 178/24, 180/24, 107/26.
+Alterado pelos Convs. ICMS 038/19, 130/19, 142/19, 165/19, 240/19, 072/20, 120/20, 150/20, 74/21, 04/22, 66/22, 108/22, 154/22, 195/22, 53/23, 206/23, 225/23, 51/24, 95/24, 123/24, 174/24, 178/24, 180/24, 107/26, 166/26.
 
 Vide cláusula quarta do Conv. ICMS 38/19, que trata de convalidação.
+
+Para PR e DF o Conv. ICMS 72/20 entra em vigor em data definida por ato específico publicado pelo poder executivo.
 
 Vide Conv. ICMS 159/20, que trata de ST de energia elétrica para AL.
 
@@ -573,7 +554,7 @@ Nova redação dada ao § 2º da cláusula décima terceira pelo Conv. ICMS 123/
 
 Redação anterior acrescida do §2º à cláusula décima terceira pelo Conv. ICMS 225/23, efeitos de 01.01.24 a 31.10.24
 
-§ 2º Para efeitos do disposto nesta cláusula e no inciso II da cláusula nona, na hipótese de transferência promovida entre estabelecimentos do remetente, deverá ser deduzido o ICMS destacado na nota fiscal de transferência, nos termos da cláusula quarta do Convênio ICMS nº 178, de 1º de dezembro de 2023.
+§ 2º Para efeitos do disposto nesta cláusula e no inciso II da cláusula nona, na hipótese de transferência promovida entre estabelecimentos do remetente, deverá ser deduzido o ICMS destacado na nota fiscal de transferência, nos termos da cláusula quarta do Convênio ICMS nº 178, de 1º de dezembro de 2023.F
 
 Seção IV
 
@@ -593,7 +574,7 @@ I - no período em que a inscrição do sujeito passivo por substituição, na u
 
 II - ao sujeito passivo por substituição quando este não recolher, no todo ou em parte, o ICMS devido à unidade federada de destino do bem e da mercadoria ou seus acréscimos legais, conforme definido na legislação da unidade federada de destino.
 
-Nova redação dada ao § 2º da cláusula décima quarta pelo Conv. ICMS 240/19, efeitos a partir de 01.03.2020.
+Nova redação dada ao § 2º da cláusula décima quarta pelo Conv. ICMS 240/19, efeitos a partir de 01.03.20.
 
 § 2º A unidade federada de destino poderá estabelecer que o prazo de vencimento do imposto previsto no inciso II do caput desta cláusula se aplique quando o sujeito passivo por substituição não entregar as obrigações acessórias previstas na cláusula vigésima primeira por no mínimo 2 (dois) meses, consecutivos ou alternados.
 
@@ -609,7 +590,7 @@ Seção V
 
 Do Ressarcimento
 
-Autorizado convalidar os atos praticados nos termos da redação doConv. ICMS 38/19.
+Autorizado convalidar os atos praticados nos termos da redação do Conv. ICMS 38/19.
 
 Cláusula décima quinta Nas operações interestaduais com bens e mercadorias já alcançados pelo regime de substituição tributária, o ressarcimento do imposto retido na operação anterior poderá, a critério da unidade federada do contribuinte que tiver direito ao ressarcimento, ser efetuado mediante emissão de NF-e exclusiva para esse fim, em nome de qualquer estabelecimento fornecedor, inscrito como substituto tributário.
 
@@ -813,7 +794,7 @@ Cláusula trigésima quinta Este convênio entra em vigor na data de sua publica
 
 Nova redação dada ao inciso I da cláusula trigésima quinta pelo Conv. ICMS 142/19, efeitos a partir de 01.10.19.
 
-I – a partir de 1º de janeiro de 2020, relativamente aos §§ 4º e 5º da cláusula nona deste convênio;
+I - a partir de 1º de janeiro de 2020, relativamente aos §§ 4º e 5º da cláusula nona deste convênio;
 
 Redação original, efeitos até 30.09.19.
 
@@ -4022,6 +4003,7 @@ Nova redação dada ao item 3.0 do Anexo IV pelo Conv. ICMS 95/24, efeitos a par
 |
 
 2201.10.00
+
 2201.90.00
 
 |
@@ -4083,6 +4065,7 @@ Nova redação dada ao item 3.1 do Anexo IV pelo Conv. ICMS 95/24, efeitos a par
 |
 
 2201.10.00
+
 2201.90.00
 
 |
@@ -4164,6 +4147,7 @@ Nova redação dada ao item 5.0 do Anexo IV pelo Conv. ICMS 95/24, efeitos a par
 |
 
 2201.10.00
+
 2201.90.00
 
 |
@@ -4225,6 +4209,7 @@ Nova redação dada ao item 5.1 do Anexo IV pelo Conv. ICMS 95/24, efeitos a par
 |
 
 2201.10.00
+
 2201.90.00
 
 |
@@ -4266,6 +4251,7 @@ Nova redação dada ao item 5.2 do Anexo IV pelo Conv. ICMS 95/24, efeitos a par
 |
 
 2201.10.00
+
 2201.90.00
 
 |
@@ -4307,6 +4293,7 @@ Nova redação dada ao item 5.3 do Anexo IV pelo Conv. ICMS 95/24, efeitos a par
 |
 
 2201.10.00
+
 2201.90.00
 
 |
@@ -4348,6 +4335,7 @@ Nova redação dada ao item 5.4 do Anexo IV pelo Conv. ICMS 95/24, efeitos a par
 |
 
 2201.10.00
+
 2201.90.00
 
 |
@@ -4389,6 +4377,7 @@ Nova redação dada ao item 5.5 do Anexo IV pelo Conv. ICMS 95/24, efeitos a par
 |
 
 2201.10.00
+
 2201.90.00
 
 |
@@ -4816,6 +4805,7 @@ Nova redação dada ao item 13 do Anexo IV pelo Conv. ICMS 150/20, efeitos a par
 |
 
 2106.90
+
 2202.99.00
 
 |
@@ -4934,8 +4924,6 @@ Nova redação dada ao item 15 do Anexo IV pelo Conv. ICMS 150/20, efeitos a par
 
 |
 
-|
-
 15.0
 
 |
@@ -4945,6 +4933,7 @@ Nova redação dada ao item 15 do Anexo IV pelo Conv. ICMS 150/20, efeitos a par
 |
 
 2106.90
+
 2202.99.00
 
 |
@@ -4953,11 +4942,7 @@ Bebidas hidroeletrolíticas
 
 |
 
-|
-
 Redação anterior dada ao item 15 do Anexo IV pelo Conv. ICMS 120/20, efeitos de 01.12.20. até 31.05.21.
-
-|
 
 |
 
@@ -4979,11 +4964,7 @@ Bebidas hidroeletrolíticas em embalagem com capacidade inferior a 600ml
 
 |
 
-|
-
 Redação original, efeitos até 30.11.20
-
-|
 
 |
 
@@ -5005,11 +4986,7 @@ Bebidas hidroeletrolíticas (isotônicas) em embalagem com capacidade inferior a
 
 |
 
-|
-
 Revogado o item16 do Anexo IV pelo Conv. ICMS 150/20, efeitos a partir de 01.06.21.
-
-|
 
 |
 
@@ -5031,11 +5008,7 @@ REVOGADO
 
 |
 
-|
-
 Redação anterior do item 16 do Anexo IV pelo Conv. ICMS 120/20, efeitos de 01.12.20 a 31.05.21.
-
-|
 
 |
 
@@ -5057,11 +5030,7 @@ Bebidas hidroeletrolíticas em embalagem com capacidade igual ou superior a 600m
 
 |
 
-|
-
 Redação original dada ao item 16 do Anexo IV pelo Conv. ICMS 120/20, efeitos até 30.11.20
-
-|
 
 |
 
@@ -5083,11 +5052,7 @@ Bebidas hidroeletrolíticas (isotônicas) em embalagem com capacidade igual ou s
 
 |
 
-|
-
 Nova redação dada ao item 21 do Anexo IV pelo Conv. ICMS 150/20, efeitos a partir de 01.06.21.
-
-|
 
 |
 
@@ -5107,11 +5072,7 @@ Cerveja em garrafa de vidro retornável
 
 |
 
-|
-
 Redação original, efeitos até 31.05.21
-
-|
 
 |
 
@@ -5131,11 +5092,7 @@ Cerveja
 
 |
 
-|
-
 Acrescidos os itens21.1, 21.2, 21.3 e 21.4 ao Anexo IV pelo Conv. ICMS 150/20, efeitos a partir de 01.06.21.
-
-|
 
 |
 
@@ -5155,8 +5112,6 @@ Cerveja em garrafa de vidro descartável
 
 |
 
-|
-
 21.2
 
 |
@@ -5170,8 +5125,6 @@ Cerveja em garrafa de vidro descartável
 |
 
 Cerveja em garrafa de alumínio
-
-|
 
 |
 
@@ -5191,8 +5144,6 @@ Cerveja em lata
 
 |
 
-|
-
 21.4
 
 |
@@ -5209,11 +5160,7 @@ Cerveja em barril
 
 |
 
-|
-
 Acrescidos os itens 21.5 e 21.6 ao Anexo IV pelo Conv. ICMS 74/21, efeitos a partir de 01.06.21.
-
-|
 
 |
 
@@ -5233,8 +5180,6 @@ Cerveja em embalagem PET
 
 |
 
-|
-
 21.6
 
 |
@@ -5251,11 +5196,7 @@ Cerveja em outras embalagens
 
 |
 
-|
-
 Nova redação dada ao item 22 do Anexo IV pelo Conv. ICMS 150/20, efeitos a partir de 01.06.21.
-
-|
 
 |
 
@@ -5275,11 +5216,7 @@ Cerveja sem álcool em garrafa de vidro retornável
 
 |
 
-|
-
 Redação original, efeitos até 31.05.21
-
-|
 
 |
 
@@ -5299,11 +5236,7 @@ Cerveja sem álcool
 
 |
 
-|
-
 Acrescidos os itens22.1, 22.2, 22.3 e 22.4 ao Anexo IV pelo Conv. ICMS 150/20, efeitos a partir de 01.06.21.
-
-|
 
 |
 
@@ -5323,8 +5256,6 @@ Cerveja sem álcool em garrafa de vidro descartável
 
 |
 
-|
-
 22.2
 
 |
@@ -5338,8 +5269,6 @@ Cerveja sem álcool em garrafa de vidro descartável
 |
 
 Cerveja sem álcool em garrafa de alumínio
-
-|
 
 |
 
@@ -5359,8 +5288,6 @@ Cerveja sem álcool em lata
 
 |
 
-|
-
 22.4
 
 |
@@ -5377,11 +5304,7 @@ Cerveja sem álcool em barril
 
 |
 
-|
-
 Acrescidos os itens 22.5 e 22.6 ao Anexo IV pelo Conv. ICMS 74/21, efeitos a partir de 01.06.21.
-
-|
 
 |
 
@@ -5401,8 +5324,6 @@ Cerveja sem álcool em embalagem PET
 
 |
 
-|
-
 22.6
 
 |
@@ -5416,8 +5337,6 @@ Cerveja sem álcool em embalagem PET
 |
 
 Cerveja sem álcool em outras embalagens
-
-|
 
 |
 
@@ -5437,8 +5356,6 @@ Chope
 
 |
 
-|
-
 24.0
 
 |
@@ -5455,8 +5372,6 @@ Chope
 
 |
 
-|
-
 25.0
 
 |
@@ -5470,15 +5385,6 @@ Chope
 |
 
 Água mineral em embalagens retornáveis com capacidade igual ou superior a 20 (vinte) litros
-
-|
-
-|
-|
-|
-|
-|
-|
 
 ANEXO V
 
@@ -6837,12 +6743,6 @@ Redação original, efeitos até 01.05.22
 |
 
 Lâmpadas de LED (Diodos Emissores de Luz)
-
-|
-|
-|
-|
-|
 
 ANEXO XI
 
@@ -8361,6 +8261,7 @@ Nova redação dada ao item 1.0 do Anexo XII pelo Conv. ICMS 66/22, efeitos a pa
 2828.90.19
 
 3206.41.00
+
 3402.50.00
 
 3808.94.19
@@ -9001,6 +8902,334 @@ Isoladores de qualquer matéria, para usos elétricos
 
 Peças isolantes inteiramente de matérias isolantes, ou com simples peças metálicas de montagem (suportes roscados, por exemplo) incorporadas na massa, para máquinas, aparelhos e instalações elétricas; tubos isoladores e suas peças de ligação, de metais comuns, isolados interiormente
 
+Nova redação dada ao Anexo XIV pelo Convênio ICMS 166/26, efeitos a partir de 01.01.27.
+
+ANEXO XIV
+
+MEDICAMENTOS DE USO HUMANO E OUTROS PRODUTOS
+
+FARMACÊUTICOS PARA USO HUMANO OU VETERINÁRIO
+
+|
+
+ITEM
+
+|
+
+CEST
+
+|
+
+NCM/SH
+
+|
+
+DESCRIÇÃO
+
+|
+
+1.0
+
+|
+
+13.001.00
+
+|
+
+3003
+
+3004
+
+|
+
+Medicamentos de referência, exceto para uso veterinário
+
+|
+
+2.0
+
+|
+
+13.002.00
+
+|
+
+3003
+
+3004
+
+|
+
+Medicamentos genérico, exceto para uso veterinário
+
+|
+
+3.0
+
+|
+
+13.003.00
+
+|
+
+3003
+
+3004
+
+|
+
+Medicamentos similar, exceto para uso veterinário
+
+|
+
+4.0
+
+|
+
+13.004.00
+
+|
+
+3003
+
+3004
+
+|
+
+Outros tipos de medicamentos, exceto para uso veterinário
+
+|
+
+5.0
+
+|
+
+13.005.00
+
+|
+
+3006.60.00
+
+|
+
+Preparações químicas contraceptivas de referência, à base de hormônios, de outros produtos da posição 29.37 ou de espermicidas
+
+|
+
+5.2
+
+|
+
+13.005.02
+
+|
+
+3006.60.00
+
+|
+
+Preparações químicas contraceptivas genérico, à base de hormônios, de outros produtos da posição 29.37 ou de espermicidas
+
+|
+
+5.4
+
+|
+
+13.005.04
+
+|
+
+3006.60.00
+
+|
+
+Preparações químicas contraceptivas similar, à base de hormônios, de outros produtos da posição 29.37 ou de espermicidas
+
+|
+
+6.0
+
+|
+
+13.006.00
+
+|
+
+2936
+
+|
+
+Provitaminas e vitaminas, naturais ou reproduzidas por síntese (incluídos os concentrados naturais), bem como os seus derivados utilizados principalmente como vitaminas, misturados ou não entre si, mesmo em quaisquer soluções
+
+|
+
+7.0
+
+|
+
+13.007.00
+
+|
+
+3006.30
+
+|
+
+Preparações opacificantes (contrastantes) para exames radiográficos e reagentes de diagnóstico concebidos para serem administrados ao paciente
+
+|
+
+8.0
+
+|
+
+13.008.00
+
+|
+
+3002
+
+|
+
+Antissoro, outras frações do sangue, produtos imunológicos modificados, mesmo obtidos por via biotecnológica, exceto para uso veterinário
+
+|
+
+9.0
+
+|
+
+13.009.00
+
+|
+
+3002
+
+|
+
+Vacinas e produtos semelhantes, exceto para uso veterinário
+
+|
+
+10.0
+
+|
+
+13.010.00
+
+|
+
+3005.10.10
+
+|
+
+Curativos (pensos) adesivos e outros artigos com uma camada adesiva, impregnados ou recobertos de substâncias farmacêuticas
+
+|
+
+11.0
+
+|
+
+13.011.00
+
+|
+
+3005
+
+|
+
+Algodão, atadura, esparadrapo, gazes, pensos, sinapismos, e outros, acondicionados para venda a retalho para usos medicinais, cirúrgicos ou dentários, não impregnados ou recobertos de substâncias farmacêuticas
+
+|
+
+12.0
+
+|
+
+13.012.00
+
+|
+
+4015.12.00
+
+4015.19.00
+
+|
+
+Luvas cirúrgicas e luvas de procedimento
+
+|
+
+13.0
+
+|
+
+13.013.00
+
+|
+
+4014.10.00
+
+|
+
+Preservativo
+
+|
+
+14.0
+
+|
+
+13.014.00
+
+|
+
+9018.31
+
+|
+
+Seringas, mesmo com agulhas
+
+|
+
+15.0
+
+|
+
+13.015.00
+
+|
+
+9018.32.1
+
+|
+
+Agulhas para seringas
+
+|
+
+16.0
+
+|
+
+13.016.00
+
+|
+
+3926.90.90
+
+9018.90.99
+
+|
+
+Contraceptivos (dispositivos intrauterinos - DIU)
+
+.
+
+Redação original, efeitos até 31.12.26.
+
 ANEXO XIV
 
 MEDICAMENTOS DE USO HUMANO E OUTROS PRODUTOS
@@ -9241,7 +9470,7 @@ Outros tipos de medicamentos - neutra, exceto para uso veterinário
 
 |
 
-Nova redação dada ao item 5.0 do Anexo XIV pelo Conv. ICMS 38/19, efeitos a partir de 01.07.19.
+Redação anterior dada ao item 5.0 do Anexo XIV pelo Conv. ICMS 38/19, efeitos de 01.07.19 a 31.12.26.
 
 |
 
@@ -9281,7 +9510,7 @@ Preparações químicas contraceptivas à base de hormônios, de outros produtos
 
 |
 
-Nova redação dada ao item 5.1 do Anexo XIV pelo Conv. ICMS 38/19, efeitos a partir de 01.07.19.
+Redação anterior dada ao item 5.0 do Anexo XIV pelo Conv. ICMS 38/19, efeitos de 01.07.19 a 31.12.26.
 
 |
 
@@ -9321,7 +9550,7 @@ Preparações químicas contraceptivas à base de hormônios, de outros produtos
 
 |
 
-Acrescidos os itens 5.2 a 5.5 ao Anexo XIV pelo Conv. ICMS 38/19, efeitos a partir de 01.07.19.
+Redação anterior dada aos itens 5.2 a 5.5 ao Anexo XIV pelo Conv. ICMS 38/19, efeitos de 01.07.19 a 31.12.26.
 
 |
 
@@ -9549,7 +9778,7 @@ Algodão, atadura, esparadrapo, gazes, pensos, sinapismos, e outros, acondiciona
 
 |
 
-Nova redação dada ao item 12.0 do Anexo XIV pelo Conv. ICMS 66/22, efeitos a partir de 02.05.22
+Redação anterior dada ao item 12.0 do Anexo XIV pelo Conv. ICMS 66/22, efeitos de 02.05.22 a 31.12.26.
 
 |
 
@@ -10626,6 +10855,7 @@ Redação anterior acrescida do item 2.1 ao Anexo XVII pelo Conv. ICMS 195/22, s
 |
 
 1806.31.10
+
 1806.31.20
 
 |
@@ -10689,6 +10919,7 @@ Redação anterior acrescida do item 2.2 ao Anexo XVII pelo Conv. ICMS 195/22, s
 |
 
 1806.31.10
+
 1806.31.20
 
 |
@@ -10730,6 +10961,7 @@ Redação anterior acrescida do item 2.3 ao Anexo XVII pelo Conv. ICMS 195/22, s
 |
 
 1806.31.10
+
 1806.31.20
 
 |
@@ -16081,8 +16313,11 @@ Nova redação dada ao item 109.0 do ANEXO XVII pelo Conv. ICMS 95/24, efeitos a
 |
 
 1806.90.00
+
 1901.90.90
+
 2101.11.90
+
 2101.12.00
 
 |
@@ -18208,12 +18443,6 @@ Acrescido o item 65.0 ao Anexo XIX pelo Conv. ICMS 108/22, efeitos a partir de 0
 |
 
 Algodão hidrófilo, não estéril, destinado à higiene pessoal.
-
-|
-|
-|
-|
-|
 
 ANEXO XX
 
@@ -21131,7 +21360,7 @@ Sorvetes de qualquer espécie
 
 |
 
-Nova redação dada ao item 2.0 do Anexo XXII pelo Conv. ICMS 53/23, efeitos a partir de 01.06.23.
+Nova redação do item 2.0 do Anexo XXII pelo Conv. ICMS 53/23, efeitos a partir de 01.06.23.
 
 |
 
@@ -21221,7 +21450,7 @@ Tintas, vernizes
 
 |
 
-Nova redação dada ao item 2.0 do Anexo XXIII pelo Conv. ICMS 66/22, efeitos a partir de 02.05.22
+Nova redação do item 2.0 do Anexo XXIII pelo Conv. ICMS 66/22, efeitos a partir de 02.05.22
 
 |
 
@@ -21245,7 +21474,7 @@ Xadrez e pós assemelhados, em embalagem de conteúdo inferior ou igual a 1 kg, 
 
 |
 
-Redação anterior dada ao item 2.0do Anexo XXIII pelo Conv. ICMS 240/19, efeitos de 01.03.20. a 01.05.22
+Redação anterior do item 2.0do Anexo XXIII pelo Conv. ICMS 240/19, efeitos de 01.03.20. a 01.05.22
 
 |
 
@@ -21293,7 +21522,7 @@ Xadrez e pós assemelhados, exceto pigmentos à base de dióxido de titânio cla
 
 |
 
-Nova redação dada ao item 2.1 do Anexo XXIII pelo Conv. ICMS 66/22, efeitos a partir de 02.05.22
+Nova redação do item 2.1 do Anexo XXIII pelo Conv. ICMS 66/22, efeitos a partir de 02.05.22
 
 |
 
@@ -21887,7 +22116,7 @@ Outros veículos para transportes de mercadorias equipados para propulsão, simu
 
 |
 
-Acrescido o item 32.0 do Anexo XXIV pelo Conv. ICMS 174/24, efeitos a partir de 12.12.24.
+Acrescido o item 32.0 do Anexo XXIV pelo Conv. ICMS 174/24, efeitos a partir de 12.12.24
 
 |
 
@@ -21927,7 +22156,7 @@ DESCRIÇÃO
 
 |
 
-Nova redação dada ao item 1.0do Anexo XXV pelo Conv. ICMS 004/22, efeitos a partir de 01.03.22
+Nova redação do item 1.0do Anexo XXV pelo Conv. ICMS 004/22, efeitos a partir de 01.03.22
 
 |
 
@@ -22247,7 +22476,7 @@ Preparações para barbear (antes, durante ou após)
 
 |
 
-Nova redação dada ao item 16.0 do Anexo XXVI pelo Conv.ICMS 130/19, efeitos a partir de 01.09.19.
+Nova redação do item 16.0 do Anexo XXVI pelo Conv.ICMS 130/19, efeitos a partir de 01.09.19.
 
 |
 
@@ -22323,7 +22552,7 @@ Antiperspirantes líquidos
 
 |
 
-Nova redação dada ao item 17.0 do Anexo XXVI pelo Conv.ICMS 130/19, efeitos a partir de 01.09.19.
+Nova redação do item 17.0 do Anexo XXVI pelo Conv.ICMS 130/19, efeitos a partir de 01.09.19.
 
 |
 
@@ -22431,7 +22660,7 @@ Outras preparações cosméticas
 
 |
 
-Nova redação dada ao item 20.0 do anexo XXVI pelo Conv. ICMS 38/19, efeitos a partir de 01.07.19.
+Nova redação do item 20.0 do anexo XXVI pelo Conv. ICMS 38/19, efeitos a partir de 01.07.19.
 
 |
 
@@ -22763,7 +22992,7 @@ Pentes, travessas para cabelo e artigos semelhantes; grampos (alfinetes) para ca
 
 |
 
-Nova redação dada ao item 33.0 do Anexo XXVI pelo Conv. ICMS 154/22, efeitos a partir de 01.11.22.
+Nova redação do item 33.0 do Anexo XXVI pelo Conv. ICMS 154/22, efeitos a partir de 01.11.22.
 
 |
 
@@ -22776,6 +23005,7 @@ Nova redação dada ao item 33.0 do Anexo XXVI pelo Conv. ICMS 154/22, efeitos a
 |
 
 3923.30.90
+
 3924.10.00
 
 3924.90.00
@@ -23326,12 +23556,6 @@ Artigos infantis
 
 Outros produtos comercializados pelo sistema de marketing direto porta-a-porta a consumidor final não relacionados em outros itens deste anexo
 
-|
-|
-|
-|
-|
-
 ANEXO XXVII
 
 BEM E MERCADORIA NÃO SUJEITOS AOS REGIMES DE SUBSTITUIÇÃO TRIBUTÁRIA OU DE ANTECIPAÇÃO DO RECOLHIMENTO DO ICMS COM ENCERRAMENTO DE TRIBUTAÇÃO, SE FABRICADOS EM ESCALA INDUSTRIAL NÃO RELEVANTE
@@ -23443,6 +23667,7 @@ Nova redação do item 3.0 do Anexo XXVII pelo Conv. ICMS 95/24, efeitos a parti
 |
 
 2201.10.00
+
 2201.90.00
 
 |
@@ -23544,6 +23769,7 @@ Nova redação do item 5.0 do Anexo XXVII pelo Conv. ICMS 95/24, efeitos a parti
 |
 
 2201.10.00
+
 2201.90.00
 
 |
@@ -23741,6 +23967,7 @@ Nova redação do item 10 do Anexo XXVII pelo Conv. ICMS 150/20, efeitos a parti
 |
 
 2202.10.00
+
 2202.99.00
 
 |
@@ -23846,6 +24073,7 @@ Nova redação do item 12.0 do Anexo XXVII pelo Conv. ICMS 150/20, efeitos a par
 |
 
 2106.90
+
 2202.99.00
 
 |
@@ -23933,6 +24161,7 @@ Nova redação do item 16.0 do Anexo XXVII pelo Conv. ICMS 150/20, efeitos a par
 |
 
 2106.90
+
 2202.99.00
 
 |
@@ -24258,6 +24487,7 @@ Nova redação do item 28 do Anexo XXVII pelo Conv. ICMS 95/24, efeitos a partir
 |
 
 2201.10.00
+
 2201.90.00
 
 |
@@ -24299,6 +24529,7 @@ Nova redação do item 29 do Anexo XXVII pelo Conv. ICMS 95/24, efeitos a partir
 |
 
 2201.10.00
+
 2201.90.00
 
 |
@@ -24340,6 +24571,7 @@ Nova redação do item 30 do Anexo XXVII pelo Conv. ICMS 95/24, efeitos a partir
 |
 
 2201.10.00
+
 2201.90.00
 
 |
@@ -24381,6 +24613,7 @@ Nova redação do item 31 do Anexo XXVII pelo Conv. ICMS 95/24, efeitos a partir
 |
 
 2201.10.00
+
 2201.90.00
 
 |
@@ -24422,6 +24655,7 @@ Nova redação do item 32 do Anexo XXVII pelo Conv. ICMS 95/24, efeitos a partir
 |
 
 2201.10.00
+
 2201.90.00
 
 |
@@ -24463,6 +24697,7 @@ Nova redação do item 33 do Anexo XXVII pelo Conv. ICMS 95/24, efeitos a partir
 |
 
 2201.10.00
+
 2201.90.00
 
 |
@@ -24504,6 +24739,7 @@ Acrescidos os itens 34, 35, 36, 37, 38, 39, 40, 41 e 42 ao Anexo XXVII pelo Conv
 |
 
 2202.10.00
+
 2202.99.00
 
 |
@@ -24521,6 +24757,7 @@ Refrigerante em embalagem pet
 |
 
 2202.10.00
+
 2202.99.00
 
 |
@@ -24542,6 +24779,7 @@ Revogado o item 36 do Anexo XXVII pelo Conv. ICMS 74/21, efeitos a partir de 01.
 |
 
 2202.10.00
+
 2202.99.00
 
 |
@@ -24563,6 +24801,7 @@ Redação original, efeitos até 31.05.21
 |
 
 2202.10.00
+
 2202.99.00
 
 |
@@ -25795,11 +26034,7 @@ Queijo cremoso (“cream cheese”)
 
 |
 
-|
-
 Redação anterior acrescida do item 23.1 em “PRODUTOS LÁCTEOS CONSTANTES DO ANEXO XVII” do Anexo XXVII pelo Conv. ICMS 108/22, efeitos de 01.09.22 a 31.12.22.
-
-|
 
 |
 
@@ -25816,8 +26051,6 @@ Redação anterior acrescida do item 23.1 em “PRODUTOS LÁCTEOS CONSTANTES DO 
 |
 
 Queijo cremoso (“cream cheese”)
-
-|
 
 |
 
@@ -27264,6 +27497,7 @@ Redação anterior do item 2.1 em “CHOCOLATES CONSTANTES DO ANEXO XVII" pelo C
 |
 
 1806.31.10
+
 1806.31.20
 
 |
@@ -27369,6 +27603,7 @@ Redação anterior acrescida do item 2.3 em “CHOCOLATES CONSTANTES DO ANEXO XV
 |
 
 1806.31.10
+
 1806.31.20
 
 |
@@ -27454,6 +27689,7 @@ Redação anterior do item 3 em “CHOCOLATES CONSTANTES DO ANEXO XVII" pelo Con
 |
 
 1806.32.10
+
 1806.32.20
 
 |
@@ -27539,6 +27775,7 @@ Redação anterior acrescida do item 2.3 em “CHOCOLATES CONSTANTES DO ANEXO XV
 |
 
 1806.32.10
+
 1806.32.20
 
 |
@@ -30697,13 +30934,8 @@ RENATA LARISSA SILVESTRE
 
 Secretária Executiva do CONFAZ - Substituta
 
-«
-Anterior CONVÊNIO ICMS 141/18
-
-Próximo: CONVÊNIO ICMS 142/18 - RETIFICAÇÃO
-»
+« Anterior CONVÊNIO ICMS 141/18 Próximo: CONVÊNIO ICMS 142/18 - RETIFICAÇÃO »
 
 Voltar para o topo
 
-Desenvolvido com o CMS de código aberto
-Plone
+Desenvolvido com o CMS de código aberto Plone

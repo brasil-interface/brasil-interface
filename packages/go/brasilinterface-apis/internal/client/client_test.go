@@ -113,7 +113,7 @@ func TestUserAgentAndSlash(t *testing.T) {
 	if _, err := c.Get(context.Background(), "/"); err != nil {
 		t.Fatal(err)
 	}
-	if got != "brasil-interface/1.1.0" {
+	if got != "brasil-interface/1.2.0" {
 		t.Errorf("default User-Agent = %q", got)
 	}
 }

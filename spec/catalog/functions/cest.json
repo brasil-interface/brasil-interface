@@ -54,7 +54,7 @@
     "sources": [
       "conv-icms-142-2018"
     ],
-    "note": "Contracted: R1 to R5 (item in force in spec/data/cest.json on 2026-12-22)."
+    "note": "Contracted: R1 to R5 (item in force in spec/data/cest.json on 2027-01-01)."
   },
   {
     "id": "cest.parse",
