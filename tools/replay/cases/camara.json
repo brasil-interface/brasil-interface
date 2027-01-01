@@ -321,6 +321,635 @@
           "body": "{\"zz\":1e999,\"dados\":[],\"links\":[{\"rel\":\"self\",\"href\":\"https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=ZZZ&ano=2023&pagina=1&itens=100&ordem=ASC&ordenarPor=id\"}]}"
         }
       }
+    ],
+    "getBill-x006": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/1"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "dados": {
+              "id": 2196833,
+              "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833",
+              "siglaTipo": "PEC",
+              "codTipo": 136,
+              "numero": 45,
+              "ano": 2019,
+              "ementa": "Altera o Sistema Tributário Nacional e dá outras providências.\r\n\r\nNOVA EMENTA: Altera o Sistema Tributário Nacional.",
+              "dataApresentacao": "2019-04-03T21:31",
+              "uriOrgaoNumerador": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2003",
+              "statusProposicao": {
+                "dataHora": "2023-12-15T11:40",
+                "sequencia": 394,
+                "siglaOrgao": "MESA",
+                "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/4",
+                "uriUltimoRelator": "https://dadosabertos.camara.leg.br/api/v2/deputados/160527",
+                "regime": "Especial (Art. 202 c/c 191, I, RICD)",
+                "descricaoTramitacao": "Apresentação de Requerimento",
+                "codTipoTramitacao": "194",
+                "descricaoSituacao": "Transformado em Norma Jurídica",
+                "codSituacao": 1140,
+                "despacho": "Apresentação do REQ n. 4314/2023 (Requerimento de Quebra de Interstício para Inclusão de Matéria na Ordem do Dia), pelo Deputado Zeca Dirceu (PT/PR -Fdr PT-PCdoB-PV) e outros, que \"Quebra de Interstício entre turnos - PEC 45/2019\".",
+                "url": null,
+                "ambito": "Regimental",
+                "apreciacao": "Proposição Sujeita à Apreciação do Plenário"
+              },
+              "uriAutores": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833/autores",
+              "descricaoTipo": "Proposta de Emenda à Constituição",
+              "ementaDetalhada": "",
+              "keywords": "Constituição Federal (1988), alteração, Sistema Tributário Nacional, criação, Imposto sobre bens e serviços (IBS), Imposto único, Unificação, Imposto sobre Produtos Industrializados (IPI), Programa de Integração Social (PIS),  Imposto sobre Operações relativas à Circulação de Mercadorias e sobre Prestações de Serviços de Transporte Interestadual e Intermunicipal e de Comunicação (ICMS), Imposto sobre Serviços de Qualquer Natureza (ISS), Contribuição para Financiamento da Seguridade Social (Cofins), diretrizes. _Reforma tributária, tributação.",
+              "uriPropPrincipal": null,
+              "uriPropAnterior": null,
+              "uriPropPosterior": null,
+              "urlInteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1728369",
+              "urnFinal": null,
+              "texto": null,
+              "justificativa": null
+            },
+            "links": [
+              {
+                "rel": "self",
+                "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "getBill-x007": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/9007199254740991"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "dados": {
+              "id": 2196833,
+              "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833",
+              "siglaTipo": "PEC",
+              "codTipo": 136,
+              "numero": 45,
+              "ano": 2019,
+              "ementa": "Altera o Sistema Tributário Nacional e dá outras providências.\r\n\r\nNOVA EMENTA: Altera o Sistema Tributário Nacional.",
+              "dataApresentacao": "2019-04-03T21:31",
+              "uriOrgaoNumerador": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2003",
+              "statusProposicao": {
+                "dataHora": "2023-12-15T11:40",
+                "sequencia": 394,
+                "siglaOrgao": "MESA",
+                "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/4",
+                "uriUltimoRelator": "https://dadosabertos.camara.leg.br/api/v2/deputados/160527",
+                "regime": "Especial (Art. 202 c/c 191, I, RICD)",
+                "descricaoTramitacao": "Apresentação de Requerimento",
+                "codTipoTramitacao": "194",
+                "descricaoSituacao": "Transformado em Norma Jurídica",
+                "codSituacao": 1140,
+                "despacho": "Apresentação do REQ n. 4314/2023 (Requerimento de Quebra de Interstício para Inclusão de Matéria na Ordem do Dia), pelo Deputado Zeca Dirceu (PT/PR -Fdr PT-PCdoB-PV) e outros, que \"Quebra de Interstício entre turnos - PEC 45/2019\".",
+                "url": null,
+                "ambito": "Regimental",
+                "apreciacao": "Proposição Sujeita à Apreciação do Plenário"
+              },
+              "uriAutores": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833/autores",
+              "descricaoTipo": "Proposta de Emenda à Constituição",
+              "ementaDetalhada": "",
+              "keywords": "Constituição Federal (1988), alteração, Sistema Tributário Nacional, criação, Imposto sobre bens e serviços (IBS), Imposto único, Unificação, Imposto sobre Produtos Industrializados (IPI), Programa de Integração Social (PIS),  Imposto sobre Operações relativas à Circulação de Mercadorias e sobre Prestações de Serviços de Transporte Interestadual e Intermunicipal e de Comunicação (ICMS), Imposto sobre Serviços de Qualquer Natureza (ISS), Contribuição para Financiamento da Seguridade Social (Cofins), diretrizes. _Reforma tributária, tributação.",
+              "uriPropPrincipal": null,
+              "uriPropAnterior": null,
+              "uriPropPosterior": null,
+              "urlInteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1728369",
+              "urnFinal": null,
+              "texto": null,
+              "justificativa": null
+            },
+            "links": [
+              {
+                "rel": "self",
+                "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "getDeputy-x004": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/deputados/1"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "dados": {
+              "id": 220538,
+              "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/220538",
+              "nomeCivil": "JOSÉ FRANCISCO LOPES DE ALBUQUERQUE",
+              "ultimoStatus": {
+                "id": 220538,
+                "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/220538",
+                "nome": "Albuquerque",
+                "siglaPartido": "REPUBLICANOS",
+                "uriPartido": null,
+                "siglaUf": "RR",
+                "idLegislatura": 57,
+                "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/220538.jpg",
+                "email": null,
+                "data": "2023-02-01",
+                "nomeEleitoral": "Albuquerque",
+                "gabinete": {
+                  "nome": "675",
+                  "predio": "3",
+                  "sala": "675",
+                  "andar": null,
+                  "telefone": "3215-5675",
+                  "email": "dep.albuquerque@camara.leg.br"
+                },
+                "situacao": "Exercício",
+                "condicaoEleitoral": "Titular",
+                "descricaoStatus": null
+              },
+              "sexo": "M",
+              "urlWebsite": null,
+              "redeSocial": [],
+              "dataFalecimento": null,
+              "ufNascimento": "CE",
+              "municipioNascimento": "Moraújo",
+              "escolaridade": "Superior"
+            },
+            "links": [
+              {
+                "rel": "self",
+                "href": "https://dadosabertos.camara.leg.br/api/v2/deputados/220538"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "getDeputy-x005": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/deputados/9007199254740991"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "dados": {
+              "id": 220538,
+              "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/220538",
+              "nomeCivil": "JOSÉ FRANCISCO LOPES DE ALBUQUERQUE",
+              "ultimoStatus": {
+                "id": 220538,
+                "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/220538",
+                "nome": "Albuquerque",
+                "siglaPartido": "REPUBLICANOS",
+                "uriPartido": null,
+                "siglaUf": "RR",
+                "idLegislatura": 57,
+                "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/220538.jpg",
+                "email": null,
+                "data": "2023-02-01",
+                "nomeEleitoral": "Albuquerque",
+                "gabinete": {
+                  "nome": "675",
+                  "predio": "3",
+                  "sala": "675",
+                  "andar": null,
+                  "telefone": "3215-5675",
+                  "email": "dep.albuquerque@camara.leg.br"
+                },
+                "situacao": "Exercício",
+                "condicaoEleitoral": "Titular",
+                "descricaoStatus": null
+              },
+              "sexo": "M",
+              "urlWebsite": null,
+              "redeSocial": [],
+              "dataFalecimento": null,
+              "ufNascimento": "CE",
+              "municipioNascimento": "Moraújo",
+              "escolaridade": "Superior"
+            },
+            "links": [
+              {
+                "rel": "self",
+                "href": "https://dadosabertos.camara.leg.br/api/v2/deputados/220538"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "listBills-x007": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PEC&ano=2023&pagina=9007199254740991&itens=100&ordem=ASC&ordenarPor=id"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "dados": [],
+            "links": []
+          }
+        }
+      }
+    ],
+    "listBills-x010": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PEC&ano=1900&pagina=1&itens=100&ordem=ASC&ordenarPor=id"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "dados": [],
+            "links": []
+          }
+        }
+      }
+    ],
+    "listBills-x011": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PEC&ano=2199&pagina=1&itens=100&ordem=ASC&ordenarPor=id"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "dados": [],
+            "links": []
+          }
+        }
+      }
+    ],
+    "getBill-x009": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "dados": {
+              "id": 1,
+              "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833",
+              "siglaTipo": "PEC",
+              "codTipo": 136,
+              "numero": 45,
+              "ano": 2019,
+              "ementa": "Altera o Sistema Tributário Nacional e dá outras providências.\r\n\r\nNOVA EMENTA: Altera o Sistema Tributário Nacional.",
+              "dataApresentacao": "2019-04-03T21:31",
+              "uriOrgaoNumerador": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2003",
+              "statusProposicao": {
+                "dataHora": "2023-12-15T11:40",
+                "sequencia": 394,
+                "siglaOrgao": "MESA",
+                "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/4",
+                "uriUltimoRelator": "https://dadosabertos.camara.leg.br/api/v2/deputados/160527",
+                "regime": "Especial (Art. 202 c/c 191, I, RICD)",
+                "descricaoTramitacao": "Apresentação de Requerimento",
+                "codTipoTramitacao": "194",
+                "descricaoSituacao": "Transformado em Norma Jurídica",
+                "codSituacao": 1140,
+                "despacho": "Apresentação do REQ n. 4314/2023 (Requerimento de Quebra de Interstício para Inclusão de Matéria na Ordem do Dia), pelo Deputado Zeca Dirceu (PT/PR -Fdr PT-PCdoB-PV) e outros, que \"Quebra de Interstício entre turnos - PEC 45/2019\".",
+                "url": null,
+                "ambito": "Regimental",
+                "apreciacao": "Proposição Sujeita à Apreciação do Plenário"
+              },
+              "uriAutores": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833/autores",
+              "descricaoTipo": "Proposta de Emenda à Constituição",
+              "ementaDetalhada": "",
+              "keywords": "Constituição Federal (1988), alteração, Sistema Tributário Nacional, criação, Imposto sobre bens e serviços (IBS), Imposto único, Unificação, Imposto sobre Produtos Industrializados (IPI), Programa de Integração Social (PIS),  Imposto sobre Operações relativas à Circulação de Mercadorias e sobre Prestações de Serviços de Transporte Interestadual e Intermunicipal e de Comunicação (ICMS), Imposto sobre Serviços de Qualquer Natureza (ISS), Contribuição para Financiamento da Seguridade Social (Cofins), diretrizes. _Reforma tributária, tributação.",
+              "uriPropPrincipal": null,
+              "uriPropAnterior": null,
+              "uriPropPosterior": null,
+              "urlInteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1728369",
+              "urnFinal": null,
+              "texto": null,
+              "justificativa": null
+            },
+            "links": [
+              {
+                "rel": "self",
+                "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "getBill-x010": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "dados": {
+              "id": 9007199254740991,
+              "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833",
+              "siglaTipo": "PEC",
+              "codTipo": 136,
+              "numero": 45,
+              "ano": 2019,
+              "ementa": "Altera o Sistema Tributário Nacional e dá outras providências.\r\n\r\nNOVA EMENTA: Altera o Sistema Tributário Nacional.",
+              "dataApresentacao": "2019-04-03T21:31",
+              "uriOrgaoNumerador": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2003",
+              "statusProposicao": {
+                "dataHora": "2023-12-15T11:40",
+                "sequencia": 394,
+                "siglaOrgao": "MESA",
+                "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/4",
+                "uriUltimoRelator": "https://dadosabertos.camara.leg.br/api/v2/deputados/160527",
+                "regime": "Especial (Art. 202 c/c 191, I, RICD)",
+                "descricaoTramitacao": "Apresentação de Requerimento",
+                "codTipoTramitacao": "194",
+                "descricaoSituacao": "Transformado em Norma Jurídica",
+                "codSituacao": 1140,
+                "despacho": "Apresentação do REQ n. 4314/2023 (Requerimento de Quebra de Interstício para Inclusão de Matéria na Ordem do Dia), pelo Deputado Zeca Dirceu (PT/PR -Fdr PT-PCdoB-PV) e outros, que \"Quebra de Interstício entre turnos - PEC 45/2019\".",
+                "url": null,
+                "ambito": "Regimental",
+                "apreciacao": "Proposição Sujeita à Apreciação do Plenário"
+              },
+              "uriAutores": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833/autores",
+              "descricaoTipo": "Proposta de Emenda à Constituição",
+              "ementaDetalhada": "",
+              "keywords": "Constituição Federal (1988), alteração, Sistema Tributário Nacional, criação, Imposto sobre bens e serviços (IBS), Imposto único, Unificação, Imposto sobre Produtos Industrializados (IPI), Programa de Integração Social (PIS),  Imposto sobre Operações relativas à Circulação de Mercadorias e sobre Prestações de Serviços de Transporte Interestadual e Intermunicipal e de Comunicação (ICMS), Imposto sobre Serviços de Qualquer Natureza (ISS), Contribuição para Financiamento da Seguridade Social (Cofins), diretrizes. _Reforma tributária, tributação.",
+              "uriPropPrincipal": null,
+              "uriPropAnterior": null,
+              "uriPropPosterior": null,
+              "urlInteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1728369",
+              "urnFinal": null,
+              "texto": null,
+              "justificativa": null
+            },
+            "links": [
+              {
+                "rel": "self",
+                "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "getDeputy-x007": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/deputados/220538"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "dados": {
+              "id": 1,
+              "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/220538",
+              "nomeCivil": "JOSÉ FRANCISCO LOPES DE ALBUQUERQUE",
+              "ultimoStatus": {
+                "id": 220538,
+                "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/220538",
+                "nome": "Albuquerque",
+                "siglaPartido": "REPUBLICANOS",
+                "uriPartido": null,
+                "siglaUf": "RR",
+                "idLegislatura": 57,
+                "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/220538.jpg",
+                "email": null,
+                "data": "2023-02-01",
+                "nomeEleitoral": "Albuquerque",
+                "gabinete": {
+                  "nome": "675",
+                  "predio": "3",
+                  "sala": "675",
+                  "andar": null,
+                  "telefone": "3215-5675",
+                  "email": "dep.albuquerque@camara.leg.br"
+                },
+                "situacao": "Exercício",
+                "condicaoEleitoral": "Titular",
+                "descricaoStatus": null
+              },
+              "sexo": "M",
+              "urlWebsite": null,
+              "redeSocial": [],
+              "dataFalecimento": null,
+              "ufNascimento": "CE",
+              "municipioNascimento": "Moraújo",
+              "escolaridade": "Superior"
+            },
+            "links": [
+              {
+                "rel": "self",
+                "href": "https://dadosabertos.camara.leg.br/api/v2/deputados/220538"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "getDeputy-x008": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/deputados/220538"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "dados": {
+              "id": 9007199254740991,
+              "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/220538",
+              "nomeCivil": "JOSÉ FRANCISCO LOPES DE ALBUQUERQUE",
+              "ultimoStatus": {
+                "id": 220538,
+                "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/220538",
+                "nome": "Albuquerque",
+                "siglaPartido": "REPUBLICANOS",
+                "uriPartido": null,
+                "siglaUf": "RR",
+                "idLegislatura": 57,
+                "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/220538.jpg",
+                "email": null,
+                "data": "2023-02-01",
+                "nomeEleitoral": "Albuquerque",
+                "gabinete": {
+                  "nome": "675",
+                  "predio": "3",
+                  "sala": "675",
+                  "andar": null,
+                  "telefone": "3215-5675",
+                  "email": "dep.albuquerque@camara.leg.br"
+                },
+                "situacao": "Exercício",
+                "condicaoEleitoral": "Titular",
+                "descricaoStatus": null
+              },
+              "sexo": "M",
+              "urlWebsite": null,
+              "redeSocial": [],
+              "dataFalecimento": null,
+              "ufNascimento": "CE",
+              "municipioNascimento": "Moraújo",
+              "escolaridade": "Superior"
+            },
+            "links": [
+              {
+                "rel": "self",
+                "href": "https://dadosabertos.camara.leg.br/api/v2/deputados/220538"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "getDeputy-x009": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/deputados/220538"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "dados": {
+              "id": 220538,
+              "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/220538",
+              "nomeCivil": "JOSÉ FRANCISCO LOPES DE ALBUQUERQUE",
+              "ultimoStatus": {
+                "id": 220538,
+                "uri": "https://dadosabertos.camara.leg.br/api/v2/deputados/220538",
+                "nome": "Albuquerque",
+                "siglaPartido": "REPUBLICANOS",
+                "uriPartido": null,
+                "siglaUf": "RR",
+                "idLegislatura": 57,
+                "urlFoto": "https://www.camara.leg.br/internet/deputado/bandep/220538.jpg",
+                "email": null,
+                "data": "2023-02-01",
+                "nomeEleitoral": "Albuquerque",
+                "gabinete": {
+                  "nome": "675",
+                  "predio": "3",
+                  "sala": "675",
+                  "andar": null,
+                  "telefone": "3215-5675",
+                  "email": "dep.albuquerque@camara.leg.br"
+                },
+                "situacao": "Exercício",
+                "condicaoEleitoral": "Titular",
+                "descricaoStatus": null
+              },
+              "sexo": "M",
+              "urlWebsite": "given",
+              "redeSocial": [],
+              "dataFalecimento": null,
+              "ufNascimento": "CE",
+              "municipioNascimento": "Moraújo",
+              "escolaridade": "Superior"
+            },
+            "links": [
+              {
+                "rel": "self",
+                "href": "https://dadosabertos.camara.leg.br/api/v2/deputados/220538"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "getBill-x011": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "dados": {
+              "id": 2196833,
+              "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833",
+              "siglaTipo": "PEC",
+              "codTipo": 136,
+              "numero": 45,
+              "ano": 2019,
+              "ementa": "Altera o Sistema Tributário Nacional e dá outras providências.\r\n\r\nNOVA EMENTA: Altera o Sistema Tributário Nacional.",
+              "dataApresentacao": "2019-04-03T21:31",
+              "uriOrgaoNumerador": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2003",
+              "statusProposicao": null,
+              "uriAutores": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833/autores",
+              "descricaoTipo": "Proposta de Emenda à Constituição",
+              "ementaDetalhada": "",
+              "keywords": "Constituição Federal (1988), alteração, Sistema Tributário Nacional, criação, Imposto sobre bens e serviços (IBS), Imposto único, Unificação, Imposto sobre Produtos Industrializados (IPI), Programa de Integração Social (PIS),  Imposto sobre Operações relativas à Circulação de Mercadorias e sobre Prestações de Serviços de Transporte Interestadual e Intermunicipal e de Comunicação (ICMS), Imposto sobre Serviços de Qualquer Natureza (ISS), Contribuição para Financiamento da Seguridade Social (Cofins), diretrizes. _Reforma tributária, tributação.",
+              "uriPropPrincipal": null,
+              "uriPropAnterior": null,
+              "uriPropPosterior": null,
+              "urlInteiroTeor": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1728369",
+              "urnFinal": null,
+              "texto": null,
+              "justificativa": null
+            },
+            "links": [
+              {
+                "rel": "self",
+                "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833"
+              }
+            ]
+          }
+        }
+      }
     ]
   },
   "cases": [
@@ -721,6 +1350,473 @@
         "camara.R3"
       ],
       "fixture": "listBills-x005"
+    },
+    {
+      "id": "camara.getBill.x006",
+      "fn": "camara.getBill",
+      "args": [
+        1
+      ],
+      "fixture": "getBill-x006",
+      "expect": {
+        "returns": {
+          "id": 2196833,
+          "billType": "PEC",
+          "typeCode": 136,
+          "number": 45,
+          "year": 2019,
+          "summary": "Altera o Sistema Tributário Nacional e dá outras providências.\r\n\r\nNOVA EMENTA: Altera o Sistema Tributário Nacional.",
+          "presentedAt": "2019-04-03T21:31",
+          "typeDescription": "Proposta de Emenda à Constituição",
+          "detailedSummary": "",
+          "keywords": "Constituição Federal (1988), alteração, Sistema Tributário Nacional, criação, Imposto sobre bens e serviços (IBS), Imposto único, Unificação, Imposto sobre Produtos Industrializados (IPI), Programa de Integração Social (PIS),  Imposto sobre Operações relativas à Circulação de Mercadorias e sobre Prestações de Serviços de Transporte Interestadual e Intermunicipal e de Comunicação (ICMS), Imposto sobre Serviços de Qualquer Natureza (ISS), Contribuição para Financiamento da Seguridade Social (Cofins), diretrizes. _Reforma tributária, tributação.",
+          "status": "Transformado em Norma Jurídica",
+          "statusBody": "MESA",
+          "fullText": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1728369"
+        }
+      },
+      "rules": [
+        "camara.R2",
+        "camara.R4",
+        "camara.R7"
+      ]
+    },
+    {
+      "id": "camara.getBill.x007",
+      "fn": "camara.getBill",
+      "args": [
+        9007199254740991
+      ],
+      "fixture": "getBill-x007",
+      "expect": {
+        "returns": {
+          "id": 2196833,
+          "billType": "PEC",
+          "typeCode": 136,
+          "number": 45,
+          "year": 2019,
+          "summary": "Altera o Sistema Tributário Nacional e dá outras providências.\r\n\r\nNOVA EMENTA: Altera o Sistema Tributário Nacional.",
+          "presentedAt": "2019-04-03T21:31",
+          "typeDescription": "Proposta de Emenda à Constituição",
+          "detailedSummary": "",
+          "keywords": "Constituição Federal (1988), alteração, Sistema Tributário Nacional, criação, Imposto sobre bens e serviços (IBS), Imposto único, Unificação, Imposto sobre Produtos Industrializados (IPI), Programa de Integração Social (PIS),  Imposto sobre Operações relativas à Circulação de Mercadorias e sobre Prestações de Serviços de Transporte Interestadual e Intermunicipal e de Comunicação (ICMS), Imposto sobre Serviços de Qualquer Natureza (ISS), Contribuição para Financiamento da Seguridade Social (Cofins), diretrizes. _Reforma tributária, tributação.",
+          "status": "Transformado em Norma Jurídica",
+          "statusBody": "MESA",
+          "fullText": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1728369"
+        }
+      },
+      "rules": [
+        "camara.R2",
+        "camara.R4",
+        "camara.R7"
+      ]
+    },
+    {
+      "id": "camara.getBill.x008",
+      "fn": "camara.getBill",
+      "args": [
+        9007199254740992
+      ],
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "camara.R2",
+          "field": "billId"
+        }
+      },
+      "rules": [
+        "camara.R2"
+      ]
+    },
+    {
+      "id": "camara.getDeputy.x004",
+      "fn": "camara.getDeputy",
+      "args": [
+        1
+      ],
+      "fixture": "getDeputy-x004",
+      "expect": {
+        "returns": {
+          "id": 220538,
+          "name": "Albuquerque",
+          "civilName": "JOSÉ FRANCISCO LOPES DE ALBUQUERQUE",
+          "party": "REPUBLICANOS",
+          "uf": "RR",
+          "legislature": 57,
+          "status": "Exercício",
+          "email": "dep.albuquerque@camara.leg.br",
+          "photo": "https://www.camara.leg.br/internet/deputado/bandep/220538.jpg",
+          "education": "Superior",
+          "birthUf": "CE",
+          "birthCity": "Moraújo",
+          "website": null
+        }
+      },
+      "rules": [
+        "camara.R2",
+        "camara.R4",
+        "camara.R6"
+      ]
+    },
+    {
+      "id": "camara.getDeputy.x005",
+      "fn": "camara.getDeputy",
+      "args": [
+        9007199254740991
+      ],
+      "fixture": "getDeputy-x005",
+      "expect": {
+        "returns": {
+          "id": 220538,
+          "name": "Albuquerque",
+          "civilName": "JOSÉ FRANCISCO LOPES DE ALBUQUERQUE",
+          "party": "REPUBLICANOS",
+          "uf": "RR",
+          "legislature": 57,
+          "status": "Exercício",
+          "email": "dep.albuquerque@camara.leg.br",
+          "photo": "https://www.camara.leg.br/internet/deputado/bandep/220538.jpg",
+          "education": "Superior",
+          "birthUf": "CE",
+          "birthCity": "Moraújo",
+          "website": null
+        }
+      },
+      "rules": [
+        "camara.R2",
+        "camara.R4",
+        "camara.R6"
+      ]
+    },
+    {
+      "id": "camara.getDeputy.x006",
+      "fn": "camara.getDeputy",
+      "args": [
+        9007199254740992
+      ],
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "camara.R2",
+          "field": "deputyId"
+        }
+      },
+      "rules": [
+        "camara.R2"
+      ]
+    },
+    {
+      "id": "camara.listBills.x006",
+      "fn": "camara.listBills",
+      "args": [
+        "PEC",
+        2023,
+        0
+      ],
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "camara.R3",
+          "field": "page"
+        }
+      },
+      "rules": [
+        "camara.R3"
+      ]
+    },
+    {
+      "id": "camara.listBills.x007",
+      "fn": "camara.listBills",
+      "args": [
+        "PEC",
+        2023,
+        9007199254740991
+      ],
+      "fixture": "listBills-x007",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "camara.R3",
+        "camara.R4",
+        "camara.R7"
+      ]
+    },
+    {
+      "id": "camara.listBills.x008",
+      "fn": "camara.listBills",
+      "args": [
+        "PEC",
+        2023,
+        9007199254740992
+      ],
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "camara.R3",
+          "field": "page"
+        }
+      },
+      "rules": [
+        "camara.R3"
+      ]
+    },
+    {
+      "id": "camara.listBills.x009",
+      "fn": "camara.listBills",
+      "args": [
+        "PEC",
+        1899,
+        1
+      ],
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "camara.R3",
+          "field": "year"
+        }
+      },
+      "rules": [
+        "camara.R3"
+      ]
+    },
+    {
+      "id": "camara.listBills.x010",
+      "fn": "camara.listBills",
+      "args": [
+        "PEC",
+        1900,
+        1
+      ],
+      "fixture": "listBills-x010",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "camara.R3",
+        "camara.R4",
+        "camara.R7"
+      ]
+    },
+    {
+      "id": "camara.listBills.x011",
+      "fn": "camara.listBills",
+      "args": [
+        "PEC",
+        2199,
+        1
+      ],
+      "fixture": "listBills-x011",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "camara.R3",
+        "camara.R4",
+        "camara.R7"
+      ]
+    },
+    {
+      "id": "camara.listBills.x012",
+      "fn": "camara.listBills",
+      "args": [
+        "PEC",
+        2200,
+        1
+      ],
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "camara.R3",
+          "field": "year"
+        }
+      },
+      "rules": [
+        "camara.R3"
+      ]
+    },
+    {
+      "id": "camara.getBill.x009",
+      "fn": "camara.getBill",
+      "args": [
+        2196833
+      ],
+      "fixture": "getBill-x009",
+      "expect": {
+        "returns": {
+          "id": 1,
+          "billType": "PEC",
+          "typeCode": 136,
+          "number": 45,
+          "year": 2019,
+          "summary": "Altera o Sistema Tributário Nacional e dá outras providências.\r\n\r\nNOVA EMENTA: Altera o Sistema Tributário Nacional.",
+          "presentedAt": "2019-04-03T21:31",
+          "typeDescription": "Proposta de Emenda à Constituição",
+          "detailedSummary": "",
+          "keywords": "Constituição Federal (1988), alteração, Sistema Tributário Nacional, criação, Imposto sobre bens e serviços (IBS), Imposto único, Unificação, Imposto sobre Produtos Industrializados (IPI), Programa de Integração Social (PIS),  Imposto sobre Operações relativas à Circulação de Mercadorias e sobre Prestações de Serviços de Transporte Interestadual e Intermunicipal e de Comunicação (ICMS), Imposto sobre Serviços de Qualquer Natureza (ISS), Contribuição para Financiamento da Seguridade Social (Cofins), diretrizes. _Reforma tributária, tributação.",
+          "status": "Transformado em Norma Jurídica",
+          "statusBody": "MESA",
+          "fullText": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1728369"
+        }
+      },
+      "rules": [
+        "camara.R7"
+      ]
+    },
+    {
+      "id": "camara.getBill.x010",
+      "fn": "camara.getBill",
+      "args": [
+        2196833
+      ],
+      "fixture": "getBill-x010",
+      "expect": {
+        "returns": {
+          "id": 9007199254740991,
+          "billType": "PEC",
+          "typeCode": 136,
+          "number": 45,
+          "year": 2019,
+          "summary": "Altera o Sistema Tributário Nacional e dá outras providências.\r\n\r\nNOVA EMENTA: Altera o Sistema Tributário Nacional.",
+          "presentedAt": "2019-04-03T21:31",
+          "typeDescription": "Proposta de Emenda à Constituição",
+          "detailedSummary": "",
+          "keywords": "Constituição Federal (1988), alteração, Sistema Tributário Nacional, criação, Imposto sobre bens e serviços (IBS), Imposto único, Unificação, Imposto sobre Produtos Industrializados (IPI), Programa de Integração Social (PIS),  Imposto sobre Operações relativas à Circulação de Mercadorias e sobre Prestações de Serviços de Transporte Interestadual e Intermunicipal e de Comunicação (ICMS), Imposto sobre Serviços de Qualquer Natureza (ISS), Contribuição para Financiamento da Seguridade Social (Cofins), diretrizes. _Reforma tributária, tributação.",
+          "status": "Transformado em Norma Jurídica",
+          "statusBody": "MESA",
+          "fullText": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1728369"
+        }
+      },
+      "rules": [
+        "camara.R7"
+      ]
+    },
+    {
+      "id": "camara.getDeputy.x007",
+      "fn": "camara.getDeputy",
+      "args": [
+        220538
+      ],
+      "fixture": "getDeputy-x007",
+      "expect": {
+        "returns": {
+          "id": 1,
+          "name": "Albuquerque",
+          "civilName": "JOSÉ FRANCISCO LOPES DE ALBUQUERQUE",
+          "party": "REPUBLICANOS",
+          "uf": "RR",
+          "legislature": 57,
+          "status": "Exercício",
+          "email": "dep.albuquerque@camara.leg.br",
+          "photo": "https://www.camara.leg.br/internet/deputado/bandep/220538.jpg",
+          "education": "Superior",
+          "birthUf": "CE",
+          "birthCity": "Moraújo",
+          "website": null
+        }
+      },
+      "rules": [
+        "camara.R6"
+      ]
+    },
+    {
+      "id": "camara.getDeputy.x008",
+      "fn": "camara.getDeputy",
+      "args": [
+        220538
+      ],
+      "fixture": "getDeputy-x008",
+      "expect": {
+        "returns": {
+          "id": 9007199254740991,
+          "name": "Albuquerque",
+          "civilName": "JOSÉ FRANCISCO LOPES DE ALBUQUERQUE",
+          "party": "REPUBLICANOS",
+          "uf": "RR",
+          "legislature": 57,
+          "status": "Exercício",
+          "email": "dep.albuquerque@camara.leg.br",
+          "photo": "https://www.camara.leg.br/internet/deputado/bandep/220538.jpg",
+          "education": "Superior",
+          "birthUf": "CE",
+          "birthCity": "Moraújo",
+          "website": null
+        }
+      },
+      "rules": [
+        "camara.R6"
+      ]
+    },
+    {
+      "id": "camara.getDeputy.x009",
+      "fn": "camara.getDeputy",
+      "args": [
+        220538
+      ],
+      "fixture": "getDeputy-x009",
+      "expect": {
+        "returns": {
+          "id": 220538,
+          "name": "Albuquerque",
+          "civilName": "JOSÉ FRANCISCO LOPES DE ALBUQUERQUE",
+          "party": "REPUBLICANOS",
+          "uf": "RR",
+          "legislature": 57,
+          "status": "Exercício",
+          "email": "dep.albuquerque@camara.leg.br",
+          "photo": "https://www.camara.leg.br/internet/deputado/bandep/220538.jpg",
+          "education": "Superior",
+          "birthUf": "CE",
+          "birthCity": "Moraújo",
+          "website": "given"
+        }
+      },
+      "rules": [
+        "camara.R6"
+      ]
+    },
+    {
+      "id": "camara.getBill.x011",
+      "fn": "camara.getBill",
+      "args": [
+        2196833
+      ],
+      "fixture": "getBill-x011",
+      "expect": {
+        "returns": {
+          "id": 2196833,
+          "billType": "PEC",
+          "typeCode": 136,
+          "number": 45,
+          "year": 2019,
+          "summary": "Altera o Sistema Tributário Nacional e dá outras providências.\r\n\r\nNOVA EMENTA: Altera o Sistema Tributário Nacional.",
+          "presentedAt": "2019-04-03T21:31",
+          "typeDescription": "Proposta de Emenda à Constituição",
+          "detailedSummary": "",
+          "keywords": "Constituição Federal (1988), alteração, Sistema Tributário Nacional, criação, Imposto sobre bens e serviços (IBS), Imposto único, Unificação, Imposto sobre Produtos Industrializados (IPI), Programa de Integração Social (PIS),  Imposto sobre Operações relativas à Circulação de Mercadorias e sobre Prestações de Serviços de Transporte Interestadual e Intermunicipal e de Comunicação (ICMS), Imposto sobre Serviços de Qualquer Natureza (ISS), Contribuição para Financiamento da Seguridade Social (Cofins), diretrizes. _Reforma tributária, tributação.",
+          "status": null,
+          "statusBody": null,
+          "fullText": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1728369"
+        }
+      },
+      "rules": [
+        "camara.R7"
+      ]
     }
   ]
 }

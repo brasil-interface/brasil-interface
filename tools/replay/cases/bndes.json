@@ -62,6 +62,52 @@
           "body": "{\"zz\":1e999,\"help\":\"https://dadosabertos.bndes.gov.br/api/3/action/help_show?name=package_search\",\"success\":true,\"result\":{\"count\":0,\"facets\":{},\"results\":[]}}"
         }
       }
+    ],
+    "searchDatasets-x003": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.bndes.gov.br/api/3/action/package_search?q=infraestrutura&rows=20&start=0"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "help": "https://dadosabertos.bndes.gov.br/api/3/action/help_show?name=package_search",
+            "success": true,
+            "result": {
+              "count": 25,
+              "facets": {},
+              "results": []
+            }
+          }
+        }
+      }
+    ],
+    "searchDatasets-x004": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.bndes.gov.br/api/3/action/package_search?q=infraestrutura&rows=20&start=9007199254740960"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "help": "https://dadosabertos.bndes.gov.br/api/3/action/help_show?name=package_search",
+            "success": true,
+            "result": {
+              "count": 25,
+              "facets": {},
+              "results": []
+            }
+          }
+        }
+      }
     ]
   },
   "cases": [
@@ -168,6 +214,50 @@
         "bndes.R1"
       ],
       "fixture": "searchDatasets-x002"
+    },
+    {
+      "id": "bndes.searchDatasets.x003",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": "infraestrutura",
+          "page": 1
+        }
+      ],
+      "fixture": "searchDatasets-x003",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": true
+        }
+      },
+      "rules": [
+        "bndes.R1",
+        "bndes.R3",
+        "bndes.R4"
+      ]
+    },
+    {
+      "id": "bndes.searchDatasets.x004",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": "infraestrutura",
+          "page": 450359962737049
+        }
+      ],
+      "fixture": "searchDatasets-x004",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "bndes.R1",
+        "bndes.R3",
+        "bndes.R4"
+      ]
     }
   ]
 }

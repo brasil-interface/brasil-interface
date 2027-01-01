@@ -7,12 +7,12 @@ code it runs (a shared fixture would credit every case to the first test only).
 """
 
 import http.client
-import importlib.util
+import importlib
 import json
+import sys
 from collections.abc import Iterator
 from pathlib import Path
-from types import ModuleType
-from typing import Any, Final, cast
+from typing import Any, cast
 
 import pytest
 
@@ -58,7 +58,6 @@ REPLAY_STEMS: tuple[str, ...] = (
     "tcu",
     "transferegov",
 )
-RETRY_SLACK: Final = 2  # seconds a retryAfter may differ from the spec's value
 
 
 def repo_root() -> Path:
@@ -71,6 +70,9 @@ def repo_root() -> Path:
 
 
 ROOT = repo_root()
+sys.path.append(str(ROOT))
+RUN: Any = importlib.import_module("tools.conformance.run")  # stdlib only, the shared runner
+SERVER: Any = importlib.import_module("tools.replay.server")
 CASES: list[dict[str, Any]] = [
     case
     for path in [
@@ -81,22 +83,10 @@ CASES: list[dict[str, Any]] = [
 ]
 
 
-def load_replay_server() -> ModuleType:
-    """Load tools/replay/server.py by path. It is stdlib only, so it runs in this process."""
-    path = ROOT / "tools" / "replay" / "server.py"
-    spec = importlib.util.spec_from_file_location("replay_server", path)
-    if spec is None or spec.loader is None:
-        msg = f"cannot load {path}"
-        raise ImportError(msg)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 @pytest.fixture(scope="module")
 def replay() -> Iterator[str]:
     """Serve the replays on a free local port until the module's tests end."""
-    server = load_replay_server().start()
+    server = SERVER.start()
     yield server.url
     server.shutdown()
     server.server_close()
@@ -138,22 +128,9 @@ def test_case(index: int, replay: str) -> None:
     if "error" not in expect:
         assert got == {"returns": expect["returns"]}
     else:
-        assert "error" in got, got
-        error = dict(cast("dict[str, Any]", got["error"]))
-        wait = error.pop("retryAfter", None)
-        message, field = error.pop("message"), error.pop("field")
-        assert isinstance(error.pop("rule"), str), got
-        want = {"kind": expect["error"]["kind"], "function": CASES[index]["fn"]}
-        assert error == want, got
-        assert message, got
-        assert field is not None or error["kind"] != "invalid_argument", got
-        want = expect["error"].get("retryAfter")
-        if isinstance(want, int):
-            assert wait is not None
-            assert abs(wait - want) <= RETRY_SLACK, got
-        elif "retryAfter" in expect["error"]:
-            assert wait == want, got
-        # A case that does not name retryAfter does not judge it, as tools/conformance/run.py does.
+        error = got.get("error")
+        assert RUN.same_error(expect["error"], error, CASES[index]["fn"]), got
+        assert RUN.misshapen(error, RUN.field_names(CASES[index])) is None, got
     assert unmet == ""
 
 

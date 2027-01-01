@@ -262,6 +262,80 @@
           "body": "{\"zz\":1e999,\"help\":\"https://dadosabertos.aneel.gov.br/api/3/action/help_show?name=package_search\",\"success\":true,\"result\":{\"count\":0,\"facets\":{},\"results\":[]}}"
         }
       }
+    ],
+    "listTariffFlags-x008": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.aneel.gov.br/api/3/action/datastore_search?resource_id=0591b8f6-fe54-437b-b72b-1aa2efd46e42&limit=50&offset=49999950"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "help": "https://dadosabertos.aneel.gov.br/api/3/action/help_show?name=datastore_search",
+            "success": true,
+            "result": {
+              "include_next_page": false,
+              "include_total": true,
+              "limit": 50,
+              "offset": 0,
+              "records_format": "objects",
+              "resource_id": "0591b8f6-fe54-437b-b72b-1aa2efd46e42",
+              "records": [],
+              "total": 52
+            }
+          }
+        }
+      }
+    ],
+    "searchDatasets-x007": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.aneel.gov.br/api/3/action/package_search?q=energia&rows=20&start=0"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "help": "https://dadosabertos.aneel.gov.br/api/3/action/help_show?name=package_search",
+            "success": true,
+            "result": {
+              "count": 25,
+              "facets": {},
+              "results": []
+            }
+          }
+        }
+      }
+    ],
+    "searchDatasets-x008": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.aneel.gov.br/api/3/action/package_search?q=energia&rows=20&start=19999980"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "help": "https://dadosabertos.aneel.gov.br/api/3/action/help_show?name=package_search",
+            "success": true,
+            "result": {
+              "count": 25,
+              "facets": {},
+              "results": []
+            }
+          }
+        }
+      }
     ]
   },
   "cases": [
@@ -500,6 +574,89 @@
         "aneel.R5"
       ],
       "fixture": "searchDatasets-x006"
+    },
+    {
+      "id": "aneel.listTariffFlags.x008",
+      "fn": "aneel.listTariffFlags",
+      "args": [
+        1000000
+      ],
+      "fixture": "listTariffFlags-x008",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "aneel.R2",
+        "aneel.R3"
+      ]
+    },
+    {
+      "id": "aneel.searchDatasets.x007",
+      "fn": "aneel.searchDatasets",
+      "args": [
+        {
+          "query": "energia",
+          "page": 1
+        }
+      ],
+      "fixture": "searchDatasets-x007",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": true
+        }
+      },
+      "rules": [
+        "aneel.R4",
+        "aneel.R5",
+        "aneel.R6"
+      ]
+    },
+    {
+      "id": "aneel.searchDatasets.x008",
+      "fn": "aneel.searchDatasets",
+      "args": [
+        {
+          "query": "energia",
+          "page": 1000000
+        }
+      ],
+      "fixture": "searchDatasets-x008",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "aneel.R4",
+        "aneel.R5",
+        "aneel.R6"
+      ]
+    },
+    {
+      "id": "aneel.searchDatasets.x009",
+      "fn": "aneel.searchDatasets",
+      "args": [
+        {
+          "query": "energia",
+          "page": 1000001
+        }
+      ],
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "aneel.R1",
+          "field": "page"
+        }
+      },
+      "rules": [
+        "aneel.R1"
+      ]
     }
   ]
 }
