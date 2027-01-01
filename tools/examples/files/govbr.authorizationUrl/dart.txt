@@ -1,0 +1,11 @@
+import 'package:brasil_interface_apis/govbr.dart' as govbr;
+
+govbr.authorizationUrl(
+  const govbr.AuthorizationRequest(
+    clientId: 'the-id-gov.br-gave-you',
+    redirectUri: 'https://example.gov.br/login/callback',
+    state: 'a-new-random-state',
+    nonce: 'a-new-random-nonce',
+    codeVerifier: 'a-new-random-text-of-43-to-128-characters-for-each-login',
+  ),
+);

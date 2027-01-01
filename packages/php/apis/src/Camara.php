@@ -31,13 +31,9 @@ final class Camara
         $client = Http::client($fn, self::BASE_URL, $baseUrl, $timeout, $userAgent);
         $code = Text::ufOf($fn, $uf);
         $path = "/api/v2/deputados?siglaUf={$code}&itens=100&ordem=ASC&ordenarPor=nome";
-        $body = Http::getJson($client, $path, notFoundRule: 'camara.R8', signed: true);
-        $dados = self::dadosOf($fn, $body);
-        if (!\is_array($dados)) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
-        }
+        $body = Http::getJson($client, $path, keepNumbers: true, notFoundRule: 'camara.R8');
 
-        return \array_values(\array_map(static fn(mixed $row): DeputySummary => self::deputySummaryOf($fn, $row), $dados));
+        return (new Item($fn, $body, $client->numberKey))->item('dados')->map(static fn(Item $row): DeputySummary => self::deputySummaryOf($row));
     }
 
     /** Public details of one deputy by id, or null on HTTP 404. */
@@ -54,9 +50,9 @@ final class Camara
         if ($reply->status === 404) {
             return null;
         }
-        $body = Http::decodeSigned($reply->body);
+        $body = Http::decodeKeepingNumbers($client, $reply->body);
 
-        return self::deputyOf($fn, self::dadosOf($fn, $body));
+        return self::deputyOf((new Item($fn, $body, $client->numberKey))->item('dados'));
     }
 
     /** List one page of legislative bills by type code, year and page (up to 100 per call). */
@@ -74,16 +70,12 @@ final class Camara
         $validYear = self::checkIntArg($fn, 'year', $year, self::MIN_YEAR, self::MAX_YEAR, 'camara.R3');
         $validPage = self::pageArg($fn, $page);
         $path = "/api/v2/proposicoes?siglaTipo={$kind}&ano={$validYear}&pagina={$validPage}&itens=100&ordem=ASC&ordenarPor=id";
-        $body = Http::getJson($client, $path, notFoundRule: 'camara.R8', signed: true);
-        $dados = self::dadosOf($fn, $body);
-        if (!\is_array($dados)) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
-        }
-        /** @var \stdClass $body */
-        $hasMore = self::hasNextLink($fn, $body);
-        $items = \array_values(\array_map(static fn(mixed $row): BillSummary => self::billSummaryOf($fn, $row), $dados));
+        $body = Http::getJson($client, $path, keepNumbers: true, notFoundRule: 'camara.R8');
+        $root = new Item($fn, $body, $client->numberKey);
 
-        return new BillPage(items: $items, hasMore: $hasMore);
+        $items = $root->item('dados')->map(static fn(Item $row): BillSummary => self::billSummaryOf($row));
+
+        return new BillPage(items: $items, hasMore: self::hasNextLink($root));
     }
 
     /** Public details of one legislative bill by id, or null on HTTP 404. */
@@ -100,9 +92,9 @@ final class Camara
         if ($reply->status === 404) {
             return null;
         }
-        $body = Http::decodeSigned($reply->body);
+        $body = Http::decodeKeepingNumbers($client, $reply->body);
 
-        return self::billOf($fn, self::dadosOf($fn, $body));
+        return self::billOf((new Item($fn, $body, $client->numberKey))->item('dados'));
     }
 
     private static function pageArg(string $fn, mixed $value): int
@@ -114,22 +106,9 @@ final class Camara
         return self::checkIntArg($fn, 'page', $value, 1, self::MAX_ID, 'camara.R3');
     }
 
-    private static function hasNextLink(string $fn, \stdClass $body): bool
+    private static function hasNextLink(Item $body): bool
     {
-        if (!\property_exists($body, 'links') || !\is_array($body->links)) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
-        }
-        $hasNext = false;
-        foreach ($body->links as $entry) {
-            if (!$entry instanceof \stdClass || !\property_exists($entry, 'rel') || !\is_string($entry->rel)) {
-                throw Http::upstream($fn, 'the reply has an unknown shape');
-            }
-            if ($entry->rel === 'next') {
-                $hasNext = true;
-            }
-        }
-
-        return $hasNext;
+        return \in_array('next', $body->item('links')->map(static fn(Item $link): string => $link->text('rel')), true);
     }
 
     private static function checkIntArg(string $fn, string $field, mixed $value, int $lo, int $hi, string $rule): int
@@ -157,152 +136,87 @@ final class Camara
         return $code;
     }
 
-    private static function dadosOf(string $fn, mixed $body): mixed
+    /** A whole number from $lo to 2^53 - 1, from the text of the JSON number, so `144.0` is 144 (DEC-585). */
+    private static function reqInt(Item $row, string $name, int $lo): int
     {
-        if (!$body instanceof \stdClass || !\property_exists($body, 'dados')) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
+        $text = $row->decimal($name);
+        if (!\ctype_digit($text) || (float) $text > self::MAX_ID || (int) $text < $lo) {
+            throw Http::upstream($row->fn, 'the reply has an unknown shape');
         }
 
-        return $body->dados;
+        return (int) $text;
     }
 
-    private static function reqInt(string $fn, \stdClass $raw, string $name, int $lo): int
+    private static function deputySummaryOf(Item $row): DeputySummary
     {
-        if (!\property_exists($raw, $name) || !\is_int($raw->{$name})) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
-        }
-        $value = $raw->{$name};
-        if ($value < $lo || $value > self::MAX_ID) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
-        }
-
-        return $value;
-    }
-
-    private static function optStr(string $fn, \stdClass $raw, string $name): ?string
-    {
-        if (!\property_exists($raw, $name)) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
-        }
-        $val = $raw->{$name};
-        if ($val === null) {
-            return null;
-        }
-        if (!\is_string($val)) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
-        }
-
-        return $val;
-    }
-
-    private static function optObj(string $fn, \stdClass $raw, string $name): ?\stdClass
-    {
-        if (!\property_exists($raw, $name)) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
-        }
-        $val = $raw->{$name};
-        if ($val === null) {
-            return null;
-        }
-        if (!$val instanceof \stdClass) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
-        }
-
-        return $val;
-    }
-
-    private static function deputySummaryOf(string $fn, mixed $value): DeputySummary
-    {
-        if (!$value instanceof \stdClass) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
-        }
-        $row = new Item($fn, $value);
-
         return new DeputySummary(
-            id: self::reqInt($fn, $value, 'id', 1),
+            id: self::reqInt($row, 'id', 1),
             name: $row->text('nome'),
             party: $row->text('siglaPartido'),
             uf: $row->text('siglaUf'),
-            legislature: self::reqInt($fn, $value, 'idLegislatura', 0),
-            photo: self::optStr($fn, $value, 'urlFoto'),
-            email: self::optStr($fn, $value, 'email'),
+            legislature: self::reqInt($row, 'idLegislatura', 0),
+            photo: $row->optText('urlFoto'),
+            email: $row->optText('email'),
         );
     }
 
-    private static function deputyOf(string $fn, mixed $value): Deputy
+    private static function deputyOf(Item $row): Deputy
     {
-        if (!$value instanceof \stdClass) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
-        }
-        $status = self::optObj($fn, $value, 'ultimoStatus');
-        if ($status === null) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
-        }
-        $row = new Item($fn, $value);
-        $stItem = new Item($fn, $status);
-        $email = self::optStr($fn, $status, 'email');
-        $cabinet = self::optObj($fn, $status, 'gabinete');
+        $status = $row->item('ultimoStatus');
+        $email = $status->optText('email');
+        $cabinet = $status->optItem('gabinete');
         if ($email === null && $cabinet !== null) {
-            $email = self::optStr($fn, $cabinet, 'email');
+            $email = $cabinet->optText('email');
         }
 
         return new Deputy(
-            id: self::reqInt($fn, $value, 'id', 1),
-            name: $stItem->text('nome'),
+            id: self::reqInt($row, 'id', 1),
+            name: $status->text('nome'),
             civilName: $row->text('nomeCivil'),
-            party: $stItem->text('siglaPartido'),
-            uf: $stItem->text('siglaUf'),
-            legislature: self::reqInt($fn, $status, 'idLegislatura', 0),
-            status: self::optStr($fn, $status, 'situacao'),
+            party: $status->text('siglaPartido'),
+            uf: $status->text('siglaUf'),
+            legislature: self::reqInt($status, 'idLegislatura', 0),
+            status: $status->optText('situacao'),
             email: $email,
-            photo: self::optStr($fn, $status, 'urlFoto'),
-            education: self::optStr($fn, $value, 'escolaridade'),
-            birthUf: self::optStr($fn, $value, 'ufNascimento'),
-            birthCity: self::optStr($fn, $value, 'municipioNascimento'),
-            website: self::optStr($fn, $value, 'urlWebsite'),
+            photo: $status->optText('urlFoto'),
+            education: $row->optText('escolaridade'),
+            birthUf: $row->optText('ufNascimento'),
+            birthCity: $row->optText('municipioNascimento'),
+            website: $row->optText('urlWebsite'),
         );
     }
 
-    private static function billSummaryOf(string $fn, mixed $value): BillSummary
+    private static function billSummaryOf(Item $row): BillSummary
     {
-        if (!$value instanceof \stdClass) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
-        }
-        $row = new Item($fn, $value);
-
         return new BillSummary(
-            id: self::reqInt($fn, $value, 'id', 1),
+            id: self::reqInt($row, 'id', 1),
             billType: $row->text('siglaTipo'),
-            typeCode: self::reqInt($fn, $value, 'codTipo', 0),
-            number: self::reqInt($fn, $value, 'numero', 0),
-            year: self::reqInt($fn, $value, 'ano', 0),
+            typeCode: self::reqInt($row, 'codTipo', 0),
+            number: self::reqInt($row, 'numero', 0),
+            year: self::reqInt($row, 'ano', 0),
             summary: $row->text('ementa'),
-            presentedAt: self::optStr($fn, $value, 'dataApresentacao'),
+            presentedAt: $row->optText('dataApresentacao'),
         );
     }
 
-    private static function billOf(string $fn, mixed $value): Bill
+    private static function billOf(Item $row): Bill
     {
-        if (!$value instanceof \stdClass) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
-        }
-        $row = new Item($fn, $value);
-        $proc = self::optObj($fn, $value, 'statusProposicao');
+        $proc = $row->optItem('statusProposicao');
 
         return new Bill(
-            id: self::reqInt($fn, $value, 'id', 1),
+            id: self::reqInt($row, 'id', 1),
             billType: $row->text('siglaTipo'),
-            typeCode: self::reqInt($fn, $value, 'codTipo', 0),
-            number: self::reqInt($fn, $value, 'numero', 0),
-            year: self::reqInt($fn, $value, 'ano', 0),
+            typeCode: self::reqInt($row, 'codTipo', 0),
+            number: self::reqInt($row, 'numero', 0),
+            year: self::reqInt($row, 'ano', 0),
             summary: $row->text('ementa'),
-            presentedAt: self::optStr($fn, $value, 'dataApresentacao'),
-            typeDescription: self::optStr($fn, $value, 'descricaoTipo'),
-            detailedSummary: self::optStr($fn, $value, 'ementaDetalhada'),
-            keywords: self::optStr($fn, $value, 'keywords'),
-            status: $proc === null ? null : self::optStr($fn, $proc, 'descricaoSituacao'),
-            statusBody: $proc === null ? null : self::optStr($fn, $proc, 'siglaOrgao'),
-            fullText: self::optStr($fn, $value, 'urlInteiroTeor'),
+            presentedAt: $row->optText('dataApresentacao'),
+            typeDescription: $row->optText('descricaoTipo'),
+            detailedSummary: $row->optText('ementaDetalhada'),
+            keywords: $row->optText('keywords'),
+            status: $proc?->optText('descricaoSituacao'),
+            statusBody: $proc?->optText('siglaOrgao'),
+            fullText: $row->optText('urlInteiroTeor'),
         );
     }
 }

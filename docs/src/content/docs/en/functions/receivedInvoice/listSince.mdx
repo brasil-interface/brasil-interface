@@ -1,0 +1,76 @@
+---
+title: "receivedInvoice.listSince"
+description: "Gives the next invoices (NF-e) and events that SEFAZ keeps for a company."
+---
+
+import WrittenExamples from "../../../../../components/WrittenExamples.astro";
+
+Gives the next invoices (NF-e) and events that the tax authority (SEFAZ) keeps for a company, up to 50 at a time. It uses the network, and the company's own ICP-Brasil certificate.
+
+:::caution[Wait one hour when there is no more]
+When `hasMore` is false, wait one hour before the next call. An earlier call, or one out of order, blocks the CNPJ for one hour, and each call during the block starts the hour again.
+:::
+
+The function is in the `apis` package, in all ten languages: in C# it works only on Linux, and in TypeScript only on Node.js. It comes out after version 1.2.0. We tested it only against a fake server, never against SEFAZ. This page has no box to try it: a private key should not be pasted into a website.
+
+## Example
+
+<WrittenExamples domain="receivedInvoice.listSince" />
+
+Keep `lastNsu` of each page and send it as the next `afterNsu`. All programs of one CNPJ share one sequence. Call it at least once every 60 days: after that the service stops numbering documents for that CPF or base CNPJ, and what comes until the next call never gets a number.
+
+## Certificate
+
+The functions take the certificate and its key as PEM text, not a `.pfx`. To turn one into PEM:
+
+```sh
+umask 077
+openssl pkcs12 -in a1.pfx -clcerts -nokeys -out cert.pem
+openssl pkcs12 -in a1.pfx -cacerts -nokeys >> cert.pem
+openssl pkcs12 -in a1.pfx -nocerts -nodes -out key.pem
+chmod 600 key.pem
+```
+
+For an old file, add `-legacy` after `pkcs12`. **`key.pem` is a secret and is not encrypted:** whoever has it can act as the company. Keep it readable only by the user that runs your program, or in a secret store, and never commit it to a repository.
+
+## Fields
+
+| Name | Default | What it is for |
+|---|---|---|
+| `certificatePem` | required | the certificate of the company, then the others of its chain |
+| `privateKeyPem` | required | the key of that certificate, not encrypted |
+| `taxId` | required | the CNPJ, letters included, or the CPF |
+| `afterNsu` | `0` | the `lastNsu` of the page before |
+| `environment` | `production` | `test` asks the test service |
+| `stateCode` | none | the IBGE code of a state |
+
+Each language writes the names in its own style.
+
+## Result
+
+A page has `documents`, `lastNsu`, `maxNsu` and `hasMore`. Each document has:
+
+| Field | What it is |
+|---|---|
+| `nsu` | the number of the document in the service, or null |
+| `schema` | the schema the service names, or null |
+| `type` | `invoice`, `invoiceSummary`, `event`, `eventSummary`, `other` or `unreadable` |
+| `xml` | the text as sent, for you to store, or null when it cannot be read |
+| `key` | the access key of the invoice, or null |
+| `invoice` | issuer, date, total and status, or null |
+| `event` | code, sequence, description, date and protocol, or null |
+
+The XML signature of a document is not checked.
+
+## Errors
+
+| Kind | When |
+|---|---|
+| `invalid_argument` | a field is missing or malformed, or the key does not match the certificate |
+| `invalid_input` | the CNPJ or CPF is not valid, or SEFAZ refused it or the NSU |
+| `auth` | SEFAZ refused the certificate |
+| `rate_limited` | the CNPJ is blocked: wait one hour |
+| `upstream` | SEFAZ gave another error, or a reply that cannot be read |
+| `network`, `timeout` | the request did not work |
+
+Nothing is tried again. The full rules are in the [specification](https://github.com/brasil-interface/brasil-interface/blob/main/spec/domains/receivedInvoice/rules.en.md).

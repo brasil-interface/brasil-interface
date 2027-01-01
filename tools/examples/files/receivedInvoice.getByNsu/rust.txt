@@ -1,0 +1,11 @@
+use brasil_interface_apis::received_invoice;
+
+received_invoice::get_by_nsu(&received_invoice::GetByNsuRequest {
+    company: received_invoice::Company {
+        certificate_pem: "the text of cert.pem".into(),
+        private_key_pem: "the text of key.pem".into(),
+        tax_id: "12ABC34501DE35".into(),
+        ..received_invoice::Company::default()
+    },
+    nsu: "000000000000051".into(),
+})

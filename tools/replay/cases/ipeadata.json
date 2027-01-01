@@ -3,6 +3,66 @@
  "domain": "ipeadata",
  "package": "apis",
  "fixtures": {
+    "getMetadata-x005": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://www.ipeadata.gov.br/api/odata4/Metadados('ABATECAPRINOS')"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; odata.metadata=minimal"
+          },
+          "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"@odata.context\":\"http://www.ipeadata.gov.br/api/odata4/$metadata#Metadados\",\"value\":[{\"SERCODIGO\":\"ABATECAPRINOS\",\"SERNOME\":\"Abate - caprinos - quantidade - INATIVA\",\"SERCOMENTARIO\":\"O abate de animais é mensurado por sua quantidade ou peso total das carcaças, tendo como unidade de coleta todos os estabelecimentos que efetuam a atividade de abate de animais estando sob inspeção federal, estadual ou municipal, ou seja, não está sendo considerado o abate clandestino. Por caprinos compreende-se o total de mamíferos da espécie Capra aegagrus hircus (bodes, cabras e cabritos),independente de sexo, idade, finalidade (corte ou leite). Quantidade unitária, por cabeça de animal. Fonte: Para os anos de 1997 a 2008 IBGE; para 1931 a  1970, Serviço de Estatística da Produção - Ministério da Agricultura. Apud Anuário Estatístico do Brasil, vários números. Mais informações: “CENSO AGROPECUÁRIO 1995 1996.pdf\\\"; “MANUAL TÉCNICO CENSO AGRO 2017.pdf”; “MANUAL TÉCNICO PESQUISA AGROPECUÁRIA.pdf”; “PESQUISA TRIMESTRAL DA PECUÁRIA.pdf”; “RELATÓRIO METODOLÓGICO IBGE PESQUISAS AGROPECUÁRIAS.pdf”\",\"SERATUALIZACAO\":\"2011-02-17T01:46:08-02:00\",\"BASNOME\":\"Regional\",\"FNTSIGLA\":\"IBGE\",\"FNTNOME\":\"Instituto  Brasileiro de Geografia e Estatística\",\"FNTURL\":\"www.ibge.gov.br\",\"PERNOME\":\"Anual\",\"UNINOME\":\"Cabeça\",\"MULNOME\":null,\"SERSTATUS\":null,\"TEMCODIGO\":28,\"PAICODIGO\":null,\"SERNUMERICA\":true}]}"
+        }
+      }
+    ],
+    "getMetadata-x006": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://www.ipeadata.gov.br/api/odata4/Metadados('ABATECAPRINOS')"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; odata.metadata=minimal"
+          },
+          "body": "{\"zz\":1e999,\"@odata.context\":\"http://www.ipeadata.gov.br/api/odata4/$metadata#Metadados\",\"value\":[{\"SERCODIGO\":\"ABATECAPRINOS\",\"SERNOME\":\"Abate - caprinos - quantidade - INATIVA\",\"SERCOMENTARIO\":\"O abate de animais é mensurado por sua quantidade ou peso total das carcaças, tendo como unidade de coleta todos os estabelecimentos que efetuam a atividade de abate de animais estando sob inspeção federal, estadual ou municipal, ou seja, não está sendo considerado o abate clandestino. Por caprinos compreende-se o total de mamíferos da espécie Capra aegagrus hircus (bodes, cabras e cabritos),independente de sexo, idade, finalidade (corte ou leite). Quantidade unitária, por cabeça de animal. Fonte: Para os anos de 1997 a 2008 IBGE; para 1931 a  1970, Serviço de Estatística da Produção - Ministério da Agricultura. Apud Anuário Estatístico do Brasil, vários números. Mais informações: “CENSO AGROPECUÁRIO 1995 1996.pdf\\\"; “MANUAL TÉCNICO CENSO AGRO 2017.pdf”; “MANUAL TÉCNICO PESQUISA AGROPECUÁRIA.pdf”; “PESQUISA TRIMESTRAL DA PECUÁRIA.pdf”; “RELATÓRIO METODOLÓGICO IBGE PESQUISAS AGROPECUÁRIAS.pdf”\",\"SERATUALIZACAO\":\"2011-02-17T01:46:08-02:00\",\"BASNOME\":\"Regional\",\"FNTSIGLA\":\"IBGE\",\"FNTNOME\":\"Instituto  Brasileiro de Geografia e Estatística\",\"FNTURL\":\"www.ibge.gov.br\",\"PERNOME\":\"Anual\",\"UNINOME\":\"Cabeça\",\"MULNOME\":null,\"SERSTATUS\":null,\"TEMCODIGO\":28,\"PAICODIGO\":null,\"SERNUMERICA\":true}]}"
+        }
+      }
+    ],
+    "getValues-x004": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='PRECOS12_IPCA12')"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; odata.metadata=minimal"
+          },
+          "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"@odata.context\":\"http://www.ipeadata.gov.br/api/odata4/$metadata#Collection(Ipeadata.OData4.Models.Valor)\",\"value\":[{\"SERCODIGO\":\"PRECOS12_IPCA12\",\"VALDATA\":\"1979-12-01T00:00:00-02:00\",\"VALVALOR\":7.6183e-09,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"},{\"SERCODIGO\":\"PRECOS12_IPCA12\",\"VALDATA\":\"1980-01-01T00:00:00-02:00\",\"VALVALOR\":8.1223e-09,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"},{\"SERCODIGO\":\"PRECOS12_IPCA12\",\"VALDATA\":\"1980-02-01T00:00:00-02:00\",\"VALVALOR\":8.4973e-09,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"}]}"
+        }
+      }
+    ],
+    "getValues-x005": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='PRECOS12_IPCA12')"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; odata.metadata=minimal"
+          },
+          "body": "{\"zz\":1e999,\"@odata.context\":\"http://www.ipeadata.gov.br/api/odata4/$metadata#Collection(Ipeadata.OData4.Models.Valor)\",\"value\":[{\"SERCODIGO\":\"PRECOS12_IPCA12\",\"VALDATA\":\"1979-12-01T00:00:00-02:00\",\"VALVALOR\":7.6183e-09,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"},{\"SERCODIGO\":\"PRECOS12_IPCA12\",\"VALDATA\":\"1980-01-01T00:00:00-02:00\",\"VALVALOR\":8.1223e-09,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"},{\"SERCODIGO\":\"PRECOS12_IPCA12\",\"VALDATA\":\"1980-02-01T00:00:00-02:00\",\"VALVALOR\":8.4973e-09,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"}]}"
+        }
+      }
+    ],
   "getMetadata-x001": [
    {
     "request": {
@@ -197,6 +257,186 @@
      "body": "{\"value\":[{\"SERCODIGO\":\"S\",\"VALDATA\":\"2024-01-01T00:00:00Z\",\"VALVALOR\":1e325,\"NIVNOME\":\"\",\"TERCODIGO\":\"\"}]}"
     }
    }
+  ],
+  "getMetadata-x007": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://www.ipeadata.gov.br/api/odata4/Metadados('PRECOS12_IPCA12')"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "@odata.context": "http://www.ipeadata.gov.br/api/odata4/$metadata#Metadados",
+      "value": [
+       {
+        "SERCODIGO": "PRECOS12_IPCA12",
+        "SERNOME": "IPCA - geral - índice (dez. 1993 = 100)",
+        "SERCOMENTARIO": "O Índice Nacional de Preços ao Consumidor Amplo (IPCA) mede a inflação de um conjunto de bens e serviços comercializados no varejo, referentes ao consumo pessoal das famílias, cujo rendimento varia entre 1 e 40 salários mínimos, visando uma cobertura de 90 % das famílias pertencentes as áreas urbanas de abrangência do Sistema Nacional de Índices de Preços ao Consumidor (SNIPC), qualquer que seja a fonte de rendimentos. É calculado a partir dos resultados dos índices regionais, utilizando-se a média aritmética ponderada e cuja a variável de ponderação é o Rendimento Familiar Monetário Disponível, tendo como fonte de informação a Pesquisa de Orçamentos Familiares - POF. Refere-se ao número índice (número de pontos ) das taxas de variações de preços do grupo de bens e serviços. Nota: O índice de agosto de 1991, excepcionalmente, foi calculado pelo IBGE como média geométrica dos valores observados em julho e setembro. Por isso, as taxas de variação apresentadas para agosto e setembro de 1991 são iguais. Mais informações: <a href=\"../doc/para compreender o inpc.pdf\">Para compreender o INPC </a>;  <a href=\"../doc/INDICADORES IBGE ipca-inpc_201709caderno (002).pdf\">Indicadores IBGE </a>; <a href=\"../doc/SISTEMA NACIONAL DE INDICES DE PRECO AO CONSUMIDOR.pdf\">Sistema Nacional de Índices de Preços ao Consumidor </a> e \"Contabilidade Social\", Feijó & Ramos, 4ª ed. Revisada e Ampliada.",
+        "SERATUALIZACAO": "2026-12-11T11:50:02.883-03:00",
+        "BASNOME": "Macroeconômico",
+        "FNTSIGLA": "IBGE/SNIPC",
+        "FNTNOME": "Instituto Brasileiro de Geografia e Estatística, Sistema Nacional de Índices de Preços ao Consumidor (IBGE/SNIPC)",
+        "FNTURL": "www.ibge.gov.br",
+        "PERNOME": "Mensal",
+        "UNINOME": "-",
+        "MULNOME": null,
+        "SERSTATUS": "A",
+        "TEMCODIGO": -2147483648,
+        "PAICODIGO": "BRA",
+        "SERNUMERICA": true
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "getMetadata-x008": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://www.ipeadata.gov.br/api/odata4/Metadados('PRECOS12_IPCA12')"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "@odata.context": "http://www.ipeadata.gov.br/api/odata4/$metadata#Metadados",
+      "value": [
+       {
+        "SERCODIGO": "PRECOS12_IPCA12",
+        "SERNOME": "IPCA - geral - índice (dez. 1993 = 100)",
+        "SERCOMENTARIO": "O Índice Nacional de Preços ao Consumidor Amplo (IPCA) mede a inflação de um conjunto de bens e serviços comercializados no varejo, referentes ao consumo pessoal das famílias, cujo rendimento varia entre 1 e 40 salários mínimos, visando uma cobertura de 90 % das famílias pertencentes as áreas urbanas de abrangência do Sistema Nacional de Índices de Preços ao Consumidor (SNIPC), qualquer que seja a fonte de rendimentos. É calculado a partir dos resultados dos índices regionais, utilizando-se a média aritmética ponderada e cuja a variável de ponderação é o Rendimento Familiar Monetário Disponível, tendo como fonte de informação a Pesquisa de Orçamentos Familiares - POF. Refere-se ao número índice (número de pontos ) das taxas de variações de preços do grupo de bens e serviços. Nota: O índice de agosto de 1991, excepcionalmente, foi calculado pelo IBGE como média geométrica dos valores observados em julho e setembro. Por isso, as taxas de variação apresentadas para agosto e setembro de 1991 são iguais. Mais informações: <a href=\"../doc/para compreender o inpc.pdf\">Para compreender o INPC </a>;  <a href=\"../doc/INDICADORES IBGE ipca-inpc_201709caderno (002).pdf\">Indicadores IBGE </a>; <a href=\"../doc/SISTEMA NACIONAL DE INDICES DE PRECO AO CONSUMIDOR.pdf\">Sistema Nacional de Índices de Preços ao Consumidor </a> e \"Contabilidade Social\", Feijó & Ramos, 4ª ed. Revisada e Ampliada.",
+        "SERATUALIZACAO": "2026-12-11T11:50:02.883-03:00",
+        "BASNOME": "Macroeconômico",
+        "FNTSIGLA": "IBGE/SNIPC",
+        "FNTNOME": "Instituto Brasileiro de Geografia e Estatística, Sistema Nacional de Índices de Preços ao Consumidor (IBGE/SNIPC)",
+        "FNTURL": "www.ibge.gov.br",
+        "PERNOME": "Mensal",
+        "UNINOME": "-",
+        "MULNOME": null,
+        "SERSTATUS": "A",
+        "TEMCODIGO": 2147483647,
+        "PAICODIGO": "BRA",
+        "SERNUMERICA": true
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "getMetadata-x009": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://www.ipeadata.gov.br/api/odata4/Metadados('PRECOS12_IPCA12')"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "@odata.context": "http://www.ipeadata.gov.br/api/odata4/$metadata#Metadados",
+      "value": [
+       {
+        "SERCODIGO": "PRECOS12_IPCA12",
+        "SERNOME": "IPCA - geral - índice (dez. 1993 = 100)",
+        "SERCOMENTARIO": "O Índice Nacional de Preços ao Consumidor Amplo (IPCA) mede a inflação de um conjunto de bens e serviços comercializados no varejo, referentes ao consumo pessoal das famílias, cujo rendimento varia entre 1 e 40 salários mínimos, visando uma cobertura de 90 % das famílias pertencentes as áreas urbanas de abrangência do Sistema Nacional de Índices de Preços ao Consumidor (SNIPC), qualquer que seja a fonte de rendimentos. É calculado a partir dos resultados dos índices regionais, utilizando-se a média aritmética ponderada e cuja a variável de ponderação é o Rendimento Familiar Monetário Disponível, tendo como fonte de informação a Pesquisa de Orçamentos Familiares - POF. Refere-se ao número índice (número de pontos ) das taxas de variações de preços do grupo de bens e serviços. Nota: O índice de agosto de 1991, excepcionalmente, foi calculado pelo IBGE como média geométrica dos valores observados em julho e setembro. Por isso, as taxas de variação apresentadas para agosto e setembro de 1991 são iguais. Mais informações: <a href=\"../doc/para compreender o inpc.pdf\">Para compreender o INPC </a>;  <a href=\"../doc/INDICADORES IBGE ipca-inpc_201709caderno (002).pdf\">Indicadores IBGE </a>; <a href=\"../doc/SISTEMA NACIONAL DE INDICES DE PRECO AO CONSUMIDOR.pdf\">Sistema Nacional de Índices de Preços ao Consumidor </a> e \"Contabilidade Social\", Feijó & Ramos, 4ª ed. Revisada e Ampliada.",
+        "SERATUALIZACAO": "2026-12-11T11:50:02.883-03:00",
+        "BASNOME": "Macroeconômico",
+        "FNTSIGLA": "IBGE/SNIPC",
+        "FNTNOME": "Instituto Brasileiro de Geografia e Estatística, Sistema Nacional de Índices de Preços ao Consumidor (IBGE/SNIPC)",
+        "FNTURL": "www.ibge.gov.br",
+        "PERNOME": "Mensal",
+        "UNINOME": "-",
+        "MULNOME": null,
+        "SERSTATUS": "A",
+        "TEMCODIGO": -2147483649,
+        "PAICODIGO": "BRA",
+        "SERNUMERICA": true
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "getMetadata-x010": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://www.ipeadata.gov.br/api/odata4/Metadados('PRECOS12_IPCA12')"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "@odata.context": "http://www.ipeadata.gov.br/api/odata4/$metadata#Metadados",
+      "value": [
+       {
+        "SERCODIGO": "PRECOS12_IPCA12",
+        "SERNOME": "IPCA - geral - índice (dez. 1993 = 100)",
+        "SERCOMENTARIO": "O Índice Nacional de Preços ao Consumidor Amplo (IPCA) mede a inflação de um conjunto de bens e serviços comercializados no varejo, referentes ao consumo pessoal das famílias, cujo rendimento varia entre 1 e 40 salários mínimos, visando uma cobertura de 90 % das famílias pertencentes as áreas urbanas de abrangência do Sistema Nacional de Índices de Preços ao Consumidor (SNIPC), qualquer que seja a fonte de rendimentos. É calculado a partir dos resultados dos índices regionais, utilizando-se a média aritmética ponderada e cuja a variável de ponderação é o Rendimento Familiar Monetário Disponível, tendo como fonte de informação a Pesquisa de Orçamentos Familiares - POF. Refere-se ao número índice (número de pontos ) das taxas de variações de preços do grupo de bens e serviços. Nota: O índice de agosto de 1991, excepcionalmente, foi calculado pelo IBGE como média geométrica dos valores observados em julho e setembro. Por isso, as taxas de variação apresentadas para agosto e setembro de 1991 são iguais. Mais informações: <a href=\"../doc/para compreender o inpc.pdf\">Para compreender o INPC </a>;  <a href=\"../doc/INDICADORES IBGE ipca-inpc_201709caderno (002).pdf\">Indicadores IBGE </a>; <a href=\"../doc/SISTEMA NACIONAL DE INDICES DE PRECO AO CONSUMIDOR.pdf\">Sistema Nacional de Índices de Preços ao Consumidor </a> e \"Contabilidade Social\", Feijó & Ramos, 4ª ed. Revisada e Ampliada.",
+        "SERATUALIZACAO": "2026-12-11T11:50:02.883-03:00",
+        "BASNOME": "Macroeconômico",
+        "FNTSIGLA": "IBGE/SNIPC",
+        "FNTNOME": "Instituto Brasileiro de Geografia e Estatística, Sistema Nacional de Índices de Preços ao Consumidor (IBGE/SNIPC)",
+        "FNTURL": "www.ibge.gov.br",
+        "PERNOME": "Mensal",
+        "UNINOME": "-",
+        "MULNOME": null,
+        "SERSTATUS": "A",
+        "TEMCODIGO": 2147483648,
+        "PAICODIGO": "BRA",
+        "SERNUMERICA": true
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "getMetadata-x011": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://www.ipeadata.gov.br/api/odata4/Metadados('PRECOS12_IPCA12')"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "@odata.context": "http://www.ipeadata.gov.br/api/odata4/$metadata#Metadados",
+      "value": [
+       {
+        "SERCODIGO": "PRECOS12_IPCA12",
+        "SERNOME": "IPCA - geral - índice (dez. 1993 = 100)",
+        "SERCOMENTARIO": "O Índice Nacional de Preços ao Consumidor Amplo (IPCA) mede a inflação de um conjunto de bens e serviços comercializados no varejo, referentes ao consumo pessoal das famílias, cujo rendimento varia entre 1 e 40 salários mínimos, visando uma cobertura de 90 % das famílias pertencentes as áreas urbanas de abrangência do Sistema Nacional de Índices de Preços ao Consumidor (SNIPC), qualquer que seja a fonte de rendimentos. É calculado a partir dos resultados dos índices regionais, utilizando-se a média aritmética ponderada e cuja a variável de ponderação é o Rendimento Familiar Monetário Disponível, tendo como fonte de informação a Pesquisa de Orçamentos Familiares - POF. Refere-se ao número índice (número de pontos ) das taxas de variações de preços do grupo de bens e serviços. Nota: O índice de agosto de 1991, excepcionalmente, foi calculado pelo IBGE como média geométrica dos valores observados em julho e setembro. Por isso, as taxas de variação apresentadas para agosto e setembro de 1991 são iguais. Mais informações: <a href=\"../doc/para compreender o inpc.pdf\">Para compreender o INPC </a>;  <a href=\"../doc/INDICADORES IBGE ipca-inpc_201709caderno (002).pdf\">Indicadores IBGE </a>; <a href=\"../doc/SISTEMA NACIONAL DE INDICES DE PRECO AO CONSUMIDOR.pdf\">Sistema Nacional de Índices de Preços ao Consumidor </a> e \"Contabilidade Social\", Feijó & Ramos, 4ª ed. Revisada e Ampliada.",
+        "SERATUALIZACAO": "2026-12-11T11:50:02.883-03:00",
+        "BASNOME": "Macroeconômico",
+        "FNTSIGLA": "IBGE/SNIPC",
+        "FNTNOME": "Instituto Brasileiro de Geografia e Estatística, Sistema Nacional de Índices de Preços ao Consumidor (IBGE/SNIPC)",
+        "FNTURL": "www.ibge.gov.br",
+        "PERNOME": "Mensal",
+        "UNINOME": "-",
+        "MULNOME": "given",
+        "SERSTATUS": "A",
+        "TEMCODIGO": 9,
+        "PAICODIGO": "BRA",
+        "SERNUMERICA": true
+       }
+      ]
+     }
+    }
+   }
   ]
  },
  "cases": [
@@ -365,6 +605,230 @@
    "tags": [
     "network"
    ]
+  },
+    {
+      "id": "ipeadata.getMetadata.x005",
+      "fn": "ipeadata.getMetadata",
+      "args": [
+        "ABATECAPRINOS"
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "ipeadata.R2"
+      ],
+      "fixture": "getMetadata-x005"
+    },
+    {
+      "id": "ipeadata.getMetadata.x006",
+      "fn": "ipeadata.getMetadata",
+      "args": [
+        "ABATECAPRINOS"
+      ],
+      "expect": {
+        "returns": {
+          "code": "ABATECAPRINOS",
+          "name": "Abate - caprinos - quantidade - INATIVA",
+          "comment": "O abate de animais é mensurado por sua quantidade ou peso total das carcaças, tendo como unidade de coleta todos os estabelecimentos que efetuam a atividade de abate de animais estando sob inspeção federal, estadual ou municipal, ou seja, não está sendo considerado o abate clandestino. Por caprinos compreende-se o total de mamíferos da espécie Capra aegagrus hircus (bodes, cabras e cabritos),independente de sexo, idade, finalidade (corte ou leite). Quantidade unitária, por cabeça de animal. Fonte: Para os anos de 1997 a 2008 IBGE; para 1931 a  1970, Serviço de Estatística da Produção - Ministério da Agricultura. Apud Anuário Estatístico do Brasil, vários números. Mais informações: “CENSO AGROPECUÁRIO 1995 1996.pdf\"; “MANUAL TÉCNICO CENSO AGRO 2017.pdf”; “MANUAL TÉCNICO PESQUISA AGROPECUÁRIA.pdf”; “PESQUISA TRIMESTRAL DA PECUÁRIA.pdf”; “RELATÓRIO METODOLÓGICO IBGE PESQUISAS AGROPECUÁRIAS.pdf”",
+          "updatedAt": "2011-02-17T01:46:08-02:00",
+          "base": "Regional",
+          "sourceAcronym": "IBGE",
+          "sourceName": "Instituto  Brasileiro de Geografia e Estatística",
+          "sourceUrl": "www.ibge.gov.br",
+          "frequency": "Anual",
+          "unit": "Cabeça",
+          "multiplier": null,
+          "status": null,
+          "themeCode": 28,
+          "countryCode": null,
+          "numeric": true
+        }
+      },
+      "rules": [
+        "ipeadata.R2"
+      ],
+      "fixture": "getMetadata-x006"
+    },
+    {
+      "id": "ipeadata.getValues.x004",
+      "fn": "ipeadata.getValues",
+      "args": [
+        "PRECOS12_IPCA12"
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "ipeadata.R2"
+      ],
+      "fixture": "getValues-x004"
+    },
+    {
+      "id": "ipeadata.getValues.x005",
+      "fn": "ipeadata.getValues",
+      "args": [
+        "PRECOS12_IPCA12"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "code": "PRECOS12_IPCA12",
+            "date": "1979-12-01",
+            "value": "0.0000000076183",
+            "territoryLevel": "",
+            "territoryCode": ""
+          },
+          {
+            "code": "PRECOS12_IPCA12",
+            "date": "1980-01-01",
+            "value": "0.0000000081223",
+            "territoryLevel": "",
+            "territoryCode": ""
+          },
+          {
+            "code": "PRECOS12_IPCA12",
+            "date": "1980-02-01",
+            "value": "0.0000000084973",
+            "territoryLevel": "",
+            "territoryCode": ""
+          }
+        ]
+      },
+      "rules": [
+        "ipeadata.R2"
+      ],
+      "fixture": "getValues-x005"
+    },
+  {
+   "id": "ipeadata.getMetadata.x007",
+   "fn": "ipeadata.getMetadata",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "fixture": "getMetadata-x007",
+   "expect": {
+    "returns": {
+     "code": "PRECOS12_IPCA12",
+     "name": "IPCA - geral - índice (dez. 1993 = 100)",
+     "comment": "O Índice Nacional de Preços ao Consumidor Amplo (IPCA) mede a inflação de um conjunto de bens e serviços comercializados no varejo, referentes ao consumo pessoal das famílias, cujo rendimento varia entre 1 e 40 salários mínimos, visando uma cobertura de 90 % das famílias pertencentes as áreas urbanas de abrangência do Sistema Nacional de Índices de Preços ao Consumidor (SNIPC), qualquer que seja a fonte de rendimentos. É calculado a partir dos resultados dos índices regionais, utilizando-se a média aritmética ponderada e cuja a variável de ponderação é o Rendimento Familiar Monetário Disponível, tendo como fonte de informação a Pesquisa de Orçamentos Familiares - POF. Refere-se ao número índice (número de pontos ) das taxas de variações de preços do grupo de bens e serviços. Nota: O índice de agosto de 1991, excepcionalmente, foi calculado pelo IBGE como média geométrica dos valores observados em julho e setembro. Por isso, as taxas de variação apresentadas para agosto e setembro de 1991 são iguais. Mais informações: <a href=\"../doc/para compreender o inpc.pdf\">Para compreender o INPC </a>;  <a href=\"../doc/INDICADORES IBGE ipca-inpc_201709caderno (002).pdf\">Indicadores IBGE </a>; <a href=\"../doc/SISTEMA NACIONAL DE INDICES DE PRECO AO CONSUMIDOR.pdf\">Sistema Nacional de Índices de Preços ao Consumidor </a> e \"Contabilidade Social\", Feijó & Ramos, 4ª ed. Revisada e Ampliada.",
+     "updatedAt": "2026-12-11T11:50:02.883-03:00",
+     "base": "Macroeconômico",
+     "sourceAcronym": "IBGE/SNIPC",
+     "sourceName": "Instituto Brasileiro de Geografia e Estatística, Sistema Nacional de Índices de Preços ao Consumidor (IBGE/SNIPC)",
+     "sourceUrl": "www.ibge.gov.br",
+     "frequency": "Mensal",
+     "unit": "-",
+     "multiplier": null,
+     "status": "A",
+     "themeCode": -2147483648,
+     "countryCode": "BRA",
+     "numeric": true
+    }
+   },
+   "rules": [
+    "ipeadata.R3"
+   ]
+  },
+  {
+   "id": "ipeadata.getMetadata.x008",
+   "fn": "ipeadata.getMetadata",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "fixture": "getMetadata-x008",
+   "expect": {
+    "returns": {
+     "code": "PRECOS12_IPCA12",
+     "name": "IPCA - geral - índice (dez. 1993 = 100)",
+     "comment": "O Índice Nacional de Preços ao Consumidor Amplo (IPCA) mede a inflação de um conjunto de bens e serviços comercializados no varejo, referentes ao consumo pessoal das famílias, cujo rendimento varia entre 1 e 40 salários mínimos, visando uma cobertura de 90 % das famílias pertencentes as áreas urbanas de abrangência do Sistema Nacional de Índices de Preços ao Consumidor (SNIPC), qualquer que seja a fonte de rendimentos. É calculado a partir dos resultados dos índices regionais, utilizando-se a média aritmética ponderada e cuja a variável de ponderação é o Rendimento Familiar Monetário Disponível, tendo como fonte de informação a Pesquisa de Orçamentos Familiares - POF. Refere-se ao número índice (número de pontos ) das taxas de variações de preços do grupo de bens e serviços. Nota: O índice de agosto de 1991, excepcionalmente, foi calculado pelo IBGE como média geométrica dos valores observados em julho e setembro. Por isso, as taxas de variação apresentadas para agosto e setembro de 1991 são iguais. Mais informações: <a href=\"../doc/para compreender o inpc.pdf\">Para compreender o INPC </a>;  <a href=\"../doc/INDICADORES IBGE ipca-inpc_201709caderno (002).pdf\">Indicadores IBGE </a>; <a href=\"../doc/SISTEMA NACIONAL DE INDICES DE PRECO AO CONSUMIDOR.pdf\">Sistema Nacional de Índices de Preços ao Consumidor </a> e \"Contabilidade Social\", Feijó & Ramos, 4ª ed. Revisada e Ampliada.",
+     "updatedAt": "2026-12-11T11:50:02.883-03:00",
+     "base": "Macroeconômico",
+     "sourceAcronym": "IBGE/SNIPC",
+     "sourceName": "Instituto Brasileiro de Geografia e Estatística, Sistema Nacional de Índices de Preços ao Consumidor (IBGE/SNIPC)",
+     "sourceUrl": "www.ibge.gov.br",
+     "frequency": "Mensal",
+     "unit": "-",
+     "multiplier": null,
+     "status": "A",
+     "themeCode": 2147483647,
+     "countryCode": "BRA",
+     "numeric": true
+    }
+   },
+   "rules": [
+    "ipeadata.R3"
+   ]
+  },
+  {
+   "id": "ipeadata.getMetadata.x009",
+   "fn": "ipeadata.getMetadata",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "fixture": "getMetadata-x009",
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "ipeadata.R3"
+   ]
+  },
+  {
+   "id": "ipeadata.getMetadata.x010",
+   "fn": "ipeadata.getMetadata",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "fixture": "getMetadata-x010",
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "ipeadata.R3"
+   ]
+  },
+  {
+   "id": "ipeadata.getMetadata.x011",
+   "fn": "ipeadata.getMetadata",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "fixture": "getMetadata-x011",
+   "expect": {
+    "returns": {
+     "code": "PRECOS12_IPCA12",
+     "name": "IPCA - geral - índice (dez. 1993 = 100)",
+     "comment": "O Índice Nacional de Preços ao Consumidor Amplo (IPCA) mede a inflação de um conjunto de bens e serviços comercializados no varejo, referentes ao consumo pessoal das famílias, cujo rendimento varia entre 1 e 40 salários mínimos, visando uma cobertura de 90 % das famílias pertencentes as áreas urbanas de abrangência do Sistema Nacional de Índices de Preços ao Consumidor (SNIPC), qualquer que seja a fonte de rendimentos. É calculado a partir dos resultados dos índices regionais, utilizando-se a média aritmética ponderada e cuja a variável de ponderação é o Rendimento Familiar Monetário Disponível, tendo como fonte de informação a Pesquisa de Orçamentos Familiares - POF. Refere-se ao número índice (número de pontos ) das taxas de variações de preços do grupo de bens e serviços. Nota: O índice de agosto de 1991, excepcionalmente, foi calculado pelo IBGE como média geométrica dos valores observados em julho e setembro. Por isso, as taxas de variação apresentadas para agosto e setembro de 1991 são iguais. Mais informações: <a href=\"../doc/para compreender o inpc.pdf\">Para compreender o INPC </a>;  <a href=\"../doc/INDICADORES IBGE ipca-inpc_201709caderno (002).pdf\">Indicadores IBGE </a>; <a href=\"../doc/SISTEMA NACIONAL DE INDICES DE PRECO AO CONSUMIDOR.pdf\">Sistema Nacional de Índices de Preços ao Consumidor </a> e \"Contabilidade Social\", Feijó & Ramos, 4ª ed. Revisada e Ampliada.",
+     "updatedAt": "2026-12-11T11:50:02.883-03:00",
+     "base": "Macroeconômico",
+     "sourceAcronym": "IBGE/SNIPC",
+     "sourceName": "Instituto Brasileiro de Geografia e Estatística, Sistema Nacional de Índices de Preços ao Consumidor (IBGE/SNIPC)",
+     "sourceUrl": "www.ibge.gov.br",
+     "frequency": "Mensal",
+     "unit": "-",
+     "multiplier": "given",
+     "status": "A",
+     "themeCode": 9,
+     "countryCode": "BRA",
+     "numeric": true
+    }
+   },
+   "rules": [
+    "ipeadata.R3"
+   ]
   }
- ]
+  ]
 }

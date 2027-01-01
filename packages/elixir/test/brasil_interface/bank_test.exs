@@ -30,10 +30,10 @@ defmodule BrasilInterface.BankTest do
     end
   end
 
-  test "list gives the 474 participants in ascending ISPB order" do
+  test "list gives the 473 participants in ascending ISPB order" do
     everyone = Bank.list()
 
-    assert length(everyone) == 474
+    assert length(everyone) == 473
     assert hd(everyone).ispb == "00000000"
     ispbs = Enum.map(everyone, & &1.ispb)
     assert ispbs == Enum.sort(ispbs)

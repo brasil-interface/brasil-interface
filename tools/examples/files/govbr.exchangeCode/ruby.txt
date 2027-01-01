@@ -1,0 +1,12 @@
+require "brasil_interface/apis"
+
+BrasilInterface::Govbr.exchange_code(
+  client_id: "the-id-gov.br-gave-you",
+  client_secret: "the-secret-gov.br-gave-you",
+  redirect_uri: "https://example.gov.br/login/callback",
+  code: "the-code-that-came-back",
+  state: "the-state-that-came-back",
+  expected_state: "the-state-that-came-back",
+  expected_nonce: "the-nonce-of-the-session",
+  code_verifier: "a-new-random-text-of-43-to-128-characters-for-each-login"
+)

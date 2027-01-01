@@ -66,6 +66,9 @@ String? _annexOpt(String fn, String? value) {
 }
 
 String _powerArg(String fn, String value) {
+  if (!wellFormed(value)) {
+    throw badArgument(fn, 'power', 'siconfi.R5', 'power is not valid text');
+  }
   final text = trim(underCap(fn, 'power', value, rule: 'siconfi.R5'))
       .toUpperCase();
   if (!_powers.contains(text)) {

@@ -52,6 +52,6 @@ defmodule BrasilInterface.CestTest do
 
   test "the table holds one row per item of the approved table" do
     # The index is built at compile time, so the rows are read here to count them.
-    assert length(CestCest.rows()) == 1259
+    assert length(CestCest.rows()) == 1244
   end
 end

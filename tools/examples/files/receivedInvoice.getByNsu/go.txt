@@ -1,0 +1,14 @@
+import (
+	"context"
+
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/receivedinvoice"
+)
+
+receivedinvoice.GetByNsu(context.Background(), &receivedinvoice.GetByNsuRequest{
+	Company: receivedinvoice.Company{
+		CertificatePem: receivedinvoice.NewSecret("the text of cert.pem"),
+		PrivateKeyPem:  receivedinvoice.NewSecret("the text of key.pem"),
+		TaxId:          receivedinvoice.NewSecret("12ABC34501DE35"),
+	},
+	Nsu: "000000000000051",
+})

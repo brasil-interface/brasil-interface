@@ -1,0 +1,13 @@
+use BrasilInterface\Apis\Govbr;
+use BrasilInterface\Apis\GovbrExchangeRequest;
+
+Govbr::exchangeCode(new GovbrExchangeRequest(
+    clientId: 'the-id-gov.br-gave-you',
+    clientSecret: 'the-secret-gov.br-gave-you',
+    redirectUri: 'https://example.gov.br/login/callback',
+    code: 'the-code-that-came-back',
+    state: 'the-state-that-came-back',
+    expectedState: 'the-state-that-came-back',
+    expectedNonce: 'the-nonce-of-the-session',
+    codeVerifier: 'a-new-random-text-of-43-to-128-characters-for-each-login',
+));

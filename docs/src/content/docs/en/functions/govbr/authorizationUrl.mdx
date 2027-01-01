@@ -1,0 +1,46 @@
+---
+title: "govbr.authorizationUrl"
+description: "Builds the address of the gov.br login page, with PKCE."
+---
+
+import WrittenExamples from "../../../../../components/WrittenExamples.astro";
+
+Builds the address of the gov.br login page, where your program sends the user. It uses no network.
+
+:::caution[Public bodies only]
+gov.br gives a production credential only for an official government domain. A private company cannot use Login Único.
+:::
+
+The function is in the `apis` package, in all ten languages. It comes out after version 1.2.0. We tested it only against a fake server, never against gov.br.
+
+## Example
+
+<WrittenExamples domain="govbr.authorizationUrl" />
+
+Make a new random `state`, `nonce` and `codeVerifier` for each login, with the secure random generator of your language. Keep the three in the user's session: [`govbr.exchangeCode`](/en/functions/govbr/exchangecode/) needs them.
+
+## Fields
+
+| Name | Default | What it is for |
+|---|---|---|
+| `clientId` | required | the id gov.br gave you |
+| `redirectUri` | required | where gov.br sends the user back, as registered |
+| `state` | required | ties the answer to this user's session |
+| `nonce` | required | ties the token to this login |
+| `codeVerifier` | required | 43 to 128 characters from `A-Z a-z 0-9 - . _ ~`; only its hash goes in the address |
+| `scope` | the five scopes of the gov.br guide | must include `openid` |
+| `issuer` | `https://sso.acesso.gov.br/` | `https://sso.staging.acesso.gov.br/` for tests, or `http://127.0.0.1:<port>/` for the fake server |
+
+Each language writes the names in its own style. A bad value gives `invalid_argument`.
+
+## Test with no credential
+
+`brasili govbr-server` runs a fake gov.br login on your computer. It prints its issuer and the id and secret of the only client it takes. There is no login page, and the person is always the same invented one.
+
+```sh
+brasili govbr-server --port 8080
+```
+
+`--fault expired`, `--fault wrong-nonce` and others make it send a bad token, to test that your program refuses it.
+
+The full rules are in the [specification](https://github.com/brasil-interface/brasil-interface/blob/main/spec/domains/govbr/rules.en.md).

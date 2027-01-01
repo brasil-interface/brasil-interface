@@ -58,7 +58,7 @@ func TestListEntitiesErrors(t *testing.T) {
 	}{
 		{http.StatusOK, `{"items":[],"hasMore":true}`, apis.KindUpstream, ruleR2},
 		{http.StatusOK, `{"items":[]}`, apis.KindUpstream, ruleR2},
-		{http.StatusOK, `not-json`, apis.KindUpstream, ruleErr2},
+		{http.StatusOK, `not-json`, apis.KindUpstream, ruleR2},
 		{http.StatusNotFound, `{}`, apis.KindNotFound, "siconfi.R9"},
 		{http.StatusInternalServerError, `{}`, apis.KindUpstream, ruleErr2},
 		{http.StatusOK, `{"items":[1],"hasMore":false}`, apis.KindUpstream, ruleErr2},
@@ -185,7 +185,7 @@ func TestGetRgfOptionsAndErrors(t *testing.T) {
 	})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R5")
 	_, err = siconfi.GetRgf(ctx, siconfi.RgfQuery{Year: 2024, Period: 1, EntityCode: 35, Power: "\xff"})
-	wantKind(t, err, apis.KindInvalidInput, "siconfi.R5")
+	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R5")
 	_, err = siconfi.GetRgf(ctx, siconfi.RgfQuery{Year: 2024, Period: 1, EntityCode: 35, Power: "EE"})
 	wantKind(t, err, apis.KindInvalidArgument, "siconfi.R5")
 	_, err = siconfi.GetRgf(ctx, siconfi.RgfQuery{Year: 2024, Period: 1, EntityCode: 35, Power: "X"})

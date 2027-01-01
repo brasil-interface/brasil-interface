@@ -639,6 +639,784 @@
     "kind": "derived",
     "rule": "termination.R4"
    }
+  },
+  {
+   "id": "termination.calculate.0019",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3000.00",
+     "admissionDate": "1998-01-12",
+     "terminationDate": "1999-01-12",
+     "terminationType": "dismissal_without_cause",
+     "noticeMode": "indemnified"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "salaryBalance": "1200.00",
+     "noticeDays": 33,
+     "noticePay": "3300.00",
+     "thirteenthProportional": "250.00",
+     "proportionalVacation": "250.00",
+     "proportionalVacationThird": "83.33",
+     "expiredVacation": "0.00",
+     "expiredVacationThird": "0.00",
+     "totalGross": "5083.33",
+     "fgtsFine": "0.00"
+    }
+   },
+   "rules": [
+    "termination.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R6"
+   }
+  },
+  {
+   "id": "termination.calculate.0020",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3000.00",
+     "admissionDate": "1999-01-28",
+     "terminationDate": "1999-02-03",
+     "terminationType": "dismissal_without_cause",
+     "noticeMode": "indemnified"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "salaryBalance": "300.00",
+     "noticeDays": 30,
+     "noticePay": "3000.00",
+     "thirteenthProportional": "250.00",
+     "proportionalVacation": "250.00",
+     "proportionalVacationThird": "83.33",
+     "expiredVacation": "0.00",
+     "expiredVacationThird": "0.00",
+     "totalGross": "3883.33",
+     "fgtsFine": "0.00"
+    }
+   },
+   "rules": [
+    "termination.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R6"
+   }
+  },
+  {
+   "id": "termination.calculate.0021",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3000.00",
+     "admissionDate": "1998-11-04",
+     "terminationDate": "1999-09-15",
+     "terminationType": "dismissal_without_cause",
+     "noticeMode": "indemnified"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "salaryBalance": "1500.00",
+     "noticeDays": 30,
+     "noticePay": "3000.00",
+     "thirteenthProportional": "2500.00",
+     "proportionalVacation": "2750.00",
+     "proportionalVacationThird": "916.67",
+     "expiredVacation": "0.00",
+     "expiredVacationThird": "0.00",
+     "totalGross": "10666.67",
+     "fgtsFine": "0.00"
+    }
+   },
+   "rules": [
+    "termination.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R6"
+   }
+  },
+  {
+   "id": "termination.calculate.0022",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3000.00",
+     "admissionDate": "1999-08-16",
+     "terminationDate": "2000-01-30",
+     "terminationType": "dismissal_without_cause",
+     "noticeMode": "indemnified"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "salaryBalance": "3000.00",
+     "noticeDays": 30,
+     "noticePay": "3000.00",
+     "thirteenthProportional": "500.00",
+     "proportionalVacation": "1500.00",
+     "proportionalVacationThird": "500.00",
+     "expiredVacation": "0.00",
+     "expiredVacationThird": "0.00",
+     "totalGross": "8500.00",
+     "fgtsFine": "0.00"
+    }
+   },
+   "rules": [
+    "termination.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R6"
+   }
+  },
+  {
+   "id": "termination.calculate.0023",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3000.00",
+     "admissionDate": "2026-03-20",
+     "terminationDate": "2026-03-20",
+     "terminationType": "resignation",
+     "noticeMode": "worked"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "salaryBalance": "100.00",
+     "noticeDays": 30,
+     "noticePay": "0.00",
+     "thirteenthProportional": "0.00",
+     "proportionalVacation": "0.00",
+     "proportionalVacationThird": "0.00",
+     "expiredVacation": "0.00",
+     "expiredVacationThird": "0.00",
+     "totalGross": "100.00",
+     "fgtsFine": "0.00"
+    }
+   },
+   "rules": [
+    "termination.R1"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R1"
+   }
+  },
+  {
+   "id": "termination.calculate.0024",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3000.00",
+     "admissionDate": "0001-01-01",
+     "terminationDate": "0001-01-31",
+     "terminationType": "resignation",
+     "noticeMode": "worked"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "salaryBalance": "3000.00",
+     "noticeDays": 30,
+     "noticePay": "0.00",
+     "thirteenthProportional": "250.00",
+     "proportionalVacation": "250.00",
+     "proportionalVacationThird": "83.33",
+     "expiredVacation": "0.00",
+     "expiredVacationThird": "0.00",
+     "totalGross": "3583.33",
+     "fgtsFine": "0.00"
+    }
+   },
+   "rules": [
+    "termination.R1"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R1"
+   }
+  },
+  {
+   "id": "termination.calculate.0025",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3000.00",
+     "admissionDate": "2020-01-01",
+     "terminationDate": "2100-02-29",
+     "terminationType": "resignation",
+     "noticeMode": "worked"
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "termination.R1"
+    }
+   },
+   "rules": [
+    "termination.R1"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R1"
+   }
+  },
+  {
+   "id": "termination.calculate.0026",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3000.00",
+     "admissionDate": "2020-01-01",
+     "terminationDate": "2026-04-31",
+     "terminationType": "resignation",
+     "noticeMode": "worked"
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "termination.R1"
+    }
+   },
+   "rules": [
+    "termination.R1"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R1"
+   }
+  },
+  {
+   "id": "termination.calculate.0027",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3000.00",
+     "admissionDate": "2020-01-01",
+     "terminationDate": "2026-06-31",
+     "terminationType": "resignation",
+     "noticeMode": "worked"
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "termination.R1"
+    }
+   },
+   "rules": [
+    "termination.R1"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R1"
+   }
+  },
+  {
+   "id": "termination.calculate.0028",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3000.00",
+     "admissionDate": "2020-01-01",
+     "terminationDate": "2026-09-31",
+     "terminationType": "resignation",
+     "noticeMode": "worked"
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "termination.R1"
+    }
+   },
+   "rules": [
+    "termination.R1"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R1"
+   }
+  },
+  {
+   "id": "termination.calculate.0029",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3000.00",
+     "admissionDate": "2020-01-01",
+     "terminationDate": "2026-11-31",
+     "terminationType": "resignation",
+     "noticeMode": "worked"
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "termination.R1"
+    }
+   },
+   "rules": [
+    "termination.R1"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R1"
+   }
+  },
+  {
+   "id": "termination.calculate.0030",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3600.00",
+     "admissionDate": "2024-02-29",
+     "terminationDate": "2025-02-28",
+     "terminationType": "resignation",
+     "noticeMode": "worked"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "salaryBalance": "3600.00",
+     "noticeDays": 30,
+     "noticePay": "0.00",
+     "thirteenthProportional": "600.00",
+     "proportionalVacation": "3600.00",
+     "proportionalVacationThird": "1200.00",
+     "expiredVacation": "0.00",
+     "expiredVacationThird": "0.00",
+     "totalGross": "9000.00",
+     "fgtsFine": "0.00"
+    }
+   },
+   "rules": [
+    "termination.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R6"
+   }
+  },
+  {
+   "id": "termination.calculate.0031",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3600.00",
+     "admissionDate": "2024-02-29",
+     "terminationDate": "2025-03-01",
+     "terminationType": "resignation",
+     "noticeMode": "worked"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "salaryBalance": "120.00",
+     "noticeDays": 30,
+     "noticePay": "0.00",
+     "thirteenthProportional": "600.00",
+     "proportionalVacation": "0.00",
+     "proportionalVacationThird": "0.00",
+     "expiredVacation": "0.00",
+     "expiredVacationThird": "0.00",
+     "totalGross": "720.00",
+     "fgtsFine": "0.00"
+    }
+   },
+   "rules": [
+    "termination.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R6"
+   }
+  },
+  {
+   "id": "termination.calculate.0032",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3600.00",
+     "admissionDate": "2024-02-29",
+     "terminationDate": "2025-03-14",
+     "terminationType": "resignation",
+     "noticeMode": "worked"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "salaryBalance": "1680.00",
+     "noticeDays": 30,
+     "noticePay": "0.00",
+     "thirteenthProportional": "600.00",
+     "proportionalVacation": "0.00",
+     "proportionalVacationThird": "0.00",
+     "expiredVacation": "0.00",
+     "expiredVacationThird": "0.00",
+     "totalGross": "2280.00",
+     "fgtsFine": "0.00"
+    }
+   },
+   "rules": [
+    "termination.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R6"
+   }
+  },
+  {
+   "id": "termination.calculate.0033",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3600.00",
+     "admissionDate": "2024-02-29",
+     "terminationDate": "2025-03-15",
+     "terminationType": "resignation",
+     "noticeMode": "worked"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "salaryBalance": "1800.00",
+     "noticeDays": 30,
+     "noticePay": "0.00",
+     "thirteenthProportional": "900.00",
+     "proportionalVacation": "300.00",
+     "proportionalVacationThird": "100.00",
+     "expiredVacation": "0.00",
+     "expiredVacationThird": "0.00",
+     "totalGross": "3100.00",
+     "fgtsFine": "0.00"
+    }
+   },
+   "rules": [
+    "termination.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R6"
+   }
+  },
+  {
+   "id": "termination.calculate.0034",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3600.00",
+     "admissionDate": "2024-02-29",
+     "terminationDate": "2026-01-12",
+     "terminationType": "resignation",
+     "noticeMode": "worked"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "salaryBalance": "1440.00",
+     "noticeDays": 30,
+     "noticePay": "0.00",
+     "thirteenthProportional": "0.00",
+     "proportionalVacation": "3300.00",
+     "proportionalVacationThird": "1100.00",
+     "expiredVacation": "0.00",
+     "expiredVacationThird": "0.00",
+     "totalGross": "5840.00",
+     "fgtsFine": "0.00"
+    }
+   },
+   "rules": [
+    "termination.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R6"
+   }
+  },
+  {
+   "id": "termination.calculate.0035",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3600.00",
+     "admissionDate": "2025-01-31",
+     "terminationDate": "2025-03-14",
+     "terminationType": "resignation",
+     "noticeMode": "worked"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "salaryBalance": "1680.00",
+     "noticeDays": 30,
+     "noticePay": "0.00",
+     "thirteenthProportional": "300.00",
+     "proportionalVacation": "300.00",
+     "proportionalVacationThird": "100.00",
+     "expiredVacation": "0.00",
+     "expiredVacationThird": "0.00",
+     "totalGross": "2380.00",
+     "fgtsFine": "0.00"
+    }
+   },
+   "rules": [
+    "termination.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R6"
+   }
+  },
+  {
+   "id": "termination.calculate.0036",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3600.00",
+     "admissionDate": "2025-01-31",
+     "terminationDate": "2025-03-15",
+     "terminationType": "resignation",
+     "noticeMode": "worked"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "salaryBalance": "1800.00",
+     "noticeDays": 30,
+     "noticePay": "0.00",
+     "thirteenthProportional": "600.00",
+     "proportionalVacation": "600.00",
+     "proportionalVacationThird": "200.00",
+     "expiredVacation": "0.00",
+     "expiredVacationThird": "0.00",
+     "totalGross": "3200.00",
+     "fgtsFine": "0.00"
+    }
+   },
+   "rules": [
+    "termination.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R6"
+   }
+  },
+  {
+   "id": "termination.calculate.0037",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3600.00",
+     "admissionDate": "2025-03-31",
+     "terminationDate": "2025-05-14",
+     "terminationType": "resignation",
+     "noticeMode": "worked"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "salaryBalance": "1680.00",
+     "noticeDays": 30,
+     "noticePay": "0.00",
+     "thirteenthProportional": "300.00",
+     "proportionalVacation": "300.00",
+     "proportionalVacationThird": "100.00",
+     "expiredVacation": "0.00",
+     "expiredVacationThird": "0.00",
+     "totalGross": "2380.00",
+     "fgtsFine": "0.00"
+    }
+   },
+   "rules": [
+    "termination.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R6"
+   }
+  },
+  {
+   "id": "termination.calculate.0038",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3600.00",
+     "admissionDate": "2025-03-31",
+     "terminationDate": "2025-05-15",
+     "terminationType": "resignation",
+     "noticeMode": "worked"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "salaryBalance": "1800.00",
+     "noticeDays": 30,
+     "noticePay": "0.00",
+     "thirteenthProportional": "600.00",
+     "proportionalVacation": "600.00",
+     "proportionalVacationThird": "200.00",
+     "expiredVacation": "0.00",
+     "expiredVacationThird": "0.00",
+     "totalGross": "3200.00",
+     "fgtsFine": "0.00"
+    }
+   },
+   "rules": [
+    "termination.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R6"
+   }
+  },
+  {
+   "id": "termination.calculate.0039",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3600.00",
+     "admissionDate": "2025-01-30",
+     "terminationDate": "2025-03-14",
+     "terminationType": "resignation",
+     "noticeMode": "worked"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "salaryBalance": "1680.00",
+     "noticeDays": 30,
+     "noticePay": "0.00",
+     "thirteenthProportional": "300.00",
+     "proportionalVacation": "300.00",
+     "proportionalVacationThird": "100.00",
+     "expiredVacation": "0.00",
+     "expiredVacationThird": "0.00",
+     "totalGross": "2380.00",
+     "fgtsFine": "0.00"
+    }
+   },
+   "rules": [
+    "termination.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R6"
+   }
+  },
+  {
+   "id": "termination.calculate.0040",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "3600.00",
+     "admissionDate": "2024-02-29",
+     "terminationDate": "2025-02-12",
+     "terminationType": "dismissal_without_cause",
+     "noticeMode": "indemnified"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "salaryBalance": "1440.00",
+     "noticeDays": 30,
+     "noticePay": "3600.00",
+     "thirteenthProportional": "600.00",
+     "proportionalVacation": "3600.00",
+     "proportionalVacationThird": "1200.00",
+     "expiredVacation": "0.00",
+     "expiredVacationThird": "0.00",
+     "totalGross": "10440.00",
+     "fgtsFine": "0.00"
+    }
+   },
+   "rules": [
+    "termination.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R6"
+   }
+  },
+  {
+   "id": "termination.calculate.0041",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "1200.00",
+     "admissionDate": "0050-01-01",
+     "terminationDate": "0050-03-10",
+     "terminationType": "dismissal_without_cause",
+     "noticeMode": "indemnified"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "salaryBalance": "400.00",
+     "noticeDays": 30,
+     "noticePay": "1200.00",
+     "thirteenthProportional": "300.00",
+     "proportionalVacation": "300.00",
+     "proportionalVacationThird": "100.00",
+     "expiredVacation": "0.00",
+     "expiredVacationThird": "0.00",
+     "totalGross": "2300.00",
+     "fgtsFine": "0.00"
+    }
+   },
+   "rules": [
+    "termination.R1",
+    "termination.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R6"
+   }
+  },
+  {
+   "id": "termination.calculate.0042",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "1200.00",
+     "admissionDate": "0099-12-01",
+     "terminationDate": "0100-01-20",
+     "terminationType": "resignation",
+     "noticeMode": "worked"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "salaryBalance": "800.00",
+     "noticeDays": 30,
+     "noticePay": "0.00",
+     "thirteenthProportional": "100.00",
+     "proportionalVacation": "200.00",
+     "proportionalVacationThird": "66.67",
+     "expiredVacation": "0.00",
+     "expiredVacationThird": "0.00",
+     "totalGross": "1166.67",
+     "fgtsFine": "0.00"
+    }
+   },
+   "rules": [
+    "termination.R1",
+    "termination.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R6"
+   }
   }
  ]
 }

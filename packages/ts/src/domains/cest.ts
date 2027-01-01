@@ -59,7 +59,7 @@ export interface CestInfo {
   readonly items: readonly CestItem[];
 }
 
-/** Whether the value is an item in force in the table of 22/12/2026 (R1 to R5). Never throws. */
+/** Whether the value is an item in force in the table of 01/01/2027 (R1 to R5). Never throws. */
 export function isValid(value: string): boolean {
   return get(value) !== null;
 }

@@ -1,0 +1,11 @@
+import 'package:brasil_interface_apis/received_invoice.dart'
+    as received_invoice;
+
+received_invoice.listSince(
+  const received_invoice.ListSinceRequest(
+    certificatePem: 'the text of cert.pem',
+    privateKeyPem: 'the text of key.pem',
+    taxId: '12ABC34501DE35',
+    afterNsu: '000000000000050',
+  ),
+);

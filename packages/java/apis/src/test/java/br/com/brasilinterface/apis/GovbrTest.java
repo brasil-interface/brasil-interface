@@ -243,7 +243,15 @@ class GovbrTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"", "null", "[]", "{}", "{\"id_token\":1}"})
+  @ValueSource(
+      strings = {
+        "",
+        "null",
+        "[]",
+        "{}",
+        "{\"id_token\":1}",
+        "{\"id_token\":\"x\",\"y\":\"\\ud800\"}"
+      })
   void tokenRepliesOfTheWrongShapeAreRefused(String body) throws Exception {
     try (GovbrServer server = new GovbrServer()) {
       server.token.set(new GovbrServer.Canned(200, body));

@@ -76,7 +76,11 @@ public static class NfeCheck
     /// </summary>
     public static IReadOnlyList<string> Check(NfeCheckInput? fields)
     {
-        ArgumentNullException.ThrowIfNull(fields);
+        if (fields is null)
+        {
+            throw BrasilInterfaceException.BadArgument("nfeCheck.check", "fields", "nfeCheck.R3", "fields must be a record");
+        }
+
         string? accessKey = fields.AccessKey;
         string? issuerCnpj = fields.IssuerCnpj;
         string? recipientDocument = fields.RecipientDocument;
@@ -143,7 +147,11 @@ public static class NfeCheck
     /// </summary>
     public static IReadOnlyList<string> CheckItem(NfeCheckItemInput? fields)
     {
-        ArgumentNullException.ThrowIfNull(fields);
+        if (fields is null)
+        {
+            throw BrasilInterfaceException.BadArgument("nfeCheck.checkItem", "fields", "nfeCheck.R4", "fields must be a record");
+        }
+
         string? ncmCode = fields.NcmCode;
         string? cfopCode = fields.CfopCode;
         string? taxSituation = fields.TaxSituation;

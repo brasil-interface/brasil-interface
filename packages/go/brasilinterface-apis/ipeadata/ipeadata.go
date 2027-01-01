@@ -16,6 +16,7 @@ import (
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/calendar"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/client"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/jsonnum"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/strictjson"
 )
 
 const (
@@ -225,7 +226,7 @@ type reader struct{ ok bool }
 
 func (r *reader) text(raw json.RawMessage) string {
 	var s string
-	ok := len(raw) > 0 && raw[0] == '"' && json.Unmarshal(raw, &s) == nil
+	ok := len(raw) > 0 && raw[0] == '"' && strictjson.Unmarshal(raw, &s) == nil
 	r.ok = r.ok && ok
 	return s
 }
@@ -243,7 +244,7 @@ func (r *reader) optBool(raw json.RawMessage) *bool {
 		return nil
 	}
 	var b bool
-	ok := (string(raw) == "true" || string(raw) == "false") && json.Unmarshal(raw, &b) == nil
+	ok := (string(raw) == "true" || string(raw) == "false") && strictjson.Unmarshal(raw, &b) == nil
 	r.ok = r.ok && ok
 	return &b
 }

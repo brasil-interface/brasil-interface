@@ -41,6 +41,7 @@ pub mod transferegov;
 
 mod calendar;
 mod http;
+mod strict_json;
 mod text;
 
 use std::fmt;

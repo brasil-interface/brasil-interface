@@ -1,0 +1,10 @@
+import br.com.brasilinterface.apis.GetByNsuRequest;
+import br.com.brasilinterface.apis.ReceivedInvoice;
+
+ReceivedInvoice.getByNsu(
+    GetByNsuRequest.builder()
+        .certificatePem("the text of cert.pem")
+        .privateKeyPem("the text of key.pem")
+        .taxId("12ABC34501DE35")
+        .nsu("000000000000051")
+        .build());

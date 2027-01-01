@@ -1,0 +1,16 @@
+import (
+	"context"
+
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/govbr"
+)
+
+govbr.ExchangeCode(context.Background(), &govbr.ExchangeRequest{
+	ClientId:      "the-id-gov.br-gave-you",
+	ClientSecret:  "the-secret-gov.br-gave-you",
+	RedirectURI:   "https://example.gov.br/login/callback",
+	Code:          "the-code-that-came-back",
+	State:         "the-state-that-came-back",
+	ExpectedState: "the-state-that-came-back",
+	ExpectedNonce: "the-nonce-of-the-session",
+	CodeVerifier:  "a-new-random-text-of-43-to-128-characters-for-each-login",
+})

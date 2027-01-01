@@ -434,7 +434,14 @@ void main() {
       });
     }
 
-    for (final body in ['', 'null', '[]', '{}', '{"id_token":1}']) {
+    for (final body in [
+      '',
+      'null',
+      '[]',
+      '{}',
+      '{"id_token":1}',
+      r'{"id_token":"x","y":"\ud800"}', // DEC-801
+    ]) {
       test('refuses the token reply ${jsonEncode(body)}', () async {
         server.token = answer(body);
         expect(await refusal(), (ErrorKind.upstream, 'govbr.R5', null));

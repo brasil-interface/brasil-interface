@@ -350,9 +350,9 @@
    ],
    "expect": {
     "returns": {
-     "tax": "754.75",
+     "tax": "754.76",
      "taxBeforeReduction": "801.36",
-     "reduction": "46.61",
+     "reduction": "46.60",
      "taxableBase": "6218.50",
      "deductionUsed": "781.50",
      "usedSimplified": false,
@@ -566,6 +566,362 @@
    }
   },
   {
+   "id": "payroll.calculateIrpf.0013",
+   "fn": "payroll.calculateIrpf",
+   "args": [
+    {
+     "grossSalary": "4000.00",
+     "month": "2026-01",
+     "inss": "373.41"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "tax": "0.00",
+     "taxBeforeReduction": "114.76",
+     "reduction": "114.76",
+     "taxableBase": "3392.80",
+     "deductionUsed": "607.20",
+     "usedSimplified": true,
+     "act": "Lei nº 15.191/2025; Lei nº 15.270/2025"
+    }
+   },
+   "rules": [
+    "payroll.R5"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "sipec-comunica-566295",
+    "locator": "Exemplo 1"
+   }
+  },
+  {
+   "id": "payroll.calculateIrpf.0014",
+   "fn": "payroll.calculateIrpf",
+   "args": [
+    {
+     "grossSalary": "5000.00",
+     "month": "2026-01",
+     "inss": "509.60"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "tax": "0.00",
+     "taxBeforeReduction": "312.89",
+     "reduction": "312.89",
+     "taxableBase": "4392.80",
+     "deductionUsed": "607.20",
+     "usedSimplified": true,
+     "act": "Lei nº 15.191/2025; Lei nº 15.270/2025"
+    }
+   },
+   "rules": [
+    "payroll.R5"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "sipec-comunica-566295",
+    "locator": "Exemplo 2"
+   }
+  },
+  {
+   "id": "payroll.calculateIrpf.0015",
+   "fn": "payroll.calculateIrpf",
+   "args": [
+    {
+     "grossSalary": "5000.01",
+     "month": "2026-01",
+     "inss": "509.60"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "tax": "0.00",
+     "taxBeforeReduction": "312.89",
+     "reduction": "312.89",
+     "taxableBase": "4392.81",
+     "deductionUsed": "607.20",
+     "usedSimplified": true,
+     "act": "Lei nº 15.191/2025; Lei nº 15.270/2025"
+    }
+   },
+   "rules": [
+    "payroll.R5"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "sipec-comunica-566295",
+    "locator": "Exemplo 3"
+   }
+  },
+  {
+   "id": "payroll.calculateIrpf.0016",
+   "fn": "payroll.calculateIrpf",
+   "args": [
+    {
+     "grossSalary": "5250.00",
+     "month": "2026-01",
+     "inss": "544.60"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "tax": "89.53",
+     "taxBeforeReduction": "369.14",
+     "reduction": "279.61",
+     "taxableBase": "4642.80",
+     "deductionUsed": "607.20",
+     "usedSimplified": true,
+     "act": "Lei nº 15.191/2025; Lei nº 15.270/2025"
+    }
+   },
+   "rules": [
+    "payroll.R5"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "sipec-comunica-566295",
+    "locator": "Exemplo 4"
+   }
+  },
+  {
+   "id": "payroll.calculateIrpf.0017",
+   "fn": "payroll.calculateIrpf",
+   "args": [
+    {
+     "grossSalary": "7350.00",
+     "month": "2026-01",
+     "inss": "838.60"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "tax": "881.91",
+     "taxBeforeReduction": "881.91",
+     "reduction": "0.00",
+     "taxableBase": "6511.40",
+     "deductionUsed": "838.60",
+     "usedSimplified": false,
+     "act": "Lei nº 15.191/2025; Lei nº 15.270/2025"
+    }
+   },
+   "rules": [
+    "payroll.R5"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "sipec-comunica-566295",
+    "locator": "Exemplo 5"
+   }
+  },
+  {
+   "id": "payroll.calculateIrpf.0018",
+   "fn": "payroll.calculateIrpf",
+   "args": [
+    {
+     "grossSalary": "7350.01",
+     "month": "2026-01",
+     "inss": "838.60"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "tax": "881.91",
+     "taxBeforeReduction": "881.91",
+     "reduction": "0.00",
+     "taxableBase": "6511.41",
+     "deductionUsed": "838.60",
+     "usedSimplified": false,
+     "act": "Lei nº 15.191/2025; Lei nº 15.270/2025"
+    }
+   },
+   "rules": [
+    "payroll.R5"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "sipec-comunica-566295",
+    "locator": "Exemplo 6"
+   }
+  },
+  {
+   "id": "payroll.calculateIrpf.0019",
+   "fn": "payroll.calculateIrpf",
+   "args": [
+    {
+     "grossSalary": "6482.38",
+     "month": "2026-01",
+     "inss": "623.18"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "tax": "587.03",
+     "taxBeforeReduction": "702.55",
+     "reduction": "115.52",
+     "taxableBase": "5859.20",
+     "deductionUsed": "623.18",
+     "usedSimplified": false,
+     "act": "Lei nº 15.191/2025; Lei nº 15.270/2025"
+    }
+   },
+   "rules": [
+    "payroll.R5"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "sipec-comunica-566295",
+    "locator": "Exemplo 7, 1º cálculo"
+   }
+  },
+  {
+   "id": "payroll.calculateIrpf.0020",
+   "fn": "payroll.calculateIrpf",
+   "args": [
+    {
+     "grossSalary": "6482.38",
+     "month": "2026-01",
+     "inss": "623.18",
+     "alimony": "1581.66"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "tax": "171.44",
+     "taxBeforeReduction": "286.96",
+     "reduction": "115.52",
+     "taxableBase": "4277.54",
+     "deductionUsed": "2204.84",
+     "usedSimplified": false,
+     "act": "Lei nº 15.191/2025; Lei nº 15.270/2025"
+    }
+   },
+   "rules": [
+    "payroll.R5"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "sipec-comunica-566295",
+    "locator": "Exemplo 7, cálculo final (o texto imprime a base 4.277,55; a subtração dá 4.277,54, com o mesmo imposto)"
+   }
+  },
+  {
+   "id": "payroll.calculateIrpf.0021",
+   "fn": "payroll.calculateIrpf",
+   "args": [
+    {
+     "grossSalary": "5130.63",
+     "month": "2026-01"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "tax": "46.78",
+     "taxBeforeReduction": "342.28",
+     "reduction": "295.50",
+     "taxableBase": "4523.43",
+     "deductionUsed": "607.20",
+     "usedSimplified": true,
+     "act": "Lei nº 15.191/2025; Lei nº 15.270/2025"
+    }
+   },
+   "rules": [
+    "payroll.R5"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "rfb-irpf-2026-professores",
+    "locator": "R$ 5.130,63, imposto de R$ 46,78"
+   }
+  },
+  {
+   "id": "payroll.calculateIrpf.0022",
+   "fn": "payroll.calculateIrpf",
+   "args": [
+    {
+     "grossSalary": "6000.00",
+     "month": "2026-12"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "tax": "385.11",
+     "taxBeforeReduction": "564.86",
+     "reduction": "179.75",
+     "taxableBase": "5358.50",
+     "deductionUsed": "641.50",
+     "usedSimplified": false,
+     "act": "Lei nº 15.191/2025; Lei nº 15.270/2025"
+    }
+   },
+   "rules": [
+    "payroll.R3"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "payroll.R3"
+   }
+  },
+  {
+   "id": "payroll.calculateIrpf.0023",
+   "fn": "payroll.calculateIrpf",
+   "args": [
+    {
+     "grossSalary": "6000.00",
+     "month": "2026-06",
+     "dependents": 0
+    }
+   ],
+   "expect": {
+    "returns": {
+     "tax": "385.11",
+     "taxBeforeReduction": "564.86",
+     "reduction": "179.75",
+     "taxableBase": "5358.50",
+     "deductionUsed": "641.50",
+     "usedSimplified": false,
+     "act": "Lei nº 15.191/2025; Lei nº 15.270/2025"
+    }
+   },
+   "rules": [
+    "payroll.R5"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "payroll.R5"
+   }
+  },
+  {
+   "id": "payroll.calculateIrpf.0024",
+   "fn": "payroll.calculateIrpf",
+   "args": [
+    {
+     "grossSalary": "5000.00",
+     "month": "2026-06",
+     "inss": "607.20"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "tax": "0.00",
+     "taxBeforeReduction": "312.89",
+     "reduction": "312.89",
+     "taxableBase": "4392.80",
+     "deductionUsed": "607.20",
+     "usedSimplified": false,
+     "act": "Lei nº 15.191/2025; Lei nº 15.270/2025"
+    }
+   },
+   "rules": [
+    "payroll.R5"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "payroll.R5"
+   }
+  },
+  {
    "id": "payroll.calculateSalary.0001",
    "fn": "payroll.calculateSalary",
    "args": [
@@ -716,6 +1072,33 @@
    ],
    "source": {
     "kind": "convention",
+    "rule": "payroll.R5"
+   }
+  },
+  {
+   "id": "payroll.calculateSalary.0007",
+   "fn": "payroll.calculateSalary",
+   "args": [
+    {
+     "grossSalary": "6000.00",
+     "month": "2026-06",
+     "otherDeductions": "500.00"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "grossSalary": "6000.00",
+     "inss": "641.50",
+     "irpf": "247.61",
+     "netSalary": "5110.89",
+     "fgts": "480.00"
+    }
+   },
+   "rules": [
+    "payroll.R5"
+   ],
+   "source": {
+    "kind": "derived",
     "rule": "payroll.R5"
    }
   }

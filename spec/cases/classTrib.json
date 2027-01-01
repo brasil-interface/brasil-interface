@@ -271,6 +271,56 @@
    }
   },
   {
+   "id": "classTrib.get.0014",
+   "fn": "classTrib.get",
+   "args": [
+    "200015"
+   ],
+   "expect": {
+    "returns": {
+     "code": "200015",
+     "description": "Venda de automóveis de passageiros de fabricação nacional adquiridos por motoristas profissionais",
+     "cst": "200",
+     "validFrom": "2025-05-05",
+     "validUntil": null
+    }
+   },
+   "rules": [
+    "classTrib.R1",
+    "classTrib.R3"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "svrs-cclasstrib",
+    "locator": "cClassTrib list, 200015"
+   }
+  },
+  {
+   "id": "classTrib.get.0015",
+   "fn": "classTrib.get",
+   "args": [
+    "200057"
+   ],
+   "expect": {
+    "returns": {
+     "code": "200057",
+     "description": "Venda de automóveis de passageiros de fabricação nacional adquiridos por pessoas com deficiência física, visual ou auditiva",
+     "cst": "200",
+     "validFrom": "2026-01-01",
+     "validUntil": null
+    }
+   },
+   "rules": [
+    "classTrib.R1",
+    "classTrib.R3"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "svrs-cclasstrib",
+    "locator": "cClassTrib list, 200057"
+   }
+  },
+  {
    "id": "classTrib.isValid.0001",
    "fn": "classTrib.isValid",
    "args": [
@@ -791,6 +841,25 @@
     "kind": "official",
     "id": "svrs-cclasstrib",
     "locator": "cClassTrib list, 220001 (ended 2026-01-01, still valid by C-SIG-11)"
+   }
+  },
+  {
+   "id": "classTrib.isValid.0031",
+   "fn": "classTrib.isValid",
+   "args": [
+    "820010"
+   ],
+   "expect": {
+    "returns": true
+   },
+   "rules": [
+    "classTrib.R1",
+    "classTrib.R2"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "svrs-cclasstrib",
+    "locator": "cClassTrib list, 820010"
    }
   }
  ]

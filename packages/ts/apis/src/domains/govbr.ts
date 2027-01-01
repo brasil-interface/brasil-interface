@@ -12,6 +12,7 @@ import {
 } from "jose";
 import { BrasilInterfaceApiError, badArgument, badInput } from "../errors.js";
 import { type Client, type ClientOptions, clientOf, jsonOf, MEBIBYTE, request } from "../http.js";
+import { trimmed } from "../text.js";
 
 export const PRODUCTION_ISSUER = "https://sso.acesso.gov.br/";
 export const STAGING_ISSUER = "https://sso.staging.acesso.gov.br/";
@@ -66,6 +67,26 @@ export interface GovbrSession {
   level: string | null;
 }
 
+const AUTHORIZATION_FIELDS = [
+  "clientId",
+  "redirectUri",
+  "state",
+  "nonce",
+  "codeVerifier",
+  "scope",
+  "issuer",
+] as const;
+const EXCHANGE_FIELDS = [
+  "clientId",
+  "clientSecret",
+  "redirectUri",
+  "code",
+  "state",
+  "expectedState",
+  "expectedNonce",
+  "codeVerifier",
+  "issuer",
+] as const;
 const LOCAL_ISSUER = /^http:\/\/127\.0\.0\.1:(?<port>[1-9][0-9]{0,4})\/$/u;
 const VERIFIER = /^[A-Za-z0-9\-._~]{43,128}$/u;
 
@@ -73,9 +94,21 @@ function rejected(fn: string, rule: string, what: string): BrasilInterfaceApiErr
   return new BrasilInterfaceApiError("upstream", fn, `${fn}: ${what}`, { rule });
 }
 
+/** The fields of a request. The types do not stop a field it does not have in JavaScript (C-OPT-1). */
+function fieldsOf<T extends object>(fn: string, given: T | null, names: readonly (keyof T)[]): T {
+  if (typeof given !== "object" || given === null) {
+    throw badArgument(fn, "request", "C-OPT-2", "the request must be an object");
+  }
+  const unknown = Object.keys(given).find((name) => !names.includes(name as keyof T));
+  if (unknown !== undefined) {
+    throw badArgument(fn, unknown, "C-OPT-1", `unknown field ${unknown}`);
+  }
+  return given;
+}
+
 function requireText(fn: string, rule: string, values: Record<string, unknown>): void {
   for (const [field, value] of Object.entries(values)) {
-    if (typeof value !== "string" || value.trim() === "") {
+    if (trimmed(value) === "") {
       throw badArgument(fn, field, rule, `${field} must be text that is not blank`);
     }
   }
@@ -93,7 +126,8 @@ function requireVerifier(fn: string, verifier: string): void {
 }
 
 /** The issuer with its final slash (govbr.R1). */
-function issuerOf(fn: string, given: string): string {
+function issuerOf(fn: string, wanted: string | null | undefined): string {
+  const given = wanted ?? PRODUCTION_ISSUER;
   const issuer = String(given).endsWith("/") ? given : `${given}/`;
   const port = Number(LOCAL_ISSUER.exec(issuer)?.groups?.["port"] ?? Number.NaN);
   if (issuer === PRODUCTION_ISSUER || issuer === STAGING_ISSUER || port <= 65_535) {
@@ -108,17 +142,12 @@ function issuerOf(fn: string, given: string): string {
 }
 
 /** The address of the gov.br login page, with PKCE (govbr.R2, govbr.R3). Async, as WebCrypto is. */
-export async function authorizationUrl({
-  clientId,
-  redirectUri,
-  state,
-  nonce,
-  codeVerifier,
-  scope = DEFAULT_SCOPE,
-  issuer = PRODUCTION_ISSUER,
-}: AuthorizationRequest): Promise<string> {
+export async function authorizationUrl(login: AuthorizationRequest): Promise<string> {
   const fn = "govbr.authorizationUrl";
-  const root = issuerOf(fn, issuer);
+  const given = fieldsOf(fn, login, AUTHORIZATION_FIELDS);
+  const { clientId, redirectUri, state, nonce, codeVerifier } = given;
+  const scope = given.scope ?? DEFAULT_SCOPE;
+  const root = issuerOf(fn, given.issuer);
   requireText(fn, "govbr.R2", { clientId, redirectUri, state, nonce, scope });
   if (!scope.split(" ").includes("openid")) {
     throw badArgument(fn, "scope", "govbr.R2", "scope must include openid");
@@ -147,20 +176,16 @@ function base64(text: string): string {
 
 /** Trades the code for the ID token (govbr.R5), checks the token (govbr.R6) and returns who logged in. */
 export async function exchangeCode(
-  {
-    clientId,
-    clientSecret,
-    redirectUri,
-    code,
-    state,
-    expectedState,
-    expectedNonce,
-    codeVerifier,
-    issuer = PRODUCTION_ISSUER,
-  }: ExchangeRequest,
+  login: ExchangeRequest,
   options: Pick<ClientOptions, "timeout" | "userAgent"> = {},
 ): Promise<GovbrSession> {
   const fn = "govbr.exchangeCode";
+  const { clientId, clientSecret, redirectUri, code, state, issuer, ...session } = fieldsOf(
+    fn,
+    login,
+    EXCHANGE_FIELDS,
+  );
+  const { expectedState, expectedNonce, codeVerifier } = session;
   const root = issuerOf(fn, issuer);
   requireText(fn, "govbr.R4", {
     clientId,
@@ -255,12 +280,7 @@ async function claimsOf(
     throw rejected(fn, "govbr.R6", "the id_token did not pass the checks");
   }
   const { sub, azp } = claims;
-  if (
-    typeof sub !== "string" ||
-    sub.trim() === "" ||
-    claims["nonce"] !== nonce ||
-    (azp !== undefined && azp !== clientId)
-  ) {
+  if (trimmed(sub) === "" || claims["nonce"] !== nonce || (azp !== undefined && azp !== clientId)) {
     throw rejected(fn, "govbr.R6", "the id_token did not pass the checks");
   }
   return claims as Claims;

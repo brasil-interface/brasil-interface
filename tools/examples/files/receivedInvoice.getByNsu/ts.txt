@@ -1,0 +1,8 @@
+import * as receivedInvoice from "@brasil-interface/apis/received-invoice";
+
+await receivedInvoice.getByNsu({
+  certificatePem: "the text of cert.pem",
+  privateKeyPem: "the text of key.pem",
+  taxId: "12ABC34501DE35",
+  nsu: "000000000000051",
+});

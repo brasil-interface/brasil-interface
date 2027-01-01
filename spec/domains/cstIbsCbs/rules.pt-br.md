@@ -12,11 +12,11 @@ O CST IBS/CBS (Código de Situação Tributária) é um código de três dígito
 
 | Id | Fonte | Tier | Localização | Status | Notas |
 |---|---|---|---|---|---|
-| `svrs-cclasstrib` | Portal da SVRS, Classificação Tributária (lista de CST) | 2 | a lista de CST (18 códigos) | read | Cópia da página do portal, 2026-12-20. A página não traz versão nem licença |
+| `svrs-cclasstrib` | Portal da SVRS, Classificação Tributária (lista de CST) | 2 | a lista de CST (18 códigos) | read | Cópia da página do portal, 2026-12-31. A página não traz versão nem licença |
 | `svrs-informe-tecnico` | Informe Técnico 2025.002 v1.71 (outubro de 2026), cópia de terceiro | 1 | o texto, seções 02 e 03 | read | Lido em 2026-12-22 (ver `classTrib`). O texto não traz a lista de códigos CST |
 | `lc-214-2025` | LC 214/2025 | 1 | o texto sobre o regime de IBS e CBS | read | Nomeia o regime, não os códigos |
 
-Dados: licença não declarada na página (DEC-133). Versão: não declarada na página (ver `classTrib`). dataVersion: 2026-12-20, a data da cópia (DEC-132).
+Dados: licença não declarada na página (DEC-133). Versão: não declarada na página (ver `classTrib`). dataVersion: 2026-12-31, a data da cópia (DEC-132).
 
 O que a fonte não resolve: a lista de códigos CST na planilha do Informe, que não foi arquivada (ver `classTrib`). Até ela ser lida, o rótulo é `consensus` (DEC-128).
 
@@ -67,6 +67,6 @@ Um registro é `{code, description, validFrom, validUntil}`: o código de três 
 ## Pontos em aberto
 
 1. **Planilha.** A lista de CST está na planilha do Informe, não arquivada. Sem ela, o rótulo não pode ser `official` (DEC-128).
-2. **Retrato.** A lista é um retrato de 2026-12-20. Mudanças posteriores não foram conferidas.
+2. **Retrato.** A lista é um retrato de 2026-12-31. Mudanças posteriores não foram conferidas.
 3. **Completude.** A lista da página pode diferir do Informe. Só o Informe resolve a completude.
 4. **Regime.** A LC 214/2025 nomeia o regime, não os códigos.

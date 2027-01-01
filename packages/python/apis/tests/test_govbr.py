@@ -269,7 +269,10 @@ def test_follows_no_redirect(fake: Fake) -> None:
     assert len(fake.requests) == 1
 
 
-@pytest.mark.parametrize("body", ["", "null", "[]", "{}", '{"id_token":1}'])
+LONE = '{"id_token":"x","y":"\\ud800"}'  # DEC-801
+
+
+@pytest.mark.parametrize("body", ["", "null", "[]", "{}", '{"id_token":1}', LONE])
 def test_refuses_the_token_reply(fake: Fake, body: str) -> None:
     """A reply of the wrong shape is upstream (govbr.R5)."""
     fake.token = Answer(body=body)

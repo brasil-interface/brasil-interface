@@ -6,7 +6,6 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/base64"
-	"encoding/json"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -18,6 +17,7 @@ import (
 
 	apis "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/client"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/strictjson"
 )
 
 const (
@@ -302,7 +302,7 @@ func objectOf(c *client.Client, reply client.Reply) (map[string]any, error) {
 		return nil, c.Error(apis.KindUpstream, "govbr.R5", fmt.Sprintf("HTTP %d", reply.Status))
 	}
 	var body map[string]any
-	if err := json.Unmarshal(reply.Body, &body); err != nil || body == nil {
+	if err := strictjson.Unmarshal(reply.Body, &body); err != nil || body == nil {
 		return nil, c.Error(apis.KindUpstream, "govbr.R5", "the reply is not a JSON object")
 	}
 	return body, nil

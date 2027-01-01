@@ -401,7 +401,22 @@ fn a_refusal_of_the_token_address_is_not_tried_again() -> TestResult {
 #[test]
 fn a_reply_of_the_wrong_shape_is_upstream() -> TestResult {
     let server = Server::start()?;
-    for body in ["", "null", "[]", "{}", r#"{"id_token":1}"#, r#""eyJ""#] {
+    let lone = r#"{"id_token":"x","y":"\ud800"}"#; // DEC-801
+    let deep = format!(
+        r#"{{"id_token":"x","y":{}{}}}"#,
+        "[".repeat(100),
+        "]".repeat(100)
+    ); // DEC-800
+    for body in [
+        "",
+        "null",
+        "[]",
+        "{}",
+        r#"{"id_token":1}"#,
+        r#""eyJ""#,
+        lone,
+        &deep,
+    ] {
         server.token_reply(200, "", body);
         assert_eq!(failure(server.exchange()), R5, "{body}");
     }

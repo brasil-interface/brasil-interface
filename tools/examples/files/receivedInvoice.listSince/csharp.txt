@@ -1,0 +1,9 @@
+using BrasilInterface.Apis;
+
+await ReceivedInvoice.ListSinceAsync(new ListSinceRequest
+{
+    CertificatePem = "the text of cert.pem",
+    PrivateKeyPem = "the text of key.pem",
+    TaxId = "12ABC34501DE35",
+    AfterNsu = "000000000000050",
+});

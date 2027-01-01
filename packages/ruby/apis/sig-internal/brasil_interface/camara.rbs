@@ -8,20 +8,18 @@ module BrasilInterface
     private def check_int_arg: (String fn, String field, untyped value, Integer lo, Integer hi, String rule) -> Integer
     private def self.bill_type_of: (String fn, untyped value) -> String
     private def bill_type_of: (String fn, untyped value) -> String
-    private def self.dados_of: (String fn, String text) -> untyped
-    private def dados_of: (String fn, String text) -> untyped
-    private def self.req_int: (String fn, Hash[String, untyped] raw, String key, Integer lo) -> Integer
-    private def req_int: (String fn, Hash[String, untyped] raw, String key, Integer lo) -> Integer
-    private def self.opt_obj: (String fn, Hash[String, untyped] raw, String key) -> Hash[String, untyped]?
-    private def opt_obj: (String fn, Hash[String, untyped] raw, String key) -> Hash[String, untyped]?
-    private def self.deputy_summary_of: (String fn, untyped raw) -> DeputySummary
-    private def deputy_summary_of: (String fn, untyped raw) -> DeputySummary
-    private def self.deputy_of: (String fn, untyped raw) -> Deputy
-    private def deputy_of: (String fn, untyped raw) -> Deputy
-    private def self.bill_summary_of: (String fn, untyped raw) -> BillSummary
-    private def bill_summary_of: (String fn, untyped raw) -> BillSummary
-    private def self.bill_of: (String fn, untyped raw) -> Bill
-    private def bill_of: (String fn, untyped raw) -> Bill
+    private def self.dados_of: (String fn, String text, String number_key) -> untyped
+    private def dados_of: (String fn, String text, String number_key) -> untyped
+    private def self.req_int: (String fn, Apis::Item row, String key, Integer lo) -> Integer
+    private def req_int: (String fn, Apis::Item row, String key, Integer lo) -> Integer
+    private def self.deputy_summary_of: (String fn, untyped raw, String number_key) -> DeputySummary
+    private def deputy_summary_of: (String fn, untyped raw, String number_key) -> DeputySummary
+    private def self.deputy_of: (String fn, untyped raw, String number_key) -> Deputy
+    private def deputy_of: (String fn, untyped raw, String number_key) -> Deputy
+    private def self.bill_summary_of: (String fn, untyped raw, String number_key) -> BillSummary
+    private def bill_summary_of: (String fn, untyped raw, String number_key) -> BillSummary
+    private def self.bill_of: (String fn, untyped raw, String number_key) -> Bill
+    private def bill_of: (String fn, untyped raw, String number_key) -> Bill
     BASE_URL: String
     MAX_ID: Integer
     MIN_YEAR: Integer

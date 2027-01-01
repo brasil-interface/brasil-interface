@@ -10,19 +10,16 @@ use BrasilInterface\Apis\BrasilInterfaceApiException;
 /** The HTTP client of every call: one request with send(), or a GET with the retries of C-NET-3. No redirects, and a timeout over the whole request. */
 final class Http
 {
-    public const VERSION = '1.1.0';
+    public const VERSION = '1.2.0';
     private const LONGEST_MS = 2147483647; // a longer timeout is clamped: the value must fit a C int
     /** Waits before the first and the second retry, in seconds (C-NET-3). */
     private const WAITS = [1, 2];
     private const RETRY_STATUS = [502, 503, 504];
     /** Printable ASCII and not only spaces: curl sends a line break as it is, which starts another header (C-NET-2). */
     private const USER_AGENT = '/\A *[!-~][ -~]*\z/';
-    private const SECONDS = '/\A[0-9]+\z/';
     /** The body limit of a 2xx or 404 reply, after any gzip the HTTP library undoes (DEC-340). */
     private const MAX_BODY = 32 * self::MEBIBYTE;
     public const MEBIBYTE = 1048576;
-    /** The longest wait a Retry-After gives, in whole seconds (DEC-343). */
-    private const MAX_WAIT = 2147483647;
     /**
      * An absolute http or https URL: the scheme in ASCII letters of any case (DEC-349), a host that is a name (an underscore
      * allowed, DEC-350) or an IPv6 literal, a port, and a path with no query or fragment (C-NET-2).
@@ -34,17 +31,6 @@ final class Http
     private const REFUSED = '/["<>\\\\^`{|}\[\]]|%(?![0-9A-Fa-f]{2})/';
     // A host has no brackets but an IPv6 literal, which keeps them. A host has no % (DEC-350).
     private const REFUSED_HOST = '/["<>\\\\^`{|}]/';
-    private const DAY = 'Mon|Tue|Wed|Thu|Fri|Sat|Sun';
-    private const DAY_LONG = 'Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday';
-    private const MONTH = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
-    /** hh:mm:ss. A leap second (60) is refused: it names no instant (DEC-344). */
-    private const TIME = '(?<time>(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9])';
-    /** The three forms of an HTTP date: `Sun, 06 Nov 1994`, `Sunday, 06-Nov-94` and `Sun Nov  6 1994`, each with GMT or without. */
-    private const HTTP_DATES = [
-        '/\A(?:' . self::DAY . '), (?<day>[0-9]{2}) (?<month>' . self::MONTH . ') (?<year>[0-9]{4}) ' . self::TIME . ' GMT\z/',
-        '/\A(?:' . self::DAY_LONG . '), (?<day>[0-9]{2})-(?<month>' . self::MONTH . ')-(?<year>[0-9]{2}) ' . self::TIME . ' GMT\z/',
-        '/\A(?:' . self::DAY . ') (?<month>' . self::MONTH . ') (?<day>[ 0-9][0-9]) ' . self::TIME . ' (?<year>[0-9]{4})\z/',
-    ];
 
     /**
      * Test seam: answers a call without the network. Null in production.
@@ -182,15 +168,24 @@ final class Http
             return self::decodeSigned($reply->body);
         }
         if (!$keepNumbers) {
-            return \json_decode($reply->body);
+            return self::decode($reply->body);
         }
 
         return self::decodeKeepingNumbers($client, $reply->body);
     }
 
+    /** The JSON of a reply body, or null when it is not JSON or not readable: no reader accepts null (DEC-800, DEC-801). */
+    public static function decode(string $body): mixed
+    {
+        return JsonLimits::readable($body) ? \json_decode($body) : null;
+    }
+
     /** Decodes JSON keeping every number as its raw text (`numbersAsText`). */
     public static function decodeKeepingNumbers(Client $client, string $body): mixed
     {
+        if (!JsonLimits::readable($body)) {
+            return null;
+        }
         $text = self::numbersAsText($body, $client->numberKey);
         if ($text === null) {
             throw self::upstream($client->fn, 'reply body could not be read');
@@ -200,20 +195,30 @@ final class Http
     }
 
     /**
-     * The body with each JSON number written as {"<$key>": "<its text>"}, so json_decode keeps the digits of 0.0000001
-     * and of 1e-3 (brasilApi.R18). $key is random per call, so a reply cannot send a number. Null when PCRE fails.
+     * The body with each JSON number written as the text "<$key><its text>", so json_decode keeps the digits of 0.0000001
+     * and of 1e-3 (brasilApi.R18). $key is random per call and never sent, so a text of the reply does not start with it.
+     * One text costs far less memory than an object for each number. Null when PCRE fails.
      */
     public static function numbersAsText(string $body, string $key): ?string
     {
-        return self::mapNumbers($body, static fn(string $number): string => '{"' . $key . '":"' . $number . '"}');
+        return self::mapNumbers($body, static fn(string $number): string => '"' . $key . $number . '"');
+    }
+
+    /** The text of a number that `numbersAsText` wrote, or null for any other value, a text of the reply included. */
+    public static function numberText(mixed $value, string $key): ?string
+    {
+        return \is_string($value) && \str_starts_with($value, $key) ? \substr($value, \strlen($key)) : null;
     }
 
     /**
-     * Decodes JSON where a whole -0 is the float -0.0, so a reader of whole numbers refuses it (bndes.R4, camara.R5).
+     * Decodes JSON where a whole -0 is the float -0.0, so a reader of whole numbers refuses it (bndes.R4).
      * json_decode reads it as the int 0.
      */
     public static function decodeSigned(string $body): mixed
     {
+        if (!JsonLimits::readable($body)) {
+            return null;
+        }
         $text = self::mapNumbers($body, static fn(string $number): string => $number === '-0' ? '-0.0' : $number);
 
         return \json_decode((string) $text); // a body PCRE cannot read gives null, which no reader accepts
@@ -226,7 +231,8 @@ final class Http
      */
     private static function mapNumbers(string $body, \Closure $write): ?string
     {
-        // A digit after the token means a bad number such as -01: it stays as sent, so json_decode refuses it.
+        // A digit after the token means a bad number such as -01, and a colon means a number as a key: both stay as sent,
+        // so json_decode refuses them. No match starts inside a run of digits: each would read the space after it again.
         // The unrolled pattern keeps the JIT stack flat on long strings. Escape-heavy bodies need more backtracking:
         // the limit is raised here only, and restored after. A host limit of -1 (none) or above that is kept.
         $limit = \ini_get('pcre.backtrack_limit');
@@ -236,7 +242,7 @@ final class Http
         }
         try {
             return \preg_replace_callback(
-                '/"[^"\\\\]*+(?:\\\\.[^"\\\\]*+)*+"?|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?(?![0-9])/',
+                '/"[^"\\\\]*+(?:\\\\.[^"\\\\]*+)*+"?|-?(?<![0-9])(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?(?![0-9]|[ \t\r\n]*+:)/',
                 static fn(array $m): string => $m[0][0] === '"' ? $m[0] : $write($m[0]),
                 $body,
             );
@@ -258,7 +264,7 @@ final class Http
     {
         $reply = self::get($client, $path, $refusal);
 
-        return $reply->status === 404 ? null : $read(new Item($client->fn, \json_decode($reply->body)));
+        return $reply->status === 404 ? null : $read(new Item($client->fn, self::decode($reply->body)));
     }
 
     /** An upstream error: a status with no kind of its own, or a body outside the shape the rules give. */
@@ -332,7 +338,7 @@ final class Http
                 $client->fn,
                 "{$client->fn}: HTTP 429",
                 rule: 'C-ERR-2',
-                retryAfter: self::retryAfterOf($reply->retryAfter),
+                retryAfter: RetryAfter::secondsOf($reply->retryAfter),
             );
         }
 
@@ -364,7 +370,7 @@ final class Http
         $body = '';
         $tooBig = false;
         $curl = \curl_init($url);
-        \curl_setopt_array($curl, [
+        \curl_setopt_array($curl, self::limits($client) + [
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_HTTPHEADER => [
                 'accept: application/json',
@@ -372,7 +378,6 @@ final class Http
                 ...($basic === null ? [] : ['authorization: Basic ' . \base64_encode($basic)]),
             ],
             CURLOPT_USERAGENT => $client->userAgent,
-            CURLOPT_TIMEOUT_MS => $client->timeoutMs,
             CURLOPT_HEADERFUNCTION => static function (\CurlHandle $handle, string $line) use (&$retryAfter, &$headersDone): int {
                 if (\stripos($line, 'retry-after:') === 0) {
                     $retryAfter[] = \rtrim(\substr($line, 12), "\r\n");
@@ -423,68 +428,20 @@ final class Http
         return new Reply($status, $body, $retryAfterHeader);
     }
 
+    /**
+     * The time limits of one request. curl has a limit of its own for the connection, TLS included: 300 s unless it is set. So it is
+     * set to the timeout too (C-NET-2). The system can still give up on a connection first: Linux does after about 2 minutes.
+     *
+     * @return array<int, int>
+     */
+    public static function limits(Client $client): array
+    {
+        return [CURLOPT_TIMEOUT_MS => $client->timeoutMs, CURLOPT_CONNECTTIMEOUT_MS => $client->timeoutMs];
+    }
+
     /** Whether the body of a reply with this status is read: a 2xx, and a 404 that can carry the reason (DEC-340). */
     private static function readsBody(int $status): bool
     {
         return ($status >= 200 && $status < 300) || $status === 404;
-    }
-
-    /** Seconds a Retry-After header asks for, as seconds or as a date (C-NET-3); null for text in neither. A date in the past gives 0. */
-    public static function retryAfterOf(?string $header, ?int $now = null): ?int
-    {
-        if ($header === null) {
-            return null;
-        }
-        $text = \trim($header, " \t");
-        if (\preg_match(self::SECONDS, $text) === 1) {
-            // Leading zeros do not count. More digits than the cap holds, or a count above it, gives no value (DEC-343).
-            $digits = \ltrim($text, '0');
-
-            return \strlen($digits) <= 10 && (float) $digits <= self::MAX_WAIT ? (int) $digits : null;
-        }
-        $at = self::httpDate($text);
-        if ($at === null) {
-            return null;
-        }
-        $wait = \max(0.0, $at - ($now ?? \time()));
-
-        return $wait > self::MAX_WAIT ? null : (int) $wait;
-    }
-
-    /**
-     * The instant of an HTTP date in one of its three forms, read in UTC from its fields: no locale, no default time zone.
-     * An impossible date (`Sun, 31 Feb 2027`) is null, not a rolled-over day.
-     */
-    private static function httpDate(string $text): ?float
-    {
-        foreach (self::HTTP_DATES as $form) {
-            if (\preg_match($form, $text, $m) !== 1) {
-                continue;
-            }
-            $year = (int) $m['year'];
-            if (\strlen($m['year']) === 2) {
-                $year = self::fullYear($year);
-            }
-            $month = (int) \array_search($m['month'], \explode('|', self::MONTH), true) + 1;
-            $day = (int) $m['day'];
-            if (!\checkdate($month, $day, $year)) {
-                return null;
-            }
-            [$hour, $minute, $second] = \array_map('intval', \explode(':', $m['time']));
-
-            // A float: seconds since 1970 do not fit a 32-bit int after 2038 or before 1901.
-            return Isodate::ofDate($year, $month, $day) * 86400.0 + $hour * 3600 + $minute * 60 + $second;
-        }
-
-        return null;
-    }
-
-    /** A two-digit year is in this century, or in the last one when that would be over 50 years ahead (C-NET-3). */
-    private static function fullYear(int $year): int
-    {
-        $now = (int) \gmdate('Y');
-        $near = $now - $now % 100 + $year;
-
-        return $near > $now + 50 ? $near - 100 : $near;
     }
 }

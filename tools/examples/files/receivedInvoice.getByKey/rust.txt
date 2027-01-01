@@ -1,0 +1,11 @@
+use brasil_interface_apis::received_invoice;
+
+received_invoice::get_by_key(&received_invoice::GetByKeyRequest {
+    company: received_invoice::Company {
+        certificate_pem: "the text of cert.pem".into(),
+        private_key_pem: "the text of key.pem".into(),
+        tax_id: "12ABC34501DE35".into(),
+        ..received_invoice::Company::default()
+    },
+    key: "35260747300005000101550010000000011000000013".into(),
+})

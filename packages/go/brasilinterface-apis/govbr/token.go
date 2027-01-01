@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/client"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/strictjson"
 	"github.com/go-jose/go-jose/v4"
 	"github.com/go-jose/go-jose/v4/jwt"
 )
@@ -62,7 +63,7 @@ func keyOf(keySet []byte, kid string) *rsa.PublicKey {
 	var list struct {
 		Keys []json.RawMessage `json:"keys"`
 	}
-	if kid == "" || json.Unmarshal(keySet, &list) != nil {
+	if kid == "" || strictjson.Unmarshal(keySet, &list) != nil {
 		return nil
 	}
 	var found []*rsa.PublicKey

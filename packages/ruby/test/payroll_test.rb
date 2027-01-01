@@ -73,7 +73,7 @@ class PayrollTest < Minitest::Test
   def test_irpf_fade_out_and_above_fade
     fade_mid = Payroll.calculate_irpf(Payroll::IrpfInput.new(gross_salary: "7000.00", month: "2026-06"))
 
-    assert_equal "46.61", fade_mid.reduction
+    assert_equal "46.60", fade_mid.reduction
 
     fade_zero = Payroll.calculate_irpf(Payroll::IrpfInput.new(gross_salary: "7350.00", month: "2026-06"))
 

@@ -152,9 +152,9 @@ final class PayrollTest extends TestCase
             static fn() => Payroll::calculateIrpf(new IrpfInput(grossSalary: '5000.00', month: '2026-06', dependents: -1)),
         );
 
-        // Linear reduction half-up rounding: 978.62 - 0.133145 * 7000.00 = 46.605 -> 46.61
+        // The product rounds half-up first: 0.133145 * 7000.00 = 932.015 -> 932.02, and 978.62 - 932.02 = 46.60
         $seven = Payroll::calculateIrpf(new IrpfInput(grossSalary: '7000.00', month: '2026-06'));
-        self::assertSame('46.61', $seven->reduction);
+        self::assertSame('46.60', $seven->reduction);
 
         // Huge dependents must not overflow to float
         $manyDeps = Payroll::calculateIrpf(new IrpfInput(

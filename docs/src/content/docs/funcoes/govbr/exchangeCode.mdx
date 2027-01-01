@@ -1,0 +1,51 @@
+---
+title: "govbr.exchangeCode"
+description: "Troca o código de um login gov.br pelo ID token, confere o token e devolve quem entrou."
+---
+
+import WrittenExamples from "../../../../components/WrittenExamples.astro";
+
+Troca o código que voltou do login gov.br pelo ID token, confere o token e devolve quem entrou. Usa a rede.
+
+:::caution[Só para órgãos públicos]
+O gov.br só dá credencial de produção para um domínio oficial de governo. Uma empresa privada não pode usar o Login Único.
+:::
+
+A função está no pacote `apis`, nas dez linguagens. Ela sai depois da versão 1.2.0. Testamos só com um servidor falso, nunca com o gov.br. Esta página não tem uma caixa para testar: o segredo do cliente não deve ser colado em um site.
+
+## Exemplo
+
+<WrittenExamples domain="govbr.exchangeCode" />
+
+`code` e `state` vêm no endereço para onde o gov.br devolve o usuário. `expectedState`, `expectedNonce` e `codeVerifier` são os que o seu programa guardou na sessão do usuário quando chamou [`govbr.authorizationUrl`](/funcoes/govbr/authorizationurl/). Leia o segredo do cliente de um lugar seguro, nunca do código.
+
+## Resultado
+
+| Campo | O que é |
+|---|---|
+| `sub` | o CPF |
+| `issuer` | o emissor do token |
+| `expiresAt` | quando o token vence, em segundos desde 1970 |
+| `name`, `email`, `emailVerified` | os dados da pessoa, ou nulo |
+| `amr` | como a pessoa entrou, ou nulo |
+| `level` | o nível da conta, como `gold`, ou nulo |
+
+## O que ela confere
+
+- `state` é o da sessão, antes de qualquer pedido.
+- O token tem uma assinatura RS256 boa, feita com uma chave do gov.br.
+- O token é para o seu cliente e para este login, e não venceu.
+
+## Erros
+
+| Tipo | Quando |
+|---|---|
+| `invalid_argument` | falta um campo, ou ele está malformado |
+| `invalid_input` | `state` não é o da sessão, ou o gov.br recusou o código |
+| `auth` | o gov.br recusou o id ou o segredo do cliente |
+| `upstream` | o token ou a resposta é ruim: não deixe a pessoa entrar |
+| `rate_limited`, `network`, `timeout` | o pedido não funcionou |
+
+Um código só funciona uma vez, então nada é tentado de novo. Depois de um erro, comece um login novo.
+
+Para testar sem credencial, rode [`brasili govbr-server`](/funcoes/govbr/authorizationurl/#teste-sem-credencial). As regras completas estão na [especificação](https://github.com/brasil-interface/brasil-interface/blob/main/spec/domains/govbr/rules.pt-br.md).

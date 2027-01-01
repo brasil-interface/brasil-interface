@@ -1,0 +1,51 @@
+---
+title: "govbr.exchangeCode"
+description: "Cambia el código de un inicio de sesión gov.br por el ID token, lo revisa y devuelve quién entró."
+---
+
+import WrittenExamples from "../../../../../components/WrittenExamples.astro";
+
+Cambia el código que volvió del inicio de sesión gov.br por el ID token, revisa el token y devuelve quién entró. Usa la red.
+
+:::caution[Solo para organismos públicos]
+gov.br solo da una credencial de producción para un dominio oficial del gobierno. Una empresa privada no puede usar Login Único.
+:::
+
+La función está en el paquete `apis`, en los diez lenguajes. Sale después de la versión 1.2.0. La probamos solo con un servidor falso, nunca con gov.br. Esta página no tiene una caja para probarla: el secreto del cliente no se debe pegar en un sitio web.
+
+## Ejemplo
+
+<WrittenExamples domain="govbr.exchangeCode" />
+
+`code` y `state` vienen en la dirección adonde gov.br devuelve al usuario. `expectedState`, `expectedNonce` y `codeVerifier` son los que tu programa guardó en la sesión del usuario cuando llamó a [`govbr.authorizationUrl`](/es/funciones/govbr/authorizationurl/). Lee el secreto del cliente de un lugar seguro, nunca del código.
+
+## Resultado
+
+| Campo | Qué es |
+|---|---|
+| `sub` | el CPF |
+| `issuer` | el emisor del token |
+| `expiresAt` | cuándo vence el token, en segundos desde 1970 |
+| `name`, `email`, `emailVerified` | los datos de la persona, o nulo |
+| `amr` | cómo entró la persona, o nulo |
+| `level` | el nivel de la cuenta, como `gold`, o nulo |
+
+## Qué revisa
+
+- `state` es el de la sesión, antes de cualquier pedido.
+- El token tiene una firma RS256 buena, hecha con una clave de gov.br.
+- El token es para tu cliente y para este inicio de sesión, y no venció.
+
+## Errores
+
+| Tipo | Cuándo |
+|---|---|
+| `invalid_argument` | falta un campo, o está mal escrito |
+| `invalid_input` | `state` no es el de la sesión, o gov.br rechazó el código |
+| `auth` | gov.br rechazó el id o el secreto del cliente |
+| `upstream` | el token o la respuesta es mala: no dejes entrar a la persona |
+| `rate_limited`, `network`, `timeout` | el pedido no funcionó |
+
+Un código solo funciona una vez, así que nada se intenta de nuevo. Después de un error, empieza un inicio de sesión nuevo.
+
+Para probar sin credencial, ejecuta [`brasili govbr-server`](/es/funciones/govbr/authorizationurl/#prueba-sin-credencial). Las reglas completas están en la [especificación](https://github.com/brasil-interface/brasil-interface/blob/main/spec/domains/govbr/rules.en.md).

@@ -92,7 +92,7 @@ class GovbrTest < Minitest::Test
     Net::HTTP.define_singleton_method(:start) { |*args, **opts, &block| given << opts and original.call(*args, **opts, &block) }
     exchange
 
-    assert_equal [{use_ssl: false, **BrasilInterface::Apis::Http::CHECKED}] * 2, given
+    assert_equal [{use_ssl: false, **BrasilInterface::Apis::Http::CHECKED}] * 2, given.map { |opts| opts.reject { |name, _| name.end_with?("_timeout") } }
   ensure
     Net::HTTP.define_singleton_method(:start, original)
   end
@@ -323,7 +323,7 @@ class GovbrTest < Minitest::Test
   end
 
   def test_refuses_a_reply_of_the_wrong_shape
-    ["", "null", "[]", "{}", '{"id_token":1}'].each do |body|
+    ["", "null", "[]", "{}", '{"id_token":1}', '{"id_token":"x","y":"\ud800"}'].each do |body|
       @token_reply = [200, body]
 
       assert_equal [:upstream, "govbr.R5", nil], failure { exchange }, body

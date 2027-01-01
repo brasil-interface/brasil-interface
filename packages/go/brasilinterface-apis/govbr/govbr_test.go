@@ -230,7 +230,9 @@ func TestExchangeCodeMapsTheStatusOfTheTokenAddress(t *testing.T) {
 
 func TestExchangeCodeRefusesATokenReplyOfTheWrongShape(t *testing.T) {
 	t.Parallel()
-	for _, body := range []string{"", "null", "[]", "{}", `{"id_token":1}`} {
+	lone := `{"id_token":"x","y":"\ud800"}`                                                    // DEC-801
+	deep := `{"id_token":"x","y":` + strings.Repeat("[", 100) + strings.Repeat("]", 100) + "}" // DEC-800
+	for _, body := range []string{"", "null", "[]", "{}", `{"id_token":1}`, `{"ID_TOKEN":"x"}`, lone, deep} {
 		f := start(t)
 		f.token.body = body
 		_, err := f.exchange()

@@ -365,10 +365,8 @@ fn compute_irpf(
     let reduction = if gross <= table.reduction_zero_up_to {
         tax_before_reduction.min(table.reduction_max)
     } else if gross <= table.reduction_fade_up_to {
-        let intercept = table.reduction_intercept * table.reduction_slope_den;
-        let slope = gross * table.reduction_slope_num;
-        let raw = div_half_up((intercept - slope).max(0), table.reduction_slope_den);
-        tax_before_reduction.min(raw)
+        let slope = div_half_up(gross * table.reduction_slope_num, table.reduction_slope_den);
+        tax_before_reduction.min(table.reduction_intercept - slope)
     } else {
         0
     };

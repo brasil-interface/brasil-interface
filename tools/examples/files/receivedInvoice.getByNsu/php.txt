@@ -1,0 +1,9 @@
+use BrasilInterface\Apis\ReceivedInvoice;
+use BrasilInterface\Apis\ReceivedInvoiceGetByNsuRequest;
+
+ReceivedInvoice::getByNsu(new ReceivedInvoiceGetByNsuRequest(
+    certificatePem: 'the text of cert.pem',
+    privateKeyPem: 'the text of key.pem',
+    taxId: '12ABC34501DE35',
+    nsu: '000000000000051',
+));

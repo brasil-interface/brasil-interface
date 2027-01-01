@@ -139,6 +139,14 @@ async function runCore(domain: string, op: string, i: RunInput): Promise<unknown
       return cnpj.getInfo(i.value);
     case 'phone.isValid':
       return phone.isValid(i.value);
+    case 'phone.isValidLandline':
+      return phone.isValidLandline(i.value);
+    case 'phone.isValidMobile':
+      return phone.isValidMobile(i.value);
+    case 'phone.isValidService':
+      return phone.isValidService(i.value);
+    case 'phone.parse':
+      return phone.parse(i.value);
     case 'phone.format':
       return phone.format(i.value);
     case 'phone.generate':
@@ -320,6 +328,10 @@ async function runCore(domain: string, op: string, i: RunInput): Promise<unknown
       return cfop.parse(i.value);
     case 'cfop.get':
       return cfop.get(i.value);
+    case 'cest.isValid':
+      return cest.isValid(i.value);
+    case 'cest.get':
+      return cest.get(i.value);
     case 'cest.format':
       return cest.format(i.value);
     case 'cest.parse':
@@ -344,6 +356,8 @@ async function runCore(domain: string, op: string, i: RunInput): Promise<unknown
       return licensePlate.isValid(i.value);
     case 'licensePlate.format':
       return licensePlate.format(i.value);
+    case 'licensePlate.parse':
+      return licensePlate.parse(i.value);
     case 'licensePlate.generate':
       return licensePlate.generate({ formatted: i.formatted });
     case 'licensePlate.getFormat':
@@ -356,6 +370,8 @@ async function runCore(domain: string, op: string, i: RunInput): Promise<unknown
       return state.getNameByCode(i.value);
     case 'state.getCodeByName':
       return state.getCodeByName(i.value);
+    case 'state.getCapital':
+      return state.getCapital(i.value);
     case 'state.getTimezone':
       return state.getTimezone(i.value);
     case 'state.list':

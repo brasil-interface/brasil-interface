@@ -307,6 +307,62 @@
    "tags": []
   },
   {
+   "id": "siconfi.getRgf.0005",
+   "fn": "siconfi.getRgf",
+   "args": [
+    {
+     "year": 2024,
+     "period": 1,
+     "entityCode": 3550308,
+     "power": null
+    }
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "siconfi.R5"
+    }
+   },
+   "rules": [
+    "siconfi.R5"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-NORM-1"
+   },
+   "fixture": "sem-requisicao",
+   "tags": []
+  },
+  {
+   "id": "siconfi.getRgf.0006",
+   "fn": "siconfi.getRgf",
+   "args": [
+    {
+     "year": 2024,
+     "period": 1,
+     "entityCode": 3550308,
+     "power": 1
+    }
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "siconfi.R5"
+    }
+   },
+   "rules": [
+    "siconfi.R5"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-NORM-1"
+   },
+   "fixture": "sem-requisicao",
+   "tags": []
+  },
+  {
    "id": "siconfi.getRreo.0001",
    "fn": "siconfi.getRreo",
    "args": [

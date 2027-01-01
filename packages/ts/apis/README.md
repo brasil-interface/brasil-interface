@@ -25,6 +25,8 @@ chmod 600 key.pem                                                    # also when
 
 For an old file (OpenSSL 3 says that RC2 or the algorithm is unsupported), add `-legacy` after `pkcs12`. **`key.pem` is a secret and is not encrypted:** keep it readable only by the user that runs your program (`chmod 600 key.pem`) or in a secret store, and never commit it to a repository.
 
-Besides that entry, only the gov.br login (`govbr.exchangeCode`) needs Node.js modules. They load at the first login, and where they do not exist the login fails with the kind `network` and sends nothing. The other clients load no Node.js module, but read a reply with the global `Buffer`: a runtime with none needs a polyfill.
+Besides that entry, only the gov.br login (`govbr.exchangeCode`) needs Node.js modules. They load at the first login, and where they do not exist the login fails with the kind `network` and sends nothing. The other clients load no Node.js module.
 
 `govbr` does not send its requests with `fetch`, so a proxy from `setGlobalDispatcher` or `NODE_USE_ENV_PROXY` is not used in the login, and `NODE_TLS_REJECT_UNAUTHORIZED=0` does not turn off its check of the server; an authority from `NODE_EXTRA_CA_CERTS` is still trusted.
+
+On Node 22 and 24, `fetch` gives up on a connection that hangs after about 10 seconds, however long `timeout` is. With `timeout: 30_000`, a call to a server that never completes the connection failed with the kind `network` after 34 seconds and three tries. On Node 26 this still holds for the TCP connection, while a TLS handshake that hangs follows `timeout`. A server that connects and is slow to answer has the whole `timeout`, up to the 5 minutes that `fetch` itself waits for a reply on these versions.

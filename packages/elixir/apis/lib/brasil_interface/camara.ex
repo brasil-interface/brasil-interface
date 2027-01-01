@@ -26,7 +26,7 @@ defmodule BrasilInterface.Camara do
     with {:ok, client} <- Http.client(fun, @base_url, opts),
          {:ok, code} <- Text.uf(fun, uf),
          path = "/api/v2/deputados?siglaUf=#{code}&itens=100&ordem=ASC&ordenarPor=nome",
-         {:ok, body} <- Http.get_json(client, path, nil, :signed, "camara.R8") do
+         {:ok, body} <- Http.get_json(client, path, nil, true, "camara.R8") do
       Http.shaped(fun, fn -> Shape.list(dados(fun, body), fun, &DeputySummary.read(fun, &1)) end)
     end
   end
@@ -69,7 +69,7 @@ defmodule BrasilInterface.Camara do
          {:ok, valid_page} <- check_page(fun, page),
          path =
            "/api/v2/proposicoes?siglaTipo=#{kind}&ano=#{valid_year}&pagina=#{valid_page}&itens=100&ordem=ASC&ordenarPor=id",
-         {:ok, body} <- Http.get_json(client, path, nil, :signed, "camara.R8") do
+         {:ok, body} <- Http.get_json(client, path, nil, true, "camara.R8") do
       Http.shaped(fun, fn -> BillPage.read(fun, body) end)
     end
   end
@@ -105,7 +105,7 @@ defmodule BrasilInterface.Camara do
   defp read_one(_fun, %{status: 404}, _reader), do: {:ok, nil}
 
   defp read_one(fun, reply, reader) do
-    Http.shaped(fun, fn -> reader.(fun, dados(fun, Http.json(reply.text, :signed))) end)
+    Http.shaped(fun, fn -> reader.(fun, dados(fun, Http.json(reply.text, true))) end)
   end
 
   defp check_page(fun, value) when is_integer(value) do
