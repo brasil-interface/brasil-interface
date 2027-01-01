@@ -2,7 +2,7 @@
 defmodule BrasilInterface.Cest do
   @moduledoc """
   CEST, the tax substitution code: 7 digits, shown as `SS.III.SS`, with its items in force (cest.R1
-  to cest.R9). `valid?/1` and `get/1` answer for the table of 22/12/2026. `format/1` and `parse/1`
+  to cest.R9). `valid?/1` and `get/1` answer for the table of 01/01/2027. `format/1` and `parse/1`
   check the shape only.
   """
 
@@ -40,7 +40,7 @@ defmodule BrasilInterface.Cest do
                   String.replace(cest, ".", "")
                 end)
 
-  @doc "Whether `value` is an item in force in the table of 22/12/2026 (cest.R1 to cest.R5). A bad value gives `false`."
+  @doc "Whether `value` is an item in force in the table of 01/01/2027 (cest.R1 to cest.R5). A bad value gives `false`."
   @spec valid?(String.t()) :: boolean()
   def valid?(value), do: get(value) != nil
 

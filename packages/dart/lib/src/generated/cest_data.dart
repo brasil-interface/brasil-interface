@@ -2297,84 +2297,28 @@ const List<(String, String, String, List<String>, String)> cestCest = [
     'XIV',
     '1.0',
     ['3003', '3004'],
-    'Medicamentos de referência - positiva, exceto para uso veterinário',
-  ),
-  (
-    '13.001.01',
-    'XIV',
-    '1.1',
-    ['3003', '3004'],
-    'Medicamentos de referência - negativa, exceto para uso veterinário',
-  ),
-  (
-    '13.001.02',
-    'XIV',
-    '1.2',
-    ['3003', '3004'],
-    'Medicamentos de referência - neutra, exceto para uso veterinário',
+    'Medicamentos de referência, exceto para uso veterinário',
   ),
   (
     '13.002.00',
     'XIV',
     '2.0',
     ['3003', '3004'],
-    'Medicamentos genérico - positiva, exceto para uso veterinário',
-  ),
-  (
-    '13.002.01',
-    'XIV',
-    '2.1',
-    ['3003', '3004'],
-    'Medicamentos genérico - negativa, exceto para uso veterinário',
-  ),
-  (
-    '13.002.02',
-    'XIV',
-    '2.2',
-    ['3003', '3004'],
-    'Medicamentos genérico - neutra, exceto para uso veterinário',
+    'Medicamentos genérico, exceto para uso veterinário',
   ),
   (
     '13.003.00',
     'XIV',
     '3.0',
     ['3003', '3004'],
-    'Medicamentos similar - positiva, exceto para uso veterinário',
-  ),
-  (
-    '13.003.01',
-    'XIV',
-    '3.1',
-    ['3003', '3004'],
-    'Medicamentos similar - negativa, exceto para uso veterinário',
-  ),
-  (
-    '13.003.02',
-    'XIV',
-    '3.2',
-    ['3003', '3004'],
-    'Medicamentos similar - neutra, exceto para uso veterinário',
+    'Medicamentos similar, exceto para uso veterinário',
   ),
   (
     '13.004.00',
     'XIV',
     '4.0',
     ['3003', '3004'],
-    'Outros tipos de medicamentos - positiva, exceto para uso veterinário',
-  ),
-  (
-    '13.004.01',
-    'XIV',
-    '4.1',
-    ['3003', '3004'],
-    'Outros tipos de medicamentos - negativa, exceto para uso veterinário',
-  ),
-  (
-    '13.004.02',
-    'XIV',
-    '4.2',
-    ['3003', '3004'],
-    'Outros tipos de medicamentos - neutra, exceto para uso veterinário',
+    'Outros tipos de medicamentos, exceto para uso veterinário',
   ),
   (
     '13.005.00',
@@ -2382,17 +2326,7 @@ const List<(String, String, String, List<String>, String)> cestCest = [
     '5.0',
     ['3006.60.00'],
     'Preparações químicas contraceptivas de referência, à base de '
-        'hormônios, de outros produtos da posição 29.37 ou de espermicidas - '
-        'positiva.',
-  ),
-  (
-    '13.005.01',
-    'XIV',
-    '5.1',
-    ['3006.60.00'],
-    'Preparações químicas contraceptivas de referência, à base de '
-        'hormônios, de outros produtos da posição 29.37 ou de espermicidas - '
-        'negativa.',
+        'hormônios, de outros produtos da posição 29.37 ou de espermicidas',
   ),
   (
     '13.005.02',
@@ -2400,15 +2334,7 @@ const List<(String, String, String, List<String>, String)> cestCest = [
     '5.2',
     ['3006.60.00'],
     'Preparações químicas contraceptivas genérico, à base de hormônios, '
-        'de outros produtos da posição 29.37 ou de espermicidas – positiva.',
-  ),
-  (
-    '13.005.03',
-    'XIV',
-    '5.3',
-    ['3006.60.00'],
-    'Preparações químicas contraceptivas genérico, à base de hormônios, '
-        'de outros produtos da posição 29.37 ou de espermicidas – negativa.',
+        'de outros produtos da posição 29.37 ou de espermicidas',
   ),
   (
     '13.005.04',
@@ -2416,15 +2342,7 @@ const List<(String, String, String, List<String>, String)> cestCest = [
     '5.4',
     ['3006.60.00'],
     'Preparações químicas contraceptivas similar, à base de hormônios, de '
-        'outros produtos da posição 29.37 ou de espermicidas – positiva.',
-  ),
-  (
-    '13.005.05',
-    'XIV',
-    '5.5',
-    ['3006.60.00'],
-    'Preparações químicas contraceptivas similar, à base de hormônios, de '
-        'outros produtos da posição 29.37 ou de espermicidas – negativa.',
+        'outros produtos da posição 29.37 ou de espermicidas',
   ),
   (
     '13.006.00',
@@ -2434,7 +2352,7 @@ const List<(String, String, String, List<String>, String)> cestCest = [
     'Provitaminas e vitaminas, naturais ou reproduzidas por síntese '
         '(incluídos os concentrados naturais), bem como os seus derivados '
         'utilizados principalmente como vitaminas, misturados ou não entre '
-        'si, mesmo em quaisquer soluções - neutra',
+        'si, mesmo em quaisquer soluções',
   ),
   (
     '13.007.00',
@@ -2443,16 +2361,7 @@ const List<(String, String, String, List<String>, String)> cestCest = [
     ['3006.30'],
     'Preparações opacificantes (contrastantes) para exames radiográficos '
         'e reagentes de diagnóstico concebidos para serem administrados ao '
-        'paciente - positiva',
-  ),
-  (
-    '13.007.01',
-    'XIV',
-    '7.1',
-    ['3006.30'],
-    'Preparações opacificantes (contrastantes) para exames radiográficos '
-        'e reagentes de diagnóstico concebidos para serem administrados ao '
-        'paciente - negativa',
+        'paciente',
   ),
   (
     '13.008.00',
@@ -2461,30 +2370,14 @@ const List<(String, String, String, List<String>, String)> cestCest = [
     ['3002'],
     'Antissoro, outras frações do sangue, produtos imunológicos '
         'modificados, mesmo obtidos por via biotecnológica, exceto para uso '
-        'veterinário - positiva',
-  ),
-  (
-    '13.008.01',
-    'XIV',
-    '8.1',
-    ['3002'],
-    'Antissoro, outras frações do sangue, produtos imunológicos '
-        'modificados, mesmo obtidos por via biotecnológica, exceto para uso '
-        'veterinário - negativa',
+        'veterinário',
   ),
   (
     '13.009.00',
     'XIV',
     '9.0',
     ['3002'],
-    'Vacinas e produtos semelhantes, exceto para uso veterinário - positiva;',
-  ),
-  (
-    '13.009.01',
-    'XIV',
-    '9.1',
-    ['3002'],
-    'Vacinas e produtos semelhantes, exceto para uso veterinário - negativa;',
+    'Vacinas e produtos semelhantes, exceto para uso veterinário',
   ),
   (
     '13.010.00',
@@ -2492,17 +2385,7 @@ const List<(String, String, String, List<String>, String)> cestCest = [
     '10.0',
     ['3005.10.10'],
     'Curativos (pensos) adesivos e outros artigos com uma camada adesiva, '
-        'impregnados ou recobertos de substâncias farmacêuticas - Lista '
-        'Positiva',
-  ),
-  (
-    '13.010.01',
-    'XIV',
-    '10.1',
-    ['3005.10.10'],
-    'Curativos (pensos) adesivos e outros artigos com uma camada adesiva, '
-        'impregnados ou recobertos de substâncias farmacêuticas - Lista '
-        'Negativa',
+        'impregnados ou recobertos de substâncias farmacêuticas',
   ),
   (
     '13.011.00',
@@ -2512,30 +2395,24 @@ const List<(String, String, String, List<String>, String)> cestCest = [
     'Algodão, atadura, esparadrapo, gazes, pensos, sinapismos, e outros, '
         'acondicionados para venda a retalho para usos medicinais, cirúrgicos '
         'ou dentários, não impregnados ou recobertos de substâncias '
-        'farmacêuticas - Lista Neutra',
+        'farmacêuticas',
   ),
   (
     '13.012.00',
     'XIV',
     '12.0',
     ['4015.12.00', '4015.19.00'],
-    'Luvas cirúrgicas e luvas de procedimento - neutra',
+    'Luvas cirúrgicas e luvas de procedimento',
   ),
-  ('13.013.00', 'XIV', '13.0', ['4014.10.00'], 'Preservativo – neutra'),
-  (
-    '13.014.00',
-    'XIV',
-    '14.0',
-    ['9018.31'],
-    'Seringas, mesmo com agulhas - neutra',
-  ),
-  ('13.015.00', 'XIV', '15.0', ['9018.32.1'], 'Agulhas para seringas - neutra'),
+  ('13.013.00', 'XIV', '13.0', ['4014.10.00'], 'Preservativo'),
+  ('13.014.00', 'XIV', '14.0', ['9018.31'], 'Seringas, mesmo com agulhas'),
+  ('13.015.00', 'XIV', '15.0', ['9018.32.1'], 'Agulhas para seringas'),
   (
     '13.016.00',
     'XIV',
     '16.0',
     ['3926.90.90', '9018.90.99'],
-    'Contraceptivos (dispositivos intrauterinos - DIU) - neutra',
+    'Contraceptivos (dispositivos intrauterinos - DIU)',
   ),
   (
     '14.001.00',

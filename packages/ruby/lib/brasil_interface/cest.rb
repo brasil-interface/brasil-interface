@@ -17,7 +17,7 @@ module BrasilInterface
 
     module_function
 
-    # Return whether the value is an item in force in the table of 22/12/2026 (cest.R5). Never raises.
+    # Return whether the value is an item in force in the table of 01/01/2027 (cest.R5). Never raises.
     def valid?(value)
       !get(value).nil?
     end
