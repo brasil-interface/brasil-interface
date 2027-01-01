@@ -18,9 +18,9 @@ void requireCertificates(String fn, String field, String rule, String pem) {
   }
 }
 
-// The reader skips control characters at the end of the first line.
+// The reader skips control and non-ASCII characters after the first line.
 final _encrypted = RegExp(
-  r'-----BEGIN (ENCRYPTED|[A-Z ]*-----[\x00-\x20]+Proc-Type:)',
+  r'-----BEGIN (ENCRYPTED|[A-Z ]*-----[^\x21-\x7e]+Proc-Type:)',
 );
 
 /// Throws `invalid_argument` unless [pem] has a key that is not encrypted
