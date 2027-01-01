@@ -99,6 +99,7 @@ export interface DomainData {
   package: 'core' | 'apis';
   title: LocalizedText;
   summary: LocalizedText;
+  types: Record<string, Record<string, string>>;
   proofFile: string | null;
   proofUrl: string | null;
   behaviourUrl: string;

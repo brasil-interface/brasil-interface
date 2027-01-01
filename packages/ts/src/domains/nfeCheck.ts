@@ -1,5 +1,6 @@
 import { BrasilInterfaceError, badArgument } from "../errors.js";
 import { trim } from "../normalise.js";
+import { isRecord, rejectUndeclared } from "../options.js";
 import * as cfop from "./cfop.js";
 import * as cnpj from "./cnpj.js";
 import * as cpf from "./cpf.js";
@@ -65,10 +66,31 @@ export function expectedTotal(
   return productsTotalCents - discountCents - icmsDesonCents + additionsCents;
 }
 
-function checkRecord(fn: string, rule: string, fields: unknown): void {
-  if (fields === null || typeof fields !== "object" || Array.isArray(fields)) {
+const CHECK_FIELDS = [
+  "accessKey",
+  "issuerCnpj",
+  "recipientDocument",
+  "productsTotalCents",
+  "discountCents",
+  "icmsDesonCents",
+  "additionsCents",
+  "invoiceTotalCents",
+];
+
+const ITEM_FIELDS = [
+  "ncmCode",
+  "cfopCode",
+  "taxSituation",
+  "quantity",
+  "unitPrice",
+  "itemTotalCents",
+];
+
+function checkRecord(fn: string, rule: string, fields: unknown, declared: readonly string[]): void {
+  if (!isRecord(fields)) {
     throw badArgument(fn, "fields", rule, "fields must be an object");
   }
+  rejectUndeclared(fn, declared, fields);
 }
 
 /**
@@ -77,7 +99,7 @@ function checkRecord(fn: string, rule: string, fields: unknown): void {
  * NT 2013/005 for `vICMSDeson`) or NT 2025.002's `W60` (`vNFTot` with IBS/CBS/IS).
  */
 export function check(fields: NfeCheckInput): string[] {
-  checkRecord("nfeCheck.check", "nfeCheck.R3", fields);
+  checkRecord("nfeCheck.check", "nfeCheck.R3", fields, CHECK_FIELDS);
   const {
     accessKey,
     issuerCnpj,
@@ -161,7 +183,7 @@ function roundHalfEvenDiv(numerator: bigint, denom: bigint): bigint {
  * Checks NCM, CFOP, CST/CSOSN, and item total (`qCom * vUnCom` vs `vProd` with R$ 0.01 tolerance per MOC 7.0 I11-10) of one NF-e item (`nfeCheck.R4`).
  */
 export function checkItem(fields: NfeCheckItemInput): string[] {
-  checkRecord("nfeCheck.checkItem", "nfeCheck.R4", fields);
+  checkRecord("nfeCheck.checkItem", "nfeCheck.R4", fields, ITEM_FIELDS);
   const { ncmCode, cfopCode, taxSituation, quantity, unitPrice, itemTotalCents } = fields;
   const issues: string[] = [];
   if (!ncm.isValid(ncmCode)) {

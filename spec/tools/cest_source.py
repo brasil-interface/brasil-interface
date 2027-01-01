@@ -104,6 +104,8 @@ class State:
     note_after_row: bool = False
     last_item: str = ""
     block: Note | None = None  # the note of the superseded rows being read
+    above: Note | None = None  # a note outside any table, until the next annex title or table
+    annex_note: Note | None = None  # the note printed above the title of this annex, for the whole annex
 
 
 class _Parser(HTMLParser):
@@ -130,6 +132,8 @@ class _Parser(HTMLParser):
         elif tag == "p":
             self._para = []
             self._para_cls = dict(attrs).get("class") or ""
+        elif tag == "br" and self._para is not None:
+            self._para.append(" ")
 
     def handle_endtag(self, tag: str) -> None:
         """Close what was opened."""
@@ -227,11 +231,15 @@ def read_source(raw: str, as_of: date) -> Reading:
             _scan(event.text, state.annex, reading)
             if heading := ANNEX_RE.match(event.text):
                 state.annex, state.erratum, state.pending, state.block = heading.group(1), "", [], None
+                state.annex_note, state.above = state.above, None
+            elif NOTE_START_RE.match(event.text):
+                state.above = classify_note(event.text)
             elif event.text in ("onde se lê:", "leia-se:"):
                 state.erratum = event.text[:-1]
         else:
             for cell in event:
                 _scan(cell.text, state.annex, reading)
+            state.above = None
             _table_row(event, state, reading, as_of)
     _check(reading)
     return reading
@@ -312,7 +320,8 @@ def _pick_note(item: str, *, superseded: bool, state: State, reading: Reading) -
 
     A note that names items applies to those rows. A note with no item (for example "Redação original,
     efeitos até ...") covers the next row, whatever its colour, because the colour is not reliable. The
-    superseded rows that follow it in a block share its note.
+    superseded rows that follow it in a block share its note. A row with no note of its own takes the note
+    printed above the title of its annex, when there is one.
     """
     key = canon_item(item)
     matched = [n for n in state.pending if key in n.items]
@@ -331,6 +340,8 @@ def _pick_note(item: str, *, superseded: bool, state: State, reading: Reading) -
     elif loose:  # a note with no item covers the next row
         note = loose[-1]
         state.pending = [n for n in state.pending if n is not note]
+    elif state.annex_note:
+        note = state.annex_note
     else:  # a superseded row after a superseded row is part of the same block of prior text
         note = state.block if superseded else None
     if not matched:  # an item note is spent at the first row it does not name

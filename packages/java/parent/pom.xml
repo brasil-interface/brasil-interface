@@ -7,7 +7,7 @@
   <!-- The build rules of the core and apis modules. A module may not weaken any of them. -->
   <groupId>br.com.brasil-interface</groupId>
   <artifactId>parent</artifactId>
-  <version>1.1.0</version>
+  <version>1.2.0</version>
   <packaging>pom</packaging>
   <name>brasil-interface (Java) build rules</name>
   <description>Parent pom of the brasil-interface Java packages: the shared build rules.</description>

@@ -17,8 +17,8 @@ all-features = true
 rustdoc-args = ["--generate-link-to-definition"]
 
 [dependencies]
-brasil_interface = { path = "../core", version = "1.1.0" }
-brasil_interface_apis = { path = "../apis", version = "1.1.0" }
+brasil_interface = { path = "../core", version = "1.2.0" }
+brasil_interface_apis = { path = "../apis", version = "1.2.0" }
 clap = "4.6.10"
 rmcp = { version = "3.16.0", features = ["server", "transport-io"] }
 serde = "1"

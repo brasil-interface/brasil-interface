@@ -37,10 +37,16 @@ const WS = "\\t-\\r \\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u
 // The lookbehind starts a trailing run at its first space only. Without it a long run inside the text takes quadratic time.
 const TRIM = new RegExp(`^[${WS}]+|(?<![${WS}])[${WS}]+$`, "gu");
 const SPACES = new RegExp(`[${WS}]+`, "gu");
+const NOT_SPACE = new RegExp(`[^${WS}]`, "u");
 
 /** `s` without the C-NORM-2 spaces at its ends. */
 export function trim(s: string): string {
   return s.replace(TRIM, "");
+}
+
+/** Whether `s` is empty or only C-NORM-2 spaces. For a whole file: it stops at the first other character. */
+export function isBlank(s: string): boolean {
+  return !NOT_SPACE.test(s);
 }
 
 /** `trim`, then each run of spaces becomes one U+0020. */

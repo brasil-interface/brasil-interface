@@ -16,8 +16,8 @@ See the full list of commands in the [CLI Reference](/en/cli/reference/).
 | macOS, Linux | `brew install brasil-interface/tap/brasili` |
 | any with Node 18+ | `npm install -g @brasil-interface/brasili` |
 | Windows | `winget install BrasilInterface.Brasili` |
-| Debian, Ubuntu | `sudo apt install ./brasili_1.1.0-1_amd64.deb` |
-| Fedora, RHEL | `sudo dnf install ./brasili-1.1.0-1.x86_64.rpm` |
+| Debian, Ubuntu | `sudo apt install ./brasili_1.2.0-1_amd64.deb` |
+| Fedora, RHEL | `sudo dnf install ./brasili-1.2.0-1.x86_64.rpm` |
 | with Rust | `cargo install brasili` |
 | with Nix | `nix profile install github:brasil-interface/brasil-interface#brasili` |
 
@@ -26,18 +26,18 @@ A new version reaches WinGet a few days after the other channels, because Micros
 The scripts install without `sudo`, to `~/.local/bin` (Linux and macOS) or `%LOCALAPPDATA%\Programs\brasili` (Windows), and only if the file matches the version's `SHA256SUMS`. Set `BRASILI_INSTALL_DIR` for another folder. To pin a version:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/brasil-interface/brasil-interface/main/release/cli/install.sh | sh -s -- 1.1.0
+curl -fsSL https://raw.githubusercontent.com/brasil-interface/brasil-interface/main/release/cli/install.sh | sh -s -- 1.2.0
 ```
 
 ```powershell
-$env:BRASILI_VERSION = '1.1.0'; irm https://raw.githubusercontent.com/brasil-interface/brasil-interface/main/release/cli/install.ps1 | iex
+$env:BRASILI_VERSION = '1.2.0'; irm https://raw.githubusercontent.com/brasil-interface/brasil-interface/main/release/cli/install.ps1 | iex
 ```
 
 With Nix (flakes must be on: `experimental-features = nix-command flakes`), `nix run` runs it without installing and `nix profile install` installs it. Both build the CLI from source, which takes a few minutes the first time. With no version they use the `main` branch, which can be ahead of the last release; to pin a version, use its tag:
 
 ```sh
 nix run github:brasil-interface/brasil-interface#brasili -- cpf is-valid 172.868.097-25
-nix profile install "github:brasil-interface/brasil-interface/rust-cli-v1.1.0#brasili"
+nix profile install "github:brasil-interface/brasil-interface/rust-cli-v1.2.0#brasili"
 ```
 
 The Linux binaries (x86_64 and arm64) are static and run on any distribution. The `.deb` and `.rpm` files, for amd64 and arm64, are on the [releases page](https://github.com/brasil-interface/brasil-interface/releases). To check that a file came from our CI:

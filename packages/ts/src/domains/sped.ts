@@ -1,4 +1,5 @@
 import { BrasilInterfaceError } from "../errors.js";
+import { isBlank } from "../normalise.js";
 
 /** One structural issue found in an unsigned SPED EFD-ICMS/IPI file. */
 export interface SpedIssue {
@@ -43,7 +44,7 @@ function parseDdmmyyyy(s: string): number | null {
 /** Checks the envelope structure and line/register counts of an unsigned pipe-delimited SPED EFD-ICMS/IPI file (before digital signing). */
 export function checkStructure(value: string): SpedCheckResult {
   const fn = "sped.checkStructure";
-  if (typeof value !== "string" || value.trim().length === 0) {
+  if (typeof value !== "string" || isBlank(value)) {
     throw new BrasilInterfaceError(
       "invalid_input",
       fn,
