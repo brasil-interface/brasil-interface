@@ -194,10 +194,10 @@ describe("exchangeCode", () => {
       level: "gold",
     });
     expect(requests.map(({ url }) => url)).toEqual(["POST /token", "GET /jwk"]);
-    expect(requests[0]?.headers.authorization).toBe(
+    expect(requests[0]?.headers["authorization"]).toBe(
       `Basic ${Buffer.from(`${CLIENT}:invented-secret`).toString("base64")}`,
     );
-    expect(requests[1]?.headers.authorization).toBeUndefined();
+    expect(requests[1]?.headers["authorization"]).toBeUndefined();
     expect(Object.fromEntries(new URLSearchParams(requests[0]?.body))).toEqual({
       grant_type: "authorization_code",
       code: "invented-code",
