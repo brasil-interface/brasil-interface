@@ -388,10 +388,8 @@ void main() {
 
     // With the exponent 1, the padded hash is its own signature.
     test('refuses an RSA key whose exponent is 1', () async {
-      final input = signed(
-        claims(server.issuer),
-        key,
-      ).split('.').take(2).join('.');
+      final good = signed(claims(server.issuer), key);
+      final input = good.substring(0, good.lastIndexOf('.'));
       server
         ..give('$input.${paddedHash(input)}')
         ..jwk = answer(
