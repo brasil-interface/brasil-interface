@@ -162,4 +162,12 @@ final class RespondTest extends TestCase
             self::assertSame('bcbSgs.R1', $error['rule']);
         }
     }
+
+    public function testTwoArgumentsThatAreNotTextRefuseTheRequest(): void
+    {
+        self::assertSame(
+            ['refused' => 'not representable: city is not a string in PHP'],
+            Respond::line('{"fn":"cep.getInfoByAddress","args":["SP",1,2]}'),
+        );
+    }
 }

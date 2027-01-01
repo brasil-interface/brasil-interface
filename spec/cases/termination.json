@@ -1995,6 +1995,41 @@
     "kind": "derived",
     "rule": "termination.R1"
    }
+  },
+  {
+   "id": "termination.calculate.0060",
+   "fn": "termination.calculate",
+   "args": [
+    {
+     "grossSalary": "10000000000.00",
+     "admissionDate": "2020-01-01",
+     "terminationDate": "2026-07-20",
+     "terminationType": "resignation",
+     "noticeMode": "worked",
+     "expiredVacationPeriods": 1
+    }
+   ],
+   "expect": {
+    "returns": {
+     "salaryBalance": "6666666666.67",
+     "noticeDays": 30,
+     "noticePay": "0.00",
+     "thirteenthProportional": "5833333333.33",
+     "proportionalVacation": "5833333333.33",
+     "proportionalVacationThird": "1944444444.44",
+     "expiredVacation": "10000000000.00",
+     "expiredVacationThird": "3333333333.33",
+     "totalGross": "33611111111.10",
+     "fgtsFine": "0.00"
+    }
+   },
+   "rules": [
+    "termination.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "termination.R6"
+   }
   }
  ]
 }
