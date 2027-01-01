@@ -488,6 +488,94 @@
      }
     }
    }
+  ],
+  "getDca-x004": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/dca?an_exercicio=2023&id_ente=9999999"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "items": [],
+      "hasMore": false,
+      "limit": 5000,
+      "offset": 0,
+      "count": 2,
+      "links": []
+     }
+    }
+   }
+  ],
+  "getDca-x007": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/dca?an_exercicio=1&id_ente=3550308"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "items": [],
+      "hasMore": false,
+      "limit": 5000,
+      "offset": 0,
+      "count": 2,
+      "links": []
+     }
+    }
+   }
+  ],
+  "getDca-x008": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/dca?an_exercicio=9999&id_ente=3550308"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "items": [],
+      "hasMore": false,
+      "limit": 5000,
+      "offset": 0,
+      "count": 2,
+      "links": []
+     }
+    }
+   }
+  ],
+  "getRreo-x007": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2024&nr_periodo=6&co_tipo_demonstrativo=RREO&id_ente=3550308"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "items": [],
+      "hasMore": false,
+      "limit": 5000,
+      "offset": 0,
+      "count": 3,
+      "links": []
+     }
+    }
+   }
   ]
  },
  "cases": [
@@ -997,6 +1085,172 @@
    "rules": [
     "siconfi.R6",
     "siconfi.R7"
+   ]
+  },
+  {
+   "id": "siconfi.getDca.x004",
+   "fn": "siconfi.getDca",
+   "args": [
+    {
+     "year": 2023,
+     "entityCode": 9999999
+    }
+   ],
+   "fixture": "getDca-x004",
+   "expect": {
+    "returns": []
+   },
+   "rules": [
+    "siconfi.R1",
+    "siconfi.R2",
+    "siconfi.R6",
+    "siconfi.R8"
+   ]
+  },
+  {
+   "id": "siconfi.getDca.x005",
+   "fn": "siconfi.getDca",
+   "args": [
+    {
+     "year": 2023,
+     "entityCode": 10000000
+    }
+   ],
+   "fixture": "sem-requisicao",
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "siconfi.R6",
+     "field": "entityCode"
+    }
+   },
+   "rules": [
+    "siconfi.R6"
+   ]
+  },
+  {
+   "id": "siconfi.getDca.x006",
+   "fn": "siconfi.getDca",
+   "args": [
+    {
+     "year": 0,
+     "entityCode": 3550308
+    }
+   ],
+   "fixture": "sem-requisicao",
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "siconfi.R6",
+     "field": "year"
+    }
+   },
+   "rules": [
+    "siconfi.R6"
+   ]
+  },
+  {
+   "id": "siconfi.getDca.x007",
+   "fn": "siconfi.getDca",
+   "args": [
+    {
+     "year": 1,
+     "entityCode": 3550308
+    }
+   ],
+   "fixture": "getDca-x007",
+   "expect": {
+    "returns": []
+   },
+   "rules": [
+    "siconfi.R1",
+    "siconfi.R2",
+    "siconfi.R6",
+    "siconfi.R8"
+   ]
+  },
+  {
+   "id": "siconfi.getDca.x008",
+   "fn": "siconfi.getDca",
+   "args": [
+    {
+     "year": 9999,
+     "entityCode": 3550308
+    }
+   ],
+   "fixture": "getDca-x008",
+   "expect": {
+    "returns": []
+   },
+   "rules": [
+    "siconfi.R1",
+    "siconfi.R2",
+    "siconfi.R6",
+    "siconfi.R8"
+   ]
+  },
+  {
+   "id": "siconfi.getDca.x009",
+   "fn": "siconfi.getDca",
+   "args": [
+    {
+     "year": 10000,
+     "entityCode": 3550308
+    }
+   ],
+   "fixture": "sem-requisicao",
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "siconfi.R6",
+     "field": "year"
+    }
+   },
+   "rules": [
+    "siconfi.R6"
+   ]
+  },
+  {
+   "id": "siconfi.getRreo.x006",
+   "fn": "siconfi.getRreo",
+   "args": [
+    {
+     "year": 2024,
+     "period": 0,
+     "entityCode": 3550308
+    }
+   ],
+   "fixture": "sem-requisicao",
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "siconfi.R4",
+     "field": "period"
+    }
+   },
+   "rules": [
+    "siconfi.R4"
+   ]
+  },
+  {
+   "id": "siconfi.getRreo.x007",
+   "fn": "siconfi.getRreo",
+   "args": [
+    {
+     "year": 2024,
+     "period": 6,
+     "entityCode": 3550308
+    }
+   ],
+   "fixture": "getRreo-x007",
+   "expect": {
+    "returns": []
+   },
+   "rules": [
+    "siconfi.R1",
+    "siconfi.R2",
+    "siconfi.R4",
+    "siconfi.R8"
    ]
   }
  ]
