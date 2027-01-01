@@ -923,6 +923,66 @@
         "kind": "derived",
         "rule": "nfseKey.R5"
       }
+    },
+    {
+      "id": "nfseKey.parse.0010",
+      "fn": "nfseKey.parse",
+      "args": [
+        "3550308210006000000006A0000000000001260700001A1B22"
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "nfseKey.R5"
+        }
+      },
+      "rules": [
+        "nfseKey.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "nfseKey.R5"
+      }
+    },
+    {
+      "id": "nfseKey.parse.0011",
+      "fn": "nfseKey.parse",
+      "args": [
+        "355030821001600000000600000000000001260700001A1B22"
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "nfseKey.R5"
+        }
+      },
+      "rules": [
+        "nfseKey.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "nfseKey.R5"
+      }
+    },
+    {
+      "id": "nfseKey.parse.0012",
+      "fn": "nfseKey.parse",
+      "args": [
+        "355030823000600000000600000000000001260700001A1B22"
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "nfseKey.R5"
+        }
+      },
+      "rules": [
+        "nfseKey.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "nfseKey.R5"
+      }
     }
   ]
 }

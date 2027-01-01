@@ -488,6 +488,36 @@
         "kind": "derived",
         "rule": "ibsCbs.R1"
       }
+    },
+    {
+      "id": "ibsCbs.calculate.0014",
+      "fn": "ibsCbs.calculate",
+      "args": [
+        {
+          "baseCents": 100000,
+          "cbsRate": 9000,
+          "ibsUfRate": 1000,
+          "ibsMunRate": 0,
+          "reductionRate": 0,
+          "1": "x"
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-1"
+        }
+      },
+      "tags": [
+        "unknown-option"
+      ],
+      "rules": [
+        "ibsCbs.R1"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "ibsCbs.R1"
+      }
     }
   ]
 }
