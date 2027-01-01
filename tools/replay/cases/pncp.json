@@ -904,6 +904,24 @@
       "rules": [
         "pncp.R6"
       ]
+    },
+    {
+      "id": "pncp.getOrgan.x007",
+      "fn": "pncp.getOrgan",
+      "args": [
+        "                                                                                                                                                                                                                                                                                                            47300005000101"
+      ],
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "pncp.R5",
+          "field": "cnpj"
+        }
+      },
+      "rules": [
+        "pncp.R5"
+      ]
     }
   ]
 }

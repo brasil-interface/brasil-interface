@@ -293,6 +293,18 @@ defmodule BrasilInterface.GovbrTest do
       issuer = serve(weak, &signed(claims(&1), weak))
       assert refusal(issuer) == {:upstream, "govbr.R6", nil}
 
+      # With the exponent 1, the padded hash is its own signature.
+      forged = fn issuer ->
+        [header, payload, _signature] = issuer |> claims() |> signed(key) |> String.split(".")
+        hash = :crypto.hash(:sha256, header <> "." <> payload)
+        prefix = Base.decode16!("3031300D060960864801650304020105000420")
+        padded = <<0, 1>> <> :binary.copy(<<255>>, 202) <> <<0>> <> prefix <> hash
+        Enum.join([header, payload, b64(padded)], ".")
+      end
+
+      reply = response("200 OK", JSON.encode!(%{keys: [%{good | "e" => "AQ"}]}))
+      assert refusal(serve(key, forged, jwk: reply)) == {:upstream, "govbr.R6", nil}
+
       for keys <- [
             %{},
             %{keys: 1},

@@ -352,7 +352,7 @@ Map<String, Object?>? _claimsOf(
 }
 
 /// The RSA signature key of the `jwk` reply with this [kid], of at least 2,048
-/// bits, or null when there is not exactly one.
+/// bits and an exponent of 3 or more, or null when there is not exactly one.
 RSAPublicKey? _keyNamed(Map<String, Object?> keys, Object? kid) {
   final list = keys['keys'];
   if (kid is! String || list is! List<Object?>) return null;
@@ -373,7 +373,10 @@ RSAPublicKey? _keyNamed(Map<String, Object?> keys, Object? kid) {
   if (named.length != 1) return null;
   try {
     final key = JWTKey.fromJWK(named.single) as RSAPublicKey;
-    return key.key.modulus!.bitLength >= 2048 ? key : null;
+    final strong =
+        key.key.modulus!.bitLength >= 2048 &&
+        key.key.publicExponent! >= BigInt.from(3);
+    return strong ? key : null;
   } on FormatException {
     return null; // `n` or `e` is not base64url
   }

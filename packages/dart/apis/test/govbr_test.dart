@@ -386,6 +386,24 @@ void main() {
       expect(await refusal(), _badToken);
     });
 
+    // With the exponent 1, the padded hash is its own signature.
+    test('refuses an RSA key whose exponent is 1', () async {
+      final input = signed(
+        claims(server.issuer),
+        key,
+      ).split('.').take(2).join('.');
+      server
+        ..give('$input.${paddedHash(input)}')
+        ..jwk = answer(
+          jsonEncode({
+            'keys': [
+              {...key.jwk, 'e': 'AQ'},
+            ],
+          }),
+        );
+      expect(await refusal(), _badToken);
+    });
+
     test('refuses a key list with no single good key', () async {
       for (final keys in <Object?>[
         null,

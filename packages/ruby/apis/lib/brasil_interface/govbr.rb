@@ -33,9 +33,10 @@ module BrasilInterface
     # `http://127.0.0.1:<port>/` for the fake server.
     def authorization_url(client_id:, redirect_uri:, state:, nonce:, code_verifier:, scope: DEFAULT_SCOPE, issuer: PRODUCTION_ISSUER)
       fn = "govbr.authorizationUrl"
+      scope = DEFAULT_SCOPE if scope.nil?
       root = issuer_of(fn, issuer)
       require_text(fn, "govbr.R2", "clientId" => client_id, "redirectUri" => redirect_uri, "state" => state, "nonce" => nonce, "scope" => scope)
-      raise ApiError.bad_argument(fn, "scope", "govbr.R2", "scope must include openid") unless scope.split(" ").include?("openid")
+      raise ApiError.bad_argument(fn, "scope", "govbr.R2", "scope must include openid") unless scope.split(/ /).include?("openid")
 
       require_verifier(fn, code_verifier)
       query = URI.encode_www_form(
@@ -89,6 +90,7 @@ module BrasilInterface
 
     # The issuer with its final slash (govbr.R1).
     def issuer_of(fn, given)
+      given = PRODUCTION_ISSUER if given.nil?
       issuer = "#{Apis::Http.text(given).to_s.delete_suffix("/")}/"
       return issuer if [PRODUCTION_ISSUER, STAGING_ISSUER].include?(issuer) || issuer[LOCAL_ISSUER, 1].to_i.between?(1, 65_535)
 
@@ -132,8 +134,8 @@ module BrasilInterface
     def verified(token, key_set, issuer, client_id)
       header = JWT::EncodedToken.new(token, strict_base64url: true).header
       key = key_of(key_set["keys"], header["kid"])
-      # jwt takes "rs256" too, and only warns about a short key.
-      return nil unless header["alg"] == "RS256" && key && key.n.num_bits >= MIN_KEY_BITS
+      # jwt takes "rs256" and an exponent of 1 too, and only warns about a short key.
+      return nil unless header["alg"] == "RS256" && key && key.n.num_bits >= MIN_KEY_BITS && key.e.to_i >= 3
 
       JWT.decode(token, key, true, {**CHECKS, iss: issuer, aud: client_id}).first
     rescue

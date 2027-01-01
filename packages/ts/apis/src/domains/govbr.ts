@@ -269,11 +269,16 @@ async function claimsOf(
     if (typeof decodeProtectedHeader(token).kid !== "string") {
       throw rejected(fn, "govbr.R6", "the id_token names no key");
     }
-    const { payload } = await jwtVerify(
+    const { payload, key } = await jwtVerify(
       token,
       createLocalJWKSet(keySet as unknown as JSONWebKeySet),
       { algorithms: ["RS256"], issuer, audience: clientId, requiredClaims: ["exp"] },
     );
+    // With the exponent 1, anyone can make a signature. This array has no leading zeros.
+    const { publicExponent } = key.algorithm as { name: string; publicExponent: Uint8Array };
+    if (publicExponent.length === 1 && Number(publicExponent[0]) < 3) {
+      throw rejected(fn, "govbr.R6", "the exponent of the key is too small");
+    }
     claims = payload;
   } catch {
     // The errors of jose carry the claims, so none goes on as the cause (govbr.R8).

@@ -60,8 +60,9 @@ public final class Govbr {
   private record Argument(String field, @Nullable String value) {}
 
   /** The address of the gov.br login page, with PKCE (govbr.R2, govbr.R3). */
-  public static String authorizationUrl(AuthorizationRequest request) {
+  public static String authorizationUrl(@Nullable AuthorizationRequest given) {
     String fn = "govbr.authorizationUrl";
+    AuthorizationRequest request = required(fn, given);
     String root = issuerOf(fn, request.issuer);
     String clientId = text(fn, "govbr.R2", new Argument("clientId", request.clientId));
     String redirectUri = text(fn, "govbr.R2", new Argument("redirectUri", request.redirectUri));
@@ -93,8 +94,8 @@ public final class Govbr {
   }
 
   /** As {@link #exchangeCode(ExchangeRequest, ClientOptions)}, with the default options. */
-  public static Session exchangeCode(ExchangeRequest request) {
-    return exchangeCode(request, ClientOptions.builder().build());
+  public static Session exchangeCode(@Nullable ExchangeRequest request) {
+    return exchangeCode(request, null);
   }
 
   /**
@@ -102,8 +103,10 @@ public final class Govbr {
    * in. The options are the timeout and the user agent. A {@code baseUrl} is {@code
    * INVALID_ARGUMENT}: only the issuer says where the client secret goes.
    */
-  public static Session exchangeCode(ExchangeRequest request, ClientOptions options) {
+  public static Session exchangeCode(
+      @Nullable ExchangeRequest given, @Nullable ClientOptions options) {
     String fn = "govbr.exchangeCode";
+    ExchangeRequest request = required(fn, given);
     String root = issuerOf(fn, request.issuer);
     String clientId = text(fn, "govbr.R4", new Argument("clientId", request.clientId));
     String secret = text(fn, "govbr.R4", new Argument("clientSecret", request.clientSecret));
@@ -113,7 +116,7 @@ public final class Govbr {
     String expected = text(fn, "govbr.R4", new Argument("expectedState", request.expectedState));
     final String nonce = text(fn, "govbr.R4", new Argument("expectedNonce", request.expectedNonce));
     String verifier = verifierOf(fn, request.codeVerifier);
-    if (options.baseUrl().isPresent()) {
+    if (options != null && options.baseUrl().isPresent()) {
       throw Http.invalidArgument(
           fn, "baseUrl", "govbr.R1", fn + ": set the issuer instead of baseUrl");
     }
@@ -198,6 +201,13 @@ public final class Govbr {
         "issuer",
         "govbr.R1",
         fn + ": issuer must be a gov.br issuer or http://127.0.0.1:<port>/");
+  }
+
+  private static <T> T required(String fn, @Nullable T request) {
+    if (request == null) {
+      throw Http.invalidArgument(fn, "request", "C-OPT-2", fn + ": the request is null");
+    }
+    return request;
   }
 
   private static String text(String fn, String rule, Argument argument) {

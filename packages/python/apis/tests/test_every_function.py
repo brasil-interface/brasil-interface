@@ -78,8 +78,8 @@ def answer(monkeypatch: pytest.MonkeyPatch) -> Callable[[Sequence[Any]], list[Cl
             clients.append(client)
             return Reply(200, json.dumps(bodies[min(len(clients), len(bodies)) - 1]))
 
-        monkeypatch.setattr(http, "send_request", send)
-        monkeypatch.setattr(_post, "send_request", send)
+        monkeypatch.setattr(http, "send", send)
+        monkeypatch.setattr(_post, "send", send)
         return clients
 
     return start

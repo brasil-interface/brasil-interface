@@ -350,6 +350,15 @@ final class GovbrTest extends TestCase
         self::assertTokenRefused(self::$server->signed(self::$server->claims(), [], $weak));
     }
 
+    /** With the exponent 1, the padded hash is its own signature. */
+    public function testAnRsaKeyWhoseExponentIs1IsRefused(): void
+    {
+        $input = GovbrServer::unsigned(self::$server->claims());
+        $padded = hex2bin('0001' . str_repeat('ff', 202) . '003031300d060960864801650304020105000420' . hash('sha256', $input));
+        self::$server->serveKeys([self::$server->jwk(null, ['e' => 'AQ'])]);
+        self::assertTokenRefused($input . '.' . JWT::urlsafeB64Encode((string) $padded));
+    }
+
     public function testAStatusOfTheTokenAddressIsMappedWithNoRetryAndNoRedirect(): void
     {
         $cases = [

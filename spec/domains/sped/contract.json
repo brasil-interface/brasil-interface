@@ -685,7 +685,7 @@
       "id": "sped.checkStructure.0021",
       "fn": "sped.checkStructure",
       "args": [
-        "\u0085"
+        ""
       ],
       "expect": {
         "error": {
@@ -705,7 +705,7 @@
       "id": "sped.checkStructure.0022",
       "fn": "sped.checkStructure",
       "args": [
-        "\u00a0"
+        " "
       ],
       "expect": {
         "error": {
@@ -725,7 +725,7 @@
       "id": "sped.checkStructure.0023",
       "fn": "sped.checkStructure",
       "args": [
-        "\u202f"
+        " "
       ],
       "expect": {
         "error": {
@@ -745,7 +745,7 @@
       "id": "sped.checkStructure.0024",
       "fn": "sped.checkStructure",
       "args": [
-        " \ufeff "
+        " ﻿ "
       ],
       "expect": {
         "returns": {
@@ -859,6 +859,27 @@
       "source": {
         "kind": "convention",
         "rule": "C-NORM-2"
+      }
+    },
+    {
+      "id": "sped.checkStructure.0027",
+      "fn": "sped.checkStructure",
+      "args": [
+        "|0000|018|0|01012000|31012000|EMPRESA|\n|9999|2|\n"
+      ],
+      "expect": {
+        "returns": {
+          "valid": true,
+          "lineCount": 2,
+          "issues": []
+        }
+      },
+      "rules": [
+        "sped.R7"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "sped.R7"
       }
     }
   ]

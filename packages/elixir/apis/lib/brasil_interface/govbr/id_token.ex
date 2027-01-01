@@ -14,7 +14,8 @@ defmodule BrasilInterface.Govbr.IdToken do
   def claims(token, key_set, issuer, request) do
     with {:ok, kid} <- kid_of(token),
          [jwk] <- keys_named(key_set, kid),
-         {_meta, {:RSAPublicKey, modulus, _exponent}} when modulus >= @min_modulus <-
+         {_meta, {:RSAPublicKey, modulus, exponent}}
+         when modulus >= @min_modulus and exponent >= 3 <-
            JOSE.JWK.to_key(jwk),
          {true, %JOSE.JWT{fields: claims}, _jws} <-
            JOSE.JWT.verify_strict(jwk, ["RS256"], token),

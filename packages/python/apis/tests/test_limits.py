@@ -27,7 +27,7 @@ def reply(monkeypatch: pytest.MonkeyPatch) -> Callable[[object], list[str]]:
             paths.append(path)
             return Reply(200, json.dumps(body))
 
-        monkeypatch.setattr(http, "send_request", send)
+        monkeypatch.setattr(http, "send", send)
         return paths
 
     return start

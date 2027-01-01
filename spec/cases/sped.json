@@ -707,6 +707,27 @@
     "kind": "convention",
     "rule": "C-NORM-2"
    }
+  },
+  {
+   "id": "sped.checkStructure.0027",
+   "fn": "sped.checkStructure",
+   "args": [
+    "|0000|018|0|01012000|31012000|EMPRESA|\n|9999|2|\n"
+   ],
+   "expect": {
+    "returns": {
+     "valid": true,
+     "lineCount": 2,
+     "issues": []
+    }
+   },
+   "rules": [
+    "sped.R7"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "sped.R7"
+   }
   }
  ]
 }
