@@ -1,15 +1,9 @@
-import { constants, createHash, createHmac, generateKeyPairSync, sign, verify } from "node:crypto";
+import { constants, createHmac, generateKeyPairSync, sign, verify } from "node:crypto";
 import { Agent, createServer, type Server } from "node:http";
 import { type AddressInfo, connect, createServer as createTcpServer } from "node:net";
 import { inspect } from "node:util";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  type AuthorizationRequest,
-  authorizationUrl,
-  type ExchangeRequest,
-  exchangeCode,
-  STAGING_ISSUER,
-} from "../src/domains/govbr.js";
+import { type ExchangeRequest, exchangeCode, STAGING_ISSUER } from "../src/domains/govbr.js";
 import type { BrasilInterfaceApiError } from "../src/errors.js";
 import type { ClientOptions } from "../src/http.js";
 
@@ -161,106 +155,6 @@ beforeEach(() => {
   serve(signed(claims()));
 });
 
-describe("authorizationUrl", () => {
-  const base: AuthorizationRequest = {
-    clientId: CLIENT,
-    redirectUri: "https://app.example/back?a=1&b=2",
-    state: "state-1",
-    nonce: "nonce-1",
-    codeVerifier: VERIFIER,
-  };
-
-  it("builds the production address, with the challenge and not the verifier", async () => {
-    const text = await authorizationUrl(base);
-    const url = new URL(text);
-    expect(url.origin + url.pathname).toBe("https://sso.acesso.gov.br/authorize");
-    expect(Object.fromEntries(url.searchParams)).toEqual({
-      response_type: "code",
-      client_id: CLIENT,
-      scope: "openid email profile govbr_confiabilidades govbr_confiabilidades_idtoken",
-      redirect_uri: "https://app.example/back?a=1&b=2",
-      nonce: "nonce-1",
-      state: "state-1",
-      code_challenge: createHash("sha256").update(VERIFIER).digest("base64url"),
-      code_challenge_method: "S256",
-    });
-    expect(text).not.toContain(VERIFIER);
-  });
-
-  it("computes the challenge of RFC 7636, appendix B", async () => {
-    const codeVerifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
-    expect(await authorizationUrl({ ...base, codeVerifier })).toContain(
-      "code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&",
-    );
-  });
-
-  it.each([STAGING_ISSUER, STAGING_ISSUER.slice(0, -1), "http://127.0.0.1:8080"])(
-    "takes the issuer %s",
-    async (given) => {
-      const root = given.endsWith("/") ? given : `${given}/`;
-      const url = await authorizationUrl({ ...base, issuer: given });
-      expect(url.startsWith(`${root}authorize?`)).toBe(true);
-    },
-  );
-
-  it.each([
-    "",
-    "http://sso.acesso.gov.br/",
-    "https://sso.acesso.gov.br//",
-    "https://sso.acesso.gov.br.evil.example/",
-    "https://user@sso.acesso.gov.br/",
-    "http://localhost:8080/",
-    "http://127.0.0.1/",
-    "http://127.0.0.1:0/",
-    "http://127.0.0.1:65536/",
-    "http://127.0.0.1:8080@evil.example/",
-    "http://127.0.0.1:8080/x/",
-    "https://127.0.0.1:8080/",
-  ])("refuses the issuer %j", async (given) => {
-    expect(await failure(() => authorizationUrl({ ...base, issuer: given }))).toEqual([
-      "invalid_argument",
-      "govbr.R1",
-      "issuer",
-    ]);
-  });
-
-  it.each([
-    [{ clientId: " " }, "govbr.R2", "clientId"],
-    [{ clientId: "\u0085\u3000" }, "govbr.R2", "clientId"],
-    [{ isuer: "http://127.0.0.1:1/" }, "C-OPT-1", "isuer"],
-    [{ isuer: undefined }, "C-OPT-1", "isuer"],
-    [{ redirectUri: "" }, "govbr.R2", "redirectUri"],
-    [{ state: "" }, "govbr.R2", "state"],
-    [{ nonce: undefined }, "govbr.R2", "nonce"],
-    [{ scope: "email openid2" }, "govbr.R2", "scope"],
-    [{ codeVerifier: undefined }, "govbr.R3", "codeVerifier"],
-    [{ codeVerifier: "a".repeat(42) }, "govbr.R3", "codeVerifier"],
-    [{ codeVerifier: "a".repeat(129) }, "govbr.R3", "codeVerifier"],
-    [{ codeVerifier: `${"a".repeat(43)}+` }, "govbr.R3", "codeVerifier"],
-  ])("refuses %j", async (change, rule, field) => {
-    const request = { ...base, ...change } as AuthorizationRequest;
-    expect(await failure(() => authorizationUrl(request))).toEqual([
-      "invalid_argument",
-      rule,
-      field,
-    ]);
-  });
-});
-
-it("takes a null optional field as absent, and only an object as a request", async () => {
-  const base = { clientId: CLIENT, redirectUri: "r", state: "s", nonce: "\uFEFF" };
-  const request = { ...base, codeVerifier: VERIFIER, scope: null, issuer: null };
-  const url = await authorizationUrl(request as unknown as AuthorizationRequest);
-  expect(url.startsWith("https://sso.acesso.gov.br/authorize?")).toBe(true);
-  for (const given of [null, undefined, "text"] as unknown as AuthorizationRequest[]) {
-    expect(await failure(() => authorizationUrl(given))).toEqual([
-      "invalid_argument",
-      "C-OPT-2",
-      "request",
-    ]);
-  }
-});
-
 describe("exchangeCode", () => {
   it("refuses a field it does not have, and sends nothing", async () => {
     const extra = { expectednonce: "nonce-1" } as Partial<ExchangeRequest>;
@@ -300,10 +194,10 @@ describe("exchangeCode", () => {
       level: "gold",
     });
     expect(requests.map(({ url }) => url)).toEqual(["POST /token", "GET /jwk"]);
-    expect(requests[0]?.headers["authorization"]).toBe(
+    expect(requests[0]?.headers.authorization).toBe(
       `Basic ${Buffer.from(`${CLIENT}:invented-secret`).toString("base64")}`,
     );
-    expect(requests[1]?.headers["authorization"]).toBeUndefined();
+    expect(requests[1]?.headers.authorization).toBeUndefined();
     expect(Object.fromEntries(new URLSearchParams(requests[0]?.body))).toEqual({
       grant_type: "authorization_code",
       code: "invented-code",

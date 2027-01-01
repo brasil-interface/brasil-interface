@@ -95,11 +95,7 @@ function rejected(fn: string, rule: string, what: string): BrasilInterfaceApiErr
 }
 
 /** The fields of a request. The types do not stop a field it does not have in JavaScript (C-OPT-1). */
-function fieldsOf<T extends object>(
-  fn: string,
-  given: T | null,
-  names: readonly (keyof T)[],
-): T {
+function fieldsOf<T extends object>(fn: string, given: T | null, names: readonly (keyof T)[]): T {
   if (typeof given !== "object" || given === null) {
     throw badArgument(fn, "request", "C-OPT-2", "the request must be an object");
   }

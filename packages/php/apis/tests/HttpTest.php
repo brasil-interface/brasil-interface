@@ -9,6 +9,7 @@ use BrasilInterface\Apis\BrasilInterfaceApiException;
 use BrasilInterface\Apis\Ibge;
 use BrasilInterface\Apis\Internal\Http;
 use BrasilInterface\Apis\Internal\Reply;
+use BrasilInterface\Apis\Internal\RetryAfter;
 use BrasilInterface\Apis\Internal\Respond;
 use PHPUnit\Framework\TestCase;
 
@@ -364,8 +365,8 @@ final class HttpTest extends TestCase
     public function testARetryAfterDateIsCountedFromTheGivenClock(): void
     {
         $now = 1_800_000_000;
-        self::assertSame(30, Http::retryAfterOf(gmdate('D, d M Y H:i:s \G\M\T', $now + 30), $now));
-        self::assertSame(0, Http::retryAfterOf(gmdate('D, d M Y H:i:s \G\M\T', $now - 30), $now));
+        self::assertSame(30, RetryAfter::secondsOf(gmdate('D, d M Y H:i:s \G\M\T', $now + 30), $now));
+        self::assertSame(0, RetryAfter::secondsOf(gmdate('D, d M Y H:i:s \G\M\T', $now - 30), $now));
     }
 
     /** A host limit of -1 (no limit) is kept as it is, and the number pass still reads its numbers. */
