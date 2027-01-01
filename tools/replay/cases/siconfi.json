@@ -1252,6 +1252,125 @@
     "siconfi.R4",
     "siconfi.R8"
    ]
+  },
+  {
+   "id": "siconfi.getRreo.x008",
+   "fn": "siconfi.getRreo",
+   "args": [
+    {
+     "year": 2024,
+     "period": 1,
+     "entityCode": 3550308,
+     "1": "x"
+    }
+   ],
+   "fixture": "sem-requisicao",
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "C-OPT-1"
+    }
+   },
+   "tags": [
+    "unknown-option"
+   ],
+   "rules": [
+    "siconfi.R1"
+   ]
+  },
+  {
+   "id": "siconfi.getRgf.x004",
+   "fn": "siconfi.getRgf",
+   "args": [
+    {
+     "year": 2024,
+     "period": 1,
+     "entityCode": 3550308,
+     "power": " e ",
+     "1": "x"
+    }
+   ],
+   "fixture": "sem-requisicao",
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "C-OPT-1"
+    }
+   },
+   "tags": [
+    "unknown-option"
+   ],
+   "rules": [
+    "siconfi.R1"
+   ]
+  },
+  {
+   "id": "siconfi.getDca.x010",
+   "fn": "siconfi.getDca",
+   "args": [
+    {
+     "year": 2023,
+     "entityCode": 3550308,
+     "1": "x"
+    }
+   ],
+   "fixture": "sem-requisicao",
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "C-OPT-1"
+    }
+   },
+   "tags": [
+    "unknown-option"
+   ],
+   "rules": [
+    "siconfi.R1"
+   ]
+  },
+  {
+   "id": "siconfi.getRgf.x005",
+   "fn": "siconfi.getRgf",
+   "args": [
+    {
+     "year": 2024,
+     "period": 3,
+     "entityCode": 3550308,
+     "power": "                                                                                                                                                                                                                                                               L",
+     "annex": "RGF-Anexo 01"
+    }
+   ],
+   "fixture": "getRgf-x003",
+   "expect": {
+    "returns": []
+   },
+   "rules": [
+    "siconfi.R5"
+   ]
+  },
+  {
+   "id": "siconfi.getRgf.x006",
+   "fn": "siconfi.getRgf",
+   "args": [
+    {
+     "year": 2024,
+     "period": 3,
+     "entityCode": 3550308,
+     "power": "                                                                                                                                                                                                                                                                L",
+     "annex": "RGF-Anexo 01"
+    }
+   ],
+   "fixture": "sem-requisicao",
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "siconfi.R5",
+     "field": "power"
+    }
+   },
+   "rules": [
+    "siconfi.R5"
+   ]
   }
  ]
 }

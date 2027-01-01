@@ -306,6 +306,69 @@
         "bcbRates.R4",
         "bcbRates.R5"
       ]
+    },
+    {
+      "id": "bcbRates.listDailyRates.x005",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "modality": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bcbRates.R2",
+          "field": "modality"
+        }
+      },
+      "rules": [
+        "bcbRates.R2"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyRates.x006",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "segment": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bcbRates.R9",
+          "field": "segment"
+        }
+      },
+      "rules": [
+        "bcbRates.R9"
+      ]
+    },
+    {
+      "id": "bcbRates.listHomeLoanRates.x004",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": "2026-10",
+          "modality": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bcbRates.R2",
+          "field": "modality"
+        }
+      },
+      "rules": [
+        "bcbRates.R2"
+      ]
     }
   ]
 }
