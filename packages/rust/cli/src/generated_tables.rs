@@ -124,9 +124,9 @@ pub static DATA_TABLES: &[DataTable] = &[
     },
     DataTable {
         name: "freight",
-        data_version: "2026-09-30",
+        data_version: "2026-12-31",
         licence: "Public normative text (ANTT), licence not stated in the file",
-        sources: &[("antt-portaria-suroc-22-2026", "Anexo, Tabelas A–D")],
+        sources: &[("antt-portaria-suroc-22-2026", "Anexo, Tabelas A–D"), ("antt-res-6097-2026", "Anexo, Tabelas A–D")],
         notice: None,
         columns: &["validFrom", "validUntil", "act", "table", "cargo", "axles", "ccd", "cc"],
         rows: freight_rows,

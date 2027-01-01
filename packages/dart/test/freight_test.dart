@@ -38,7 +38,7 @@ void main() {
     expect(result.axles, 7);
     expect(result.act, 'Portaria SUROC nº 22/2026');
     expect(result.validFrom, '2026-09-30');
-    expect(result.validUntil, '2027-01-20');
+    expect(result.validUntil, '2027-01-06');
   });
 
   test('adds 92% of the distance cost of an empty return (R6)', () {
@@ -60,8 +60,8 @@ void main() {
 
   test('covers the first and the last day of the table (R3)', () {
     expect(_calculate(date: '2026-09-30').floor, '3289.82');
-    expect(_calculate(date: '2027-01-20').floor, '3289.82');
-    for (final date in ['2026-09-29', '2027-01-21']) {
+    expect(_calculate(date: '2027-01-06').floor, '3289.82');
+    for (final date in ['2026-09-29', '2027-07-21']) {
       expect(
         () => _calculate(date: date),
         _throws(freight.ErrorKind.outOfRange, 'freight.R3'),

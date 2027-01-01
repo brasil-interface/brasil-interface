@@ -19,7 +19,7 @@ fn freight_calculate_answers_with_the_spec_names() {
     });
     let expected = json!({
         "floor": "3289.82", "ccd": "8.2316", "cc": "820.34", "axles": 7,
-        "act": "Portaria SUROC nº 22/2026", "validFrom": "2026-09-30", "validUntil": "2027-01-20",
+        "act": "Portaria SUROC nº 22/2026", "validFrom": "2026-09-30", "validUntil": "2027-01-06",
     });
     assert!(matches!(calculate(trip), Ok(result) if result == expected));
 }
