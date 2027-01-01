@@ -104,6 +104,35 @@ sealed class TestKey {
     return pemOf('PRIVATE KEY', _bytesOf(BigInt.parse(changed, radix: 16)));
   }
 
+  /// The old form, encrypted with an empty password as openssl does it (RFC
+  /// 1421). [after] goes at the end of its first line.
+  String oldPemWithEmptyPassword(String after) {
+    final iv = randomBytes(16);
+    final salt = iv.sublist(0, 8);
+    final first = MD5Digest().process(Uint8List.fromList(salt));
+    final second = MD5Digest().process(Uint8List.fromList([...first, ...salt]));
+    final cipher =
+        PaddedBlockCipherImpl(PKCS7Padding(), CBCBlockCipher(AESEngine()))
+          ..init(
+            true,
+            PaddedBlockCipherParameters<CipherParameters?, CipherParameters?>(
+              ParametersWithIV(
+                KeyParameter(Uint8List.fromList([...first, ...second])),
+                Uint8List.fromList(iv),
+              ),
+              null,
+            ),
+          );
+    final lines = oldPem.trim().split('\n');
+    final der = base64.decode(lines.sublist(1, lines.length - 1).join());
+    final hex = [for (final b in iv) b.toRadixString(16).padLeft(2, '0')];
+    return pemOf('EC PRIVATE KEY', cipher.process(der)).replaceFirst(
+      '\n',
+      '$after\nProc-Type: 4,ENCRYPTED\n'
+          'DEK-Info: AES-256-CBC,${hex.join().toUpperCase()}\n\n',
+    );
+  }
+
   /// PKCS 8 with a password: PBES2 with PBKDF2 and AES-256-CBC (RFC 8018).
   String encryptedPem(String password) {
     final salt = randomBytes(16);

@@ -263,6 +263,8 @@ void main() {
         invented.client.pem,
         // An empty password is still one.
         invented.client.key.encryptedPem(''),
+        for (final after in ['', '\r', '\x00', '\x1b'])
+          invented.client.key.oldPemWithEmptyPassword(after),
         invented.client.key.oldPem.replaceFirst(
           '\n',
           '\nProc-Type: 4,ENCRYPTED\n\n',
