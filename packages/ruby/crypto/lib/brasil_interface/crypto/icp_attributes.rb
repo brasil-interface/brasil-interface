@@ -49,7 +49,7 @@ module BrasilInterface
         block = first_block(pem)
         cert = OpenSSL::X509::Certificate.new(block)
         # OpenSSL leaves out what follows the certificate in the block, and this raises for it.
-        OpenSSL::ASN1.decode(block.delete_prefix(PEM_BEGIN).delete_suffix(PEM_END).unpack1("m"))
+        OpenSSL::ASN1.decode(block.delete_prefix(PEM_BEGIN).delete_suffix(PEM_END).delete("\r\n\t ").unpack1("m0"))
         ids = cert.extensions.map(&:oid)
         unless ids == ids.uniq && cert.not_before && cert.not_after
           raise OpenSSL::X509::CertificateError, "an extension twice or no date"

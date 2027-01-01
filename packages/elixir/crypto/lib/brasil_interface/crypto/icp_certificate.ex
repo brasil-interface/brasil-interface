@@ -16,7 +16,8 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
   @oid_ku {2, 5, 29, 15}
   @oid_eku {2, 5, 29, 37}
   @oid_basic_constraints {2, 5, 29, 19}
-  @oid_policy_constraints {2, 5, 29, 36}
+  # nameConstraints, policyConstraints and inhibitAnyPolicy.
+  @oids_limits [{2, 5, 29, 30}, {2, 5, 29, 36}, {2, 5, 29, 54}]
   @oid_server_auth {1, 3, 6, 1, 5, 5, 7, 3, 1}
   @oid_client_auth {1, 3, 6, 1, 5, 5, 7, 3, 2}
   @oid_icp_cpf {2, 16, 76, 1, 3, 1}
@@ -217,16 +218,20 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     # A CA outside the list of icpCertificate.R3 is left out before the search.
     inters = Enum.filter(read_certs(intermediates_pem), fn {_der, otp} -> allowed?(otp) end)
 
-    # OTP asks for a policy one certificate too late, so a chain with policyConstraints is refused.
+    # Libraries check the limits of names and policies in different ways, and not all of them, so a
+    # chain with one is refused (icpCertificate.R3).
     chains =
       leaf_der
       |> build_chains(otp_cert, inters, [])
-      |> Enum.reject(&Enum.any?(&1, fn {_der, otp} -> get_ext(otp, @oid_policy_constraints) end))
+      |> Enum.reject(&Enum.any?(&1, fn {_der, otp} -> limited?(otp) end))
 
     validate_against_roots(roots, chains, now)
   catch
     _, _ -> "invalid_chain"
   end
+
+  defp limited?(otp),
+    do: Enum.any?(extensions(otp), fn {:Extension, id, _, _} -> id in @oids_limits end)
 
   defp read_cert(pem) do
     {_der, otp_cert} = cert = decode_cert(pem)
