@@ -355,3 +355,25 @@ func TestAnExtensionThatCannotBeReadDoesNotPassSigning(t *testing.T) {
 		}
 	}
 }
+
+func TestAChainWithLimitsIsRefusedAlsoWhenItObeysThem(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "spec", "domains", "icpCertificate", "limited.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Now    string
+		Chains map[string]struct{ Root, Ca, Leaf string }
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	for id, chain := range doc.Chains {
+		info, err := Inspect(chain.Leaf, &Options{
+			IntermediatesPem: []string{chain.Ca}, RootsPem: []string{chain.Root}, Now: doc.Now,
+		})
+		if err != nil || info.ChainValid {
+			t.Errorf("%s: got %+v, %v", id, info, err)
+		}
+	}
+}

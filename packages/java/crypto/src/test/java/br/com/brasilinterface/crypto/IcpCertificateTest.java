@@ -210,6 +210,19 @@ final class IcpCertificateTest {
   }
 
   @Test
+  void aChainWithLimitsIsRefusedAlsoWhenItObeysThem() throws Exception {
+    Path path = Path.of("../../../spec/domains/icpCertificate/limited.json");
+    JsonObject doc = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+    for (var entry : doc.getAsJsonObject("chains").entrySet()) {
+      JsonObject chain = entry.getValue().getAsJsonObject();
+      IcpCertificate.Options opts = new IcpCertificate.Options(
+          List.of(chain.get("ca").getAsString()), List.of(chain.get("root").getAsString()), doc.get("now").getAsString(),
+          null);
+      assertFalse(IcpCertificate.inspect(chain.get("leaf").getAsString(), opts).chainValid(), entry.getKey());
+    }
+  }
+
+  @Test
   void theRootsOfThePackagePass() {
     for (String root : IcpRoots.DEFAULT_PEM) {
       assertTrue(IcpCertificate.inspect(root, new IcpCertificate.Options(null, null, "2026-06-01", null)).chainValid());

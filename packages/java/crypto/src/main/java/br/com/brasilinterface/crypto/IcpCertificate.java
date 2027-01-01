@@ -58,9 +58,8 @@ public final class IcpCertificate {
   private static final String OID_ICP_CPF_RESP = "2.16.76.1.3.4";
   private static final String OID_BASIC_CONSTRAINTS = "2.5.29.19";
   private static final String OID_KEY_USAGE = "2.5.29.15";
-  private static final String OID_NAME_CONSTRAINTS = "2.5.29.30";
-  private static final String OID_POLICY_CONSTRAINTS = "2.5.29.36";
-  private static final String OID_INHIBIT_ANY_POLICY = "2.5.29.54";
+  /** nameConstraints, policyConstraints and inhibitAnyPolicy. */
+  private static final List<String> LIMITS = List.of("2.5.29.30", "2.5.29.36", "2.5.29.54");
   private static final String OID_SERVER_AUTH = "1.3.6.1.5.5.7.3.1";
   private static final String OID_CLIENT_AUTH = "1.3.6.1.5.5.7.3.2";
   /** icpCertificate.R3: the most CA certificates allowed between the certificate and the root. */
@@ -240,12 +239,13 @@ public final class IcpCertificate {
         try {
           X509Certificate ca = readPem(im);
           readInfo(ca);
-          if (allowed(ca) && holdsLimits(ca)) storeCerts.add(ca);
+          if (allowed(ca) && !hasLimits(ca) && keyUsageIsRead(ca)) storeCerts.add(ca);
         } catch (Exception ignored) {
-          // One that cannot be read, with an algorithm outside the list of icpCertificate.R3 or with limits the JDK
-          // does not apply, is left out
+          // One that cannot be read, with an algorithm outside the list of icpCertificate.R3 or with limits, is left
+          // out
         }
       }
+      if (hasLimits(cert)) return "invalid_chain";
       X509CertSelector target = new X509CertSelector();
       target.setCertificate(cert);
       PKIXBuilderParameters params = new PKIXBuilderParameters(anchors, target);
@@ -294,24 +294,17 @@ public final class IcpCertificate {
   }
 
   /**
-   * Whether the JDK holds a chain to the limits of this CA (icpCertificate.R3). It skips an extension that is not
-   * critical when it cannot read it, and inhibitAnyPolicy also when it can. RFC 5280 wants the two about policies
-   * critical.
+   * Whether a certificate limits the names or the policies of a chain. Libraries check these limits in different ways,
+   * and not all of them, so a chain with one is refused (icpCertificate.R3).
    */
-  private static boolean holdsLimits(X509Certificate ca) throws IOException {
-    Set<String> notCritical = ca.getNonCriticalExtensionOIDs();
-    if (notCritical != null
-        && (notCritical.contains(OID_POLICY_CONSTRAINTS) || notCritical.contains(OID_INHIBIT_ANY_POLICY))) {
-      return false;
-    }
-    if (ca.getExtensionValue(OID_KEY_USAGE) != null && ca.getKeyUsage() == null) return false;
-    byte[] names = ca.getExtensionValue(OID_NAME_CONSTRAINTS);
-    if (names != null) {
-      new X509CertSelector().setNameConstraints(ASN1OctetString.getInstance(names).getOctets()); // raises
-    }
-    return true;
+  private static boolean hasLimits(X509Certificate cert) {
+    return LIMITS.stream().anyMatch(oid -> cert.getExtensionValue(oid) != null);
   }
 
+  /** The JDK skips a keyUsage that is not critical and that it cannot read. */
+  private static boolean keyUsageIsRead(X509Certificate cert) {
+    return cert.getExtensionValue(OID_KEY_USAGE) == null || cert.getKeyUsage() != null;
+  }
   /**
    * Notes an unknown critical extension on the given certificate or a CA the search tried. The JDK refuses that
    * certificate, but its error for the whole search does not say why.

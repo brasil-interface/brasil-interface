@@ -234,6 +234,15 @@ defmodule BrasilInterface.Crypto.IcpCertificateTest do
              IcpCertificate.inspect_certificate(doc["falseWrittenOut"], opts)
   end
 
+  test "a chain with limits is refused, also one that obeys them" do
+    doc = @spec_dir |> Path.join("limited.json") |> File.read!() |> :json.decode()
+
+    for {id, %{"root" => root, "ca" => ca, "leaf" => leaf}} <- doc["chains"] do
+      opts = [intermediates_pem: [ca], roots_pem: [root], now: doc["now"]]
+      assert {:ok, %{chain_valid: false}} = IcpCertificate.inspect_certificate(leaf, opts), id
+    end
+  end
+
   test "malformed certificates give invalid_input or a result" do
     doc = @spec_dir |> Path.join("malformed.json") |> File.read!() |> :json.decode()
 
