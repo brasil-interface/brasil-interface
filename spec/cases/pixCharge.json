@@ -6558,6 +6558,25 @@
    }
   },
   {
+   "id": "pixCharge.getLastPaymentDate.0032",
+   "fn": "pixCharge.getLastPaymentDate",
+   "args": [
+    "9999-12-30",
+    1,
+    []
+   ],
+   "expect": {
+    "returns": "9999-12-31"
+   },
+   "rules": [
+    "pixCharge.R19"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "pixCharge.R19"
+   }
+  },
+  {
    "id": "pixCharge.isValidTxid.0001",
    "fn": "pixCharge.isValidTxid",
    "args": [
