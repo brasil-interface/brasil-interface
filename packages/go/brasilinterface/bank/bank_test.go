@@ -38,8 +38,8 @@ func TestLookupsGiveFalseForAbsentOrMalformedKeys(t *testing.T) {
 func TestListHasAllParticipantsInISPBOrder(t *testing.T) {
 	t.Parallel()
 	all := bank.List()
-	if len(all) != 474 {
-		t.Fatalf("List has %d rows, want 474", len(all))
+	if len(all) != 473 {
+		t.Fatalf("List has %d rows, want 473", len(all))
 	}
 	for i := 1; i < len(all); i++ {
 		if all[i-1].Ispb >= all[i].Ispb {

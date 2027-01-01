@@ -4,8 +4,10 @@
 Property cases stay with the shared runner (tools/conformance/run.py). Network cases belong to apis.
 """
 
+import importlib
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +25,10 @@ def repo_root() -> Path:
             return parent
     msg = "spec/cases not found above the test file"
     raise FileNotFoundError(msg)
+
+
+sys.path.append(str(repo_root()))
+RUN: Any = importlib.import_module("tools.conformance.run")  # stdlib only, the shared runner
 
 
 def load_cases() -> list[dict[str, Any]]:
@@ -46,9 +52,9 @@ def passes(case: dict[str, Any], got: dict[str, object]) -> bool:
     expect = case["expect"]
     if "error" in expect:
         error = got.get("error")
-        return isinstance(error, dict) and (error["kind"], error["function"]) == (
-            expect["error"]["kind"],
-            case["fn"],
+        return (
+            RUN.same_error(expect["error"], error, case["fn"])
+            and RUN.misshapen(error, RUN.field_names(case)) is None
         )
     if "matches" in expect:
         text = got.get("returns")

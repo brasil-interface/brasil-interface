@@ -187,11 +187,11 @@
   {
    "id": "bcb-participantes-str",
    "status": "present",
-   "fetched": "2026-12-20",
+   "fetched": "2026-12-31",
    "parts": [
     {
      "url": "https://www.bcb.gov.br/content/estabilidadefinanceira/str1/ParticipantesSTR.csv",
-     "sha256": "ed73b4593286b21448bd5120531b7bb6d458e790a565e4061924db07ea35f563",
+     "sha256": "ac91fbb0408f311e08f1eeb53eb8cea74a5eb1ea134d5532f51f97d8f66610f0",
      "format": "csv",
      "files": [
       "bcb-participantes-str.csv"
@@ -318,11 +318,11 @@
   {
    "id": "conv-icms-142-2018",
    "status": "present",
-   "fetched": "2026-12-22",
+   "fetched": "2027-01-01",
    "parts": [
     {
      "url": "https://www.confaz.fazenda.gov.br/legislacao/convenios/2018/CV142_18",
-     "sha256": "ae6540b124d1be3653d8ec46ce98be0de93c07d8cd457f1107d0cafe90f0d23a",
+     "sha256": "2a32e4d2fc46a50d7d07ee777ce8eb5576dac7f297e54ab1b66f2a97edf9a2d1",
      "format": "html",
      "files": [
       "conv-icms-142-2018.txt"
@@ -2103,11 +2103,11 @@
   {
    "id": "svrs-cclasstrib",
    "status": "present",
-   "fetched": "2026-12-20",
+   "fetched": "2026-12-31",
    "parts": [
     {
      "url": "https://dfe-portal.svrs.rs.gov.br/DFE/TabelaClassificacaoTributaria",
-     "sha256": "ec25840e74f1b220d2b4f5c4a1bcd20a53cca4c225186a07ceba3b91feffbd6e",
+     "sha256": "abe5d654c07374db232ecfecf8928987f7571dd012835b210eaf3523fcc8a03a",
      "format": "html",
      "files": [
       "svrs-cclasstrib.txt"
@@ -3540,6 +3540,22 @@
    ]
   },
   {
+   "id": "lei-810-1949",
+   "status": "present",
+   "fetched": "2026-12-31",
+   "parts": [
+    {
+     "url": "https://www2.camara.leg.br/legin/fed/lei/1940-1949/lei-810-6-setembro-1949-364059-publicacaooriginal-1-pl.html",
+     "sha256": "5ad92584ab9a06b69b2be859ec79c114045bcbcc4178e56470dc5a84b0ccf027",
+     "format": "html",
+     "files": [
+      "lei-810-1949.html"
+     ],
+     "original": "lei-810-1949.html"
+    }
+   ]
+  },
+  {
    "id": "lei-4090-1962",
    "status": "present",
    "fetched": "2026-12-30",
@@ -3609,6 +3625,46 @@
      "original": "rfb-tabelas-irpf-2026.html"
     }
    ]
+  },
+  {
+   "id": "sipec-comunica-566295",
+   "status": "present",
+   "fetched": "2026-12-31",
+   "note": "The .txt is the text layer of the PDF, by pdftotext -layout.",
+   "parts": [
+    {
+     "url": "https://www.gov.br/servidor/pt-br/canais_atendimento/central-sipec/comunicas-1/dezembro/comunicado-566295-adequacao-sistemica-lei-15-270-de-26-de-novembro-de-2025.pdf",
+     "sha256": "f55fe079a05ddf4c6a648d612aa523ac16262014432b70a7008b2c75a3367d0a",
+     "format": "pdf",
+     "files": [
+      "sipec-comunica-566295.txt"
+     ],
+     "original": "sipec-comunica-566295.pdf"
+    }
+   ]
+  },
+  {
+   "id": "rfb-irpf-2026-professores",
+   "status": "present",
+   "fetched": "2026-12-31",
+   "parts": [
+    {
+     "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/janeiro/receita-federal-orienta-sobre-regras-do-imposto-de-renda-e-rebate-informacoes-falsas-sobre-tributacao-de-professores",
+     "sha256": "d3f3b5dd45f5ecafc410e700aa4cd9d128f757591060fcda89f310a614f7cbec",
+     "format": "html",
+     "files": [
+      "rfb-irpf-2026-professores.txt"
+     ],
+     "original": "rfb-irpf-2026-professores.html"
+    }
+   ]
+  },
+  {
+   "id": "rfb-simulador-irpf",
+   "status": "missing",
+   "url": "https://www27.receita.fazenda.gov.br/simulador-irpf/",
+   "checked": "2026-12-31",
+   "reason": "A web program, not a text: its bundled code was read and is not archived; marked cited in sources.json."
   },
   {
    "id": "ms-cnes-tipounidades",

@@ -106,7 +106,6 @@ TOKENS: Final[list[tuple[str, Callable[[Fake], str]]]] = [
     ("changed claims", changed),
     ("claims that are a list", lambda _: signed([ID_CLAIM])),
     ("not a token", lambda _: "x"),
-    ("not text", lambda _: "\ud800"),
 ]
 
 
@@ -116,6 +115,13 @@ def test_refuses_the_token(fake: Fake, token: Callable[[Fake], str]) -> None:
     fake.serve(token(fake))
     assert refused(fake.exchange) == ["upstream", "govbr.R6", None]
     assert [request[0] for request in fake.requests] == ["POST /token", "GET /jwk"]
+
+
+def test_refuses_a_token_that_is_not_text(fake: Fake) -> None:
+    """Half a surrogate pair makes the whole reply unreadable (DEC-801), so no key is asked."""
+    fake.serve("\ud800")
+    assert refused(fake.exchange) == ["upstream", "govbr.R5", None]
+    assert [request[0] for request in fake.requests] == ["POST /token"]
 
 
 def test_refuses_a_token_without_kid_even_with_one_key_without_kid(fake: Fake) -> None:

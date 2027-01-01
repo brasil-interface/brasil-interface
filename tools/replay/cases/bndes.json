@@ -1,0 +1,263 @@
+{
+  "$comment": "Error replies and odd bodies for bndes. Read by tools/conformance/run.py and served by tools/replay/server.py.",
+  "domain": "bndes",
+  "package": "apis",
+  "fixtures": {
+    "getDataset-x001": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.bndes.gov.br/api/3/action/package_show?id=exemplo-infraestrutura-sintetica"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json;charset=utf-8"
+          },
+          "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"help\":\"https://dadosabertos.bndes.gov.br/api/3/action/help_show?name=package_show\",\"success\":true,\"result\":{\"id\":\"00000000-0000-4000-8000-000000000001\",\"name\":\"exemplo-infraestrutura-sintetica\",\"title\":\"Exemplo de Infraestrutura Sintetica\",\"notes\":\"Conjunto sintetico para testes de catalogo.\",\"url\":\"https://dadosabertos.bndes.gov.br/dataset/exemplo-infraestrutura-sintetica\",\"organization\":{\"title\":\"BNDES\"},\"license_title\":\"ODbL (exemplo)\",\"metadata_modified\":\"2026-12-01T12:00:00.000000\",\"tags\":[{\"name\":\"Infraestrutura\"},{\"name\":\"Exemplo\"}],\"resources\":[{\"id\":\"00000000-0000-4000-8000-000000000101\",\"name\":\"Arquivo CSV sintetico\",\"format\":\"CSV\",\"url\":\"https://dadosabertos.bndes.gov.br/dataset/exemplo/resource/r1/download/dados.csv\",\"description\":\"Descricao sintetica do recurso.\",\"size\":1024,\"last_modified\":\"2026-12-01T10:00:00.000000\"},{\"id\":\"00000000-0000-4000-8000-000000000102\",\"name\":\"Arquivo sem link nem tamanho\",\"format\":\"ZIP\",\"url\":\"\",\"description\":null,\"size\":null,\"last_modified\":null}]}}"
+        }
+      }
+    ],
+    "getDataset-x002": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.bndes.gov.br/api/3/action/package_show?id=exemplo-infraestrutura-sintetica"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json;charset=utf-8"
+          },
+          "body": "{\"zz\":1e999,\"help\":\"https://dadosabertos.bndes.gov.br/api/3/action/help_show?name=package_show\",\"success\":true,\"result\":{\"id\":\"00000000-0000-4000-8000-000000000001\",\"name\":\"exemplo-infraestrutura-sintetica\",\"title\":\"Exemplo de Infraestrutura Sintetica\",\"notes\":\"Conjunto sintetico para testes de catalogo.\",\"url\":\"https://dadosabertos.bndes.gov.br/dataset/exemplo-infraestrutura-sintetica\",\"organization\":{\"title\":\"BNDES\"},\"license_title\":\"ODbL (exemplo)\",\"metadata_modified\":\"2026-12-01T12:00:00.000000\",\"tags\":[{\"name\":\"Infraestrutura\"},{\"name\":\"Exemplo\"}],\"resources\":[{\"id\":\"00000000-0000-4000-8000-000000000101\",\"name\":\"Arquivo CSV sintetico\",\"format\":\"CSV\",\"url\":\"https://dadosabertos.bndes.gov.br/dataset/exemplo/resource/r1/download/dados.csv\",\"description\":\"Descricao sintetica do recurso.\",\"size\":1024,\"last_modified\":\"2026-12-01T10:00:00.000000\"},{\"id\":\"00000000-0000-4000-8000-000000000102\",\"name\":\"Arquivo sem link nem tamanho\",\"format\":\"ZIP\",\"url\":\"\",\"description\":null,\"size\":null,\"last_modified\":null}]}}"
+        }
+      }
+    ],
+    "searchDatasets-x001": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.bndes.gov.br/api/3/action/package_search?q=termo%20inexistente&rows=20&start=0"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json;charset=utf-8"
+          },
+          "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"help\":\"https://dadosabertos.bndes.gov.br/api/3/action/help_show?name=package_search\",\"success\":true,\"result\":{\"count\":0,\"facets\":{},\"results\":[]}}"
+        }
+      }
+    ],
+    "searchDatasets-x002": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.bndes.gov.br/api/3/action/package_search?q=termo%20inexistente&rows=20&start=0"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json;charset=utf-8"
+          },
+          "body": "{\"zz\":1e999,\"help\":\"https://dadosabertos.bndes.gov.br/api/3/action/help_show?name=package_search\",\"success\":true,\"result\":{\"count\":0,\"facets\":{},\"results\":[]}}"
+        }
+      }
+    ],
+    "searchDatasets-x003": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.bndes.gov.br/api/3/action/package_search?q=infraestrutura&rows=20&start=0"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "help": "https://dadosabertos.bndes.gov.br/api/3/action/help_show?name=package_search",
+            "success": true,
+            "result": {
+              "count": 25,
+              "facets": {},
+              "results": []
+            }
+          }
+        }
+      }
+    ],
+    "searchDatasets-x004": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dadosabertos.bndes.gov.br/api/3/action/package_search?q=infraestrutura&rows=20&start=9007199254740960"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "help": "https://dadosabertos.bndes.gov.br/api/3/action/help_show?name=package_search",
+            "success": true,
+            "result": {
+              "count": 25,
+              "facets": {},
+              "results": []
+            }
+          }
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "bndes.getDataset.x001",
+      "fn": "bndes.getDataset",
+      "args": [
+        "exemplo-infraestrutura-sintetica"
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "bndes.R3"
+      ],
+      "fixture": "getDataset-x001"
+    },
+    {
+      "id": "bndes.getDataset.x002",
+      "fn": "bndes.getDataset",
+      "args": [
+        "exemplo-infraestrutura-sintetica"
+      ],
+      "expect": {
+        "returns": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "name": "exemplo-infraestrutura-sintetica",
+          "title": "Exemplo de Infraestrutura Sintetica",
+          "notes": "Conjunto sintetico para testes de catalogo.",
+          "link": "https://dadosabertos.bndes.gov.br/dataset/exemplo-infraestrutura-sintetica",
+          "organization": "BNDES",
+          "licenseTitle": "ODbL (exemplo)",
+          "modifiedAt": "2026-12-01T12:00:00.000000",
+          "tags": [
+            "Infraestrutura",
+            "Exemplo"
+          ],
+          "resources": [
+            {
+              "id": "00000000-0000-4000-8000-000000000101",
+              "name": "Arquivo CSV sintetico",
+              "format": "CSV",
+              "resourceLink": "https://dadosabertos.bndes.gov.br/dataset/exemplo/resource/r1/download/dados.csv",
+              "description": "Descricao sintetica do recurso.",
+              "size": 1024,
+              "lastModified": "2026-12-01T10:00:00.000000"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000102",
+              "name": "Arquivo sem link nem tamanho",
+              "format": "ZIP",
+              "resourceLink": null,
+              "description": null,
+              "size": null,
+              "lastModified": null
+            }
+          ]
+        }
+      },
+      "rules": [
+        "bndes.R3"
+      ],
+      "fixture": "getDataset-x002"
+    },
+    {
+      "id": "bndes.searchDatasets.x001",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": "  termo inexistente  ",
+          "page": null
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "bndes.R1"
+      ],
+      "fixture": "searchDatasets-x001"
+    },
+    {
+      "id": "bndes.searchDatasets.x002",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": "  termo inexistente  ",
+          "page": null
+        }
+      ],
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "bndes.R1"
+      ],
+      "fixture": "searchDatasets-x002"
+    },
+    {
+      "id": "bndes.searchDatasets.x003",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": "infraestrutura",
+          "page": 1
+        }
+      ],
+      "fixture": "searchDatasets-x003",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": true
+        }
+      },
+      "rules": [
+        "bndes.R1",
+        "bndes.R3",
+        "bndes.R4"
+      ]
+    },
+    {
+      "id": "bndes.searchDatasets.x004",
+      "fn": "bndes.searchDatasets",
+      "args": [
+        {
+          "query": "infraestrutura",
+          "page": 450359962737049
+        }
+      ],
+      "fixture": "searchDatasets-x004",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "bndes.R1",
+        "bndes.R3",
+        "bndes.R4"
+      ]
+    }
+  ]
+}

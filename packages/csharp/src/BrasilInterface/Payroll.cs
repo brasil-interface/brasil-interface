@@ -316,9 +316,7 @@ public static class Payroll
         }
         else if (gross <= table.ReductionFadeUpTo)
         {
-            Int128 interceptScaled = table.ReductionIntercept * table.ReductionSlopeDen;
-            Int128 slopeScaled = gross * table.ReductionSlopeNum;
-            Int128 rawReduction = DivHalfUp(interceptScaled - slopeScaled, table.ReductionSlopeDen);
+            Int128 rawReduction = table.ReductionIntercept - DivHalfUp(gross * table.ReductionSlopeNum, table.ReductionSlopeDen);
             reduction = taxBeforeReduction < rawReduction ? taxBeforeReduction : rawReduction;
         }
 

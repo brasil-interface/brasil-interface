@@ -453,3 +453,13 @@ starlight-tabs .tablist-wrapper ~ [role='tabpanel'] {
     height: 1.85rem;
   }
 }
+
+.bi-note {
+  margin-top: 0.55rem;
+  font-size: 0.84rem;
+  color: var(--bi-ink-muted);
+}
+
+.bi-muted {
+  color: var(--bi-ink-muted);
+}

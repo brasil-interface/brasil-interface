@@ -1,0 +1,9 @@
+import "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/govbr"
+
+govbr.AuthorizationUrl(&govbr.AuthorizationRequest{
+	ClientId:     "the-id-gov.br-gave-you",
+	RedirectURI:  "https://example.gov.br/login/callback",
+	State:        "a-new-random-state",
+	Nonce:        "a-new-random-nonce",
+	CodeVerifier: "a-new-random-text-of-43-to-128-characters-for-each-login",
+})

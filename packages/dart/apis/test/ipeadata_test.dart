@@ -28,18 +28,21 @@ Future<void> _expectUpstream(
   );
 }
 
+String _rowOf(String value) =>
+    '{"SERCODIGO":"S","VALDATA":"1980-01-01",'
+    '"VALVALOR":$value,"NIVNOME":"","TERCODIGO":""}';
+
 void main() {
   test('zeros inside a number take no time', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(server.close);
-    final number = '1.${'0' * 60000}1';
+    // 10 000 characters, the most a number may have (DEC-800).
+    final number = '1.${'0' * 9995}1';
+    final row = List.filled(400, _rowOf('${number}00')).join(',');
     server.listen((req) {
       req.response
         ..headers.contentType = ContentType.json
-        ..write(
-          '{"value":[{"SERCODIGO":"S","VALDATA":"1980-01-01",'
-          '"VALVALOR":${number}00,"NIVNOME":"","TERCODIGO":""}]}',
-        );
+        ..write('{"value":[$row]}');
       unawaited(req.response.close());
     });
     final watch = Stopwatch()..start();
@@ -47,8 +50,16 @@ void main() {
       'S',
       baseUrl: 'http://127.0.0.1:${server.port}',
     );
-    expect(rows.single.value, number);
+    expect(rows, hasLength(400));
+    expect(rows.every((r) => r.value == number), isTrue);
     expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
+  });
+
+  test('a number of 10 001 characters is upstream (DEC-800)', () async {
+    await _expectUpstream(
+      '{"value":[${_rowOf('1.${'0' * 9999}')}]}',
+      (base) => ipeadata.getValues('S', baseUrl: base),
+    );
   });
 
   test('encodes quotes and expands scientific notation', () async {

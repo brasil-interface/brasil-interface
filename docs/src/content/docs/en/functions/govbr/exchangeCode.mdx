@@ -1,0 +1,51 @@
+---
+title: "govbr.exchangeCode"
+description: "Trades the code of a gov.br login for the ID token, checks it and returns who logged in."
+---
+
+import WrittenExamples from "../../../../../components/WrittenExamples.astro";
+
+Trades the code that came back from the gov.br login for the ID token, checks the token and returns who logged in. It uses the network.
+
+:::caution[Public bodies only]
+gov.br gives a production credential only for an official government domain. A private company cannot use Login Único.
+:::
+
+The function is in the `apis` package, in all ten languages. It comes out after version 1.2.0. We tested it only against a fake server, never against gov.br. This page has no box to try it: a client secret should not be pasted into a website.
+
+## Example
+
+<WrittenExamples domain="govbr.exchangeCode" />
+
+`code` and `state` come in the address that gov.br sends the user back to. `expectedState`, `expectedNonce` and `codeVerifier` are the ones your program kept in the user's session when it called [`govbr.authorizationUrl`](/en/functions/govbr/authorizationurl/). Read the client secret from a safe place, never from the code.
+
+## Result
+
+| Field | What it is |
+|---|---|
+| `sub` | the CPF |
+| `issuer` | the issuer of the token |
+| `expiresAt` | when the token ends, in seconds since 1970 |
+| `name`, `email`, `emailVerified` | the person's data, or null |
+| `amr` | how the person logged in, or null |
+| `level` | the account level, such as `gold`, or null |
+
+## What it checks
+
+- `state` is the one of the session, before any request.
+- The token has a good RS256 signature, made with a key of gov.br.
+- The token is for your client and for this login, and it has not ended.
+
+## Errors
+
+| Kind | When |
+|---|---|
+| `invalid_argument` | a field is missing or malformed |
+| `invalid_input` | `state` is not the one of the session, or gov.br refused the code |
+| `auth` | gov.br refused the id or the secret of the client |
+| `upstream` | the token or the reply is bad: do not log the person in |
+| `rate_limited`, `network`, `timeout` | the request did not work |
+
+A code works once, so nothing is tried again. After an error, start a new login.
+
+To test with no credential, run [`brasili govbr-server`](/en/functions/govbr/authorizationurl/#test-with-no-credential). The full rules are in the [specification](https://github.com/brasil-interface/brasil-interface/blob/main/spec/domains/govbr/rules.en.md).

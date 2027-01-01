@@ -116,14 +116,14 @@ final class TerminationTest extends TestCase
         self::assertSame('2000.00', $res->expiredVacationThird);
         self::assertSame('0.00', $res->fgtsFine);
 
-        $clamped = Termination::calculate(new TerminationInput(
+        $leapDay = Termination::calculate(new TerminationInput(
             grossSalary: '1200.00',
             admissionDate: '2024-02-29',
             terminationDate: '2025-03-10',
             terminationType: 'resignation',
             noticeMode: 'worked',
         ));
-        self::assertSame('0.00', $clamped->proportionalVacation);
+        self::assertSame('0.00', $leapDay->proportionalVacation);
     }
 
     public function testSameYearAdmissionShortMonthsAndFebruaryNonLeap(): void

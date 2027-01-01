@@ -95,7 +95,7 @@ function powerArg(fn: string, value: unknown): string {
     throw badArgument(fn, "power", "siconfi.R5", "power is over 256 code points");
   }
   if (typeof value !== "string" || !wellFormed(value)) {
-    throw badInput(fn, "power", "siconfi.R5", "power is not valid text");
+    throw badArgument(fn, "power", "siconfi.R5", "power is not valid text");
   }
   const text = trimmed(value);
   const upper = text.toUpperCase();

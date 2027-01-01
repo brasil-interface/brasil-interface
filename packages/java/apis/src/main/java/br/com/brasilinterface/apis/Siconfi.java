@@ -282,7 +282,8 @@ public final class Siconfi {
           FN_RGF, "power", "siconfi.R5", FN_RGF + ": power is over 256 code points");
     }
     if (value == null || !Text.wellFormed(value)) {
-      throw Http.invalidInput(FN_RGF, "power", "siconfi.R5", FN_RGF + ": power is not valid text");
+      throw Http.invalidArgument(
+          FN_RGF, "power", "siconfi.R5", FN_RGF + ": power is not valid text");
     }
     String text = Text.trimmed(value).toUpperCase(Locale.ROOT);
     if (text.length() != 1 || !POWERS.contains(text)) {

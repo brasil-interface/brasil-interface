@@ -11,6 +11,7 @@ use jsonwebtoken::{Algorithm, DecodingKey, Validation, decode, decode_header};
 use serde_json::{Map, Value};
 
 use crate::http::{Client, Form, MEBIBYTE, Reply};
+use crate::strict_json;
 use crate::text::percent_encoded;
 use crate::{ApiError, ApiErrorKind, ClientOptions};
 
@@ -322,7 +323,7 @@ fn object_of(reply: &Reply) -> Result<Map<String, Value>, ApiError> {
         return Err(rejected("govbr.R5", format!("HTTP {}", reply.status)));
     }
     // The error of the parser can quote the reply, so it does not go on (govbr.R8).
-    serde_json::from_str(&reply.body)
+    strict_json::from_str_untyped(&reply.body)
         .map_err(|_| rejected("govbr.R5", "the reply is not a JSON object"))
 }
 

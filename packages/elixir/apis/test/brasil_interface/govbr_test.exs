@@ -327,7 +327,7 @@ defmodule BrasilInterface.GovbrTest do
     end
 
     test "refuses a token reply of the wrong shape, or over 1 MiB", %{key: key} do
-      for body <- ["", "null", "[]", "{}", ~s({"id_token":1})] do
+      for body <- ["", "null", "[]", "{}", ~s({"id_token":1}), ~S({"id_token":"x","y":"\ud800"})] do
         issuer = serve(key, nil, token: response("200 OK", body))
         assert refusal(issuer) == {:upstream, "govbr.R5", nil}
       end

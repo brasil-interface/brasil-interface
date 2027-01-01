@@ -371,7 +371,9 @@ final class GovbrTest extends TestCase
 
     public function testATokenReplyOfTheWrongShapeIsUpstream(): void
     {
-        foreach (['', 'null', '[]', '{}', '{"id_token":1}'] as $body) {
+        $lone = '{"id_token":"x","y":"\ud800"}'; // DEC-801
+        $deep = '{"id_token":"x","y":' . \str_repeat('[', 100) . \str_repeat(']', 100) . '}'; // DEC-800
+        foreach (['', 'null', '[]', '{}', '{"id_token":1}', $lone, $deep] as $body) {
             self::$server->reply('token', 200, $body);
             self::assertSame([ApiErrorKind::Upstream, 'govbr.R5', null], self::failure(static fn() => Govbr::exchangeCode(self::request())));
         }

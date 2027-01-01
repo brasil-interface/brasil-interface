@@ -12,6 +12,7 @@ import (
 	apis "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/client"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/jsonnum"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/strictjson"
 )
 
 const (
@@ -208,7 +209,7 @@ func parsePage(c *client.Client, body []byte, start int64) (DatasetPage, error) 
 		return DatasetPage{}, err
 	}
 	var raw rawSearchResult
-	if err := json.Unmarshal(result, &raw); err != nil || raw.Results == nil {
+	if err := strictjson.Unmarshal(result, &raw); err != nil || raw.Results == nil {
 		return DatasetPage{}, c.Shape()
 	}
 	count, ok := jsonnum.Count(raw.Count)
@@ -232,7 +233,7 @@ func parseDataset(c *client.Client, body []byte) (*Dataset, error) {
 		return nil, err
 	}
 	var raw rawDataset
-	if err := json.Unmarshal(result, &raw); err != nil || raw.Tags == nil || raw.Resources == nil {
+	if err := strictjson.Unmarshal(result, &raw); err != nil || raw.Tags == nil || raw.Resources == nil {
 		return nil, c.Shape()
 	}
 	r := reader{ok: true}
@@ -296,7 +297,7 @@ type reader struct {
 
 func (r *reader) text(raw json.RawMessage) string {
 	var s string
-	ok := len(raw) > 0 && raw[0] == '"' && json.Unmarshal(raw, &s) == nil
+	ok := len(raw) > 0 && raw[0] == '"' && strictjson.Unmarshal(raw, &s) == nil
 	r.ok = r.ok && ok
 	return s
 }
@@ -324,7 +325,7 @@ func (r *reader) orgTitle(raw json.RawMessage) *string {
 	var org struct {
 		Title json.RawMessage `json:"title"`
 	}
-	if len(raw) == 0 || raw[0] != '{' || json.Unmarshal(raw, &org) != nil {
+	if len(raw) == 0 || raw[0] != '{' || strictjson.Unmarshal(raw, &org) != nil {
 		r.ok = false
 		return nil
 	}

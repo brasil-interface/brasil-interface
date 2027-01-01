@@ -13,6 +13,7 @@ import (
 
 	apis "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/client"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/strictjson"
 )
 
 const (
@@ -115,7 +116,7 @@ func checkText(field, value string, re *regexp.Regexp) (string, error) {
 
 func reqStr(row map[string]json.RawMessage, key string) (string, bool) {
 	var s *string
-	if err := json.Unmarshal(row[key], &s); err != nil || s == nil {
+	if err := strictjson.Unmarshal(row[key], &s); err != nil || s == nil {
 		return "", false
 	}
 	return *s, true
@@ -127,7 +128,7 @@ func optStr(row map[string]json.RawMessage, key string) (*string, bool) {
 		return nil, true
 	}
 	var s string
-	if err := json.Unmarshal(raw, &s); err != nil {
+	if err := strictjson.Unmarshal(raw, &s); err != nil {
 		return nil, false
 	}
 	if s == "" {

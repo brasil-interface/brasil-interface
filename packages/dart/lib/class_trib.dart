@@ -1,5 +1,5 @@
 /// cClassTrib (Código de Classificação Tributária): 6 digits, checked against
-/// the 173 codes of the SVRS page (classTrib.R1 to R3).
+/// the 182 codes of the SVRS page (classTrib.R1 to R3).
 ///
 /// Import with a prefix: `import 'package:brasil_interface/class_trib.dart' as class_trib;`
 library;
@@ -44,11 +44,11 @@ final Shape _shape = Shape(
   pattern: RegExp(r'^[0-9]{6}$'),
 );
 
-/// Whether [value] is one of the 173 codes of the table, after R1 (R2). Never
+/// Whether [value] is one of the 182 codes of the table, after R1 (R2). Never
 /// throws for a bad value.
 bool isValid(String value) => get(value) != null;
 
-/// The record of a code, or null when [value] is not one of the 173 codes
+/// The record of a code, or null when [value] is not one of the 182 codes
 /// (C-NULL-1). Never throws for a bad value.
 ClassTribInfo? get(String value) {
   final s = canonical(value, _shape);

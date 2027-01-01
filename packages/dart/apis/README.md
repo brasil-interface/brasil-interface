@@ -16,7 +16,7 @@ final points = await bcb_sgs.getSeries(433, '2024-01-01', '2024-03-31');
 
 ## Options
 
-Every function takes the named options `baseUrl`, `timeout` (a `Duration`, default 10 s, covers the whole request, body included, for each try) and `userAgent` (default `brasil-interface/1.1.0`). A zero or negative timeout raises `invalid_argument`. One final `/` on `baseUrl` is dropped. `govbr` takes `issuer`, from a closed list, in place of `baseUrl`.
+Every function takes the named options `baseUrl`, `timeout` (a `Duration`, default 10 s, covers the whole request, body included, for each try) and `userAgent` (default `brasil-interface/1.2.0`). A zero or negative timeout raises `invalid_argument`. One final `/` on `baseUrl` is dropped. `govbr` takes `issuer`, from a closed list, in place of `baseUrl`.
 
 `govbr` does not use the HTTP client of the `HttpOverrides` of the program, so one that takes every certificate does not expose the client secret and the login; a proxy that the overrides set in `findProxyFromEnvironment` is still used. The other clients use all of the overrides.
 

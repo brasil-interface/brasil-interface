@@ -1,0 +1,13 @@
+using BrasilInterface.Apis;
+
+await Govbr.ExchangeCodeAsync(new GovbrExchangeRequest
+{
+    ClientId = "the-id-gov.br-gave-you",
+    ClientSecret = "the-secret-gov.br-gave-you",
+    RedirectUri = new Uri("https://example.gov.br/login/callback"),
+    Code = "the-code-that-came-back",
+    State = "the-state-that-came-back",
+    ExpectedState = "the-state-that-came-back",
+    ExpectedNonce = "the-nonce-of-the-session",
+    CodeVerifier = "a-new-random-text-of-43-to-128-characters-for-each-login",
+});

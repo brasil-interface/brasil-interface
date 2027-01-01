@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace BrasilInterface\Apis;
 
 use BrasilInterface\Apis\Internal\Http;
+use BrasilInterface\Apis\Internal\JsonLimits;
 use BrasilInterface\Apis\Internal\Reply;
 use BrasilInterface\Apis\Internal\Text;
 use Firebase\JWT\BeforeValidException;
@@ -147,7 +148,7 @@ final class Govbr
         if ($reply->status !== 200) {
             throw self::rejected($fn, 'govbr.R5', "HTTP {$reply->status}");
         }
-        $body = \json_decode($reply->body, true);
+        $body = JsonLimits::readable($reply->body) ? \json_decode($reply->body, true) : null;
 
         return \is_array($body) ? $body : throw self::rejected($fn, 'govbr.R5', 'the reply is not a JSON object');
     }

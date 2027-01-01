@@ -14,6 +14,10 @@ export default (_c: Record<string, string>): Record<string, PresetChip[]> => ({
     { label: 'Pará', patch: { value: 'Pará' } },
     { label: 'sao  paulo', patch: { value: 'sao  paulo' } },
   ],
+  'state.getCapital': [
+    { label: 'SP', patch: { value: 'SP' } },
+    { label: 'AC', patch: { value: 'AC' } },
+  ],
   'state.getTimezone': [
     { label: 'SP', patch: { value: 'SP' } },
     { label: 'AC', patch: { value: 'AC' } },

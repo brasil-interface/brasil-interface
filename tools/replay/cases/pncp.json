@@ -118,6 +118,273 @@
           "body": ""
         }
       }
+    ],
+    "getOrgan-x004": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/pncp/v1/orgaos/11222333000181"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"cnpj\":\"11222333000181\",\"razaoSocial\":\"PREFEITURA EXEMPLO\",\"nomeFantasia\":\"EXEMPLO\",\"codigoNaturezaJuridica\":\"1015\",\"descricaoNaturezaJuridica\":\"Órgão Público do Poder Executivo Federal\",\"esferaId\":\"F\",\"poderId\":\"E\",\"situacaoCadastral\":null,\"statusAtivo\":true,\"validado\":true}"
+        }
+      }
+    ],
+    "getOrgan-x005": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/pncp/v1/orgaos/11222333000181"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"zz\":1e999,\"cnpj\":\"11222333000181\",\"razaoSocial\":\"PREFEITURA EXEMPLO\",\"nomeFantasia\":\"EXEMPLO\",\"codigoNaturezaJuridica\":\"1015\",\"descricaoNaturezaJuridica\":\"Órgão Público do Poder Executivo Federal\",\"esferaId\":\"F\",\"poderId\":\"E\",\"situacaoCadastral\":null,\"statusAtivo\":true,\"validado\":true}"
+        }
+      }
+    ],
+    "listTenders-x004": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261201&codigoModalidadeContratacao=8&pagina=1&tamanhoPagina=10"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"data\":[],\"empty\":true,\"numeroPagina\":1,\"paginasRestantes\":0,\"totalPaginas\":0,\"totalRegistros\":0}"
+        }
+      }
+    ],
+    "listTenders-x005": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261201&codigoModalidadeContratacao=8&pagina=1&tamanhoPagina=10"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"zz\":1e999,\"data\":[],\"empty\":true,\"numeroPagina\":1,\"paginasRestantes\":0,\"totalPaginas\":0,\"totalRegistros\":0}"
+        }
+      }
+    ],
+    "listTenders-x006": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261202&codigoModalidadeContratacao=1&pagina=1&tamanhoPagina=10"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "data": [],
+            "empty": false,
+            "numeroPagina": 1,
+            "paginasRestantes": 2,
+            "totalPaginas": 3,
+            "totalRegistros": 22
+          }
+        }
+      }
+    ],
+    "listTenders-x007": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261202&codigoModalidadeContratacao=9999&pagina=1&tamanhoPagina=10"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "data": [],
+            "empty": false,
+            "numeroPagina": 1,
+            "paginasRestantes": 2,
+            "totalPaginas": 3,
+            "totalRegistros": 22
+          }
+        }
+      }
+    ],
+    "listTenders-x009": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261202&codigoModalidadeContratacao=6&pagina=1&tamanhoPagina=10"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "data": [],
+            "empty": false,
+            "numeroPagina": 1,
+            "paginasRestantes": 2,
+            "totalPaginas": 3,
+            "totalRegistros": 22
+          }
+        }
+      }
+    ],
+    "listTenders-x010": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261202&codigoModalidadeContratacao=6&pagina=9007199254740991&tamanhoPagina=10"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "data": [],
+            "empty": false,
+            "numeroPagina": 1,
+            "paginasRestantes": 2,
+            "totalPaginas": 3,
+            "totalRegistros": 22
+          }
+        }
+      }
+    ],
+    "listTenders-x012": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261202&codigoModalidadeContratacao=6&pagina=1&tamanhoPagina=10"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "data": [],
+            "paginasRestantes": 1
+          }
+        }
+      }
+    ],
+    "listTenders-x013": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261202&codigoModalidadeContratacao=6&pagina=1&tamanhoPagina=10"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "data": [],
+            "paginasRestantes": 0
+          }
+        }
+      }
+    ],
+    "listTenders-x014": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261202&codigoModalidadeContratacao=6&pagina=1&tamanhoPagina=10"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "data": [],
+            "numeroPagina": 1,
+            "totalPaginas": 2
+          }
+        }
+      }
+    ],
+    "listTenders-x015": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261202&codigoModalidadeContratacao=6&pagina=1&tamanhoPagina=10"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "data": [],
+            "numeroPagina": 2,
+            "totalPaginas": 2
+          }
+        }
+      }
+    ],
+    "listTenders-x016": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=20261201&dataFinal=20261202&codigoModalidadeContratacao=6&pagina=1&tamanhoPagina=10"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "data": [],
+            "numeroPagina": 0,
+            "totalPaginas": 9007199254740991
+          }
+        }
+      }
+    ],
+    "getOrgan-x006": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://pncp.gov.br/api/pncp/v1/orgaos/11222333000181"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "cnpj": "11222333000181",
+            "razaoSocial": "PREFEITURA EXEMPLO",
+            "nomeFantasia": "EXEMPLO",
+            "codigoNaturezaJuridica": "1015",
+            "descricaoNaturezaJuridica": "Órgão Público do Poder Executivo Federal",
+            "esferaId": "F",
+            "poderId": "E",
+            "situacaoCadastral": "given",
+            "statusAtivo": true,
+            "validado": true
+          }
+        }
+      }
     ]
   },
   "cases": [
@@ -265,6 +532,377 @@
       ],
       "rules": [
         "pncp.R7"
+      ]
+    },
+    {
+      "id": "pncp.getOrgan.x004",
+      "fn": "pncp.getOrgan",
+      "args": [
+        "11.222.333/0001-81"
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "pncp.R5"
+      ],
+      "fixture": "getOrgan-x004",
+      "tags": [
+        "happy"
+      ]
+    },
+    {
+      "id": "pncp.getOrgan.x005",
+      "fn": "pncp.getOrgan",
+      "args": [
+        "11.222.333/0001-81"
+      ],
+      "expect": {
+        "returns": {
+          "cnpj": "11222333000181",
+          "legalName": "PREFEITURA EXEMPLO",
+          "tradeName": "EXEMPLO",
+          "legalNatureCode": "1015",
+          "legalNature": "Órgão Público do Poder Executivo Federal",
+          "sphere": "F",
+          "power": "E",
+          "status": null,
+          "active": true,
+          "validated": true
+        }
+      },
+      "rules": [
+        "pncp.R5"
+      ],
+      "fixture": "getOrgan-x005",
+      "tags": [
+        "happy"
+      ]
+    },
+    {
+      "id": "pncp.listTenders.x004",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-01",
+          "modality": 8
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "pncp.R2"
+      ],
+      "fixture": "listTenders-x004",
+      "tags": [
+        "edge",
+        "empty"
+      ]
+    },
+    {
+      "id": "pncp.listTenders.x005",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-01",
+          "modality": 8
+        }
+      ],
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "pncp.R2"
+      ],
+      "fixture": "listTenders-x005",
+      "tags": [
+        "edge",
+        "empty"
+      ]
+    },
+    {
+      "id": "pncp.listTenders.x006",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 1
+        }
+      ],
+      "fixture": "listTenders-x006",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": true
+        }
+      },
+      "rules": [
+        "pncp.R1",
+        "pncp.R2",
+        "pncp.R3",
+        "pncp.R4"
+      ]
+    },
+    {
+      "id": "pncp.listTenders.x007",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 9999
+        }
+      ],
+      "fixture": "listTenders-x007",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": true
+        }
+      },
+      "rules": [
+        "pncp.R1",
+        "pncp.R2",
+        "pncp.R3",
+        "pncp.R4"
+      ]
+    },
+    {
+      "id": "pncp.listTenders.x008",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 10000
+        }
+      ],
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "pncp.R2",
+          "field": "modality"
+        }
+      },
+      "rules": [
+        "pncp.R2"
+      ]
+    },
+    {
+      "id": "pncp.listTenders.x009",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 6,
+          "page": 1
+        }
+      ],
+      "fixture": "listTenders-x009",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": true
+        }
+      },
+      "rules": [
+        "pncp.R1",
+        "pncp.R2",
+        "pncp.R3",
+        "pncp.R4"
+      ]
+    },
+    {
+      "id": "pncp.listTenders.x010",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 6,
+          "page": 9007199254740991
+        }
+      ],
+      "fixture": "listTenders-x010",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": true
+        }
+      },
+      "rules": [
+        "pncp.R1",
+        "pncp.R2",
+        "pncp.R3",
+        "pncp.R4"
+      ]
+    },
+    {
+      "id": "pncp.listTenders.x011",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 6,
+          "page": 9007199254740992
+        }
+      ],
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "pncp.R2",
+          "field": "page"
+        }
+      },
+      "rules": [
+        "pncp.R2"
+      ]
+    },
+    {
+      "id": "pncp.listTenders.x012",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 6
+        }
+      ],
+      "fixture": "listTenders-x012",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": true
+        }
+      },
+      "rules": [
+        "pncp.R4"
+      ]
+    },
+    {
+      "id": "pncp.listTenders.x013",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 6
+        }
+      ],
+      "fixture": "listTenders-x013",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "pncp.R4"
+      ]
+    },
+    {
+      "id": "pncp.listTenders.x014",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 6
+        }
+      ],
+      "fixture": "listTenders-x014",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": true
+        }
+      },
+      "rules": [
+        "pncp.R4"
+      ]
+    },
+    {
+      "id": "pncp.listTenders.x015",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 6
+        }
+      ],
+      "fixture": "listTenders-x015",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "pncp.R4"
+      ]
+    },
+    {
+      "id": "pncp.listTenders.x016",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 6
+        }
+      ],
+      "fixture": "listTenders-x016",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": true
+        }
+      },
+      "rules": [
+        "pncp.R4"
+      ]
+    },
+    {
+      "id": "pncp.getOrgan.x006",
+      "fn": "pncp.getOrgan",
+      "args": [
+        "11.222.333/0001-81"
+      ],
+      "fixture": "getOrgan-x006",
+      "expect": {
+        "returns": {
+          "cnpj": "11222333000181",
+          "legalName": "PREFEITURA EXEMPLO",
+          "tradeName": "EXEMPLO",
+          "legalNatureCode": "1015",
+          "legalNature": "Órgão Público do Poder Executivo Federal",
+          "sphere": "F",
+          "power": "E",
+          "status": "given",
+          "active": true,
+          "validated": true
+        }
+      },
+      "rules": [
+        "pncp.R6"
       ]
     }
   ]

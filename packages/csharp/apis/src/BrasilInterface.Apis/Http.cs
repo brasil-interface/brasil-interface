@@ -15,7 +15,7 @@ internal sealed record Reply(int Status, string Text);
 /// <summary>One request (SendAsync), and GET with the C-NET-3 rules: at most two retries, after 1 s and 2 s; redirects are never followed.</summary>
 internal static class Http
 {
-    internal const string Version = "1.1.0";
+    internal const string Version = "1.2.0";
     private static readonly TimeSpan[] Waits = [TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2)];
     private static readonly int[] RetryStatus = [502, 503, 504];
     private static readonly TimeSpan LongestTimer = TimeSpan.FromMilliseconds(int.MaxValue);
@@ -277,12 +277,17 @@ internal static class Http
         }
     }
 
-    /// <summary>The JSON of a reply body, or null when it is not JSON. No reply shape accepts null.</summary>
+    /// <summary>The JSON of a reply body, or null when it is not JSON or not readable. No reply shape accepts null.</summary>
     internal static JsonElement? JsonOf(string text)
     {
+        if (!JsonLimits.Readable(text))
+        {
+            return null;
+        }
+
         try
         {
-            using JsonDocument document = JsonDocument.Parse(text);
+            using JsonDocument document = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = JsonLimits.MaxDepth });
             return document.RootElement.Clone();
         }
         catch (JsonException)

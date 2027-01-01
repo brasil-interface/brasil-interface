@@ -81,7 +81,7 @@ def test_calculate_irpf_deductions_and_reduction() -> None:
     fade_rounding = payroll.calculate_irpf(
         payroll.IrpfInput(gross_salary="7000.00", month="2026-06"),
     )
-    assert fade_rounding.reduction == "46.61"
+    assert fade_rounding.reduction == "46.60"
 
     high = payroll.calculate_irpf(payroll.IrpfInput(gross_salary="10000.00", month="2026-06"))
     assert high.tax == "1569.55"

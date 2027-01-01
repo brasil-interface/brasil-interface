@@ -162,8 +162,21 @@ def test_docs_snippet_helpers_cover_fallback_branches() -> None:
         "source": {"kind": "derived"},
     }
     assert _docs_snippets.pick_sample_case(cpf_fn, [fallback_case]) == fallback_case
-    assert _docs_snippets.fmt_scalar(None, "python") == "None"
-    assert _docs_snippets.fmt_scalar("x" * 60, "ts").endswith('..."')
+
+
+def test_code_tabs_never_show_a_case_only_dynamic_languages_can_write() -> None:
+    fn = make_fn(op="custom")
+    fn.id = "pis.custom"
+    text: model.Case = {
+        "id": "pis.custom.0001",
+        "fn": "pis.custom",
+        "args": ["00000000191"],
+        "expect": {"returns": True},
+        "source": {"kind": "derived"},
+    }
+    number: model.Case = {**text, "id": "pis.custom.0002", "args": [1], "tags": ["dynamic-only"]}
+    assert _docs_snippets.pick_sample_case(fn, [number, text]) == text
+    assert _docs_snippets.pick_sample_case(fn, [number]) is None
 
 
 def test_rust_cli_bool_option_defaulting_true_reads_flag_or() -> None:

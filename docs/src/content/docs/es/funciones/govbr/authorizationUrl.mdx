@@ -1,0 +1,46 @@
+---
+title: "govbr.authorizationUrl"
+description: "Arma la dirección de la página de inicio de sesión de gov.br, con PKCE."
+---
+
+import WrittenExamples from "../../../../../components/WrittenExamples.astro";
+
+Arma la dirección de la página de inicio de sesión de gov.br, adonde tu programa envía al usuario. No usa la red.
+
+:::caution[Solo para organismos públicos]
+gov.br solo da una credencial de producción para un dominio oficial del gobierno. Una empresa privada no puede usar Login Único.
+:::
+
+La función está en el paquete `apis`, en los diez lenguajes. Sale después de la versión 1.2.0. La probamos solo con un servidor falso, nunca con gov.br.
+
+## Ejemplo
+
+<WrittenExamples domain="govbr.authorizationUrl" />
+
+Crea `state`, `nonce` y `codeVerifier` nuevos y aleatorios en cada inicio de sesión, con el generador aleatorio seguro de tu lenguaje. Guarda los tres en la sesión del usuario: [`govbr.exchangeCode`](/es/funciones/govbr/exchangecode/) los necesita.
+
+## Campos
+
+| Nombre | Por defecto | Para qué sirve |
+|---|---|---|
+| `clientId` | obligatorio | el id que te dio gov.br |
+| `redirectUri` | obligatorio | adonde gov.br devuelve al usuario, como fue registrado |
+| `state` | obligatorio | une la respuesta a la sesión de este usuario |
+| `nonce` | obligatorio | une el token a este inicio de sesión |
+| `codeVerifier` | obligatorio | de 43 a 128 caracteres de `A-Z a-z 0-9 - . _ ~`; solo su hash va en la dirección |
+| `scope` | los cinco alcances de la guía de gov.br | debe incluir `openid` |
+| `issuer` | `https://sso.acesso.gov.br/` | `https://sso.staging.acesso.gov.br/` para pruebas, o `http://127.0.0.1:<puerto>/` para el servidor falso |
+
+Cada lenguaje escribe los nombres en su estilo. Un valor malo da `invalid_argument`.
+
+## Prueba sin credencial
+
+`brasili govbr-server` abre en tu equipo un inicio de sesión gov.br falso. Imprime su emisor y el id y el secreto del único cliente que acepta. No hay página de inicio de sesión, y la persona es siempre la misma, inventada.
+
+```sh
+brasili govbr-server --port 8080
+```
+
+`--fault expired`, `--fault wrong-nonce` y otros hacen que envíe un token malo, para probar que tu programa lo rechaza.
+
+Las reglas completas están en la [especificación](https://github.com/brasil-interface/brasil-interface/blob/main/spec/domains/govbr/rules.en.md).

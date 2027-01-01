@@ -42,7 +42,13 @@ export class Item {
   private readonly fields: Record<string, unknown>;
 
   constructor(fn: string, value: unknown) {
-    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    // A number that keeps its text is an object with NUMBER_KEY, and it is no object of the reply.
+    if (
+      typeof value !== "object" ||
+      value === null ||
+      Array.isArray(value) ||
+      NUMBER_KEY in value
+    ) {
       throw mismatch(fn);
     }
     this.fn = fn;

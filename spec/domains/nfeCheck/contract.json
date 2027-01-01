@@ -64,8 +64,8 @@
     {
       "id": "nfeCheck.R3",
       "text": {
-        "pt-BR": "`check` valida `accessKey` via `nfeKey.isValid` (`\"invalid_access_key\"`), `issuerCnpj` via `cnpj.isValid` (`\"invalid_issuer_cnpj\"`), consistência entre `accessKey` e `issuerCnpj` (`\"issuer_key_mismatch\"`), `recipientDocument` (quando não vazio) via `cpf.isValid` ou `cnpj.isValid` (`\"invalid_recipient_document\"`), valores negativos (`\"negative_amount\"`), e igualdade de `invoiceTotalCents` com R2 (`\"total_mismatch\"`), nesta ordem fixa (DEC-451)",
-        "en": "`check` validates `accessKey` via `nfeKey.isValid` (`\"invalid_access_key\"`), `issuerCnpj` via `cnpj.isValid` (`\"invalid_issuer_cnpj\"`), consistency between `accessKey` and `issuerCnpj` (`\"issuer_key_mismatch\"`), `recipientDocument` (when non-empty) via `cpf.isValid` or `cnpj.isValid` (`\"invalid_recipient_document\"`), negative amounts (`\"negative_amount\"`), and equality of `invoiceTotalCents` with R2 (`\"total_mismatch\"`), in this fixed order (DEC-451)"
+        "pt-BR": "`check` valida `accessKey` via `nfeKey.isValid` (`\"invalid_access_key\"`), `issuerCnpj` via `cnpj.isValid` (`\"invalid_issuer_cnpj\"`), consistência entre `accessKey` e `issuerCnpj` (`\"issuer_key_mismatch\"`), `recipientDocument` (quando não vazio) via `cpf.isValid` ou `cnpj.isValid` (`\"invalid_recipient_document\"`), valores negativos (`\"negative_amount\"`), e igualdade de `invoiceTotalCents` com R2 (`\"total_mismatch\"`), nesta ordem fixa (DEC-451). Um registro ausente gera `invalid_argument` (campo `fields`). Em Go, um registro nil é lido como vazio (DEC-803)",
+        "en": "`check` validates `accessKey` via `nfeKey.isValid` (`\"invalid_access_key\"`), `issuerCnpj` via `cnpj.isValid` (`\"invalid_issuer_cnpj\"`), consistency between `accessKey` and `issuerCnpj` (`\"issuer_key_mismatch\"`), `recipientDocument` (when non-empty) via `cpf.isValid` or `cnpj.isValid` (`\"invalid_recipient_document\"`), negative amounts (`\"negative_amount\"`), and equality of `invoiceTotalCents` with R2 (`\"total_mismatch\"`), in this fixed order (DEC-451). A missing record raises `invalid_argument` (field `fields`). In Go, a nil record is read as an empty one (DEC-803)"
       },
       "provenance": "official",
       "sources": [
@@ -79,8 +79,8 @@
     {
       "id": "nfeCheck.R4",
       "text": {
-        "pt-BR": "`checkItem` valida `ncmCode` via `ncm.isValid` (`\"invalid_ncm\"`), `cfopCode` via `cfop.isValid` (`\"invalid_cfop\"`), `taxSituation` via `cst.isValid` ou `csosn.isValid` (`\"invalid_tax_situation\"`), `quantity` (decimal não negativo `11v0-4`), `unitPrice` (decimal não negativo `11v0-10`) e `itemTotalCents >= 0` (`\"invalid_amount\"`), e `abs(roundHalfEven(quantity * unitPrice, 2) - itemTotalCents) <= 1` centavo (tolerância de R$ 0,01 da regra `I11-10` / nota `(*4)`, Msg 629; `\"item_total_mismatch\"`), nesta ordem fixa (DEC-451)",
-        "en": "`checkItem` validates `ncmCode` via `ncm.isValid` (`\"invalid_ncm\"`), `cfopCode` via `cfop.isValid` (`\"invalid_cfop\"`), `taxSituation` via `cst.isValid` or `csosn.isValid` (`\"invalid_tax_situation\"`), non-negative decimal `quantity` (`11v0-4`), non-negative decimal `unitPrice` (`11v0-10`), and `itemTotalCents >= 0` (`\"invalid_amount\"`), and `abs(roundHalfEven(quantity * unitPrice, 2) - itemTotalCents) <= 1` cent (R$ 0.01 tolerance of rule `I11-10` / footnote `(*4)`, Msg 629; `\"item_total_mismatch\"`), in this fixed order (DEC-451)"
+        "pt-BR": "`checkItem` valida `ncmCode` via `ncm.isValid` (`\"invalid_ncm\"`), `cfopCode` via `cfop.isValid` (`\"invalid_cfop\"`), `taxSituation` via `cst.isValid` ou `csosn.isValid` (`\"invalid_tax_situation\"`), `quantity` (decimal não negativo `11v0-4`), `unitPrice` (decimal não negativo `11v0-10`) e `itemTotalCents >= 0` (`\"invalid_amount\"`), e `abs(roundHalfEven(quantity * unitPrice, 2) - itemTotalCents) <= 1` centavo (tolerância de R$ 0,01 da regra `I11-10` / nota `(*4)`, Msg 629; `\"item_total_mismatch\"`), nesta ordem fixa (DEC-451). Um registro ausente gera `invalid_argument` (campo `fields`). Em Go, um registro nil é lido como vazio (DEC-803)",
+        "en": "`checkItem` validates `ncmCode` via `ncm.isValid` (`\"invalid_ncm\"`), `cfopCode` via `cfop.isValid` (`\"invalid_cfop\"`), `taxSituation` via `cst.isValid` or `csosn.isValid` (`\"invalid_tax_situation\"`), non-negative decimal `quantity` (`11v0-4`), non-negative decimal `unitPrice` (`11v0-10`), and `itemTotalCents >= 0` (`\"invalid_amount\"`), and `abs(roundHalfEven(quantity * unitPrice, 2) - itemTotalCents) <= 1` cent (R$ 0.01 tolerance of rule `I11-10` / footnote `(*4)`, Msg 629; `\"item_total_mismatch\"`), in this fixed order (DEC-451). A missing record raises `invalid_argument` (field `fields`). In Go, a nil record is read as an empty one (DEC-803)"
       },
       "provenance": "official",
       "sources": [
@@ -362,6 +362,445 @@
       },
       "rules": ["nfeCheck.R4"],
       "source": { "kind": "derived", "rule": "nfeCheck.R4" }
+    },
+    {
+      "id": "nfeCheck.check.0011",
+      "fn": "nfeCheck.check",
+      "args": [
+        {
+          "accessKey": "35260747300005000101550010000000011000000013",
+          "issuerCnpj": "47.300.005/0001-01",
+          "recipientDocument": null,
+          "productsTotalCents": 10000,
+          "discountCents": 500,
+          "icmsDesonCents": 0,
+          "additionsCents": 500,
+          "invoiceTotalCents": 10000
+        }
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "nfeCheck.R3"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "nfeCheck.R3"
+      },
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "nfeCheck.checkItem.0014",
+      "fn": "nfeCheck.checkItem",
+      "args": [
+        {
+          "ncmCode": "01012100",
+          "cfopCode": "5102",
+          "taxSituation": "000",
+          "quantity": null,
+          "unitPrice": "10.0000000000",
+          "itemTotalCents": 2500
+        }
+      ],
+      "expect": {
+        "returns": [
+          "invalid_amount"
+        ]
+      },
+      "rules": [
+        "nfeCheck.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "nfeCheck.R4"
+      },
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "nfeCheck.checkItem.0015",
+      "fn": "nfeCheck.checkItem",
+      "args": [
+        {
+          "ncmCode": "01012100",
+          "cfopCode": "5102",
+          "taxSituation": "000",
+          "quantity": "2.5000",
+          "unitPrice": 10.5,
+          "itemTotalCents": 2625
+        }
+      ],
+      "expect": {
+        "returns": [
+          "invalid_amount"
+        ]
+      },
+      "rules": [
+        "nfeCheck.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "nfeCheck.R4"
+      },
+      "tags": [
+        "dynamic-only"
+      ]
+    },
+    {
+      "id": "nfeCheck.checkItem.0009",
+      "fn": "nfeCheck.checkItem",
+      "args": [
+        {
+          "ncmCode": "01012100",
+          "cfopCode": "5102",
+          "taxSituation": "000",
+          "quantity": "0.5",
+          "unitPrice": "0.05",
+          "itemTotalCents": 1
+        }
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "nfeCheck.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "nfeCheck.R4"
+      }
+    },
+    {
+      "id": "nfeCheck.checkItem.0010",
+      "fn": "nfeCheck.checkItem",
+      "args": [
+        {
+          "ncmCode": "01012100",
+          "cfopCode": "5102",
+          "taxSituation": "000",
+          "quantity": "0.5",
+          "unitPrice": "0.05",
+          "itemTotalCents": 4
+        }
+      ],
+      "expect": {
+        "returns": [
+          "item_total_mismatch"
+        ]
+      },
+      "rules": [
+        "nfeCheck.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "nfeCheck.R4"
+      }
+    },
+    {
+      "id": "nfeCheck.checkItem.0011",
+      "fn": "nfeCheck.checkItem",
+      "args": [
+        {
+          "ncmCode": "01012100",
+          "cfopCode": "5102",
+          "taxSituation": "000",
+          "quantity": "0.5",
+          "unitPrice": "0.07",
+          "itemTotalCents": 5
+        }
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "nfeCheck.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "nfeCheck.R4"
+      }
+    },
+    {
+      "id": "nfeCheck.checkItem.0012",
+      "fn": "nfeCheck.checkItem",
+      "args": [
+        {
+          "ncmCode": "01012100",
+          "cfopCode": "5102",
+          "taxSituation": "000",
+          "quantity": "0.5",
+          "unitPrice": "0.07",
+          "itemTotalCents": 2
+        }
+      ],
+      "expect": {
+        "returns": [
+          "item_total_mismatch"
+        ]
+      },
+      "rules": [
+        "nfeCheck.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "nfeCheck.R4"
+      }
+    },
+    {
+      "id": "nfeCheck.checkItem.0013",
+      "fn": "nfeCheck.checkItem",
+      "args": [
+        {
+          "ncmCode": "01012100",
+          "cfopCode": "5102",
+          "taxSituation": "000",
+          "quantity": "0",
+          "unitPrice": "100000000000",
+          "itemTotalCents": 0
+        }
+      ],
+      "expect": {
+        "returns": [
+          "invalid_amount"
+        ]
+      },
+      "rules": [
+        "nfeCheck.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "nfeCheck.R4"
+      }
+    },
+    {
+      "id": "nfeCheck.check.0012",
+      "fn": "nfeCheck.check",
+      "args": [
+        {
+          "accessKey": "35260747300005000101550010000000011000000013",
+          "issuerCnpj": "47.300.005/0001-01",
+          "recipientDocument": "",
+          "productsTotalCents": 10000,
+          "discountCents": 500,
+          "icmsDesonCents": 0,
+          "additionsCents": 500,
+          "invoiceTotalCents": 10000
+        }
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "nfeCheck.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-2"
+      }
+    },
+    {
+      "id": "nfeCheck.check.0013",
+      "fn": "nfeCheck.check",
+      "args": [
+        {
+          "accessKey": "35260747300005000101550010000000011000000013",
+          "issuerCnpj": "47.300.005/0001-01",
+          "recipientDocument": " ",
+          "productsTotalCents": 10000,
+          "discountCents": 500,
+          "icmsDesonCents": 0,
+          "additionsCents": 500,
+          "invoiceTotalCents": 10000
+        }
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "nfeCheck.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-2"
+      }
+    },
+    {
+      "id": "nfeCheck.check.0014",
+      "fn": "nfeCheck.check",
+      "args": [
+        {
+          "accessKey": "35260747300005000101550010000000011000000013",
+          "issuerCnpj": "47.300.005/0001-01",
+          "recipientDocument": " ",
+          "productsTotalCents": 10000,
+          "discountCents": 500,
+          "icmsDesonCents": 0,
+          "additionsCents": 500,
+          "invoiceTotalCents": 10000
+        }
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "nfeCheck.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-2"
+      }
+    },
+    {
+      "id": "nfeCheck.check.0015",
+      "fn": "nfeCheck.check",
+      "args": [
+        {
+          "accessKey": "35260747300005000101550010000000011000000013",
+          "issuerCnpj": "47.300.005/0001-01",
+          "recipientDocument": "﻿",
+          "productsTotalCents": 10000,
+          "discountCents": 500,
+          "icmsDesonCents": 0,
+          "additionsCents": 500,
+          "invoiceTotalCents": 10000
+        }
+      ],
+      "expect": {
+        "returns": [
+          "invalid_recipient_document"
+        ]
+      },
+      "rules": [
+        "nfeCheck.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-2"
+      }
+    },
+    {
+      "id": "nfeCheck.check.0016",
+      "fn": "nfeCheck.check",
+      "args": [
+        {
+          "accessKey": "35260747300005000101550010000000011000000013",
+          "issuerCnpj": "47.300.005/0001-01",
+          "recipientDocument": "\u001c",
+          "productsTotalCents": 10000,
+          "discountCents": 500,
+          "icmsDesonCents": 0,
+          "additionsCents": 500,
+          "invoiceTotalCents": 10000
+        }
+      ],
+      "expect": {
+        "returns": [
+          "invalid_recipient_document"
+        ]
+      },
+      "rules": [
+        "nfeCheck.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-2"
+      }
+    },
+    {
+      "id": "nfeCheck.check.0017",
+      "fn": "nfeCheck.check",
+      "args": [
+        {
+          "accessKey": "35260747300005000101550010000000011000000013",
+          "issuerCnpj": "47.300.005/0001-01",
+          "recipientDocument": "\u001f",
+          "productsTotalCents": 10000,
+          "discountCents": 500,
+          "icmsDesonCents": 0,
+          "additionsCents": 500,
+          "invoiceTotalCents": 10000
+        }
+      ],
+      "expect": {
+        "returns": [
+          "invalid_recipient_document"
+        ]
+      },
+      "rules": [
+        "nfeCheck.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-2"
+      }
+    },
+    {
+      "id": "nfeCheck.check.0020",
+      "fn": "nfeCheck.check",
+      "args": [
+        {
+          "accessKey": "35260747300005000101550010000000011000000013",
+          "issuerCnpj": "47.300.005/0001-01",
+          "recipientDocument": "",
+          "productsTotalCents": 10000,
+          "discountCents": 500,
+          "icmsDesonCents": 0,
+          "additionsCents": 500,
+          "invoiceTotalCents": 10000,
+          "totalCents": 10000
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-1"
+        }
+      },
+      "rules": [
+        "nfeCheck.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-OPT-1"
+      },
+      "tags": [
+        "unknown-option"
+      ]
+    },
+    {
+      "id": "nfeCheck.checkItem.0042",
+      "fn": "nfeCheck.checkItem",
+      "args": [
+        {
+          "ncmCode": "01012100",
+          "cfopCode": "5102",
+          "taxSituation": "000",
+          "quantity": "2.5",
+          "unitPrice": "10.00",
+          "itemTotalCents": 2500,
+          "totalCents": 2500
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-1"
+        }
+      },
+      "rules": [
+        "nfeCheck.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-OPT-1"
+      },
+      "tags": [
+        "unknown-option"
+      ]
     }
   ]
 }

@@ -2,10 +2,12 @@
 
 import json
 import re
+import shlex
 from collections.abc import Callable
 from typing import Any, Protocol, TypedDict, cast
 
 from tools.codegen import model, names
+from tools.codegen.langs._docs_values import argument, go_variables
 
 LANG_SPECS: list[tuple[str, str, str]] = [
     ("ts", "TypeScript", "ts"),
@@ -22,13 +24,8 @@ LANG_SPECS: list[tuple[str, str, str]] = [
 ]
 
 SEPARATOR = {"php": "::", "rust": "::"}
-# How a list of texts is written in the languages that do not use [ ].
-LIST_LITERAL = {"java": ("List.of(", ")"), "go": ("[]string{", "}"), "rust": ("&[", "]")}
 CLIP_AT = 80
 CURATED_TARGET = 8
-PREVIEW_KEYS = 2
-SCALAR_MAX = 52
-SCALAR_HEAD = 42
 COMMENT_MAX = 56
 COMMENT_HEAD = 53
 MIN_FALSE_SAMPLES = 3
@@ -63,8 +60,9 @@ def js(value: object, *, clip: bool = False) -> str:
 
 
 def pick_sample_case(fn: model.Function, all_cases: list[model.Case]) -> model.Case | None:
-    """Pick a short, representative fixed-result case for the 3-line code tabs."""
-    matching = [c for c in all_cases if c["fn"] == fn.id and "returns" in c["expect"]]
+    """Pick a short, representative fixed-result case for the 3-line code tabs, one every language can write."""
+    own = [c for c in all_cases if c["fn"] == fn.id and "dynamic-only" not in c.get("tags", [])]
+    matching = [c for c in own if "returns" in c["expect"]]
     if not matching:
         return None
     if fn.id.startswith("cpf."):
@@ -73,53 +71,20 @@ def pick_sample_case(fn: model.Function, all_cases: list[model.Case]) -> model.C
             return preferred[0]
     plain = [c for c in matching if not c.get("options")]
     pool = plain or matching
-    truthy = [c for c in pool if c["expect"].get("returns") is not False]
-    candidates = truthy or pool
+    # A false, an empty or a missing result shows a caller what fails, not what the function is for.
+    truthy = [c for c in pool if c["expect"].get("returns") not in (False, None, "", [], {})]
+    trimmed = [c for c in truthy if not re.search(r'" | "', json.dumps(c["args"], separators=(",", ":")))]
+    candidates = trimmed or truthy or pool
     return min(candidates, key=lambda c: len(json.dumps(c["args"], ensure_ascii=False)))
 
 
-def fmt_scalar(value: object, lang: str) -> str:
-    """Format a scalar or simple value as a literal in one language."""
-    if value is None:
-        return {"python": "None", "ruby": "nil", "elixir": "nil", "go": "nil"}.get(lang, "null")
-    if isinstance(value, int):
-        return str(value)
-    text = json.dumps(value, ensure_ascii=False)
-    if len(text) > SCALAR_MAX:
-        return json.dumps(str(value)[:SCALAR_HEAD] + "...", ensure_ascii=False)
-    return text
-
-
-def _fmt_arg(arg: object, lang: str) -> str:
-    """Format a single call argument for a 3-line snippet."""
-    if isinstance(arg, dict):
-        mapping = cast("dict[str, object]", arg)
-        items = list(mapping.items())[:PREVIEW_KEYS]
-        suffix = ", …" if len(mapping) > PREVIEW_KEYS else ""
-        if lang == "python":
-            pairs = ", ".join(f'"{k}": {fmt_scalar(v, lang)}' for k, v in items)
-            return "{" + pairs + ("..." if suffix else "") + "}"
-        if lang in {"ruby", "elixir"}:
-            pairs = ", ".join(f"{names.snake(k)}: {fmt_scalar(v, lang)}" for k, v in items)
-            return "{" + pairs + ("..." if suffix else "") + "}"
-        if lang == "php":
-            pairs = ", ".join(f"'{k}' => {fmt_scalar(v, lang)}" for k, v in items)
-            return "[" + pairs + ("..." if suffix else "") + "]"
-        preview = ", ".join(f"{k}: {fmt_scalar(v, lang)}" for k, v in items)
-        return "{ " + preview + suffix + " }"
-    if isinstance(arg, list):
-        items = ", ".join(fmt_scalar(v, lang) for v in cast("list[object]", arg))
-        opening, closing = LIST_LITERAL.get(lang, ("[", "]"))
-        return f"{opening}{items}{closing}"
-    return fmt_scalar(arg, lang)
-
-
-def _fmt_result_comment(fn: model.Function, sample: model.Case | None, lang: str) -> str:
+def result_comment(fn: model.Function, sample: model.Case | None, lang: str) -> str:
     """Return a short expected-output comment for a snippet."""
     prefix = "# " if lang in {"python", "elixir", "cli"} else "# => " if lang == "ruby" else "// "
     if sample is None:
         return f"{prefix}test data only" if fn.kind == "generate" else f"{prefix}..."
-    text = json.dumps(sample["expect"].get("returns"), ensure_ascii=False)
+    returns = sample["expect"].get("returns")
+    text = json.dumps({"returns": returns} if lang == "cli" else returns, ensure_ascii=False)
     if len(text) > COMMENT_MAX:
         text = text[:COMMENT_HEAD] + "..."
     return f"{prefix}{text}"
@@ -138,11 +103,29 @@ def _import_line(lang: str, d: model.Domain, naming: dict[str, Any], ns: str) ->
         "csharp": lambda: f"using {pkg};",
         "go": lambda: f'import "{pkg}/{names.lower(dom)}"',
         "rust": lambda: f"use {pkg}::{ns};",
-        "ruby": lambda: f'require "{pkg}"',
+        "ruby": lambda: f'require "{pkg.replace("-", "/")}"',
         "dart": lambda: f"import 'package:{pkg}/{names.snake(dom)}.dart' as {ns};",
         "elixir": lambda: f"alias {ns}",
     }
     return lines[lang]()
+
+
+def _imports(lang: str, d: model.Domain, naming: dict[str, Any], ns: str, args: list[str]) -> str:
+    """Return the import of the domain and of what the arguments name."""
+    line = _import_line(lang, d, naming, ns)
+    written = ", ".join(args)
+    if lang == "java":
+        extra = [f"import java.util.{c};" for c in ("List", "Optional") if re.search(rf"\b{c}\.", written)]
+        enums = [line.replace(f".{ns};", f".{e};") for e in re.findall(r"\b(\w+)\.[A-Z]{2,}", written)]
+        return "\n".join([line, *enums, *extra])
+    if lang == "php":
+        prefix = line.removesuffix(f"{ns};")
+        return "\n".join(
+            [line, *(f"{prefix}{a or b};" for a, b in dict.fromkeys(re.findall(r"\bnew (\w+)\(|\b(\w+)::", written)))]
+        )
+    if lang == "go" and "context." in written:
+        return 'import (\n\t"context"\n\n\t' + line.removeprefix("import ") + "\n)"
+    return line
 
 
 def _call_line(lang: str, pkg: str, expr: str, comment: str) -> str:
@@ -159,16 +142,12 @@ def _cli_snippet(fn: model.Function, cmd: str, sample: model.Case | None) -> str
     raw_args = sample["args"] if sample is not None else []
     parts = [cmd]
     for a in raw_args:
-        if isinstance(a, dict):
-            parts.append("'" + json.dumps(a, ensure_ascii=False) + "'")
-        elif isinstance(a, list):
-            parts.append(",".join(cast("list[str]", a)) or '""')
-        elif isinstance(a, str):
-            parts.append(json.dumps(a, ensure_ascii=False) if (" " in a or not a) else a)
+        if isinstance(a, list):
+            parts.append(shlex.quote(",".join(cast("list[str]", a))))
         else:
-            parts.append(str(a))
+            parts.append(shlex.quote(a if isinstance(a, str) else json.dumps(a, ensure_ascii=False)))
     parts.append("--json")
-    comment = _fmt_result_comment(fn, sample, "cli")
+    comment = result_comment(fn, sample, "cli")
     return "\n".join([" ".join(parts), comment])
 
 
@@ -200,16 +179,21 @@ def build_snippets(d: model.Domain, fn: model.Function, all_cases: list[model.Ca
         ns = ctx["ns_fn"](lang, d.id)
         if lang in {"ruby", "elixir"} and not ns.startswith("BrasilInterface"):
             ns = f"BrasilInterface{'::' if lang == 'ruby' else '.'}{ns}"
-        imp = _import_line(lang, d, ctx["naming"], ns)
-        raw_args = sample["args"] if sample is not None else [f"<{p['name']}>" for p in fn.params]
-        fmt_args = [_fmt_arg(a, lang) for a in raw_args]
-        if d.package == "apis" and lang == "go":
-            fmt_args.insert(0, "ctx")
-        name = ctx["call_name_fn"](lang, d, fn, with_options=False)
         qualifier = ns.rsplit(".", maxsplit=1)[-1] if lang == "elixir" else ns
+        raw_args = sample["args"] if sample is not None else [f"<{p['name']}>" for p in fn.params]
+        types = [p["type"] for p in fn.params]
+        fmt_args = [argument(lang, d, t, a, qualifier) for t, a in zip(types, raw_args, strict=False)]
+        if d.package == "apis" and lang == "go":
+            fmt_args.insert(0, "context.Background()")
+        imp = _imports(lang, d, ctx["naming"], ns, fmt_args)
+        name = ctx["call_name_fn"](lang, d, fn, with_options=False)
         expr = f"{qualifier}{SEPARATOR.get(lang, '.')}{name}({', '.join(fmt_args)})"
-        comment = _fmt_result_comment(fn, sample, lang)
+        comment = result_comment(fn, sample, lang)
         call = _call_line(lang, d.package, expr, comment)
+        if lang == "go":
+            call = "\n".join(
+                [*(v for t, a in zip(types, raw_args, strict=False) for v in go_variables(d, t, a, ns)), call]
+            )
         out.append({"lang": lang, "label": label, "codeLang": code_lang, "code": f"{imp}\n\n{call}"})
     return out
 

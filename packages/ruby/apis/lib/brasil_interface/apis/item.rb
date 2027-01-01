@@ -23,7 +23,8 @@ module BrasilInterface
 
       # `number_key` is the key that marks a number as text in this reply (Http.numbers_as_text), or nil for none.
       def initialize(fn, value, number_key = nil)
-        raise Http.mismatch(fn) unless value.is_a?(Hash)
+        # A number that keeps its text is a Hash with the number key, and it is no object of the reply.
+        raise Http.mismatch(fn) unless value.is_a?(Hash) && !(number_key && value.key?(number_key))
 
         @fn = fn
         @fields = value

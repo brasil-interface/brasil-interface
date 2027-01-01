@@ -175,8 +175,7 @@ fn fetch_json(client: &Client, function: &'static str, path: &str) -> Result<Val
             "HTTP 404",
         ));
     }
-    serde_json::from_str(&reply.body)
-        .map_err(|_| client.error(ApiErrorKind::Upstream, "the reply is not valid JSON"))
+    client.read_untyped(&reply.body)
 }
 
 /// List senators currently in office with default options.

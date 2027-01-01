@@ -3,6 +3,156 @@
  "domain": "ibge",
  "package": "apis",
  "fixtures": {
+    "getCnae-x007": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://servicodados.ibge.gov.br/api/v2/cnae/subclasses/4929902"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"id\":\"4929902\",\"descricao\":\"TRANSPORTE RODOVIÁRIO COLETIVO DE PASSAGEIROS, SOB REGIME DE FRETAMENTO, INTERMUNICIPAL, INTERESTADUAL E INTERNACIONAL\",\"classe\":{\"id\":\"49299\",\"descricao\":\"TRANSPORTE RODOVIÁRIO COLETIVO DE PASSAGEIROS, SOB REGIME DE FRETAMENTO, E OUTROS TRANSPORTES RODOVIÁRIOS NÃO ESPECIFICADOS ANTERIORMENTE\",\"grupo\":{\"id\":\"492\",\"descricao\":\"TRANSPORTE RODOVIÁRIO DE PASSAGEIROS\",\"divisao\":{\"id\":\"49\",\"descricao\":\"TRANSPORTE TERRESTRE\",\"secao\":{\"id\":\"H\",\"descricao\":\"TRANSPORTE, ARMAZENAGEM E CORREIO\"}}},\"observacoes\":[\"Esta classe compreende - o transporte rodoviário coletivo de passageiros, sob o regime de fretamento\\r\\n- a organização de excursões em veículos rodoviários próprios\\r\\n- o transporte de empregados para terceiros\\r\\n- outros transportes rodoviários de passageiros, sem itinerário fixo, não especificados anteriormente\",\"Esta classe NÃO compreende - os serviços de ambulâncias (86.22-4)\\r\\n- o transporte escolar (49.24-8)\\r\\n- a locação de automóveis com motorista ou condutor (49.23-0)\\r\\n- a locação de automóveis sem motorista ou condutor (77.11-0)\\r\\n- o transporte turístico em veículos de tração animal (93.29-8)\"]},\"atividades\":[\"AUTOMÓVEIS COLETIVOS COM MOTORISTA (CONDUTOR), INTERMUNICIPAL, INTERESTADUAL, INTERNACIONAL; LOCAÇÃO DE\",\"TRANSPORTE RODOVIÁRIO COLETIVO DE PASSAGEIROS, SOB REGIME DE FRETAMENTO, INTERMUNICIPAL, INTERESTADUAL E INTERNACIONAL\",\"VEÍCULOS RODOVIÁRIOS COLETIVOS COM MOTORISTA (CONDUTOR), INTERMUNICIPAL, INTERESTADUAL, INTERNACIONAL; LOCAÇÃO DE\",\"ÔNIBUS COM MOTORISTA (CONDUTOR), INTERMUNICIPAL, INTERESTADUAL, INTERNACIONAL; LOCAÇÃO DE\"],\"observacoes\":[\"Esta subclasse compreende - o transporte rodoviário coletivo de passageiros, sob regime de fretamento no âmbito intermunicipal, fora da região metropolitana, interestadual e internacional\",\"Esta subclasse NÃO compreende - a locação de automóveis com motorista ou condutor (4923-0/02)\\r\\n- o transporte especializado na locomoção de estudantes da rede pública ou privada (4924-8/00)\\r\\n- a locação de automóveis sem motorista ou condutor (7711-0/00)\"]}"
+        }
+      }
+    ],
+    "getCnae-x008": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://servicodados.ibge.gov.br/api/v2/cnae/subclasses/4929902"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"zz\":1e999,\"id\":\"4929902\",\"descricao\":\"TRANSPORTE RODOVIÁRIO COLETIVO DE PASSAGEIROS, SOB REGIME DE FRETAMENTO, INTERMUNICIPAL, INTERESTADUAL E INTERNACIONAL\",\"classe\":{\"id\":\"49299\",\"descricao\":\"TRANSPORTE RODOVIÁRIO COLETIVO DE PASSAGEIROS, SOB REGIME DE FRETAMENTO, E OUTROS TRANSPORTES RODOVIÁRIOS NÃO ESPECIFICADOS ANTERIORMENTE\",\"grupo\":{\"id\":\"492\",\"descricao\":\"TRANSPORTE RODOVIÁRIO DE PASSAGEIROS\",\"divisao\":{\"id\":\"49\",\"descricao\":\"TRANSPORTE TERRESTRE\",\"secao\":{\"id\":\"H\",\"descricao\":\"TRANSPORTE, ARMAZENAGEM E CORREIO\"}}},\"observacoes\":[\"Esta classe compreende - o transporte rodoviário coletivo de passageiros, sob o regime de fretamento\\r\\n- a organização de excursões em veículos rodoviários próprios\\r\\n- o transporte de empregados para terceiros\\r\\n- outros transportes rodoviários de passageiros, sem itinerário fixo, não especificados anteriormente\",\"Esta classe NÃO compreende - os serviços de ambulâncias (86.22-4)\\r\\n- o transporte escolar (49.24-8)\\r\\n- a locação de automóveis com motorista ou condutor (49.23-0)\\r\\n- a locação de automóveis sem motorista ou condutor (77.11-0)\\r\\n- o transporte turístico em veículos de tração animal (93.29-8)\"]},\"atividades\":[\"AUTOMÓVEIS COLETIVOS COM MOTORISTA (CONDUTOR), INTERMUNICIPAL, INTERESTADUAL, INTERNACIONAL; LOCAÇÃO DE\",\"TRANSPORTE RODOVIÁRIO COLETIVO DE PASSAGEIROS, SOB REGIME DE FRETAMENTO, INTERMUNICIPAL, INTERESTADUAL E INTERNACIONAL\",\"VEÍCULOS RODOVIÁRIOS COLETIVOS COM MOTORISTA (CONDUTOR), INTERMUNICIPAL, INTERESTADUAL, INTERNACIONAL; LOCAÇÃO DE\",\"ÔNIBUS COM MOTORISTA (CONDUTOR), INTERMUNICIPAL, INTERESTADUAL, INTERNACIONAL; LOCAÇÃO DE\"],\"observacoes\":[\"Esta subclasse compreende - o transporte rodoviário coletivo de passageiros, sob regime de fretamento no âmbito intermunicipal, fora da região metropolitana, interestadual e internacional\",\"Esta subclasse NÃO compreende - a locação de automóveis com motorista ou condutor (4923-0/02)\\r\\n- o transporte especializado na locomoção de estudantes da rede pública ou privada (4924-8/00)\\r\\n- a locação de automóveis sem motorista ou condutor (7711-0/00)\"]}"
+        }
+      }
+    ],
+    "getMunicipality-x008": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://servicodados.ibge.gov.br/api/v1/localidades/municipios/5101837"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"id\":5101837,\"nome\":\"Boa Esperança do Norte\",\"microrregiao\":null,\"regiao-imediata\":{\"id\":510008,\"nome\":\"Sorriso\",\"regiao-intermediaria\":{\"id\":5103,\"nome\":\"Sinop\",\"UF\":{\"id\":51,\"sigla\":\"MT\",\"nome\":\"Mato Grosso\",\"regiao\":{\"id\":5,\"sigla\":\"CO\",\"nome\":\"Centro-Oeste\"}}}}}"
+        }
+      }
+    ],
+    "getMunicipality-x009": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://servicodados.ibge.gov.br/api/v1/localidades/municipios/5101837"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": "{\"zz\":1e999,\"id\":5101837,\"nome\":\"Boa Esperança do Norte\",\"microrregiao\":null,\"regiao-imediata\":{\"id\":510008,\"nome\":\"Sorriso\",\"regiao-intermediaria\":{\"id\":5103,\"nome\":\"Sinop\",\"UF\":{\"id\":51,\"sigla\":\"MT\",\"nome\":\"Mato Grosso\",\"regiao\":{\"id\":5,\"sigla\":\"CO\",\"nome\":\"Centro-Oeste\"}}}}}"
+        }
+      }
+    ],
+    "listMunicipalities-x008": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://servicodados.ibge.gov.br/api/v1/localidades/estados/RR/municipios"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": "[{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"id\":1400027,\"nome\":\"Amajari\",\"microrregiao\":{\"id\":14001,\"nome\":\"Boa Vista\",\"mesorregiao\":{\"id\":1401,\"nome\":\"Norte de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140002,\"nome\":\"Pacaraima\",\"regiao-intermediaria\":{\"id\":1401,\"nome\":\"Boa Vista\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400050,\"nome\":\"Alto Alegre\",\"microrregiao\":{\"id\":14001,\"nome\":\"Boa Vista\",\"mesorregiao\":{\"id\":1401,\"nome\":\"Norte de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140001,\"nome\":\"Boa Vista\",\"regiao-intermediaria\":{\"id\":1401,\"nome\":\"Boa Vista\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400100,\"nome\":\"Boa Vista\",\"microrregiao\":{\"id\":14001,\"nome\":\"Boa Vista\",\"mesorregiao\":{\"id\":1401,\"nome\":\"Norte de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140001,\"nome\":\"Boa Vista\",\"regiao-intermediaria\":{\"id\":1401,\"nome\":\"Boa Vista\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400159,\"nome\":\"Bonfim\",\"microrregiao\":{\"id\":14002,\"nome\":\"Nordeste de Roraima\",\"mesorregiao\":{\"id\":1401,\"nome\":\"Norte de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140001,\"nome\":\"Boa Vista\",\"regiao-intermediaria\":{\"id\":1401,\"nome\":\"Boa Vista\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400175,\"nome\":\"Cantá\",\"microrregiao\":{\"id\":14002,\"nome\":\"Nordeste de Roraima\",\"mesorregiao\":{\"id\":1401,\"nome\":\"Norte de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140001,\"nome\":\"Boa Vista\",\"regiao-intermediaria\":{\"id\":1401,\"nome\":\"Boa Vista\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400209,\"nome\":\"Caracaraí\",\"microrregiao\":{\"id\":14003,\"nome\":\"Caracaraí\",\"mesorregiao\":{\"id\":1402,\"nome\":\"Sul de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140004,\"nome\":\"Caracaraí\",\"regiao-intermediaria\":{\"id\":1402,\"nome\":\"Rorainópolis - Caracaraí\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400233,\"nome\":\"Caroebe\",\"microrregiao\":{\"id\":14004,\"nome\":\"Sudeste de Roraima\",\"mesorregiao\":{\"id\":1402,\"nome\":\"Sul de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140003,\"nome\":\"Rorainópolis\",\"regiao-intermediaria\":{\"id\":1402,\"nome\":\"Rorainópolis - Caracaraí\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400282,\"nome\":\"Iracema\",\"microrregiao\":{\"id\":14003,\"nome\":\"Caracaraí\",\"mesorregiao\":{\"id\":1402,\"nome\":\"Sul de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140004,\"nome\":\"Caracaraí\",\"regiao-intermediaria\":{\"id\":1402,\"nome\":\"Rorainópolis - Caracaraí\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400308,\"nome\":\"Mucajaí\",\"microrregiao\":{\"id\":14003,\"nome\":\"Caracaraí\",\"mesorregiao\":{\"id\":1402,\"nome\":\"Sul de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140001,\"nome\":\"Boa Vista\",\"regiao-intermediaria\":{\"id\":1401,\"nome\":\"Boa Vista\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400407,\"nome\":\"Normandia\",\"microrregiao\":{\"id\":14002,\"nome\":\"Nordeste de Roraima\",\"mesorregiao\":{\"id\":1401,\"nome\":\"Norte de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140002,\"nome\":\"Pacaraima\",\"regiao-intermediaria\":{\"id\":1401,\"nome\":\"Boa Vista\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400456,\"nome\":\"Pacaraima\",\"microrregiao\":{\"id\":14001,\"nome\":\"Boa Vista\",\"mesorregiao\":{\"id\":1401,\"nome\":\"Norte de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140002,\"nome\":\"Pacaraima\",\"regiao-intermediaria\":{\"id\":1401,\"nome\":\"Boa Vista\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400472,\"nome\":\"Rorainópolis\",\"microrregiao\":{\"id\":14004,\"nome\":\"Sudeste de Roraima\",\"mesorregiao\":{\"id\":1402,\"nome\":\"Sul de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140003,\"nome\":\"Rorainópolis\",\"regiao-intermediaria\":{\"id\":1402,\"nome\":\"Rorainópolis - Caracaraí\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400506,\"nome\":\"São João da Baliza\",\"microrregiao\":{\"id\":14004,\"nome\":\"Sudeste de Roraima\",\"mesorregiao\":{\"id\":1402,\"nome\":\"Sul de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140003,\"nome\":\"Rorainópolis\",\"regiao-intermediaria\":{\"id\":1402,\"nome\":\"Rorainópolis - Caracaraí\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400605,\"nome\":\"São Luiz do Anauá\",\"microrregiao\":{\"id\":14004,\"nome\":\"Sudeste de Roraima\",\"mesorregiao\":{\"id\":1402,\"nome\":\"Sul de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140003,\"nome\":\"Rorainópolis\",\"regiao-intermediaria\":{\"id\":1402,\"nome\":\"Rorainópolis - Caracaraí\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400704,\"nome\":\"Uiramutã\",\"microrregiao\":{\"id\":14002,\"nome\":\"Nordeste de Roraima\",\"mesorregiao\":{\"id\":1401,\"nome\":\"Norte de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140002,\"nome\":\"Pacaraima\",\"regiao-intermediaria\":{\"id\":1401,\"nome\":\"Boa Vista\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}}]"
+        }
+      }
+    ],
+    "listMunicipalities-x009": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://servicodados.ibge.gov.br/api/v1/localidades/estados/RR/municipios"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": "[{\"zz\":1e999,\"id\":1400027,\"nome\":\"Amajari\",\"microrregiao\":{\"id\":14001,\"nome\":\"Boa Vista\",\"mesorregiao\":{\"id\":1401,\"nome\":\"Norte de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140002,\"nome\":\"Pacaraima\",\"regiao-intermediaria\":{\"id\":1401,\"nome\":\"Boa Vista\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400050,\"nome\":\"Alto Alegre\",\"microrregiao\":{\"id\":14001,\"nome\":\"Boa Vista\",\"mesorregiao\":{\"id\":1401,\"nome\":\"Norte de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140001,\"nome\":\"Boa Vista\",\"regiao-intermediaria\":{\"id\":1401,\"nome\":\"Boa Vista\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400100,\"nome\":\"Boa Vista\",\"microrregiao\":{\"id\":14001,\"nome\":\"Boa Vista\",\"mesorregiao\":{\"id\":1401,\"nome\":\"Norte de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140001,\"nome\":\"Boa Vista\",\"regiao-intermediaria\":{\"id\":1401,\"nome\":\"Boa Vista\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400159,\"nome\":\"Bonfim\",\"microrregiao\":{\"id\":14002,\"nome\":\"Nordeste de Roraima\",\"mesorregiao\":{\"id\":1401,\"nome\":\"Norte de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140001,\"nome\":\"Boa Vista\",\"regiao-intermediaria\":{\"id\":1401,\"nome\":\"Boa Vista\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400175,\"nome\":\"Cantá\",\"microrregiao\":{\"id\":14002,\"nome\":\"Nordeste de Roraima\",\"mesorregiao\":{\"id\":1401,\"nome\":\"Norte de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140001,\"nome\":\"Boa Vista\",\"regiao-intermediaria\":{\"id\":1401,\"nome\":\"Boa Vista\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400209,\"nome\":\"Caracaraí\",\"microrregiao\":{\"id\":14003,\"nome\":\"Caracaraí\",\"mesorregiao\":{\"id\":1402,\"nome\":\"Sul de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140004,\"nome\":\"Caracaraí\",\"regiao-intermediaria\":{\"id\":1402,\"nome\":\"Rorainópolis - Caracaraí\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400233,\"nome\":\"Caroebe\",\"microrregiao\":{\"id\":14004,\"nome\":\"Sudeste de Roraima\",\"mesorregiao\":{\"id\":1402,\"nome\":\"Sul de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140003,\"nome\":\"Rorainópolis\",\"regiao-intermediaria\":{\"id\":1402,\"nome\":\"Rorainópolis - Caracaraí\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400282,\"nome\":\"Iracema\",\"microrregiao\":{\"id\":14003,\"nome\":\"Caracaraí\",\"mesorregiao\":{\"id\":1402,\"nome\":\"Sul de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140004,\"nome\":\"Caracaraí\",\"regiao-intermediaria\":{\"id\":1402,\"nome\":\"Rorainópolis - Caracaraí\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400308,\"nome\":\"Mucajaí\",\"microrregiao\":{\"id\":14003,\"nome\":\"Caracaraí\",\"mesorregiao\":{\"id\":1402,\"nome\":\"Sul de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140001,\"nome\":\"Boa Vista\",\"regiao-intermediaria\":{\"id\":1401,\"nome\":\"Boa Vista\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400407,\"nome\":\"Normandia\",\"microrregiao\":{\"id\":14002,\"nome\":\"Nordeste de Roraima\",\"mesorregiao\":{\"id\":1401,\"nome\":\"Norte de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140002,\"nome\":\"Pacaraima\",\"regiao-intermediaria\":{\"id\":1401,\"nome\":\"Boa Vista\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400456,\"nome\":\"Pacaraima\",\"microrregiao\":{\"id\":14001,\"nome\":\"Boa Vista\",\"mesorregiao\":{\"id\":1401,\"nome\":\"Norte de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140002,\"nome\":\"Pacaraima\",\"regiao-intermediaria\":{\"id\":1401,\"nome\":\"Boa Vista\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400472,\"nome\":\"Rorainópolis\",\"microrregiao\":{\"id\":14004,\"nome\":\"Sudeste de Roraima\",\"mesorregiao\":{\"id\":1402,\"nome\":\"Sul de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140003,\"nome\":\"Rorainópolis\",\"regiao-intermediaria\":{\"id\":1402,\"nome\":\"Rorainópolis - Caracaraí\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400506,\"nome\":\"São João da Baliza\",\"microrregiao\":{\"id\":14004,\"nome\":\"Sudeste de Roraima\",\"mesorregiao\":{\"id\":1402,\"nome\":\"Sul de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140003,\"nome\":\"Rorainópolis\",\"regiao-intermediaria\":{\"id\":1402,\"nome\":\"Rorainópolis - Caracaraí\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400605,\"nome\":\"São Luiz do Anauá\",\"microrregiao\":{\"id\":14004,\"nome\":\"Sudeste de Roraima\",\"mesorregiao\":{\"id\":1402,\"nome\":\"Sul de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140003,\"nome\":\"Rorainópolis\",\"regiao-intermediaria\":{\"id\":1402,\"nome\":\"Rorainópolis - Caracaraí\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}},{\"id\":1400704,\"nome\":\"Uiramutã\",\"microrregiao\":{\"id\":14002,\"nome\":\"Nordeste de Roraima\",\"mesorregiao\":{\"id\":1401,\"nome\":\"Norte de Roraima\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}},\"regiao-imediata\":{\"id\":140002,\"nome\":\"Pacaraima\",\"regiao-intermediaria\":{\"id\":1401,\"nome\":\"Boa Vista\",\"UF\":{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}}}}}]"
+        }
+      }
+    ],
+    "listRegions-x003": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://servicodados.ibge.gov.br/api/v1/localidades/regioes"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": "[{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"},{\"id\":2,\"sigla\":\"NE\",\"nome\":\"Nordeste\"},{\"id\":3,\"sigla\":\"SE\",\"nome\":\"Sudeste\"},{\"id\":4,\"sigla\":\"S\",\"nome\":\"Sul\"},{\"id\":5,\"sigla\":\"CO\",\"nome\":\"Centro-Oeste\"}]"
+        }
+      }
+    ],
+    "listRegions-x004": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://servicodados.ibge.gov.br/api/v1/localidades/regioes"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": "[{\"zz\":1e999,\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"},{\"id\":2,\"sigla\":\"NE\",\"nome\":\"Nordeste\"},{\"id\":3,\"sigla\":\"SE\",\"nome\":\"Sudeste\"},{\"id\":4,\"sigla\":\"S\",\"nome\":\"Sul\"},{\"id\":5,\"sigla\":\"CO\",\"nome\":\"Centro-Oeste\"}]"
+        }
+      }
+    ],
+    "listStates-x050": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://servicodados.ibge.gov.br/api/v1/localidades/estados"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": "[{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"id\":11,\"sigla\":\"RO\",\"nome\":\"Rondônia\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}},{\"id\":12,\"sigla\":\"AC\",\"nome\":\"Acre\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}},{\"id\":13,\"sigla\":\"AM\",\"nome\":\"Amazonas\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}},{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}},{\"id\":15,\"sigla\":\"PA\",\"nome\":\"Pará\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}},{\"id\":16,\"sigla\":\"AP\",\"nome\":\"Amapá\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}},{\"id\":17,\"sigla\":\"TO\",\"nome\":\"Tocantins\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}},{\"id\":21,\"sigla\":\"MA\",\"nome\":\"Maranhão\",\"regiao\":{\"id\":2,\"sigla\":\"NE\",\"nome\":\"Nordeste\"}},{\"id\":22,\"sigla\":\"PI\",\"nome\":\"Piauí\",\"regiao\":{\"id\":2,\"sigla\":\"NE\",\"nome\":\"Nordeste\"}},{\"id\":23,\"sigla\":\"CE\",\"nome\":\"Ceará\",\"regiao\":{\"id\":2,\"sigla\":\"NE\",\"nome\":\"Nordeste\"}},{\"id\":24,\"sigla\":\"RN\",\"nome\":\"Rio Grande do Norte\",\"regiao\":{\"id\":2,\"sigla\":\"NE\",\"nome\":\"Nordeste\"}},{\"id\":25,\"sigla\":\"PB\",\"nome\":\"Paraíba\",\"regiao\":{\"id\":2,\"sigla\":\"NE\",\"nome\":\"Nordeste\"}},{\"id\":26,\"sigla\":\"PE\",\"nome\":\"Pernambuco\",\"regiao\":{\"id\":2,\"sigla\":\"NE\",\"nome\":\"Nordeste\"}},{\"id\":27,\"sigla\":\"AL\",\"nome\":\"Alagoas\",\"regiao\":{\"id\":2,\"sigla\":\"NE\",\"nome\":\"Nordeste\"}},{\"id\":28,\"sigla\":\"SE\",\"nome\":\"Sergipe\",\"regiao\":{\"id\":2,\"sigla\":\"NE\",\"nome\":\"Nordeste\"}},{\"id\":29,\"sigla\":\"BA\",\"nome\":\"Bahia\",\"regiao\":{\"id\":2,\"sigla\":\"NE\",\"nome\":\"Nordeste\"}},{\"id\":31,\"sigla\":\"MG\",\"nome\":\"Minas Gerais\",\"regiao\":{\"id\":3,\"sigla\":\"SE\",\"nome\":\"Sudeste\"}},{\"id\":32,\"sigla\":\"ES\",\"nome\":\"Espírito Santo\",\"regiao\":{\"id\":3,\"sigla\":\"SE\",\"nome\":\"Sudeste\"}},{\"id\":33,\"sigla\":\"RJ\",\"nome\":\"Rio de Janeiro\",\"regiao\":{\"id\":3,\"sigla\":\"SE\",\"nome\":\"Sudeste\"}},{\"id\":35,\"sigla\":\"SP\",\"nome\":\"São Paulo\",\"regiao\":{\"id\":3,\"sigla\":\"SE\",\"nome\":\"Sudeste\"}},{\"id\":41,\"sigla\":\"PR\",\"nome\":\"Paraná\",\"regiao\":{\"id\":4,\"sigla\":\"S\",\"nome\":\"Sul\"}},{\"id\":42,\"sigla\":\"SC\",\"nome\":\"Santa Catarina\",\"regiao\":{\"id\":4,\"sigla\":\"S\",\"nome\":\"Sul\"}},{\"id\":43,\"sigla\":\"RS\",\"nome\":\"Rio Grande do Sul\",\"regiao\":{\"id\":4,\"sigla\":\"S\",\"nome\":\"Sul\"}},{\"id\":50,\"sigla\":\"MS\",\"nome\":\"Mato Grosso do Sul\",\"regiao\":{\"id\":5,\"sigla\":\"CO\",\"nome\":\"Centro-Oeste\"}},{\"id\":51,\"sigla\":\"MT\",\"nome\":\"Mato Grosso\",\"regiao\":{\"id\":5,\"sigla\":\"CO\",\"nome\":\"Centro-Oeste\"}},{\"id\":52,\"sigla\":\"GO\",\"nome\":\"Goiás\",\"regiao\":{\"id\":5,\"sigla\":\"CO\",\"nome\":\"Centro-Oeste\"}},{\"id\":53,\"sigla\":\"DF\",\"nome\":\"Distrito Federal\",\"regiao\":{\"id\":5,\"sigla\":\"CO\",\"nome\":\"Centro-Oeste\"}}]"
+        }
+      }
+    ],
+    "listStates-x051": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://servicodados.ibge.gov.br/api/v1/localidades/estados"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": "[{\"zz\":1e999,\"id\":11,\"sigla\":\"RO\",\"nome\":\"Rondônia\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}},{\"id\":12,\"sigla\":\"AC\",\"nome\":\"Acre\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}},{\"id\":13,\"sigla\":\"AM\",\"nome\":\"Amazonas\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}},{\"id\":14,\"sigla\":\"RR\",\"nome\":\"Roraima\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}},{\"id\":15,\"sigla\":\"PA\",\"nome\":\"Pará\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}},{\"id\":16,\"sigla\":\"AP\",\"nome\":\"Amapá\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}},{\"id\":17,\"sigla\":\"TO\",\"nome\":\"Tocantins\",\"regiao\":{\"id\":1,\"sigla\":\"N\",\"nome\":\"Norte\"}},{\"id\":21,\"sigla\":\"MA\",\"nome\":\"Maranhão\",\"regiao\":{\"id\":2,\"sigla\":\"NE\",\"nome\":\"Nordeste\"}},{\"id\":22,\"sigla\":\"PI\",\"nome\":\"Piauí\",\"regiao\":{\"id\":2,\"sigla\":\"NE\",\"nome\":\"Nordeste\"}},{\"id\":23,\"sigla\":\"CE\",\"nome\":\"Ceará\",\"regiao\":{\"id\":2,\"sigla\":\"NE\",\"nome\":\"Nordeste\"}},{\"id\":24,\"sigla\":\"RN\",\"nome\":\"Rio Grande do Norte\",\"regiao\":{\"id\":2,\"sigla\":\"NE\",\"nome\":\"Nordeste\"}},{\"id\":25,\"sigla\":\"PB\",\"nome\":\"Paraíba\",\"regiao\":{\"id\":2,\"sigla\":\"NE\",\"nome\":\"Nordeste\"}},{\"id\":26,\"sigla\":\"PE\",\"nome\":\"Pernambuco\",\"regiao\":{\"id\":2,\"sigla\":\"NE\",\"nome\":\"Nordeste\"}},{\"id\":27,\"sigla\":\"AL\",\"nome\":\"Alagoas\",\"regiao\":{\"id\":2,\"sigla\":\"NE\",\"nome\":\"Nordeste\"}},{\"id\":28,\"sigla\":\"SE\",\"nome\":\"Sergipe\",\"regiao\":{\"id\":2,\"sigla\":\"NE\",\"nome\":\"Nordeste\"}},{\"id\":29,\"sigla\":\"BA\",\"nome\":\"Bahia\",\"regiao\":{\"id\":2,\"sigla\":\"NE\",\"nome\":\"Nordeste\"}},{\"id\":31,\"sigla\":\"MG\",\"nome\":\"Minas Gerais\",\"regiao\":{\"id\":3,\"sigla\":\"SE\",\"nome\":\"Sudeste\"}},{\"id\":32,\"sigla\":\"ES\",\"nome\":\"Espírito Santo\",\"regiao\":{\"id\":3,\"sigla\":\"SE\",\"nome\":\"Sudeste\"}},{\"id\":33,\"sigla\":\"RJ\",\"nome\":\"Rio de Janeiro\",\"regiao\":{\"id\":3,\"sigla\":\"SE\",\"nome\":\"Sudeste\"}},{\"id\":35,\"sigla\":\"SP\",\"nome\":\"São Paulo\",\"regiao\":{\"id\":3,\"sigla\":\"SE\",\"nome\":\"Sudeste\"}},{\"id\":41,\"sigla\":\"PR\",\"nome\":\"Paraná\",\"regiao\":{\"id\":4,\"sigla\":\"S\",\"nome\":\"Sul\"}},{\"id\":42,\"sigla\":\"SC\",\"nome\":\"Santa Catarina\",\"regiao\":{\"id\":4,\"sigla\":\"S\",\"nome\":\"Sul\"}},{\"id\":43,\"sigla\":\"RS\",\"nome\":\"Rio Grande do Sul\",\"regiao\":{\"id\":4,\"sigla\":\"S\",\"nome\":\"Sul\"}},{\"id\":50,\"sigla\":\"MS\",\"nome\":\"Mato Grosso do Sul\",\"regiao\":{\"id\":5,\"sigla\":\"CO\",\"nome\":\"Centro-Oeste\"}},{\"id\":51,\"sigla\":\"MT\",\"nome\":\"Mato Grosso\",\"regiao\":{\"id\":5,\"sigla\":\"CO\",\"nome\":\"Centro-Oeste\"}},{\"id\":52,\"sigla\":\"GO\",\"nome\":\"Goiás\",\"regiao\":{\"id\":5,\"sigla\":\"CO\",\"nome\":\"Centro-Oeste\"}},{\"id\":53,\"sigla\":\"DF\",\"nome\":\"Distrito Federal\",\"regiao\":{\"id\":5,\"sigla\":\"CO\",\"nome\":\"Centro-Oeste\"}}]"
+        }
+      }
+    ],
   "listStates-x001": [
    {
     "request": {
@@ -1702,6 +1852,538 @@
    "tags": [
     "dynamic-only"
    ]
-  }
- ]
+  },
+    {
+      "id": "ibge.getCnae.x007",
+      "fn": "ibge.getCnae",
+      "args": [
+        "4929902"
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "ibge.R6"
+      ],
+      "fixture": "getCnae-x007"
+    },
+    {
+      "id": "ibge.getCnae.x008",
+      "fn": "ibge.getCnae",
+      "args": [
+        "4929902"
+      ],
+      "expect": {
+        "returns": {
+          "code": "4929902",
+          "description": "TRANSPORTE RODOVIÁRIO COLETIVO DE PASSAGEIROS, SOB REGIME DE FRETAMENTO, INTERMUNICIPAL, INTERESTADUAL E INTERNACIONAL",
+          "classCode": "49299",
+          "observations": [
+            "Esta subclasse compreende - o transporte rodoviário coletivo de passageiros, sob regime de fretamento no âmbito intermunicipal, fora da região metropolitana, interestadual e internacional",
+            "Esta subclasse NÃO compreende - a locação de automóveis com motorista ou condutor (4923-0/02)\r\n- o transporte especializado na locomoção de estudantes da rede pública ou privada (4924-8/00)\r\n- a locação de automóveis sem motorista ou condutor (7711-0/00)"
+          ]
+        }
+      },
+      "rules": [
+        "ibge.R6"
+      ],
+      "fixture": "getCnae-x008"
+    },
+    {
+      "id": "ibge.getMunicipality.x008",
+      "fn": "ibge.getMunicipality",
+      "args": [
+        "5101837"
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "ibge.R5"
+      ],
+      "fixture": "getMunicipality-x008"
+    },
+    {
+      "id": "ibge.getMunicipality.x009",
+      "fn": "ibge.getMunicipality",
+      "args": [
+        "5101837"
+      ],
+      "expect": {
+        "returns": {
+          "ibgeCode": "5101837",
+          "name": "Boa Esperança do Norte",
+          "uf": "MT"
+        }
+      },
+      "rules": [
+        "ibge.R5"
+      ],
+      "fixture": "getMunicipality-x009"
+    },
+    {
+      "id": "ibge.listMunicipalities.x008",
+      "fn": "ibge.listMunicipalities",
+      "args": [
+        "RR"
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "ibge.R5"
+      ],
+      "fixture": "listMunicipalities-x008"
+    },
+    {
+      "id": "ibge.listMunicipalities.x009",
+      "fn": "ibge.listMunicipalities",
+      "args": [
+        "RR"
+      ],
+      "expect": {
+        "returns": [
+          {
+            "ibgeCode": "1400027",
+            "name": "Amajari",
+            "uf": "RR"
+          },
+          {
+            "ibgeCode": "1400050",
+            "name": "Alto Alegre",
+            "uf": "RR"
+          },
+          {
+            "ibgeCode": "1400100",
+            "name": "Boa Vista",
+            "uf": "RR"
+          },
+          {
+            "ibgeCode": "1400159",
+            "name": "Bonfim",
+            "uf": "RR"
+          },
+          {
+            "ibgeCode": "1400175",
+            "name": "Cantá",
+            "uf": "RR"
+          },
+          {
+            "ibgeCode": "1400209",
+            "name": "Caracaraí",
+            "uf": "RR"
+          },
+          {
+            "ibgeCode": "1400233",
+            "name": "Caroebe",
+            "uf": "RR"
+          },
+          {
+            "ibgeCode": "1400282",
+            "name": "Iracema",
+            "uf": "RR"
+          },
+          {
+            "ibgeCode": "1400308",
+            "name": "Mucajaí",
+            "uf": "RR"
+          },
+          {
+            "ibgeCode": "1400407",
+            "name": "Normandia",
+            "uf": "RR"
+          },
+          {
+            "ibgeCode": "1400456",
+            "name": "Pacaraima",
+            "uf": "RR"
+          },
+          {
+            "ibgeCode": "1400472",
+            "name": "Rorainópolis",
+            "uf": "RR"
+          },
+          {
+            "ibgeCode": "1400506",
+            "name": "São João da Baliza",
+            "uf": "RR"
+          },
+          {
+            "ibgeCode": "1400605",
+            "name": "São Luiz do Anauá",
+            "uf": "RR"
+          },
+          {
+            "ibgeCode": "1400704",
+            "name": "Uiramutã",
+            "uf": "RR"
+          }
+        ]
+      },
+      "rules": [
+        "ibge.R5"
+      ],
+      "fixture": "listMunicipalities-x009"
+    },
+    {
+      "id": "ibge.listRegions.x003",
+      "fn": "ibge.listRegions",
+      "args": [],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "ibge.R4"
+      ],
+      "fixture": "listRegions-x003"
+    },
+    {
+      "id": "ibge.listRegions.x004",
+      "fn": "ibge.listRegions",
+      "args": [],
+      "expect": {
+        "returns": [
+          {
+            "ibgeCode": "5",
+            "code": "CO",
+            "name": "Centro-Oeste"
+          },
+          {
+            "ibgeCode": "1",
+            "code": "N",
+            "name": "Norte"
+          },
+          {
+            "ibgeCode": "2",
+            "code": "NE",
+            "name": "Nordeste"
+          },
+          {
+            "ibgeCode": "4",
+            "code": "S",
+            "name": "Sul"
+          },
+          {
+            "ibgeCode": "3",
+            "code": "SE",
+            "name": "Sudeste"
+          }
+        ]
+      },
+      "rules": [
+        "ibge.R4"
+      ],
+      "fixture": "listRegions-x004"
+    },
+    {
+      "id": "ibge.listStates.x050",
+      "fn": "ibge.listStates",
+      "args": [],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "ibge.R3"
+      ],
+      "fixture": "listStates-x050"
+    },
+    {
+      "id": "ibge.listStates.x051",
+      "fn": "ibge.listStates",
+      "args": [],
+      "expect": {
+        "returns": [
+          {
+            "ibgeCode": "12",
+            "uf": "AC",
+            "name": "Acre",
+            "region": {
+              "ibgeCode": "1",
+              "code": "N",
+              "name": "Norte"
+            }
+          },
+          {
+            "ibgeCode": "27",
+            "uf": "AL",
+            "name": "Alagoas",
+            "region": {
+              "ibgeCode": "2",
+              "code": "NE",
+              "name": "Nordeste"
+            }
+          },
+          {
+            "ibgeCode": "13",
+            "uf": "AM",
+            "name": "Amazonas",
+            "region": {
+              "ibgeCode": "1",
+              "code": "N",
+              "name": "Norte"
+            }
+          },
+          {
+            "ibgeCode": "16",
+            "uf": "AP",
+            "name": "Amapá",
+            "region": {
+              "ibgeCode": "1",
+              "code": "N",
+              "name": "Norte"
+            }
+          },
+          {
+            "ibgeCode": "29",
+            "uf": "BA",
+            "name": "Bahia",
+            "region": {
+              "ibgeCode": "2",
+              "code": "NE",
+              "name": "Nordeste"
+            }
+          },
+          {
+            "ibgeCode": "23",
+            "uf": "CE",
+            "name": "Ceará",
+            "region": {
+              "ibgeCode": "2",
+              "code": "NE",
+              "name": "Nordeste"
+            }
+          },
+          {
+            "ibgeCode": "53",
+            "uf": "DF",
+            "name": "Distrito Federal",
+            "region": {
+              "ibgeCode": "5",
+              "code": "CO",
+              "name": "Centro-Oeste"
+            }
+          },
+          {
+            "ibgeCode": "32",
+            "uf": "ES",
+            "name": "Espírito Santo",
+            "region": {
+              "ibgeCode": "3",
+              "code": "SE",
+              "name": "Sudeste"
+            }
+          },
+          {
+            "ibgeCode": "52",
+            "uf": "GO",
+            "name": "Goiás",
+            "region": {
+              "ibgeCode": "5",
+              "code": "CO",
+              "name": "Centro-Oeste"
+            }
+          },
+          {
+            "ibgeCode": "21",
+            "uf": "MA",
+            "name": "Maranhão",
+            "region": {
+              "ibgeCode": "2",
+              "code": "NE",
+              "name": "Nordeste"
+            }
+          },
+          {
+            "ibgeCode": "31",
+            "uf": "MG",
+            "name": "Minas Gerais",
+            "region": {
+              "ibgeCode": "3",
+              "code": "SE",
+              "name": "Sudeste"
+            }
+          },
+          {
+            "ibgeCode": "50",
+            "uf": "MS",
+            "name": "Mato Grosso do Sul",
+            "region": {
+              "ibgeCode": "5",
+              "code": "CO",
+              "name": "Centro-Oeste"
+            }
+          },
+          {
+            "ibgeCode": "51",
+            "uf": "MT",
+            "name": "Mato Grosso",
+            "region": {
+              "ibgeCode": "5",
+              "code": "CO",
+              "name": "Centro-Oeste"
+            }
+          },
+          {
+            "ibgeCode": "15",
+            "uf": "PA",
+            "name": "Pará",
+            "region": {
+              "ibgeCode": "1",
+              "code": "N",
+              "name": "Norte"
+            }
+          },
+          {
+            "ibgeCode": "25",
+            "uf": "PB",
+            "name": "Paraíba",
+            "region": {
+              "ibgeCode": "2",
+              "code": "NE",
+              "name": "Nordeste"
+            }
+          },
+          {
+            "ibgeCode": "26",
+            "uf": "PE",
+            "name": "Pernambuco",
+            "region": {
+              "ibgeCode": "2",
+              "code": "NE",
+              "name": "Nordeste"
+            }
+          },
+          {
+            "ibgeCode": "22",
+            "uf": "PI",
+            "name": "Piauí",
+            "region": {
+              "ibgeCode": "2",
+              "code": "NE",
+              "name": "Nordeste"
+            }
+          },
+          {
+            "ibgeCode": "41",
+            "uf": "PR",
+            "name": "Paraná",
+            "region": {
+              "ibgeCode": "4",
+              "code": "S",
+              "name": "Sul"
+            }
+          },
+          {
+            "ibgeCode": "33",
+            "uf": "RJ",
+            "name": "Rio de Janeiro",
+            "region": {
+              "ibgeCode": "3",
+              "code": "SE",
+              "name": "Sudeste"
+            }
+          },
+          {
+            "ibgeCode": "24",
+            "uf": "RN",
+            "name": "Rio Grande do Norte",
+            "region": {
+              "ibgeCode": "2",
+              "code": "NE",
+              "name": "Nordeste"
+            }
+          },
+          {
+            "ibgeCode": "11",
+            "uf": "RO",
+            "name": "Rondônia",
+            "region": {
+              "ibgeCode": "1",
+              "code": "N",
+              "name": "Norte"
+            }
+          },
+          {
+            "ibgeCode": "14",
+            "uf": "RR",
+            "name": "Roraima",
+            "region": {
+              "ibgeCode": "1",
+              "code": "N",
+              "name": "Norte"
+            }
+          },
+          {
+            "ibgeCode": "43",
+            "uf": "RS",
+            "name": "Rio Grande do Sul",
+            "region": {
+              "ibgeCode": "4",
+              "code": "S",
+              "name": "Sul"
+            }
+          },
+          {
+            "ibgeCode": "42",
+            "uf": "SC",
+            "name": "Santa Catarina",
+            "region": {
+              "ibgeCode": "4",
+              "code": "S",
+              "name": "Sul"
+            }
+          },
+          {
+            "ibgeCode": "28",
+            "uf": "SE",
+            "name": "Sergipe",
+            "region": {
+              "ibgeCode": "2",
+              "code": "NE",
+              "name": "Nordeste"
+            }
+          },
+          {
+            "ibgeCode": "35",
+            "uf": "SP",
+            "name": "São Paulo",
+            "region": {
+              "ibgeCode": "3",
+              "code": "SE",
+              "name": "Sudeste"
+            }
+          },
+          {
+            "ibgeCode": "17",
+            "uf": "TO",
+            "name": "Tocantins",
+            "region": {
+              "ibgeCode": "1",
+              "code": "N",
+              "name": "Norte"
+            }
+          }
+        ]
+      },
+      "rules": [
+        "ibge.R3"
+      ],
+      "fixture": "listStates-x051"
+    }
+  ]
 }

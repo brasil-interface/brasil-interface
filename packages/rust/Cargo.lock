@@ -113,11 +113,11 @@ dependencies = [
 
 [[package]]
 name = "brasil_interface"
-version = "1.1.0"
+version = "1.2.0"
 
 [[package]]
 name = "brasil_interface_apis"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "aws-lc-rs",
  "base64",
@@ -129,7 +129,7 @@ dependencies = [
 
 [[package]]
 name = "brasil_interface_conformance"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "brasil_interface",
  "brasil_interface_apis",
@@ -142,7 +142,7 @@ dependencies = [
 
 [[package]]
 name = "brasili"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "aws-lc-rs",
  "base64",

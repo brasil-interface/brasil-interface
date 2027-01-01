@@ -172,13 +172,6 @@ int _completedYears(_Ymd adm, _Ymd end) {
   return y < 0 ? 0 : y;
 }
 
-_Ymd _addYearsClamped(_Ymd dt, int years) {
-  final y = dt.y + years;
-  final maxD = _daysInMonth(y, dt.m);
-  final d = dt.d > maxD ? maxD : dt.d;
-  return (day: dayFrom(y, dt.m, d), y: y, m: dt.m, d: d);
-}
-
 BigInt _parseCents(String fn, String field, String value) {
   if (!_decimalRe.hasMatch(value)) {
     throw badArgument(
@@ -306,19 +299,17 @@ TerminationResult calculate(TerminationInput fields) {
     }
     thirteenth = _divHalfUp(gross * BigInt.from(avos13), _twelve);
 
-    final effYrs = _completedYears(adm, effEnd);
-    final anniv = _addYearsClamped(adm, effYrs);
-    var months = (effEnd.y - anniv.y) * 12 + (effEnd.m - anniv.m);
-    if (effEnd.d < anniv.d) {
+    var months = (effEnd.y - adm.y) * 12 + effEnd.m - adm.m;
+    if (effEnd.d < adm.d) {
       months -= 1;
     }
-    final totalMonths = anniv.m - 1 + months;
-    final ny = anniv.y + totalMonths ~/ 12;
-    final nm = (totalMonths % 12) + 1;
+    // A month of service starts on the day of the admission, or on the 1st of
+    // the next month when its month lacks that day (termination.R6).
+    final ny = adm.y + (adm.m - 1 + months) ~/ 12;
+    final nm = (adm.m - 1 + months) % 12 + 1;
     final maxD = _daysInMonth(ny, nm);
-    final nd = anniv.d > maxD ? maxD : anniv.d;
-    final remDays = effEnd.day - dayFrom(ny, nm, nd) + 1;
-    final avosVac = months + (remDays >= 15 ? 1 : 0) + (effYrs - yrs) * 12;
+    final start = dayFrom(ny, nm, 1) + (adm.d > maxD ? maxD : adm.d - 1);
+    final avosVac = months + (effEnd.day - start + 1 >= 15 ? 1 : 0) - yrs * 12;
     propVac = _divHalfUp(gross * BigInt.from(avosVac), _twelve);
   }
 

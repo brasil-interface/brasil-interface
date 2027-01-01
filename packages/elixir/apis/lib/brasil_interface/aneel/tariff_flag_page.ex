@@ -5,8 +5,6 @@ defmodule BrasilInterface.Aneel.TariffFlagPage do
   alias BrasilInterface.Aneel.TariffFlag
   alias BrasilInterface.Apis.Shape
 
-  @whole_max 9_007_199_254_740_991
-
   defstruct [:items, :has_more]
 
   @type t :: %__MODULE__{
@@ -18,7 +16,7 @@ defmodule BrasilInterface.Aneel.TariffFlagPage do
   @spec read(String.t(), term(), integer()) :: t()
   def read(fun, body, offset) do
     result = envelope(fun, body)
-    total = read_int(fun, result, "total")
+    total = Shape.whole(fun, result, "total", 0)
 
     items =
       result
@@ -37,16 +35,5 @@ defmodule BrasilInterface.Aneel.TariffFlagPage do
       {{:ok, true}, {:ok, result}} when is_map(result) -> result
       _other -> raise Shape.mismatch(fun)
     end
-  end
-
-  # A whole number from 0 to 2^53 - 1, from its decimal text, so `144.0` is 144.
-  @doc false
-  @spec read_int(String.t(), map(), String.t()) :: integer()
-  def read_int(fun, map, key) do
-    text = Shape.decimal(fun, map, key)
-
-    if Regex.match?(~r/\A[0-9]+\z/, text) and String.to_integer(text) <= @whole_max,
-      do: String.to_integer(text),
-      else: raise(Shape.mismatch(fun))
   end
 end

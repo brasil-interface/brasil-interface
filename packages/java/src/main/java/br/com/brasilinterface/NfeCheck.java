@@ -59,7 +59,11 @@ public final class NfeCheck {
    * W16-10 exceptions (direct billing of new vehicles, imports with CFOP 3xxx, NT 2013/005 for
    * {@code vICMSDeson}) or NT 2025.002's {@code W60} ({@code vNFTot} with IBS/CBS/IS).
    */
-  public static List<String> check(NfeCheckInput fields) {
+  public static List<String> check(@Nullable NfeCheckInput fields) {
+    if (fields == null) {
+      throw BrasilInterfaceException.badArgument(
+          "nfeCheck.check", "fields", "nfeCheck.R3", "nfeCheck.check: fields is required");
+    }
     List<String> issues = new ArrayList<>();
     String accessKey = fields.accessKey();
     boolean keyValid = NfeKey.isValid(accessKey);
@@ -112,7 +116,11 @@ public final class NfeCheck {
    * 0.01 tolerance per MOC 7.0 I11-10) of one NF-e item, returning issue codes in fixed order
    * (nfeCheck.R4).
    */
-  public static List<String> checkItem(NfeCheckItemInput fields) {
+  public static List<String> checkItem(@Nullable NfeCheckItemInput fields) {
+    if (fields == null) {
+      throw BrasilInterfaceException.badArgument(
+          "nfeCheck.checkItem", "fields", "nfeCheck.R4", "nfeCheck.checkItem: fields is required");
+    }
     List<String> issues = new ArrayList<>();
     if (!Ncm.isValid(fields.ncmCode())) {
       issues.add("invalid_ncm");

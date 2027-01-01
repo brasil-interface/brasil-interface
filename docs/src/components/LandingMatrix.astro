@@ -31,14 +31,14 @@ const copy =
 
 const langs = [
   { label: 'TypeScript', call: 'cpf.isValid', pkg: '@brasil-interface/core', err: 'BrasilInterfaceError', floor: 'ESM / Browser' },
-  { label: 'Python', call: 'cpf.is_valid', pkg: 'brasil_interface', err: 'BrasilInterfaceError', floor: 'Python 3.11+' },
-  { label: 'Java', call: 'Cpf.isValid', pkg: 'br.com.brasil-interface:core', err: 'BrasilInterfaceException', floor: 'Java 17+' },
-  { label: 'PHP', call: 'Cpf::isValid', pkg: 'BrasilInterface', err: 'BrasilInterfaceException', floor: 'PHP 8.1+' },
+  { label: 'Python', call: 'cpf.is_valid', pkg: 'brasil_interface', err: 'BrasilInterfaceError', floor: 'Python 3.12+' },
+  { label: 'Java', call: 'Cpf.isValid', pkg: 'br.com.brasil-interface:core', err: 'BrasilInterfaceException', floor: 'Java 21+' },
+  { label: 'PHP', call: 'Cpf::isValid', pkg: 'BrasilInterface', err: 'BrasilInterfaceException', floor: 'PHP 8.4+' },
   { label: 'C#', call: 'Cpf.IsValid', pkg: 'BrasilInterface', err: 'BrasilInterfaceException', floor: '.NET' },
   { label: 'Go', call: 'cpf.IsValid', pkg: 'brasilinterface/cpf', err: '*Error (errors.Is)', floor: 'Go stdlib' },
   { label: 'Rust', call: 'cpf::is_valid', pkg: 'brasil_interface', err: 'Result<T, Error>', floor: 'Rust stable' },
   { label: 'Ruby', call: 'Cpf.valid?', pkg: 'brasil_interface', err: 'BrasilInterface::Error', floor: 'Ruby 3.2+' },
-  { label: 'Dart', call: 'cpf.isValid', pkg: 'brasil_interface', err: 'BrasilInterfaceException', floor: 'Dart 3.0+' },
+  { label: 'Dart', call: 'cpf.isValid', pkg: 'brasil_interface', err: 'BrasilInterfaceException', floor: 'Dart 3.14+' },
   { label: 'Elixir', call: 'Cpf.valid?', pkg: 'brasil_interface', err: '{:error, %Error{}}', floor: 'Elixir / OTP' },
   { label: 'CLI', call: 'brasili cpf is-valid', pkg: 'brasili (--json)', err: '0 / 1 / 2', floor: 'Terminal' },
   {

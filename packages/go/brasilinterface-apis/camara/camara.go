@@ -12,6 +12,8 @@ import (
 
 	apis "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/client"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/jsonnum"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/strictjson"
 )
 
 const (
@@ -92,7 +94,7 @@ type reader struct {
 
 func (r *reader) text(raw json.RawMessage) string {
 	var s string
-	ok := len(raw) > 0 && raw[0] == '"' && json.Unmarshal(raw, &s) == nil
+	ok := len(raw) > 0 && raw[0] == '"' && strictjson.Unmarshal(raw, &s) == nil
 	r.ok = r.ok && ok
 	return s
 }
@@ -106,9 +108,8 @@ func (r *reader) optText(raw json.RawMessage) *string {
 }
 
 func (r *reader) intRange(raw json.RawMessage, lo int64) int64 {
-	var n int64
-	ok := len(raw) > 0 && (raw[0] >= '0' && raw[0] <= '9') && json.Unmarshal(raw, &n) == nil && n >= lo && n <= maxID
-	r.ok = r.ok && ok
+	n, ok := jsonnum.Count(raw)
+	r.ok = r.ok && ok && n >= lo
 	return n
 }
 
@@ -209,12 +210,13 @@ func deputySummaryOf(raw *rawDeputySummary) (DeputySummary, bool) {
 	return out, r.ok
 }
 
-func cabinetEmail(raw json.RawMessage, r *reader) (*string, bool) {
-	if string(raw) == jsonNull {
-		return nil, true
+// cabinetEmail reads the e-mail of the cabinet, which counts only when the deputy has none of their own.
+func cabinetEmail(own *string, raw json.RawMessage, r *reader) (*string, bool) {
+	if string(raw) == jsonNull || (own != nil && len(raw) > 0 && raw[0] == '{') {
+		return own, true
 	}
 	var cab rawCabinet
-	if len(raw) == 0 || raw[0] != '{' || json.Unmarshal(raw, &cab) != nil {
+	if len(raw) == 0 || raw[0] != '{' || strictjson.Unmarshal(raw, &cab) != nil {
 		return nil, false
 	}
 	return r.optText(cab.Email), true
@@ -223,16 +225,12 @@ func cabinetEmail(raw json.RawMessage, r *reader) (*string, bool) {
 func deputyOf(raw *rawDeputy) (Deputy, bool) {
 	r := reader{ok: true}
 	var st rawDeputyStatus
-	if len(raw.Status) == 0 || raw.Status[0] != '{' || json.Unmarshal(raw.Status, &st) != nil {
+	if len(raw.Status) == 0 || raw.Status[0] != '{' || strictjson.Unmarshal(raw.Status, &st) != nil {
 		return Deputy{}, false
 	}
-	email := r.optText(st.Email)
-	cabEmail, ok := cabinetEmail(st.Cabinet, &r)
+	email, ok := cabinetEmail(r.optText(st.Email), st.Cabinet, &r)
 	if !ok {
 		return Deputy{}, false
-	}
-	if email == nil {
-		email = cabEmail
 	}
 	out := Deputy{
 		ID:          r.intRange(raw.ID, 1),
@@ -275,7 +273,7 @@ func billOf(raw *rawBill) (Bill, bool) {
 	var status, statusBody *string
 	if string(raw.ProcStatus) != jsonNull {
 		var ps rawBillStatus
-		if len(raw.ProcStatus) == 0 || raw.ProcStatus[0] != '{' || json.Unmarshal(raw.ProcStatus, &ps) != nil {
+		if len(raw.ProcStatus) == 0 || raw.ProcStatus[0] != '{' || strictjson.Unmarshal(raw.ProcStatus, &ps) != nil {
 			return Bill{}, false
 		}
 		status = r.optText(ps.Status)
@@ -335,7 +333,7 @@ func decodeOne[R, T any](c *client.Client, body []byte, conv func(*R) (T, bool))
 		return nil, err
 	}
 	var raw R
-	if len(env.Dados) == 0 || env.Dados[0] != '{' || json.Unmarshal(env.Dados, &raw) != nil {
+	if len(env.Dados) == 0 || env.Dados[0] != '{' || strictjson.Unmarshal(env.Dados, &raw) != nil {
 		return nil, c.Shape()
 	}
 	out, ok := conv(&raw)
@@ -400,7 +398,7 @@ func hasNextLink(raw json.RawMessage) (hasNext, ok bool) {
 		return false, false
 	}
 	var links []rawLink
-	if json.Unmarshal(raw, &links) != nil {
+	if strictjson.Unmarshal(raw, &links) != nil {
 		return false, false
 	}
 	r := reader{ok: true}

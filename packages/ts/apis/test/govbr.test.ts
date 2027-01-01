@@ -226,6 +226,9 @@ describe("authorizationUrl", () => {
 
   it.each([
     [{ clientId: " " }, "govbr.R2", "clientId"],
+    [{ clientId: "\u0085\u3000" }, "govbr.R2", "clientId"],
+    [{ isuer: "http://127.0.0.1:1/" }, "C-OPT-1", "isuer"],
+    [{ isuer: undefined }, "C-OPT-1", "isuer"],
     [{ redirectUri: "" }, "govbr.R2", "redirectUri"],
     [{ state: "" }, "govbr.R2", "state"],
     [{ nonce: undefined }, "govbr.R2", "nonce"],
@@ -244,7 +247,31 @@ describe("authorizationUrl", () => {
   });
 });
 
+it("takes a null optional field as absent, and only an object as a request", async () => {
+  const base = { clientId: CLIENT, redirectUri: "r", state: "s", nonce: "\uFEFF" };
+  const request = { ...base, codeVerifier: VERIFIER, scope: null, issuer: null };
+  const url = await authorizationUrl(request as unknown as AuthorizationRequest);
+  expect(url.startsWith("https://sso.acesso.gov.br/authorize?")).toBe(true);
+  for (const given of [null, undefined, "text"] as unknown as AuthorizationRequest[]) {
+    expect(await failure(() => authorizationUrl(given))).toEqual([
+      "invalid_argument",
+      "C-OPT-2",
+      "request",
+    ]);
+  }
+});
+
 describe("exchangeCode", () => {
+  it("refuses a field it does not have, and sends nothing", async () => {
+    const extra = { expectednonce: "nonce-1" } as Partial<ExchangeRequest>;
+    expect(await failure(() => exchange(extra))).toEqual([
+      "invalid_argument",
+      "C-OPT-1",
+      "expectednonce",
+    ]);
+    expect(requests).toHaveLength(0);
+  });
+
   it("sends the code once and returns who logged in", async () => {
     const exp = now() + 60;
     serve(
@@ -462,13 +489,18 @@ describe("exchangeCode", () => {
     expect(requests).toHaveLength(1);
   });
 
-  it.each(["", "null", "[]", "{}", '{"id_token":1}'])(
-    "refuses the token reply %j",
-    async (body) => {
-      tokenReply = { status: 200, body };
-      expect(await failure(() => exchange())).toEqual(["upstream", "govbr.R5", null]);
-    },
-  );
+  it.each([
+    "",
+    "null",
+    "[]",
+    "{}",
+    '{"id_token":1}',
+    '{"id_token":"x","y":"\\ud800"}', // DEC-801
+    `{"id_token":"x","y":${"[".repeat(100)}${"]".repeat(100)}}`, // DEC-800
+  ])("refuses the token reply %j", async (body) => {
+    tokenReply = { status: 200, body };
+    expect(await failure(() => exchange())).toEqual(["upstream", "govbr.R5", null]);
+  });
 
   it("refuses a reply over 1 MiB", async () => {
     const good = jwkReply.body;

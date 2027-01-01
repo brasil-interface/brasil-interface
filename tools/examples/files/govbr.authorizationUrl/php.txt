@@ -1,0 +1,10 @@
+use BrasilInterface\Apis\Govbr;
+use BrasilInterface\Apis\GovbrAuthorizationRequest;
+
+Govbr::authorizationUrl(new GovbrAuthorizationRequest(
+    clientId: 'the-id-gov.br-gave-you',
+    redirectUri: 'https://example.gov.br/login/callback',
+    state: 'a-new-random-state',
+    nonce: 'a-new-random-nonce',
+    codeVerifier: 'a-new-random-text-of-43-to-128-characters-for-each-login',
+));

@@ -113,6 +113,117 @@
    ]
   },
   {
+   "id": "camara.getBill.0005",
+   "fn": "camara.getBill",
+   "args": [
+    2196833
+   ],
+   "options": {},
+   "expect": {
+    "returns": {
+     "id": 2196833,
+     "billType": "PEC",
+     "typeCode": 136,
+     "number": 9007199254740991,
+     "year": 2019,
+     "summary": "Altera o Sistema Tributário Nacional e dá outras providências.\r\n\r\nNOVA EMENTA: Altera o Sistema Tributário Nacional.",
+     "presentedAt": "2019-04-03T21:31",
+     "typeDescription": "Proposta de Emenda à Constituição",
+     "detailedSummary": "",
+     "keywords": "Constituição Federal (1988), alteração, Sistema Tributário Nacional, criação, Imposto sobre bens e serviços (IBS), Imposto único, Unificação, Imposto sobre Produtos Industrializados (IPI), Programa de Integração Social (PIS),  Imposto sobre Operações relativas à Circulação de Mercadorias e sobre Prestações de Serviços de Transporte Interestadual e Intermunicipal e de Comunicação (ICMS), Imposto sobre Serviços de Qualquer Natureza (ISS), Contribuição para Financiamento da Seguridade Social (Cofins), diretrizes. _Reforma tributária, tributação.",
+     "status": "Transformado em Norma Jurídica",
+     "statusBody": "MESA",
+     "fullText": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1728369"
+    }
+   },
+   "rules": [
+    "camara.R7"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "camara.R7"
+   },
+   "fixture": "bill-whole-decimals-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "camara.getBill.0006",
+   "fn": "camara.getBill",
+   "args": [
+    2196833
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "camara.R7"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "camara.R7"
+   },
+   "fixture": "bill-fraction-id-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "camara.getBill.0007",
+   "fn": "camara.getBill",
+   "args": [
+    2196833
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "camara.R7"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "camara.R7"
+   },
+   "fixture": "bill-exponent-year-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "camara.getBill.0008",
+   "fn": "camara.getBill",
+   "args": [
+    2196833
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "camara.R7"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "camara.R7"
+   },
+   "fixture": "bill-number-above-limit-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
    "id": "camara.getDeputy.0001",
    "fn": "camara.getDeputy",
    "args": [
@@ -278,6 +389,153 @@
     "rule": "camara.R6"
    },
    "fixture": "negative-zero-deputy-legislature-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "camara.getDeputy.0007",
+   "fn": "camara.getDeputy",
+   "args": [
+    204554
+   ],
+   "options": {},
+   "expect": {
+    "returns": {
+     "id": 204554,
+     "name": "Abílio Santana",
+     "civilName": "JOSE ABILIO SILVA DE SANTANA",
+     "party": "PSC",
+     "uf": "BA",
+     "legislature": 56,
+     "status": "Fim de Mandato",
+     "email": null,
+     "photo": "https://www.camara.leg.br/internet/deputado/bandep/204554.jpg",
+     "education": "Superior Incompleto",
+     "birthUf": "BA",
+     "birthCity": "Salvador",
+     "website": null
+    }
+   },
+   "rules": [
+    "camara.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "camara.R6"
+   },
+   "fixture": "deputy-whole-decimals-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "camara.getDeputy.0008",
+   "fn": "camara.getDeputy",
+   "args": [
+    204554
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "camara.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "camara.R6"
+   },
+   "fixture": "deputy-exponent-legislature-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "camara.getDeputy.0009",
+   "fn": "camara.getDeputy",
+   "args": [
+    204554
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "camara.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "camara.R6"
+   },
+   "fixture": "deputy-number-cabinet-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "camara.getDeputy.0010",
+   "fn": "camara.getDeputy",
+   "args": [
+    204554
+   ],
+   "options": {},
+   "expect": {
+    "returns": {
+     "id": 204554,
+     "name": "Abílio Santana",
+     "civilName": "JOSE ABILIO SILVA DE SANTANA",
+     "party": "PSC",
+     "uf": "BA",
+     "legislature": 56,
+     "status": "Fim de Mandato",
+     "email": "nome@example.com",
+     "photo": "https://www.camara.leg.br/internet/deputado/bandep/204554.jpg",
+     "education": "Superior Incompleto",
+     "birthUf": "BA",
+     "birthCity": "Salvador",
+     "website": null
+    }
+   },
+   "rules": [
+    "camara.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "camara.R6"
+   },
+   "fixture": "deputy-empty-cabinet-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "camara.getDeputy.0011",
+   "fn": "camara.getDeputy",
+   "args": [
+    204554
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "camara.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "camara.R6"
+   },
+   "fixture": "deputy-empty-cabinet-no-email-synthetic",
    "tags": [
     "network"
    ]
@@ -2038,6 +2296,70 @@
    ]
   },
   {
+   "id": "camara.listBills.0018",
+   "fn": "camara.listBills",
+   "args": [
+    "PEC",
+    2023,
+    1
+   ],
+   "options": {},
+   "expect": {
+    "returns": {
+     "items": [
+      {
+       "id": 2350490,
+       "billType": "PEC",
+       "typeCode": 136,
+       "number": 2,
+       "year": 2023,
+       "summary": "Dá nova redação ao art. 6º da Constituição Federal, ao inserir a CULTURA no rol de nossos direitos sociais.",
+       "presentedAt": "2023-03-08T12:25"
+      }
+     ],
+     "hasMore": false
+    }
+   },
+   "rules": [
+    "camara.R7"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "camara.R7"
+   },
+   "fixture": "bills-whole-decimals-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "camara.listBills.0019",
+   "fn": "camara.listBills",
+   "args": [
+    "PEC",
+    2023,
+    1
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "camara.R7"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "camara.R7"
+   },
+   "fixture": "bills-negative-code-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
    "id": "camara.listDeputies.0001",
    "fn": "camara.listDeputies",
    "args": [
@@ -2328,6 +2650,38 @@
     "rule": "camara.R5"
    },
    "fixture": "negative-zero-legislature-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "camara.listDeputies.0007",
+   "fn": "camara.listDeputies",
+   "args": [
+    "RR"
+   ],
+   "options": {},
+   "expect": {
+    "returns": [
+     {
+      "id": 220538,
+      "name": "Albuquerque",
+      "party": "REPUBLICANOS",
+      "uf": "RR",
+      "legislature": 57,
+      "photo": "https://www.camara.leg.br/internet/deputado/bandep/220538.jpg",
+      "email": "dep.albuquerque@camara.leg.br"
+     }
+    ]
+   },
+   "rules": [
+    "camara.R5"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "camara.R5"
+   },
+   "fixture": "deputies-whole-decimals-synthetic",
    "tags": [
     "network"
    ]

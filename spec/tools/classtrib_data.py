@@ -7,7 +7,7 @@ Both are checked against their sha256 in spec/evidence/index.json. The text is r
 section headings (the tables), and by a search of every line (the second reading). The page also embeds the
 same tables as JSON (`var dadosOriginais`), which carries the validity dates. The three readings must agree.
 
-It writes spec/data/classTrib.json (173 codes, rule classTrib.R2) and spec/data/cstIbsCbs.json (18 codes,
+It writes spec/data/classTrib.json (182 codes, rule classTrib.R2) and spec/data/cstIbsCbs.json (18 codes,
 rule cstIbsCbs.R2). Every cClassTrib code must start with a CST code of the table (classTrib.R1, DEC-129).
 Descriptions are kept as printed. A CST code has no printed separator, so none is kept either. Each row keeps
 its validity: validFrom (DthIniVig) and validUntil (DthFimVig, null while the row is in force), DEC-245.
@@ -29,13 +29,13 @@ HTML: Final = ROOT / "spec/evidence/svrs-cclasstrib.html"
 TEXT: Final = ROOT / "spec/evidence/svrs-cclasstrib.txt"
 OUT_CLASS: Final = ROOT / "spec/data/classTrib.json"
 OUT_CST: Final = ROOT / "spec/data/cstIbsCbs.json"
-AS_OF: Final = "2026-12-20"  # the snapshot date: the page states no version or date (DEC-132)
+AS_OF: Final = "2026-12-31"  # the snapshot date: the page states no version or date (DEC-132)
 LICENCE: Final = "No licence stated on the page (DEC-133). Bundled as the code table of the page."
 CLASS_RE: Final = re.compile(r"^(\d{6}) - (.+)$")
 CST_RE: Final = re.compile(r"^(\d{3}) - (.+)$")
 DATE_RE: Final = re.compile(r"^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}:\d{2}(\.\d+)?$")
 JSON_START: Final = "var dadosOriginais = "
-CLASS_COUNT: Final = 173
+CLASS_COUNT: Final = 182
 CST_COUNT: Final = 18
 
 
@@ -176,7 +176,7 @@ def build() -> dict[Path, str]:
         "data.classTrib",
         "classTrib.R2",
         ["code", "description", "cst", "validFrom", "validUntil"],
-        "cClassTrib list of the page: 173 rows `NNNNNN - descrição`; cst is the first three digits (classTrib.R1); "
+        "cClassTrib list of the page: 182 rows `NNNNNN - descrição`; cst is the first three digits (classTrib.R1); "
         "validFrom and validUntil are the page's DthIniVig and DthFimVig (DEC-245)",
     )
     cst_head = head(

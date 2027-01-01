@@ -50,5 +50,9 @@ Every other function takes the client options by name: `baseUrl` (a final `/` is
 Errors are `BrasilInterface\Apis\BrasilInterfaceApiException` with a `kind` from `ApiErrorKind`. A
 `rate_limited` error carries `retryAfter` in seconds when the API gave one.
 
+`BcbFocus::getExpectations('IPCA')` reads every row of the indicator: about 49,000 in December 2026, 10 MB. That call
+peaks at about 115 MiB of memory (measured on PHP 8.4), so leave room above PHP's default `memory_limit` of 128 MB if the
+script holds other data. The returned list keeps about 26 MiB.
+
 Clients never follow a redirect and, `exchangeCode` aside, retry only network errors, timeouts and 502 to 504, twice. Requests use
 `ext-curl`. The spec is in `spec/domains/bcbSgs`, `bcbPtax`, `bcbFocus`, `ibge`, `brasilApi`, `cep` and `govbr`.
