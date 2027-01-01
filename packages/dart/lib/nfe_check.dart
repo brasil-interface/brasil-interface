@@ -155,7 +155,7 @@ List<String> check(NfeCheckInput fields) {
       issues.add('issuer_key_mismatch');
     }
   }
-  if (trim(fields.recipientDocument).isNotEmpty &&
+  if (!isBlank(fields.recipientDocument) &&
       !cpf.isValid(fields.recipientDocument) &&
       !cnpj.isValid(fields.recipientDocument)) {
     issues.add('invalid_recipient_document');

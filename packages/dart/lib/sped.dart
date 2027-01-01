@@ -85,7 +85,7 @@ int _parseCount(String raw) =>
 /// `invalid_input` for an empty or whitespace-only string (sped.R1).
 SpedCheckResult checkStructure(String value) {
   const fn = 'sped.checkStructure';
-  if (trim(value).isEmpty) {
+  if (isBlank(value)) {
     throw const BrasilInterfaceException(
       ErrorKind.invalidInput,
       fn,
