@@ -21,7 +21,7 @@ for _case in load_cases():
         FIRST.setdefault(_case["fn"], _case)
 
 
-def arguments(fn: str) -> Iterator[tuple[str, tuple[int | str, ...]]]:
+def arguments(fn: str) -> Iterator[tuple[str, tuple[int] | tuple[int, str]]]:
     """Yield the name and the place of each argument, and of each field of a record."""
     domain, op = fn.split(".")
     path = repo_root() / "spec" / "domains" / domain / "contract.json"
@@ -34,7 +34,11 @@ def arguments(fn: str) -> Iterator[tuple[str, tuple[int | str, ...]]]:
                 yield name, (index, name)
 
 
-def failure(fn: str, place: tuple[int | str, ...], bad: object) -> BrasilInterfaceError | None:
+def failure(
+    fn: str,
+    place: tuple[int] | tuple[int, str],
+    bad: object,
+) -> BrasilInterfaceError | None:
     """Call a function as in its first case, with one bad value. Return its error, if any."""
     args = copy.deepcopy(FIRST[fn]["args"])
     parent = args[place[0]] if len(place) > 1 else args
