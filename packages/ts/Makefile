@@ -46,7 +46,7 @@ pack: build ## Pack both packages; fail if a runner or test module would ship (s
 	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; npm pack --pack-destination "$$tmp" && (cd apis && npm pack --pack-destination "$$tmp") && python3 -I $(ROOT)/scripts/pack_check.py "$$tmp"/*.tgz
 
 crypto: ## Run @brasil-interface/crypto typecheck, tests and pack check
-	cd crypto && ./node_modules/.bin/tsc --noEmit && ./node_modules/.bin/vitest run
+	cd crypto && ./node_modules/.bin/tsc --noEmit -p tsconfig.json && ./node_modules/.bin/vitest run && npm run build
 	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; (cd crypto && npm pack --pack-destination "$$tmp") && python3 -I $(ROOT)/scripts/pack_check.py "$$tmp"/*.tgz
 
 ci: install fmt lint test crypto conformance pack ## Everything CI runs for this unit

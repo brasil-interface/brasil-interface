@@ -139,7 +139,7 @@ defmodule BrasilInterface.Data.ClassTribClassTrib do
       ],
       [
         "200015",
-        "Venda de automóveis de passageiros de fabricação nacional adquiridos por motoristas profissionais ou pessoas com deficiência",
+        "Venda de automóveis de passageiros de fabricação nacional adquiridos por motoristas profissionais",
         "200",
         "2025-05-05",
         nil
@@ -367,6 +367,27 @@ defmodule BrasilInterface.Data.ClassTribClassTrib do
       [
         "200056",
         "Fornecimento dos serviços com redução de alíquota de 30% realizado por autônomo",
+        "200",
+        "2026-01-01",
+        nil
+      ],
+      [
+        "200057",
+        "Venda de automóveis de passageiros de fabricação nacional adquiridos por pessoas com deficiência física, visual ou auditiva",
+        "200",
+        "2026-01-01",
+        nil
+      ],
+      [
+        "200058",
+        "Venda de automóveis de passageiros de fabricação nacional adquiridos por pessoas com deficiência mental severa ou profunda",
+        "200",
+        "2026-01-01",
+        nil
+      ],
+      [
+        "200059",
+        "Venda de automóveis de passageiros de fabricação nacional adquiridos por pessoas com transtorno do espectro autista",
         "200",
         "2026-01-01",
         nil
@@ -600,7 +621,7 @@ defmodule BrasilInterface.Data.ClassTribClassTrib do
       ["410029", "Operações acobertadas somente pelo ICMS", "410", "2025-11-19", nil],
       [
         "410030",
-        "Estorno de crédito por perecimento, deteriorização, roubo, furto ou extravio.",
+        "Estorno de crédito por perecimento, deterioração, roubo, furto ou extravio.",
         "410",
         "2025-11-19",
         nil
@@ -637,6 +658,14 @@ defmodule BrasilInterface.Data.ClassTribClassTrib do
         nil
       ],
       [
+        "410038",
+        "Incorporação do bem ao ativo imobilizado pelo fabricante",
+        "410",
+        "2026-01-01",
+        nil
+      ],
+      ["410039", "Extração de bem mineral", "410", "2026-01-01", nil],
+      [
         "410999",
         "Operações não onerosas sem previsão de tributação, não especificadas anteriormente",
         "410",
@@ -648,6 +677,13 @@ defmodule BrasilInterface.Data.ClassTribClassTrib do
         "Operações, sujeitas a diferimento, com energia elétrica, relativas à importação, geração, comercialização, distribuição e transmissão",
         "510",
         "2025-05-05",
+        nil
+      ],
+      [
+        "510002",
+        "Operações, sujeitas a diferimento, com insumos agropecuários e aquícolas (Anexo IX) - DUIMP",
+        "510",
+        "2026-01-01",
         nil
       ],
       [
@@ -752,6 +788,20 @@ defmodule BrasilInterface.Data.ClassTribClassTrib do
       ["550027", "Regimes de Aperfeiçoamento (Drawback)", "550", "2026-01-01", nil],
       ["550028", "Regimes de Aperfeiçoamento (Admissão temporária)", "550", "2026-01-01", nil],
       ["550029", "Zona de Processamento de Exportação", "550", "2026-01-01", nil],
+      [
+        "550030",
+        "Regimes de Permanência Temporária para utilização econômica com pagamento proporcional",
+        "550",
+        "2026-01-01",
+        nil
+      ],
+      [
+        "550031",
+        "Regimes de Permanência Temporária de aeronaves, seus componentes e motores, com dispensa de pagamento",
+        "550",
+        "2026-01-01",
+        nil
+      ],
       ["620001", "Tributação monofásica sobre combustíveis", "620", "2025-05-05", nil],
       [
         "620002",
@@ -790,7 +840,7 @@ defmodule BrasilInterface.Data.ClassTribClassTrib do
       ],
       [
         "620007",
-        "Perecimento, deteriorização, roubo, furto ou extravio no regime monofásico",
+        "Perecimento, deterioração, roubo, furto ou extravio no regime monofásico",
         "620",
         "2026-01-01",
         nil
@@ -842,7 +892,7 @@ defmodule BrasilInterface.Data.ClassTribClassTrib do
       ],
       [
         "820004",
-        "Documento com informações de prestação de serviços de consursos de prognósticos",
+        "Documento com informações de prestação de serviços de concursos de prognósticos",
         "820",
         "2025-05-05",
         nil
@@ -878,6 +928,13 @@ defmodule BrasilInterface.Data.ClassTribClassTrib do
       [
         "820009",
         "Fornecimentos declarados e tributados em outro documento",
+        "820",
+        "2026-01-01",
+        nil
+      ],
+      [
+        "820010",
+        "Contranota para registro da aquisição de bens e serviços de produtor rural contribuinte",
         "820",
         "2026-01-01",
         nil

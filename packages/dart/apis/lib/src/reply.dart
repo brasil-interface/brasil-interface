@@ -14,7 +14,7 @@ final class Item {
   /// Reads [value], which must be an object. [_numberKey] is the key that marks
   /// a number as text in this reply, or null for none.
   new(this._fn, Object? value, [this._numberKey])
-    : _fields = _mapOf(_fn, value);
+    : _fields = _mapOf(_fn, value, _numberKey);
 
   final String _fn;
   final String? _numberKey;
@@ -140,8 +140,12 @@ String? _numberText(Object? value, String? key) {
   return text is String ? text : null;
 }
 
-Map<String, Object?> _mapOf(String fn, Object? value) {
-  if (value is Map<String, Object?>) return value;
+// A number that keeps its text is a map with the number key, and it is no
+// object of the reply.
+Map<String, Object?> _mapOf(String fn, Object? value, String? numberKey) {
+  if (value is Map<String, Object?> && !value.containsKey(numberKey)) {
+    return value;
+  }
   throw mismatch(fn);
 }
 

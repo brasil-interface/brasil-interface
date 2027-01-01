@@ -1,0 +1,14 @@
+import os
+from pathlib import Path
+
+from brasil_interface_crypto import CmsSignInput, sign_cms
+
+signed = sign_cms(
+    CmsSignInput(
+        content=Path("document.txt").read_bytes(),
+        pfx=Path("a1.pfx").read_bytes(),
+        password=os.environ["PFX_PASSWORD"],
+    )
+)
+Path("document.p7s").write_bytes(signed.signature)
+print(signed.format, signed.hash_algorithm, signed.signer_serial_number)

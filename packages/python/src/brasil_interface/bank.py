@@ -67,5 +67,5 @@ def get_by_ispb(ispb: str) -> BankInfo | None:
 
 
 def list() -> builtins.list[BankInfo]:
-    """Return all 474 participants, in ascending ISPB order (bank.R7)."""
+    """Return all 473 participants, in ascending ISPB order (bank.R7)."""
     return [_info(row) for row in BANK_BANKS]

@@ -89,6 +89,10 @@ String trim(String s) {
   return String.fromCharCodes(runes.sublist(start, end));
 }
 
+/// Whether [s] is empty or only C-NORM-2 spaces. For a whole file: it stops at
+/// the first other character and copies nothing.
+bool isBlank(String s) => s.codeUnits.every(_isWhiteSpace);
+
 /// [trim], then each run of C-NORM-2 spaces inside it becomes one U+0020.
 String collapse(String s) {
   final out = StringBuffer();

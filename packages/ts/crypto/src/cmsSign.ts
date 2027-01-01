@@ -1,4 +1,5 @@
 import { createPrivateKey, createPublicKey, webcrypto, X509Certificate } from "node:crypto";
+import { types } from "node:util";
 import * as asn1js from "asn1js";
 import * as pkijs from "pkijs";
 import { BrasilInterfaceCryptoError } from "./error.js";
@@ -72,13 +73,11 @@ class IterationBudget {
 const ALLOWED_HASHES = new Set<string>(["SHA-256", "SHA-384", "SHA-512"]);
 
 function ensureCryptoEngine(): void {
-	const subtle = webcrypto.subtle as unknown as SubtleCrypto;
 	pkijs.setEngine(
 		"nodeWebCrypto",
 		new pkijs.CryptoEngine({
 			name: "nodeWebCrypto",
-			crypto: webcrypto as unknown as Crypto,
-			subtle,
+			crypto: webcrypto,
 		}),
 	);
 }
@@ -168,6 +167,39 @@ async function extractKeyAndCerts(
 	return { privateKeyDer, certs };
 }
 
+const FIELDS = new Set(["content", "pfx", "password", "hashAlgorithm"]);
+
+/** What the types do not stop in JavaScript: a misspelled field (C-OPT-1) and a value of another type (C-OPT-2). */
+function checkFields(input: CmsSignInput | null | undefined): void {
+	for (const key of Object.keys(input ?? {})) {
+		if (!FIELDS.has(key)) {
+			throw new BrasilInterfaceCryptoError("invalid_argument", "cmsSign.sign", "unknown field", "C-OPT-1", key);
+		}
+	}
+	for (const key of ["content", "pfx"] as const) {
+		// The bytes of an ArrayBuffer or of a wider array would be read wrong, and another content signed.
+		if (input?.[key] && !types.isUint8Array(input[key])) {
+			throw new BrasilInterfaceCryptoError(
+				"invalid_input",
+				"cmsSign.sign",
+				`${key} must be a Uint8Array`,
+				"cmsSign.R1",
+				key,
+			);
+		}
+	}
+	const password: unknown = input?.password ?? "";
+	if (typeof password !== "string") {
+		throw new BrasilInterfaceCryptoError(
+			"invalid_argument",
+			"cmsSign.sign",
+			"password must be text",
+			"cmsSign.R1",
+			"password",
+		);
+	}
+}
+
 /**
  * Signs the content with an A1 .pfx and returns a detached CMS signature in DER.
  *
@@ -179,6 +211,7 @@ async function extractKeyAndCerts(
  * const signed = await signCms({ content, pfx, password });
  */
 export async function signCms(input: CmsSignInput): Promise<CmsSignResult> {
+	checkFields(input);
 	if (!input?.content || input.content.byteLength === 0) {
 		throw new BrasilInterfaceCryptoError(
 			"invalid_input",
@@ -377,7 +410,7 @@ export async function signCms(input: CmsSignInput): Promise<CmsSignResult> {
 		});
 
 		await cmsSigned.sign(
-			cryptoKey as unknown as CryptoKey,
+			cryptoKey,
 			0,
 			hashAlgorithm,
 			content,

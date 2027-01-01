@@ -23,7 +23,7 @@ public final class ClassTrib {
       String code, String description, String cst, String validFrom, Optional<String> validUntil) {}
 
   /**
-   * Whether the value is one of the 173 codes of the table, after the shape check (classTrib.R2).
+   * Whether the value is one of the 182 codes of the table, after the shape check (classTrib.R2).
    * Never throws for a bad value.
    */
   public static boolean isValid(@Nullable String value) {
@@ -31,7 +31,7 @@ public final class ClassTrib {
   }
 
   /**
-   * The record of a code, or empty when the value is not one of the 173 codes (C-NULL-1). Never
+   * The record of a code, or empty when the value is not one of the 182 codes (C-NULL-1). Never
    * throws.
    */
   public static Optional<ClassTribInfo> get(@Nullable String value) {

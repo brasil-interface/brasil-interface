@@ -7,7 +7,7 @@ from typing import Final
 
 from brasil_interface import cfop, cnpj, cpf, csosn, cst, ncm, nfe_key
 from brasil_interface._normalise import trim
-from brasil_interface.errors import BrasilInterfaceError, ErrorKind
+from brasil_interface.errors import BrasilInterfaceError, ErrorKind, bad_argument
 
 __all__ = [
     "NfeCheckInput",
@@ -79,6 +79,18 @@ def expected_total(
     return products_total_cents - discount_cents - icms_deson_cents + additions_cents
 
 
+def _require_record(fields: object, record: type, function: str, rule: str) -> None:
+    if not isinstance(fields, record):
+        raise bad_argument(function, "fields", rule, f"fields must be an {record.__name__}")
+
+
+def _is_recipient_ok(value: object) -> bool:
+    """Return whether a recipient is a CPF, a CNPJ or empty; what is not text counts as empty."""
+    if not isinstance(value, str) or not trim(value):
+        return True
+    return cpf.is_valid(value) or cnpj.is_valid(value)
+
+
 def check(fields: NfeCheckInput) -> list[str]:
     """Check access key, documents, and MOC 7.0 W16-10 total over NF-e fields (nfeCheck.R3).
 
@@ -86,6 +98,7 @@ def check(fields: NfeCheckInput) -> list[str]:
     imports with CFOP 3xxx, NT 2013/005 for `vICMSDeson`) or NT 2025.002's `W60` (`vNFTot`
     with IBS/CBS/IS).
     """
+    _require_record(fields, NfeCheckInput, "nfeCheck.check", "nfeCheck.R3")
     issues: list[str] = []
     key_valid = nfe_key.is_valid(fields.access_key)
     if not key_valid:
@@ -98,11 +111,7 @@ def check(fields: NfeCheckInput) -> list[str]:
         canonical_issuer = cnpj.parse(fields.issuer_cnpj)
         if key_issuer != canonical_issuer:
             issues.append("issuer_key_mismatch")
-    if (
-        trim(fields.recipient_document) != ""
-        and not cpf.is_valid(fields.recipient_document)
-        and not cnpj.is_valid(fields.recipient_document)
-    ):
+    if not _is_recipient_ok(fields.recipient_document):
         issues.append("invalid_recipient_document")
     amounts_ok = (
         _is_non_negative_int(fields.products_total_cents)
@@ -125,10 +134,11 @@ def check(fields: NfeCheckInput) -> list[str]:
     return issues
 
 
-def _parse_decimal_scaled(value: str, max_int: int, max_frac: int) -> int | None:
+def _parse_decimal_scaled(value: object, max_int: int, max_frac: int) -> int | None:
     """Parse non-negative ASCII decimal `value` scaled by `10**max_frac`, or None if invalid."""
-    s = trim(value)
-    match = _DECIMAL_RE.fullmatch(s)
+    if not isinstance(value, str):
+        return None
+    match = _DECIMAL_RE.fullmatch(trim(value))
     if match is None:
         return None
     int_part = match.group(1)
@@ -149,6 +159,7 @@ def _round_half_even_div(numerator: int, denom: int) -> int:
 
 def check_item(fields: NfeCheckItemInput) -> list[str]:
     """Check NCM, CFOP, CST/CSOSN, and item total (`qCom * vUnCom`, I11-10) (nfeCheck.R4)."""
+    _require_record(fields, NfeCheckItemInput, "nfeCheck.checkItem", "nfeCheck.R4")
     issues: list[str] = []
     if not ncm.is_valid(fields.ncm_code):
         issues.append("invalid_ncm")

@@ -40,7 +40,7 @@ final class Bank
     }
 
     /**
-     * All 474 participants, in ascending ISPB order (bank.R7).
+     * All 473 participants, in ascending ISPB order (bank.R7).
      *
      * @return list<BankInfo>
      */

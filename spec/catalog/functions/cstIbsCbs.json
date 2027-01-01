@@ -16,7 +16,7 @@
     "sources": [
       "svrs-cclasstrib"
     ],
-    "note": "SVRS portal (snapshot 2026-12-20), 18 CST IBS/CBS codes. Informe Técnico v1.71 read from a third-party copy; its CST list is in the spreadsheet, not archived (DEC-128)."
+    "note": "SVRS portal (snapshot 2026-12-31), 18 CST IBS/CBS codes. Informe Técnico v1.71 read from a third-party copy; its CST list is in the spreadsheet, not archived (DEC-128)."
   },
   {
     "id": "cstIbsCbs.isValid",
@@ -35,6 +35,6 @@
     "sources": [
       "svrs-cclasstrib"
     ],
-    "note": "SVRS portal (snapshot 2026-12-20), 18 CST IBS/CBS codes. Informe Técnico v1.71 read from a third-party copy; its CST list is in the spreadsheet, not archived (DEC-128)."
+    "note": "SVRS portal (snapshot 2026-12-31), 18 CST IBS/CBS codes. Informe Técnico v1.71 read from a third-party copy; its CST list is in the spreadsheet, not archived (DEC-128)."
   }
 ]

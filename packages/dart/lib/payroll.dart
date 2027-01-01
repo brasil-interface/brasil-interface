@@ -368,10 +368,12 @@ String _parseCategory(String fn, String field, String? value) {
   if (gross <= BigInt.from(table.reductionZeroUpTo)) {
     reduction = _min(taxBeforeReduction, BigInt.from(table.reductionMax));
   } else if (gross <= BigInt.from(table.reductionFadeUpTo)) {
-    final slopeDen = BigInt.from(table.reductionSlopeDen);
-    final interceptScaled = BigInt.from(table.reductionIntercept) * slopeDen;
-    final slopeScaled = gross * BigInt.from(table.reductionSlopeNum);
-    final rawReduction = _divHalfUp(interceptScaled - slopeScaled, slopeDen);
+    final rawReduction =
+        BigInt.from(table.reductionIntercept) -
+        _divHalfUp(
+          gross * BigInt.from(table.reductionSlopeNum),
+          BigInt.from(table.reductionSlopeDen),
+        );
     reduction = _min(taxBeforeReduction, rawReduction);
   }
 

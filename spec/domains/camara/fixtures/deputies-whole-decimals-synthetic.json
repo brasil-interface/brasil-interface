@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://dadosabertos.camara.leg.br/api/v2/deputados?siglaUf=RR&itens=100&ordem=ASC&ordenarPor=nome"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"dados\": [{\"id\": 220538.0, \"uri\": \"https://dadosabertos.camara.leg.br/api/v2/deputados/220538\", \"nome\": \"Albuquerque\", \"siglaPartido\": \"REPUBLICANOS\", \"uriPartido\": \"https://dadosabertos.camara.leg.br/api/v2/partidos/37908\", \"siglaUf\": \"RR\", \"idLegislatura\": 57.00, \"urlFoto\": \"https://www.camara.leg.br/internet/deputado/bandep/220538.jpg\", \"email\": \"dep.albuquerque@camara.leg.br\"}], \"links\": [{\"rel\": \"self\", \"href\": \"https://dadosabertos.camara.leg.br/api/v2/deputados?siglaUf=RR&itens=100&ordem=ASC&ordenarPor=nome\"}, {\"rel\": \"first\", \"href\": \"https://dadosabertos.camara.leg.br/api/v2/deputados?siglaUf=RR&ordem=ASC&ordenarPor=nome&pagina=1&itens=100\"}, {\"rel\": \"last\", \"href\": \"https://dadosabertos.camara.leg.br/api/v2/deputados?siglaUf=RR&ordem=ASC&ordenarPor=nome&pagina=1&itens=100\"}]}"
+    }
+  }
+]

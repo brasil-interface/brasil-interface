@@ -74,7 +74,7 @@ func powerArg(raw string) (string, error) {
 		return "", client.Refuse(fnRgf, apis.KindInvalidArgument, "power", ruleRgf, "power is over 256 code points")
 	}
 	if !utf8.ValidString(raw) {
-		return "", client.Refuse(fnRgf, apis.KindInvalidInput, "power", ruleRgf, "power is not valid text")
+		return "", client.Refuse(fnRgf, apis.KindInvalidArgument, "power", ruleRgf, "power is not valid text")
 	}
 	text := client.Trim(raw)
 	if len(text) != 1 {
@@ -134,10 +134,7 @@ func fetchPage(
 		Items   []json.RawMessage `json:"items"`
 		HasMore *bool             `json:"hasMore"`
 	}
-	if err := c.Decode(reply.Body, &page); err != nil {
-		return nil, false, err
-	}
-	if page.Items == nil || page.HasMore == nil {
+	if err := c.Decode(reply.Body, &page); err != nil || page.Items == nil || page.HasMore == nil {
 		return nil, false, c.Error(apis.KindUpstream, rulePaginate, "reply missing items or hasMore")
 	}
 	if *page.HasMore && len(page.Items) == 0 {

@@ -1,0 +1,10 @@
+import { readFile, writeFile } from "node:fs/promises";
+import { signCms } from "@brasil-interface/crypto";
+
+const signed = await signCms({
+  content: await readFile("document.txt"),
+  pfx: await readFile("a1.pfx"),
+  password: process.env["PFX_PASSWORD"] ?? "",
+});
+await writeFile("document.p7s", signed.signature);
+console.log(signed.format, signed.hashAlgorithm, signed.signerSerialNumber);

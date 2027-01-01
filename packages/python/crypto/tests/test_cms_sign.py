@@ -178,3 +178,26 @@ def test_refuses_a_file_with_a_relative_crl_name(name: str, accepted: bool) -> N
         sign_cms(data)
     assert exc.value.kind == CryptoErrorKind.INVALID_INPUT
     assert exc.value.rule == "cmsSign.R2"
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "kind"),
+    [
+        ("content", "a text", "invalid_input"),
+        ("pfx", "a text", "invalid_input"),
+        ("password", None, "invalid_argument"),
+        ("password", b"bytes", "invalid_argument"),
+        ("hash_algorithm", 256, "invalid_argument"),
+    ],
+)
+def test_refuses_a_value_of_the_wrong_type(field: str, value: object, kind: str) -> None:
+    given = {"content": b"abc", "pfx": b"abc", "password": "test-only-pass", field: value}
+    with pytest.raises(BrasilInterfaceCryptoError) as exc:
+        sign_cms(CmsSignInput(**given))
+    assert (exc.value.kind, exc.value.field) == (kind, field)
+
+
+def test_a_hash_that_is_none_is_the_default() -> None:
+    pfx, _ = _make_test_pfx()
+    given = CmsSignInput(content=b"abc", pfx=pfx, password="test-only-pass", hash_algorithm=None)
+    assert sign_cms(given).hash_algorithm == "SHA-256"

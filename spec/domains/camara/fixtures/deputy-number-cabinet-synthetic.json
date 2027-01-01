@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://dadosabertos.camara.leg.br/api/v2/deputados/204554"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"dados\": {\"id\": 204554, \"uri\": \"https://dadosabertos.camara.leg.br/api/v2/deputados/204554\", \"nomeCivil\": \"JOSE ABILIO SILVA DE SANTANA\", \"ultimoStatus\": {\"id\": 204554, \"uri\": \"https://dadosabertos.camara.leg.br/api/v2/deputados/204554\", \"nome\": \"Abílio Santana\", \"siglaPartido\": \"PSC\", \"uriPartido\": null, \"siglaUf\": \"BA\", \"idLegislatura\": 56, \"urlFoto\": \"https://www.camara.leg.br/internet/deputado/bandep/204554.jpg\", \"email\": \"nome@example.com\", \"data\": \"2023-01-31\", \"nomeEleitoral\": \"Abílio Santana\", \"gabinete\": 5, \"situacao\": \"Fim de Mandato\", \"condicaoEleitoral\": \"Titular\", \"descricaoStatus\": null}, \"sexo\": \"M\", \"urlWebsite\": null, \"redeSocial\": [], \"dataFalecimento\": null, \"ufNascimento\": \"BA\", \"municipioNascimento\": \"Salvador\", \"escolaridade\": \"Superior Incompleto\"}, \"links\": [{\"rel\": \"self\", \"href\": \"https://dadosabertos.camara.leg.br/api/v2/deputados/204554\"}]}"
+    }
+  }
+]

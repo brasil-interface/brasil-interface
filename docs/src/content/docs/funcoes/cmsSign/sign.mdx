@@ -1,0 +1,33 @@
+---
+title: "cmsSign.sign"
+description: "Assina um documento com um certificado A1 e devolve a assinatura em um arquivo separado."
+---
+
+import WrittenExamples from "../../../../components/WrittenExamples.astro";
+
+Assina um documento com um certificado A1 (um arquivo `.pfx` ou `.p12`) e devolve a assinatura em um arquivo separado, no formato CMS. O documento não muda. Não usa a rede.
+
+A função está no pacote `crypto`, separado do núcleo, em TypeScript (Node), Python, Java, C#, Go, Rust e Ruby. Ela não existe em PHP, Dart e Elixir. O pacote sai depois da versão 1.2.0.
+
+Esta página não tem o quadro para testar: nunca coloque um arquivo `.pfx` e a senha dele em um site.
+
+## Exemplo
+
+O programa lê `document.txt` e `a1.pfx` da pasta onde roda, e a senha da variável de ambiente `PFX_PASSWORD`. Ele grava a assinatura em `document.p7s`.
+
+<WrittenExamples domain="cmsSign" />
+
+Para conferir uma assinatura, use [`cmsSignature.inspect`](/funcoes/cmssignature/inspect/), em Java e C#.
+
+## Confira o certificado antes
+
+A função **não** confere o certificado: ela assina também com um vencido ou revogado. Antes de assinar, use [`icpCertificate.inspect`](/funcoes/icpcertificate/inspect/) com `purpose: signing`, e não assine quando `chainValid` for falso. Ela não existe em TypeScript: nesse caso, confira em outra linguagem.
+
+## O que ela aceita
+
+- **Chave:** RSA de 2.048 bits ou mais. O arquivo deve ter uma só chave privada.
+- **Hash:** `hashAlgorithm` aceita `SHA-256` (o padrão), `SHA-384` e `SHA-512`. Ruby e Rust aceitam só `SHA-256`.
+- **Arquivo antigo:** um `.pfx` com RC2 ou 3DES é recusado em TypeScript. O erro diz como converter o arquivo.
+- **Certificado A3** (cartão ou token): não. A função lê só arquivos.
+
+A assinatura não tem carimbo do tempo nem política de assinatura da ICP-Brasil. As regras completas estão na [especificação](https://github.com/brasil-interface/brasil-interface/blob/main/spec/domains/cmsSign/rules.pt-br.md).

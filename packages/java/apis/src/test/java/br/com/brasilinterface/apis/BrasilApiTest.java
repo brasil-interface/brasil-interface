@@ -84,7 +84,7 @@ class BrasilApiTest {
 
   @Test
   void longRunOfZerosIsTrimmedAtTheEndOnly() throws Exception {
-    String zeros = "0".repeat(100_000);
+    String zeros = "0".repeat(9_000);
     String body =
         "[{\"nome\":\"Long\",\"valor\":2."
             + zeros

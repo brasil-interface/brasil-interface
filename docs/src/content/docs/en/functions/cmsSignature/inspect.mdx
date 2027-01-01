@@ -1,0 +1,38 @@
+---
+title: "cmsSignature.inspect"
+description: "Says if a document is the one that was signed, and who signed it, with no network."
+---
+
+import WrittenExamples from "../../../../../components/WrittenExamples.astro";
+
+Says if a document is the one that was signed, and who signed it, from a CMS signature in a separate file (`.p7s`), such as [`cmsSign.sign`](/en/functions/cmssign/sign/) makes. It does not use the network.
+
+The function is in the `crypto` package, separate from the core, only in Java and C#. The package comes out after version 1.2.0.
+
+This page has no box to try it: the code does not run in a browser.
+
+## Example
+
+The program reads `document.txt` and `document.p7s` from the folder where it runs.
+
+<WrittenExamples domain="cmsSignature" />
+
+When a signer passes, `status` is `signature_ok_revocation_unchecked` and `certificate` has the CPF or the CNPJ. When one fails, `failureReason` says why, such as `content_mismatch` (the document changed) or `certificate_not_accepted`.
+
+## What it does not say
+
+It never says "valid". Each result has in `notChecked` what nobody checked:
+
+- **Revocation:** a revoked certificate also passes.
+- **Date of the signature:** `claimedSigningTime` is only what the signer wrote. The certificate is checked on the date of `now`, which is the present by default. So an old signature, of a certificate that has ended since, fails with `expired`.
+- **How many people signed:** one person can sign twice. Compare the CPFs, and never count the signers.
+
+## Options
+
+| Name | Default | What it is for |
+|---|---|---|
+| `intermediatesPem` | none | certificates of authorities that the file does not have |
+| `rootsPem` | the roots of ICP-Brasil | other roots, for tests |
+| `now` | now | the date on which the certificate is checked |
+
+The full rules and the attacks considered are in the [specification](https://github.com/brasil-interface/brasil-interface/blob/main/spec/domains/cmsSignature/rules.en.md).

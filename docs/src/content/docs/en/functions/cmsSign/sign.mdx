@@ -1,0 +1,33 @@
+---
+title: "cmsSign.sign"
+description: "Signs a document with an A1 certificate and returns the signature as a separate file."
+---
+
+import WrittenExamples from "../../../../../components/WrittenExamples.astro";
+
+Signs a document with an A1 certificate (a `.pfx` or `.p12` file) and returns the signature as a separate file, in the CMS format. The document does not change. It does not use the network.
+
+The function is in the `crypto` package, separate from the core, in TypeScript (Node), Python, Java, C#, Go, Rust and Ruby. It does not exist in PHP, Dart and Elixir. The package comes out after version 1.2.0.
+
+This page has no box to try it: never put a `.pfx` file and its password into a website.
+
+## Example
+
+The program reads `document.txt` and `a1.pfx` from the folder where it runs, and the password from the environment variable `PFX_PASSWORD`. It writes the signature to `document.p7s`.
+
+<WrittenExamples domain="cmsSign" />
+
+To check a signature, use [`cmsSignature.inspect`](/en/functions/cmssignature/inspect/), in Java and C#.
+
+## Check the certificate first
+
+The function does **not** check the certificate: it signs with an expired or a revoked one too. Before you sign, use [`icpCertificate.inspect`](/en/functions/icpcertificate/inspect/) with `purpose: signing`, and do not sign when `chainValid` is false. It does not exist in TypeScript: there, check it in another language.
+
+## What it takes
+
+- **Key:** RSA of 2,048 bits or more. The file must have only one private key.
+- **Hash:** `hashAlgorithm` takes `SHA-256` (the default), `SHA-384` and `SHA-512`. Ruby and Rust take only `SHA-256`.
+- **Old file:** a `.pfx` with RC2 or 3DES is refused in TypeScript. The error says how to convert the file.
+- **A3 certificate** (card or token): no. The function reads only files.
+
+The signature has no timestamp and no ICP-Brasil signature policy. The full rules are in the [specification](https://github.com/brasil-interface/brasil-interface/blob/main/spec/domains/cmsSign/rules.en.md).

@@ -1,0 +1,17 @@
+import br.com.brasilinterface.crypto.CmsSign;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+class Example {
+  public static void main(String[] args) throws Exception {
+    var input =
+        new CmsSign.Input(
+            Files.readAllBytes(Path.of("document.txt")),
+            Files.readAllBytes(Path.of("a1.pfx")),
+            System.getenv("PFX_PASSWORD"));
+    var signed = CmsSign.sign(input);
+    Files.write(Path.of("document.p7s"), signed.signature());
+    System.out.println(
+        signed.format() + " " + signed.hashAlgorithm() + " " + signed.signerSerialNumber());
+  }
+}

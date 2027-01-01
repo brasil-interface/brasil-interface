@@ -31,7 +31,7 @@ module BrasilInterface
       reply = Apis::Http.get(client, "/api/v2/deputados?siglaUf=#{code}&itens=100&ordem=ASC&ordenarPor=nome")
       raise ApiError.new(:not_found, fn, "camara.R8", "#{fn}: HTTP 404") if reply.status == 404
 
-      Apis::Item.array_of(fn, dados_of(fn, reply.text)).map { |raw| deputy_summary_of(fn, raw) }
+      Apis::Item.array_of(fn, dados_of(fn, reply.text, client.number_key)).map { |raw| deputy_summary_of(fn, raw, client.number_key) }
     end
 
     def get_deputy(deputy_id, base_url: BASE_URL, timeout: Apis::Http::DEFAULT_TIMEOUT, user_agent: Apis::Http::USER_AGENT)
@@ -41,7 +41,7 @@ module BrasilInterface
       reply = Apis::Http.get(client, "/api/v2/deputados/#{id}")
       return nil if reply.status == 404
 
-      deputy_of(fn, dados_of(fn, reply.text))
+      deputy_of(fn, dados_of(fn, reply.text, client.number_key), client.number_key)
     end
 
     def list_bills(bill_type, year, page = 1, base_url: BASE_URL, timeout: Apis::Http::DEFAULT_TIMEOUT, user_agent: Apis::Http::USER_AGENT)
@@ -54,10 +54,10 @@ module BrasilInterface
       reply = Apis::Http.get(client, path)
       raise ApiError.new(:not_found, fn, "camara.R8", "#{fn}: HTTP 404") if reply.status == 404
 
-      body = Apis::Http.signed_json_of(reply.text)
+      body = Apis::Http.json_of(reply.text, number_key: client.number_key)
       raise Apis::Http.mismatch(fn) unless body.is_a?(Hash) && body.key?("dados")
 
-      items = Apis::Item.array_of(fn, body["dados"]).map { |raw| bill_summary_of(fn, raw) }
+      items = Apis::Item.array_of(fn, body["dados"]).map { |raw| bill_summary_of(fn, raw, client.number_key) }
       BillPage.new(items:, has_more: has_next_link?(fn, body))
     end
 
@@ -68,7 +68,7 @@ module BrasilInterface
       reply = Apis::Http.get(client, "/api/v2/proposicoes/#{id}")
       return nil if reply.status == 404
 
-      bill_of(fn, dados_of(fn, reply.text))
+      bill_of(fn, dados_of(fn, reply.text, client.number_key), client.number_key)
     end
 
     def page_arg(fn, value)
@@ -107,84 +107,74 @@ module BrasilInterface
       code
     end
 
-    def dados_of(fn, text)
-      body = Apis::Http.signed_json_of(text)
+    def dados_of(fn, text, number_key)
+      body = Apis::Http.json_of(text, number_key:)
       raise Apis::Http.mismatch(fn) unless body.is_a?(Hash) && body.key?("dados")
 
       body["dados"]
     end
 
-    def req_int(fn, raw, key, lo)
-      value = raw[key]
-      raise Apis::Http.mismatch(fn) unless value.is_a?(Integer) && value >= lo && value <= MAX_ID
+    # A whole number from lo to 2^53 - 1, from the text of the JSON number, so 144.0 is 144 (DEC-585).
+    def req_int(fn, row, key, lo)
+      text = row.decimal(key)
+      raise Apis::Http.mismatch(fn) unless text.match?(/\A[0-9]+\z/) && text.to_i.between?(lo, MAX_ID)
 
-      value
+      text.to_i
     end
 
-    def opt_obj(fn, raw, key)
-      value = raw[key]
-      return nil if value.nil?
-      raise Apis::Http.mismatch(fn) unless value.is_a?(Hash)
-
-      value
-    end
-
-    def deputy_summary_of(fn, raw)
+    def deputy_summary_of(fn, raw, number_key)
       raise Apis::Http.mismatch(fn) unless raw.is_a?(Hash) && DEPUTY_SUMMARY_FIELDS.all? { |k| raw.key?(k) }
 
-      row = Apis::Item.new(fn, raw)
-      DeputySummary.new(id: req_int(fn, raw, "id", 1), name: row.text("nome"), party: row.text("siglaPartido"),
-        uf: row.text("siglaUf"), legislature: req_int(fn, raw, "idLegislatura", 0),
+      row = Apis::Item.new(fn, raw, number_key)
+      DeputySummary.new(id: req_int(fn, row, "id", 1), name: row.text("nome"), party: row.text("siglaPartido"),
+        uf: row.text("siglaUf"), legislature: req_int(fn, row, "idLegislatura", 0),
         photo: row.opt_text("urlFoto"), email: row.opt_text("email"))
     end
 
-    def deputy_of(fn, raw)
+    def deputy_of(fn, raw, number_key)
       raise Apis::Http.mismatch(fn) unless raw.is_a?(Hash) && DEPUTY_FIELDS.all? { |k| raw.key?(k) }
 
-      status_raw = opt_obj(fn, raw, "ultimoStatus")
-      raise Apis::Http.mismatch(fn) unless status_raw && DEPUTY_STATUS_FIELDS.all? { |k| status_raw.key?(k) }
+      status_raw = raw["ultimoStatus"]
+      raise Apis::Http.mismatch(fn) unless status_raw.is_a?(Hash) && DEPUTY_STATUS_FIELDS.all? { |k| status_raw.key?(k) }
 
-      row = Apis::Item.new(fn, raw)
-      st = Apis::Item.new(fn, status_raw)
+      row = Apis::Item.new(fn, raw, number_key)
+      st = row.item("ultimoStatus")
       email = st.opt_text("email")
-      cabinet = opt_obj(fn, status_raw, "gabinete")
-      email = Apis::Item.new(fn, cabinet).opt_text("email") if email.nil? && cabinet
-      Deputy.new(id: req_int(fn, raw, "id", 1), name: st.text("nome"), civil_name: row.text("nomeCivil"),
-        party: st.text("siglaPartido"), uf: st.text("siglaUf"), legislature: req_int(fn, status_raw, "idLegislatura", 0),
+      cabinet = st.item("gabinete") unless status_raw["gabinete"].nil?
+      email = cabinet.opt_text("email") if email.nil? && cabinet
+      Deputy.new(id: req_int(fn, row, "id", 1), name: st.text("nome"), civil_name: row.text("nomeCivil"),
+        party: st.text("siglaPartido"), uf: st.text("siglaUf"), legislature: req_int(fn, st, "idLegislatura", 0),
         status: st.opt_text("situacao"), email:, photo: st.opt_text("urlFoto"),
         education: row.opt_text("escolaridade"), birth_uf: row.opt_text("ufNascimento"),
         birth_city: row.opt_text("municipioNascimento"), website: row.opt_text("urlWebsite"))
     end
 
-    def bill_summary_of(fn, raw)
+    def bill_summary_of(fn, raw, number_key)
       raise Apis::Http.mismatch(fn) unless raw.is_a?(Hash) && BILL_SUMMARY_FIELDS.all? { |k| raw.key?(k) }
 
-      row = Apis::Item.new(fn, raw)
-      BillSummary.new(id: req_int(fn, raw, "id", 1), bill_type: row.text("siglaTipo"),
-        type_code: req_int(fn, raw, "codTipo", 0), number: req_int(fn, raw, "numero", 0),
-        year: req_int(fn, raw, "ano", 0), summary: row.text("ementa"), presented_at: row.opt_text("dataApresentacao"))
+      row = Apis::Item.new(fn, raw, number_key)
+      BillSummary.new(id: req_int(fn, row, "id", 1), bill_type: row.text("siglaTipo"),
+        type_code: req_int(fn, row, "codTipo", 0), number: req_int(fn, row, "numero", 0),
+        year: req_int(fn, row, "ano", 0), summary: row.text("ementa"), presented_at: row.opt_text("dataApresentacao"))
     end
 
-    def bill_of(fn, raw)
+    def bill_of(fn, raw, number_key)
       raise Apis::Http.mismatch(fn) unless raw.is_a?(Hash) && BILL_SUMMARY_FIELDS.all? { |k| raw.key?(k) } && BILL_FIELDS.all? { |k| raw.key?(k) }
 
-      row = Apis::Item.new(fn, raw)
-      proc_raw = opt_obj(fn, raw, "statusProposicao")
-      if proc_raw
-        raise Apis::Http.mismatch(fn) unless proc_raw.key?("descricaoSituacao") && proc_raw.key?("siglaOrgao")
-
-        proc_item = Apis::Item.new(fn, proc_raw)
+      row = Apis::Item.new(fn, raw, number_key)
+      unless raw["statusProposicao"].nil?
+        proc_item = row.item("statusProposicao")
         status = proc_item.opt_text("descricaoSituacao")
         status_body = proc_item.opt_text("siglaOrgao")
       end
-      Bill.new(id: req_int(fn, raw, "id", 1), bill_type: row.text("siglaTipo"),
-        type_code: req_int(fn, raw, "codTipo", 0), number: req_int(fn, raw, "numero", 0),
-        year: req_int(fn, raw, "ano", 0), summary: row.text("ementa"), presented_at: row.opt_text("dataApresentacao"),
+      Bill.new(id: req_int(fn, row, "id", 1), bill_type: row.text("siglaTipo"),
+        type_code: req_int(fn, row, "codTipo", 0), number: req_int(fn, row, "numero", 0),
+        year: req_int(fn, row, "ano", 0), summary: row.text("ementa"), presented_at: row.opt_text("dataApresentacao"),
         type_description: row.opt_text("descricaoTipo"), detailed_summary: row.opt_text("ementaDetalhada"),
         keywords: row.opt_text("keywords"), status:, status_body:, full_text: row.opt_text("urlInteiroTeor"))
     end
 
-    private_class_method :page_arg, :has_next_link?, :check_int_arg, :bill_type_of, :dados_of, :req_int, :opt_obj,
+    private_class_method :page_arg, :has_next_link?, :check_int_arg, :bill_type_of, :dados_of, :req_int,
       :deputy_summary_of, :deputy_of, :bill_summary_of, :bill_of
     private_constant :BASE_URL, :MAX_ID, :MIN_YEAR, :MAX_YEAR, :BILL_TYPE,
       :DEPUTY_SUMMARY_FIELDS, :DEPUTY_FIELDS, :DEPUTY_STATUS_FIELDS, :BILL_SUMMARY_FIELDS, :BILL_FIELDS

@@ -4,7 +4,7 @@ export class BrasilInterfaceCryptoError extends Error {
 	readonly kind: CryptoErrorKind;
 	readonly fn: string;
 	readonly rule: string;
-	readonly field?: string;
+	readonly field: string | undefined;
 
 	constructor(kind: CryptoErrorKind, fn: string, message: string, rule: string, field?: string) {
 		super(message);

@@ -1,0 +1,38 @@
+---
+title: "cmsSignature.inspect"
+description: "Dice si un documento es el que se firmó y quién lo firmó, sin usar la red."
+---
+
+import WrittenExamples from "../../../../../components/WrittenExamples.astro";
+
+Dice si un documento es el que se firmó, y quién lo firmó, a partir de una firma CMS en un archivo separado (`.p7s`), como la que hace [`cmsSign.sign`](/es/funciones/cmssign/sign/). No usa la red.
+
+La función está en el paquete `crypto`, separado del núcleo, solo en Java y C#. El paquete sale después de la versión 1.2.0.
+
+Esta página no tiene el cuadro para probar: el código no corre en el navegador.
+
+## Ejemplo
+
+El programa lee `document.txt` y `document.p7s` de la carpeta donde corre.
+
+<WrittenExamples domain="cmsSignature" />
+
+Cuando un firmante pasa, `status` es `signature_ok_revocation_unchecked` y `certificate` tiene el CPF o el CNPJ. Cuando falla, `failureReason` dice el motivo, por ejemplo `content_mismatch` (el documento cambió) o `certificate_not_accepted`.
+
+## Lo que no dice
+
+Nunca dice "válida". Cada resultado trae en `notChecked` lo que nadie comprobó:
+
+- **Revocación:** un certificado revocado también pasa.
+- **Fecha de la firma:** `claimedSigningTime` es solo lo que escribió el firmante. El certificado se comprueba en la fecha de `now`, que por defecto es ahora. Por eso una firma antigua, de un certificado que ya venció, falla con `expired`.
+- **Cuántas personas firmaron:** una persona puede firmar dos veces. Compare los CPF, y nunca cuente los firmantes.
+
+## Opciones
+
+| Nombre | Por defecto | Para qué sirve |
+|---|---|---|
+| `intermediatesPem` | ninguno | certificados de autoridades que faltan en el archivo |
+| `rootsPem` | las raíces de ICP-Brasil | otras raíces, para pruebas |
+| `now` | ahora | la fecha en que se comprueba el certificado |
+
+Las reglas completas y los ataques considerados están en la [especificación](https://github.com/brasil-interface/brasil-interface/blob/main/spec/domains/cmsSignature/rules.pt-br.md), en portugués.

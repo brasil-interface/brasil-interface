@@ -10,7 +10,7 @@ use BrasilInterface\Apis\BrasilInterfaceApiException;
 /** The HTTP client of every call: GET, no redirects, a timeout over the whole request, and the retries of C-NET-3. */
 final class Http
 {
-    public const VERSION = '1.1.0';
+    public const VERSION = '1.2.0';
     private const LONGEST_MS = 2147483647; // a longer timeout is clamped: the value must fit a C int
     /** Waits before the first and the second retry, in seconds (C-NET-3). */
     private const WAITS = [1, 2];
@@ -190,15 +190,24 @@ final class Http
             return self::decodeSigned($reply->body);
         }
         if (!$keepNumbers) {
-            return \json_decode($reply->body);
+            return self::decode($reply->body);
         }
 
         return self::decodeKeepingNumbers($client, $reply->body);
     }
 
+    /** The JSON of a reply body, or null when it is not JSON or not readable: no reader accepts null (DEC-800, DEC-801). */
+    public static function decode(string $body): mixed
+    {
+        return JsonLimits::readable($body) ? \json_decode($body) : null;
+    }
+
     /** Decodes JSON keeping every number as its raw text (`numbersAsText`). */
     public static function decodeKeepingNumbers(Client $client, string $body): mixed
     {
+        if (!JsonLimits::readable($body)) {
+            return null;
+        }
         $text = self::numbersAsText($body, $client->numberKey);
         if ($text === null) {
             throw self::upstream($client->fn, 'reply body could not be read');
@@ -208,20 +217,30 @@ final class Http
     }
 
     /**
-     * The body with each JSON number written as {"<$key>": "<its text>"}, so json_decode keeps the digits of 0.0000001
-     * and of 1e-3 (brasilApi.R18). $key is random per call, so a reply cannot send a number. Null when PCRE fails.
+     * The body with each JSON number written as the text "<$key><its text>", so json_decode keeps the digits of 0.0000001
+     * and of 1e-3 (brasilApi.R18). $key is random per call and never sent, so a text of the reply does not start with it.
+     * One text costs far less memory than an object for each number. Null when PCRE fails.
      */
     public static function numbersAsText(string $body, string $key): ?string
     {
-        return self::mapNumbers($body, static fn(string $number): string => '{"' . $key . '":"' . $number . '"}');
+        return self::mapNumbers($body, static fn(string $number): string => '"' . $key . $number . '"');
+    }
+
+    /** The text of a number that `numbersAsText` wrote, or null for any other value, a text of the reply included. */
+    public static function numberText(mixed $value, string $key): ?string
+    {
+        return \is_string($value) && \str_starts_with($value, $key) ? \substr($value, \strlen($key)) : null;
     }
 
     /**
-     * Decodes JSON where a whole -0 is the float -0.0, so a reader of whole numbers refuses it (bndes.R4, camara.R5).
+     * Decodes JSON where a whole -0 is the float -0.0, so a reader of whole numbers refuses it (bndes.R4).
      * json_decode reads it as the int 0.
      */
     public static function decodeSigned(string $body): mixed
     {
+        if (!JsonLimits::readable($body)) {
+            return null;
+        }
         $text = self::mapNumbers($body, static fn(string $number): string => $number === '-0' ? '-0.0' : $number);
 
         return \json_decode((string) $text); // a body PCRE cannot read gives null, which no reader accepts
@@ -234,7 +253,8 @@ final class Http
      */
     private static function mapNumbers(string $body, \Closure $write): ?string
     {
-        // A digit after the token means a bad number such as -01: it stays as sent, so json_decode refuses it.
+        // A digit after the token means a bad number such as -01, and a colon means a number as a key: both stay as sent,
+        // so json_decode refuses them. No match starts inside a run of digits: each would read the space after it again.
         // The unrolled pattern keeps the JIT stack flat on long strings. Escape-heavy bodies need more backtracking:
         // the limit is raised here only, and restored after. A host limit of -1 (none) or above that is kept.
         $limit = \ini_get('pcre.backtrack_limit');
@@ -244,7 +264,7 @@ final class Http
         }
         try {
             return \preg_replace_callback(
-                '/"[^"\\\\]*+(?:\\\\.[^"\\\\]*+)*+"?|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?(?![0-9])/',
+                '/"[^"\\\\]*+(?:\\\\.[^"\\\\]*+)*+"?|-?(?<![0-9])(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?(?![0-9]|[ \t\r\n]*+:)/',
                 static fn(array $m): string => $m[0][0] === '"' ? $m[0] : $write($m[0]),
                 $body,
             );
@@ -266,7 +286,7 @@ final class Http
     {
         $reply = self::get($client, $path, $refusal);
 
-        return $reply->status === 404 ? null : $read(new Item($client->fn, \json_decode($reply->body)));
+        return $reply->status === 404 ? null : $read(new Item($client->fn, self::decode($reply->body)));
     }
 
     /** An upstream error: a status with no kind of its own, or a body outside the shape the rules give. */
@@ -345,10 +365,9 @@ final class Http
         $body = '';
         $tooBig = false;
         $headers = ['accept: application/json'];
-        $options = [
+        $options = self::limits($client) + [
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_USERAGENT => $client->userAgent,
-            CURLOPT_TIMEOUT_MS => $client->timeoutMs,
             CURLOPT_HEADERFUNCTION => static function (\CurlHandle $handle, string $line) use (&$retryAfter, &$headersDone): int {
                 if (\stripos($line, 'retry-after:') === 0) {
                     $retryAfter[] = \rtrim(\substr($line, 12), "\r\n");
@@ -400,6 +419,17 @@ final class Http
         }
 
         return new Reply($status, $body, $retryAfterHeader);
+    }
+
+    /**
+     * The time limits of one request. curl has a limit of its own for the connection, TLS included: 300 s unless it is set. So it is
+     * set to the timeout too (C-NET-2). The system can still give up on a connection first: Linux does after about 2 minutes.
+     *
+     * @return array<int, int>
+     */
+    public static function limits(Client $client): array
+    {
+        return [CURLOPT_TIMEOUT_MS => $client->timeoutMs, CURLOPT_CONNECTTIMEOUT_MS => $client->timeoutMs];
     }
 
     /** Whether the body of a reply with this status is read: a 2xx, and a 404 that can carry the reason (DEC-340). */

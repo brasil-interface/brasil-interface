@@ -1,0 +1,33 @@
+---
+title: "cmsSign.sign"
+description: "Firma un documento con un certificado A1 y devuelve la firma en un archivo separado."
+---
+
+import WrittenExamples from "../../../../../components/WrittenExamples.astro";
+
+Firma un documento con un certificado A1 (un archivo `.pfx` o `.p12`) y devuelve la firma en un archivo separado, en el formato CMS. El documento no cambia. No usa la red.
+
+La función está en el paquete `crypto`, separado del núcleo, en TypeScript (Node), Python, Java, C#, Go, Rust y Ruby. No existe en PHP, Dart y Elixir. El paquete sale después de la versión 1.2.0.
+
+Esta página no tiene el cuadro para probar: nunca ponga un archivo `.pfx` y su contraseña en un sitio web.
+
+## Ejemplo
+
+El programa lee `document.txt` y `a1.pfx` de la carpeta donde corre, y la contraseña de la variable de entorno `PFX_PASSWORD`. Guarda la firma en `document.p7s`.
+
+<WrittenExamples domain="cmsSign" />
+
+Para comprobar una firma, use [`cmsSignature.inspect`](/es/funciones/cmssignature/inspect/), en Java y C#.
+
+## Compruebe antes el certificado
+
+La función **no** comprueba el certificado: firma también con uno vencido o revocado. Antes de firmar, use [`icpCertificate.inspect`](/es/funciones/icpcertificate/inspect/) con `purpose: signing`, y no firme cuando `chainValid` sea falso. No existe en TypeScript: en ese caso, compruébelo en otro lenguaje.
+
+## Lo que acepta
+
+- **Clave:** RSA de 2.048 bits o más. El archivo debe tener una sola clave privada.
+- **Hash:** `hashAlgorithm` acepta `SHA-256` (por defecto), `SHA-384` y `SHA-512`. Ruby y Rust aceptan solo `SHA-256`.
+- **Archivo antiguo:** un `.pfx` con RC2 o 3DES se rechaza en TypeScript. El error dice cómo convertir el archivo.
+- **Certificado A3** (tarjeta o token): no. La función lee solo archivos.
+
+La firma no tiene sello de tiempo ni política de firma de ICP-Brasil. Las reglas completas están en la [especificación](https://github.com/brasil-interface/brasil-interface/blob/main/spec/domains/cmsSign/rules.pt-br.md), en portugués.

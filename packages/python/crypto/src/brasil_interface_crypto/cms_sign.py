@@ -101,7 +101,7 @@ class CmsSignInput:
     content: bytes
     pfx: bytes = field(repr=False)
     password: str = field(repr=False)
-    hash_algorithm: HashAlgorithm = "SHA-256"
+    hash_algorithm: HashAlgorithm | None = "SHA-256"
 
 
 @dataclass(frozen=True)
@@ -111,6 +111,24 @@ class CmsSignResult:
     hash_algorithm: HashAlgorithm
     signer_subject: str
     signer_serial_number: str
+
+
+def _check_types(data: CmsSignInput) -> None:
+    """Refuse what the types do not stop at run time, such as a text as the content."""
+    for name, kinds, error, rule in (
+        ("content", (bytes, type(None)), CryptoErrorKind.INVALID_INPUT, "cmsSign.R1"),
+        ("pfx", (bytes, type(None)), CryptoErrorKind.INVALID_INPUT, "cmsSign.R1"),
+        ("password", (str,), CryptoErrorKind.INVALID_ARGUMENT, "cmsSign.R1"),
+        ("hash_algorithm", (str, type(None)), CryptoErrorKind.INVALID_ARGUMENT, "cmsSign.R4"),
+    ):
+        if not isinstance(getattr(data, name), kinds):
+            raise BrasilInterfaceCryptoError(
+                kind=error,
+                function="cmsSign.sign",
+                field=name,
+                rule=rule,
+                message=f"{name} has the wrong type",
+            )
 
 
 def sign_cms(data: CmsSignInput) -> CmsSignResult:
@@ -127,6 +145,8 @@ def sign_cms(data: CmsSignInput) -> CmsSignResult:
         signed = sign_cms(CmsSignInput(content=content, pfx=pfx, password=password))
 
     """
+    _check_types(data)
+    hash_algorithm: HashAlgorithm = data.hash_algorithm or "SHA-256"
     if not data.content:
         raise BrasilInterfaceCryptoError(
             kind=CryptoErrorKind.INVALID_INPUT,
@@ -178,7 +198,7 @@ def sign_cms(data: CmsSignInput) -> CmsSignResult:
             rule="cmsSign.R1",
             message="password must not have a NUL character",
         )
-    hash_alg = _HASH_MAP.get(data.hash_algorithm)
+    hash_alg = _HASH_MAP.get(hash_algorithm)
     if hash_alg is None:
         raise BrasilInterfaceCryptoError(
             kind=CryptoErrorKind.INVALID_ARGUMENT,
@@ -265,7 +285,7 @@ def sign_cms(data: CmsSignInput) -> CmsSignResult:
     return CmsSignResult(
         signature=sig_der,
         format="cms_detached_der",
-        hash_algorithm=data.hash_algorithm,
+        hash_algorithm=hash_algorithm,
         signer_subject=signer_subject,
         signer_serial_number=format(cert.serial_number, "x"),
     )

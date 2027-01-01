@@ -3,8 +3,6 @@
 /// `github.com/Mcp-Brasil/mcp-brasil` (MIT); no code was copied.
 library;
 
-import 'dart:convert';
-
 import 'package:brasil_interface_apis/src/errors.dart';
 import 'package:brasil_interface_apis/src/http.dart';
 import 'package:brasil_interface_apis/src/iso_date.dart';
@@ -221,15 +219,8 @@ bool _boolOf(String fn, Map<Object?, Object?> row, String key) {
   return value;
 }
 
-Object? _decode(String fn, String text, {String? numberKey}) {
-  try {
-    return jsonDecode(
-      numberKey == null ? text : numbersAsText(text, numberKey),
-    );
-  } on FormatException {
-    throw mismatch(fn);
-  }
-}
+Object _decode(String fn, String text, {String? numberKey}) =>
+    jsonOf(text, numberKey: numberKey) ?? (throw mismatch(fn));
 
 Tender _tenderOf(String fn, Object? raw, String numberKey) {
   if (raw is! Map<Object?, Object?>) throw mismatch(fn);

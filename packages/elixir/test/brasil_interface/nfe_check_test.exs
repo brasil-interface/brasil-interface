@@ -246,4 +246,16 @@ defmodule BrasilInterface.NfeCheckTest do
     assert check_item_with(quantity: nil) == ["invalid_amount"]
     assert check_item_with(quantity: <<255>>) == ["invalid_amount"]
   end
+
+  test "a missing record raises invalid_argument" do
+    for {call, function, rule} <- [
+          {&NfeCheck.check/1, "nfeCheck.check", "nfeCheck.R3"},
+          {&NfeCheck.check_item/1, "nfeCheck.checkItem", "nfeCheck.R4"}
+        ] do
+      error = assert_raise Error, fn -> call.(nil) end
+
+      assert %Error{kind: :invalid_argument, function: ^function, field: "fields", rule: ^rule} =
+               error
+    end
+  end
 end

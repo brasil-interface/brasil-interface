@@ -27,8 +27,12 @@ module BrasilInterface
       module_function
 
       def inspect_certificate(cert_pem, intermediates_pem: [], roots_pem: nil, now: nil, purpose: :any)
+        purpose = :any if purpose.nil?
         validate_purpose!(purpose)
         check_time = parse_now(now)
+        intermediates_pem = [] if intermediates_pem.nil?
+        validate_texts!("intermediatesPem", intermediates_pem)
+        validate_texts!("rootsPem", roots_pem) unless roots_pem.nil?
         validate_size!(intermediates_pem)
         cert, info, allowed = parse_cert(cert_pem)
         reason = precheck_leaf(cert, info, allowed, check_time, purpose) ||
@@ -44,6 +48,15 @@ module BrasilInterface
         raise Error.new(
           kind: :invalid_argument, function: "icpCertificate.inspect",
           message: "unsupported purpose", rule: "icpCertificate.R5", field: "purpose"
+        )
+      end
+
+      def validate_texts!(field, value)
+        return if value.is_a?(Array) && value.all?(String)
+
+        raise Error.new(
+          kind: :invalid_argument, function: "icpCertificate.inspect",
+          message: "#{field} must be an array of PEM texts", rule: "C-OPT-2", field: field
         )
       end
 

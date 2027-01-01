@@ -1,0 +1,32 @@
+package main
+
+import (
+	"fmt"
+	"log"
+	"os"
+
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-crypto/cmssign"
+)
+
+func main() {
+	content, err := os.ReadFile("document.txt")
+	if err != nil {
+		log.Fatal(err)
+	}
+	pfx, err := os.ReadFile("a1.pfx")
+	if err != nil {
+		log.Fatal(err)
+	}
+	signed, err := cmssign.Sign(cmssign.Input{
+		Content:  content,
+		Pfx:      pfx,
+		Password: os.Getenv("PFX_PASSWORD"),
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := os.WriteFile("document.p7s", signed.Signature, 0o644); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(signed.Format, signed.HashAlgorithm, signed.SignerSerialNumber)
+}

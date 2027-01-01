@@ -1,0 +1,11 @@
+using BrasilInterface.Crypto;
+
+var info = CmsSignature.Inspect(
+    File.ReadAllBytes("document.txt"),
+    File.ReadAllBytes("document.p7s"));
+foreach (var signer in info.Signers)
+{
+    Console.WriteLine(signer.FailureReason is null
+        ? $"{signer.Certificate?.Cpf} signed"
+        : $"{signer.Status} {signer.FailureReason}");
+}
