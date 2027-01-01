@@ -925,10 +925,10 @@
       }
     },
     {
-      "id": "nfseKey.parse.0010",
-      "fn": "nfseKey.parse",
+      "id": "nfseKey.getInfo.0005",
+      "fn": "nfseKey.getInfo",
       "args": [
-        "355030821000600A00000600000000000001260700001A1B22"
+        "355030821000600A00000600000000000001260700001A1B26"
       ],
       "expect": {
         "error": {
@@ -945,10 +945,10 @@
       }
     },
     {
-      "id": "nfseKey.parse.0011",
-      "fn": "nfseKey.parse",
+      "id": "nfseKey.getInfo.0006",
+      "fn": "nfseKey.getInfo",
       "args": [
-        "355030821001600000000600000000000001260700001A1B22"
+        "355030821001600000000600000000000001260700001A1B26"
       ],
       "expect": {
         "error": {
@@ -965,10 +965,10 @@
       }
     },
     {
-      "id": "nfseKey.parse.0012",
-      "fn": "nfseKey.parse",
+      "id": "nfseKey.getInfo.0007",
+      "fn": "nfseKey.getInfo",
       "args": [
-        "355030823000600000000600000000000001260700001A1B22"
+        "355030823000600000000600000000000001260700001A1B29"
       ],
       "expect": {
         "error": {
