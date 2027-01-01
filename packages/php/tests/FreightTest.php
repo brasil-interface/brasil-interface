@@ -29,7 +29,7 @@ final class FreightTest extends TestCase
     public function testGivesTheFloorAndTheCoefficientsUsed(): void
     {
         self::assertEquals(
-            new FreightResult('3289.82', '8.2316', '820.34', 7, 'Portaria SUROC nº 22/2026', '2026-09-30', '2027-01-20'),
+            new FreightResult('3289.82', '8.2316', '820.34', 7, 'Portaria SUROC nº 22/2026', '2026-09-30', '2027-01-06'),
             Freight::calculate(self::trip()),
         );
     }
@@ -69,7 +69,7 @@ final class FreightTest extends TestCase
     public function testAcceptsTheFirstAndTheLastDayOfTheTable(): void
     {
         self::assertSame('3289.82', Freight::calculate(self::trip(date: '2026-09-30'))->floor);
-        self::assertSame('3289.82', Freight::calculate(self::trip(date: '2027-01-20'))->floor);
+        self::assertSame('3289.82', Freight::calculate(self::trip(date: '2027-01-06'))->floor);
     }
 
     /** @return iterable<string, array{FreightInput, ErrorKind, string, ?string}> */
@@ -82,7 +82,7 @@ final class FreightTest extends TestCase
         yield 'distance with a line break' => [self::trip(distanceKm: "300\n"), $argument, 'freight.R2', 'distanceKm'];
         yield 'negative empty return' => [self::trip(emptyReturnKm: '-1'), $argument, 'freight.R2', 'emptyReturnKm'];
         yield 'day before the table' => [self::trip(date: '2026-09-29'), ErrorKind::OutOfRange, 'freight.R3', null];
-        yield 'day after the table' => [self::trip(date: '2027-01-21'), ErrorKind::OutOfRange, 'freight.R3', null];
+        yield 'day after the table' => [self::trip(date: '2027-07-21'), ErrorKind::OutOfRange, 'freight.R3', null];
         yield 'one axle' => [self::trip(axles: 1), $argument, 'freight.R4', 'axles'];
         yield 'unknown table' => [self::trip(table: 'E'), $argument, 'freight.R5', 'table'];
         yield 'unknown cargo' => [self::trip(cargo: 'madeira'), $argument, 'freight.R5', 'cargo'];

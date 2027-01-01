@@ -12,340 +12,743 @@ final class FreightFreightData {
   static final List<String> ROWS =
       List.of(
           """
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|granel_solido|2|4.1056|460.59
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|granel_solido|3|5.2555|552.24
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|granel_solido|4|5.9476|597.00
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|granel_solido|5|6.8548|664.83
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|granel_solido|6|7.5641|680.01
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|granel_solido|7|8.2316|820.34
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|granel_solido|9|9.4318|908.91
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|granel_liquido|2|4.1796|471.98
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|granel_liquido|3|5.3511|569.57
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|granel_liquido|4|6.1019|621.52
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|granel_liquido|5|7.0226|693.08
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|granel_liquido|6|7.7372|709.72
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|granel_liquido|7|8.3700|840.50
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|granel_liquido|9|9.5909|934.76
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|granel_solido|2|4.1056|460.59
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|granel_solido|3|5.2555|552.24
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|granel_solido|4|5.9476|597.00
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|granel_solido|5|6.8548|664.83
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|granel_solido|6|7.5641|680.01
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|granel_solido|7|8.2316|820.34
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|granel_solido|9|9.4318|908.91
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|granel_liquido|2|4.1796|471.98
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|granel_liquido|3|5.3511|569.57
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|granel_liquido|4|6.1019|621.52
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|granel_liquido|5|7.0226|693.08
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|granel_liquido|6|7.7372|709.72
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|granel_liquido|7|8.3700|840.50
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|granel_liquido|9|9.5909|934.76
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|A|frigorificada_ou_aquecida|2|4.8234|520.07
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|A|frigorificada_ou_aquecida|3|6.1659|623.27
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|A|frigorificada_ou_aquecida|4|7.0345|686.63
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|A|frigorificada_ou_aquecida|5|8.0623|757.98
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|A|frigorificada_ou_aquecida|6|8.8911|772.35
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|A|frigorificada_ou_aquecida|7|9.8134|982.76
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|A|frigorificada_ou_aquecida|9|11.1479|1067.06
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|conteinerizada|3|5.2282|544.75
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|conteinerizada|4|5.8755|577.15
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|conteinerizada|5|6.7910|647.29
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|conteinerizada|6|7.4986|662.01
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|conteinerizada|7|8.2292|819.69
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|conteinerizada|9|9.3486|886.05
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|carga_geral|2|4.0738|451.84
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|carga_geral|3|5.2177|541.86
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|carga_geral|4|5.9180|588.86
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|carga_geral|5|6.8284|657.56
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|carga_geral|6|7.5347|671.93
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|carga_geral|7|8.2727|831.66
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|carga_geral|9|9.4114|903.32
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|neogranel|2|3.6743|451.84
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|neogranel|3|5.2162|541.44
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|neogranel|4|5.9453|596.35
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|neogranel|5|6.8284|657.56
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|neogranel|6|7.5347|671.93
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|neogranel|7|8.2727|831.66
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|neogranel|9|9.4114|903.32
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_granel_solido|2|4.8756|608.79
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_granel_solido|3|6.0354|703.16
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_granel_solido|4|6.7644|753.03
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_granel_solido|5|7.6715|820.86
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_granel_solido|6|8.3808|836.04
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_granel_solido|7|9.0666|981.39
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|conteinerizada|3|5.2282|544.75
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|conteinerizada|4|5.8755|577.15
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|conteinerizada|5|6.7910|647.29
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|conteinerizada|6|7.4986|662.01
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|conteinerizada|7|8.2292|819.69
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|conteinerizada|9|9.3486|886.05
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|carga_geral|2|4.0738|451.84
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|carga_geral|3|5.2177|541.86
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|carga_geral|4|5.9180|588.86
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|carga_geral|5|6.8284|657.56
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|carga_geral|6|7.5347|671.93
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|carga_geral|7|8.2727|831.66
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|carga_geral|9|9.4114|903.32
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|neogranel|2|3.6743|451.84
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|neogranel|3|5.2162|541.44
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|neogranel|4|5.9453|596.35
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|neogranel|5|6.8284|657.56
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|neogranel|6|7.5347|671.93
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|neogranel|7|8.2727|831.66
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|neogranel|9|9.4114|903.32
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_granel_solido|2|4.8756|608.79
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_granel_solido|3|6.0354|703.16
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_granel_solido|4|6.7644|753.03
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_granel_solido|5|7.6715|820.86
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_granel_solido|6|8.3808|836.04
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_granel_solido|7|9.0666|981.39
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|A|perigosa_granel_solido|9|10.2747|1072.15
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_granel_liquido|2|4.9621|632.58
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_granel_liquido|3|6.1436|732.90
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_granel_liquido|4|6.8986|789.96
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_granel_liquido|5|7.8193|861.51
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_granel_liquido|6|8.5339|878.16
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_granel_liquido|2|4.9621|632.58
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_granel_liquido|3|6.1436|732.90
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_granel_liquido|4|6.8986|789.96
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_granel_liquido|5|7.8193|861.51
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_granel_liquido|6|8.5339|878.16
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|A|perigosa_granel_liquido|7|9.1849|1013.95
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|A|perigosa_granel_liquido|9|10.4138|1110.41
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|A|perigosa_frigorificada_ou_aquecida|2|5.4315|630.88
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|A|perigosa_frigorificada_ou_aquecida|3|6.7869|737.63
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|A|perigosa_frigorificada_ou_aquecida|4|7.6718|807.63
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|A|perigosa_frigorificada_ou_aquecida|5|8.6996|878.98
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|A|perigosa_frigorificada_ou_aquecida|6|9.5284|893.35
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|A|perigosa_frigorificada_ou_aquecida|7|10.4745|1110.28
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|A|perigosa_frigorificada_ou_aquecida|9|11.8192|1197.43
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_conteinerizada|3|5.6126|645.45
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_conteinerizada|4|6.2966|682.95
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_conteinerizada|5|7.2121|753.10
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_conteinerizada|6|7.9198|767.81
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_conteinerizada|7|8.6686|930.51
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_conteinerizada|9|9.7960|999.06
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_carga_geral|2|4.4482|549.81
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_carga_geral|3|5.6021|642.55
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_carga_geral|4|6.3392|694.66
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_carga_geral|5|7.2495|763.36
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_carga_geral|6|7.9558|777.73
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_carga_geral|7|8.7121|942.48
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|A|perigosa_carga_geral|9|9.8588|1016.33
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_conteinerizada|3|5.6126|645.45
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_conteinerizada|4|6.2966|682.95
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_conteinerizada|5|7.2121|753.10
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_conteinerizada|6|7.9198|767.81
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_conteinerizada|7|8.6686|930.51
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_conteinerizada|9|9.7960|999.06
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_carga_geral|2|4.4482|549.81
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_carga_geral|3|5.6021|642.55
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_carga_geral|4|6.3392|694.66
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_carga_geral|5|7.2495|763.36
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_carga_geral|6|7.9558|777.73
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_carga_geral|7|8.7121|942.48
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|A|perigosa_carga_geral|9|9.8588|1016.33
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|A|carga_granel_pressurizada|5|7.1929|757.81
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|A|carga_granel_pressurizada|6|7.9452|784.82
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|A|carga_granel_pressurizada|9|9.9531|1052.26
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|granel_solido|4|5.3538|533.40
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|granel_solido|5|6.0900|594.62
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|granel_solido|6|6.7863|608.99
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|granel_solido|7|7.2181|720.31
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|granel_solido|9|8.0379|773.22
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|granel_liquido|4|5.4189|533.40
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|granel_liquido|5|6.1551|594.62
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|granel_liquido|6|6.8514|608.99
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|granel_liquido|7|7.2832|720.31
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|granel_liquido|9|8.1030|773.22
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|granel_solido|4|5.3538|533.40
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|granel_solido|5|6.0900|594.62
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|granel_solido|6|6.7863|608.99
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|granel_solido|7|7.2181|720.31
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|granel_solido|9|8.0379|773.22
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|granel_liquido|4|5.4189|533.40
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|granel_liquido|5|6.1551|594.62
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|granel_liquido|6|6.8514|608.99
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|granel_liquido|7|7.2832|720.31
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|granel_liquido|9|8.1030|773.22
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|B|frigorificada_ou_aquecida|4|6.2988|584.04
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|B|frigorificada_ou_aquecida|5|7.1428|645.26
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|B|frigorificada_ou_aquecida|6|7.9617|659.62
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|B|frigorificada_ou_aquecida|7|8.4117|775.96
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|B|frigorificada_ou_aquecida|9|9.3892|831.06
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|conteinerizada|4|5.3538|533.40
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|conteinerizada|5|6.0900|594.62
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|conteinerizada|6|6.7863|608.99
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|conteinerizada|7|7.2181|720.31
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|conteinerizada|9|8.0379|773.22
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|carga_geral|4|5.3538|533.40
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|carga_geral|5|6.0900|594.62
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|carga_geral|6|6.7863|608.99
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|carga_geral|7|7.2181|720.31
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|carga_geral|9|8.0379|773.22
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|neogranel|4|5.3538|533.40
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|neogranel|5|6.0900|594.62
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|neogranel|6|6.7863|608.99
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|neogranel|7|7.2181|720.31
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|neogranel|9|8.0379|773.22
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|perigosa_granel_solido|4|6.1705|689.44
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|perigosa_granel_solido|5|6.9067|750.65
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|perigosa_granel_solido|6|7.6030|765.02
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|perigosa_granel_solido|7|8.0530|881.36
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|perigosa_granel_solido|9|8.8808|936.46
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|perigosa_granel_liquido|4|6.2156|701.84
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|perigosa_granel_liquido|5|6.9518|763.06
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|perigosa_granel_liquido|6|7.6481|777.43
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|perigosa_granel_liquido|7|8.0981|893.76
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|perigosa_granel_liquido|9|8.9259|948.87
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|conteinerizada|4|5.3538|533.40
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|conteinerizada|5|6.0900|594.62
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|conteinerizada|6|6.7863|608.99
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|conteinerizada|7|7.2181|720.31
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|conteinerizada|9|8.0379|773.22
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|carga_geral|4|5.3538|533.40
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|carga_geral|5|6.0900|594.62
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|carga_geral|6|6.7863|608.99
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|carga_geral|7|7.2181|720.31
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|carga_geral|9|8.0379|773.22
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|neogranel|4|5.3538|533.40
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|neogranel|5|6.0900|594.62
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|neogranel|6|6.7863|608.99
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|neogranel|7|7.2181|720.31
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|neogranel|9|8.0379|773.22
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|perigosa_granel_solido|4|6.1705|689.44
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|perigosa_granel_solido|5|6.9067|750.65
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|perigosa_granel_solido|6|7.6030|765.02
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|perigosa_granel_solido|7|8.0530|881.36
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|perigosa_granel_solido|9|8.8808|936.46
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|perigosa_granel_liquido|4|6.2156|701.84
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|perigosa_granel_liquido|5|6.9518|763.06
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|perigosa_granel_liquido|6|7.6481|777.43
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|perigosa_granel_liquido|7|8.0981|893.76
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|perigosa_granel_liquido|9|8.9259|948.87
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|B|perigosa_frigorificada_ou_aquecida|4|6.9361|705.04
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|B|perigosa_frigorificada_ou_aquecida|5|7.7801|766.25
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|B|perigosa_frigorificada_ou_aquecida|6|8.5990|780.62
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|B|perigosa_frigorificada_ou_aquecida|7|9.0727|903.48
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|B|perigosa_frigorificada_ou_aquecida|9|10.0606|961.43
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|perigosa_conteinerizada|4|5.7749|639.21
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|perigosa_conteinerizada|5|6.5111|700.42
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|perigosa_conteinerizada|6|7.2074|714.79
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|perigosa_conteinerizada|7|7.6574|831.13
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|perigosa_conteinerizada|9|8.4853|886.23
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|perigosa_carga_geral|4|5.7749|639.21
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|perigosa_carga_geral|5|6.5111|700.42
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|perigosa_carga_geral|6|7.2074|714.79
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|perigosa_carga_geral|7|7.6574|831.13
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|B|perigosa_carga_geral|9|8.4853|886.23
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|perigosa_conteinerizada|4|5.7749|639.21
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|perigosa_conteinerizada|5|6.5111|700.42
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|perigosa_conteinerizada|6|7.2074|714.79
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|perigosa_conteinerizada|7|7.6574|831.13
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|perigosa_conteinerizada|9|8.4853|886.23
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|perigosa_carga_geral|4|5.7749|639.21
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|perigosa_carga_geral|5|6.5111|700.42
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|perigosa_carga_geral|6|7.2074|714.79
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|perigosa_carga_geral|7|7.6574|831.13
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|B|perigosa_carga_geral|9|8.4853|886.23
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|B|carga_granel_pressurizada|5|6.0900|594.62
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|B|carga_granel_pressurizada|6|6.7863|608.99
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|B|carga_granel_pressurizada|9|8.0379|773.22
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|granel_solido|2|3.4876|174.38
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|granel_solido|3|4.4476|198.05
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|granel_solido|4|5.0799|215.03
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|granel_solido|5|5.8290|229.64
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|granel_solido|6|6.5029|232.91
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|granel_solido|7|6.8871|270.36
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|granel_solido|9|7.8999|292.59
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|granel_liquido|2|3.5350|176.84
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|granel_liquido|3|4.5028|201.78
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|granel_liquido|4|5.1771|220.31
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|granel_liquido|5|5.9310|235.73
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|granel_liquido|6|6.6068|239.32
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|granel_liquido|7|6.9785|274.70
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|granel_liquido|9|7.9988|298.16
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|granel_solido|2|3.4876|174.38
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|granel_solido|3|4.4476|198.05
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|granel_solido|4|5.0799|215.03
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|granel_solido|5|5.8290|229.64
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|granel_solido|6|6.5029|232.91
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|granel_solido|7|6.8871|270.36
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|granel_solido|9|7.8999|292.59
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|granel_liquido|2|3.5350|176.84
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|granel_liquido|3|4.5028|201.78
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|granel_liquido|4|5.1771|220.31
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|granel_liquido|5|5.9310|235.73
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|granel_liquido|6|6.6068|239.32
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|granel_liquido|7|6.9785|274.70
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|granel_liquido|9|7.9988|298.16
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|C|frigorificada_ou_aquecida|2|4.1786|205.65
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|C|frigorificada_ou_aquecida|3|5.3115|232.97
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|C|frigorificada_ou_aquecida|4|6.0901|256.16
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|C|frigorificada_ou_aquecida|5|6.9516|271.54
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|C|frigorificada_ou_aquecida|6|7.7470|274.63
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|C|frigorificada_ou_aquecida|7|8.2358|329.34
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|C|frigorificada_ou_aquecida|9|9.3985|351.60
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|conteinerizada|3|4.4378|196.43
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|conteinerizada|4|5.0540|210.75
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|conteinerizada|5|5.8061|225.87
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|conteinerizada|6|6.4794|229.04
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|conteinerizada|7|6.8862|270.22
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|conteinerizada|9|7.8701|287.67
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|carga_geral|2|3.4762|172.50
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|carga_geral|3|4.4341|195.81
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|carga_geral|4|5.0693|213.27
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|carga_geral|5|5.8195|228.08
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|carga_geral|6|6.4924|231.17
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|carga_geral|7|6.9018|272.80
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|carga_geral|9|7.8926|291.39
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|neogranel|2|3.0767|172.50
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|neogranel|3|4.4335|195.72
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|neogranel|4|5.0791|214.89
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|neogranel|5|5.8195|228.08
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|neogranel|6|6.4924|231.17
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|neogranel|7|6.9018|272.80
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|neogranel|9|7.8926|291.39
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_granel_solido|2|4.0241|224.77
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_granel_solido|3|4.9948|250.19
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_granel_solido|4|5.6653|270.47
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_granel_solido|5|6.4144|285.09
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_granel_solido|6|7.0883|288.36
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_granel_solido|7|7.4921|329.05
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_granel_solido|9|8.5135|352.70
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_granel_liquido|2|4.0551|229.89
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_granel_liquido|3|5.0336|256.60
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_granel_liquido|4|5.7135|278.43
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_granel_liquido|5|6.4674|293.85
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_granel_liquido|6|7.1433|297.43
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_granel_liquido|7|7.5346|336.06
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_granel_liquido|9|8.5635|360.94
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|conteinerizada|3|4.4378|196.43
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|conteinerizada|4|5.0540|210.75
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|conteinerizada|5|5.8061|225.87
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|conteinerizada|6|6.4794|229.04
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|conteinerizada|7|6.8862|270.22
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|conteinerizada|9|7.8701|287.67
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|carga_geral|2|3.4762|172.50
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|carga_geral|3|4.4341|195.81
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|carga_geral|4|5.0693|213.27
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|carga_geral|5|5.8195|228.08
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|carga_geral|6|6.4924|231.17
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|carga_geral|7|6.9018|272.80
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|carga_geral|9|7.8926|291.39
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|neogranel|2|3.0767|172.50
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|neogranel|3|4.4335|195.72
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|neogranel|4|5.0791|214.89
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|neogranel|5|5.8195|228.08
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|neogranel|6|6.4924|231.17
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|neogranel|7|6.9018|272.80
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|neogranel|9|7.8926|291.39
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_granel_solido|2|4.0241|224.77
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_granel_solido|3|4.9948|250.19
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_granel_solido|4|5.6653|270.47
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_granel_solido|5|6.4144|285.09
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_granel_solido|6|7.0883|288.36
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_granel_solido|7|7.4921|329.05
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_granel_solido|9|8.5135|352.70
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_granel_liquido|2|4.0551|229.89
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_granel_liquido|3|5.0336|256.60
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_granel_liquido|4|5.7135|278.43
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_granel_liquido|5|6.4674|293.85
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_granel_liquido|6|7.1433|297.43
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_granel_liquido|7|7.5346|336.06
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_granel_liquido|9|8.5635|360.94
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|C|perigosa_frigorificada_ou_aquecida|2|4.6738|253.51
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|C|perigosa_frigorificada_ou_aquecida|3|5.8205|283.12
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|C|perigosa_frigorificada_ou_aquecida|4|6.6174|310.60
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|C|perigosa_frigorificada_ou_aquecida|5|7.4789|325.98
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|C|perigosa_frigorificada_ou_aquecida|6|8.2743|329.07
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|C|perigosa_frigorificada_ou_aquecida|7|8.7886|388.00
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|C|perigosa_frigorificada_ou_aquecida|9|9.9625|412.10
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_conteinerizada|3|4.7065|237.75
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_conteinerizada|4|5.3608|255.37
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_conteinerizada|5|6.1129|270.49
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_conteinerizada|6|6.7862|273.66
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_conteinerizada|7|7.2127|318.08
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_conteinerizada|9|8.2051|336.95
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_carga_geral|2|3.7341|212.06
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_carga_geral|3|4.7027|237.13
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_carga_geral|4|5.3761|257.89
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_carga_geral|5|6.1263|272.70
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_carga_geral|6|6.7992|275.79
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_carga_geral|7|7.2283|320.66
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|C|perigosa_carga_geral|9|8.2277|340.67
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_conteinerizada|3|4.7065|237.75
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_conteinerizada|4|5.3608|255.37
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_conteinerizada|5|6.1129|270.49
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_conteinerizada|6|6.7862|273.66
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_conteinerizada|7|7.2127|318.08
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_conteinerizada|9|8.2051|336.95
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_carga_geral|2|3.7341|212.06
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_carga_geral|3|4.7027|237.13
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_carga_geral|4|5.3761|257.89
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_carga_geral|5|6.1263|272.70
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_carga_geral|6|6.7992|275.79
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_carga_geral|7|7.2283|320.66
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|C|perigosa_carga_geral|9|8.2277|340.67
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|C|carga_granel_pressurizada|5|5.9504|249.68
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|C|carga_granel_pressurizada|6|6.6398|255.50
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|C|carga_granel_pressurizada|9|8.0871|323.48
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|granel_solido|4|4.6343|201.32
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|granel_solido|5|5.2278|214.52
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|granel_solido|6|5.8907|217.61
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|granel_solido|7|6.1067|248.80
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|granel_solido|9|6.8223|263.35
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|granel_liquido|4|4.6994|201.32
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|granel_liquido|5|5.2929|214.52
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|granel_liquido|6|5.9558|217.61
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|granel_liquido|7|6.1718|248.80
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|granel_liquido|9|6.8874|263.35
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|granel_solido|4|4.6343|201.32
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|granel_solido|5|5.2278|214.52
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|granel_solido|6|5.8907|217.61
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|granel_solido|7|6.1067|248.80
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|granel_solido|9|6.8223|263.35
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|granel_liquido|4|4.6994|201.32
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|granel_liquido|5|5.2929|214.52
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|granel_liquido|6|5.9558|217.61
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|granel_liquido|7|6.1718|248.80
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|granel_liquido|9|6.8874|263.35
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|D|frigorificada_ou_aquecida|4|5.5936|234.06
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|D|frigorificada_ou_aquecida|5|6.2949|247.25
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|D|frigorificada_ou_aquecida|6|7.0803|250.34
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|D|frigorificada_ou_aquecida|7|7.3160|284.78
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|D|frigorificada_ou_aquecida|9|8.1899|300.75
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|conteinerizada|4|4.6343|201.32
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|conteinerizada|5|5.2278|214.52
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|conteinerizada|6|5.8907|217.61
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|conteinerizada|7|6.1067|248.80
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|conteinerizada|9|6.8223|263.35
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|carga_geral|4|4.6343|201.32
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|carga_geral|5|5.2278|214.52
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|carga_geral|6|5.8907|217.61
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|carga_geral|7|6.1067|248.80
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|carga_geral|9|6.8223|263.35
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|neogranel|4|4.6343|201.32
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|neogranel|5|5.2278|214.52
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|neogranel|6|5.8907|217.61
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|neogranel|7|6.1067|248.80
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|neogranel|9|6.8223|263.35
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|perigosa_granel_solido|4|5.2197|256.77
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|perigosa_granel_solido|5|5.8131|269.96
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|perigosa_granel_solido|6|6.4760|273.05
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|perigosa_granel_solido|7|6.7117|307.49
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|perigosa_granel_solido|9|7.4359|323.46
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|perigosa_granel_liquido|4|5.2359|259.44
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|perigosa_granel_liquido|5|5.8293|272.63
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|perigosa_granel_liquido|6|6.4922|275.73
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|perigosa_granel_liquido|7|6.7279|310.16
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|perigosa_granel_liquido|9|7.4521|326.13
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|conteinerizada|4|4.6343|201.32
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|conteinerizada|5|5.2278|214.52
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|conteinerizada|6|5.8907|217.61
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|conteinerizada|7|6.1067|248.80
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|conteinerizada|9|6.8223|263.35
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|carga_geral|4|4.6343|201.32
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|carga_geral|5|5.2278|214.52
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|carga_geral|6|5.8907|217.61
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|carga_geral|7|6.1067|248.80
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|carga_geral|9|6.8223|263.35
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|neogranel|4|4.6343|201.32
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|neogranel|5|5.2278|214.52
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|neogranel|6|5.8907|217.61
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|neogranel|7|6.1067|248.80
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|neogranel|9|6.8223|263.35
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|perigosa_granel_solido|4|5.2197|256.77
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|perigosa_granel_solido|5|5.8131|269.96
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|perigosa_granel_solido|6|6.4760|273.05
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|perigosa_granel_solido|7|6.7117|307.49
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|perigosa_granel_solido|9|7.4359|323.46
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|perigosa_granel_liquido|4|5.2359|259.44
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|perigosa_granel_liquido|5|5.8293|272.63
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|perigosa_granel_liquido|6|6.4922|275.73
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|perigosa_granel_liquido|7|6.7279|310.16
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|perigosa_granel_liquido|9|7.4521|326.13
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|D|perigosa_frigorificada_ou_aquecida|4|6.1208|288.50
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|D|perigosa_frigorificada_ou_aquecida|5|6.8222|301.69
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|D|perigosa_frigorificada_ou_aquecida|6|7.6076|304.78
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|D|perigosa_frigorificada_ou_aquecida|7|7.8688|343.44
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|D|perigosa_frigorificada_ou_aquecida|9|8.7539|361.25
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|perigosa_conteinerizada|4|4.9411|245.95
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|perigosa_conteinerizada|5|5.5346|259.14
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|perigosa_conteinerizada|6|6.1975|262.23
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|perigosa_conteinerizada|7|6.4332|296.67
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|perigosa_conteinerizada|9|7.1574|312.64
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|perigosa_carga_geral|4|4.9411|245.95
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|perigosa_carga_geral|5|5.5346|259.14
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|perigosa_carga_geral|6|6.1975|262.23
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|perigosa_carga_geral|7|6.4332|296.67
-          2026-09-30|2027-01-20|Portaria SUROC nº 22/2026|D|perigosa_carga_geral|9|7.1574|312.64
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|perigosa_conteinerizada|4|4.9411|245.95
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|perigosa_conteinerizada|5|5.5346|259.14
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|perigosa_conteinerizada|6|6.1975|262.23
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|perigosa_conteinerizada|7|6.4332|296.67
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|perigosa_conteinerizada|9|7.1574|312.64
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|perigosa_carga_geral|4|4.9411|245.95
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|perigosa_carga_geral|5|5.5346|259.14
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|perigosa_carga_geral|6|6.1975|262.23
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|perigosa_carga_geral|7|6.4332|296.67
+          2026-09-30|2027-01-06|Portaria SUROC nº 22/2026|D|perigosa_carga_geral|9|7.1574|312.64
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|D|carga_granel_pressurizada|5|5.2278|214.52
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|D|carga_granel_pressurizada|6|5.8907|217.61
-          2026-09-30|2027-01-20|Portaria SUROC nº\
+          2026-09-30|2027-01-06|Portaria SUROC nº\
            22/2026|D|carga_granel_pressurizada|9|6.8223|263.35
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|granel_solido|2|4.0624|466.26
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|granel_solido|3|5.1968|559.03
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|granel_solido|4|5.8812|604.34
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|granel_solido|5|6.7783|673.01
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|granel_solido|6|7.4721|688.37
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|granel_solido|7|8.1479|830.43
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|granel_solido|9|9.3333|920.09
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|granel_liquido|2|4.1373|477.78
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|granel_liquido|3|5.2936|576.58
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|granel_liquido|4|6.0374|629.16
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|granel_liquido|5|6.9482|701.60
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|granel_liquido|6|7.6474|718.45
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|granel_liquido|7|8.2880|850.83
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|granel_liquido|9|9.4944|946.26
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|frigorificada_ou_aquecida|2|4.7657|526.46
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|frigorificada_ou_aquecida|3|6.0876|630.94
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|frigorificada_ou_aquecida|4|6.9465|695.08
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|frigorificada_ou_aquecida|5|7.9604|767.31
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|frigorificada_ou_aquecida|6|8.7692|781.85
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|frigorificada_ou_aquecida|7|9.7030|994.85
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|frigorificada_ou_aquecida|9|11.0169|1080.19
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|conteinerizada|3|5.1692|551.45
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|conteinerizada|4|5.8082|584.25
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|conteinerizada|5|6.7137|655.25
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|conteinerizada|6|7.4059|670.15
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|conteinerizada|7|8.1455|829.77
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|conteinerizada|9|9.2492|896.95
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|carga_geral|2|4.0302|457.40
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|carga_geral|3|5.1586|548.52
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|carga_geral|4|5.8513|596.10
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|carga_geral|5|6.7515|665.65
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|carga_geral|6|7.4424|680.19
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|carga_geral|7|8.1896|841.89
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|carga_geral|9|9.3128|914.43
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|neogranel|2|3.6455|457.40
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|neogranel|3|5.1570|548.10
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|neogranel|4|5.8788|603.68
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|neogranel|5|6.7515|665.65
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|neogranel|6|7.4424|680.19
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|neogranel|7|8.1896|841.89
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|neogranel|9|9.3128|914.43
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_granel_solido|2|4.8419|616.28
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_granel_solido|3|5.9863|711.81
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_granel_solido|4|6.7080|762.29
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_granel_solido|5|7.6050|830.96
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_granel_solido|6|8.2989|846.32
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_granel_solido|7|8.9931|993.46
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_granel_solido|9|10.1866|1085.34
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_granel_liquido|2|4.9295|640.37
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_granel_liquido|3|6.0958|741.92
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_granel_liquido|4|6.8439|799.67
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_granel_liquido|5|7.7547|872.11
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_granel_liquido|6|8.4539|888.96
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_granel_liquido|7|9.1130|1026.42
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_granel_liquido|9|10.3275|1124.07
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_frigorificada_ou_aquecida|2|5.3813|638.64
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_frigorificada_ou_aquecida|3|6.7162|746.70
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_frigorificada_ou_aquecida|4|7.5917|817.56
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_frigorificada_ou_aquecida|5|8.6055|889.79
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_frigorificada_ou_aquecida|6|9.4144|904.33
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_frigorificada_ou_aquecida|7|10.3721|1123.94
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_frigorificada_ou_aquecida|9|11.6966|1212.16
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_conteinerizada|3|5.5583|653.39
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_conteinerizada|4|6.2345|691.35
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_conteinerizada|5|7.1400|762.36
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_conteinerizada|6|7.8322|777.26
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_conteinerizada|7|8.5903|941.96
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_conteinerizada|9|9.7021|1011.35
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|perigosa_carga_geral|2|4.4093|556.58
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|perigosa_carga_geral|3|5.5477|650.46
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|perigosa_carga_geral|4|6.2776|703.21
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|perigosa_carga_geral|5|7.1778|772.75
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|perigosa_carga_geral|6|7.8687|787.30
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|A|perigosa_carga_geral|7|8.6343|954.07
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|perigosa_carga_geral|9|9.7656|1028.83
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|carga_granel_pressurizada|5|7.1205|767.13
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|carga_granel_pressurizada|6|7.8579|794.47
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|A|carga_granel_pressurizada|9|9.8611|1065.21
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|granel_solido|4|5.2801|539.97
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|granel_solido|5|6.0040|601.93
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|granel_solido|6|6.6848|616.48
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|granel_solido|7|7.1219|729.17
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|granel_solido|9|7.9223|782.73
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|granel_liquido|4|5.3460|539.97
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|granel_liquido|5|6.0700|601.93
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|granel_liquido|6|6.7507|616.48
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|granel_liquido|7|7.1878|729.17
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|granel_liquido|9|7.9883|782.73
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|frigorificada_ou_aquecida|4|6.2018|591.23
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|frigorificada_ou_aquecida|5|7.0296|653.19
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|frigorificada_ou_aquecida|6|7.8284|667.74
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|frigorificada_ou_aquecida|7|8.2840|785.50
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|frigorificada_ou_aquecida|9|9.2367|841.29
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|conteinerizada|4|5.2801|539.97
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|conteinerizada|5|6.0040|601.93
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|conteinerizada|6|6.6848|616.48
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|conteinerizada|7|7.1219|729.17
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|conteinerizada|9|7.9223|782.73
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|carga_geral|4|5.2801|539.97
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|carga_geral|5|6.0040|601.93
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|carga_geral|6|6.6848|616.48
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|carga_geral|7|7.1219|729.17
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|carga_geral|9|7.9223|782.73
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|neogranel|4|5.2801|539.97
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|neogranel|5|6.0040|601.93
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|neogranel|6|6.6848|616.48
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|neogranel|7|7.1219|729.17
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|neogranel|9|7.9223|782.73
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|perigosa_granel_solido|4|6.1068|697.92
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|perigosa_granel_solido|5|6.8308|759.89
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|perigosa_granel_solido|6|7.5116|774.43
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|perigosa_granel_solido|7|7.9671|892.20
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|perigosa_granel_solido|9|8.7756|947.98
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|perigosa_granel_liquido|4|6.1525|710.48
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|perigosa_granel_liquido|5|6.8765|772.44
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|perigosa_granel_liquido|6|7.5572|786.99
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|perigosa_granel_liquido|7|8.0128|904.75
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|perigosa_granel_liquido|9|8.8213|960.54
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|perigosa_frigorificada_ou_aquecida|4|6.8469|713.71
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|perigosa_frigorificada_ou_aquecida|5|7.6748|775.68
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|perigosa_frigorificada_ou_aquecida|6|8.4735|790.22
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|perigosa_frigorificada_ou_aquecida|7|8.9531|914.59
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|perigosa_frigorificada_ou_aquecida|9|9.9163|973.26
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|perigosa_conteinerizada|4|5.7064|647.07
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|perigosa_conteinerizada|5|6.4303|709.04
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|perigosa_conteinerizada|6|7.1111|723.58
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|perigosa_conteinerizada|7|7.5667|841.35
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|perigosa_conteinerizada|9|8.3752|897.13
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|perigosa_carga_geral|4|5.7064|647.07
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|perigosa_carga_geral|5|6.4303|709.04
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|perigosa_carga_geral|6|7.1111|723.58
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|perigosa_carga_geral|7|7.5667|841.35
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|B|perigosa_carga_geral|9|8.3752|897.13
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|carga_granel_pressurizada|5|6.0040|601.93
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|carga_granel_pressurizada|6|6.6848|616.48
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|B|carga_granel_pressurizada|9|7.9223|782.73
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|granel_solido|2|3.4368|176.53
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|granel_solido|3|4.3790|200.48
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|granel_solido|4|5.0028|217.67
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|granel_solido|5|5.7399|232.47
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|granel_solido|6|6.3979|235.78
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|granel_solido|7|6.7868|273.69
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|granel_solido|9|7.7827|296.19
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|granel_liquido|2|3.4849|179.01
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|granel_liquido|3|4.4349|204.26
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|granel_liquido|4|5.1012|223.02
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|granel_liquido|5|5.8431|238.63
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|granel_liquido|6|6.5031|242.26
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|granel_liquido|7|6.8794|278.08
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|granel_liquido|9|7.8828|301.83
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|frigorificada_ou_aquecida|2|4.1130|208.18
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|frigorificada_ou_aquecida|3|5.2226|235.84
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|frigorificada_ou_aquecida|4|5.9906|259.32
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|frigorificada_ou_aquecida|5|6.8361|274.88
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|frigorificada_ou_aquecida|6|7.6111|278.01
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|frigorificada_ou_aquecida|7|8.1059|333.39
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|frigorificada_ou_aquecida|9|9.2461|355.92
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|conteinerizada|3|4.3691|198.85
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|conteinerizada|4|4.9766|213.34
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|conteinerizada|5|5.7167|228.64
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|conteinerizada|6|6.3741|231.85
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|conteinerizada|7|6.7860|273.54
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|conteinerizada|9|7.7525|291.21
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|carga_geral|2|3.4253|174.62
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|carga_geral|3|4.3653|198.22
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|carga_geral|4|4.9921|215.90
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|carga_geral|5|5.7302|230.88
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|carga_geral|6|6.3872|234.02
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|carga_geral|7|6.8018|276.15
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|carga_geral|9|7.7753|294.97
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|neogranel|2|3.0405|174.62
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|neogranel|3|4.3647|198.13
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|neogranel|4|5.0020|217.53
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|neogranel|5|5.7302|230.88
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|neogranel|6|6.3872|234.02
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|neogranel|7|6.8018|276.15
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|neogranel|9|7.7753|294.97
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_granel_solido|2|3.9799|227.53
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_granel_solido|3|4.9329|253.27
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_granel_solido|4|5.5954|273.80
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_granel_solido|5|6.3324|288.59
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_granel_solido|6|6.9905|291.90
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_granel_solido|7|7.3993|333.09
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_granel_solido|9|8.4038|357.03
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_granel_liquido|2|4.0114|232.72
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_granel_liquido|3|4.9722|259.75
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_granel_liquido|4|5.6442|281.85
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_granel_liquido|5|6.3861|297.46
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_granel_liquido|6|7.0461|301.09
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_granel_liquido|7|7.4423|340.20
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_granel_liquido|9|8.4544|365.38
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_frigorificada_ou_aquecida|2|4.6142|256.62
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_frigorificada_ou_aquecida|3|5.7380|286.60
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_frigorificada_ou_aquecida|4|6.5243|314.43
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_frigorificada_ou_aquecida|5|7.3698|329.99
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_frigorificada_ou_aquecida|6|8.1448|333.12
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_frigorificada_ou_aquecida|7|8.6655|392.77
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_frigorificada_ou_aquecida|9|9.8170|417.17
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_conteinerizada|3|4.6410|240.68
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_conteinerizada|4|5.2872|258.51
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_conteinerizada|5|6.0273|273.81
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_conteinerizada|6|6.6847|277.02
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_conteinerizada|7|7.1165|322.00
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|perigosa_conteinerizada|9|8.0916|341.09
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|perigosa_carga_geral|2|3.6864|214.66
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|perigosa_carga_geral|3|4.6372|240.04
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|perigosa_carga_geral|4|5.3027|261.07
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|perigosa_carga_geral|5|6.0408|276.05
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|perigosa_carga_geral|6|6.6978|279.19
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|perigosa_carga_geral|7|7.1323|324.61
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|C|perigosa_carga_geral|9|8.1145|344.86
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|carga_granel_pressurizada|5|5.8628|252.75
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|carga_granel_pressurizada|6|6.5365|258.64
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|C|carga_granel_pressurizada|9|7.9722|327.46
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|granel_solido|4|4.5517|203.80
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|granel_solido|5|5.1313|217.15
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|granel_solido|6|5.7781|220.29
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|granel_solido|7|5.9968|251.86
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|granel_solido|9|6.6918|266.59
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|granel_liquido|4|4.6177|203.80
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|granel_liquido|5|5.1972|217.15
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|granel_liquido|6|5.8441|220.29
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|granel_liquido|7|6.0628|251.86
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|granel_liquido|9|6.7577|266.59
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|frigorificada_ou_aquecida|4|5.4879|236.94
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|frigorificada_ou_aquecida|5|6.1713|250.29
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|frigorificada_ou_aquecida|6|6.9362|253.42
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|frigorificada_ou_aquecida|7|7.1748|288.28
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|frigorificada_ou_aquecida|9|8.0226|304.45
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|conteinerizada|4|4.5517|203.80
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|conteinerizada|5|5.1313|217.15
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|conteinerizada|6|5.7781|220.29
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|conteinerizada|7|5.9968|251.86
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|conteinerizada|9|6.6918|266.59
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|carga_geral|4|4.5517|203.80
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|carga_geral|5|5.1313|217.15
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|carga_geral|6|5.7781|220.29
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|carga_geral|7|5.9968|251.86
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|carga_geral|9|6.6918|266.59
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|neogranel|4|4.5517|203.80
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|neogranel|5|5.1313|217.15
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|neogranel|6|5.7781|220.29
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|neogranel|7|5.9968|251.86
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|neogranel|9|6.6918|266.59
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|perigosa_granel_solido|4|5.1443|259.93
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|perigosa_granel_solido|5|5.7238|273.28
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|perigosa_granel_solido|6|6.3707|276.41
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|perigosa_granel_solido|7|6.6093|311.27
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|perigosa_granel_solido|9|7.3129|327.44
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|perigosa_granel_liquido|4|5.1607|262.63
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|perigosa_granel_liquido|5|5.7402|275.99
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|perigosa_granel_liquido|6|6.3871|279.12
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|perigosa_granel_liquido|7|6.6257|313.98
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|perigosa_granel_liquido|9|7.3293|330.14
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|perigosa_frigorificada_ou_aquecida|4|6.0216|292.05
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|perigosa_frigorificada_ou_aquecida|5|6.7050|305.40
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|perigosa_frigorificada_ou_aquecida|6|7.4699|308.53
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|perigosa_frigorificada_ou_aquecida|7|7.7344|347.66
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|perigosa_frigorificada_ou_aquecida|9|8.5935|365.69
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|perigosa_conteinerizada|4|4.8623|248.97
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|perigosa_conteinerizada|5|5.4419|262.32
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|perigosa_conteinerizada|6|6.0887|265.46
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|perigosa_conteinerizada|7|6.3273|300.32
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|perigosa_conteinerizada|9|7.0310|316.48
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|perigosa_carga_geral|4|4.8623|248.97
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|perigosa_carga_geral|5|5.4419|262.32
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|perigosa_carga_geral|6|6.0887|265.46
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|perigosa_carga_geral|7|6.3273|300.32
+          2027-01-07|2027-07-20|Resolução ANTT nº 6.097/2026|D|perigosa_carga_geral|9|7.0310|316.48
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|carga_granel_pressurizada|5|5.1313|217.15
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|carga_granel_pressurizada|6|5.7781|220.29
+          2027-01-07|2027-07-20|Resolução ANTT nº\
+           6.097/2026|D|carga_granel_pressurizada|9|6.6918|266.59
           """);
 }

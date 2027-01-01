@@ -23,7 +23,7 @@
      "axles": 7,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -56,7 +56,7 @@
      "axles": 5,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -89,7 +89,7 @@
      "axles": 9,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -123,7 +123,7 @@
      "axles": 4,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -157,7 +157,7 @@
      "axles": 7,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -190,7 +190,7 @@
      "axles": 7,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -223,7 +223,7 @@
      "axles": 2,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -241,7 +241,7 @@
    "fn": "freight.calculate",
    "args": [
     {
-     "date": "2027-01-20",
+     "date": "2027-01-06",
      "table": "A",
      "cargo": "neogranel",
      "axles": 2,
@@ -256,7 +256,7 @@
      "axles": 2,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -288,7 +288,7 @@
      "axles": 7,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -320,7 +320,7 @@
      "axles": 9,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -352,7 +352,7 @@
      "axles": 9,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -384,7 +384,7 @@
      "axles": 3,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -417,7 +417,7 @@
      "axles": 9,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -451,7 +451,7 @@
      "axles": 6,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -484,7 +484,7 @@
      "axles": 3,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -516,7 +516,7 @@
      "axles": 4,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -548,7 +548,7 @@
      "axles": 5,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -580,7 +580,7 @@
      "axles": 6,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -612,7 +612,7 @@
      "axles": 4,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -644,7 +644,7 @@
      "axles": 4,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -676,7 +676,7 @@
      "axles": 3,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -708,7 +708,7 @@
      "axles": 6,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -740,7 +740,7 @@
      "axles": 5,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -772,7 +772,7 @@
      "axles": 6,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -804,7 +804,7 @@
      "axles": 6,
      "act": "Portaria SUROC nº 22/2026",
      "validFrom": "2026-09-30",
-     "validUntil": "2027-01-20"
+     "validUntil": "2027-01-06"
     }
    },
    "rules": [
@@ -1364,7 +1364,7 @@
    "fn": "freight.calculate",
    "args": [
     {
-     "date": "2027-01-21",
+     "date": "2027-07-21",
      "table": "A",
      "cargo": "granel_solido",
      "axles": 7,
@@ -1607,7 +1607,7 @@
    "fn": "freight.calculate",
    "args": [
     {
-     "date": "2027-01-21",
+     "date": "2027-07-21",
      "table": "A",
      "cargo": "granel_solido",
      "axles": 7,
@@ -1634,7 +1634,7 @@
    "fn": "freight.calculate",
    "args": [
     {
-     "date": "2027-01-21",
+     "date": "2027-07-21",
      "table": "A",
      "cargo": "granel_solido",
      "axles": 1,
@@ -1742,6 +1742,263 @@
     "kind": "derived",
     "rule": "freight.R1"
    }
+  },
+  {
+   "id": "freight.calculate.0060",
+   "fn": "freight.calculate",
+   "args": [
+    {
+     "date": "2027-01-07",
+     "table": "A",
+     "cargo": "neogranel",
+     "axles": 2,
+     "distanceKm": "300"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "floor": "1551.05",
+     "ccd": "3.6455",
+     "cc": "457.40",
+     "axles": 2,
+     "act": "Resolução ANTT nº 6.097/2026",
+     "validFrom": "2027-01-07",
+     "validUntil": "2027-07-20"
+    }
+   },
+   "rules": [
+    "freight.R3"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "freight.R3"
+   },
+   "tags": []
+  },
+  {
+   "id": "freight.calculate.0061",
+   "fn": "freight.calculate",
+   "args": [
+    {
+     "date": "2027-07-20",
+     "table": "A",
+     "cargo": "granel_solido",
+     "axles": 7,
+     "distanceKm": "300"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "floor": "3274.80",
+     "ccd": "8.1479",
+     "cc": "830.43",
+     "axles": 7,
+     "act": "Resolução ANTT nº 6.097/2026",
+     "validFrom": "2027-01-07",
+     "validUntil": "2027-07-20"
+    }
+   },
+   "rules": [
+    "freight.R3"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "freight.R3"
+   },
+   "tags": []
+  },
+  {
+   "id": "freight.calculate.0062",
+   "fn": "freight.calculate",
+   "args": [
+    {
+     "date": "2027-01-21",
+     "table": "B",
+     "cargo": "carga_granel_pressurizada",
+     "axles": 5,
+     "distanceKm": "75"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "floor": "1052.23",
+     "ccd": "6.0040",
+     "cc": "601.93",
+     "axles": 5,
+     "act": "Resolução ANTT nº 6.097/2026",
+     "validFrom": "2027-01-07",
+     "validUntil": "2027-07-20"
+    }
+   },
+   "rules": [
+    "freight.R3"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "freight.R3"
+   },
+   "tags": []
+  },
+  {
+   "id": "freight.calculate.0063",
+   "fn": "freight.calculate",
+   "args": [
+    {
+     "date": "2027-02-01",
+     "table": "C",
+     "cargo": "frigorificada_ou_aquecida",
+     "axles": 9,
+     "distanceKm": "123.4"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "floor": "1496.89",
+     "ccd": "9.2461",
+     "cc": "355.92",
+     "axles": 9,
+     "act": "Resolução ANTT nº 6.097/2026",
+     "validFrom": "2027-01-07",
+     "validUntil": "2027-07-20"
+    }
+   },
+   "rules": [
+    "freight.R5"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "freight.R5"
+   },
+   "tags": []
+  },
+  {
+   "id": "freight.calculate.0064",
+   "fn": "freight.calculate",
+   "args": [
+    {
+     "date": "2027-02-01",
+     "table": "D",
+     "cargo": "granel_solido",
+     "axles": 3,
+     "distanceKm": "300"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "floor": "1569.31",
+     "ccd": "4.5517",
+     "cc": "203.80",
+     "axles": 4,
+     "act": "Resolução ANTT nº 6.097/2026",
+     "validFrom": "2027-01-07",
+     "validUntil": "2027-07-20"
+    }
+   },
+   "rules": [
+    "freight.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "freight.R4"
+   },
+   "tags": []
+  },
+  {
+   "id": "freight.calculate.0065",
+   "fn": "freight.calculate",
+   "args": [
+    {
+     "date": "2027-02-01",
+     "table": "A",
+     "cargo": "conteinerizada",
+     "axles": 2,
+     "distanceKm": "300"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "floor": "2102.21",
+     "ccd": "5.1692",
+     "cc": "551.45",
+     "axles": 3,
+     "act": "Resolução ANTT nº 6.097/2026",
+     "validFrom": "2027-01-07",
+     "validUntil": "2027-07-20"
+    }
+   },
+   "rules": [
+    "freight.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "freight.R4"
+   },
+   "tags": []
+  },
+  {
+   "id": "freight.calculate.0066",
+   "fn": "freight.calculate",
+   "args": [
+    {
+     "date": "2027-02-01",
+     "table": "A",
+     "cargo": "carga_granel_pressurizada",
+     "axles": 7,
+     "distanceKm": "300"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "floor": "3151.84",
+     "ccd": "7.8579",
+     "cc": "794.47",
+     "axles": 6,
+     "act": "Resolução ANTT nº 6.097/2026",
+     "validFrom": "2027-01-07",
+     "validUntil": "2027-07-20"
+    }
+   },
+   "rules": [
+    "freight.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "freight.R4"
+   },
+   "tags": []
+  },
+  {
+   "id": "freight.calculate.0067",
+   "fn": "freight.calculate",
+   "args": [
+    {
+     "date": "2027-02-01",
+     "table": "A",
+     "cargo": "conteinerizada",
+     "axles": 7,
+     "distanceKm": "300",
+     "emptyReturnKm": "300"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "floor": "5521.58",
+     "ccd": "8.1455",
+     "cc": "829.77",
+     "axles": 7,
+     "act": "Resolução ANTT nº 6.097/2026",
+     "validFrom": "2027-01-07",
+     "validUntil": "2027-07-20"
+    }
+   },
+   "rules": [
+    "freight.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "freight.R6"
+   },
+   "tags": []
   }
  ]
 }

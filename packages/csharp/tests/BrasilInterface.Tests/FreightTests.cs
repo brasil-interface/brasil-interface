@@ -17,7 +17,7 @@ public class FreightTests
     [Fact]
     public void GivesTheFloorAndTheCoefficientsUsed() =>
         Assert.Equal(
-            new FreightResult("3289.82", "8.2316", "820.34", 7, "Portaria SUROC nº 22/2026", "2026-09-30", "2027-01-20"),
+            new FreightResult("3289.82", "8.2316", "820.34", 7, "Portaria SUROC nº 22/2026", "2026-09-30", "2027-01-06"),
             Freight.Calculate(Trip));
 
     [Theory]
@@ -55,7 +55,7 @@ public class FreightTests
 
     [Theory]
     [InlineData("2026-09-30")]
-    [InlineData("2027-01-20")]
+    [InlineData("2027-01-06")]
     public void TakesTheFirstAndTheLastDayOfTheTable(string date) =>
         Assert.Equal("3289.82", Freight.Calculate(Trip with { Date = date }).Floor);
 
@@ -67,7 +67,7 @@ public class FreightTests
 
     [Theory]
     [InlineData("2026-09-29")]
-    [InlineData("2027-01-21")]
+    [InlineData("2027-07-21")]
     public void RefusesADayWithNoTable(string date) =>
         Refuses(Trip with { Date = date, Axles = 1 }, ErrorKind.OutOfRange, "freight.R3", null);
 

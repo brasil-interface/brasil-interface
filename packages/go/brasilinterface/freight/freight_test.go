@@ -26,7 +26,7 @@ func TestCalculate(t *testing.T) {
 	got, err := freight.Calculate(trip(func(*freight.Input) {}))
 	want := freight.Result{
 		Floor: "3289.82", Ccd: "8.2316", Cc: "820.34", Axles: 7,
-		Act: "Portaria SUROC nº 22/2026", ValidFrom: "2026-09-30", ValidUntil: "2027-01-20",
+		Act: "Portaria SUROC nº 22/2026", ValidFrom: "2026-09-30", ValidUntil: "2027-01-06",
 	}
 	if err != nil || got != want {
 		t.Errorf("Calculate = %+v, %v, want %+v", got, err, want)
@@ -70,7 +70,7 @@ func TestCalculateErrors(t *testing.T) {
 		{trip(func(in *freight.Input) { in.DistanceKm = "1e2" }), argument, ruleDistance, "distanceKm"},
 		{trip(func(in *freight.Input) { in.EmptyReturnKm = text("-1") }), argument, ruleDistance, "emptyReturnKm"},
 		{trip(func(in *freight.Input) { in.Date = "2026-09-29" }), brasilinterface.KindOutOfRange, "freight.R3", ""},
-		{trip(func(in *freight.Input) { in.Date = "2027-01-21" }), brasilinterface.KindOutOfRange, "freight.R3", ""},
+		{trip(func(in *freight.Input) { in.Date = "2027-07-21" }), brasilinterface.KindOutOfRange, "freight.R3", ""},
 		{trip(func(in *freight.Input) { in.Axles = 1 }), argument, "freight.R4", "axles"},
 		{trip(func(in *freight.Input) { in.Table = "E" }), argument, ruleTable, "table"},
 		{trip(func(in *freight.Input) { in.Cargo = "madeira" }), argument, ruleTable, "cargo"},

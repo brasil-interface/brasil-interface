@@ -31,7 +31,7 @@ class FreightTest {
             7,
             "Portaria SUROC nº 22/2026",
             "2026-09-30",
-            "2027-01-20"),
+            "2027-01-06"),
         Freight.calculate(trip(DAY, "A", CARGO, 7, "300")));
   }
 
@@ -66,7 +66,7 @@ class FreightTest {
   @Test
   void takesTheFirstAndTheLastDayOfTheTable() {
     assertEquals("3289.82", Freight.calculate(trip("2026-09-30", "A", CARGO, 7, "300")).floor());
-    assertEquals("3289.82", Freight.calculate(trip("2027-01-20", "A", CARGO, 7, "300")).floor());
+    assertEquals("3289.82", Freight.calculate(trip("2027-01-06", "A", CARGO, 7, "300")).floor());
   }
 
   @Test
@@ -78,7 +78,7 @@ class FreightTest {
   @Test
   void refusesDaysWithNoTable() {
     refuses(trip("2026-09-29", "A", CARGO, 7, "300"), ErrorKind.OUT_OF_RANGE, "freight.R3", "");
-    refuses(trip("2027-01-21", "A", CARGO, 7, "300"), ErrorKind.OUT_OF_RANGE, "freight.R3", "");
+    refuses(trip("2027-07-21", "A", CARGO, 7, "300"), ErrorKind.OUT_OF_RANGE, "freight.R3", "");
   }
 
   @Test

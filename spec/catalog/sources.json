@@ -2015,6 +2015,33 @@
    "note": "Publicada em 2026-09-29; vigente em 2026-09-30. Tabelas A–D; diesel S10 R$ 7,33/L. Archived as spec/evidence/antt-portaria-suroc-22-2026.html."
   },
   {
+   "id": "antt-res-6097-2026",
+   "title": "Resolução ANTT nº 6.097/2026 (Piso Mínimo de Frete)",
+   "issuer": "ANTT",
+   "tier": 1,
+   "status": "read",
+   "url": "https://anttlegis.antt.gov.br/action/UrlPublicasAction.php?acao=abrirAtoPublico&num_ato=00006097&sgl_tipo=RES&sgl_orgao=DG/ANTT/MT&vlr_ano=2026&seq_ato=000&cod_modulo=623&cod_menu=9230",
+   "note": "Publicada em 2026-12-31 (D.O.U. 246, Seção 1, p. 437). Art. 2: in force after 3 working days; counted to 2027-01-07 (DEC-751). Tabelas A–D, equal cell by cell to the D.O.U. text, https://www.in.gov.br/en/web/dou/-/resolucao-antt-n-6.097-de-30-de-dezembro-de-2026-753676838. Archived as spec/evidence/antt-res-6097-2026.html."
+  },
+  {
+   "id": "lc-95-1998",
+   "title": "Lei Complementar 95/1998, compiled text",
+   "issuer": "Presidência",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp95.htm",
+   "note": "Art. 8, § 1: the count to the start of a law includes the day of publication and the last day. Art. 1, sole paragraph: applies, where it fits, to regulations of Executive bodies."
+  },
+  {
+   "id": "mgi-portaria-10334-2026",
+   "title": "Portaria MGI nº 10.334/2026 (feriados e pontos facultativos de 2027)",
+   "issuer": "MGI",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www.in.gov.br/en/web/dou/-/portaria-mgi-n-10.334-de-28-de-dezembro-de-2026-753080987",
+   "note": "Art. 1, I to III: 1 January is a holiday; 4 January is an optional day only on the Esplanada dos Ministérios; 5 January is one for every federal unit in Brasília."
+  },
+  {
    "id": "antt-res-5867-2020",
    "title": "Resolução ANTT nº 5.867/2020 (texto compilado)",
    "issuer": "ANTT",

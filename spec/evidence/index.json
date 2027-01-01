@@ -3760,6 +3760,54 @@
    "status": "missing",
    "checked": "2026-12-30",
    "reason": "Third-party MIT repository cited for endpoint discovery only; no source archived or code copied."
+  },
+  {
+   "id": "antt-res-6097-2026",
+   "status": "present",
+   "fetched": "2027-01-01",
+   "parts": [
+    {
+     "url": "https://anttlegis.antt.gov.br/action/UrlPublicasAction.php?acao=abrirAtoPublico&num_ato=00006097&sgl_tipo=RES&sgl_orgao=DG/ANTT/MT&vlr_ano=2026&seq_ato=000&cod_modulo=623&cod_menu=9230",
+     "sha256": "2b20aef518a50ef5a45362bf3086a67ad3d3d40b9cee2da3539e47aa6e102c4e",
+     "format": "html",
+     "files": [
+      "antt-res-6097-2026.html"
+     ],
+     "original": "antt-res-6097-2026.html"
+    }
+   ]
+  },
+  {
+   "id": "lc-95-1998",
+   "status": "present",
+   "fetched": "2027-01-01",
+   "parts": [
+    {
+     "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp95.htm",
+     "sha256": "54672a77e662ae37d6513e890e20ac69f823d8115e01cfbcf4cdd49efbd81897",
+     "format": "html",
+     "files": [
+      "lc-95-1998.html"
+     ],
+     "original": "lc-95-1998.html"
+    }
+   ]
+  },
+  {
+   "id": "mgi-portaria-10334-2026",
+   "status": "present",
+   "fetched": "2027-01-01",
+   "parts": [
+    {
+     "url": "https://www.in.gov.br/en/web/dou/-/portaria-mgi-n-10.334-de-28-de-dezembro-de-2026-753080987",
+     "sha256": "10945673e2907a759e7830e29c81f3bfb7aeadd94907db4d44ed0896bb081cfc",
+     "format": "html",
+     "files": [
+      "mgi-portaria-10334-2026.html"
+     ],
+     "original": "mgi-portaria-10334-2026.html"
+    }
+   ]
   }
  ]
 }
