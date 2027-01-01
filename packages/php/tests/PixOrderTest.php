@@ -40,6 +40,12 @@ final class PixOrderTest extends TestCase
         $this->assertRefused($first, $shape, static fn(): string => $build("\xFF", ''));
     }
 
+    public function testAFieldWithoutItsPartnerIsFirstRefusedAsNotText(): void
+    {
+        $this->assertRefused('payerName', 'pixCharge.R3', static fn(): string => PixCharge::buildImmediate(new ImmediateChargeInput('a@example.com', '1.00', payerName: "\xFF")));
+        $this->assertRefused('fineValue', 'pixCharge.R3', static fn(): string => PixCharge::buildDue(new DueChargeInput('a@example.com', '1.00', '2026-01-01', '12345678909', 'Ana', fineValue: "\xFF")));
+    }
+
     /** @param \Closure(): string $call */
     private function assertRefused(string $field, string $rule, \Closure $call): void
     {

@@ -107,6 +107,19 @@ func TestAPayerThatIsNotUTF8IsNotText(t *testing.T) {
 	wantError(t, err, brasilinterface.KindInvalidArgument, fnBuildDue, "payerTaxId", "pixCharge.R3")
 }
 
+func TestAFieldWithoutItsPartnerIsFirstRefusedAsNotText(t *testing.T) {
+	t.Parallel()
+	bad := "\xff"
+	in := dueCharge()
+	in.FineType, in.FineValue = nil, &bad
+	_, err := pixcharge.BuildDue(&in)
+	wantError(t, err, brasilinterface.KindInvalidArgument, fnBuildDue, "fineValue", "pixCharge.R3")
+	_, err = pixcharge.BuildImmediate(pixcharge.ImmediateChargeInput{
+		Receiver: receiver, Amount: "1.00", PayerName: &bad,
+	})
+	wantError(t, err, brasilinterface.KindInvalidArgument, fnBuildImmediate, "payerName", "pixCharge.R3")
+}
+
 func TestFieldsThatAreNotUTF8AreNotText(t *testing.T) {
 	t.Parallel()
 	bad, one := "\xff", "1"
