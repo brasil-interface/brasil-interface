@@ -6,6 +6,7 @@ import re
 from dataclasses import dataclass
 from typing import Final
 
+from brasil_interface._normalise import trim
 from brasil_interface.errors import BrasilInterfaceError, ErrorKind
 
 __all__ = ["SpedCheckResult", "SpedIssue", "check_structure"]
@@ -37,7 +38,7 @@ class SpedCheckResult:
 
 def _require_text(fn: str, value: object) -> str:
     """Return value as a non-empty string, or raise invalid_input (sped.R1)."""
-    if not isinstance(value, str) or not value.strip():
+    if not isinstance(value, str) or not trim(value):
         raise BrasilInterfaceError(
             ErrorKind.INVALID_INPUT,
             fn,
