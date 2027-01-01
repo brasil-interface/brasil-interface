@@ -92,6 +92,42 @@
           "body": "{\"zz\":1e999,\"@odata.context\":\"https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/$metadata#TaxasJurosMensalPorMes\",\"value\":[]}"
         }
       }
+    ],
+    "listDailyRates-x003": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosDiariaPorInicioPeriodo?$filter=InicioPeriodo%20eq%20%272026-12-01%27&$top=101&$skip=999999900&$format=json"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "@odata.context": "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/$metadata#TaxasJurosDiariaPorInicioPeriodo",
+            "value": []
+          }
+        }
+      }
+    ],
+    "listHomeLoanRates-x003": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/TaxasJurosMensalPorMes?$filter=anoMes%20eq%20%272026-10%27&$top=101&$skip=999999900&$format=json"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "@odata.context": "https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata/$metadata#TaxasJurosMensalPorMes",
+            "value": []
+          }
+        }
+      }
     ]
   },
   "cases": [
@@ -208,6 +244,68 @@
         "bcbRates.R4"
       ],
       "fixture": "listHomeLoanRates-x002"
+    },
+    {
+      "id": "bcbRates.listDailyRates.x003",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "page": 10000000
+        }
+      ],
+      "fixture": "listDailyRates-x003",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "bcbRates.R10"
+      ]
+    },
+    {
+      "id": "bcbRates.listDailyRates.x004",
+      "fn": "bcbRates.listDailyRates",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "page": 10000001
+        }
+      ],
+      "fixture": "sem-requisicao",
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "bcbRates.R3",
+          "field": "page"
+        }
+      },
+      "rules": [
+        "bcbRates.R3"
+      ]
+    },
+    {
+      "id": "bcbRates.listHomeLoanRates.x003",
+      "fn": "bcbRates.listHomeLoanRates",
+      "args": [
+        {
+          "yearMonth": "2026-10",
+          "page": 10000000
+        }
+      ],
+      "fixture": "listHomeLoanRates-x003",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "bcbRates.R4",
+        "bcbRates.R5"
+      ]
     }
   ]
 }

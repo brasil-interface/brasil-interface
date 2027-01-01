@@ -501,6 +501,132 @@
    }
   },
   {
+   "id": "nfeCheck.checkItem.0009",
+   "fn": "nfeCheck.checkItem",
+   "args": [
+    {
+     "ncmCode": "01012100",
+     "cfopCode": "5102",
+     "taxSituation": "000",
+     "quantity": "0.5",
+     "unitPrice": "0.05",
+     "itemTotalCents": 1
+    }
+   ],
+   "expect": {
+    "returns": []
+   },
+   "rules": [
+    "nfeCheck.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "nfeCheck.R4"
+   }
+  },
+  {
+   "id": "nfeCheck.checkItem.0010",
+   "fn": "nfeCheck.checkItem",
+   "args": [
+    {
+     "ncmCode": "01012100",
+     "cfopCode": "5102",
+     "taxSituation": "000",
+     "quantity": "0.5",
+     "unitPrice": "0.05",
+     "itemTotalCents": 4
+    }
+   ],
+   "expect": {
+    "returns": [
+     "item_total_mismatch"
+    ]
+   },
+   "rules": [
+    "nfeCheck.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "nfeCheck.R4"
+   }
+  },
+  {
+   "id": "nfeCheck.checkItem.0011",
+   "fn": "nfeCheck.checkItem",
+   "args": [
+    {
+     "ncmCode": "01012100",
+     "cfopCode": "5102",
+     "taxSituation": "000",
+     "quantity": "0.5",
+     "unitPrice": "0.07",
+     "itemTotalCents": 5
+    }
+   ],
+   "expect": {
+    "returns": []
+   },
+   "rules": [
+    "nfeCheck.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "nfeCheck.R4"
+   }
+  },
+  {
+   "id": "nfeCheck.checkItem.0012",
+   "fn": "nfeCheck.checkItem",
+   "args": [
+    {
+     "ncmCode": "01012100",
+     "cfopCode": "5102",
+     "taxSituation": "000",
+     "quantity": "0.5",
+     "unitPrice": "0.07",
+     "itemTotalCents": 2
+    }
+   ],
+   "expect": {
+    "returns": [
+     "item_total_mismatch"
+    ]
+   },
+   "rules": [
+    "nfeCheck.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "nfeCheck.R4"
+   }
+  },
+  {
+   "id": "nfeCheck.checkItem.0013",
+   "fn": "nfeCheck.checkItem",
+   "args": [
+    {
+     "ncmCode": "01012100",
+     "cfopCode": "5102",
+     "taxSituation": "000",
+     "quantity": "0",
+     "unitPrice": "100000000000",
+     "itemTotalCents": 0
+    }
+   ],
+   "expect": {
+    "returns": [
+     "invalid_amount"
+    ]
+   },
+   "rules": [
+    "nfeCheck.R4"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "nfeCheck.R4"
+   }
+  },
+  {
    "id": "nfeCheck.checkItem.0014",
    "fn": "nfeCheck.checkItem",
    "args": [
