@@ -500,11 +500,11 @@
     ]
    },
    "rules": [
-    "nfeCheck.R1"
+    "nfeCheck.R3"
    ],
    "source": {
     "kind": "derived",
-    "rule": "nfeCheck.R1"
+    "rule": "nfeCheck.R3"
    }
   },
   {
@@ -528,11 +528,11 @@
     ]
    },
    "rules": [
-    "nfeCheck.R1"
+    "nfeCheck.R3"
    ],
    "source": {
     "kind": "derived",
-    "rule": "nfeCheck.R1"
+    "rule": "nfeCheck.R3"
    }
   },
   {
