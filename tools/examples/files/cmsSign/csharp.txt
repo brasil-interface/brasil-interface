@@ -1,0 +1,9 @@
+using BrasilInterface.Crypto;
+
+var signed = CmsSign.Sign(
+    new CmsSignInput(
+        File.ReadAllBytes("document.txt"),
+        File.ReadAllBytes("a1.pfx"),
+        Environment.GetEnvironmentVariable("PFX_PASSWORD") ?? ""));
+File.WriteAllBytes("document.p7s", signed.Signature.ToArray());
+Console.WriteLine($"{signed.Format} {signed.HashAlgorithm} {signed.SignerSerialNumber}");

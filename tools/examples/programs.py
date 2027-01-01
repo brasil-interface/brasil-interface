@@ -48,7 +48,7 @@ class Program(NamedTuple):
     command: str
     # The folder the file must be in, from the unit's folder; a new temporary one when it is None.
     place: str | None = None
-    extra: tuple[tuple[str, str], ...] = ()
+    extra: tuple[tuple[str, str | bytes], ...] = ()
 
 
 def lines(examples: list[Example], template: str) -> str:

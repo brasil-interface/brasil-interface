@@ -7,6 +7,19 @@
   "engines": {
     "node": ">=20"
   },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "NOTICE",
+    "dist"
+  ],
   "dependencies": {
     "asn1js": "4.1.0",
     "pkijs": "4.0.1"
@@ -16,6 +29,7 @@
     "vitest": "^5.1.2"
   },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
     "test": "vitest run"
   }
 }

@@ -1,0 +1,9 @@
+require "brasil_interface/crypto/cms_sign"
+
+signed = BrasilInterface::Crypto::CmsSign.sign(
+  content: File.binread("document.txt"),
+  pfx: File.binread("a1.pfx"),
+  password: ENV.fetch("PFX_PASSWORD")
+)
+File.binwrite("document.p7s", signed.signature)
+puts "#{signed.format} #{signed.hash_algorithm} #{signed.signer_serial_number}"

@@ -54,8 +54,8 @@ def run(program: Program, unit: Path) -> subprocess.CompletedProcess[str]:
         folder.mkdir(exist_ok=True)
         file = folder / program.name
         try:
-            for name, text in ((program.name, program.source), *program.extra):
-                (folder / name).write_text(text, encoding="utf-8")
+            for name, content in ((program.name, program.source), *program.extra):
+                (folder / name).write_bytes(content if isinstance(content, bytes) else content.encode())
             command = program.command.replace("{file}", str(file)).replace("{dir}", str(folder))
             return subprocess.run(["bash", "-c", command], cwd=unit, text=True, capture_output=True, check=False)
         finally:

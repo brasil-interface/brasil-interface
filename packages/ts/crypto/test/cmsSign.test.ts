@@ -109,6 +109,22 @@ describe("cmsSign.sign", () => {
 		}
 	});
 
+	it("refuses an unknown field and a value of the wrong type", async () => {
+		const given = { content: Buffer.from("abc"), pfx: Buffer.from("abc"), password: "test-only-pass" };
+		const bytes = new Uint8Array([1, 2, 3, 4]);
+		for (const [field, value, kind, rule] of [
+			["hashAlgoritm", "SHA-512", "invalid_argument", "C-OPT-1"],
+			["hashAlgoritm", undefined, "invalid_argument", "C-OPT-1"],
+			["content", bytes.buffer, "invalid_input", "cmsSign.R1"],
+			["content", new Uint16Array(bytes.buffer), "invalid_input", "cmsSign.R1"],
+			["content", "a text", "invalid_input", "cmsSign.R1"],
+			["pfx", "a text", "invalid_input", "cmsSign.R1"],
+			["password", 1, "invalid_argument", "cmsSign.R1"],
+		] as const) {
+			await expect(signCms({ ...given, [field]: value })).rejects.toMatchObject({ kind, rule, field });
+		}
+	});
+
 	it("rejects bad inputs without leaking password", async () => {
 		const { pfx } = makeTestPfx(2048, "test-only-pass");
 		const secret = "super-secret-wrong-pass-999";

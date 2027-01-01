@@ -26,6 +26,7 @@ module BrasilInterface
       #   raise info.failure_reason unless info.chain_valid # such as "expired"
       #   signed = CmsSign.sign(content: content, pfx: pfx, password: password)
       def self.sign(content:, pfx:, password:, hash_algorithm: "SHA-256")
+        hash_algorithm = "SHA-256" if hash_algorithm.nil?
         validate_inputs!(content, pfx, password, hash_algorithm)
         p12 = parse_pkcs12!(pfx, password)
         check_key_strength!(p12.key)
@@ -47,6 +48,11 @@ module BrasilInterface
       end
 
       def self.validate_inputs!(content, pfx, password, hash_algorithm)
+        {"content" => content, "pfx" => pfx}.each do |field, value|
+          next if value.nil? || value.is_a?(String)
+
+          raise Error.new(kind: :invalid_input, function: "cmsSign.sign", field: field, rule: "cmsSign.R1", message: "#{field} must be a String of bytes")
+        end
         if content.nil? || content.bytesize == 0
           raise Error.new(kind: :invalid_input, function: "cmsSign.sign", field: "content", rule: "cmsSign.R1", message: "content must not be empty")
         end
@@ -56,8 +62,8 @@ module BrasilInterface
         if pfx.bytesize > MAX_PFX_BYTES
           raise Error.new(kind: :invalid_input, function: "cmsSign.sign", field: "pfx", rule: "cmsSign.R1", message: "pfx exceeds maximum size")
         end
-        if password.nil?
-          raise Error.new(kind: :invalid_argument, function: "cmsSign.sign", field: "password", rule: "cmsSign.R1", message: "password must not be nil")
+        unless password.is_a?(String)
+          raise Error.new(kind: :invalid_argument, function: "cmsSign.sign", field: "password", rule: "cmsSign.R1", message: "password must be a String")
         end
         if password.bytesize > MAX_PASSWORD_BYTES
           raise Error.new(kind: :invalid_argument, function: "cmsSign.sign", field: "password", rule: "cmsSign.R1", message: "password exceeds maximum size")

@@ -65,6 +65,24 @@ class CmsSignTest < Minitest::Test
     assert_equal [:invalid_argument, "cmsSign.R4"], [err.kind, err.rule]
   end
 
+  def test_refuses_a_value_of_the_wrong_type
+    given = {content: "abc", pfx: "abc", password: "test-only-pass"}
+    {content: :invalid_input, pfx: :invalid_input, password: :invalid_argument}.each do |field, kind|
+      err = assert_raises(BrasilInterface::Crypto::Error) do
+        BrasilInterface::Crypto::CmsSign.sign(**given, field => 1)
+      end
+
+      assert_equal [kind, field.to_s], [err.kind, err.field]
+    end
+  end
+
+  def test_a_hash_that_is_nil_is_the_default
+    pfx, _cert, pw = make_test_material
+    signed = BrasilInterface::Crypto::CmsSign.sign(content: "abc", pfx: pfx, password: pw, hash_algorithm: nil)
+
+    assert_equal "SHA-256", signed.hash_algorithm
+  end
+
   def test_rejects_weak_key
     weak_pfx, _cert, pw = make_test_material(bits: 1024)
     err = assert_raises(BrasilInterface::Crypto::Error) do
