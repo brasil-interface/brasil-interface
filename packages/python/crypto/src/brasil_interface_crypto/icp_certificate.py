@@ -123,7 +123,7 @@ def inspect_certificate(
 ) -> IcpCertificateInfo:
     """Inspect a PEM X.509 certificate and verify its ICP-Brasil chain offline."""
     purpose = "any" if purpose is None else purpose
-    if purpose not in VALID_PURPOSES:
+    if not isinstance(purpose, str) or purpose not in VALID_PURPOSES:
         raise BrasilInterfaceCryptoError(
             CryptoErrorKind.INVALID_ARGUMENT,
             "icpCertificate.inspect",

@@ -316,6 +316,13 @@ def test_refuses_an_option_that_is_not_a_list_of_texts(field: str, value: object
     assert (exc.value.kind, exc.value.rule) == ("invalid_argument", "C-OPT-2")
 
 
+@pytest.mark.parametrize("value", ["bogus", [], ["signing"], {}])
+def test_refuses_a_purpose_that_is_not_one_of_the_names(value: object) -> None:
+    with pytest.raises(BrasilInterfaceCryptoError) as exc:
+        inspect_certificate("not-a-pem", purpose=value)
+    assert (exc.value.kind, exc.value.rule) == ("invalid_argument", "icpCertificate.R5")
+
+
 def test_an_option_that_is_none_is_absent() -> None:
     with pytest.raises(BrasilInterfaceCryptoError) as exc:
         inspect_certificate(

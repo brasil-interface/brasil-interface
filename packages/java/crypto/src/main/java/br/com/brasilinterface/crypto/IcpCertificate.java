@@ -26,9 +26,7 @@ import java.security.cert.X509Certificate;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -36,6 +34,7 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -58,6 +57,10 @@ public final class IcpCertificate {
   private static final String OID_ICP_CNPJ = "2.16.76.1.3.3";
   private static final String OID_ICP_CPF_RESP = "2.16.76.1.3.4";
   private static final String OID_BASIC_CONSTRAINTS = "2.5.29.19";
+  private static final String OID_KEY_USAGE = "2.5.29.15";
+  private static final String OID_NAME_CONSTRAINTS = "2.5.29.30";
+  private static final String OID_POLICY_CONSTRAINTS = "2.5.29.36";
+  private static final String OID_INHIBIT_ANY_POLICY = "2.5.29.54";
   private static final String OID_SERVER_AUTH = "1.3.6.1.5.5.7.3.1";
   private static final String OID_CLIENT_AUTH = "1.3.6.1.5.5.7.3.2";
   /** icpCertificate.R3: the most CA certificates allowed between the certificate and the root. */
@@ -87,9 +90,22 @@ public final class IcpCertificate {
 
   public record Options(List<String> intermediatesPem, List<String> rootsPem, String now, Purpose purpose) {
     public Options {
-      intermediatesPem = intermediatesPem == null ? List.of() : List.copyOf(intermediatesPem);
-      rootsPem = rootsPem == null ? List.of() : List.copyOf(rootsPem);
+      intermediatesPem = texts(intermediatesPem, "intermediatesPem");
+      rootsPem = texts(rootsPem, "rootsPem");
       purpose = purpose == null ? Purpose.ANY : purpose;
+    }
+
+    private static List<String> texts(List<String> given, String field) {
+      if (given == null) return List.of();
+      if (given.stream().anyMatch(Objects::isNull)) {
+        throw new BrasilInterfaceCryptoException(
+            BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT,
+            "icpCertificate.inspect",
+            "null in a list of PEM texts",
+            "C-OPT-2",
+            field);
+      }
+      return List.copyOf(given);
     }
   }
 
@@ -169,12 +185,13 @@ public final class IcpCertificate {
   }
 
   private static Instant parseNow(String now) {
-    if (now == null || now.isEmpty()) {
+    if (now == null) {
       return Instant.now();
     }
     try {
-      DateTimeFormatter fmt = DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
-      return LocalDate.parse(now, fmt).atStartOfDay(ZoneOffset.UTC).toInstant();
+      // The JDK takes a sign and the year 0000 too.
+      if (!now.matches("(?!0000)[0-9]{4}-.*")) throw new DateTimeParseException("no year", now, 0);
+      return LocalDate.parse(now).atStartOfDay(ZoneOffset.UTC).toInstant();
     } catch (DateTimeParseException ex) {
       throw new BrasilInterfaceCryptoException(
           BrasilInterfaceCryptoException.ErrorKind.INVALID_ARGUMENT,
@@ -223,9 +240,10 @@ public final class IcpCertificate {
         try {
           X509Certificate ca = readPem(im);
           readInfo(ca);
-          if (allowed(ca)) storeCerts.add(ca);
+          if (allowed(ca) && holdsLimits(ca)) storeCerts.add(ca);
         } catch (Exception ignored) {
-          // One that cannot be read, or with an algorithm outside the list of icpCertificate.R3, is left out
+          // One that cannot be read, with an algorithm outside the list of icpCertificate.R3 or with limits the JDK
+          // does not apply, is left out
         }
       }
       X509CertSelector target = new X509CertSelector();
@@ -273,6 +291,25 @@ public final class IcpCertificate {
     } catch (Exception ex) {
       return "invalid_chain";
     }
+  }
+
+  /**
+   * Whether the JDK holds a chain to the limits of this CA (icpCertificate.R3). It skips an extension that is not
+   * critical when it cannot read it, and inhibitAnyPolicy also when it can. RFC 5280 wants the two about policies
+   * critical.
+   */
+  private static boolean holdsLimits(X509Certificate ca) throws IOException {
+    Set<String> notCritical = ca.getNonCriticalExtensionOIDs();
+    if (notCritical != null
+        && (notCritical.contains(OID_POLICY_CONSTRAINTS) || notCritical.contains(OID_INHIBIT_ANY_POLICY))) {
+      return false;
+    }
+    if (ca.getExtensionValue(OID_KEY_USAGE) != null && ca.getKeyUsage() == null) return false;
+    byte[] names = ca.getExtensionValue(OID_NAME_CONSTRAINTS);
+    if (names != null) {
+      new X509CertSelector().setNameConstraints(ASN1OctetString.getInstance(names).getOctets()); // raises
+    }
+    return true;
   }
 
   /**

@@ -296,6 +296,9 @@ defmodule BrasilInterface.Crypto.IcpCertificateTest do
           {%{purpose: :signing}, "C-OPT-2", "options"},
           {[intermediates_pem: "one text"], "C-OPT-2", "intermediatesPem"},
           {[roots_pem: [1]], "C-OPT-2", "rootsPem"},
+          {[roots_pem: ["text" | "text"]], "C-OPT-2", "rootsPem"},
+          {[purpose: false], "icpCertificate.R5", "purpose"},
+          {[now: ""], "C-SIG-10", "now"},
           {[now: 20_260_601], "C-SIG-10", "now"}
         ] do
       assert {:error, %{kind: :invalid_argument, rule: ^rule, field: ^field}} =
