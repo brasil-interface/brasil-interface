@@ -310,6 +310,9 @@ func (r reader) optionalPayer(id, name *string) string {
 	if id != nil {
 		doc = r.Document(*id, "pixCharge.R6")
 	}
+	if name != nil && !r.Valid("payerName", *name) {
+		return ""
+	}
 	if id == nil || name == nil {
 		r.Wrong("payerName", "pixCharge.R7")
 		return ""
@@ -331,11 +334,11 @@ func (r reader) term(name, rule, types string, typ, value *string) term {
 
 // termValue is the value of a term, in hundredths, which must come with its type (pixCharge.R12 to R15).
 func (r reader) termValue(name, rule string, typ, value *string) term {
-	if typ == nil || value == nil {
-		r.Wrong(name+"Value", rule)
+	if value != nil && !r.Valid(name+"Value", *value) {
 		return term{}
 	}
-	if !r.Valid(name+"Value", *value) {
+	if typ == nil || value == nil {
+		r.Wrong(name+"Value", rule)
 		return term{}
 	}
 	n, ok := pixfields.Cents(*value)
