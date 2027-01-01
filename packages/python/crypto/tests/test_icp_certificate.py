@@ -306,3 +306,19 @@ def test_an_extension_that_cannot_be_read_does_not_pass_signing() -> None:
             assert exc.kind == "invalid_input", name
         else:
             assert not info.chain_valid, name
+
+
+@pytest.mark.parametrize("field", ["intermediates_pem", "roots_pem"])
+@pytest.mark.parametrize("value", ["one text", [1]])
+def test_refuses_an_option_that_is_not_a_list_of_texts(field: str, value: object) -> None:
+    with pytest.raises(BrasilInterfaceCryptoError) as exc:
+        inspect_certificate("not-a-pem", **{field: value})
+    assert (exc.value.kind, exc.value.rule) == ("invalid_argument", "C-OPT-2")
+
+
+def test_an_option_that_is_none_is_absent() -> None:
+    with pytest.raises(BrasilInterfaceCryptoError) as exc:
+        inspect_certificate(
+            "not-a-pem", intermediates_pem=None, roots_pem=None, now=None, purpose=None
+        )
+    assert exc.value.kind == "invalid_input"

@@ -4,7 +4,8 @@ Usage: python3 -E -s -m tools.examples.run UNIT (from the repo root, after the u
 
 A core example must run, and give the result its comment shows when that is a text, a number or a boolean. A call of
 `apis` must compile, or run up to the network, which this check refuses. A record or a list is not compared, and the
-command line runs only its core commands.
+command line runs only its core commands. The examples of `crypto` are whole programs, and written.py says what each must
+print.
 """
 
 import json
@@ -18,6 +19,7 @@ from typing import cast
 from tools.codegen import model
 from tools.codegen.langs import _docs_snippets as snippets
 from tools.codegen.langs import docs
+from tools.examples import written
 from tools.examples.programs import PROGRAMS, Example, Program
 
 UNITS = {"go": "packages/go/brasilinterface"}
@@ -112,6 +114,17 @@ def check(lang: str, package: str, unit: Path) -> list[str]:
     return [f"{lang} {e.fn}: {why}\n{e.call}" for e, why in found if why is not None]
 
 
+def check_written(lang: str, unit: Path) -> list[str]:
+    """Run the example programs of `crypto` and return a line for each that is wrong."""
+    out: list[str] = []
+    for domain, program, line in written.programs(lang, unit):
+        done = run(program, unit)
+        if done.returncode != 0 or done.stdout.strip() != line:
+            got = f"{done.stdout[-4000:]}{done.stderr[-4000:]}"
+            out.append(f"{lang} {domain}: its example must print {line!r}, and it gives\n{got}")
+    return out
+
+
 def main(argv: list[str]) -> int:
     """Check the examples of one unit."""
     unit = argv[0]
@@ -122,6 +135,7 @@ def main(argv: list[str]) -> int:
         for package in ("core", "apis")
         for line in check(lang, package, folder)
     ]
+    problems += check_written(unit, folder)
     sys.stdout.write("\n".join(problems) or f"ok: the examples of the docs work in {unit}")
     sys.stdout.write("\n")
     return 1 if problems else 0

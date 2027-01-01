@@ -1,0 +1,36 @@
+---
+title: "icpCertificate.inspect"
+description: "Lê um certificado ICP-Brasil e confere a sua cadeia, sem usar a rede."
+---
+
+import WrittenExamples from "../../../../components/WrittenExamples.astro";
+
+Lê um certificado ICP-Brasil em PEM, devolve o CPF ou o CNPJ do titular e diz se a cadeia termina em uma raiz da ICP-Brasil. Não usa a rede.
+
+A função está no pacote `crypto`, separado do núcleo, em Python, Java, C#, Go, Rust, Ruby e Elixir. Ela não existe em TypeScript, PHP e Dart. O pacote sai depois da versão 1.2.0.
+
+Esta página não tem o quadro para testar: o código não roda no navegador, e um certificado não deve ser colado em um site.
+
+## Exemplo
+
+Os dois arquivos ficam na pasta onde o programa roda. `certificate.pem` é o certificado, e `intermediate.pem` é o da autoridade que o emitiu.
+
+<WrittenExamples domain="icpCertificate" />
+
+Um certificado bom dá `chain_ok_revocation_unchecked`. Um recusado dá `invalid` e o motivo, por exemplo `expired` ou `unknown_root`.
+
+## O que ela não diz
+
+- **Revogação:** a função não consulta a lista de certificados revogados. Um certificado revogado também dá `chain_ok_revocation_unchecked`.
+- **Posse:** um certificado bom não prova quem o enviou. Para isso é preciso conferir uma assinatura feita com a chave dele.
+
+## Opções
+
+| Nome | Padrão | Para que serve |
+|---|---|---|
+| `intermediatesPem` | nenhum | os certificados das autoridades entre o titular e a raiz |
+| `rootsPem` | as raízes da ICP-Brasil | outras raízes, para testes |
+| `now` | agora | a data da conferência, `AAAA-MM-DD` |
+| `purpose` | `any` | `signing` exige um certificado para assinatura, e `clientAuth`, um para autenticação de cliente |
+
+Uma opção com nome errado é recusada. As regras completas, com o que cada linguagem recusa a mais, estão na [especificação](https://github.com/brasil-interface/brasil-interface/blob/main/spec/domains/icpCertificate/rules.pt-br.md).

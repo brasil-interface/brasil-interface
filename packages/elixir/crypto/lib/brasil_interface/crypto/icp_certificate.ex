@@ -34,8 +34,11 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
   @cpf_value ~r/\A *[\x21-\x7e][\x20-\x7e]{7}([0-9]{11})/
   @cnpj_value ~r/\A *([0-9A-Za-z]{12}[0-9]{2}) *\z/
 
+  @options [:intermediates_pem, :roots_pem, :now, :purpose]
+
   def inspect_certificate(cert_pem, opts \\ []) do
-    purpose = Keyword.get(opts, :purpose, :any)
+    opts = check_options(opts)
+    purpose = opts[:purpose] || :any
 
     unless purpose in [:any, :signing, :client_auth] do
       raise Error,
@@ -46,8 +49,8 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
         field: "purpose"
     end
 
-    now = parse_now(Keyword.get(opts, :now))
-    intermediates_pem = Keyword.get(opts, :intermediates_pem, [])
+    now = parse_now(opts[:now])
+    intermediates_pem = opts[:intermediates_pem] || []
 
     if length(intermediates_pem) > @max_intermediates or
          longer_than?(intermediates_pem, @max_intermediates_chars) do
@@ -63,7 +66,7 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
 
     failure_reason =
       precheck(info, now, purpose) ||
-        verify_chain(der, otp_cert, intermediates_pem, Keyword.get(opts, :roots_pem), now)
+        verify_chain(der, otp_cert, intermediates_pem, opts[:roots_pem], now)
 
     {:ok,
      info
@@ -78,10 +81,40 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     e in Error -> {:error, e}
   end
 
+  # C-OPT-1 and C-OPT-2. A misspelled option would give the answer of another question.
+  defp check_options(nil), do: []
+
+  defp check_options(opts) do
+    unless Keyword.keyword?(opts),
+      do: bad_option("C-OPT-2", "options", "options must be a keyword list")
+
+    for {key, value} <- opts do
+      unless key in @options, do: bad_option("C-OPT-1", to_string(key), "unknown option #{key}")
+
+      field = %{intermediates_pem: "intermediatesPem", roots_pem: "rootsPem"}[key]
+
+      if field && not texts?(value),
+        do: bad_option("C-OPT-2", field, "#{key} must be a list of PEM texts")
+    end
+
+    opts
+  end
+
+  defp texts?(value), do: is_nil(value) or (is_list(value) and Enum.all?(value, &is_binary/1))
+
+  defp bad_option(rule, field, message) do
+    raise Error,
+      kind: :invalid_argument,
+      function: "icpCertificate.inspect",
+      message: message,
+      rule: rule,
+      field: field
+  end
+
   defp parse_now(nil), do: DateTime.utc_now()
 
-  defp parse_now(str) when is_binary(str) do
-    case Date.from_iso8601(str) do
+  defp parse_now(given) do
+    case is_binary(given) && Date.from_iso8601(given) do
       {:ok, d} ->
         DateTime.new!(d, ~T[00:00:00], "Etc/UTC")
 

@@ -1,6 +1,7 @@
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 import {
   CATEGORY_GROUPS,
+  WRITTEN_DOMAINS,
   catalog,
   cliGuideHref,
   cliRefHref,
@@ -13,6 +14,7 @@ import {
   pixServerHref,
   sqlHref,
   type Locale,
+  type MenuDomain,
 } from '../lib/catalog';
 
 function normalizePath(pathname: string): string {
@@ -33,7 +35,7 @@ export const onRequest = defineRouteMiddleware((context) => {
   const sql = sqlHref(locale);
 
   // A split domain (DEC-3) has one entry per package; a category names the package it lists.
-  const domainsByKey = new Map(catalog.map((d) => [`${d.id}/${d.package}`, d]));
+  const domainsByKey = new Map([...catalog, ...WRITTEN_DOMAINS].map((d): [string, MenuDomain] => [`${d.id}/${d.package}`, d]));
 
   const t =
     locale === 'en'
