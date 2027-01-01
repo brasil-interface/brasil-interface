@@ -22,7 +22,7 @@ final class Cest
     private static ?array $rowsByCode = null;
 
     /**
-     * Whether the value is an item in force in the table of 22/12/2026 (cest.R5).
+     * Whether the value is an item in force in the table of 01/01/2027 (cest.R5).
      */
     public static function isValid(string $value): bool
     {

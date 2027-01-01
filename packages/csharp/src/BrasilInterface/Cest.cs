@@ -41,7 +41,7 @@ public static class Cest
             .Select(cells => (Code: cells[0], Name: cells[1]))
             .ToList());
 
-    /// <summary>True when the value is an item in force in the table of 22/12/2026 (cest.R5). Never throws.</summary>
+    /// <summary>True when the value is an item in force in the table of 01/01/2027 (cest.R5). Never throws.</summary>
     public static bool IsValid(string? value) => Get(value) is not null;
 
     /// <summary>The record of a code, or null when it is not an item in force (cest.R4, R5, C-NULL-1). Never throws.</summary>

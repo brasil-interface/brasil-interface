@@ -1,6 +1,6 @@
 //! CEST, the fiscal code of goods under substitution: 7 digits, shown as `SS.III.SS` (`cest.R1`-`cest.R3`).
 //!
-//! `get` and `is_valid` read the item table of the Convênio ICMS 142/2018, in force on 22/12/2026.
+//! `get` and `is_valid` read the item table of the Convênio ICMS 142/2018, in force on 01/01/2027.
 //!
 //! ```
 //! use brasil_interface::cest;

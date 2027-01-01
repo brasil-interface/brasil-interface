@@ -318,11 +318,11 @@
   {
    "id": "conv-icms-142-2018",
    "status": "present",
-   "fetched": "2026-12-22",
+   "fetched": "2027-01-01",
    "parts": [
     {
      "url": "https://www.confaz.fazenda.gov.br/legislacao/convenios/2018/CV142_18",
-     "sha256": "ae6540b124d1be3653d8ec46ce98be0de93c07d8cd457f1107d0cafe90f0d23a",
+     "sha256": "2a32e4d2fc46a50d7d07ee777ce8eb5576dac7f297e54ab1b66f2a97edf9a2d1",
      "format": "html",
      "files": [
       "conv-icms-142-2018.txt"
