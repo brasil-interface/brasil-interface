@@ -174,7 +174,7 @@ mod tests {
                 axles: 7,
                 act: "Portaria SUROC nº 22/2026",
                 valid_from: "2026-09-30",
-                valid_until: "2027-01-20",
+                valid_until: "2027-01-06",
             })
         );
     }
@@ -220,7 +220,7 @@ mod tests {
 
     #[test]
     fn the_first_and_last_days_of_the_table_are_in_force() {
-        for date in ["2026-09-30", "2027-01-20"] {
+        for date in ["2026-09-30", "2027-01-06"] {
             assert!(with(|t| t.date = date.to_owned()).is_ok());
         }
     }
@@ -274,7 +274,7 @@ mod tests {
                 None,
             ),
             (
-                |t| t.date = "2027-01-21".to_owned(),
+                |t| t.date = "2027-07-21".to_owned(),
                 "out_of_range",
                 "freight.R3",
                 None,

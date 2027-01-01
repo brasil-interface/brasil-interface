@@ -30,7 +30,7 @@ def test_gives_the_floor_and_the_coefficients_used() -> None:
         axles=7,
         act="Portaria SUROC nº 22/2026",
         valid_from="2026-09-30",
-        valid_until="2027-01-20",
+        valid_until="2027-01-06",
     )
 
 
@@ -75,7 +75,7 @@ def test_uses_a_filled_cell_for_a_blank_one(trip: freight.FreightInput, column: 
         (replace(TRIP, empty_return_km="-1"), "invalid_argument", "freight.R2", "emptyReturnKm"),
         (replace(TRIP, empty_return_km=""), "invalid_argument", "freight.R2", "emptyReturnKm"),
         (replace(TRIP, date="2026-09-29"), "out_of_range", "freight.R3", None),
-        (replace(TRIP, date="2027-01-21"), "out_of_range", "freight.R3", None),
+        (replace(TRIP, date="2027-07-21"), "out_of_range", "freight.R3", None),
         (replace(TRIP, axles=1), "invalid_argument", "freight.R4", "axles"),
         (replace(TRIP, axles=cast("int", 2.5)), "invalid_argument", "freight.R4", "axles"),
         (replace(TRIP, table="E"), "invalid_argument", "freight.R5", "table"),

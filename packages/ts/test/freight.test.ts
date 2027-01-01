@@ -22,7 +22,7 @@ describe("freight.calculate", () => {
       axles: 7,
       act: "Portaria SUROC nº 22/2026",
       validFrom: "2026-09-30",
-      validUntil: "2027-01-20",
+      validUntil: "2027-01-06",
     });
   });
 
@@ -48,7 +48,7 @@ describe("freight.calculate", () => {
     [{ distanceKm: 300 }, "invalid_argument", "freight.R2", "distanceKm"],
     [{ emptyReturnKm: "-1" }, "invalid_argument", "freight.R2", "emptyReturnKm"],
     [{ date: "2026-09-29" }, "out_of_range", "freight.R3", undefined],
-    [{ date: "2027-01-21" }, "out_of_range", "freight.R3", undefined],
+    [{ date: "2027-07-21" }, "out_of_range", "freight.R3", undefined],
     [{ axles: 1 }, "invalid_argument", "freight.R4", "axles"],
     [{ axles: 2.5 }, "invalid_argument", "freight.R4", "axles"],
     [{ table: "E" }, "invalid_argument", "freight.R5", "table"],

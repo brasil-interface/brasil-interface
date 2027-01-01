@@ -13,7 +13,7 @@ class FreightTest < Minitest::Test
   def test_gives_the_floor_and_the_coefficients_used
     assert_equal(
       {floor: "3289.82", ccd: "8.2316", cc: "820.34", axles: 7, act: "Portaria SUROC nº 22/2026",
-       valid_from: "2026-09-30", valid_until: "2027-01-20"},
+       valid_from: "2026-09-30", valid_until: "2027-01-06"},
       calculate.to_h
     )
   end
@@ -43,7 +43,7 @@ class FreightTest < Minitest::Test
   end
 
   def test_the_first_and_last_day_of_the_table_are_in_force
-    %w[2026-09-30 2027-01-20].each { |date| assert_equal "3289.82", calculate(date:).floor }
+    %w[2026-09-30 2027-01-06].each { |date| assert_equal "3289.82", calculate(date:).floor }
   end
 
   def test_refuses_a_bad_field
@@ -54,7 +54,7 @@ class FreightTest < Minitest::Test
       [{distance_km: "300\n"}, :invalid_argument, "freight.R2", "distanceKm"],
       [{empty_return_km: "-1"}, :invalid_argument, "freight.R2", "emptyReturnKm"],
       [{date: "2026-09-29"}, :out_of_range, "freight.R3", :any],
-      [{date: "2027-01-21"}, :out_of_range, "freight.R3", :any],
+      [{date: "2027-07-21"}, :out_of_range, "freight.R3", :any],
       [{axles: 1}, :invalid_argument, "freight.R4", "axles"],
       [{axles: 2.5}, :invalid_argument, "freight.R4", "axles"],
       [{table: "E"}, :invalid_argument, "freight.R5", "table"],

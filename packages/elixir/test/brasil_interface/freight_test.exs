@@ -20,7 +20,7 @@ defmodule BrasilInterface.FreightTest do
     axles: 7,
     act: "Portaria SUROC nº 22/2026",
     valid_from: "2026-09-30",
-    valid_until: "2027-01-20"
+    valid_until: "2027-01-06"
   }
 
   defp calculate!(patch) do
@@ -53,7 +53,7 @@ defmodule BrasilInterface.FreightTest do
 
   test "uses the table on its first and last day (R3)" do
     assert calculate!(date: "2026-09-30") == @result
-    assert calculate!(date: "2027-01-20") == @result
+    assert calculate!(date: "2027-01-06") == @result
   end
 
   test "refuses a bad field with its kind, rule and name" do
@@ -65,7 +65,7 @@ defmodule BrasilInterface.FreightTest do
           {[distance_km: "300\n"], :invalid_argument, "freight.R2", "distanceKm"},
           {[empty_return_km: "-1"], :invalid_argument, "freight.R2", "emptyReturnKm"},
           {[date: "2026-09-29"], :out_of_range, "freight.R3", nil},
-          {[date: "2027-01-21"], :out_of_range, "freight.R3", nil},
+          {[date: "2027-07-21"], :out_of_range, "freight.R3", nil},
           {[axles: 1], :invalid_argument, "freight.R4", "axles"},
           {[axles: 2.5], :invalid_argument, "freight.R4", "axles"},
           {[table: "E"], :invalid_argument, "freight.R5", "table"},

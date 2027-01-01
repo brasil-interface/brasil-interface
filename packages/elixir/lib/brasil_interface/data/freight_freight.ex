@@ -10,7 +10,7 @@ defmodule BrasilInterface.Data.FreightFreight do
     [
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "granel_solido",
@@ -20,7 +20,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "granel_solido",
@@ -30,7 +30,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "granel_solido",
@@ -40,7 +40,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "granel_solido",
@@ -50,7 +50,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "granel_solido",
@@ -60,7 +60,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "granel_solido",
@@ -70,7 +70,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "granel_solido",
@@ -80,7 +80,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "granel_liquido",
@@ -90,7 +90,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "granel_liquido",
@@ -100,7 +100,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "granel_liquido",
@@ -110,7 +110,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "granel_liquido",
@@ -120,7 +120,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "granel_liquido",
@@ -130,7 +130,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "granel_liquido",
@@ -140,7 +140,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "granel_liquido",
@@ -150,7 +150,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "frigorificada_ou_aquecida",
@@ -160,7 +160,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "frigorificada_ou_aquecida",
@@ -170,7 +170,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "frigorificada_ou_aquecida",
@@ -180,7 +180,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "frigorificada_ou_aquecida",
@@ -190,7 +190,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "frigorificada_ou_aquecida",
@@ -200,7 +200,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "frigorificada_ou_aquecida",
@@ -210,7 +210,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "frigorificada_ou_aquecida",
@@ -220,7 +220,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "conteinerizada",
@@ -230,7 +230,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "conteinerizada",
@@ -240,7 +240,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "conteinerizada",
@@ -250,7 +250,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "conteinerizada",
@@ -260,7 +260,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "conteinerizada",
@@ -270,7 +270,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "conteinerizada",
@@ -280,7 +280,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "carga_geral",
@@ -290,7 +290,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "carga_geral",
@@ -300,7 +300,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "carga_geral",
@@ -310,7 +310,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "carga_geral",
@@ -320,7 +320,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "carga_geral",
@@ -330,7 +330,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "carga_geral",
@@ -340,7 +340,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "carga_geral",
@@ -350,7 +350,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "neogranel",
@@ -360,7 +360,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "neogranel",
@@ -370,7 +370,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "neogranel",
@@ -380,7 +380,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "neogranel",
@@ -390,7 +390,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "neogranel",
@@ -400,7 +400,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "neogranel",
@@ -410,7 +410,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "neogranel",
@@ -420,7 +420,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_granel_solido",
@@ -430,7 +430,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_granel_solido",
@@ -440,7 +440,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_granel_solido",
@@ -450,7 +450,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_granel_solido",
@@ -460,7 +460,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_granel_solido",
@@ -470,7 +470,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_granel_solido",
@@ -480,7 +480,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_granel_solido",
@@ -490,7 +490,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_granel_liquido",
@@ -500,7 +500,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_granel_liquido",
@@ -510,7 +510,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_granel_liquido",
@@ -520,7 +520,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_granel_liquido",
@@ -530,7 +530,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_granel_liquido",
@@ -540,7 +540,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_granel_liquido",
@@ -550,7 +550,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_granel_liquido",
@@ -560,7 +560,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_frigorificada_ou_aquecida",
@@ -570,7 +570,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_frigorificada_ou_aquecida",
@@ -580,7 +580,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_frigorificada_ou_aquecida",
@@ -590,7 +590,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_frigorificada_ou_aquecida",
@@ -600,7 +600,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_frigorificada_ou_aquecida",
@@ -610,7 +610,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_frigorificada_ou_aquecida",
@@ -620,7 +620,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_frigorificada_ou_aquecida",
@@ -630,7 +630,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_conteinerizada",
@@ -640,7 +640,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_conteinerizada",
@@ -650,7 +650,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_conteinerizada",
@@ -660,7 +660,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_conteinerizada",
@@ -670,7 +670,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_conteinerizada",
@@ -680,7 +680,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_conteinerizada",
@@ -690,7 +690,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_carga_geral",
@@ -700,7 +700,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_carga_geral",
@@ -710,7 +710,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_carga_geral",
@@ -720,7 +720,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_carga_geral",
@@ -730,7 +730,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_carga_geral",
@@ -740,7 +740,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_carga_geral",
@@ -750,7 +750,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "perigosa_carga_geral",
@@ -760,7 +760,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "carga_granel_pressurizada",
@@ -770,7 +770,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "carga_granel_pressurizada",
@@ -780,7 +780,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "A",
         "carga_granel_pressurizada",
@@ -790,7 +790,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "granel_solido",
@@ -800,7 +800,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "granel_solido",
@@ -810,7 +810,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "granel_solido",
@@ -820,7 +820,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "granel_solido",
@@ -830,7 +830,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "granel_solido",
@@ -840,7 +840,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "granel_liquido",
@@ -850,7 +850,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "granel_liquido",
@@ -860,7 +860,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "granel_liquido",
@@ -870,7 +870,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "granel_liquido",
@@ -880,7 +880,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "granel_liquido",
@@ -890,7 +890,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "frigorificada_ou_aquecida",
@@ -900,7 +900,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "frigorificada_ou_aquecida",
@@ -910,7 +910,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "frigorificada_ou_aquecida",
@@ -920,7 +920,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "frigorificada_ou_aquecida",
@@ -930,7 +930,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "frigorificada_ou_aquecida",
@@ -940,7 +940,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "conteinerizada",
@@ -950,7 +950,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "conteinerizada",
@@ -960,7 +960,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "conteinerizada",
@@ -970,7 +970,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "conteinerizada",
@@ -980,7 +980,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "conteinerizada",
@@ -990,7 +990,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "carga_geral",
@@ -1000,7 +1000,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "carga_geral",
@@ -1010,7 +1010,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "carga_geral",
@@ -1020,7 +1020,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "carga_geral",
@@ -1030,7 +1030,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "carga_geral",
@@ -1040,7 +1040,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "neogranel",
@@ -1050,7 +1050,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "neogranel",
@@ -1060,7 +1060,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "neogranel",
@@ -1070,7 +1070,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "neogranel",
@@ -1080,7 +1080,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "neogranel",
@@ -1090,7 +1090,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_granel_solido",
@@ -1100,7 +1100,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_granel_solido",
@@ -1110,7 +1110,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_granel_solido",
@@ -1120,7 +1120,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_granel_solido",
@@ -1130,7 +1130,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_granel_solido",
@@ -1140,7 +1140,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_granel_liquido",
@@ -1150,7 +1150,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_granel_liquido",
@@ -1160,7 +1160,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_granel_liquido",
@@ -1170,7 +1170,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_granel_liquido",
@@ -1180,7 +1180,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_granel_liquido",
@@ -1190,7 +1190,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_frigorificada_ou_aquecida",
@@ -1200,7 +1200,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_frigorificada_ou_aquecida",
@@ -1210,7 +1210,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_frigorificada_ou_aquecida",
@@ -1220,7 +1220,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_frigorificada_ou_aquecida",
@@ -1230,7 +1230,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_frigorificada_ou_aquecida",
@@ -1240,7 +1240,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_conteinerizada",
@@ -1250,7 +1250,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_conteinerizada",
@@ -1260,7 +1260,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_conteinerizada",
@@ -1270,7 +1270,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_conteinerizada",
@@ -1280,7 +1280,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_conteinerizada",
@@ -1290,7 +1290,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_carga_geral",
@@ -1300,7 +1300,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_carga_geral",
@@ -1310,7 +1310,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_carga_geral",
@@ -1320,7 +1320,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_carga_geral",
@@ -1330,7 +1330,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "perigosa_carga_geral",
@@ -1340,7 +1340,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "carga_granel_pressurizada",
@@ -1350,7 +1350,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "carga_granel_pressurizada",
@@ -1360,7 +1360,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "B",
         "carga_granel_pressurizada",
@@ -1370,7 +1370,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "granel_solido",
@@ -1380,7 +1380,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "granel_solido",
@@ -1390,7 +1390,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "granel_solido",
@@ -1400,7 +1400,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "granel_solido",
@@ -1410,7 +1410,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "granel_solido",
@@ -1420,7 +1420,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "granel_solido",
@@ -1430,7 +1430,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "granel_solido",
@@ -1440,7 +1440,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "granel_liquido",
@@ -1450,7 +1450,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "granel_liquido",
@@ -1460,7 +1460,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "granel_liquido",
@@ -1470,7 +1470,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "granel_liquido",
@@ -1480,7 +1480,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "granel_liquido",
@@ -1490,7 +1490,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "granel_liquido",
@@ -1500,7 +1500,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "granel_liquido",
@@ -1510,7 +1510,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "frigorificada_ou_aquecida",
@@ -1520,7 +1520,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "frigorificada_ou_aquecida",
@@ -1530,7 +1530,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "frigorificada_ou_aquecida",
@@ -1540,7 +1540,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "frigorificada_ou_aquecida",
@@ -1550,7 +1550,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "frigorificada_ou_aquecida",
@@ -1560,7 +1560,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "frigorificada_ou_aquecida",
@@ -1570,7 +1570,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "frigorificada_ou_aquecida",
@@ -1580,7 +1580,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "conteinerizada",
@@ -1590,7 +1590,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "conteinerizada",
@@ -1600,7 +1600,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "conteinerizada",
@@ -1610,7 +1610,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "conteinerizada",
@@ -1620,7 +1620,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "conteinerizada",
@@ -1630,7 +1630,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "conteinerizada",
@@ -1640,7 +1640,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "carga_geral",
@@ -1650,7 +1650,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "carga_geral",
@@ -1660,7 +1660,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "carga_geral",
@@ -1670,7 +1670,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "carga_geral",
@@ -1680,7 +1680,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "carga_geral",
@@ -1690,7 +1690,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "carga_geral",
@@ -1700,7 +1700,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "carga_geral",
@@ -1710,7 +1710,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "neogranel",
@@ -1720,7 +1720,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "neogranel",
@@ -1730,7 +1730,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "neogranel",
@@ -1740,7 +1740,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "neogranel",
@@ -1750,7 +1750,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "neogranel",
@@ -1760,7 +1760,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "neogranel",
@@ -1770,7 +1770,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "neogranel",
@@ -1780,7 +1780,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_granel_solido",
@@ -1790,7 +1790,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_granel_solido",
@@ -1800,7 +1800,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_granel_solido",
@@ -1810,7 +1810,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_granel_solido",
@@ -1820,7 +1820,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_granel_solido",
@@ -1830,7 +1830,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_granel_solido",
@@ -1840,7 +1840,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_granel_solido",
@@ -1850,7 +1850,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_granel_liquido",
@@ -1860,7 +1860,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_granel_liquido",
@@ -1870,7 +1870,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_granel_liquido",
@@ -1880,7 +1880,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_granel_liquido",
@@ -1890,7 +1890,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_granel_liquido",
@@ -1900,7 +1900,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_granel_liquido",
@@ -1910,7 +1910,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_granel_liquido",
@@ -1920,7 +1920,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_frigorificada_ou_aquecida",
@@ -1930,7 +1930,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_frigorificada_ou_aquecida",
@@ -1940,7 +1940,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_frigorificada_ou_aquecida",
@@ -1950,7 +1950,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_frigorificada_ou_aquecida",
@@ -1960,7 +1960,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_frigorificada_ou_aquecida",
@@ -1970,7 +1970,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_frigorificada_ou_aquecida",
@@ -1980,7 +1980,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_frigorificada_ou_aquecida",
@@ -1990,7 +1990,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_conteinerizada",
@@ -2000,7 +2000,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_conteinerizada",
@@ -2010,7 +2010,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_conteinerizada",
@@ -2020,7 +2020,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_conteinerizada",
@@ -2030,7 +2030,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_conteinerizada",
@@ -2040,7 +2040,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_conteinerizada",
@@ -2050,7 +2050,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_carga_geral",
@@ -2060,7 +2060,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_carga_geral",
@@ -2070,7 +2070,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_carga_geral",
@@ -2080,7 +2080,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_carga_geral",
@@ -2090,7 +2090,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_carga_geral",
@@ -2100,7 +2100,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_carga_geral",
@@ -2110,7 +2110,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "perigosa_carga_geral",
@@ -2120,7 +2120,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "carga_granel_pressurizada",
@@ -2130,7 +2130,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "carga_granel_pressurizada",
@@ -2140,7 +2140,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "C",
         "carga_granel_pressurizada",
@@ -2150,7 +2150,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "granel_solido",
@@ -2160,7 +2160,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "granel_solido",
@@ -2170,7 +2170,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "granel_solido",
@@ -2180,7 +2180,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "granel_solido",
@@ -2190,7 +2190,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "granel_solido",
@@ -2200,7 +2200,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "granel_liquido",
@@ -2210,7 +2210,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "granel_liquido",
@@ -2220,7 +2220,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "granel_liquido",
@@ -2230,7 +2230,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "granel_liquido",
@@ -2240,7 +2240,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "granel_liquido",
@@ -2250,7 +2250,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "frigorificada_ou_aquecida",
@@ -2260,7 +2260,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "frigorificada_ou_aquecida",
@@ -2270,7 +2270,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "frigorificada_ou_aquecida",
@@ -2280,7 +2280,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "frigorificada_ou_aquecida",
@@ -2290,7 +2290,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "frigorificada_ou_aquecida",
@@ -2300,7 +2300,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "conteinerizada",
@@ -2310,7 +2310,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "conteinerizada",
@@ -2320,7 +2320,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "conteinerizada",
@@ -2330,7 +2330,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "conteinerizada",
@@ -2340,7 +2340,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "conteinerizada",
@@ -2350,7 +2350,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "carga_geral",
@@ -2360,7 +2360,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "carga_geral",
@@ -2370,7 +2370,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "carga_geral",
@@ -2380,7 +2380,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "carga_geral",
@@ -2390,7 +2390,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "carga_geral",
@@ -2400,7 +2400,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "neogranel",
@@ -2410,7 +2410,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "neogranel",
@@ -2420,7 +2420,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "neogranel",
@@ -2430,7 +2430,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "neogranel",
@@ -2440,7 +2440,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "neogranel",
@@ -2450,7 +2450,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_granel_solido",
@@ -2460,7 +2460,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_granel_solido",
@@ -2470,7 +2470,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_granel_solido",
@@ -2480,7 +2480,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_granel_solido",
@@ -2490,7 +2490,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_granel_solido",
@@ -2500,7 +2500,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_granel_liquido",
@@ -2510,7 +2510,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_granel_liquido",
@@ -2520,7 +2520,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_granel_liquido",
@@ -2530,7 +2530,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_granel_liquido",
@@ -2540,7 +2540,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_granel_liquido",
@@ -2550,7 +2550,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_frigorificada_ou_aquecida",
@@ -2560,7 +2560,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_frigorificada_ou_aquecida",
@@ -2570,7 +2570,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_frigorificada_ou_aquecida",
@@ -2580,7 +2580,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_frigorificada_ou_aquecida",
@@ -2590,7 +2590,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_frigorificada_ou_aquecida",
@@ -2600,7 +2600,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_conteinerizada",
@@ -2610,7 +2610,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_conteinerizada",
@@ -2620,7 +2620,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_conteinerizada",
@@ -2630,7 +2630,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_conteinerizada",
@@ -2640,7 +2640,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_conteinerizada",
@@ -2650,7 +2650,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_carga_geral",
@@ -2660,7 +2660,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_carga_geral",
@@ -2670,7 +2670,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_carga_geral",
@@ -2680,7 +2680,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_carga_geral",
@@ -2690,7 +2690,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "perigosa_carga_geral",
@@ -2700,7 +2700,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "carga_granel_pressurizada",
@@ -2710,7 +2710,7 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "carga_granel_pressurizada",
@@ -2720,13 +2720,2733 @@ defmodule BrasilInterface.Data.FreightFreight do
       ],
       [
         "2026-09-30",
-        "2027-01-20",
+        "2027-01-06",
         "Portaria SUROC nº 22/2026",
         "D",
         "carga_granel_pressurizada",
         "9",
         "6.8223",
         "263.35"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "granel_solido",
+        "2",
+        "4.0624",
+        "466.26"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "granel_solido",
+        "3",
+        "5.1968",
+        "559.03"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "granel_solido",
+        "4",
+        "5.8812",
+        "604.34"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "granel_solido",
+        "5",
+        "6.7783",
+        "673.01"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "granel_solido",
+        "6",
+        "7.4721",
+        "688.37"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "granel_solido",
+        "7",
+        "8.1479",
+        "830.43"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "granel_solido",
+        "9",
+        "9.3333",
+        "920.09"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "granel_liquido",
+        "2",
+        "4.1373",
+        "477.78"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "granel_liquido",
+        "3",
+        "5.2936",
+        "576.58"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "granel_liquido",
+        "4",
+        "6.0374",
+        "629.16"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "granel_liquido",
+        "5",
+        "6.9482",
+        "701.60"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "granel_liquido",
+        "6",
+        "7.6474",
+        "718.45"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "granel_liquido",
+        "7",
+        "8.2880",
+        "850.83"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "granel_liquido",
+        "9",
+        "9.4944",
+        "946.26"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "frigorificada_ou_aquecida",
+        "2",
+        "4.7657",
+        "526.46"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "frigorificada_ou_aquecida",
+        "3",
+        "6.0876",
+        "630.94"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "frigorificada_ou_aquecida",
+        "4",
+        "6.9465",
+        "695.08"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "frigorificada_ou_aquecida",
+        "5",
+        "7.9604",
+        "767.31"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "frigorificada_ou_aquecida",
+        "6",
+        "8.7692",
+        "781.85"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "frigorificada_ou_aquecida",
+        "7",
+        "9.7030",
+        "994.85"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "frigorificada_ou_aquecida",
+        "9",
+        "11.0169",
+        "1080.19"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "conteinerizada",
+        "3",
+        "5.1692",
+        "551.45"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "conteinerizada",
+        "4",
+        "5.8082",
+        "584.25"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "conteinerizada",
+        "5",
+        "6.7137",
+        "655.25"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "conteinerizada",
+        "6",
+        "7.4059",
+        "670.15"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "conteinerizada",
+        "7",
+        "8.1455",
+        "829.77"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "conteinerizada",
+        "9",
+        "9.2492",
+        "896.95"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "carga_geral",
+        "2",
+        "4.0302",
+        "457.40"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "carga_geral",
+        "3",
+        "5.1586",
+        "548.52"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "carga_geral",
+        "4",
+        "5.8513",
+        "596.10"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "carga_geral",
+        "5",
+        "6.7515",
+        "665.65"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "carga_geral",
+        "6",
+        "7.4424",
+        "680.19"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "carga_geral",
+        "7",
+        "8.1896",
+        "841.89"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "carga_geral",
+        "9",
+        "9.3128",
+        "914.43"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "neogranel",
+        "2",
+        "3.6455",
+        "457.40"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "neogranel",
+        "3",
+        "5.1570",
+        "548.10"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "neogranel",
+        "4",
+        "5.8788",
+        "603.68"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "neogranel",
+        "5",
+        "6.7515",
+        "665.65"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "neogranel",
+        "6",
+        "7.4424",
+        "680.19"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "neogranel",
+        "7",
+        "8.1896",
+        "841.89"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "neogranel",
+        "9",
+        "9.3128",
+        "914.43"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_granel_solido",
+        "2",
+        "4.8419",
+        "616.28"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_granel_solido",
+        "3",
+        "5.9863",
+        "711.81"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_granel_solido",
+        "4",
+        "6.7080",
+        "762.29"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_granel_solido",
+        "5",
+        "7.6050",
+        "830.96"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_granel_solido",
+        "6",
+        "8.2989",
+        "846.32"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_granel_solido",
+        "7",
+        "8.9931",
+        "993.46"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_granel_solido",
+        "9",
+        "10.1866",
+        "1085.34"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_granel_liquido",
+        "2",
+        "4.9295",
+        "640.37"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_granel_liquido",
+        "3",
+        "6.0958",
+        "741.92"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_granel_liquido",
+        "4",
+        "6.8439",
+        "799.67"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_granel_liquido",
+        "5",
+        "7.7547",
+        "872.11"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_granel_liquido",
+        "6",
+        "8.4539",
+        "888.96"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_granel_liquido",
+        "7",
+        "9.1130",
+        "1026.42"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_granel_liquido",
+        "9",
+        "10.3275",
+        "1124.07"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_frigorificada_ou_aquecida",
+        "2",
+        "5.3813",
+        "638.64"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_frigorificada_ou_aquecida",
+        "3",
+        "6.7162",
+        "746.70"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_frigorificada_ou_aquecida",
+        "4",
+        "7.5917",
+        "817.56"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_frigorificada_ou_aquecida",
+        "5",
+        "8.6055",
+        "889.79"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_frigorificada_ou_aquecida",
+        "6",
+        "9.4144",
+        "904.33"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_frigorificada_ou_aquecida",
+        "7",
+        "10.3721",
+        "1123.94"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_frigorificada_ou_aquecida",
+        "9",
+        "11.6966",
+        "1212.16"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_conteinerizada",
+        "3",
+        "5.5583",
+        "653.39"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_conteinerizada",
+        "4",
+        "6.2345",
+        "691.35"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_conteinerizada",
+        "5",
+        "7.1400",
+        "762.36"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_conteinerizada",
+        "6",
+        "7.8322",
+        "777.26"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_conteinerizada",
+        "7",
+        "8.5903",
+        "941.96"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_conteinerizada",
+        "9",
+        "9.7021",
+        "1011.35"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_carga_geral",
+        "2",
+        "4.4093",
+        "556.58"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_carga_geral",
+        "3",
+        "5.5477",
+        "650.46"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_carga_geral",
+        "4",
+        "6.2776",
+        "703.21"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_carga_geral",
+        "5",
+        "7.1778",
+        "772.75"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_carga_geral",
+        "6",
+        "7.8687",
+        "787.30"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_carga_geral",
+        "7",
+        "8.6343",
+        "954.07"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "perigosa_carga_geral",
+        "9",
+        "9.7656",
+        "1028.83"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "carga_granel_pressurizada",
+        "5",
+        "7.1205",
+        "767.13"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "carga_granel_pressurizada",
+        "6",
+        "7.8579",
+        "794.47"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "A",
+        "carga_granel_pressurizada",
+        "9",
+        "9.8611",
+        "1065.21"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "granel_solido",
+        "4",
+        "5.2801",
+        "539.97"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "granel_solido",
+        "5",
+        "6.0040",
+        "601.93"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "granel_solido",
+        "6",
+        "6.6848",
+        "616.48"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "granel_solido",
+        "7",
+        "7.1219",
+        "729.17"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "granel_solido",
+        "9",
+        "7.9223",
+        "782.73"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "granel_liquido",
+        "4",
+        "5.3460",
+        "539.97"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "granel_liquido",
+        "5",
+        "6.0700",
+        "601.93"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "granel_liquido",
+        "6",
+        "6.7507",
+        "616.48"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "granel_liquido",
+        "7",
+        "7.1878",
+        "729.17"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "granel_liquido",
+        "9",
+        "7.9883",
+        "782.73"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "frigorificada_ou_aquecida",
+        "4",
+        "6.2018",
+        "591.23"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "frigorificada_ou_aquecida",
+        "5",
+        "7.0296",
+        "653.19"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "frigorificada_ou_aquecida",
+        "6",
+        "7.8284",
+        "667.74"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "frigorificada_ou_aquecida",
+        "7",
+        "8.2840",
+        "785.50"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "frigorificada_ou_aquecida",
+        "9",
+        "9.2367",
+        "841.29"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "conteinerizada",
+        "4",
+        "5.2801",
+        "539.97"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "conteinerizada",
+        "5",
+        "6.0040",
+        "601.93"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "conteinerizada",
+        "6",
+        "6.6848",
+        "616.48"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "conteinerizada",
+        "7",
+        "7.1219",
+        "729.17"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "conteinerizada",
+        "9",
+        "7.9223",
+        "782.73"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "carga_geral",
+        "4",
+        "5.2801",
+        "539.97"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "carga_geral",
+        "5",
+        "6.0040",
+        "601.93"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "carga_geral",
+        "6",
+        "6.6848",
+        "616.48"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "carga_geral",
+        "7",
+        "7.1219",
+        "729.17"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "carga_geral",
+        "9",
+        "7.9223",
+        "782.73"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "neogranel",
+        "4",
+        "5.2801",
+        "539.97"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "neogranel",
+        "5",
+        "6.0040",
+        "601.93"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "neogranel",
+        "6",
+        "6.6848",
+        "616.48"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "neogranel",
+        "7",
+        "7.1219",
+        "729.17"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "neogranel",
+        "9",
+        "7.9223",
+        "782.73"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_granel_solido",
+        "4",
+        "6.1068",
+        "697.92"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_granel_solido",
+        "5",
+        "6.8308",
+        "759.89"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_granel_solido",
+        "6",
+        "7.5116",
+        "774.43"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_granel_solido",
+        "7",
+        "7.9671",
+        "892.20"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_granel_solido",
+        "9",
+        "8.7756",
+        "947.98"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_granel_liquido",
+        "4",
+        "6.1525",
+        "710.48"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_granel_liquido",
+        "5",
+        "6.8765",
+        "772.44"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_granel_liquido",
+        "6",
+        "7.5572",
+        "786.99"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_granel_liquido",
+        "7",
+        "8.0128",
+        "904.75"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_granel_liquido",
+        "9",
+        "8.8213",
+        "960.54"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_frigorificada_ou_aquecida",
+        "4",
+        "6.8469",
+        "713.71"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_frigorificada_ou_aquecida",
+        "5",
+        "7.6748",
+        "775.68"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_frigorificada_ou_aquecida",
+        "6",
+        "8.4735",
+        "790.22"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_frigorificada_ou_aquecida",
+        "7",
+        "8.9531",
+        "914.59"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_frigorificada_ou_aquecida",
+        "9",
+        "9.9163",
+        "973.26"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_conteinerizada",
+        "4",
+        "5.7064",
+        "647.07"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_conteinerizada",
+        "5",
+        "6.4303",
+        "709.04"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_conteinerizada",
+        "6",
+        "7.1111",
+        "723.58"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_conteinerizada",
+        "7",
+        "7.5667",
+        "841.35"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_conteinerizada",
+        "9",
+        "8.3752",
+        "897.13"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_carga_geral",
+        "4",
+        "5.7064",
+        "647.07"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_carga_geral",
+        "5",
+        "6.4303",
+        "709.04"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_carga_geral",
+        "6",
+        "7.1111",
+        "723.58"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_carga_geral",
+        "7",
+        "7.5667",
+        "841.35"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "perigosa_carga_geral",
+        "9",
+        "8.3752",
+        "897.13"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "carga_granel_pressurizada",
+        "5",
+        "6.0040",
+        "601.93"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "carga_granel_pressurizada",
+        "6",
+        "6.6848",
+        "616.48"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "B",
+        "carga_granel_pressurizada",
+        "9",
+        "7.9223",
+        "782.73"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "granel_solido",
+        "2",
+        "3.4368",
+        "176.53"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "granel_solido",
+        "3",
+        "4.3790",
+        "200.48"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "granel_solido",
+        "4",
+        "5.0028",
+        "217.67"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "granel_solido",
+        "5",
+        "5.7399",
+        "232.47"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "granel_solido",
+        "6",
+        "6.3979",
+        "235.78"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "granel_solido",
+        "7",
+        "6.7868",
+        "273.69"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "granel_solido",
+        "9",
+        "7.7827",
+        "296.19"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "granel_liquido",
+        "2",
+        "3.4849",
+        "179.01"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "granel_liquido",
+        "3",
+        "4.4349",
+        "204.26"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "granel_liquido",
+        "4",
+        "5.1012",
+        "223.02"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "granel_liquido",
+        "5",
+        "5.8431",
+        "238.63"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "granel_liquido",
+        "6",
+        "6.5031",
+        "242.26"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "granel_liquido",
+        "7",
+        "6.8794",
+        "278.08"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "granel_liquido",
+        "9",
+        "7.8828",
+        "301.83"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "frigorificada_ou_aquecida",
+        "2",
+        "4.1130",
+        "208.18"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "frigorificada_ou_aquecida",
+        "3",
+        "5.2226",
+        "235.84"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "frigorificada_ou_aquecida",
+        "4",
+        "5.9906",
+        "259.32"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "frigorificada_ou_aquecida",
+        "5",
+        "6.8361",
+        "274.88"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "frigorificada_ou_aquecida",
+        "6",
+        "7.6111",
+        "278.01"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "frigorificada_ou_aquecida",
+        "7",
+        "8.1059",
+        "333.39"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "frigorificada_ou_aquecida",
+        "9",
+        "9.2461",
+        "355.92"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "conteinerizada",
+        "3",
+        "4.3691",
+        "198.85"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "conteinerizada",
+        "4",
+        "4.9766",
+        "213.34"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "conteinerizada",
+        "5",
+        "5.7167",
+        "228.64"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "conteinerizada",
+        "6",
+        "6.3741",
+        "231.85"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "conteinerizada",
+        "7",
+        "6.7860",
+        "273.54"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "conteinerizada",
+        "9",
+        "7.7525",
+        "291.21"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "carga_geral",
+        "2",
+        "3.4253",
+        "174.62"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "carga_geral",
+        "3",
+        "4.3653",
+        "198.22"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "carga_geral",
+        "4",
+        "4.9921",
+        "215.90"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "carga_geral",
+        "5",
+        "5.7302",
+        "230.88"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "carga_geral",
+        "6",
+        "6.3872",
+        "234.02"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "carga_geral",
+        "7",
+        "6.8018",
+        "276.15"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "carga_geral",
+        "9",
+        "7.7753",
+        "294.97"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "neogranel",
+        "2",
+        "3.0405",
+        "174.62"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "neogranel",
+        "3",
+        "4.3647",
+        "198.13"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "neogranel",
+        "4",
+        "5.0020",
+        "217.53"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "neogranel",
+        "5",
+        "5.7302",
+        "230.88"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "neogranel",
+        "6",
+        "6.3872",
+        "234.02"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "neogranel",
+        "7",
+        "6.8018",
+        "276.15"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "neogranel",
+        "9",
+        "7.7753",
+        "294.97"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_granel_solido",
+        "2",
+        "3.9799",
+        "227.53"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_granel_solido",
+        "3",
+        "4.9329",
+        "253.27"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_granel_solido",
+        "4",
+        "5.5954",
+        "273.80"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_granel_solido",
+        "5",
+        "6.3324",
+        "288.59"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_granel_solido",
+        "6",
+        "6.9905",
+        "291.90"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_granel_solido",
+        "7",
+        "7.3993",
+        "333.09"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_granel_solido",
+        "9",
+        "8.4038",
+        "357.03"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_granel_liquido",
+        "2",
+        "4.0114",
+        "232.72"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_granel_liquido",
+        "3",
+        "4.9722",
+        "259.75"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_granel_liquido",
+        "4",
+        "5.6442",
+        "281.85"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_granel_liquido",
+        "5",
+        "6.3861",
+        "297.46"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_granel_liquido",
+        "6",
+        "7.0461",
+        "301.09"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_granel_liquido",
+        "7",
+        "7.4423",
+        "340.20"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_granel_liquido",
+        "9",
+        "8.4544",
+        "365.38"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_frigorificada_ou_aquecida",
+        "2",
+        "4.6142",
+        "256.62"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_frigorificada_ou_aquecida",
+        "3",
+        "5.7380",
+        "286.60"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_frigorificada_ou_aquecida",
+        "4",
+        "6.5243",
+        "314.43"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_frigorificada_ou_aquecida",
+        "5",
+        "7.3698",
+        "329.99"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_frigorificada_ou_aquecida",
+        "6",
+        "8.1448",
+        "333.12"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_frigorificada_ou_aquecida",
+        "7",
+        "8.6655",
+        "392.77"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_frigorificada_ou_aquecida",
+        "9",
+        "9.8170",
+        "417.17"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_conteinerizada",
+        "3",
+        "4.6410",
+        "240.68"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_conteinerizada",
+        "4",
+        "5.2872",
+        "258.51"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_conteinerizada",
+        "5",
+        "6.0273",
+        "273.81"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_conteinerizada",
+        "6",
+        "6.6847",
+        "277.02"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_conteinerizada",
+        "7",
+        "7.1165",
+        "322.00"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_conteinerizada",
+        "9",
+        "8.0916",
+        "341.09"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_carga_geral",
+        "2",
+        "3.6864",
+        "214.66"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_carga_geral",
+        "3",
+        "4.6372",
+        "240.04"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_carga_geral",
+        "4",
+        "5.3027",
+        "261.07"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_carga_geral",
+        "5",
+        "6.0408",
+        "276.05"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_carga_geral",
+        "6",
+        "6.6978",
+        "279.19"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_carga_geral",
+        "7",
+        "7.1323",
+        "324.61"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "perigosa_carga_geral",
+        "9",
+        "8.1145",
+        "344.86"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "carga_granel_pressurizada",
+        "5",
+        "5.8628",
+        "252.75"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "carga_granel_pressurizada",
+        "6",
+        "6.5365",
+        "258.64"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "C",
+        "carga_granel_pressurizada",
+        "9",
+        "7.9722",
+        "327.46"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "granel_solido",
+        "4",
+        "4.5517",
+        "203.80"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "granel_solido",
+        "5",
+        "5.1313",
+        "217.15"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "granel_solido",
+        "6",
+        "5.7781",
+        "220.29"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "granel_solido",
+        "7",
+        "5.9968",
+        "251.86"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "granel_solido",
+        "9",
+        "6.6918",
+        "266.59"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "granel_liquido",
+        "4",
+        "4.6177",
+        "203.80"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "granel_liquido",
+        "5",
+        "5.1972",
+        "217.15"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "granel_liquido",
+        "6",
+        "5.8441",
+        "220.29"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "granel_liquido",
+        "7",
+        "6.0628",
+        "251.86"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "granel_liquido",
+        "9",
+        "6.7577",
+        "266.59"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "frigorificada_ou_aquecida",
+        "4",
+        "5.4879",
+        "236.94"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "frigorificada_ou_aquecida",
+        "5",
+        "6.1713",
+        "250.29"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "frigorificada_ou_aquecida",
+        "6",
+        "6.9362",
+        "253.42"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "frigorificada_ou_aquecida",
+        "7",
+        "7.1748",
+        "288.28"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "frigorificada_ou_aquecida",
+        "9",
+        "8.0226",
+        "304.45"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "conteinerizada",
+        "4",
+        "4.5517",
+        "203.80"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "conteinerizada",
+        "5",
+        "5.1313",
+        "217.15"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "conteinerizada",
+        "6",
+        "5.7781",
+        "220.29"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "conteinerizada",
+        "7",
+        "5.9968",
+        "251.86"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "conteinerizada",
+        "9",
+        "6.6918",
+        "266.59"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "carga_geral",
+        "4",
+        "4.5517",
+        "203.80"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "carga_geral",
+        "5",
+        "5.1313",
+        "217.15"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "carga_geral",
+        "6",
+        "5.7781",
+        "220.29"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "carga_geral",
+        "7",
+        "5.9968",
+        "251.86"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "carga_geral",
+        "9",
+        "6.6918",
+        "266.59"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "neogranel",
+        "4",
+        "4.5517",
+        "203.80"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "neogranel",
+        "5",
+        "5.1313",
+        "217.15"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "neogranel",
+        "6",
+        "5.7781",
+        "220.29"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "neogranel",
+        "7",
+        "5.9968",
+        "251.86"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "neogranel",
+        "9",
+        "6.6918",
+        "266.59"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_granel_solido",
+        "4",
+        "5.1443",
+        "259.93"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_granel_solido",
+        "5",
+        "5.7238",
+        "273.28"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_granel_solido",
+        "6",
+        "6.3707",
+        "276.41"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_granel_solido",
+        "7",
+        "6.6093",
+        "311.27"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_granel_solido",
+        "9",
+        "7.3129",
+        "327.44"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_granel_liquido",
+        "4",
+        "5.1607",
+        "262.63"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_granel_liquido",
+        "5",
+        "5.7402",
+        "275.99"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_granel_liquido",
+        "6",
+        "6.3871",
+        "279.12"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_granel_liquido",
+        "7",
+        "6.6257",
+        "313.98"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_granel_liquido",
+        "9",
+        "7.3293",
+        "330.14"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_frigorificada_ou_aquecida",
+        "4",
+        "6.0216",
+        "292.05"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_frigorificada_ou_aquecida",
+        "5",
+        "6.7050",
+        "305.40"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_frigorificada_ou_aquecida",
+        "6",
+        "7.4699",
+        "308.53"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_frigorificada_ou_aquecida",
+        "7",
+        "7.7344",
+        "347.66"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_frigorificada_ou_aquecida",
+        "9",
+        "8.5935",
+        "365.69"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_conteinerizada",
+        "4",
+        "4.8623",
+        "248.97"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_conteinerizada",
+        "5",
+        "5.4419",
+        "262.32"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_conteinerizada",
+        "6",
+        "6.0887",
+        "265.46"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_conteinerizada",
+        "7",
+        "6.3273",
+        "300.32"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_conteinerizada",
+        "9",
+        "7.0310",
+        "316.48"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_carga_geral",
+        "4",
+        "4.8623",
+        "248.97"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_carga_geral",
+        "5",
+        "5.4419",
+        "262.32"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_carga_geral",
+        "6",
+        "6.0887",
+        "265.46"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_carga_geral",
+        "7",
+        "6.3273",
+        "300.32"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "perigosa_carga_geral",
+        "9",
+        "7.0310",
+        "316.48"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "carga_granel_pressurizada",
+        "5",
+        "5.1313",
+        "217.15"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "carga_granel_pressurizada",
+        "6",
+        "5.7781",
+        "220.29"
+      ],
+      [
+        "2027-01-07",
+        "2027-07-20",
+        "Resolução ANTT nº 6.097/2026",
+        "D",
+        "carga_granel_pressurizada",
+        "9",
+        "6.6918",
+        "266.59"
       ]
     ]
   end
