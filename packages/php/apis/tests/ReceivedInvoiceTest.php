@@ -232,6 +232,15 @@ final class ReceivedInvoiceTest extends TestCase
         ReceivedInvoiceCases::assertError(['kind' => 'invalid_argument', 'rule' => 'receivedInvoice.R2', 'field' => 'certificatePem'], $error);
     }
 
+    /** An empty password is still one (receivedInvoice.R2). */
+    public function testRefusesAKeyWithAnEmptyPassword(): void
+    {
+        $locked = InventedCertificates::encrypted(ReceivedInvoiceCases::pem('companyKey'), '');
+        self::assertStringContainsString('ENCRYPTED', $locked);
+        $error = ReceivedInvoiceCases::failure(static fn() => ReceivedInvoiceCases::call(['request' => ['privateKeyPem' => $locked]], self::$server->baseUrl));
+        ReceivedInvoiceCases::assertError(['kind' => 'invalid_argument', 'rule' => 'receivedInvoice.R2', 'field' => 'privateKeyPem'], $error);
+    }
+
     // ---- the wire
 
     /** Nothing is retried (receivedInvoice.R4). */

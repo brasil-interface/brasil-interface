@@ -13,7 +13,7 @@ The function is in the `apis` package, in all ten languages: in C# it works only
 
 <WrittenExamples domain="receivedInvoice.getByKey" />
 
-`key` is the 44-character access key of an NF-e (model 55). The other fields, the certificate and the errors are the ones of [`receivedInvoice.listSince`](/en/functions/receivedinvoice/listsince/).
+`key` is the 44-character access key of an NF-e (model 55). The other fields, the certificate and the errors are the ones of [`receivedInvoice.listSince`](/en/functions/receivedinvoice/listsince/). A `key` that is malformed, or that SEFAZ refuses, is `invalid_input`.
 
 The service allows 20 calls an hour of `getByNsu` and `getByKey`. It does not say if they share them, so count them together.
 

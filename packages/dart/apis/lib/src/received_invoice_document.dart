@@ -208,9 +208,10 @@ Uint8List? _inflated(Uint8List zipped) {
   if (zipped.length < 2 || zipped[0] != 0x1f || zipped[1] != 0x8b) return null;
   final out = _Limited(_maxDocument + _mark.length);
   try {
+    // In one piece: after an empty member, a second one would replace the bytes
+    // that the decoder has not read yet.
     gzip.decoder.startChunkedConversion(out)
-      ..add(zipped)
-      ..add(_markZipped)
+      ..add([...zipped, ..._markZipped])
       ..close();
   } on FormatException {
     return null;

@@ -18,10 +18,14 @@ void requireCertificates(String fn, String field, String rule, String pem) {
   }
 }
 
+final _encrypted = RegExp('-----BEGIN ENCRYPTED|Proc-Type: *4, *ENCRYPTED');
+
 /// Throws `invalid_argument` unless [pem] has a key that is not encrypted
 /// (receivedInvoice.R2).
 void requireKey(String fn, String pem) {
-  if (!_hasWholeBlocks(pem) ||
+  // The reader opens a key whose password is empty.
+  if (_encrypted.hasMatch(pem) ||
+      !_hasWholeBlocks(pem) ||
       !_loads((tls) => tls.usePrivateKeyBytes(_bytesOf(pem)))) {
     throw badArgument(
       fn,

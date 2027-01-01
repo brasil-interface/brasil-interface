@@ -44,7 +44,8 @@ final class ClientCertificate
         $block = self::blocksOf($pem, 'PRIVATE KEY')[0] ?? '';
 
         // It gets a block and never the text of the caller: OpenSSL in PHP opens a text such as `file:///etc/key.pem`.
-        return @\openssl_pkey_get_private($block) === false
+        // It also opens a key whose password is empty.
+        return \str_contains($block, 'ENCRYPTED') || @\openssl_pkey_get_private($block) === false
             ? throw BrasilInterfaceApiException::badArgument($fn, 'privateKeyPem', self::RULE, 'privateKeyPem must be a key in PEM, not encrypted')
             : $block;
     }

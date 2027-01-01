@@ -105,7 +105,7 @@ sealed class TestKey {
   }
 
   /// PKCS 8 with a password: PBES2 with PBKDF2 and AES-256-CBC (RFC 8018).
-  String get encryptedPem {
+  String encryptedPem(String password) {
     final salt = randomBytes(16);
     final iv = randomBytes(16);
     final derivator = PBKDF2KeyDerivator(HMac(SHA256Digest(), 64))
@@ -116,7 +116,7 @@ sealed class TestKey {
             true,
             PaddedBlockCipherParameters<CipherParameters?, CipherParameters?>(
               ParametersWithIV(
-                KeyParameter(derivator.process(utf8.encode('invented'))),
+                KeyParameter(derivator.process(utf8.encode(password))),
                 iv,
               ),
               null,
@@ -407,7 +407,7 @@ final class Authority {
       '2a8648ce3d030109',
     ),
     'strangerKey': stranger.key.pem,
-    'companyKeyEncrypted': client.key.encryptedPem,
+    'companyKeyEncrypted': client.key.encryptedPem('invented'),
     'rsaKey': RsaKey(2048).pem,
     'brokenMiddle': middle.pem.replaceFirstMapped(
       RegExp('(BEGIN CERTIFICATE-----\n).{20}'),

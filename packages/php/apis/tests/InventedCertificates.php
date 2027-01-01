@@ -59,14 +59,14 @@ final class InventedCertificates
         }
     }
 
-    /** The key with a password. */
-    public static function encrypted(string $keyPem): string
+    /** The key with a password, which may be empty. */
+    public static function encrypted(string $keyPem, string $password = 'invented'): string
     {
         $config = (string) tempnam(sys_get_temp_dir(), 'bi-cnf');
         file_put_contents($config, sprintf(self::CONFIG, '127.0.0.1'));
         $key = openssl_pkey_get_private($keyPem);
         try {
-            return $key === false ? throw new \RuntimeException('no key') : self::keyPem($key, $config, 'invented');
+            return $key === false ? throw new \RuntimeException('no key') : self::keyPem($key, $config, $password);
         } finally {
             unlink($config);
         }
