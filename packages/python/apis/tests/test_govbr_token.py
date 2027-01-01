@@ -1,6 +1,7 @@
 # Copyright 2023-2026 Pietro Bondioli
 """The gov.br ID token and its keys: every check of govbr.R6 refuses."""
 
+import hashlib
 import hmac
 import json
 import time
@@ -172,6 +173,16 @@ def test_refuses_a_key_of_2047_bits(fake: Fake, monkeypatch: pytest.MonkeyPatch)
 
     monkeypatch.setattr("brasil_interface_apis.govbr.send_secret", ask)
     assert refused(lambda: fake.exchange({"issuer": WEAK_ISSUER})) == ["upstream", "govbr.R6", None]
+
+
+def test_refuses_a_key_with_the_exponent_1(fake: Fake) -> None:
+    """With the exponent 1, the padded hash is its own signature (govbr.R6)."""
+    text = signed(fake.claims()).rpartition(".")[0]
+    prefix = bytes.fromhex("003031300d060960864801650304020105000420")
+    padded = b"\0\x01" + b"\xff" * 202 + prefix + hashlib.sha256(text.encode()).digest()
+    fake.serve(f"{text}.{b64(padded)}")
+    fake.serve_keys(jwk_of(KEY, e="AQ"))
+    assert refused(fake.exchange) == ["upstream", "govbr.R6", None]
 
 
 def test_refuses_a_key_list_of_the_wrong_shape(fake: Fake) -> None:
