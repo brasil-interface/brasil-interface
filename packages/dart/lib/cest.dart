@@ -72,7 +72,7 @@ String format(String value) =>
 /// The 7-digit canonical form of [value] (R8). Checks the shape only (C-SIG-2).
 String parse(String value) => canonicalOrThrow('cest.parse', value, _shape);
 
-/// Whether [value] is an item in force in the table of 22/12/2026 (R1 to R5).
+/// Whether [value] is an item in force in the table of 01/01/2027 (R1 to R5).
 bool isValid(String value) => get(value) != null;
 
 /// The record of [value], or null when it is not an item in force (R4, R5,

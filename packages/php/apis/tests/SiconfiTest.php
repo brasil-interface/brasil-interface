@@ -36,7 +36,7 @@ final class SiconfiTest extends TestCase
         $this->expectRule(ApiErrorKind::InvalidArgument, 'siconfi.R7', static fn() => Siconfi::getRreo(new RreoQuery(2024, 1, 35, annex: '   ')));
         $this->expectRule(ApiErrorKind::InvalidArgument, 'siconfi.R5', static fn() => Siconfi::getRgf(new RgfQuery(0, 1, 35, 'E')));
         $this->expectRule(ApiErrorKind::InvalidArgument, 'siconfi.R5', static fn() => Siconfi::getRgf(new RgfQuery(2024, 1, 35, str_repeat('E', 257))));
-        $this->expectRule(ApiErrorKind::InvalidInput, 'siconfi.R5', static fn() => Siconfi::getRgf(new RgfQuery(2024, 1, 35, "E\xED\xA0\x80")));
+        $this->expectRule(ApiErrorKind::InvalidArgument, 'siconfi.R5', static fn() => Siconfi::getRgf(new RgfQuery(2024, 1, 35, "E\xED\xA0\x80")));
         $this->expectRule(ApiErrorKind::InvalidArgument, 'siconfi.R5', static fn() => Siconfi::getRgf(new RgfQuery(2024, 1, 35, 'EE')));
         $this->expectRule(ApiErrorKind::InvalidArgument, 'siconfi.R5', static fn() => Siconfi::getRgf(new RgfQuery(2024, 3, 35, 'E', periodicity: Periodicity::Semestral)));
         $this->expectRule(ApiErrorKind::InvalidArgument, 'siconfi.R6', static fn() => Siconfi::getDca(new DcaQuery(0, 35)));

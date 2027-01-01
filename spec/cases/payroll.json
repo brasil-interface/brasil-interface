@@ -836,6 +836,35 @@
    }
   },
   {
+   "id": "payroll.calculateIrpf.0024",
+   "fn": "payroll.calculateIrpf",
+   "args": [
+    {
+     "grossSalary": "5000.00",
+     "month": "2026-06",
+     "inss": "607.20"
+    }
+   ],
+   "expect": {
+    "returns": {
+     "tax": "0.00",
+     "taxBeforeReduction": "312.89",
+     "reduction": "312.89",
+     "taxableBase": "4392.80",
+     "deductionUsed": "607.20",
+     "usedSimplified": false,
+     "act": "Lei nº 15.191/2025; Lei nº 15.270/2025"
+    }
+   },
+   "rules": [
+    "payroll.R5"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "payroll.R5"
+   }
+  },
+  {
    "id": "payroll.calculateSalary.0001",
    "fn": "payroll.calculateSalary",
    "args": [

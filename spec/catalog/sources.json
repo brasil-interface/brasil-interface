@@ -187,7 +187,7 @@
    "tier": 1,
    "status": "read",
    "url": "https://www.confaz.fazenda.gov.br/legislacao/convenios/2026/CV166_26",
-   "note": "Substitui o Anexo XIV de 142/2018 a partir de 01.01.2027. Lido em 22/12/2026 para as alterações com efeito futuro."
+   "note": "Substitui o Anexo XIV de 142/2018 a partir de 01.01.2027. Lido em 22/12/2026 e relido em 01/01/2027, sem mudança."
   },
   {
    "id": "correios-busca-cep",
@@ -1914,6 +1914,15 @@
    "status": "read",
    "url": "https://legis.senado.leg.br/norma/584362/publicacao/15760822",
    "note": "Official text fetched from Senado; art. 1º (30 days + 3 days/year up to 90 days) verified."
+  },
+  {
+   "id": "lei-810-1949",
+   "title": "Lei nº 810/1949 — Define o ano civil",
+   "issuer": "Câmara dos Deputados",
+   "tier": 1,
+   "status": "read",
+   "url": "https://www2.camara.leg.br/legin/fed/lei/1940-1949/lei-810-6-setembro-1949-364059-publicacaooriginal-1-pl.html",
+   "note": "Official text fetched from Câmara; arts. 1º to 3º (year, month and a due month without the start day) verified."
   },
   {
    "id": "lei-4090-1962",

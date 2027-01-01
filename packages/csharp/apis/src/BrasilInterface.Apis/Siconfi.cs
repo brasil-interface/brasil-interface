@@ -244,7 +244,7 @@ public static class Siconfi
 
         if (value is null || !Text.WellFormed(value))
         {
-            throw BrasilInterfaceApiException.BadInput(FnRgf, "power", "siconfi.R5", "power is not valid text");
+            throw BrasilInterfaceApiException.BadArgument(FnRgf, "power", "siconfi.R5", "power is not valid text");
         }
 
         string text = Text.Trimmed(value).ToUpperInvariant();

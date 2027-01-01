@@ -39,7 +39,7 @@ public final class Sped {
    * or blank input (sped.R1).
    */
   public static SpedCheckResult checkStructure(@Nullable String value) {
-    if (value == null || value.isBlank()) {
+    if (value == null || Normalise.trim(value).isEmpty()) {
       throw new BrasilInterfaceException(
           ErrorKind.INVALID_INPUT, FN, "sped.R1", "SPED content must be a non-empty string");
     }

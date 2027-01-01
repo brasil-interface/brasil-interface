@@ -338,18 +338,18 @@ defmodule BrasilInterface.Termination do
   end
 
   defp count_avos_vacation(adm, term, eff_end) do
-    years_term = completed_years(adm, term)
-    years_eff = completed_years(adm, eff_end)
-    anniv = add_years_clamped(adm, years_eff)
-    raw_months = (eff_end.year - anniv.year) * 12 + (eff_end.month - anniv.month)
-    months = if eff_end.day < anniv.day, do: raw_months - 1, else: raw_months
-    total_months = anniv.month - 1 + months
-    ny = anniv.year + div(total_months, 12)
+    raw_months = (eff_end.year - adm.year) * 12 + eff_end.month - adm.month
+    months = if eff_end.day < adm.day, do: raw_months - 1, else: raw_months
+    total_months = adm.month - 1 + months
+    ny = adm.year + div(total_months, 12)
     nm = rem(total_months, 12) + 1
-    nd = min(anniv.day, days_in_month(ny, nm))
-    rem_days = Date.diff(eff_end, Date.new!(ny, nm, nd)) + 1
-    frac = if rem_days >= 15, do: 1, else: 0
-    (years_eff - years_term) * 12 + months + frac
+
+    # A month of service starts on the day of the admission, or on the 1st of the next month when
+    # its month lacks that day (termination.R6).
+    first = Date.new!(ny, nm, 1)
+    start = Date.add(first, min(adm.day - 1, days_in_month(ny, nm)))
+    frac = if Date.diff(eff_end, start) + 1 >= 15, do: 1, else: 0
+    months + frac - completed_years(adm, term) * 12
   end
 
   defp end_of_month(year, month) do
@@ -362,12 +362,6 @@ defmodule BrasilInterface.Termination do
     raw = end_date.year - adm.year
     years = if {end_date.month, end_date.day} < {adm.month, adm.day}, do: raw - 1, else: raw
     max(years, 0)
-  end
-
-  defp add_years_clamped(date, years) do
-    year = date.year + years
-    day = min(date.day, days_in_month(year, date.month))
-    Date.new!(year, date.month, day)
   end
 
   defp days_in_month(year, month) do

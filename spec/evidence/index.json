@@ -318,11 +318,11 @@
   {
    "id": "conv-icms-142-2018",
    "status": "present",
-   "fetched": "2026-12-22",
+   "fetched": "2027-01-01",
    "parts": [
     {
      "url": "https://www.confaz.fazenda.gov.br/legislacao/convenios/2018/CV142_18",
-     "sha256": "ae6540b124d1be3653d8ec46ce98be0de93c07d8cd457f1107d0cafe90f0d23a",
+     "sha256": "2a32e4d2fc46a50d7d07ee777ce8eb5576dac7f297e54ab1b66f2a97edf9a2d1",
      "format": "html",
      "files": [
       "conv-icms-142-2018.txt"
@@ -3488,6 +3488,22 @@
       "lei-12506-2011.html"
      ],
      "original": "lei-12506-2011.html"
+    }
+   ]
+  },
+  {
+   "id": "lei-810-1949",
+   "status": "present",
+   "fetched": "2026-12-31",
+   "parts": [
+    {
+     "url": "https://www2.camara.leg.br/legin/fed/lei/1940-1949/lei-810-6-setembro-1949-364059-publicacaooriginal-1-pl.html",
+     "sha256": "5ad92584ab9a06b69b2be859ec79c114045bcbcc4178e56470dc5a84b0ccf027",
+     "format": "html",
+     "files": [
+      "lei-810-1949.html"
+     ],
+     "original": "lei-810-1949.html"
     }
    ]
   },
