@@ -19,8 +19,8 @@ fn contracts() -> Result<Vec<Value>, Box<dyn Error>> {
     let mut out = Vec::new();
     for dir in fs::read_dir(spec().join("domains"))? {
         let dir = dir?;
-        // DEC-601: icpCertificate lives in the separate crypto package and stays out of the CLI.
-        if dir.file_name() == "icpCertificate" {
+        // DEC-601: crypto domains live in the separate crypto package and stay out of the CLI.
+        if dir.file_name() == "icpCertificate" || dir.file_name() == "cmsSign" {
             continue;
         }
         out.push(serde_json::from_str(&fs::read_to_string(

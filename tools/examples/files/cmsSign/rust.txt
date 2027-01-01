@@ -1,0 +1,14 @@
+use brasil_interface_crypto::cms_sign::{CmsSignInput, sign};
+use std::fs;
+
+fn main() {
+    let input = CmsSignInput {
+        content: &fs::read("document.txt").expect("a document"),
+        pfx: &fs::read("a1.pfx").expect("an A1 file"),
+        password: &std::env::var("PFX_PASSWORD").expect("its password"),
+        hash_algorithm: "SHA-256",
+    };
+    let signed = sign(&input).expect("a file and a password that fit");
+    fs::write("document.p7s", &signed.signature).expect("a folder to write to");
+    println!("{} {} {}", signed.format, signed.hash_algorithm, signed.signer_serial_number);
+}

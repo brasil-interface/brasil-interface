@@ -14,7 +14,7 @@ def test_every_example_gets_its_files_and_says_what_it_prints(tmp_path: Path) ->
     assert given == seen  # no file without a program
     for lang in written.PROGRAMS:
         for _, program, line in written.programs(lang, tmp_path):
-            assert {"certificate.pem", "intermediate.pem"} <= {name for name, _ in program.extra}
+            assert all(name in program.source for name in ("certificate.pem", "a1.pfx") if name in dict(program.extra))
             assert line
 
 

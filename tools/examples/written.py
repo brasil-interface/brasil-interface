@@ -4,9 +4,11 @@ A domain with no contract has no generated example: its page shows these files, 
 their input from files, which are invented here, and use no network. Each program prints one line.
 """
 
+import base64
 import json
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from tools.codegen import model
 from tools.examples.programs import Program
@@ -15,18 +17,42 @@ from tools.examples.programs import Program
 EXAMPLES = model.ROOT / "tools/examples/files"
 
 
-def certificate() -> dict[str, str]:
+A1_CASE = "cmsSign.sign.subject_modern_pfx"
+
+
+def case(domain: str, name: str) -> dict[str, Any]:
+    """Return a shared case of a domain."""
+    cases = json.loads((model.ROOT / f"spec/cases/{domain}.json").read_text(encoding="utf-8"))["cases"]
+    return next(c for c in cases if c["id"] == name)
+
+
+def certificate() -> dict[str, str | bytes]:
     """Return an invented certificate for signing, and the invented CA that issued it."""
-    cases = json.loads((model.ROOT / "spec/cases/icpCertificate.json").read_text(encoding="utf-8"))["cases"]
-    case = next(c for c in cases if c["id"] == "icpCertificate.inspect.signing_without_extended_key_usage")
-    return {"certificate.pem": case["args"][0], "intermediate.pem": case["options"]["intermediatesPem"][0]}
+    given = case("icpCertificate", "icpCertificate.inspect.signing_without_extended_key_usage")
+    return {"certificate.pem": given["args"][0], "intermediate.pem": given["options"]["intermediatesPem"][0]}
+
+
+def a1_file() -> dict[str, str | bytes]:
+    """Return a document and an invented .pfx file, whose password is PFX_PASSWORD."""
+    given = case("cmsSign", A1_CASE)["args"][0]
+    return {"document.txt": given["contentUtf8"], "a1.pfx": base64.b64decode(given["pfxBase64"])}
 
 
 # For each domain: the files its examples read, and the line they print. An invented certificate never reaches a root of
-# ICP-Brasil, so the answer is always a refusal.
-DOMAINS: dict[str, tuple[Callable[[], dict[str, str]], str]] = {
+# ICP-Brasil, so icpCertificate refuses it.
+DOMAINS: dict[str, tuple[Callable[[], dict[str, str | bytes]], str]] = {
     "icpCertificate": (certificate, "eCPF invalid unknown_root"),
+    "cmsSign": (a1_file, "cms_detached_der SHA-256 abc1234"),
 }
+
+
+def ts(source: str, _unit: Path) -> Program:
+    """Return the TypeScript program. It is inside the package, so the package's own name resolves."""
+    command = (
+        "cd {dir} && ../node_modules/.bin/tsc --noEmit --strict --target esnext --module nodenext --types node "
+        "--typeRoots ../../node_modules/@types {file} && node {file}"
+    )
+    return Program("example.ts", source, command, "crypto/docs-example")
 
 
 def python(source: str, _unit: Path) -> Program:
@@ -92,6 +118,7 @@ def rust(source: str, _unit: Path) -> Program:
 
 
 PROGRAMS: dict[str, Callable[[str, Path], Program]] = {
+    "ts": ts,
     "python": python,
     "java": java,
     "csharp": csharp,
@@ -105,9 +132,11 @@ PROGRAMS: dict[str, Callable[[str, Path], Program]] = {
 def programs(lang: str, unit: Path) -> list[tuple[str, Program, str]]:
     """Return each example in one language: its domain, its program with the files it reads, and the line it prints."""
     out: list[tuple[str, Program, str]] = []
+    password = case("cmsSign", A1_CASE)["args"][0]["password"]
     for domain, (files, line) in DOMAINS.items():
         path = EXAMPLES / domain / f"{lang}.txt"
         if path.exists():
             program = PROGRAMS[lang](path.read_text(encoding="utf-8"), unit)
-            out.append((domain, program._replace(extra=(*program.extra, *files().items())), line))
+            command = f"export PFX_PASSWORD={password}; {program.command}"
+            out.append((domain, program._replace(command=command, extra=(*program.extra, *files().items())), line))
     return out

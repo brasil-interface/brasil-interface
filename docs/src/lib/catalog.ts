@@ -180,6 +180,7 @@ export const DOMAIN_TITLE_ES: Record<string, string> = {
   cnh: 'CNH (licencia de conducir)',
   cnae: 'CNAE (clasificación nacional de actividades económicas)',
   cns: 'CNS (Cartão Nacional de Saúde)',
+  cmsSign: 'Firma CMS (.p7s)',
   cnpj: 'CNPJ',
   cpf: 'CPF',
   csosn: 'CSOSN (Simples Nacional)',
@@ -269,6 +270,12 @@ export const WRITTEN_DOMAINS: MenuDomain[] = [
     package: 'crypto',
     title: { 'pt-BR': 'Certificado ICP-Brasil', en: 'ICP-Brasil certificate' },
     functions: [{ op: 'inspect', slug: 'icpcertificate/inspect' }],
+  },
+  {
+    id: 'cmsSign',
+    package: 'crypto',
+    title: { 'pt-BR': 'Assinatura CMS (.p7s)', en: 'CMS signature (.p7s)' },
+    functions: [{ op: 'sign', slug: 'cmssign/sign' }],
   },
 ];
 
@@ -409,7 +416,7 @@ export const CATEGORY_GROUPS: {
     id: 'crypto',
     label: { 'pt-BR': 'Certificados e Assinatura', en: 'Certificates & Signing', es: 'Certificados y Firma' },
     package: 'crypto',
-    domains: ['icpCertificate'],
+    domains: ['icpCertificate', 'cmsSign'],
   },
   {
     id: 'apis',

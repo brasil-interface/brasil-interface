@@ -11,6 +11,7 @@ description = "ICP-Brasil certificate inspection and signing helpers (not linked
 vendored = ["openssl/vendored"]
 
 [dependencies]
+bcder = "0.7.7"
 openssl = "0.10.83"
 x509-cert = "0.2.5"
 

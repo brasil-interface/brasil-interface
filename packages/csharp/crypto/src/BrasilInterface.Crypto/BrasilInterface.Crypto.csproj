@@ -6,5 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="NOTICE" Pack="true" PackagePath="" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
   </ItemGroup>
 </Project>
