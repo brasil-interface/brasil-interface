@@ -97,6 +97,14 @@ final class NfeCheckTest extends TestCase
         self::assertSame([], NfeCheck::checkItem(new NfeCheckItemInput('01012100', '5102', '000', '1', '0.0050000001', 1)));
     }
 
+    public function testARecipientThatIsNotValidUtf8IsNotEmpty(): void
+    {
+        self::assertSame(
+            ['invalid_recipient_document'],
+            NfeCheck::check(new NfeCheckInput('35260747300005000101550010000000011000000013', '47.300.005/0001-01', "\xFF", 10000, 0, 0, 0, 10000)),
+        );
+    }
+
     public function testCheckItemReportsIssuesInFixedOrder(): void
     {
         self::assertSame(

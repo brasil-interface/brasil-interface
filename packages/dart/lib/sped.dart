@@ -5,6 +5,7 @@
 library;
 
 import 'package:brasil_interface/src/errors.dart';
+import 'package:brasil_interface/src/normalise.dart';
 
 export 'package:brasil_interface/src/errors.dart'
     show BrasilInterfaceException, ErrorKind;
@@ -84,7 +85,7 @@ int _parseCount(String raw) =>
 /// `invalid_input` for an empty or whitespace-only string (sped.R1).
 SpedCheckResult checkStructure(String value) {
   const fn = 'sped.checkStructure';
-  if (value.trim().isEmpty) {
+  if (trim(value).isEmpty) {
     throw const BrasilInterfaceException(
       ErrorKind.invalidInput,
       fn,

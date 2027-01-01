@@ -72,7 +72,8 @@ final class NfeCheck
                 $issues[] = 'issuer_key_mismatch';
             }
         }
-        if (\trim($fields->recipientDocument) !== '') {
+        // Text that is not valid UTF-8 is not empty: it is a document that no check accepts.
+        if (\preg_match('//u', $fields->recipientDocument) !== 1 || Normalise::trim($fields->recipientDocument) !== '') {
             if (!Cpf::isValid($fields->recipientDocument) && !Cnpj::isValid($fields->recipientDocument)) {
                 $issues[] = 'invalid_recipient_document';
             }
