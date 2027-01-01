@@ -187,8 +187,8 @@ internal static class Http
         return buffer.ToArray();
     }
 
-    /// <summary>One request, with no retry: a POST when there is content, else a GET. A 429 raises here; any other status comes back. .NET quotes a bad reply line in its error, so for a secret reply no inner exception goes on (govbr.R8).</summary>
-    internal static async Task<Reply> SendAsync(HttpClient http, Client client, string path, CancellationToken cancellationToken, int maxBody = MaxBody, HttpContent? content = null, AuthenticationHeaderValue? authorization = null, bool secret = false)
+    /// <summary>One request, with no retry: a POST when there is content, else a GET. A 429 raises here; any other status comes back. .NET quotes a bad reply line in its error, so for a secret reply no inner exception goes on (govbr.R8, receivedInvoice.R10).</summary>
+    internal static async Task<Reply> SendAsync(HttpClient http, Client client, string path, CancellationToken cancellationToken, int maxBody = MaxBody, HttpContent? content = null, AuthenticationHeaderValue? authorization = null, bool secret = false, string accept = "application/json")
     {
         TimeSpan deadline = client.Timeout < LongestTimer ? client.Timeout : LongestTimer;
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -198,7 +198,7 @@ internal static class Http
             using var request = new HttpRequestMessage(content is null ? HttpMethod.Get : HttpMethod.Post, client.BaseUrl + path) { Content = content };
             request.Options.Set(BodyLimit, maxBody);
             request.Headers.Authorization = authorization;
-            request.Headers.TryAddWithoutValidation("Accept", "application/json");
+            request.Headers.TryAddWithoutValidation("Accept", accept);
             request.Headers.TryAddWithoutValidation("User-Agent", client.UserAgent);
             using HttpResponseMessage response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancel.Token).ConfigureAwait(false);
             if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests)

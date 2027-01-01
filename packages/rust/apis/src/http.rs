@@ -6,6 +6,7 @@ use std::thread;
 use std::time::{Duration, SystemTime};
 
 use serde::de::DeserializeOwned;
+use ureq::tls::TlsConfig;
 
 use crate::{ApiError, ApiErrorKind, ClientOptions, calendar, strict_json};
 
@@ -39,6 +40,7 @@ pub struct Client {
     function: &'static str,
     base_url: String,
     agent: ureq::Agent,
+    tls: Option<TlsConfig>,
 }
 
 /// A reply that is not a 429. The body is read only when the status is 2xx or 404.
@@ -50,8 +52,7 @@ pub struct Reply {
 
 /// What a POST sends.
 pub struct Form {
-    pub authorization: Option<String>,
-    pub content_type: &'static str,
+    pub headers: Vec<(&'static str, String)>,
     pub body: String,
 }
 
@@ -173,7 +174,17 @@ impl Client {
             function,
             base_url: base_url.strip_suffix('/').unwrap_or(&base_url).to_owned(),
             agent,
+            tls: None,
         })
+    }
+
+    /// The same client at another address, with its own TLS and no proxy.
+    pub fn secured(self, base_url: String, tls: TlsConfig) -> Self {
+        Self {
+            base_url,
+            tls: Some(tls),
+            ..self
+        }
     }
 
     /// An error of this call.
@@ -205,16 +216,21 @@ impl Client {
         max_body: u64,
     ) -> Result<Reply, (ApiError, bool)> {
         let url = format!("{}{path}", self.base_url);
-        let json = "application/json";
         let sent = match form {
-            None => self.agent.get(url).header("accept", json).call(),
+            None => self
+                .agent
+                .get(url)
+                .header("accept", "application/json")
+                .call(),
             Some(form) => {
-                let post = self.agent.post(url).header("accept", json);
-                let post = match &form.authorization {
-                    Some(value) => post.header("authorization", value),
-                    None => post,
-                };
-                post.content_type(form.content_type).send(&form.body)
+                let headers = form.headers.iter();
+                let post = headers.fold(self.agent.post(url), |post, (name, value)| {
+                    post.header(*name, value)
+                });
+                let post = self.tls.iter().fold(post, |post, tls| {
+                    post.config().tls_config(tls.clone()).proxy(None).build()
+                });
+                post.send(&form.body)
             }
         };
         let mut reply = sent.map_err(|e| self.transport(&e))?;
@@ -272,8 +288,10 @@ impl Client {
     /// POST JSON with no retry (C-NET-3).
     pub fn post(&self, path: &str, body: &str) -> Result<Reply, ApiError> {
         let form = Form {
-            authorization: None,
-            content_type: "application/json",
+            headers: vec![
+                ("accept", "application/json".to_owned()),
+                ("content-type", "application/json".to_owned()),
+            ],
             body: body.to_owned(),
         };
         self.send(path, Some(&form), MAX_BODY)

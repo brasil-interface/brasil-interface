@@ -1,0 +1,11 @@
+import 'package:brasil_interface_apis/received_invoice.dart'
+    as received_invoice;
+
+received_invoice.getByKey(
+  const received_invoice.GetByKeyRequest(
+    certificatePem: 'the text of cert.pem',
+    privateKeyPem: 'the text of key.pem',
+    taxId: '12ABC34501DE35',
+    key: '35260747300005000101550010000000011000000013',
+  ),
+);

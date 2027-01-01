@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -62,8 +63,12 @@ final class Http {
    */
   record Raw(int status, @Nullable String retryAfter, @Nullable ByteBuffer body) {}
 
-  /** What a POST sends: the body, its type and the {@code Authorization} header, if any. */
-  record Form(String body, String contentType, @Nullable String authorization) {}
+  /**
+   * What a POST sends: the body and its headers. The error of a secret one has no cause: the JDK
+   * quotes a broken reply in its error, and that reply may hold a token or a document (govbr.R8,
+   * receivedInvoice.R10).
+   */
+  record Form(String body, Map<String, String> headers, boolean secret) {}
 
   /** What one request sends: a POST of the form, or a GET with none. Its reply has a size limit. */
   record Send(String path, @Nullable Form form, int maxBody) {}
@@ -281,8 +286,8 @@ final class Http {
 
   /** POST JSON with no retry (C-NET-3). Gives a 2xx or 404 reply, and raises for anything else. */
   static Reply post(Client client, String path, String body) {
-    Reply reply =
-        request(client, new Send(path, new Form(body, "application/json", null), ReplyBody.MAX));
+    Form form = new Form(body, Map.of("content-type", "application/json"), false);
+    Reply reply = request(client, new Send(path, form, ReplyBody.MAX));
     if (reply.status() / 100 == 2 || reply.status() == 404) {
       return reply;
     }
@@ -304,12 +309,8 @@ final class Http {
             .header("user-agent", client.userAgent());
     Form form = send.form();
     if (form != null) {
-      if (form.authorization() != null) {
-        request.header("authorization", form.authorization());
-      }
-      request
-          .header("content-type", form.contentType())
-          .POST(HttpRequest.BodyPublishers.ofString(form.body()));
+      form.headers().forEach(request::setHeader);
+      request.POST(HttpRequest.BodyPublishers.ofString(form.body()));
     }
     // The deadline runs over the whole exchange, body included: the body handler completes last.
     CompletableFuture<HttpResponse<byte[]>> pending =
@@ -329,15 +330,13 @@ final class Http {
       pending.cancel(true);
       throw error(ApiErrorKind.TIMEOUT, fn, "C-ERR-2", "timeout", e);
     } catch (ExecutionException e) {
-      if (form == null || form.authorization() == null) {
+      if (form == null || !form.secret()) {
         throw error(ApiErrorKind.NETWORK, fn, "C-ERR-2", "network", e);
       }
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
       throw error(ApiErrorKind.NETWORK, fn, "C-ERR-2", "interrupted", e);
     }
-    // The JDK quotes a broken reply in its error, and a reply to a login may hold a token, so this
-    // error has no cause (govbr.R8).
     throw error(ApiErrorKind.NETWORK, fn, "C-ERR-2", "network");
   }
 

@@ -1,0 +1,36 @@
+---
+title: "receivedInvoice.getByKey"
+description: "Da la factura de una clave de acceso."
+---
+
+import WrittenExamples from "../../../../../components/WrittenExamples.astro";
+
+Da la factura (NF-e) de una clave de acceso, cuando la SEFAZ la guarda para la empresa. Usa la red y el certificado ICP-Brasil de la propia empresa.
+
+La función está en el paquete `apis`, en los diez lenguajes: en C# solo funciona en Linux, y en TypeScript solo en Node.js. Sale después de la versión 1.2.0. La probamos solo con un servidor falso, nunca con la SEFAZ. Esta página no tiene una caja para probarla: una clave privada no se debe pegar en un sitio web.
+
+## Ejemplo
+
+<WrittenExamples domain="receivedInvoice.getByKey" />
+
+`key` es la clave de acceso de 44 caracteres de una NF-e (modelo 55). Los otros campos, el certificado y los errores son los de [`receivedInvoice.listSince`](/es/funciones/receivedinvoice/listsince/). Una `key` mal formada, o que la SEFAZ rechaza, es `invalid_input`.
+
+El servicio permite 20 llamadas por hora de `getByNsu` y `getByKey`. No dice si las dos comparten ese límite, así que cuéntalas juntas.
+
+## Resultado
+
+Nada cuando el documento no existe. Si existe:
+
+| Campo | Qué es |
+|---|---|
+| `nsu` | el número del documento en el servicio, o nulo |
+| `schema` | el esquema que informa el servicio, o nulo |
+| `type` | `invoice`, `invoiceSummary`, `event`, `eventSummary`, `other` o `unreadable` |
+| `xml` | el texto como vino, para que lo guardes, o nulo cuando no se puede leer |
+| `key` | la clave de acceso de la factura, o nulo |
+| `invoice` | emisor, fecha, total y estado, o nulo |
+| `event` | código, secuencia, descripción, fecha y protocolo, o nulo |
+
+La firma XML del documento no se revisa.
+
+Las reglas completas están en la [especificación](https://github.com/brasil-interface/brasil-interface/blob/main/spec/domains/receivedInvoice/rules.en.md).

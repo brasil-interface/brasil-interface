@@ -1,0 +1,8 @@
+alias BrasilInterface.ReceivedInvoice
+
+ReceivedInvoice.list_since(%ReceivedInvoice.ListSinceRequest{
+  certificate_pem: "the text of cert.pem",
+  private_key_pem: "the text of key.pem",
+  tax_id: "12ABC34501DE35",
+  after_nsu: "000000000000050"
+})

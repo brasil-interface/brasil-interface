@@ -1,0 +1,10 @@
+import br.com.brasilinterface.apis.GetByKeyRequest;
+import br.com.brasilinterface.apis.ReceivedInvoice;
+
+ReceivedInvoice.getByKey(
+    GetByKeyRequest.builder()
+        .certificatePem("the text of cert.pem")
+        .privateKeyPem("the text of key.pem")
+        .taxId("12ABC34501DE35")
+        .key("35260747300005000101550010000000011000000013")
+        .build());

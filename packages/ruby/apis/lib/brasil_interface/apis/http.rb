@@ -212,10 +212,11 @@ module BrasilInterface
       end
 
       # One request with no retry: a POST when it has a body, else a GET. A 429 raises here; any other status comes back.
-      # With `secret`, the server is checked whatever the program changed in OpenSSL.
-      def fetch(client, path, body: nil, headers: {}, max_body: MAX_BODY, secret: false)
+      # `tls` has the options of Net::HTTP for a client certificate. With `secret`, the server is checked whatever the
+      # program changed in OpenSSL.
+      def fetch(client, path, body: nil, headers: {}, max_body: MAX_BODY, tls: nil, secret: false)
         fn = client.fn
-        reply = Timeout.timeout(client.timeout) { send_request(client, path, body:, headers:, max_body:, secret:) }
+        reply = Timeout.timeout(client.timeout) { send_request(client, path, body:, headers:, max_body:, tls:, secret:) }
         raise ApiError.new(:rate_limited, fn, "C-ERR-2", "#{fn}: HTTP 429", retry_after: retry_after(reply.retry_after)) if reply.status == 429
 
         reply
@@ -228,20 +229,21 @@ module BrasilInterface
       end
 
       # The whole reply to one request. Net::HTTP does not follow a redirect, so a 3xx is the reply.
-      def send_request(client, path, body: nil, headers: {}, max_body: MAX_BODY, secret: false)
+      def send_request(client, path, body: nil, headers: {}, max_body: MAX_BODY, tls: nil, secret: false)
         uri = URI.parse(encoded("#{client.base_url}#{path}")) #: URI::HTTP
 
         # A path, not the URI: Net::HTTP would rewrite the URI's host, and an IPv6 host fails there (uri 1.1.4).
         sent = {"accept" => "application/json", "user-agent" => client.user_agent, **headers}
         request = (body ? Net::HTTP::Post : Net::HTTP::Get).new(uri.request_uri, sent)
         request.body = body
-        tls = secret ? CHECKED : {} #: Hash[Symbol, untyped]
         # max_retries = 0: Net::HTTP would retry a dropped GET once on its own; the retries of C-NET-3 are ours.
         # ignore_eof = false: a body shorter than Content-Length raises EOFError, which is network (DEC-340).
         # The deadline of `fetch` is the only one. Net::HTTP's own limits are 60 s each, and would end a request with a longer
         # timeout. A limit equal to the deadline would raise a second time, in the caller's code.
         limits = {open_timeout: nil, read_timeout: nil, write_timeout: nil}
-        Net::HTTP.start(uri.hostname.to_s, uri.port, use_ssl: uri.scheme == "https", **limits, **tls) do |http|
+        # A client certificate goes straight to its server, through no proxy of the environment.
+        options = {use_ssl: uri.scheme == "https", **limits, **(secret ? CHECKED : {}), **tls.to_h}
+        Net::HTTP.start(uri.hostname.to_s, uri.port, tls ? nil : :ENV, **options) do |http|
           http.max_retries = 0
           http.ignore_eof = false
           fetch_reply(http, request, client.fn, max_body)

@@ -62,8 +62,8 @@ module BrasilInterface
       def self?.signed_json_of: (String body) -> untyped
       def self?.json_of: (String body, ?number_key: String?) -> untyped
       def self?.mismatch: (String fn) -> ApiError
-      def self?.fetch: (Client client, String path, ?body: String?, ?headers: Hash[String, String], ?max_body: Integer, ?secret: bool) -> Reply
-      def self?.send_request: (Client client, String path, ?body: String?, ?headers: Hash[String, String], ?max_body: Integer, ?secret: bool) -> Reply
+      def self?.fetch: (Client client, String path, ?body: String?, ?headers: Hash[String, String], ?max_body: Integer, ?tls: Hash[Symbol, untyped]?, ?secret: bool) -> Reply
+      def self?.send_request: (Client client, String path, ?body: String?, ?headers: Hash[String, String], ?max_body: Integer, ?tls: Hash[Symbol, untyped]?, ?secret: bool) -> Reply
       def self?.reply_of: (String fn, untyped response, Integer max_body) -> Reply
       def self?.fetch_reply: (untyped http, untyped request, String fn, Integer max_body) -> Reply
       def self?.retry_after: (untyped header, ?Time now) -> Integer?

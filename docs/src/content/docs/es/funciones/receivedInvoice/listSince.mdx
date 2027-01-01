@@ -1,0 +1,76 @@
+---
+title: "receivedInvoice.listSince"
+description: "Da las próximas facturas (NF-e) y eventos que la SEFAZ guarda para una empresa."
+---
+
+import WrittenExamples from "../../../../../components/WrittenExamples.astro";
+
+Da las próximas facturas (NF-e) y eventos que la autoridad tributaria (SEFAZ) guarda para una empresa, hasta 50 por vez. Usa la red y el certificado ICP-Brasil de la propia empresa.
+
+:::caution[Espera una hora cuando no hay más]
+Cuando `hasMore` es falso, espera una hora antes de la próxima llamada. Una llamada antes de eso, o fuera de orden, bloquea el CNPJ por una hora, y cada llamada durante el bloqueo reinicia la hora.
+:::
+
+La función está en el paquete `apis`, en los diez lenguajes: en C# solo funciona en Linux, y en TypeScript solo en Node.js. Sale después de la versión 1.2.0. La probamos solo con un servidor falso, nunca con la SEFAZ. Esta página no tiene una caja para probarla: una clave privada no se debe pegar en un sitio web.
+
+## Ejemplo
+
+<WrittenExamples domain="receivedInvoice.listSince" />
+
+Guarda el `lastNsu` de cada página y envíalo como el próximo `afterNsu`. Todos los programas de un CNPJ comparten una sola secuencia. Llámala al menos una vez cada 60 días: después de eso el servicio deja de numerar los documentos de ese CPF o CNPJ base, y lo que llegue hasta la próxima llamada nunca recibe un número.
+
+## Certificado
+
+Las funciones reciben el certificado y su clave como texto PEM, no un `.pfx`. Para convertir uno en PEM:
+
+```sh
+umask 077
+openssl pkcs12 -in a1.pfx -clcerts -nokeys -out cert.pem
+openssl pkcs12 -in a1.pfx -cacerts -nokeys >> cert.pem
+openssl pkcs12 -in a1.pfx -nocerts -nodes -out key.pem
+chmod 600 key.pem
+```
+
+Para un archivo antiguo, agrega `-legacy` después de `pkcs12`. **`key.pem` es un secreto y no está cifrado:** quien lo tiene puede actuar como la empresa. Déjalo legible solo para el usuario que ejecuta tu programa, o en un almacén de secretos, y nunca lo pongas en un repositorio.
+
+## Campos
+
+| Nombre | Por defecto | Para qué sirve |
+|---|---|---|
+| `certificatePem` | obligatorio | el certificado de la empresa, y después los otros de su cadena |
+| `privateKeyPem` | obligatorio | la clave de ese certificado, sin cifrar |
+| `taxId` | obligatorio | el CNPJ, con letras también, o el CPF |
+| `afterNsu` | `0` | el `lastNsu` de la página anterior |
+| `environment` | `production` | `test` llama al servicio de pruebas |
+| `stateCode` | ninguno | el código IBGE de un estado |
+
+Cada lenguaje escribe los nombres en su estilo.
+
+## Resultado
+
+Una página tiene `documents`, `lastNsu`, `maxNsu` y `hasMore`. Cada documento tiene:
+
+| Campo | Qué es |
+|---|---|
+| `nsu` | el número del documento en el servicio, o nulo |
+| `schema` | el esquema que informa el servicio, o nulo |
+| `type` | `invoice`, `invoiceSummary`, `event`, `eventSummary`, `other` o `unreadable` |
+| `xml` | el texto como vino, para que lo guardes, o nulo cuando no se puede leer |
+| `key` | la clave de acceso de la factura, o nulo |
+| `invoice` | emisor, fecha, total y estado, o nulo |
+| `event` | código, secuencia, descripción, fecha y protocolo, o nulo |
+
+La firma XML del documento no se revisa.
+
+## Errores
+
+| Tipo | Cuándo |
+|---|---|
+| `invalid_argument` | falta un campo, está mal escrito, o la clave no es la del certificado |
+| `invalid_input` | el CNPJ o CPF no es válido, o la SEFAZ lo rechazó o rechazó el NSU |
+| `auth` | la SEFAZ rechazó el certificado |
+| `rate_limited` | el CNPJ está bloqueado: espera una hora |
+| `upstream` | la SEFAZ dio otro error, o una respuesta que no se puede leer |
+| `network`, `timeout` | el pedido no funcionó |
+
+Nada se intenta de nuevo. Las reglas completas están en la [especificación](https://github.com/brasil-interface/brasil-interface/blob/main/spec/domains/receivedInvoice/rules.en.md).

@@ -1,0 +1,36 @@
+---
+title: "receivedInvoice.getByNsu"
+description: "Dá o documento de um NSU."
+---
+
+import WrittenExamples from "../../../../components/WrittenExamples.astro";
+
+Dá o documento que a SEFAZ guarda para uma empresa com um certo número (NSU). Usa a rede e o certificado ICP-Brasil da própria empresa.
+
+A função está no pacote `apis`, nas dez linguagens: em C# ela só funciona no Linux, e em TypeScript só no Node.js. Ela sai depois da versão 1.2.0. Testamos só com um servidor falso, nunca com a SEFAZ. Esta página não tem uma caixa para testar: uma chave privada não deve ser colada em um site.
+
+## Exemplo
+
+<WrittenExamples domain="receivedInvoice.getByNsu" />
+
+`nsu` é um texto de 1 a 15 dígitos. Os outros campos, o certificado e os erros são os de [`receivedInvoice.listSince`](/funcoes/receivedinvoice/listsince/).
+
+O serviço permite 20 chamadas por hora de `getByNsu` e `getByKey`. Ele não diz se as duas dividem esse limite, então conte-as juntas.
+
+## Resultado
+
+Nada quando o documento não existe. Se existe:
+
+| Campo | O que é |
+|---|---|
+| `nsu` | o número do documento no serviço, ou nulo |
+| `schema` | o esquema que o serviço informa, ou nulo |
+| `type` | `invoice`, `invoiceSummary`, `event`, `eventSummary`, `other` ou `unreadable` |
+| `xml` | o texto como veio, para você guardar, ou nulo quando não dá para ler |
+| `key` | a chave de acesso da nota, ou nulo |
+| `invoice` | emitente, data, total e situação, ou nulo |
+| `event` | código, sequência, descrição, data e protocolo, ou nulo |
+
+A assinatura XML do documento não é conferida.
+
+As regras completas estão na [especificação](https://github.com/brasil-interface/brasil-interface/blob/main/spec/domains/receivedInvoice/rules.pt-br.md).

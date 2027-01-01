@@ -142,7 +142,14 @@ public final class Govbr {
                 client,
                 new Http.Send(
                     "/token",
-                    new Http.Form(form, "application/x-www-form-urlencoded", "Basic " + basic),
+                    new Http.Form(
+                        form,
+                        Map.of(
+                            "content-type",
+                            "application/x-www-form-urlencoded",
+                            "authorization",
+                            "Basic " + basic),
+                        true),
                     Http.MEBIBYTE)));
     Http.Reply keys =
         Http.request(CheckedClient.SHARED, client, new Http.Send("/jwk", null, Http.MEBIBYTE));

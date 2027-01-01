@@ -297,8 +297,9 @@ def send(
     body: str | None = None,
     headers: dict[str, str] | None = None,
     max_body: int = MAX_BODY,
+    tls: ssl.SSLContext | None = None,
 ) -> Reply:
-    """One request, no retry: a POST when it has a body, else a GET.
+    """One request, no retry: a POST when it has a body, else a GET. `tls` replaces the default.
 
     A 429 raises, any other status is a Reply. Only a 2xx or 404 body is read (DEC-340).
     """
@@ -306,7 +307,7 @@ def send(
     url = urllib.parse.urlsplit(client.base_url + path)
     host, secure = url.hostname or "", url.scheme == "https"
     port = url.port or (443 if secure else 80)
-    context = tls_context()
+    context = tls or tls_context()
     connection = connection_for(url, client.timeout, context)
     opened: list[socket.socket] = []  # every socket to close at the end
     timer: threading.Timer | None = None

@@ -1,0 +1,48 @@
+module BrasilInterface
+  module ReceivedInvoice
+    class Page < Data
+      attr_reader documents: Array[Document]
+      attr_reader last_nsu: String
+      attr_reader max_nsu: String
+      attr_reader has_more: bool
+
+      def self.new: (documents: Array[Document], last_nsu: String, max_nsu: String, has_more: bool) -> instance
+    end
+
+    class Document < Data
+      attr_reader nsu: String?
+      attr_reader schema: String?
+      attr_reader type: :invoice | :invoiceSummary | :event | :eventSummary | :other | :unreadable
+      attr_reader xml: String?
+      attr_reader key: String?
+      attr_reader invoice: InvoiceSummary?
+      attr_reader event: EventSummary?
+
+      def self.new: (nsu: String?, schema: String?, type: :invoice | :invoiceSummary | :event | :eventSummary | :other | :unreadable, xml: String?, key: String?, invoice: InvoiceSummary?, event: EventSummary?) -> instance
+    end
+
+    class InvoiceSummary < Data
+      attr_reader issuer_tax_id: String
+      attr_reader issuer_name: String
+      attr_reader issued_at: String
+      attr_reader total: String
+      attr_reader status: (:authorized | :denied | :cancelled)?
+
+      def self.new: (issuer_tax_id: String, issuer_name: String, issued_at: String, total: String, status: (:authorized | :denied | :cancelled)?) -> instance
+    end
+
+    class EventSummary < Data
+      attr_reader code: String
+      attr_reader sequence: String
+      attr_reader description: String
+      attr_reader occurred_at: String
+      attr_reader protocol: String
+
+      def self.new: (code: String, sequence: String, description: String, occurred_at: String, protocol: String) -> instance
+    end
+
+    def self?.list_since: (certificate_pem: String, private_key_pem: String, tax_id: String, ?after_nsu: String?, ?environment: (:production | :test)?, ?state_code: String?, ?base_url: String?, ?server_ca_pem: String?, ?timeout: Numeric?, ?user_agent: String?) -> Page
+    def self?.get_by_nsu: (certificate_pem: String, private_key_pem: String, tax_id: String, nsu: String, ?environment: (:production | :test)?, ?state_code: String?, ?base_url: String?, ?server_ca_pem: String?, ?timeout: Numeric?, ?user_agent: String?) -> Document?
+    def self?.get_by_key: (certificate_pem: String, private_key_pem: String, tax_id: String, key: String, ?environment: (:production | :test)?, ?state_code: String?, ?base_url: String?, ?server_ca_pem: String?, ?timeout: Numeric?, ?user_agent: String?) -> Document?
+  end
+end

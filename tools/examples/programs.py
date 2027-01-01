@@ -134,7 +134,7 @@ def php(examples: list[Example], unit: Path, package: str) -> Program:
         "  try { $v = $call(); $v = $v instanceof BackedEnum ? $v->value : $v;\n"
         '    echo $fn, "\\t", is_scalar($v) ? (is_string($v) ? $v : var_export($v, true)) : gettype($v), "\\n"; }\n'
         f"  catch ({failure}) {{ $kind = $e->kind->value; $sent = $kind === 'upstream';\n"
-        '    echo $fn, "\\t", $sent ? "network" : "ERROR $kind", "\\n"; }\n'
+        '    echo $fn, "\\t", $sent ? "network" : "ERROR $kind {$e->getMessage()}", "\\n"; }\n'
         '  catch (Throwable $e) { echo $fn, "\\tERROR ", $e->getMessage(), "\\n"; }\n}\n'
         + lines(examples, "run('@FN@', fn() => @CALL@);")
     )

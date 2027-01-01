@@ -5,12 +5,14 @@ import contextlib
 import threading
 from collections.abc import Callable, Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 import pytest
 
 from brasil_interface_apis import http
 from brasil_interface_apis.http import Client, Reply
 from tests.govbr_support import KEY, Fake, jwk_of, signed
+from tests.received_invoice_support import SERVER_ROOT, FakeServer, issue
 from tests.support import Answer, Recorder, Request
 
 
@@ -110,4 +112,13 @@ def fake() -> Iterator[Fake]:
         state.serve_keys(jwk_of(KEY, use="sig", alg="RS256"))
         state.serve(signed(state.claims()))
         yield state
+        server.shutdown()
+
+
+@pytest.fixture
+def tax_authority(tmp_path: Path) -> Iterator[FakeServer]:
+    """Run the invented tax authority, with a certificate of the root the cases trust."""
+    with FakeServer(tmp_path, issue("127.0.0.1", SERVER_ROOT, "127.0.0.1")) as server:
+        threading.Thread(target=server.serve_forever, args=(0.01,), daemon=True).start()
+        yield server
         server.shutdown()

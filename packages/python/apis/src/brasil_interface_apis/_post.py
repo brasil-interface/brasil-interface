@@ -1,8 +1,17 @@
 # Copyright 2023-2026 Pietro Bondioli
-"""POST JSON helper with no retry (C-NET-3)."""
+"""Requests with no retry (C-NET-3): a JSON POST, and one whose reply is a secret."""
+
+import ssl
 
 from brasil_interface_apis.errors import ApiErrorKind, BrasilInterfaceApiError
-from brasil_interface_apis.http import NOT_FOUND_STATUS, SUCCESS, Client, Reply, send
+from brasil_interface_apis.http import (
+    MAX_BODY,
+    NOT_FOUND_STATUS,
+    SUCCESS,
+    Client,
+    Reply,
+    send,
+)
 
 
 def post(client: Client, path: str, body: str) -> Reply:
@@ -16,3 +25,24 @@ def post(client: Client, path: str, body: str) -> Reply:
         f"{client.fn}: HTTP {reply.status}",
         rule="C-ERR-2",
     )
+
+
+def send_secret(
+    client: Client,
+    path: str,
+    body: str | None = None,
+    headers: dict[str, str] | None = None,
+    max_body: int = MAX_BODY,
+    tls: ssl.SSLContext | None = None,
+) -> Reply:
+    """Send one request, whose error has no cause.
+
+    What it came from can hold part of the reply: a token (govbr.R8) or an invoice
+    (receivedInvoice.R10).
+    """
+    try:
+        return send(client, path, body, headers, max_body, tls)
+    except BrasilInterfaceApiError as error:
+        failure = error
+    failure.__cause__ = failure.__context__ = None
+    raise failure

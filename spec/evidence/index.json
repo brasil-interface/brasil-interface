@@ -3336,6 +3336,60 @@
    "note": "External MIT repository referenced for endpoint discovery only; no code copied."
   },
   {
+   "id": "nfe-nt-2014-002-v140",
+   "status": "present",
+   "fetched": "2026-12-31",
+   "parts": [
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=uWO2d/gTuWg=",
+     "sha256": "156dcb170e205c076a6da86aedf56a04afcec3aef8e373dd7fbf7ccb068da029",
+     "format": "pdf",
+     "files": [
+      "nfe-nt-2014-002-v140.txt"
+     ],
+     "original": "nfe-nt-2014-002-v140.pdf"
+    }
+   ]
+  },
+  {
+   "id": "nfe-dist-dfe-xsd-v104",
+   "status": "present",
+   "fetched": "2026-12-31",
+   "parts": [
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=IzuP2y0G6hk=",
+     "sha256": "9bd6d478dd04770016783a914111f3e2cc794c6a2f2b62ac7243fb101c138740",
+     "format": "zip",
+     "files": [
+      "nfe-dist-dfe-xsd-v104.zip"
+     ],
+     "original": "nfe-dist-dfe-xsd-v104.zip"
+    }
+   ]
+  },
+  {
+   "id": "nfe-web-services",
+   "status": "present",
+   "fetched": "2026-12-31",
+   "parts": [
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/webServices.aspx?tipoConteudo=OUC/YVNWZfo=",
+     "sha256": "2e66268bcedd06e373b89ed34cad4bc632c0d8e3141367cb6ab77369dada77b0",
+     "format": "html",
+     "files": [
+      "nfe-web-services.html"
+     ],
+     "original": "nfe-web-services.html"
+    }
+   ]
+  },
+  {
+   "id": "nfe-dist-dfe-wsdl-nfelib",
+   "status": "missing",
+   "reason": "Not bundled: a third-party copy, read only for the SOAPAction. Kept as a link: https://github.com/akretion/nfelib/blob/c157e4bd4396ac3a5068a41150448c6003cdc860/nfelib/nfe/wsdl/v4_0/nfedistribuicaodfe.wsdl, fetched 2026-12-30, sha256 0888ac8bdbe5f231f2ee37e2cc8afdd08a529b83ace521bab135278258ad3e0a.",
+   "checked": "2026-12-30"
+  },
+  {
    "id": "bcb-olinda-taxajuros-metadata",
    "status": "present",
    "fetched": "2026-12-30",

@@ -46,6 +46,10 @@
       "types": "./dist/domains/ibge.d.ts",
       "default": "./dist/domains/ibge.js"
     },
+    "./received-invoice": {
+      "types": "./dist/domains/receivedInvoice.d.ts",
+      "default": "./dist/domains/receivedInvoice.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -57,7 +61,9 @@
     "!dist/generated/registry/"
   ],
   "dependencies": {
-    "jose": "^6.3.1"
+    "@xmldom/xmldom": "^0.9.12",
+    "jose": "^6.3.1",
+    "undici": "^6.29.2"
   },
   "devDependencies": {
     "vitest": "5.1.2"

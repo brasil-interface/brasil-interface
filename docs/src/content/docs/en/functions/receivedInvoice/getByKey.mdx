@@ -1,0 +1,36 @@
+---
+title: "receivedInvoice.getByKey"
+description: "Gives the invoice of one access key."
+---
+
+import WrittenExamples from "../../../../../components/WrittenExamples.astro";
+
+Gives the invoice (NF-e) of one access key, when SEFAZ keeps it for the company. It uses the network, and the company's own ICP-Brasil certificate.
+
+The function is in the `apis` package, in all ten languages: in C# it works only on Linux, and in TypeScript only on Node.js. It comes out after version 1.2.0. We tested it only against a fake server, never against SEFAZ. This page has no box to try it: a private key should not be pasted into a website.
+
+## Example
+
+<WrittenExamples domain="receivedInvoice.getByKey" />
+
+`key` is the 44-character access key of an NF-e (model 55). The other fields, the certificate and the errors are the ones of [`receivedInvoice.listSince`](/en/functions/receivedinvoice/listsince/). A `key` that is malformed, or that SEFAZ refuses, is `invalid_input`.
+
+The service allows 20 calls an hour of `getByNsu` and `getByKey`. It does not say if they share them, so count them together.
+
+## Result
+
+None when there is no such document. Otherwise:
+
+| Field | What it is |
+|---|---|
+| `nsu` | the number of the document in the service, or null |
+| `schema` | the schema the service names, or null |
+| `type` | `invoice`, `invoiceSummary`, `event`, `eventSummary`, `other` or `unreadable` |
+| `xml` | the text as sent, for you to store, or null when it cannot be read |
+| `key` | the access key of the invoice, or null |
+| `invoice` | issuer, date, total and status, or null |
+| `event` | code, sequence, description, date and protocol, or null |
+
+The XML signature of a document is not checked.
+
+The full rules are in the [specification](https://github.com/brasil-interface/brasil-interface/blob/main/spec/domains/receivedInvoice/rules.en.md).

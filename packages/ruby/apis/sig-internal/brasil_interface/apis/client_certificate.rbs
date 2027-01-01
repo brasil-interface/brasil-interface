@@ -1,0 +1,18 @@
+module BrasilInterface
+  module Apis
+    module ClientCertificate
+      RULE: String
+      BLOCK: Regexp
+
+      def self?.certificates_of: (String fn, String field, String rule, untyped pem) -> Array[OpenSSL::X509::Certificate]
+      def self?.store_of: (String fn, untyped pem) -> OpenSSL::X509::Store
+      def self?.key_of: (String fn, untyped pem) -> OpenSSL::PKey::PKey
+      def self?.blocks_of: (untyped pem, String label) -> Array[String]
+      def self?.certificate_of: (String block) -> OpenSSL::X509::Certificate?
+      def self?.private_key_of: (String block) -> OpenSSL::PKey::PKey?
+      def self?.tls_options: (String fn, Array[OpenSSL::X509::Certificate] certificates, OpenSSL::PKey::PKey key, OpenSSL::X509::Store? store) -> Hash[Symbol, untyped]
+      def self?.signs_for?: (OpenSSL::X509::Certificate certificate, OpenSSL::PKey::PKey key) -> bool
+      def self?.accepted?: (OpenSSL::X509::Certificate certificate, OpenSSL::PKey::PKey key, Array[OpenSSL::X509::Certificate] chain) -> bool
+    end
+  end
+end

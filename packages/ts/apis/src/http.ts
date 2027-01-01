@@ -46,7 +46,7 @@ export const MEBIBYTE = 1024 * 1024;
  * U+212A into ASCII (DEC-349).
  */
 const WEB_ROOT =
-  /^[hH][tT][tT][pP][sS]?:\/\/(?![/?#])[!"$%&'()*+,\-./0-9:;<=>@A-Z\[\]^_`a-z{|}~]+$/u;
+  /^[hH][tT][tT][pP][sS]?:\/\/(?![/?#])[!"$%&'()*+,\-./0-9:;<=>@A-Z[\]^_`a-z{|}~]+$/u;
 /** A path segment that names its parent or itself, with or without percent-encoding (DEC-348). */
 const DOT_SEGMENT = /^(?:\.|%2e){1,2}$/iu;
 /** A port is 1 to 5 digits with no leading zero (DEC-350). */
@@ -70,17 +70,49 @@ const HTTP_DATES = [
 ];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** The client for a call, or `invalid_argument` for an option it does not have or a bad value (C-OPT-1). */
-export function clientOf(fn: string, defaultUrl: string, options?: ClientOptions | null): Client {
-  const given: unknown = options ?? {}; // null is no options (DEC-334)
+/**
+ * The options of a call, each read once, so the value that is checked is the value that is used. `invalid_argument` for
+ * an option the call does not have (C-OPT-1). `extra` names the options that only this function has.
+ */
+export function optionsOf<T extends ClientOptions>(
+  fn: string,
+  options: T | null | undefined,
+  extra: readonly string[],
+): T {
+  // null is no options (DEC-334)
+  const names = [...DECLARED, ...extra];
+  return readOnce(fn, options ?? ({} as T), names, { what: "options", rule: "C-OPT-1" });
+}
+
+/** The values of these names, each read once. `invalid_argument` for what is not an object or has another name. */
+export function readOnce<T extends object>(
+  fn: string,
+  given: T,
+  names: readonly string[],
+  { what, rule }: { what: string; rule: string },
+): T {
   if (Object.prototype.toString.call(given) !== "[object Object]") {
-    throw badArgument(fn, "options", "C-OPT-1", "options must be an object");
+    throw badArgument(fn, what, rule, `${what} must be an object`);
   }
-  const own = given as ClientOptions;
-  const bad = Object.keys(own).find((key) => !DECLARED.includes(key));
+  const own = given as Record<string, unknown>;
+  const bad = Object.keys(own).find((key) => !names.includes(key));
   if (bad !== undefined) {
-    throw badArgument(fn, bad, "C-OPT-1", `unknown option ${bad}`);
+    throw badArgument(fn, bad, rule, `unknown name ${bad} in ${what}`);
   }
+  return Object.fromEntries(names.map((name) => [name, own[name]])) as T;
+}
+
+/**
+ * The client for a call, or `invalid_argument` for an option it does not have or a bad value (C-OPT-1). `extra` names
+ * the options that only this function has: the caller checks their values.
+ */
+export function clientOf(
+  fn: string,
+  defaultUrl: string,
+  options?: ClientOptions | null,
+  extra: readonly string[] = [],
+): Client {
+  const own = optionsOf(fn, options, extra);
   // A null value is not given (DEC-334). A wrong type is C-OPT-2; a bad value is C-NET-2.
   const baseUrl = own.baseUrl ?? defaultUrl;
   const timeout = own.timeout ?? DEFAULT_TIMEOUT;
@@ -177,10 +209,12 @@ export interface RequestInitial {
   readonly body?: string;
   readonly maxBody?: number;
   /**
-   * The request or its reply holds a secret. It goes with `sendSecret`, which always checks the server (govbr.R5). The
+   * The request or its reply holds a secret. With no `send` it goes with `sendSecret`, which always checks the server (govbr.R5). The
    * errors of Node.js quote the reply, so none goes on as the cause (govbr.R8).
    */
   readonly secret?: boolean;
+  /** Sends the request in place of the global `fetch`, e.g. with a client certificate (receivedInvoice.R2). */
+  readonly send?: typeof fetch;
 }
 
 /**
@@ -202,13 +236,13 @@ async function loadSendSecret(fn: string, signal: AbortSignal): Promise<SendSecr
 export async function request(
   client: Client,
   path: string,
-  { headers, maxBody = MAX_BODY, secret = false, ...init }: RequestInitial = {},
+  { headers, maxBody = MAX_BODY, secret = false, send, ...init }: RequestInitial = {},
 ): Promise<Reply> {
   const { fn, baseUrl, timeout, userAgent } = client;
   const signal = AbortSignal.timeout(Math.min(timeout, LONGEST_TIMER));
   try {
-    const send = secret ? await loadSendSecret(fn, signal) : fetch;
-    const response: Answer = await send(baseUrl + path, {
+    const via = send ?? (secret ? await loadSendSecret(fn, signal) : fetch);
+    const response: Answer = await via(baseUrl + path, {
       ...init,
       headers: { accept: "application/json", "user-agent": userAgent, ...headers },
       redirect: "manual",

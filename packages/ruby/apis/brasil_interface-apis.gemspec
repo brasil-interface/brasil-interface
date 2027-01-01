@@ -19,4 +19,5 @@ Gem::Specification.new do |spec|
   }
   spec.require_paths = ["lib"]
   spec.add_dependency "jwt", "~> 3.6"
+  spec.add_dependency "rexml", "~> 3.5", ">= 3.5.3"
 end

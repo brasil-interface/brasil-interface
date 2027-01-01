@@ -1,0 +1,8 @@
+import * as receivedInvoice from "@brasil-interface/apis/received-invoice";
+
+await receivedInvoice.getByKey({
+  certificatePem: "the text of cert.pem",
+  privateKeyPem: "the text of key.pem",
+  taxId: "12ABC34501DE35",
+  key: "35260747300005000101550010000000011000000013",
+});

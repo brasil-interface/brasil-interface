@@ -51,6 +51,8 @@ def test_the_written_examples_are_in_every_language(lang: str) -> None:
     for fn in ("govbr.authorizationUrl", "govbr.exchangeCode"):
         assert found[fn].imports
         assert "the-id-gov.br-gave-you" in found[fn].expr
+    for fn in ("receivedInvoice.listSince", "receivedInvoice.getByNsu", "receivedInvoice.getByKey"):
+        assert "the text of cert.pem" in found[fn].expr
 
 
 @pytest.mark.parametrize(

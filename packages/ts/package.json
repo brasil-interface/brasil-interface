@@ -140,8 +140,10 @@
     "@stryker-mutator/vitest-runner": "10.2.0",
     "@types/node": "24.19.5",
     "@vitest/coverage-v8": "5.1.2",
+    "@xmldom/xmldom": "0.9.12",
     "jose": "6.3.1",
     "typescript": "7.1.2",
+    "undici": "6.29.2",
     "vitest": "5.1.2"
   },
   "overrides": {

@@ -29,8 +29,14 @@ RESULT_MAX = 300
 # The examples of a domain with no contract are not generated. Each is a file here, <function>/<language>.txt, which its
 # page shows too. Plain .txt, so that no linter of this folder reads them as its own code.
 WRITTEN = model.ROOT / "tools/examples/files"
-# What a call of apis gives when it sends nothing.
-BUILT = {"govbr.authorizationUrl": "https://sso.acesso.gov.br/authorize?response_type=code&"}
+# What a call of apis gives when it sends nothing. The certificate of the examples is no certificate, so that they can
+# never reach SEFAZ.
+BUILT = {
+    "govbr.authorizationUrl": "https://sso.acesso.gov.br/authorize?response_type=code&",
+    "receivedInvoice.getByKey": "getByKey: certificatePem must be certificates in PEM",
+    "receivedInvoice.getByNsu": "getByNsu: certificatePem must be certificates in PEM",
+    "receivedInvoice.listSince": "listSince: certificatePem must be certificates in PEM",
+}
 
 
 def examples(lang: str, package: str) -> list[Example]:
@@ -121,7 +127,7 @@ def check(lang: str, package: str, unit: Path) -> list[str]:
     if package == "apis":
         # A call that worked would mean that it left this computer.
         ran = [(e, got.get(e.fn, "it did not run")) for e in given if lang in CALLED]
-        found = [(e, why) for e, why in ran if why != "network" and not why.startswith(BUILT.get(e.fn, "network"))]
+        found = [(e, why) for e, why in ran if why != "network" and (e.fn not in BUILT or BUILT[e.fn] not in why)]
     else:
         found = [(e, problem(lang, e, got.get(e.fn))) for e in given]
     return [f"{lang} {e.fn}: {why}\n{e.call}" for e, why in found if why is not None]

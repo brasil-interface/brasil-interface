@@ -12,7 +12,9 @@ import { type Client, clientOf } from "../src/http.js";
 
 const apis = fileURLToPath(new URL("../", import.meta.url));
 const manifest = JSON.parse(readFileSync(join(apis, "package.json"), "utf8"));
-const entries = Object.keys(manifest.exports).filter((entry) => entry !== "./package.json");
+// The received invoices are for Node.js only, and no other entry has them.
+const NODE_ONLY = ["./package.json", "./received-invoice"];
+const entries = Object.keys(manifest.exports).filter((entry) => !NODE_ONLY.includes(entry));
 let folder = "";
 
 function run(entry: string, runtime: string): unknown {

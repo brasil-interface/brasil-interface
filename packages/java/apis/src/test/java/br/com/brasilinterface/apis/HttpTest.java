@@ -316,7 +316,8 @@ class HttpTest {
   @Test
   void interruptBeforeRetryIsNetwork() throws Exception {
     String busy = "HTTP/1.1 503 Busy\r\nContent-Length: 0\r\n\r\n";
-    try (LocalServer server = new LocalServer(LocalServer.reply(busy))) {
+    // Late, so that the call is waiting for it.
+    try (LocalServer server = new LocalServer(LocalServer.after(1000, LocalServer.reply(busy)))) {
       Thread.currentThread().interrupt();
       try {
         assertKind(ApiErrorKind.NETWORK, () -> Http.get(client(server.url(), TWO_SECONDS), "/x"));

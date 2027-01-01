@@ -197,6 +197,7 @@ export const DOMAIN_TITLE_ES: Record<string, string> = {
   nfseKey: 'Clave de acceso NFS-e',
   cteKey: 'Clave de acceso CT-e',
   mdfeKey: 'Clave de acceso MDF-e',
+  receivedInvoice: 'Facturas recibidas (NF-e)',
   rg: 'RG (registro general)',
   licensePlate: 'Placa de vehículo',
   freight: 'Piso mínimo de flete',
@@ -271,6 +272,16 @@ export const WRITTEN_DOMAINS: MenuDomain[] = [
     functions: [
       { op: 'authorizationUrl', slug: 'govbr/authorizationurl' },
       { op: 'exchangeCode', slug: 'govbr/exchangecode' },
+    ],
+  },
+  {
+    id: 'receivedInvoice',
+    package: 'apis',
+    title: { 'pt-BR': 'Notas recebidas (NF-e)', en: 'Received invoices (NF-e)' },
+    functions: [
+      { op: 'listSince', slug: 'receivedinvoice/listsince' },
+      { op: 'getByNsu', slug: 'receivedinvoice/getbynsu' },
+      { op: 'getByKey', slug: 'receivedinvoice/getbykey' },
     ],
   },
 ];
@@ -415,6 +426,7 @@ export const CATEGORY_GROUPS: {
     domains: [
       'ibge', 'ibgeSidra', 'ipeadata', 'bcbFocus', 'bcbPtax', 'bcbRates', 'bcbSgs', 'brasilApi', 'cep',
       'aneel', 'bndes', 'camara', 'senado', 'pncp', 'siconfi', 'tceSp', 'tcu', 'transferegov', 'govbr',
+      'receivedInvoice',
     ],
   },
 ];

@@ -91,6 +91,14 @@ void main() {
       expect(retryAfterOf('99999999999'), isNull);
     });
 
+    test('a hostile retry-after is read at once', () {
+      final watch = Stopwatch()..start();
+      expect(retryAfterOf('1${' ' * 200000}1'), isNull);
+      expect(retryAfterOf('7' * 1000000), isNull);
+      expect(retryAfterOf(' \t7\t '), const Duration(seconds: 7));
+      expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
+    });
+
     test('an HTTP date gives whole seconds (DEC-343)', () {
       final ahead = HttpDate.format(
         DateTime.now().toUtc().add(const Duration(minutes: 5)),

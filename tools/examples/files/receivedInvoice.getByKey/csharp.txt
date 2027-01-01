@@ -1,0 +1,9 @@
+using BrasilInterface.Apis;
+
+await ReceivedInvoice.GetByKeyAsync(new GetByKeyRequest
+{
+    CertificatePem = "the text of cert.pem",
+    PrivateKeyPem = "the text of key.pem",
+    TaxId = "12ABC34501DE35",
+    Key = "35260747300005000101550010000000011000000013",
+});

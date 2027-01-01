@@ -5,8 +5,8 @@ closing rate (`BcbPtax::getRate`), the Focus expectations (`BcbFocus::getExpecta
 CNAE (`Ibge::listStates`, `listRegions`, `listMunicipalities`, `getMunicipality`, `getCnae`), BrasilAPI
 (`BrasilApi::cnpj`, `banks`, `ddd`, `holidays`, `fipe`, `isbn`, `ncm`, `pixParticipants`,
 `registroBrAvailability`, `rates`, `cptec`), CEP lookups (`Cep::getAddressInfo`, which takes a `provider`
-option, and `Cep::getInfoByAddress`) and the gov.br login for public bodies (`Govbr::authorizationUrl`,
-`exchangeCode`).
+option, and `Cep::getInfoByAddress`), the gov.br login for public bodies (`Govbr::authorizationUrl`,
+`exchangeCode`) and the invoices a company received (`ReceivedInvoice::listSince`, `getByNsu`, `getByKey`).
 The package does not depend on `brasil-interface/core`.
 
 ```php
@@ -44,6 +44,31 @@ $session->sub; // the CPF
 `firebase/php-jwt` checks the token. `exchangeCode` takes `timeout` and `userAgent`; the `issuer` of the request says
 where it goes, and nothing is retried, as a code works once.
 
+The received invoices need the company's own ICP-Brasil certificate and its key, as PEM text (never a path or a `.pfx`):
+
+```php
+use BrasilInterface\Apis\ReceivedInvoice;
+use BrasilInterface\Apis\ReceivedInvoiceListSinceRequest;
+
+$page = ReceivedInvoice::listSince(new ReceivedInvoiceListSinceRequest($certificatePem, $privateKeyPem, $cnpj, $lastNsu));
+foreach ($page->documents as $document) {
+    $document->xml; // store it
+}
+$page->lastNsu; // keep it: it is the next $lastNsu
+```
+
+When `hasMore` is false, wait one hour: an earlier call blocks the CNPJ. The key goes to curl from memory, never through a
+file, so `ext-curl` needs libcurl 7.77 or later with OpenSSL, and a call fails when PHP started with `SSLKEYLOGFILE` set. Nothing is
+retried. The rules, and how to turn a `.pfx` into PEM, are in `spec/domains/receivedInvoice`.
+
+Two things the library cannot stop:
+
+- **`SSLKEYLOGFILE` in PHP-FPM.** When this variable is set for the FPM service, `curl` writes the secrets of each connection
+  to that file, and whoever has them can read a recorded connection. With `clear_env` on (the default) the library does not
+  see the variable. Take it out of the service (its systemd unit or container), start FPM again, and delete the file.
+- **`var_export`, `http_build_query`, `foreach` and a cast to array** of a request show the private key. `var_dump`, `print_r`
+  and `json_encode` hide it, and `serialize` fails.
+
 Every other function takes the client options by name: `baseUrl` (a final `/` is dropped), `timeout` in seconds
 (default 10, `0` or less is `invalid_argument`) and `userAgent` (default `brasil-interface/<version>`).
 
@@ -54,5 +79,5 @@ Errors are `BrasilInterface\Apis\BrasilInterfaceApiException` with a `kind` from
 peaks at about 115 MiB of memory (measured on PHP 8.4), so leave room above PHP's default `memory_limit` of 128 MB if the
 script holds other data. The returned list keeps about 26 MiB.
 
-Clients never follow a redirect and, `exchangeCode` aside, retry only network errors, timeouts and 502 to 504, twice. Requests use
-`ext-curl`. The spec is in `spec/domains/bcbSgs`, `bcbPtax`, `bcbFocus`, `ibge`, `brasilApi`, `cep` and `govbr`.
+Clients never follow a redirect and, `exchangeCode` and `ReceivedInvoice` aside, retry only network errors, timeouts and 502 to 504, twice. Requests use
+`ext-curl`. The spec is in `spec/domains/bcbSgs`, `bcbPtax`, `bcbFocus`, `ibge`, `brasilApi`, `cep`, `govbr` and `receivedInvoice`.

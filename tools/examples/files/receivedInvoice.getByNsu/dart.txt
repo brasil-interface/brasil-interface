@@ -1,0 +1,11 @@
+import 'package:brasil_interface_apis/received_invoice.dart'
+    as received_invoice;
+
+received_invoice.getByNsu(
+  const received_invoice.GetByNsuRequest(
+    certificatePem: 'the text of cert.pem',
+    privateKeyPem: 'the text of key.pem',
+    taxId: '12ABC34501DE35',
+    nsu: '000000000000051',
+  ),
+);

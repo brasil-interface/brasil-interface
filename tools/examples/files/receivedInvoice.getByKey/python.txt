@@ -1,0 +1,10 @@
+from brasil_interface_apis import received_invoice
+
+received_invoice.get_by_key(
+    received_invoice.GetByKeyRequest(
+        certificate_pem="the text of cert.pem",
+        private_key_pem="the text of key.pem",
+        tax_id="12ABC34501DE35",
+        key="35260747300005000101550010000000011000000013",
+    )
+)

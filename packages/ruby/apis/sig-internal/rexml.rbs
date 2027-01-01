@@ -1,0 +1,17 @@
+# The part of the rexml gem that apis/xml.rb uses: the gem ships no signatures.
+module REXML
+  class Source
+    def initialize: (String text) -> void
+  end
+
+  class Text
+    def self.unnormalize: (String string, ?entity_expansion_text_limit: Integer) -> String
+  end
+
+  module Parsers
+    class BaseParser
+      def initialize: (Source source) -> void
+      def pull: () -> [Symbol, untyped, untyped]
+    end
+  end
+end
