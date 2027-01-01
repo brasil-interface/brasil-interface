@@ -255,6 +255,174 @@
       "source": { "kind": "convention", "rule": "nfeCheck.R1" }
     },
     {
+      "id": "nfeCheck.check.0005",
+      "fn": "nfeCheck.check",
+      "args": [
+        {
+          "accessKey": "35260747300005000101550010000000011000000013",
+          "issuerCnpj": "47300005000101",
+          "recipientDocument": "",
+          "productsTotalCents": 0,
+          "discountCents": 0,
+          "icmsDesonCents": 0,
+          "additionsCents": 0,
+          "invoiceTotalCents": 0
+        }
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "nfeCheck.R3"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "nfeCheck.R3"
+      }
+    },
+    {
+      "id": "nfeCheck.check.0006",
+      "fn": "nfeCheck.check",
+      "args": [
+        {
+          "accessKey": "35260747300005000101550010000000011000000013",
+          "issuerCnpj": "47300005000101",
+          "recipientDocument": "",
+          "productsTotalCents": 100,
+          "discountCents": -100,
+          "icmsDesonCents": 0,
+          "additionsCents": 0,
+          "invoiceTotalCents": 200
+        }
+      ],
+      "expect": {
+        "returns": [
+          "negative_amount"
+        ]
+      },
+      "rules": [
+        "nfeCheck.R1",
+        "nfeCheck.R3"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "nfeCheck.R3"
+      }
+    },
+    {
+      "id": "nfeCheck.check.0007",
+      "fn": "nfeCheck.check",
+      "args": [
+        {
+          "accessKey": "35260747300005000101550010000000011000000013",
+          "issuerCnpj": "47300005000101",
+          "recipientDocument": "",
+          "productsTotalCents": 100,
+          "discountCents": 0,
+          "icmsDesonCents": -100,
+          "additionsCents": 0,
+          "invoiceTotalCents": 200
+        }
+      ],
+      "expect": {
+        "returns": [
+          "negative_amount"
+        ]
+      },
+      "rules": [
+        "nfeCheck.R1",
+        "nfeCheck.R3"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "nfeCheck.R3"
+      }
+    },
+    {
+      "id": "nfeCheck.check.0008",
+      "fn": "nfeCheck.check",
+      "args": [
+        {
+          "accessKey": "35260747300005000101550010000000011000000013",
+          "issuerCnpj": "47300005000101",
+          "recipientDocument": "",
+          "productsTotalCents": 200,
+          "discountCents": 0,
+          "icmsDesonCents": 0,
+          "additionsCents": -100,
+          "invoiceTotalCents": 100
+        }
+      ],
+      "expect": {
+        "returns": [
+          "negative_amount"
+        ]
+      },
+      "rules": [
+        "nfeCheck.R1",
+        "nfeCheck.R3"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "nfeCheck.R3"
+      }
+    },
+    {
+      "id": "nfeCheck.check.0009",
+      "fn": "nfeCheck.check",
+      "args": [
+        {
+          "accessKey": "35260747300005000101550010000000011000000013",
+          "issuerCnpj": "47300005000101",
+          "recipientDocument": "",
+          "productsTotalCents": 0,
+          "discountCents": 100,
+          "icmsDesonCents": 0,
+          "additionsCents": 0,
+          "invoiceTotalCents": -100
+        }
+      ],
+      "expect": {
+        "returns": [
+          "negative_amount"
+        ]
+      },
+      "rules": [
+        "nfeCheck.R1",
+        "nfeCheck.R3"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "nfeCheck.R3"
+      }
+    },
+    {
+      "id": "nfeCheck.check.0010",
+      "fn": "nfeCheck.check",
+      "args": [
+        {
+          "accessKey": "35260747300005000101550010000000011000000013",
+          "issuerCnpj": "47300005000101",
+          "recipientDocument": "",
+          "productsTotalCents": 10000,
+          "discountCents": 0,
+          "icmsDesonCents": 1000,
+          "additionsCents": 0,
+          "invoiceTotalCents": 9000
+        }
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "nfeCheck.R3"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "nfeCheck.R3"
+      }
+    },
+    {
       "id": "nfeCheck.checkItem.0001",
       "fn": "nfeCheck.checkItem",
       "args": [
@@ -362,6 +530,54 @@
       },
       "rules": ["nfeCheck.R4"],
       "source": { "kind": "derived", "rule": "nfeCheck.R4" }
+    },
+    {
+      "id": "nfeCheck.checkItem.0007",
+      "fn": "nfeCheck.checkItem",
+      "args": [
+        {
+          "ncmCode": "01012100",
+          "cfopCode": "5102",
+          "taxSituation": "000",
+          "quantity": "2.5000",
+          "unitPrice": "10.00",
+          "itemTotalCents": 2500
+        }
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "nfeCheck.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "nfeCheck.R4"
+      }
+    },
+    {
+      "id": "nfeCheck.checkItem.0008",
+      "fn": "nfeCheck.checkItem",
+      "args": [
+        {
+          "ncmCode": "01012100",
+          "cfopCode": "5102",
+          "taxSituation": "000",
+          "quantity": "2.5",
+          "unitPrice": "10.0000000000",
+          "itemTotalCents": 2500
+        }
+      ],
+      "expect": {
+        "returns": []
+      },
+      "rules": [
+        "nfeCheck.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "nfeCheck.R4"
+      }
     },
     {
       "id": "nfeCheck.check.0011",
