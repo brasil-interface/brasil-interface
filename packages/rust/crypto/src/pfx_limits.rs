@@ -62,6 +62,12 @@ pub(crate) fn within(pfx: &[u8]) -> Option<bool> {
     )
 }
 
+/// Skips what is left of a value. `skip_all` of `bcder` 0.7 fails in one of indefinite length.
+fn skip_rest<S: Source<Error = Infallible>>(cons: &mut Constructed<'_, S>) -> Read<()> {
+    while cons.skip_opt(|_, _, _| Ok(()))?.is_some() {}
+    Ok(())
+}
+
 fn mac_count<S: Source<Error = Infallible>>(cons: &mut Constructed<'_, S>) -> Read<u32> {
     cons.take_sequence(|cons| {
         cons.take_sequence(|cons| {
@@ -69,9 +75,9 @@ fn mac_count<S: Source<Error = Infallible>>(cons: &mut Constructed<'_, S>) -> Re
                 if oid(cons)? == PBMAC1 {
                     return Err(cons.content_err("PBMAC1"));
                 }
-                cons.skip_all()
+                skip_rest(cons)
             })?;
-            cons.skip_all()
+            skip_rest(cons)
         })?;
         cons.skip_one()?;
         Ok(cons.take_opt_u32()?.unwrap_or(1))
@@ -101,10 +107,10 @@ fn encrypted_count<S: Source<Error = Infallible>>(cons: &mut Constructed<'_, S>)
         let count = cons.take_sequence(|cons| {
             oid(cons)?;
             let count = iterations(cons)?;
-            cons.skip_all()?;
+            skip_rest(cons)?;
             Ok(count)
         })?;
-        cons.skip_all()?;
+        skip_rest(cons)?;
         Ok(count)
     })
 }
@@ -123,13 +129,13 @@ fn read_bags(contents: &[u8], asks: &mut Asks) -> Read<()> {
                     let count = cons.take_constructed_if(Tag::CTX_0, |cons| {
                         cons.take_sequence(|cons| {
                             let count = iterations(cons)?;
-                            cons.skip_all()?;
+                            skip_rest(cons)?;
                             Ok(count)
                         })
                     })?;
                     asks.counts.push(count);
                 }
-                cons.skip_all()
+                skip_rest(cons)
             })? {}
             Ok(())
         })
@@ -147,7 +153,7 @@ fn iterations<S: Source<Error = Infallible>>(cons: &mut Constructed<'_, S>) -> R
                 expect_oid(cons, PBKDF2)?;
                 salt_and_count(cons)
             })?;
-            cons.skip_all()?;
+            skip_rest(cons)?;
             Ok(count)
         })
     })
@@ -157,7 +163,7 @@ fn salt_and_count<S: Source<Error = Infallible>>(cons: &mut Constructed<'_, S>) 
     cons.take_sequence(|cons| {
         cons.skip_one()?;
         let count = cons.take_u32()?;
-        cons.skip_all()?;
+        skip_rest(cons)?;
         Ok(count)
     })
 }
