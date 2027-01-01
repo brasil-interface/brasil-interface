@@ -16,6 +16,7 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
   @oid_ku {2, 5, 29, 15}
   @oid_eku {2, 5, 29, 37}
   @oid_basic_constraints {2, 5, 29, 19}
+  @oid_policy_constraints {2, 5, 29, 36}
   @oid_server_auth {1, 3, 6, 1, 5, 5, 7, 3, 1}
   @oid_client_auth {1, 3, 6, 1, 5, 5, 7, 3, 2}
   @oid_icp_cpf {2, 16, 76, 1, 3, 1}
@@ -38,7 +39,7 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
 
   def inspect_certificate(cert_pem, opts \\ []) do
     opts = check_options(opts)
-    purpose = opts[:purpose] || :any
+    purpose = if opts[:purpose] == nil, do: :any, else: opts[:purpose]
 
     unless purpose in [:any, :signing, :client_auth] do
       raise Error,
@@ -100,7 +101,10 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     opts
   end
 
-  defp texts?(value), do: is_nil(value) or (is_list(value) and Enum.all?(value, &is_binary/1))
+  defp texts?(nil), do: true
+
+  defp texts?(value),
+    do: is_list(value) and not List.improper?(value) and Enum.all?(value, &is_binary/1)
 
   defp bad_option(rule, field, message) do
     raise Error,
@@ -114,7 +118,8 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
   defp parse_now(nil), do: DateTime.utc_now()
 
   defp parse_now(given) do
-    case is_binary(given) && Date.from_iso8601(given) do
+    # Date takes a sign and the year 0000 too.
+    case is_binary(given) and given =~ ~r/\A(?!0000)[0-9]{4}-/ and Date.from_iso8601(given) do
       {:ok, d} ->
         DateTime.new!(d, ~T[00:00:00], "Etc/UTC")
 
@@ -164,6 +169,8 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
 
   defp decode_cert(pem) do
     [{:Certificate, der, :not_encrypted}] = pem_decode(pem)
+    # OTP leaves out what follows the certificate in the block.
+    {_, ""} = :asn1rt_nif.decode_ber_tlv(der)
     otp_cert = :public_key.pkix_decode_cert(der, :otp)
     ids = for {:Extension, id, _, _} <- extensions(otp_cert), do: id
     # OTP accepts an extension that is there twice.
@@ -209,7 +216,13 @@ defmodule BrasilInterface.Crypto.IcpCertificate do
     roots = Enum.map(roots_pem || Roots.default_pem(), &read_cert/1)
     # A CA outside the list of icpCertificate.R3 is left out before the search.
     inters = Enum.filter(read_certs(intermediates_pem), fn {_der, otp} -> allowed?(otp) end)
-    chains = build_chains(leaf_der, otp_cert, inters, [])
+
+    # OTP asks for a policy one certificate too late, so a chain with policyConstraints is refused.
+    chains =
+      leaf_der
+      |> build_chains(otp_cert, inters, [])
+      |> Enum.reject(&Enum.any?(&1, fn {_der, otp} -> get_ext(otp, @oid_policy_constraints) end))
+
     validate_against_roots(roots, chains, now)
   catch
     _, _ -> "invalid_chain"

@@ -74,6 +74,8 @@ var (
 	oidSAN              = asn1.ObjectIdentifier{2, 5, 29, 17}
 	oidKeyUsage         = asn1.ObjectIdentifier{2, 5, 29, 15}
 	oidBasicConstraints = asn1.ObjectIdentifier{2, 5, 29, 19}
+	oidNameConstraints  = asn1.ObjectIdentifier{2, 5, 29, 30}
+	oidEmailAddress     = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 9, 1}
 	oidExtKeyUsage      = asn1.ObjectIdentifier{2, 5, 29, 37}
 	oidIcpCpf           = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 1}
 	oidIcpCnpj          = asn1.ObjectIdentifier{2, 16, 76, 1, 3, 3}
@@ -131,7 +133,7 @@ func Inspect(certPem string, opts *Options) (*Info, error) {
 		}
 		if opts.Now != "" {
 			parsed, err := time.Parse("2006-01-02", opts.Now)
-			if err != nil {
+			if err != nil || parsed.Year() < 1 {
 				return nil, &Error{
 					Kind: ErrInvalidArgument, Function: "icpCertificate.inspect",
 					Message: "now must be YYYY-MM-DD", Rule: "C-SIG-10", Field: "now",
@@ -270,7 +272,7 @@ func verifyChain(cert *x509.Certificate, intermediatesPem, rootsPem []string, no
 	chains = slices.DeleteFunc(chains, func(chain []*x509.Certificate) bool {
 		// The certificate, the CAs and the root. Both ends are compared byte by byte, whatever the library says.
 		return len(chain) > maxChainCAs+2 || !chain[0].Equal(cert) ||
-			!slices.ContainsFunc(rootCerts, chain[len(chain)-1].Equal)
+			!slices.ContainsFunc(rootCerts, chain[len(chain)-1].Equal) || !holdsNameConstraints(chain)
 	})
 	if len(chains) == 0 {
 		return false, "unknown_root"
@@ -282,6 +284,46 @@ func verifyChain(cert *x509.Certificate, intermediatesPem, rootsPem []string, no
 		}
 	}
 	return true, ""
+}
+
+// holdsNameConstraints tells whether the x509 package checked every nameConstraints of the CAs (icpCertificate.R3). It
+// reads only e-mail, DNS, URI and IP constraints, skips the others when the extension is not critical, and does not
+// hold the emailAddress of a subject to an e-mail constraint.
+func holdsNameConstraints(chain []*x509.Certificate) bool {
+	emailInSubject := false
+	for i, cert := range chain[:len(chain)-1] {
+		if i > 0 {
+			for _, ext := range cert.Extensions {
+				if ext.Id.Equal(oidNameConstraints) && !readableNameConstraints(ext.Value) {
+					return false
+				}
+			}
+			if emailInSubject && len(cert.PermittedEmailAddresses)+len(cert.ExcludedEmailAddresses) > 0 {
+				return false
+			}
+		}
+		emailInSubject = emailInSubject || slices.ContainsFunc(cert.Subject.Names, func(name pkix.AttributeTypeAndValue) bool {
+			return name.Type.Equal(oidEmailAddress)
+		})
+	}
+	return true
+}
+
+// readableNameConstraints tells whether all constraints are of the types the x509 package reads.
+func readableNameConstraints(value []byte) bool {
+	var constraints struct {
+		Permitted []asn1.RawValue `asn1:"optional,tag:0"`
+		Excluded  []asn1.RawValue `asn1:"optional,tag:1"`
+	}
+	if rest, err := asn1.Unmarshal(value, &constraints); err != nil || len(rest) > 0 {
+		return false
+	}
+	return !slices.ContainsFunc(slices.Concat(constraints.Permitted, constraints.Excluded), func(subtree asn1.RawValue) bool {
+		var name asn1.RawValue
+		_, err := asn1.Unmarshal(subtree.Bytes, &name)
+		// rfc822Name, dNSName, uniformResourceIdentifier and iPAddress of GeneralName.
+		return err != nil || !slices.Contains([]int{1, 2, 6, 7}, name.Tag)
+	})
 }
 
 // hasDataAfter tells whether an extension that decides about signing has data the x509 package does not read.

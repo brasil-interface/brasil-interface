@@ -142,6 +142,21 @@ public sealed class IcpCertificateTests
     }
 
     [Fact]
+    public void RefusesANullTextAndAnEmptyNow()
+    {
+        foreach (var (options, rule, field) in new[]
+        {
+            (new IcpCertificateOptions { IntermediatesPem = [null!] }, "C-OPT-2", "intermediatesPem"),
+            (new IcpCertificateOptions { RootsPem = [null!] }, "C-OPT-2", "rootsPem"),
+            (new IcpCertificateOptions { Now = "" }, "C-SIG-10", "now"),
+        })
+        {
+            var ex = Assert.Throws<BrasilInterfaceCryptoException>(() => IcpCertificate.Inspect("not-a-pem", options));
+            Assert.Equal((CryptoErrorKind.InvalidArgument, rule, field), (ex.Kind, ex.Rule, ex.Field));
+        }
+    }
+
+    [Fact]
     public void RootOverThePemLimitIsHandledAsAMalformedOne()
     {
         var (caPem, leafPem) = MakeChain(

@@ -46,7 +46,10 @@ module BrasilInterface
       def read_pem(pem)
         raise OpenSSL::X509::CertificateError, "PEM text too long" if pem.length > MAX_PEM_CHARS
 
-        cert = OpenSSL::X509::Certificate.new(first_block(pem))
+        block = first_block(pem)
+        cert = OpenSSL::X509::Certificate.new(block)
+        # OpenSSL leaves out what follows the certificate in the block, and this raises for it.
+        OpenSSL::ASN1.decode(block.delete_prefix(PEM_BEGIN).delete_suffix(PEM_END).unpack1("m"))
         ids = cert.extensions.map(&:oid)
         unless ids == ids.uniq && cert.not_before && cert.not_after
           raise OpenSSL::X509::CertificateError, "an extension twice or no date"

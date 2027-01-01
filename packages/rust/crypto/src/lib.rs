@@ -155,6 +155,10 @@ fn read_pem(pem: &str) -> Option<X509> {
     if !block.starts_with(PEM_BEGIN) || block.rfind("-----BEGIN ") != Some(0) {
         return None;
     }
+    let body = &block[PEM_BEGIN.len()..block.len() - PEM_END.len()];
+    let body: String = body.split_ascii_whitespace().collect();
+    // OpenSSL leaves out what follows the certificate in the block.
+    AnyRef::from_der(&openssl::base64::decode_block(&body).ok()?).ok()?;
     X509::from_pem(block.as_bytes()).ok()
 }
 
@@ -444,7 +448,7 @@ fn parse_iso_date_utc(s: &str) -> Result<i64, Error> {
     let y: i64 = parts[0].parse().map_err(|_| err())?;
     let m: i64 = parts[1].parse().map_err(|_| err())?;
     let d: i64 = parts[2].parse().map_err(|_| err())?;
-    if !(1..=12).contains(&m) || d < 1 || d > days_in_month(y, m) {
+    if y < 1 || !(1..=12).contains(&m) || d < 1 || d > days_in_month(y, m) {
         return Err(err());
     }
     let y_adj = if m <= 2 { y - 1 } else { y };

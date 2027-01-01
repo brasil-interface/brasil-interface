@@ -33,4 +33,6 @@ Um certificado bom dá `chain_ok_revocation_unchecked`. Um recusado dá `invalid
 | `now` | agora | a data da conferência, `AAAA-MM-DD` |
 | `purpose` | `any` | `signing` exige um certificado para assinatura, e `clientAuth`, um para autenticação de cliente |
 
+Cada linguagem escreve os nomes no seu estilo: em Ruby, Elixir e Python, por exemplo, `intermediates_pem`. Ruby e Elixir recebem `purpose` como símbolo ou átomo: `:signing` e `:client_auth`.
+
 Uma opção com nome errado é recusada. As regras completas, com o que cada linguagem recusa a mais, estão na [especificação](https://github.com/brasil-interface/brasil-interface/blob/main/spec/domains/icpCertificate/rules.pt-br.md).

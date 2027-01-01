@@ -117,7 +117,7 @@ public static partial class IcpCertificate
         }
 
         DateTimeOffset now = DateTimeOffset.UtcNow;
-        if (!string.IsNullOrEmpty(options?.Now))
+        if (options?.Now is not null)
         {
             if (!DateTimeOffset.TryParseExact(
                     options.Now, "yyyy-MM-dd", CultureInfo.InvariantCulture,
@@ -128,6 +128,8 @@ public static partial class IcpCertificate
             }
         }
 
+        CheckTexts(options?.IntermediatesPem, "intermediatesPem");
+        CheckTexts(options?.RootsPem, "rootsPem");
         if (options?.IntermediatesPem?.Count > MaxIntermediates
             || options?.IntermediatesPem?.Sum(pem => (long)pem.Length) > MaxIntermediatesChars)
         {
@@ -163,6 +165,15 @@ public static partial class IcpCertificate
         finally
         {
             cert?.Dispose();
+        }
+    }
+
+    private static void CheckTexts(IReadOnlyList<string>? texts, string field)
+    {
+        if (texts?.Any(text => text is null) is true)
+        {
+            throw new BrasilInterfaceCryptoException(
+                CryptoErrorKind.InvalidArgument, "icpCertificate.inspect", "null in a list of PEM texts", "C-OPT-2", field);
         }
     }
 
