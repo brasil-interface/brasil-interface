@@ -157,7 +157,7 @@ def arguments(fn: str) -> Iterator[tuple[str, Any, Any]]:
             yield param["name"], args, index
 
 
-@PARAMS
+@pytest.mark.parametrize("fn", sorted(fn for fn in FIRST if FIRST[fn]["args"]))
 def test_a_bad_value_names_the_function_the_field_and_a_rule(
     fn: str,
     answer: Callable[[Sequence[Any]], list[Client]],

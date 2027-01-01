@@ -318,6 +318,168 @@
    ]
   },
   {
+   "id": "nfeCheck.check.0012",
+   "fn": "nfeCheck.check",
+   "args": [
+    {
+     "accessKey": "35260747300005000101550010000000011000000013",
+     "issuerCnpj": "47.300.005/0001-01",
+     "recipientDocument": "",
+     "productsTotalCents": 10000,
+     "discountCents": 500,
+     "icmsDesonCents": 0,
+     "additionsCents": 500,
+     "invoiceTotalCents": 10000
+    }
+   ],
+   "expect": {
+    "returns": []
+   },
+   "rules": [
+    "nfeCheck.R3"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-NORM-2"
+   }
+  },
+  {
+   "id": "nfeCheck.check.0013",
+   "fn": "nfeCheck.check",
+   "args": [
+    {
+     "accessKey": "35260747300005000101550010000000011000000013",
+     "issuerCnpj": "47.300.005/0001-01",
+     "recipientDocument": " ",
+     "productsTotalCents": 10000,
+     "discountCents": 500,
+     "icmsDesonCents": 0,
+     "additionsCents": 500,
+     "invoiceTotalCents": 10000
+    }
+   ],
+   "expect": {
+    "returns": []
+   },
+   "rules": [
+    "nfeCheck.R3"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-NORM-2"
+   }
+  },
+  {
+   "id": "nfeCheck.check.0014",
+   "fn": "nfeCheck.check",
+   "args": [
+    {
+     "accessKey": "35260747300005000101550010000000011000000013",
+     "issuerCnpj": "47.300.005/0001-01",
+     "recipientDocument": " ",
+     "productsTotalCents": 10000,
+     "discountCents": 500,
+     "icmsDesonCents": 0,
+     "additionsCents": 500,
+     "invoiceTotalCents": 10000
+    }
+   ],
+   "expect": {
+    "returns": []
+   },
+   "rules": [
+    "nfeCheck.R3"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-NORM-2"
+   }
+  },
+  {
+   "id": "nfeCheck.check.0015",
+   "fn": "nfeCheck.check",
+   "args": [
+    {
+     "accessKey": "35260747300005000101550010000000011000000013",
+     "issuerCnpj": "47.300.005/0001-01",
+     "recipientDocument": "﻿",
+     "productsTotalCents": 10000,
+     "discountCents": 500,
+     "icmsDesonCents": 0,
+     "additionsCents": 500,
+     "invoiceTotalCents": 10000
+    }
+   ],
+   "expect": {
+    "returns": [
+     "invalid_recipient_document"
+    ]
+   },
+   "rules": [
+    "nfeCheck.R3"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-NORM-2"
+   }
+  },
+  {
+   "id": "nfeCheck.check.0016",
+   "fn": "nfeCheck.check",
+   "args": [
+    {
+     "accessKey": "35260747300005000101550010000000011000000013",
+     "issuerCnpj": "47.300.005/0001-01",
+     "recipientDocument": "\u001c",
+     "productsTotalCents": 10000,
+     "discountCents": 500,
+     "icmsDesonCents": 0,
+     "additionsCents": 500,
+     "invoiceTotalCents": 10000
+    }
+   ],
+   "expect": {
+    "returns": [
+     "invalid_recipient_document"
+    ]
+   },
+   "rules": [
+    "nfeCheck.R3"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-NORM-2"
+   }
+  },
+  {
+   "id": "nfeCheck.check.0017",
+   "fn": "nfeCheck.check",
+   "args": [
+    {
+     "accessKey": "35260747300005000101550010000000011000000013",
+     "issuerCnpj": "47.300.005/0001-01",
+     "recipientDocument": "\u001f",
+     "productsTotalCents": 10000,
+     "discountCents": 500,
+     "icmsDesonCents": 0,
+     "additionsCents": 500,
+     "invoiceTotalCents": 10000
+    }
+   ],
+   "expect": {
+    "returns": [
+     "invalid_recipient_document"
+    ]
+   },
+   "rules": [
+    "nfeCheck.R3"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "C-NORM-2"
+   }
+  },
+  {
    "id": "nfeCheck.checkItem.0001",
    "fn": "nfeCheck.checkItem",
    "args": [
