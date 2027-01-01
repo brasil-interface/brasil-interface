@@ -41,6 +41,12 @@ final class LegalDeadlineTest extends TestCase
         }
     }
 
+    public function testTheDaysOfTheFederalCourtsCountUnlessAsked(): void
+    {
+        self::assertSame('2025-08-11', LegalDeadline::getCivilDueDate('2025-08-08', 1, []));
+        self::assertSame('2025-08-11', LegalDeadline::getCriminalDueDate('2025-08-08', 1, []));
+    }
+
     public function testMovesACriminalOrAdministrativeDueDayThatIsNotABusinessDay(): void
     {
         self::assertSame('2026-03-09', LegalDeadline::getCriminalDueDate('2026-03-05', 3, []));

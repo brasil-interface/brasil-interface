@@ -38,6 +38,16 @@ final class RespondTest extends TestCase
         }
     }
 
+    public function testAWholeFloatInsideTheIntRangeKeepsItsValue(): void
+    {
+        self::assertSame(['returns' => 5_000_000_000_000_000_000], Respond::line('{"fn":"nfeCheck.expectedTotal","args":[5e18,0,0,0]}'));
+    }
+
+    public function testAnArgumentThatIsNotTextLeavesTheOtherArgumentsAsTheyAre(): void
+    {
+        self::assertSame(['refused' => 'not representable: date is not a string in PHP'], Respond::line('{"fn":"date.addBusinessDays","args":[5,2]}'));
+    }
+
     public function testAMissingArgumentIsRefusedNotReadPastTheEnd(): void
     {
         // The second argument is missing: it is not text, so the request is refused, not retried until the stack runs out.
