@@ -151,6 +151,7 @@ class Case(TypedDict):
     expect: Expect
     options: NotRequired[dict[str, object]]
     source: dict[str, str]
+    tags: NotRequired[list[str]]
 
 
 class Contract(TypedDict):

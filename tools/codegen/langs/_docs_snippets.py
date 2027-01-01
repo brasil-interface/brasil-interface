@@ -60,8 +60,9 @@ def js(value: object, *, clip: bool = False) -> str:
 
 
 def pick_sample_case(fn: model.Function, all_cases: list[model.Case]) -> model.Case | None:
-    """Pick a short, representative fixed-result case for the 3-line code tabs."""
-    matching = [c for c in all_cases if c["fn"] == fn.id and "returns" in c["expect"]]
+    """Pick a short, representative fixed-result case for the 3-line code tabs, one every language can write."""
+    own = [c for c in all_cases if c["fn"] == fn.id and "dynamic-only" not in c.get("tags", [])]
+    matching = [c for c in own if "returns" in c["expect"]]
     if not matching:
         return None
     if fn.id.startswith("cpf."):
