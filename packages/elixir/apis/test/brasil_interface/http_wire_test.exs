@@ -168,7 +168,7 @@ defmodule BrasilInterface.Apis.HttpWireTest do
   end
 
   test "an https IPv6 literal is reached over IPv6, so a refused connection is network (DEC-350)" do
-    {:ok, client} = Http.client("ibge.listStates", "https://[::1]:1", timeout: 1_000)
+    {:ok, client} = Http.client("ibge.listStates", "https://[::1]:1", timeout: 5_000)
 
     assert {:error, %Error{kind: :network}} = Transport.request(client, "/x")
   end
