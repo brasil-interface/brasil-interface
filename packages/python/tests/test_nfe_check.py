@@ -126,6 +126,15 @@ def test_check_item_reports_issues_in_fixed_order() -> None:
     ]
 
 
+@pytest.mark.parametrize("value", [None, True, 2, 2.5, [], ["2"], {}])
+def test_a_field_that_is_not_text_never_raises(value: Any) -> None:
+    """An amount is then invalid and a recipient counts as empty (C-ERR-6)."""
+    assert _item(value, "10.00", 2000) == ["invalid_amount"]
+    assert _item("2", value, 2000) == ["invalid_amount"]
+    header = nfe_check.NfeCheckInput(KEY, ISSUER, value, 10000, 0, 0, 0, 10000)
+    assert nfe_check.check(header) == []
+
+
 @pytest.mark.parametrize(
     ("call", "function", "rule"),
     [
