@@ -4,6 +4,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"crypto/x509"
+	"encoding/hex"
 	"encoding/pem"
 	"io"
 	"net/http"
@@ -199,4 +200,20 @@ func TestTheKeyListIsRead(t *testing.T) { // govbr.R6
 		_, err := f.exchange()
 		wantFailure(t, err, upstream, ruleClaims, "")
 	}
+}
+
+// With the exponent 1, the padded hash is its own signature.
+func TestAKeyWithTheExponent1IsRefused(t *testing.T) {
+	t.Parallel()
+	f := start(t)
+	text := input(nil, f.claims(nil))
+	hash := sha256.Sum256([]byte(text))
+	padded, err := hex.DecodeString("0001" + strings.Repeat("ff", 202) + "003031300d060960864801650304020105000420")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.serve(text + "." + b64(append(padded, hash[:]...)))
+	f.serveKeys(jwkOf(good(), object{"e": "AQ"}))
+	_, err = f.exchange()
+	wantFailure(t, err, upstream, ruleClaims, "")
 }

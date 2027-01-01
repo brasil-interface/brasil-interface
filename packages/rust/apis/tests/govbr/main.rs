@@ -363,6 +363,24 @@ fn a_key_list_that_does_not_fit_is_refused() -> TestResult {
     Ok(())
 }
 
+/// With the exponent 1, the padded hash is its own signature.
+#[test]
+fn a_key_with_the_exponent_1_is_refused() -> TestResult {
+    let server = Server::start()?;
+    let text = input(&json!({}), &server.claims(&json!({})));
+    let mut padded = vec![0, 1];
+    padded.resize(204, 0xff);
+    padded.extend(
+        b"\x00\x30\x31\x30\x0d\x06\x09\x60\x86\x48\x01\x65\x03\x04\x02\x01\x05\x00\x04\x20",
+    );
+    padded.extend(digest::digest(&digest::SHA256, text.as_bytes()).as_ref());
+    server.serve(&format!("{text}.{}", b64(padded)));
+    let keys = json!({ "keys": [with(jwk(&KEY), &json!({ "e": "AQ" }))] });
+    server.jwk_reply(200, &keys.to_string());
+    assert_eq!(failure(server.exchange()), R6);
+    Ok(())
+}
+
 #[test]
 fn a_key_for_signatures_is_taken_among_others() -> TestResult {
     let server = Server::start()?;

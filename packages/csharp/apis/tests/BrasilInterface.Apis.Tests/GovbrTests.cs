@@ -333,6 +333,20 @@ public sealed class GovbrTests : IDisposable
         Assert.Equal((ApiErrorKind.Upstream, "govbr.R6", null), await ExchangeFailureAsync());
     }
 
+    /// <summary>With the exponent 1, the padded hash is its own signature.</summary>
+    [Fact]
+    public async Task AKeyWithTheExponent1IsRefused()
+    {
+        string input = GovbrServer.Signed(_server.Claims());
+        input = input[..input.LastIndexOf('.')];
+        string padded = "0001" + new string('F', 404) + "003031300D060960864801650304020105000420" + Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes(input)));
+        _server.Serve($"{input}.{Base64UrlEncoder.Encode(Convert.FromHexString(padded))}");
+        JsonObject key = GovbrServer.Jwk(GovbrServer.Key);
+        key["e"] = "AQ";
+        _server.Keys(key);
+        Assert.Equal((ApiErrorKind.Upstream, "govbr.R6", null), await ExchangeFailureAsync());
+    }
+
     [Fact]
     public async Task AKeyUnder2048BitsTwoKeysOfOneNameOrNoKeyListIsRefused()
     {

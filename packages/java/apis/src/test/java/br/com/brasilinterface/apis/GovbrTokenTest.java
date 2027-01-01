@@ -13,8 +13,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
 import java.util.Base64;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -235,6 +238,22 @@ class GovbrTokenTest {
     refused("no list");
     server.jwk.set(new GovbrServer.Canned(200, "{\"keys\":1}"));
     refused("a list of the wrong shape");
+  }
+
+  @Test
+  void keysWithTheExponent1AreRefused() throws GeneralSecurityException {
+    // With that exponent, the padded hash is its own signature.
+    String text = input(NONE, server.claims(NONE));
+    byte[] hash =
+        MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));
+    String padded =
+        "0001"
+            + "ff".repeat(202)
+            + "003031300d060960864801650304020105000420"
+            + HexFormat.of().formatHex(hash);
+    server.serve(text + "." + b64(HexFormat.of().parseHex(padded)));
+    server.serveKeys(List.of(jwkOf(KEY, members("e", "AQ"))));
+    refused("the exponent 1");
   }
 
   @Test
