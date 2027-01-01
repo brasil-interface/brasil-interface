@@ -82,7 +82,7 @@ def test_takes_the_issuer(issuer: str) -> None:
     "issuer",
     [
         "",
-        None,
+        1,
         "http://sso.acesso.gov.br/",
         "https://sso.acesso.gov.br//",
         "https://sso.acesso.gov.br/\n",
@@ -123,6 +123,19 @@ def test_refuses_the_issuer(issuer: object) -> None:
 def test_refuses_the_argument(change: dict[str, Any], rule: str, field: str) -> None:
     """A bad value is invalid_argument and names its field (govbr.R2, govbr.R3)."""
     assert refused(lambda: url_with(change)) == ["invalid_argument", rule, field]
+
+
+def test_none_is_the_default_of_an_optional_field() -> None:
+    """None means that the option is absent (C-OPT-2)."""
+    assert url_with({"scope": None, "issuer": None}) == govbr.authorization_url(BASE)
+
+
+@pytest.mark.parametrize("request_", [None, {"state": "state-1"}, "x"])
+def test_refuses_what_is_not_a_request(request_: Any) -> None:  # noqa: ANN401
+    """No error of the language goes out (C-ERR-6)."""
+    expected = ["invalid_argument", "C-OPT-2", "request"]
+    assert refused(lambda: govbr.authorization_url(request_)) == expected
+    assert refused(lambda: govbr.exchange_code(request_)) == expected
 
 
 def test_the_requests_print_nothing_secret() -> None:

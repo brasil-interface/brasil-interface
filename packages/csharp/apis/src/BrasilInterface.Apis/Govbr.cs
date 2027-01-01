@@ -238,18 +238,8 @@ public static class Govbr
     private static string? TextOf(JsonElement value, string name) =>
         value.ValueKind == JsonValueKind.Object && value.TryGetProperty(name, out JsonElement field) ? TextOf(field) : null;
 
-    /// <summary>The text, or null for another type and for an escape that is not Unicode text, such as \ud800 with no pair.</summary>
-    private static string? TextOf(JsonElement value)
-    {
-        try
-        {
-            return value.ValueKind == JsonValueKind.String ? value.GetString() : null;
-        }
-        catch (InvalidOperationException)
-        {
-            return null;
-        }
-    }
+    /// <summary>The text, or null for another type. GetString cannot fail: Http.JsonOf refuses an escape that is not Unicode text.</summary>
+    private static string? TextOf(JsonElement value) => value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 
     /// <summary>The guide shows the text "true" where OpenID Connect has a boolean (govbr.R7).</summary>
     private static bool? EmailVerifiedOf(JsonElement claims) =>

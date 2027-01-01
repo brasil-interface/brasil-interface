@@ -58,9 +58,9 @@ class AuthorizationRequest:
     """New and random for each login. Keep it in the user's session."""
     code_verifier: str = field(repr=False)
     """New and random for each login, 43 to 128 characters (govbr.R3). Keep it in the session."""
-    scope: str = DEFAULT_SCOPE
+    scope: str | None = DEFAULT_SCOPE
     """Must include `openid`."""
-    issuer: str = PRODUCTION_ISSUER
+    issuer: str | None = PRODUCTION_ISSUER
     """PRODUCTION_ISSUER, STAGING_ISSUER, or `http://127.0.0.1:<port>/` for the fake server."""
 
 
@@ -81,7 +81,7 @@ class ExchangeRequest:
     """The `nonce` kept in the user's session."""
     code_verifier: str = field(repr=False)
     """The `code_verifier` kept in the user's session."""
-    issuer: str = PRODUCTION_ISSUER
+    issuer: str | None = PRODUCTION_ISSUER
     """As in AuthorizationRequest."""
 
 
@@ -107,6 +107,13 @@ def _rejected(fn: str, rule: str, what: str) -> BrasilInterfaceApiError:
     return BrasilInterfaceApiError(ApiErrorKind.UPSTREAM, fn, f"{fn}: {what}", rule=rule)
 
 
+def _require_request(fn: str, request: object, kind: type) -> None:
+    """Raise invalid_argument for a request that is None or something else."""
+    if not isinstance(request, kind):
+        what = f"the request must be an {kind.__name__}"
+        raise bad_argument(fn, "request", "C-OPT-2", what)
+
+
 def _require_text(fn: str, rule: str, values: dict[str, str]) -> None:
     """Raise invalid_argument for the first value that is not text, or is blank."""
     for name, value in values.items():
@@ -123,6 +130,7 @@ def _require_verifier(fn: str, verifier: object) -> None:
 
 def _issuer_of(fn: str, given: object) -> str:
     """Return the issuer with its final slash (govbr.R1)."""
+    given = PRODUCTION_ISSUER if given is None else given
     issuer = f"{given}" if f"{given}".endswith("/") else f"{given}/"
     local = _LOCAL_ISSUER.fullmatch(issuer)
     if issuer in (PRODUCTION_ISSUER, STAGING_ISSUER) or (local and int(local[1]) <= _MAX_PORT):
@@ -134,23 +142,25 @@ def _issuer_of(fn: str, given: object) -> str:
 def authorization_url(request: AuthorizationRequest, /) -> str:
     """Return the address of the gov.br login page, with PKCE (govbr.R2, govbr.R3)."""
     fn = "govbr.authorizationUrl"
+    _require_request(fn, request, AuthorizationRequest)
+    scope = DEFAULT_SCOPE if request.scope is None else request.scope
     root = _issuer_of(fn, request.issuer)
     values = {
         "clientId": request.client_id,
         "redirectUri": request.redirect_uri,
         "state": request.state,
         "nonce": request.nonce,
-        "scope": request.scope,
+        "scope": scope,
     }
     _require_text(fn, "govbr.R2", values)
-    if "openid" not in request.scope.split(" "):
+    if "openid" not in scope.split(" "):
         raise bad_argument(fn, "scope", "govbr.R2", "scope must include openid")
     _require_verifier(fn, request.code_verifier)
     digest = hashlib.sha256(request.code_verifier.encode()).digest()
     query = {
         "response_type": "code",
         "client_id": request.client_id,
-        "scope": request.scope,
+        "scope": scope,
         "redirect_uri": request.redirect_uri,
         "nonce": request.nonce,
         "state": request.state,
@@ -169,6 +179,7 @@ def exchange_code(
 ) -> GovbrSession:
     """Trade the code for the ID token (R5), check the token (R6) and return who logged in."""
     fn = "govbr.exchangeCode"
+    _require_request(fn, request, ExchangeRequest)
     root = _issuer_of(fn, request.issuer)
     values = {
         "clientId": request.client_id,

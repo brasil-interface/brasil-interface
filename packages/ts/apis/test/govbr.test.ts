@@ -1,4 +1,4 @@
-import { constants, createHmac, generateKeyPairSync, sign, verify } from "node:crypto";
+import { constants, createHash, createHmac, generateKeyPairSync, sign, verify } from "node:crypto";
 import { Agent, createServer, type Server } from "node:http";
 import { type AddressInfo, connect, createServer as createTcpServer } from "node:net";
 import { inspect } from "node:util";
@@ -319,6 +319,16 @@ describe("exchangeCode", () => {
       "govbr.R6",
       null,
     ]);
+  });
+
+  // With the exponent 1, the padded hash is its own signature.
+  it.each(["AQ", "AAAB"])("refuses a key with the exponent %s", async (e) => {
+    const input = signed(claims()).split(".").slice(0, 2).join(".");
+    const hash = createHash("sha256").update(input).digest("hex");
+    const padded = `0001${"ff".repeat(202)}003031300d060960864801650304020105000420${hash}`;
+    jwkReply.body = JSON.stringify({ keys: [{ ...jwk, e }] });
+    serve(`${input}.${Buffer.from(padded, "hex").toString("base64url")}`);
+    expect(await failure(() => exchange())).toEqual(["upstream", "govbr.R6", null]);
   });
 
   it("refuses a base address, which would get the client secret", async () => {

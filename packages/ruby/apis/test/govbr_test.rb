@@ -141,7 +141,7 @@ class GovbrTest < Minitest::Test
   end
 
   def test_refuses_any_other_issuer
-    ["", nil, "http://sso.acesso.gov.br/", "https://sso.acesso.gov.br//", "https://sso.acesso.gov.br/\n",
+    ["", "http://sso.acesso.gov.br/", "https://sso.acesso.gov.br//", "https://sso.acesso.gov.br/\n",
       "https://sso.acesso.gov.br.evil.example/", "https://user@sso.acesso.gov.br/", "http://localhost:8080/",
       "http://127.0.0.1/", "http://127.0.0.1:0/", "http://127.0.0.1:65536/", "http://127.0.0.1:8080@evil.example/",
       "http://127.0.0.1:8080/x/", "https://127.0.0.1:8080/", "x\nhttp://127.0.0.1:8080/"].each do |issuer|
@@ -308,6 +308,24 @@ class GovbrTest < Minitest::Test
     serve_keys(jwk(WEAK))
 
     assert_equal BAD_TOKEN, failure { exchange }
+  end
+
+  # With the exponent 1, the padded hash is its own signature.
+  def test_refuses_an_rsa_key_whose_exponent_is_1
+    input = signed(claims).rpartition(".").first
+    padded = ["0001#{"ff" * 202}003031300d060960864801650304020105000420"].pack("H*") + OpenSSL::Digest.digest("SHA256", input)
+    serve("#{input}.#{b64(padded)}")
+    serve_keys(jwk(KEY, e: "AQ"))
+
+    assert_equal BAD_TOKEN, failure { exchange }
+  end
+
+  def test_nil_is_the_default_of_an_option
+    assert_equal Govbr.authorization_url(**LOGIN), Govbr.authorization_url(**LOGIN, scope: nil, issuer: nil)
+  end
+
+  def test_only_a_space_separates_scopes
+    assert_equal [:invalid_argument, "govbr.R2", "scope"], failure { Govbr.authorization_url(**LOGIN, scope: "email\topenid") }
   end
 
   def test_maps_the_status_of_the_token_address_with_no_retry_and_no_redirect

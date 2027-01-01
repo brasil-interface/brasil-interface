@@ -386,6 +386,36 @@ void main() {
       expect(await refusal(), _badToken);
     });
 
+    // With the exponent 1, the padded hash is its own signature.
+    test('refuses an RSA key whose exponent is 1', () async {
+      final input = signed(
+        claims(server.issuer),
+        key,
+      ).split('.').take(2).join('.');
+      const prefix = [
+        0x30, 0x31, 0x30, 0x0d, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, //
+        0x65, 0x03, 0x04, 0x02, 0x01, 0x05, 0x00, 0x04, 0x20, //
+      ];
+      final padded = [
+        0,
+        1,
+        ...List.filled(202, 0xff),
+        0,
+        ...prefix,
+        ...sha256.convert(utf8.encode(input)).bytes,
+      ];
+      server
+        ..give('$input.${base64Url.encode(padded).replaceAll('=', '')}')
+        ..jwk = answer(
+          jsonEncode({
+            'keys': [
+              {...key.jwk, 'e': 'AQ'},
+            ],
+          }),
+        );
+      expect(await refusal(), _badToken);
+    });
+
     test('refuses a key list with no single good key', () async {
       for (final keys in <Object?>[
         null,

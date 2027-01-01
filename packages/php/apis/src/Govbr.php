@@ -177,6 +177,12 @@ final class Govbr
                 return null;
             }
 
+            $exponent = \reset($keys)['e'] ?? null;
+            // With the exponent 1, anyone can make a signature, and OpenSSL takes it.
+            if (!\is_string($exponent) || \hexdec(\bin2hex(JWT::urlsafeB64Decode($exponent))) < 3) {
+                return null;
+            }
+
             return JWT::decode($token, JWK::parseKeySet(['keys' => $keys], 'RS256'));
         } catch (BeforeValidException $early) {
             // The signature is good. The library refuses an `iat` in the future, which is no rule here: it would refuse a good

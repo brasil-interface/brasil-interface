@@ -155,6 +155,16 @@ class GovbrTest {
   }
 
   @Test
+  void noRequestIsRefusedAndNoOptionsAreTheDefaults() throws Exception {
+    String want = "INVALID_ARGUMENT C-OPT-2 request";
+    assertEquals(want, failure(() -> Govbr.authorizationUrl(null)));
+    assertEquals(want, failure(() -> Govbr.exchangeCode(null)));
+    try (GovbrServer server = new GovbrServer()) {
+      assertEquals(server.issuer(), Govbr.exchangeCode(server.request().build(), null).issuer());
+    }
+  }
+
+  @Test
   void requestsPrintNoSecret() throws Exception { // govbr.R8
     try (GovbrServer server = new GovbrServer()) {
       ExchangeRequest exchange = server.request().build();
