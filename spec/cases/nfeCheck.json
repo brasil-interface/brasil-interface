@@ -314,7 +314,7 @@
      "cfopCode": "5102",
      "taxSituation": "000",
      "quantity": null,
-     "unitPrice": "10.00",
+     "unitPrice": "10.0000000000",
      "itemTotalCents": 2500
     }
    ],
@@ -342,9 +342,9 @@
      "ncmCode": "01012100",
      "cfopCode": "5102",
      "taxSituation": "000",
-     "quantity": "2.5",
-     "unitPrice": 10,
-     "itemTotalCents": 2500
+     "quantity": "2.5000",
+     "unitPrice": 10.5,
+     "itemTotalCents": 2625
     }
    ],
    "expect": {
