@@ -611,6 +611,70 @@
         "kind": "convention",
         "rule": "C-NORM-2"
       }
+    },
+    {
+      "id": "nfeCheck.check.0020",
+      "fn": "nfeCheck.check",
+      "args": [
+        {
+          "accessKey": "35260747300005000101550010000000011000000013",
+          "issuerCnpj": "47.300.005/0001-01",
+          "recipientDocument": "",
+          "productsTotalCents": 10000,
+          "discountCents": 500,
+          "icmsDesonCents": 0,
+          "additionsCents": 500,
+          "invoiceTotalCents": 10000,
+          "totalCents": 10000
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-1"
+        }
+      },
+      "rules": [
+        "nfeCheck.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-OPT-1"
+      },
+      "tags": [
+        "unknown-option"
+      ]
+    },
+    {
+      "id": "nfeCheck.checkItem.0042",
+      "fn": "nfeCheck.checkItem",
+      "args": [
+        {
+          "ncmCode": "01012100",
+          "cfopCode": "5102",
+          "taxSituation": "000",
+          "quantity": "2.5",
+          "unitPrice": "10.00",
+          "itemTotalCents": 2500,
+          "totalCents": 2500
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-1"
+        }
+      },
+      "rules": [
+        "nfeCheck.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-OPT-1"
+      },
+      "tags": [
+        "unknown-option"
+      ]
     }
   ]
 }
