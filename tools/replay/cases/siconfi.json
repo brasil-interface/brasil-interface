@@ -366,6 +366,216 @@
      "body": "{\"zz\":1e999,\"items\":[{\"cod_ibge\":1,\"ente\":\"União\",\"capital\":\"0  \",\"regiao\":\"BR\",\"uf\":null,\"esfera\":\"U\",\"exercicio\":2027,\"populacao\":8569324,\"cnpj\":\"00394411000109\"},{\"cod_ibge\":35,\"ente\":\"São Paulo\",\"capital\":\"0  \",\"regiao\":\"SE\",\"uf\":\"BR\",\"esfera\":\"E\",\"exercicio\":2027,\"populacao\":46024937,\"cnpj\":\"46379400000150\"},{\"cod_ibge\":3550308,\"ente\":\"São Paulo\",\"capital\":\"1  \",\"regiao\":\"SE\",\"uf\":\"SP\",\"esfera\":\"M\",\"exercicio\":2027,\"populacao\":11904961,\"cnpj\":\"46395000000139\"},{\"cod_ibge\":4305371,\"ente\":\"Charrua\",\"capital\":\"0  \",\"regiao\":\"SU\",\"uf\":\"RS\",\"esfera\":\"M\",\"exercicio\":2027,\"populacao\":2800,\"cnpj\":\"92450733000146\"}],\"hasMore\":false,\"limit\":6000,\"offset\":0,\"count\":4,\"links\":[]}"
     }
    }
+  ],
+  "listEntities-x009": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/entes"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "items": [
+       {
+        "cod_ibge": 1,
+        "ente": "Cidade 1",
+        "capital": "0",
+        "regiao": "SE",
+        "uf": "SP",
+        "esfera": "M",
+        "exercicio": 2026,
+        "populacao": 1001,
+        "cnpj": "00000000000001"
+       }
+      ],
+      "hasMore": true
+     }
+    }
+   },
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/entes?offset=1"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "items": [
+       {
+        "cod_ibge": 2,
+        "ente": "Cidade 2",
+        "capital": "0",
+        "regiao": "SE",
+        "uf": "SP",
+        "esfera": "M",
+        "exercicio": 2026,
+        "populacao": 1002,
+        "cnpj": "00000000000002"
+       }
+      ],
+      "hasMore": true
+     }
+    }
+   },
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/entes?offset=2"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "items": [
+       {
+        "cod_ibge": 3,
+        "ente": "Cidade 3",
+        "capital": "0",
+        "regiao": "SE",
+        "uf": "SP",
+        "esfera": "M",
+        "exercicio": 2026,
+        "populacao": 1003,
+        "cnpj": "00000000000003"
+       }
+      ],
+      "hasMore": false
+     }
+    }
+   }
+  ],
+  "getRgf-x003": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rgf?an_exercicio=2024&in_periodicidade=Q&nr_periodo=3&co_tipo_demonstrativo=RGF&co_poder=L&id_ente=3550308&no_anexo=RGF-Anexo%2001"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "items": [],
+      "hasMore": false
+     }
+    }
+   }
+  ],
+  "getDca-x003": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/dca?an_exercicio=2023&id_ente=3550308&no_anexo=DCA-Anexo%20I-C"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "items": [],
+      "hasMore": false
+     }
+    }
+   }
+  ],
+  "getDca-x004": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/dca?an_exercicio=2023&id_ente=9999999"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "items": [],
+      "hasMore": false,
+      "limit": 5000,
+      "offset": 0,
+      "count": 2,
+      "links": []
+     }
+    }
+   }
+  ],
+  "getDca-x007": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/dca?an_exercicio=1&id_ente=3550308"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "items": [],
+      "hasMore": false,
+      "limit": 5000,
+      "offset": 0,
+      "count": 2,
+      "links": []
+     }
+    }
+   }
+  ],
+  "getDca-x008": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/dca?an_exercicio=9999&id_ente=3550308"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "items": [],
+      "hasMore": false,
+      "limit": 5000,
+      "offset": 0,
+      "count": 2,
+      "links": []
+     }
+    }
+   }
+  ],
+  "getRreo-x007": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/rreo?an_exercicio=2024&nr_periodo=6&co_tipo_demonstrativo=RREO&id_ente=3550308"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": {
+      "items": [],
+      "hasMore": false,
+      "limit": 5000,
+      "offset": 0,
+      "count": 3,
+      "links": []
+     }
+    }
+   }
   ]
  },
  "cases": [
@@ -787,6 +997,261 @@
     "siconfi.R1"
    ],
    "fixture": "listEntities-x008"
+  },
+  {
+   "id": "siconfi.listEntities.x009",
+   "fn": "siconfi.listEntities",
+   "args": [],
+   "options": {},
+   "fixture": "listEntities-x009",
+   "expect": {
+    "returns": [
+     {
+      "ibgeCode": 1,
+      "name": "Cidade 1",
+      "isCapital": false,
+      "region": "SE",
+      "uf": "SP",
+      "sphere": "M",
+      "year": 2026,
+      "population": 1001,
+      "cnpj": "00000000000001"
+     },
+     {
+      "ibgeCode": 2,
+      "name": "Cidade 2",
+      "isCapital": false,
+      "region": "SE",
+      "uf": "SP",
+      "sphere": "M",
+      "year": 2026,
+      "population": 1002,
+      "cnpj": "00000000000002"
+     },
+     {
+      "ibgeCode": 3,
+      "name": "Cidade 3",
+      "isCapital": false,
+      "region": "SE",
+      "uf": "SP",
+      "sphere": "M",
+      "year": 2026,
+      "population": 1003,
+      "cnpj": "00000000000003"
+     }
+    ]
+   },
+   "rules": [
+    "siconfi.R2"
+   ]
+  },
+  {
+   "id": "siconfi.getRgf.x003",
+   "fn": "siconfi.getRgf",
+   "args": [
+    {
+     "year": 2024,
+     "period": 3,
+     "entityCode": 3550308,
+     "power": "L",
+     "annex": "RGF-Anexo 01"
+    }
+   ],
+   "options": {},
+   "fixture": "getRgf-x003",
+   "expect": {
+    "returns": []
+   },
+   "rules": [
+    "siconfi.R5",
+    "siconfi.R7"
+   ]
+  },
+  {
+   "id": "siconfi.getDca.x003",
+   "fn": "siconfi.getDca",
+   "args": [
+    {
+     "year": 2023,
+     "entityCode": 3550308,
+     "annex": "DCA-Anexo I-C"
+    }
+   ],
+   "options": {},
+   "fixture": "getDca-x003",
+   "expect": {
+    "returns": []
+   },
+   "rules": [
+    "siconfi.R6",
+    "siconfi.R7"
+   ]
+  },
+  {
+   "id": "siconfi.getDca.x004",
+   "fn": "siconfi.getDca",
+   "args": [
+    {
+     "year": 2023,
+     "entityCode": 9999999
+    }
+   ],
+   "fixture": "getDca-x004",
+   "expect": {
+    "returns": []
+   },
+   "rules": [
+    "siconfi.R1",
+    "siconfi.R2",
+    "siconfi.R6",
+    "siconfi.R8"
+   ]
+  },
+  {
+   "id": "siconfi.getDca.x005",
+   "fn": "siconfi.getDca",
+   "args": [
+    {
+     "year": 2023,
+     "entityCode": 10000000
+    }
+   ],
+   "fixture": "sem-requisicao",
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "siconfi.R6",
+     "field": "entityCode"
+    }
+   },
+   "rules": [
+    "siconfi.R6"
+   ]
+  },
+  {
+   "id": "siconfi.getDca.x006",
+   "fn": "siconfi.getDca",
+   "args": [
+    {
+     "year": 0,
+     "entityCode": 3550308
+    }
+   ],
+   "fixture": "sem-requisicao",
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "siconfi.R6",
+     "field": "year"
+    }
+   },
+   "rules": [
+    "siconfi.R6"
+   ]
+  },
+  {
+   "id": "siconfi.getDca.x007",
+   "fn": "siconfi.getDca",
+   "args": [
+    {
+     "year": 1,
+     "entityCode": 3550308
+    }
+   ],
+   "fixture": "getDca-x007",
+   "expect": {
+    "returns": []
+   },
+   "rules": [
+    "siconfi.R1",
+    "siconfi.R2",
+    "siconfi.R6",
+    "siconfi.R8"
+   ]
+  },
+  {
+   "id": "siconfi.getDca.x008",
+   "fn": "siconfi.getDca",
+   "args": [
+    {
+     "year": 9999,
+     "entityCode": 3550308
+    }
+   ],
+   "fixture": "getDca-x008",
+   "expect": {
+    "returns": []
+   },
+   "rules": [
+    "siconfi.R1",
+    "siconfi.R2",
+    "siconfi.R6",
+    "siconfi.R8"
+   ]
+  },
+  {
+   "id": "siconfi.getDca.x009",
+   "fn": "siconfi.getDca",
+   "args": [
+    {
+     "year": 10000,
+     "entityCode": 3550308
+    }
+   ],
+   "fixture": "sem-requisicao",
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "siconfi.R6",
+     "field": "year"
+    }
+   },
+   "rules": [
+    "siconfi.R6"
+   ]
+  },
+  {
+   "id": "siconfi.getRreo.x006",
+   "fn": "siconfi.getRreo",
+   "args": [
+    {
+     "year": 2024,
+     "period": 0,
+     "entityCode": 3550308
+    }
+   ],
+   "fixture": "sem-requisicao",
+   "expect": {
+    "error": {
+     "kind": "invalid_argument",
+     "rule": "siconfi.R4",
+     "field": "period"
+    }
+   },
+   "rules": [
+    "siconfi.R4"
+   ]
+  },
+  {
+   "id": "siconfi.getRreo.x007",
+   "fn": "siconfi.getRreo",
+   "args": [
+    {
+     "year": 2024,
+     "period": 6,
+     "entityCode": 3550308
+    }
+   ],
+   "fixture": "getRreo-x007",
+   "expect": {
+    "returns": []
+   },
+   "rules": [
+    "siconfi.R1",
+    "siconfi.R2",
+    "siconfi.R4",
+    "siconfi.R8"
+   ]
   }
  ]
 }

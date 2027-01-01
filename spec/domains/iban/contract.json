@@ -1343,6 +1343,103 @@
         "kind": "derived",
         "rule": "iban.R4"
       }
+    },
+    {
+      "id": "iban.isValid.0021",
+      "fn": "iban.isValid",
+      "args": [
+        "BR0918236120000010000123456P1"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "iban.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "iban.R4"
+      }
+    },
+    {
+      "id": "iban.isValid.0022",
+      "fn": "iban.isValid",
+      "args": [
+        "BR9900320305000010009795493C1"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "iban.R3"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "iban.R3"
+      }
+    },
+    {
+      "id": "iban.getInfo.0011",
+      "fn": "iban.getInfo",
+      "args": [
+        "BR0918236120000010000123456P1"
+      ],
+      "expect": {
+        "returns": {
+          "ispb": "18236120",
+          "branch": "00001",
+          "account": "0000123456",
+          "accountType": "P",
+          "holder": "1"
+        }
+      },
+      "rules": [
+        "iban.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "iban.R4"
+      }
+    },
+    {
+      "id": "iban.getInfo.0012",
+      "fn": "iban.getInfo",
+      "args": [
+        "BR9900320305000010009795493C1"
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_check_digit",
+          "rule": "iban.R3"
+        }
+      },
+      "rules": [
+        "iban.R3"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "iban.R3"
+      }
+    },
+    {
+      "id": "iban.getInfo.0013",
+      "fn": "iban.getInfo",
+      "args": [
+        "BR0200360305000010009795493C1"
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_check_digit",
+          "rule": "iban.R4"
+        }
+      },
+      "rules": [
+        "iban.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "iban.R4"
+      }
     }
   ]
 }

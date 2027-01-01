@@ -145,3 +145,14 @@ def test_pagination_and_annex_paths(offline: Callable[[str], list[Request]]) -> 
     dca = siconfi.get_dca(siconfi.DcaQuery(2023, 35, annex="DCA-Anexo I-AB"))
     assert len(dca) == 1
     assert "no_anexo=DCA-Anexo%20I-AB" in dca_reqs[-1][1]
+
+
+def test_a_slash_in_the_annex_is_percent_encoded(
+    offline: Callable[[str], list[Request]],
+) -> None:
+    """Query values use RFC 3986 percent-encoding, a slash included (siconfi.R7)."""
+    requests = offline('{"items": [], "hasMore": false}')
+    siconfi.get_rreo(siconfi.RreoQuery(2024, 1, 35, annex="A/B C"))
+    siconfi.get_rgf(siconfi.RgfQuery(2024, 1, 35, "E", annex="A/B C"))
+    siconfi.get_dca(siconfi.DcaQuery(2024, 35, annex="A/B C"))
+    assert [path.rpartition("&")[2] for _, path in requests] == ["no_anexo=A%2FB%20C"] * 3
