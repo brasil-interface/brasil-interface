@@ -6,7 +6,8 @@
             "apis/src"
         ]
     },
-    "timeout": 600,
+    // Infection skips a mutant, untested, when the test classes covering it take longer than this with coverage on.
+    "timeout": 1800,
     "mutators": {
         "@default": true
     }
