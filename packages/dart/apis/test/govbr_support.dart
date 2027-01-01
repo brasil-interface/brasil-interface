@@ -203,3 +203,15 @@ Future<(ErrorKind, String, String?)> refusalOf(
   expect(secrets.where(shown.contains), isEmpty);
   return (error.kind, error.rule, error.field);
 }
+
+/// The padded SHA-256 of [input] (RFC 8017, section 9.2) in base64url: its own
+/// signature with a 2,048-bit key whose exponent is 1.
+String paddedHash(String input) {
+  const prefix = [
+    0x30, 0x31, 0x30, 0x0d, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, //
+    0x65, 0x03, 0x04, 0x02, 0x01, 0x05, 0x00, 0x04, 0x20, //
+  ];
+  final hash = sha256.convert(utf8.encode(input)).bytes;
+  final padded = [0, 1, ...List.filled(202, 0xff), 0, ...prefix, ...hash];
+  return base64Url.encode(padded).replaceAll('=', '');
+}
