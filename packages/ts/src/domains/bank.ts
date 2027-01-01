@@ -50,7 +50,7 @@ export function getByIspb(ispb: string): BankInfo | null {
   return row === undefined ? null : toInfo(row);
 }
 
-/** All 474 participants, in ascending ISPB order (bank.R7). */
+/** All 473 participants, in ascending ISPB order (bank.R7). */
 export function list(): readonly BankInfo[] {
   return rows.map(toInfo);
 }

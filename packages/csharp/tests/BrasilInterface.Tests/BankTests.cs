@@ -50,7 +50,7 @@ public class BankTests
     public void ListGivesTheParticipantsInAscendingIspbOrder()
     {
         IReadOnlyList<BankInfo> everyone = Bank.List();
-        Assert.Equal(474, everyone.Count);
+        Assert.Equal(473, everyone.Count);
         Assert.Equal("00000000", everyone[0].Ispb);
         for (int i = 1; i < everyone.Count; i++)
         {

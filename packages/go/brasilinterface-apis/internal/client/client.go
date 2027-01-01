@@ -4,7 +4,6 @@ package client
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -20,12 +19,13 @@ import (
 	"unicode/utf8"
 
 	apis "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/strictjson"
 )
 
 const (
 	defaultTimeout = 10 * time.Second
 	longestTimeout = 365 * 24 * time.Hour // the HTTP client adds the timeout to a clock; a longer one overflows
-	userAgent      = "brasil-interface/1.1.0"
+	userAgent      = "brasil-interface/1.2.0"
 	maxBody        = 32 << 20  // bytes of a 2xx or 404 body, after any gzip the HTTP library undoes (DEC-340)
 	maxWait        = 1<<31 - 1 // seconds: the largest Retry-After wait (DEC-343)
 )
@@ -323,7 +323,7 @@ func (c *Client) Body(ctx context.Context, path string) ([]byte, error) {
 
 // Decode reads body as JSON into v. A body of another shape is upstream.
 func (c *Client) Decode(body []byte, v any) error {
-	if err := json.Unmarshal(body, v); err != nil {
+	if err := strictjson.Unmarshal(body, v); err != nil {
 		return c.Shape()
 	}
 	return nil

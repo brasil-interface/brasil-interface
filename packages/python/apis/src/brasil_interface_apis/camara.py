@@ -5,6 +5,7 @@ import re
 from dataclasses import dataclass
 from typing import Final
 
+from brasil_interface_apis._decimal import count_of
 from brasil_interface_apis._text import check_text, trim, uf_of, within_cap
 from brasil_interface_apis.errors import (
     ApiErrorKind,
@@ -137,8 +138,8 @@ def _bill_type_of(fn: str, value: object) -> str:
 
 
 def _int_field(fn: str, raw: dict[str, object], name: str, lo: int = 0) -> int:
-    value = field_of(fn, raw, name)
-    if isinstance(value, bool) or not isinstance(value, int) or not lo <= value <= MAX_SAFE_INTEGER:
+    value = count_of(fn, raw, name)
+    if value < lo:
         raise mismatch(fn)
     return value
 

@@ -498,6 +498,186 @@
         "kind": "derived",
         "rule": "sped.R5"
       }
+    },
+    {
+      "id": "sped.checkStructure.0021",
+      "fn": "sped.checkStructure",
+      "args": [
+        "\u0085"
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "sped.R1"
+        }
+      },
+      "rules": [
+        "sped.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-2"
+      }
+    },
+    {
+      "id": "sped.checkStructure.0022",
+      "fn": "sped.checkStructure",
+      "args": [
+        "\u00a0"
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "sped.R1"
+        }
+      },
+      "rules": [
+        "sped.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-2"
+      }
+    },
+    {
+      "id": "sped.checkStructure.0023",
+      "fn": "sped.checkStructure",
+      "args": [
+        "\u202f"
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "sped.R1"
+        }
+      },
+      "rules": [
+        "sped.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-2"
+      }
+    },
+    {
+      "id": "sped.checkStructure.0024",
+      "fn": "sped.checkStructure",
+      "args": [
+        " \ufeff "
+      ],
+      "expect": {
+        "returns": {
+          "valid": false,
+          "lineCount": 1,
+          "issues": [
+            {
+              "line": 1,
+              "register": "",
+              "code": "bad_framing",
+              "message": "line must start and end with '|'"
+            },
+            {
+              "line": 1,
+              "register": "",
+              "code": "missing_opening",
+              "message": "first line must be register 0000"
+            },
+            {
+              "line": 1,
+              "register": "",
+              "code": "missing_closing",
+              "message": "last line must be register 9999"
+            }
+          ]
+        }
+      },
+      "rules": [
+        "sped.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-2"
+      }
+    },
+    {
+      "id": "sped.checkStructure.0025",
+      "fn": "sped.checkStructure",
+      "args": [
+        " \u001c "
+      ],
+      "expect": {
+        "returns": {
+          "valid": false,
+          "lineCount": 1,
+          "issues": [
+            {
+              "line": 1,
+              "register": "",
+              "code": "bad_framing",
+              "message": "line must start and end with '|'"
+            },
+            {
+              "line": 1,
+              "register": "",
+              "code": "missing_opening",
+              "message": "first line must be register 0000"
+            },
+            {
+              "line": 1,
+              "register": "",
+              "code": "missing_closing",
+              "message": "last line must be register 9999"
+            }
+          ]
+        }
+      },
+      "rules": [
+        "sped.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-2"
+      }
+    },
+    {
+      "id": "sped.checkStructure.0026",
+      "fn": "sped.checkStructure",
+      "args": [
+        " \u001f "
+      ],
+      "expect": {
+        "returns": {
+          "valid": false,
+          "lineCount": 1,
+          "issues": [
+            {
+              "line": 1,
+              "register": "",
+              "code": "bad_framing",
+              "message": "line must start and end with '|'"
+            },
+            {
+              "line": 1,
+              "register": "",
+              "code": "missing_opening",
+              "message": "first line must be register 0000"
+            },
+            {
+              "line": 1,
+              "register": "",
+              "code": "missing_closing",
+              "message": "last line must be register 9999"
+            }
+          ]
+        }
+      },
+      "rules": [
+        "sped.R1"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-NORM-2"
+      }
     }
   ]
 }

@@ -336,10 +336,8 @@ function computeIrpf(
   if (gross <= table.reductionZeroUpTo) {
     reduction = taxBeforeReduction < table.reductionMax ? taxBeforeReduction : table.reductionMax;
   } else if (gross <= table.reductionFadeUpTo) {
-    const scaledIntercept = table.reductionIntercept * table.reductionSlopeDen;
-    const scaledSlope = gross * table.reductionSlopeNum;
-    const rawReduction = divHalfUp(scaledIntercept - scaledSlope, table.reductionSlopeDen);
-    reduction = minBig(taxBeforeReduction, rawReduction);
+    const slope = divHalfUp(gross * table.reductionSlopeNum, table.reductionSlopeDen);
+    reduction = minBig(taxBeforeReduction, table.reductionIntercept - slope);
   }
 
   const tax = taxBeforeReduction - reduction;

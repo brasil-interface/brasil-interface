@@ -135,4 +135,13 @@ public class NfeCheckTests
         Assert.Equal(["item_total_mismatch"], CheckItem("01012100", "5102", "000", "1", "0.035", 2));
         Assert.Equal(["item_total_mismatch"], CheckItem("01012100", "5102", "000", "99999999999", "99999999999", 0));
     }
+
+    [Fact]
+    public void AMissingRecordIsABadArgument()
+    {
+        BrasilInterfaceException check = Assert.Throws<BrasilInterfaceException>(() => NfeCheck.Check(null));
+        Assert.Equal((ErrorKind.InvalidArgument, "nfeCheck.check", "fields", "nfeCheck.R3"), (check.Kind, check.Function, check.Field, check.Rule));
+        BrasilInterfaceException item = Assert.Throws<BrasilInterfaceException>(() => NfeCheck.CheckItem(null));
+        Assert.Equal((ErrorKind.InvalidArgument, "nfeCheck.checkItem", "fields", "nfeCheck.R4"), (item.Kind, item.Function, item.Field, item.Rule));
+    }
 }

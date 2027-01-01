@@ -36,19 +36,17 @@ defmodule BrasilInterface.Camara.Bill do
           full_text: String.t() | nil
         }
 
-  @max_id 9_007_199_254_740_991
-
   @spec read(String.t(), map()) :: t()
   def read(fun, raw) do
     map = Shape.object(fun, raw)
     proc = opt_obj(fun, map, "statusProposicao")
 
     %__MODULE__{
-      id: req_int(fun, map, "id", 1),
+      id: Shape.whole(fun, map, "id", 1),
       bill_type: Shape.text(fun, map, "siglaTipo"),
-      type_code: req_int(fun, map, "codTipo", 0),
-      number: req_int(fun, map, "numero", 0),
-      year: req_int(fun, map, "ano", 0),
+      type_code: Shape.whole(fun, map, "codTipo", 0),
+      number: Shape.whole(fun, map, "numero", 0),
+      year: Shape.whole(fun, map, "ano", 0),
       summary: Shape.text(fun, map, "ementa"),
       presented_at: Shape.optional_text(fun, map, "dataApresentacao"),
       type_description: Shape.optional_text(fun, map, "descricaoTipo"),
@@ -58,13 +56,6 @@ defmodule BrasilInterface.Camara.Bill do
       status_body: if(proc, do: Shape.optional_text(fun, proc, "siglaOrgao"), else: nil),
       full_text: Shape.optional_text(fun, map, "urlInteiroTeor")
     }
-  end
-
-  defp req_int(fun, map, key, lo) do
-    case Map.fetch(map, key) do
-      {:ok, v} when is_integer(v) and v >= lo and v <= @max_id -> v
-      _other -> raise Shape.mismatch(fun)
-    end
   end
 
   defp opt_obj(fun, map, key) do

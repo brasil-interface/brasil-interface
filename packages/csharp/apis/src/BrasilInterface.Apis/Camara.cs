@@ -221,9 +221,8 @@ public static class Camara
 
     private static long ReqInt(string fn, Item row, string name, long lo)
     {
-        long value = row.OptInt(name) ?? throw Item.Mismatch(fn);
-        // OptInt already refuses a number above 2^53 - 1.
-        if (value < lo || row.DecimalText(name) == "-0")
+        long value = row.OptCount(name) ?? throw Item.Mismatch(fn);
+        if (value < lo)
         {
             throw Item.Mismatch(fn);
         }

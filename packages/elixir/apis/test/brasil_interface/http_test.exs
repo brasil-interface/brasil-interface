@@ -18,7 +18,7 @@ defmodule BrasilInterface.Apis.HttpTest do
     assert Http.json(~s({"v": 1}), false) == %{"v" => 1}
   end
 
-  test "a whole -0 keeps its sign, and a number inside a text stays (bcbFocus.R3, camara.R5)" do
+  test "a whole -0 keeps its sign, and a number inside a text stays (bcbFocus.R3, bndes.R4)" do
     escapes = String.duplicate("\\n", 100_000)
     body = ~s([-0,0,-5,-0.5," -0,","#{escapes}",-0])
 
@@ -85,7 +85,7 @@ defmodule BrasilInterface.Apis.HttpTest do
     assert {:ok, client} = Http.client("ibge.listStates", @default, [])
     assert client.base_url == "https://api.example.test"
     assert client.timeout == 10_000
-    assert client.user_agent == "brasil-interface/1.1.0"
+    assert client.user_agent == "brasil-interface/1.2.0"
   end
 
   test "client options replace the defaults, and a very long timeout is clamped" do

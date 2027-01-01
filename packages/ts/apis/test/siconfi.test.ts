@@ -47,7 +47,7 @@ describe("siconfi", () => {
     ).rejects.toMatchObject({ kind: "invalid_argument", rule: "siconfi.R5" });
     await expect(
       siconfi.getRgf({ year: 2024, period: 1, entityCode: 35, power: "E\uD800" }),
-    ).rejects.toMatchObject({ kind: "invalid_input", rule: "siconfi.R5" });
+    ).rejects.toMatchObject({ kind: "invalid_argument", rule: "siconfi.R5" });
     await expect(
       siconfi.getRgf({ year: 2024, period: 1, entityCode: 35, power: "EE" }),
     ).rejects.toMatchObject({ kind: "invalid_argument", rule: "siconfi.R5" });

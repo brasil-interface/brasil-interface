@@ -175,7 +175,7 @@ const List<(String, String, String, String, String?)> classTribClassTrib = [
   (
     '200015',
     'Venda de automóveis de passageiros de fabricação nacional adquiridos '
-        'por motoristas profissionais ou pessoas com deficiência',
+        'por motoristas profissionais',
     '200',
     '2025-05-05',
     null,
@@ -464,6 +464,30 @@ const List<(String, String, String, String, String?)> classTribClassTrib = [
     null,
   ),
   (
+    '200057',
+    'Venda de automóveis de passageiros de fabricação nacional adquiridos '
+        'por pessoas com deficiência física, visual ou auditiva',
+    '200',
+    '2026-01-01',
+    null,
+  ),
+  (
+    '200058',
+    'Venda de automóveis de passageiros de fabricação nacional adquiridos '
+        'por pessoas com deficiência mental severa ou profunda',
+    '200',
+    '2026-01-01',
+    null,
+  ),
+  (
+    '200059',
+    'Venda de automóveis de passageiros de fabricação nacional adquiridos '
+        'por pessoas com transtorno do espectro autista',
+    '200',
+    '2026-01-01',
+    null,
+  ),
+  (
     '220001',
     'Incorporação imobiliária submetida ao regime especial de tributação',
     '220',
@@ -747,7 +771,7 @@ const List<(String, String, String, String, String?)> classTribClassTrib = [
   ),
   (
     '410030',
-    'Estorno de crédito por perecimento, deteriorização, roubo, furto ou '
+    'Estorno de crédito por perecimento, deterioração, roubo, furto ou '
         'extravio.',
     '410',
     '2025-11-19',
@@ -794,6 +818,14 @@ const List<(String, String, String, String, String?)> classTribClassTrib = [
     null,
   ),
   (
+    '410038',
+    'Incorporação do bem ao ativo imobilizado pelo fabricante',
+    '410',
+    '2026-01-01',
+    null,
+  ),
+  ('410039', 'Extração de bem mineral', '410', '2026-01-01', null),
+  (
     '410999',
     'Operações não onerosas sem previsão de tributação, não especificadas '
         'anteriormente',
@@ -807,6 +839,14 @@ const List<(String, String, String, String, String?)> classTribClassTrib = [
         'importação, geração, comercialização, distribuição e transmissão',
     '510',
     '2025-05-05',
+    null,
+  ),
+  (
+    '510002',
+    'Operações, sujeitas a diferimento, com insumos agropecuários e '
+        'aquícolas (Anexo IX) - DUIMP',
+    '510',
+    '2026-01-01',
     null,
   ),
   (
@@ -950,6 +990,22 @@ const List<(String, String, String, String, String?)> classTribClassTrib = [
   ),
   ('550029', 'Zona de Processamento de Exportação', '550', '2026-01-01', null),
   (
+    '550030',
+    'Regimes de Permanência Temporária para utilização econômica com '
+        'pagamento proporcional',
+    '550',
+    '2026-01-01',
+    null,
+  ),
+  (
+    '550031',
+    'Regimes de Permanência Temporária de aeronaves, seus componentes e '
+        'motores, com dispensa de pagamento',
+    '550',
+    '2026-01-01',
+    null,
+  ),
+  (
     '620001',
     'Tributação monofásica sobre combustíveis',
     '620',
@@ -997,8 +1053,7 @@ const List<(String, String, String, String, String?)> classTribClassTrib = [
   ),
   (
     '620007',
-    'Perecimento, deteriorização, roubo, furto ou extravio no regime '
-        'monofásico',
+    'Perecimento, deterioração, roubo, furto ou extravio no regime monofásico',
     '620',
     '2026-01-01',
     null,
@@ -1061,7 +1116,7 @@ const List<(String, String, String, String, String?)> classTribClassTrib = [
   ),
   (
     '820004',
-    'Documento com informações de prestação de serviços de consursos de '
+    'Documento com informações de prestação de serviços de concursos de '
         'prognósticos',
     '820',
     '2025-05-05',
@@ -1100,6 +1155,14 @@ const List<(String, String, String, String, String?)> classTribClassTrib = [
   (
     '820009',
     'Fornecimentos declarados e tributados em outro documento',
+    '820',
+    '2026-01-01',
+    null,
+  ),
+  (
+    '820010',
+    'Contranota para registro da aquisição de bens e serviços de produtor '
+        'rural contribuinte',
     '820',
     '2026-01-01',
     null,

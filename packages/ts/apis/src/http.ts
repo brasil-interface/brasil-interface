@@ -1,4 +1,5 @@
 import { BrasilInterfaceApiError, badArgument } from "./errors.js";
+import { readable } from "./json.js";
 import { Item, NUMBER_KEY } from "./reply.js";
 
 /** Options of every client (C-NET-2). */
@@ -25,7 +26,7 @@ export interface Reply {
   readonly text: string;
 }
 
-export const VERSION = "1.1.0";
+export const VERSION = "1.2.0";
 const DECLARED = ["baseUrl", "timeout", "userAgent"];
 const DEFAULT_TIMEOUT = 10_000;
 /** A longer timer fires at once: Node keeps the delay in 32 bits. */
@@ -236,8 +237,14 @@ async function bodyOf(fn: string, response: Response): Promise<string> {
     chunks.push(part.value);
   }
   try {
+    const body = new Uint8Array(size);
+    let at = 0;
+    for (const chunk of chunks) {
+      body.set(chunk, at);
+      at += chunk.byteLength;
+    }
     // A byte order mark stays in the text (DEC-341), so a body that starts with one does not parse.
-    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(Buffer.concat(chunks));
+    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(body);
   } catch (error) {
     throw new BrasilInterfaceApiError("upstream", fn, `${fn}: the reply is not UTF-8`, {
       rule: "C-ERR-2",
@@ -323,8 +330,11 @@ export function numbersAsText(text: string): string {
   );
 }
 
-/** The JSON of a reply body, or undefined when it is not JSON: no reply shape accepts undefined. */
+/** The JSON of a reply body, or undefined when it is not JSON or not readable: no reply shape accepts undefined. */
 export function jsonOf(text: string, keepNumbers = false): unknown {
+  if (!readable(text)) {
+    return undefined;
+  }
   try {
     return JSON.parse(keepNumbers ? numbersAsText(text) : text);
   } catch {

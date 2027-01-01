@@ -32,6 +32,7 @@ Add your line anywhere in the TypeScript, Ruby and Python lists; `python3 -I scr
 - `packages/rust/core/src/lib.rs`: `pub mod <snake>;`
 - `packages/ruby/lib/brasil_interface.rb`: `require_relative "brasil_interface/<snake>"`
 - `packages/python/pyproject.toml`, only when a function is named `format` or `list`: `"src/brasil_interface/<snake>.py" = ["A001"]`
+- `docs/src/lib/catalog.ts`: the id in one group of `CATEGORY_GROUPS`, which the sidebar and the playground show, and its Spanish title in `DOMAIN_TITLE_ES`
 
 An area with an `isValid` also needs a row in `DOMAINS` of `packages/rust/core/src/explain.rs` if it has a check digit, or its id in `without_check_digit` of `packages/rust/cli/tests/explain.rs` if it has none.
 
@@ -50,4 +51,4 @@ nix develop .#<unit> -c make cases UNIT=<unit> DOMAIN=<d>    # the shared cases 
 make pre-push                                       # before every push to a pull request (see AGENTS.md)
 ```
 
-After merging main: take main's version of the joined files (`spec/catalog/catalog.json`, `spec/DECISIONS.md`, `docs/src/lib/runner-presets.ts`), run `python3 -I scripts/split_areas.py`, then `make generate`. `.gitattributes` merges the one-line lists by union; the split script and `make generate` remove any line it doubles.
+After merging main: take main's version of the joined files (`spec/catalog/catalog.json`, `spec/DECISIONS.md`, `docs/src/lib/runner-presets.ts`), run `python3 -I scripts/split_areas.py`, then `make generate`. `.gitattributes` merges the one-line lists of the packages by union; the split script and `make generate` remove any line it doubles.

@@ -255,6 +255,66 @@
      ]
     }
    }
+  ],
+  "listMunicipalities-x009": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://transparencia.tce.sp.gov.br/api/json/municipios"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "[{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"municipio\":\"vila-verde\",\"municipio_extenso\":\"Vila Verde\"},{\"municipio\":\"aguas-de-teste\",\"municipio_extenso\":\"Águas de Teste\"},{\"municipio\":\"municipio-alfa\",\"municipio_extenso\":\"Município Alfa\"}]"
+    }
+   }
+  ],
+  "listMunicipalities-x010": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://transparencia.tce.sp.gov.br/api/json/municipios"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "[{\"zz\":1e999,\"municipio\":\"vila-verde\",\"municipio_extenso\":\"Vila Verde\"},{\"municipio\":\"aguas-de-teste\",\"municipio_extenso\":\"Águas de Teste\"},{\"municipio\":\"municipio-alfa\",\"municipio_extenso\":\"Município Alfa\"}]"
+    }
+   }
+  ],
+  "listRevenues-x007": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://transparencia.tce.sp.gov.br/api/json/receitas/municipio-alfa/2024/1"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "[{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"orgao\":\"PREFEITURA MUNICIPAL DE ALFA\",\"mes\":\"Janeiro\",\"ds_fonte_recurso\":\"01 - TESOURO\",\"ds_cd_aplicacao_fixo\":\"110 - GERAL\",\"ds_alinea\":\"12415000 - Contribuição para Custeio de Iluminação Pública\",\"ds_subalinea\":\"\",\"vl_arrecadacao\":\"3.792,38\"},{\"orgao\":\"PREFEITURA MUNICIPAL DE ALFA\",\"mes\":\"Janeiro\",\"ds_fonte_recurso\":\"01 - TESOURO\",\"ds_cd_aplicacao_fixo\":\"110 - GERAL\",\"ds_alinea\":\"95171151 - Dedução Sintética de Transferência\",\"ds_subalinea\":\"\",\"vl_arrecadacao\":\"-1.234,56\"},{\"orgao\":\"AUTARQUIA DE TESTE DE ALFA\",\"mes\":\"Janeiro\",\"ds_fonte_recurso\":\"04 - RECURSOS PRÓPRIOS DA ADMINISTRAÇÃO INDIRETA\",\"ds_cd_aplicacao_fixo\":\"100 - GERAL TOTAL\",\"ds_alinea\":\"11125300 - Imposto sobre Transmissão &quot;Inter Vivos&quot; de Bens Imóveis\",\"ds_subalinea\":\"11125301 - Principal\",\"vl_arrecadacao\":\"12.345.678,90\"}]"
+    }
+   }
+  ],
+  "listRevenues-x008": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://transparencia.tce.sp.gov.br/api/json/receitas/municipio-alfa/2024/1"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "[{\"zz\":1e999,\"orgao\":\"PREFEITURA MUNICIPAL DE ALFA\",\"mes\":\"Janeiro\",\"ds_fonte_recurso\":\"01 - TESOURO\",\"ds_cd_aplicacao_fixo\":\"110 - GERAL\",\"ds_alinea\":\"12415000 - Contribuição para Custeio de Iluminação Pública\",\"ds_subalinea\":\"\",\"vl_arrecadacao\":\"3.792,38\"},{\"orgao\":\"PREFEITURA MUNICIPAL DE ALFA\",\"mes\":\"Janeiro\",\"ds_fonte_recurso\":\"01 - TESOURO\",\"ds_cd_aplicacao_fixo\":\"110 - GERAL\",\"ds_alinea\":\"95171151 - Dedução Sintética de Transferência\",\"ds_subalinea\":\"\",\"vl_arrecadacao\":\"-1.234,56\"},{\"orgao\":\"AUTARQUIA DE TESTE DE ALFA\",\"mes\":\"Janeiro\",\"ds_fonte_recurso\":\"04 - RECURSOS PRÓPRIOS DA ADMINISTRAÇÃO INDIRETA\",\"ds_cd_aplicacao_fixo\":\"100 - GERAL TOTAL\",\"ds_alinea\":\"11125300 - Imposto sobre Transmissão &quot;Inter Vivos&quot; de Bens Imóveis\",\"ds_subalinea\":\"11125301 - Principal\",\"vl_arrecadacao\":\"12.345.678,90\"}]"
+    }
+   }
   ]
  },
  "cases": [
@@ -585,6 +645,113 @@
     "rule": "tceSp.R4"
    },
    "fixture": "listRevenues-x006"
+  },
+  {
+   "id": "tceSp.listMunicipalities.x009",
+   "fn": "tceSp.listMunicipalities",
+   "args": [],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "tceSp.R1"
+   ],
+   "fixture": "listMunicipalities-x009"
+  },
+  {
+   "id": "tceSp.listMunicipalities.x010",
+   "fn": "tceSp.listMunicipalities",
+   "args": [],
+   "expect": {
+    "returns": [
+     {
+      "slug": "aguas-de-teste",
+      "name": "Águas de Teste"
+     },
+     {
+      "slug": "municipio-alfa",
+      "name": "Município Alfa"
+     },
+     {
+      "slug": "vila-verde",
+      "name": "Vila Verde"
+     }
+    ]
+   },
+   "rules": [
+    "tceSp.R1"
+   ],
+   "fixture": "listMunicipalities-x010"
+  },
+  {
+   "id": "tceSp.listRevenues.x007",
+   "fn": "tceSp.listRevenues",
+   "args": [
+    {
+     "municipality": "municipio-alfa",
+     "year": 2024,
+     "month": 1
+    }
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "tceSp.R1"
+   ],
+   "fixture": "listRevenues-x007"
+  },
+  {
+   "id": "tceSp.listRevenues.x008",
+   "fn": "tceSp.listRevenues",
+   "args": [
+    {
+     "municipality": "municipio-alfa",
+     "year": 2024,
+     "month": 1
+    }
+   ],
+   "expect": {
+    "returns": [
+     {
+      "agency": "PREFEITURA MUNICIPAL DE ALFA",
+      "month": "Janeiro",
+      "source": "01 - TESOURO",
+      "application": "110 - GERAL",
+      "heading": "12415000 - Contribuição para Custeio de Iluminação Pública",
+      "subheading": "",
+      "amount": "3.792,38"
+     },
+     {
+      "agency": "PREFEITURA MUNICIPAL DE ALFA",
+      "month": "Janeiro",
+      "source": "01 - TESOURO",
+      "application": "110 - GERAL",
+      "heading": "95171151 - Dedução Sintética de Transferência",
+      "subheading": "",
+      "amount": "-1.234,56"
+     },
+     {
+      "agency": "AUTARQUIA DE TESTE DE ALFA",
+      "month": "Janeiro",
+      "source": "04 - RECURSOS PRÓPRIOS DA ADMINISTRAÇÃO INDIRETA",
+      "application": "100 - GERAL TOTAL",
+      "heading": "11125300 - Imposto sobre Transmissão &quot;Inter Vivos&quot; de Bens Imóveis",
+      "subheading": "11125301 - Principal",
+      "amount": "12.345.678,90"
+     }
+    ]
+   },
+   "rules": [
+    "tceSp.R1"
+   ],
+   "fixture": "listRevenues-x008"
   }
  ]
 }

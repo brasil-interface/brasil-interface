@@ -3,7 +3,7 @@
 require_relative "class_trib_class_trib"
 
 module BrasilInterface
-  # classTrib: the cClassTrib code, six digits, with the 173 codes of the SVRS page (classTrib.R1 to R3).
+  # classTrib: the cClassTrib code, six digits, with the 182 codes of the SVRS page (classTrib.R1 to R3).
   module ClassTrib
     # The record of a cClassTrib code (classTrib.R3): the code, the description on the page, the CST and the validity
     # dates. valid_until is nil while the code is in force (DEC-245).
@@ -18,12 +18,12 @@ module BrasilInterface
 
     module_function
 
-    # Return whether `value` is one of the 173 codes of the table, after R1 (R2).
+    # Return whether `value` is one of the 182 codes of the table, after R1 (R2).
     def valid?(value)
       !get(value).nil?
     end
 
-    # Return the record of a code, or nil when the value is not one of the 173 codes (R3, C-NULL-1). Never raises.
+    # Return the record of a code, or nil when the value is not one of the 182 codes (R3, C-NULL-1). Never raises.
     def get(value)
       BY_CODE[Normalise.canonical(value, SHAPE)]
     end

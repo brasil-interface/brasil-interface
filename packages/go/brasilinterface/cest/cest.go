@@ -33,7 +33,7 @@ type Info struct {
 	Items   []Item `json:"items"`
 }
 
-// IsValid reports whether the value is an item in force in the table of 22/12/2026 (R1 to R5).
+// IsValid reports whether the value is an item in force in the table of 01/01/2027 (R1 to R5).
 func IsValid(v string) bool {
 	_, ok := Get(v)
 	return ok

@@ -54,7 +54,7 @@ defmodule BrasilInterface.Bank do
     end
   end
 
-  @doc "All 474 participants, in ascending ISPB order (bank.R7)."
+  @doc "All 473 participants, in ascending ISPB order (bank.R7)."
   @spec list() :: [Info.t()]
   def list, do: Enum.map(BankBanks.rows(), &info/1)
 

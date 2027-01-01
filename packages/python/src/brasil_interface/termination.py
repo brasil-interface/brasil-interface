@@ -124,12 +124,6 @@ def _completed_years(adm: _Day, end: _Day) -> int:
     return max(0, years)
 
 
-def _add_years_clamped(date: _Day, years: int) -> _Day:
-    year = date.year + years
-    day = min(date.day, calendar.monthrange(year, date.month)[1])
-    return _Day(year, date.month, day)
-
-
 def _check_choice(field: str, value: object, allowed: frozenset[str]) -> str:
     if not isinstance(value, str) or value not in allowed:
         raise bad_argument(_FN, field, "termination.R2", f"invalid {field}")
@@ -206,18 +200,17 @@ def _thirteenth_and_vacation(
 
     thirteenth = _div_half_up(gross * _thirteenth_avos(adm, term, eff_end), _MONTHS_IN_YEAR)
 
-    anniv_years = _completed_years(adm, eff_end)
-    anniv = _add_years_clamped(adm, anniv_years)
-    months = (eff_end.year - anniv.year) * _MONTHS_IN_YEAR + (eff_end.month - anniv.month)
-    if eff_end.day < anniv.day:
+    months = (eff_end.year - adm.year) * _MONTHS_IN_YEAR + eff_end.month - adm.month
+    if eff_end.day < adm.day:
         months -= 1
-    total_month = anniv.month - 1 + months
-    ny = anniv.year + total_month // _MONTHS_IN_YEAR
-    nm = total_month % _MONTHS_IN_YEAR + 1
-    nd = min(anniv.day, calendar.monthrange(ny, nm)[1])
-    rem_days = eff_end.ordinal() - _Day(ny, nm, nd).ordinal() + 1
-    crossed = anniv_years - _completed_years(adm, term)
-    avos_vac = months + crossed * _MONTHS_IN_YEAR + (1 if rem_days >= _MIN_AVO_DAYS else 0)
+    total_months = adm.month - 1 + months
+    ny = adm.year + total_months // _MONTHS_IN_YEAR
+    nm = total_months % _MONTHS_IN_YEAR + 1
+    # A month of service starts on the day of the admission, or on the 1st of the next month
+    # when its month lacks that day (termination.R6).
+    start = _Day(ny, nm, 1).ordinal() + min(adm.day - 1, calendar.monthrange(ny, nm)[1])
+    fraction = 1 if eff_end.ordinal() - start + 1 >= _MIN_AVO_DAYS else 0
+    avos_vac = months + fraction - _completed_years(adm, term) * _MONTHS_IN_YEAR
     prop_vac = _div_half_up(gross * avos_vac, _MONTHS_IN_YEAR)
     return thirteenth, prop_vac
 

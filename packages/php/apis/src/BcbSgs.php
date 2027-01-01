@@ -155,7 +155,7 @@ final class BcbSgs
     private static function windowPoints(Client $client, string $path): array
     {
         $reply = Http::get($client, $path);
-        $body = \json_decode($reply->body);
+        $body = Http::decode($reply->body);
         if ($reply->status === 404) {
             $erro = $body instanceof \stdClass ? ($body->erro ?? null) : null;
             if ($erro instanceof \stdClass) {

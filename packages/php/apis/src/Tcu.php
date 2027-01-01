@@ -68,7 +68,7 @@ final class Tcu
         if ($reply->status === 404) {
             throw new BrasilInterfaceApiException(ApiErrorKind::NotFound, $fn, "{$fn}: HTTP 404", rule: 'tcu.R8');
         }
-        $body = \json_decode($reply->body);
+        $body = Http::decode($reply->body);
         if (!\is_array($body)) {
             throw Http::upstream($fn, 'the reply has an unknown shape');
         }

@@ -10,6 +10,7 @@ import (
 	apis "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/calendar"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/client"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/strictjson"
 )
 
 const (
@@ -163,7 +164,7 @@ func arrayOf(c *client.Client, raw json.RawMessage) ([]json.RawMessage, error) {
 	}
 	var items []json.RawMessage
 	// c.Decode already validated the enclosing JSON document.
-	_ = json.Unmarshal(raw, &items)
+	_ = strictjson.Unmarshal(raw, &items)
 	return items, nil
 }
 
@@ -199,7 +200,7 @@ type reader struct {
 func (r *reader) reqStr(key string) string {
 	raw := r.obj[key]
 	var s string
-	ok := len(raw) > 0 && raw[0] == '"' && json.Unmarshal(raw, &s) == nil
+	ok := len(raw) > 0 && raw[0] == '"' && strictjson.Unmarshal(raw, &s) == nil
 	r.ok = r.ok && ok
 	return s
 }
@@ -245,7 +246,7 @@ func objectOf(c *client.Client, raw json.RawMessage) (map[string]json.RawMessage
 	}
 	var out map[string]json.RawMessage
 	// c.Decode already validated the enclosing JSON document.
-	_ = json.Unmarshal(raw, &out)
+	_ = strictjson.Unmarshal(raw, &out)
 	return out, nil
 }
 

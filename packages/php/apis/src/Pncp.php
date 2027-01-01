@@ -78,7 +78,7 @@ final class Pncp
         if ($reply->status === 404) {
             return null;
         }
-        $body = \json_decode($reply->body);
+        $body = Http::decode($reply->body);
         if (!$body instanceof \stdClass) {
             throw Http::upstream($fn, 'the reply has an unknown shape');
         }
@@ -191,12 +191,8 @@ final class Pncp
 
     private static function wholeOf(string $fn, mixed $value, string $numberKey): int
     {
-        if (!$value instanceof \stdClass) {
-            throw Http::upstream($fn, 'the reply has an unknown shape');
-        }
-        $vars = \get_object_vars($value);
-        $text = $vars[$numberKey] ?? null;
-        if (\count($vars) !== 1 || !\is_string($text) || \preg_match(self::WHOLE, $text) !== 1) {
+        $text = Http::numberText($value, $numberKey);
+        if ($text === null || \preg_match(self::WHOLE, $text) !== 1) {
             throw Http::upstream($fn, 'the reply has an unknown shape');
         }
         $int = \filter_var($text, \FILTER_VALIDATE_INT);

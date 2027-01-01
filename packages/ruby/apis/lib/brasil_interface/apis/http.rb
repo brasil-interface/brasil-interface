@@ -10,7 +10,7 @@ module BrasilInterface
   module Apis
     # The HTTP client of the apis: GET only, no redirects, a deadline over each request (C-NET-1 to C-NET-6).
     module Http
-      VERSION = "1.1.0"
+      VERSION = "1.2.0"
       USER_AGENT = "brasil-interface/#{VERSION}"
       DEFAULT_TIMEOUT = 10 # seconds
       LONGEST_TIMEOUT = 1_000_000_000 # seconds; a longer timeout is clamped (C-NET-2)
@@ -186,15 +186,18 @@ module BrasilInterface
       NUMBER_RUN = /"(?:[^"\\]|\\.)*"?|[-+.0-9eE]+/
 
       # The JSON of a reply body, where a whole -0 is the float -0.0, so a reader of whole numbers refuses it
-      # (bndes.R4, camara.R5). JSON.parse reads it as the integer 0.
+      # (bndes.R4). JSON.parse reads it as the integer 0.
       def signed_json_of(body)
         json_of(body.b.gsub(NUMBER_RUN) { |token| (token == "-0") ? "-0.0" : token })
       end
 
-      # The JSON of a reply body, or nil when it is not JSON. The parser lets invalid UTF-8 through.
+      # The JSON of a reply body, or nil when it is not JSON or not readable. The parser lets invalid UTF-8 through, and
+      # its own nesting limit is off: readable? has checked the body as the reply wrote it.
       def json_of(body, number_key: nil)
         source = text(body).to_s
-        JSON.parse(number_key ? numbers_as_text(source, number_key) : source)
+        return nil unless JsonLimits.readable?(source)
+
+        JSON.parse(number_key ? numbers_as_text(source, number_key) : source, max_nesting: false)
       rescue JSON::ParserError
         nil
       end
@@ -234,7 +237,10 @@ module BrasilInterface
         end
         # max_retries = 0: Net::HTTP would retry a dropped GET once on its own; the retries of C-NET-3 are ours.
         # ignore_eof = false: a body shorter than Content-Length raises EOFError, which is network (DEC-340).
-        Net::HTTP.start(uri.hostname.to_s, uri.port, use_ssl: uri.scheme == "https") do |http|
+        # The deadline of `fetch` is the only one. Net::HTTP's own limits are 60 s each, and would end a request with a longer
+        # timeout. A limit equal to the deadline would raise a second time, in the caller's code.
+        limits = {open_timeout: nil, read_timeout: nil, write_timeout: nil}
+        Net::HTTP.start(uri.hostname.to_s, uri.port, use_ssl: uri.scheme == "https", **limits) do |http|
           http.max_retries = 0
           http.ignore_eof = false
           fetch_reply(http, request, client.fn)

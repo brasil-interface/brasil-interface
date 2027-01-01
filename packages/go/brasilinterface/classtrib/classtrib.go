@@ -1,4 +1,4 @@
-// Package classtrib checks and looks up the cClassTrib codes of the 173 rows of the SVRS page. A code is six digits;
+// Package classtrib checks and looks up the cClassTrib codes of the 182 rows of the SVRS page. A code is six digits;
 // the spaces are optional. Its CST is the first three digits.
 package classtrib
 
@@ -27,13 +27,13 @@ type Info struct {
 	ValidUntil  *string `json:"validUntil"`
 }
 
-// IsValid reports whether v is one of the 173 codes of the table (classTrib.R2). A malformed value is false.
+// IsValid reports whether v is one of the 182 codes of the table (classTrib.R2). A malformed value is false.
 func IsValid(v string) bool {
 	_, ok := Get(v)
 	return ok
 }
 
-// Get returns the record of a code, false when v is not one of the 173 codes (C-NULL-1). Get never fails.
+// Get returns the record of a code, false when v is not one of the 182 codes (C-NULL-1). Get never fails.
 func Get(v string) (Info, bool) {
 	c, ok := norm.Canonical(v, shape)
 	if !ok {

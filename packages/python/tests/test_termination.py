@@ -98,7 +98,7 @@ def test_dismissal_for_cause_waived() -> None:
     )
 
 
-def test_notice_capped_at_90_days_and_day_31_clamped() -> None:
+def test_notice_capped_at_90_days_and_admission_on_day_31() -> None:
     """Notice caps at 90 days after 20+ years; salary balance caps at 30 days."""
     result = termination.calculate(
         _input(
@@ -212,7 +212,7 @@ def test_notice_projection_crossing_midyear_anniversary() -> None:
 
 
 def test_leap_day_admission_and_before_anniversary_month_day() -> None:
-    """Leap day admission clamps anniversary in non-leap years; earlier day decrements months."""
+    """Admitted on 29 February: months still start on day 29 when the month has one."""
     result = termination.calculate(
         _input(
             gross_salary="3600.00",

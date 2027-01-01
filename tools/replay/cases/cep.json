@@ -202,6 +202,36 @@
      "close": true
     }
    }
+  ],
+  "getAddressInfo-x013": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://viacep.com.br/ws/01001000/json/"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json; charset=utf-8"
+     },
+     "body": "{\"zz\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"cep\":\"01001-000\",\"logradouro\":\"Praça da Sé\",\"complemento\":\"lado ímpar\",\"unidade\":\"\",\"bairro\":\"Sé\",\"localidade\":\"São Paulo\",\"uf\":\"SP\",\"estado\":\"São Paulo\",\"regiao\":\"Sudeste\",\"ibge\":\"3550308\",\"gia\":\"1004\",\"ddd\":\"11\",\"siafi\":\"7107\"}"
+    }
+   }
+  ],
+  "getAddressInfo-x014": [
+   {
+    "request": {
+     "method": "GET",
+     "url": "https://viacep.com.br/ws/01001000/json/"
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json; charset=utf-8"
+     },
+     "body": "{\"zz\":1e999,\"cep\":\"01001-000\",\"logradouro\":\"Praça da Sé\",\"complemento\":\"lado ímpar\",\"unidade\":\"\",\"bairro\":\"Sé\",\"localidade\":\"São Paulo\",\"uf\":\"SP\",\"estado\":\"São Paulo\",\"regiao\":\"Sudeste\",\"ibge\":\"3550308\",\"gia\":\"1004\",\"ddd\":\"11\",\"siafi\":\"7107\"}"
+    }
+   }
   ]
  },
  "cases": [
@@ -535,6 +565,43 @@
    "tags": [
     "dynamic-only"
    ]
+  },
+  {
+   "id": "cep.getAddressInfo.x013",
+   "fn": "cep.getAddressInfo",
+   "args": [
+    "01001-000"
+   ],
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "cep.R1"
+   ],
+   "fixture": "getAddressInfo-x013"
+  },
+  {
+   "id": "cep.getAddressInfo.x014",
+   "fn": "cep.getAddressInfo",
+   "args": [
+    "01001-000"
+   ],
+   "expect": {
+    "returns": {
+     "cep": "01001000",
+     "uf": "SP",
+     "city": "São Paulo",
+     "neighborhood": "Sé",
+     "street": "Praça da Sé"
+    }
+   },
+   "rules": [
+    "cep.R1"
+   ],
+   "fixture": "getAddressInfo-x014"
   }
  ]
 }

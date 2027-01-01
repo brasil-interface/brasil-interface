@@ -202,17 +202,17 @@ public final class Termination {
   }
 
   private static int avosVacation(LocalDate adm, LocalDate term, LocalDate effEnd) {
-    int termYears = completedYears(adm, term);
-    int effYears = completedYears(adm, effEnd);
-    LocalDate anniv = adm.plusYears(effYears);
     int months =
-        (effEnd.getYear() - anniv.getYear()) * 12 + effEnd.getMonthValue() - anniv.getMonthValue();
-    if (effEnd.getDayOfMonth() < anniv.getDayOfMonth()) {
+        (effEnd.getYear() - adm.getYear()) * 12 + effEnd.getMonthValue() - adm.getMonthValue();
+    if (effEnd.getDayOfMonth() < adm.getDayOfMonth()) {
       months--;
     }
-    LocalDate anchor = anniv.plusMonths(months);
-    long remDays = effEnd.toEpochDay() - anchor.toEpochDay() + 1;
-    return (effYears - termYears) * 12 + months + (remDays >= 15 ? 1 : 0);
+    // A month of service starts on the day of the admission, or on the 1st of the next month when
+    // its month lacks that day (termination.R6).
+    LocalDate first = adm.withDayOfMonth(1).plusMonths(months);
+    LocalDate start = first.plusDays(Math.min(adm.getDayOfMonth() - 1, first.lengthOfMonth()));
+    int fraction = effEnd.toEpochDay() - start.toEpochDay() + 1 >= 15 ? 1 : 0;
+    return months + fraction - completedYears(adm, term) * 12;
   }
 
   private static BigInteger parseExpiredPeriods(Optional<Long> value) {

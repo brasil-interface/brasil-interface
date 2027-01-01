@@ -521,6 +521,25 @@
    ]
   },
   {
+   "id": "bank.getByCode.0025",
+   "fn": "bank.getByCode",
+   "args": [
+    "522"
+   ],
+   "expect": {
+    "returns": null
+   },
+   "rules": [
+    "bank.R2",
+    "bank.R5"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "bcb-participantes-str",
+    "locator": "ParticipantesSTR.csv de 2026-12-31: nenhuma linha com o código 522"
+   }
+  },
+  {
    "id": "bank.getByIspb.0001",
    "fn": "bank.getByIspb",
    "args": [
@@ -825,6 +844,33 @@
    "source": {
     "kind": "convention",
     "rule": "C-NORM-3"
+   }
+  },
+  {
+   "id": "bank.getByIspb.0015",
+   "fn": "bank.getByIspb",
+   "args": [
+    "62109566"
+   ],
+   "expect": {
+    "returns": {
+     "ispb": "62109566",
+     "shortName": "CREDISAN CC",
+     "code": "089",
+     "participatesInCompe": false,
+     "mainAccess": "RSFN",
+     "fullName": "CREDISAN COOPERATIVA DE CRÉDITO",
+     "startDate": "2010-08-30"
+    }
+   },
+   "rules": [
+    "bank.R3",
+    "bank.R8"
+   ],
+   "source": {
+    "kind": "official",
+    "id": "bcb-participantes-str",
+    "locator": "ParticipantesSTR.csv, linha do ISPB 62109566"
    }
   },
   {
@@ -1762,11 +1808,11 @@
      },
      {
       "ispb": "09512542",
-      "shortName": "CODEPE CVC S.A.",
+      "shortName": "CODEPE CTVM S.A.",
       "code": "127",
       "participatesInCompe": false,
       "mainAccess": "Internet",
-      "fullName": "Codepe Corretora de Valores e Câmbio S.A.",
+      "fullName": "CODEPE CORRETORA DE TÍTULOS E VALORES MOBILIÁRIOS S.A.",
       "startDate": "2012-11-09"
      },
      {
@@ -1936,7 +1982,7 @@
       "shortName": "BMP SCMEPP LTDA - EM LIQUIDAÇÃO EXTRAJUDICIAL",
       "code": "274",
       "participatesInCompe": false,
-      "mainAccess": "RSFN",
+      "mainAccess": "Internet",
       "fullName": "BMP SOCIEDADE DE CRÉDITO AO MICROEMPREENDEDOR E A EMPRESA DE PEQUENO PORTE LTDA. - EM LIQUIDAÇÃO EXTRAJUDICIAL",
       "startDate": "2019-09-10"
      },
@@ -1999,7 +2045,7 @@
       "shortName": "CONTA PRONTA IP - EM LIQUIDAÇÃO EXTRAJUDICIAL",
       "code": "569",
       "participatesInCompe": false,
-      "mainAccess": "RSFN",
+      "mainAccess": "Internet",
       "fullName": "CONTA PRONTA INSTITUICAO DE PAGAMENTO LTDA - EM LIQUIDAÇÃO EXTRAJUDICIAL",
       "startDate": "2023-10-31"
      },
@@ -3142,7 +3188,7 @@
       "shortName": "BMP SCD S.A. - EM LIQUIDAÇÃO EXTRAJUDICIAL",
       "code": "531",
       "participatesInCompe": false,
-      "mainAccess": "RSFN",
+      "mainAccess": "Internet",
       "fullName": "BMP SOCIEDADE DE CRÉDITO DIRETO S.A - EM LIQUIDAÇÃO EXTRAJUDICIAL",
       "startDate": "2023-05-22"
      },
@@ -3984,15 +4030,6 @@
       "startDate": "2026-01-13"
      },
      {
-      "ispb": "47593544",
-      "shortName": "RED SCD S.A.",
-      "code": "522",
-      "participatesInCompe": false,
-      "mainAccess": "RSFN",
-      "fullName": "RED SOCIEDADE DE CRÉDITO DIRETO S.A.",
-      "startDate": "2023-03-27"
-     },
-     {
       "ispb": "47873449",
       "shortName": "SER FINANCE SCD S.A.",
       "code": "530",
@@ -4761,7 +4798,7 @@
       "ispb": "62109566",
       "shortName": "CREDISAN CC",
       "code": "089",
-      "participatesInCompe": true,
+      "participatesInCompe": false,
       "mainAccess": "RSFN",
       "fullName": "CREDISAN COOPERATIVA DE CRÉDITO",
       "startDate": "2010-08-30"
@@ -5109,7 +5146,7 @@
    "source": {
     "kind": "official",
     "id": "bcb-participantes-str",
-    "locator": "474 linhas de dados, ordenadas por ISPB"
+    "locator": "473 linhas de dados, ordenadas por ISPB"
    }
   }
  ]

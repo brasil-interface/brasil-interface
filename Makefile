@@ -10,6 +10,8 @@ BASE ?= origin/main
 UNIT ?=
 UNIT_DIR = $(shell python3 -I scripts/ci_plan.py --dir $(UNIT))
 PY_DIRS = scripts spec/tools
+# The units the docs show examples for. The CLI's examples run in rust.
+LANGUAGES = ts python java php csharp go rust ruby dart elixir
 ONLY ?=
 DOMAIN ?=
 VERSION ?=
@@ -109,6 +111,11 @@ check-generated: generate ## Fail if generated files are out of date
 ci: ## Run one unit's CI: make ci UNIT=ts
 	@test -n "$(UNIT)" || { echo "UNIT is required"; exit 2; }
 	$(MAKE) -C $(UNIT_DIR) ci
+	$(if $(filter $(UNIT),$(LANGUAGES)),$(MAKE) examples)
+
+examples: ## Run the docs' examples in UNIT's language, on the packages its CI built: make examples UNIT=ts
+	@test -n "$(UNIT)" || { echo "UNIT is required"; exit 2; }
+	python3 -E -s -m tools.examples.run $(UNIT)
 
 ty: ## Quick type check with ty while editing, not the gate (pyright is): make ty UNIT=python
 	@test -n "$(UNIT)" || { echo "UNIT is required"; exit 2; }
@@ -171,4 +178,4 @@ setup-hooks: ## Use .githooks (gitleaks on staged files, commit message lint)
 doctor: ## Show tool versions in the default shell
 	@nix develop -c bash -c 'for t in node cargo lean python3 java php dotnet go ruby dart elixir; do printf "%-8s " $$t; $$t --version 2>&1 | head -1; done'
 
-.PHONY: help spec contracts differential scripts-test py-lint arch commit-lint secrets workflows deps-audit repo-check generate check-generated ci ty test-one cases plan pre-push full release-pr setup-hooks doctor
+.PHONY: help spec contracts differential scripts-test py-lint arch commit-lint secrets workflows deps-audit repo-check generate check-generated ci examples ty test-one cases plan pre-push full release-pr setup-hooks doctor

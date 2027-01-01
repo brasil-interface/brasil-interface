@@ -187,7 +187,7 @@ class PayrollTest {
                 Optional.empty()));
     assertEquals("0.00", fadeEnd.reduction());
 
-    // Single half-up rounding in Lei 15.270/2025 linear fade band.
+    // Lei 15.270/2025: 0.133145 * 7000.00 = 932.015 rounds to 932.02 before the subtraction.
     Payroll.IrpfResult r7k =
         Payroll.calculateIrpf(
             new Payroll.IrpfInput(
@@ -197,9 +197,9 @@ class PayrollTest {
                 Optional.empty(),
                 Optional.empty(),
                 Optional.empty()));
-    assertEquals("46.61", r7k.reduction());
+    assertEquals("46.60", r7k.reduction());
     assertEquals("801.36", r7k.taxBeforeReduction());
-    assertEquals("754.75", r7k.tax());
+    assertEquals("754.76", r7k.tax());
   }
 
   @Test

@@ -14,6 +14,7 @@ import (
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/calendar"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/client"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/jsonnum"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis/internal/strictjson"
 )
 
 const (
@@ -175,7 +176,7 @@ func decodeEnvelope(c *client.Client, body []byte) (map[string]json.RawMessage, 
 		return nil, c.Shape()
 	}
 	var result map[string]json.RawMessage
-	if len(env.Result) == 0 || env.Result[0] != '{' || json.Unmarshal(env.Result, &result) != nil {
+	if len(env.Result) == 0 || env.Result[0] != '{' || strictjson.Unmarshal(env.Result, &result) != nil {
 		return nil, c.Shape()
 	}
 	return result, nil
@@ -198,7 +199,7 @@ func decodePage[Raw, Item any](
 	}
 	rawList := result[listKey]
 	var rows []Raw
-	if len(rawList) == 0 || rawList[0] != '[' || json.Unmarshal(rawList, &rows) != nil {
+	if len(rawList) == 0 || rawList[0] != '[' || strictjson.Unmarshal(rawList, &rows) != nil {
 		return nil, false, c.Shape()
 	}
 	items = make([]Item, 0, len(rows))
@@ -261,7 +262,7 @@ type reader struct {
 
 func (r *reader) text(raw json.RawMessage) string {
 	var s string
-	ok := len(raw) > 0 && raw[0] == '"' && json.Unmarshal(raw, &s) == nil
+	ok := len(raw) > 0 && raw[0] == '"' && strictjson.Unmarshal(raw, &s) == nil
 	r.ok = r.ok && ok
 	return s
 }
@@ -294,7 +295,7 @@ func (r *reader) orgTitle(raw json.RawMessage) *string {
 	var obj struct {
 		Title json.RawMessage `json:"title"`
 	}
-	if len(raw) == 0 || raw[0] != '{' || json.Unmarshal(raw, &obj) != nil {
+	if len(raw) == 0 || raw[0] != '{' || strictjson.Unmarshal(raw, &obj) != nil {
 		r.ok = false
 		return nil
 	}

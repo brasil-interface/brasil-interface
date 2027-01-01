@@ -116,17 +116,16 @@ final class Termination
             }
             $thirteenth = self::mulDivHalfUp($gross, $avos13, 12);
 
-            $effYrs = self::completedYears($adm, $eff);
-            $anniv = self::addYearsClamped($adm[0], $adm[1], $adm[2], $effYrs);
-            $months = ($eff[0] - $anniv[0]) * 12 + ($eff[1] - $anniv[1]);
-            if ($eff[2] < $anniv[2]) {
+            $months = ($eff[0] - $adm[0]) * 12 + $eff[1] - $adm[1];
+            if ($eff[2] < $adm[2]) {
                 $months--;
             }
-            $ny = $anniv[0] + \intdiv($anniv[1] - 1 + $months, 12);
-            $nm = (($anniv[1] - 1 + $months) % 12) + 1;
-            $nd = \min($anniv[2], self::daysInMonth($ny, $nm));
-            $remDays = $effEndDay - Isodate::fromCivil($ny, $nm, $nd) + 1;
-            $avosVac = ($effYrs - $yrs) * 12 + $months + ($remDays >= 15 ? 1 : 0);
+            // A month of service starts on the day of the admission, or on the 1st of the next month when its month
+            // lacks that day (termination.R6).
+            $ny = $adm[0] + \intdiv($adm[1] - 1 + $months, 12);
+            $nm = (($adm[1] - 1 + $months) % 12) + 1;
+            $start = Isodate::fromCivil($ny, $nm, 1) + \min($adm[2] - 1, self::daysInMonth($ny, $nm));
+            $avosVac = $months + ($effEndDay - $start + 1 >= 15 ? 1 : 0) - $yrs * 12;
             $propVac = self::mulDivHalfUp($gross, $avosVac, 12);
         }
 
@@ -217,14 +216,5 @@ final class Termination
         }
 
         return $y;
-    }
-
-    /** @return array{int, int, int} */
-    private static function addYearsClamped(int $y, int $m, int $d, int $years): array
-    {
-        $ny = $y + $years;
-        $maxD = self::daysInMonth($ny, $m);
-
-        return [$ny, $m, $d > $maxD ? $maxD : $d];
     }
 }

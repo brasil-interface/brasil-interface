@@ -182,7 +182,7 @@ final class Siconfi
             throw BrasilInterfaceApiException::badArgument($fn, 'power', 'siconfi.R5', 'power is over 256 code points');
         }
         if (!Text::wellFormed($value)) {
-            throw new BrasilInterfaceApiException(ApiErrorKind::InvalidInput, $fn, "{$fn}: power is not valid text", rule: 'siconfi.R5', field: 'power');
+            throw BrasilInterfaceApiException::badArgument($fn, 'power', 'siconfi.R5', 'power is not valid text');
         }
         $text = \strtoupper(Text::trimmed($value));
         if (!\in_array($text, self::POWERS, true)) {
