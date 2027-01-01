@@ -305,6 +305,7 @@ public final class IcpCertificate {
   private static boolean keyUsageIsRead(X509Certificate cert) {
     return cert.getExtensionValue(OID_KEY_USAGE) == null || cert.getKeyUsage() != null;
   }
+
   /**
    * Notes an unknown critical extension on the given certificate or a CA the search tried. The JDK refuses that
    * certificate, but its error for the whole search does not say why.
