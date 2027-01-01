@@ -128,8 +128,11 @@ def test_main_checks_the_cli_with_rust(monkeypatch: pytest.MonkeyPatch, capsys: 
         seen.append((lang, package))
         return ["cli demo.f: wrong"] if lang == "cli" and package == "core" else []
 
+    def check_written(lang: str, _unit: Path) -> list[str]:
+        return ["ruby demo: wrong"] if lang == "ruby" else []
+
     monkeypatch.setattr(run, "check", check)
-    monkeypatch.setattr(run, "check_written", lambda lang, _unit: ["ruby demo: wrong"] if lang == "ruby" else [])
+    monkeypatch.setattr(run, "check_written", check_written)
     assert run.main(["ruby"]) == 1
     assert capsys.readouterr().out == "ruby demo: wrong\n"
     seen.clear()
