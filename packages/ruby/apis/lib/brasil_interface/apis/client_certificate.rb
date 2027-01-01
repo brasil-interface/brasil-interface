@@ -52,12 +52,13 @@ module BrasilInterface
         nil
       end
 
-      # The key of a block, or nil. With a password given, OpenSSL does not ask for one on the terminal.
+      # The key of a block, or nil. With a password given, OpenSSL does not ask for one on the terminal. An empty one would
+      # open a key whose password is empty.
       def private_key_of(block)
-        return nil if block.start_with?("-----BEGIN ENCRYPTED")
+        return nil if block.include?("ENCRYPTED")
 
         # A block can call a public key a private one: that one has no private form.
-        OpenSSL::PKey.read(block, "").tap(&:private_to_der)
+        OpenSSL::PKey.read(block, "not encrypted").tap(&:private_to_der)
       rescue OpenSSL::OpenSSLError
         nil
       end

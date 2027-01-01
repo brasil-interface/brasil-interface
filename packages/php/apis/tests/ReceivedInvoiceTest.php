@@ -237,8 +237,11 @@ final class ReceivedInvoiceTest extends TestCase
     {
         $locked = InventedCertificates::encrypted(ReceivedInvoiceCases::pem('companyKey'), '');
         self::assertStringContainsString('ENCRYPTED', $locked);
-        $error = ReceivedInvoiceCases::failure(static fn() => ReceivedInvoiceCases::call(['request' => ['privateKeyPem' => $locked]], self::$server->baseUrl));
-        ReceivedInvoiceCases::assertError(['kind' => 'invalid_argument', 'rule' => 'receivedInvoice.R2', 'field' => 'privateKeyPem'], $error);
+        // The second one has the label of a key that is not encrypted.
+        foreach ([$locked, str_replace('ENCRYPTED ', '', $locked)] as $pem) {
+            $error = ReceivedInvoiceCases::failure(static fn() => ReceivedInvoiceCases::call(['request' => ['privateKeyPem' => $pem]], self::$server->baseUrl));
+            ReceivedInvoiceCases::assertError(['kind' => 'invalid_argument', 'rule' => 'receivedInvoice.R2', 'field' => 'privateKeyPem'], $error);
+        }
     }
 
     // ---- the wire

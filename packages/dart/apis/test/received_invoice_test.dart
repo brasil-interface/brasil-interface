@@ -377,6 +377,21 @@ void main() {
       expect(_unzipped(zlib.encode(utf8.encode('<a/>'))).xml, isNull);
     });
 
+    test('empty gzip members around a long document change nothing', () {
+      final text = '<a>${base64.encode(randomBytes(300000))}</a>';
+      final whole = _gzipped(text);
+      final empty = _gzipped('');
+      final many = [for (var i = 0; i < 7000; i++) ...empty];
+      for (final packed in [
+        [...empty, ...whole],
+        [...whole, ...empty],
+        [...many, ...whole, ...many],
+      ]) {
+        expect(_unzipped(packed).xml == text, isTrue);
+        expect(_unzipped([...packed, 0]).xml, isNull);
+      }
+    });
+
     test('an empty document is unreadable', () {
       final document = _unzipped(_gzipped(''));
       expect((document.xml, document.type), ('', unreadable));

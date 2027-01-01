@@ -134,11 +134,27 @@ class ReceivedInvoiceTest < Minitest::Test
     assert_empty @server.requests
   end
 
+  # The gem does not write this one, but it reads it.
+  def old_pem_with_an_empty_password(key)
+    cipher = OpenSSL::Cipher.new("aes-256-cbc").encrypt
+    iv = cipher.random_iv
+    cipher.pkcs5_keyivgen("", iv[0, 8], 1, "MD5")
+    cipher.iv = iv
+    header = "Proc-Type: 4,ENCRYPTED\nDEK-Info: AES-256-CBC,#{iv.unpack1("H*").upcase}\n\n"
+    locked = InventedCertificates.pem_of("EC PRIVATE KEY", cipher.update(key.to_der) + cipher.final).sub("\n", "\n#{header}")
+
+    assert_equal key.to_der, OpenSSL::PKey.read(locked, "").to_der
+    locked
+  end
+
   def test_refuses_a_key_that_is_encrypted_or_not_private
     key = PAIRS[:company].last
     # An empty password is still one.
     refuses("privateKeyPem", key.private_to_pem("aes-256-cbc", ""))
     refuses("privateKeyPem", key.to_pem(OpenSSL::Cipher.new("aes-256-cbc"), "invented"))
+    refuses("privateKeyPem", old_pem_with_an_empty_password(key))
+    # An encrypted key with the label of one that is not.
+    refuses("privateKeyPem", key.private_to_pem("aes-256-cbc", "").gsub("ENCRYPTED ", ""))
     refuses("privateKeyPem", InventedCertificates.pem_of("PRIVATE KEY", key.public_to_der))
   end
 

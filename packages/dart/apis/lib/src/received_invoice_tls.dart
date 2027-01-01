@@ -18,7 +18,7 @@ void requireCertificates(String fn, String field, String rule, String pem) {
   }
 }
 
-final _encrypted = RegExp('-----BEGIN ENCRYPTED|Proc-Type: *4, *ENCRYPTED');
+final _encrypted = RegExp(r'-----BEGIN (ENCRYPTED|[A-Z ]*-----\s+Proc-Type:)');
 
 /// Throws `invalid_argument` unless [pem] has a key that is not encrypted
 /// (receivedInvoice.R2).

@@ -208,11 +208,16 @@ Uint8List? _inflated(Uint8List zipped) {
   if (zipped.length < 2 || zipped[0] != 0x1f || zipped[1] != 0x8b) return null;
   final out = _Limited(_maxDocument + _mark.length);
   try {
-    // In one piece: after an empty member, a second one would replace the bytes
-    // that the decoder has not read yet.
-    gzip.decoder.startChunkedConversion(out)
-      ..add([...zipped, ..._markZipped])
-      ..close();
+    final filter = RawZLibFilter.inflateFilter(gzip: true);
+    for (final part in [zipped, _markZipped]) {
+      // One byte at a time: after an empty member, the decoder of the SDK does
+      // not read the rest of what it was given.
+      for (var i = 0; i < part.length; i++) {
+        filter.process(part, i, i + 1);
+        _drain(filter, out);
+      }
+    }
+    _drain(filter, out, end: true);
   } on FormatException {
     return null;
   }
@@ -225,20 +230,25 @@ Uint8List? _inflated(Uint8List zipped) {
   return Uint8List.sublistView(bytes, 0, size);
 }
 
+/// Moves to [out] what [filter] has ready.
+void _drain(RawZLibFilter filter, _Limited out, {bool end = false}) {
+  while (true) {
+    final chunk = filter.processed(flush: false, end: end);
+    if (chunk == null || chunk.isEmpty) return;
+    out.add(chunk);
+  }
+}
+
 /// Keeps at most [limit] bytes, and stops the decoder at the next one, before a
 /// gzip bomb fills the memory.
-final class _Limited implements Sink<List<int>> {
+final class _Limited {
   new(this.limit);
 
   final int limit;
   final BytesBuilder bytes = BytesBuilder(copy: false);
 
-  @override
   void add(List<int> chunk) {
     bytes.add(chunk);
     if (bytes.length > limit) throw const FormatException('too big');
   }
-
-  @override
-  void close() {}
 }
