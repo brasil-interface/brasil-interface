@@ -5,6 +5,9 @@ SHELL := bash
 .SHELLFLAGS := -euo pipefail -c
 
 ROOT := $(abspath ../..)
+# Address-space limit (KiB, ulimit -v) of each process of the mutant runs: 3 GiB. A test process needs less than 1.5 GiB. A
+# mutant that eats memory without end gets a MemoryError, so its test fails and it is killed, not the whole runner.
+MEMORY_KIB := 3145728
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -32,12 +35,20 @@ test: tls-cert ## Unit tests and every conformance case in process, 100% line an
 	cd apis && uv run --locked coverage run -m pytest -q
 	cd apis && uv run --locked coverage report
 
-mutation: tls-cert ## mutmut over src/ of core and apis (nightly); writes mutation.json {"killed", "total"} summed over both for the ratchet
-	uv run --locked mutmut run
-	uv run --locked mutmut export-cicd-stats
-	cd apis && uv run --locked mutmut run
-	cd apis && uv run --locked mutmut export-cicd-stats
-	jq -s '{killed: map(.killed + .timeout) | add, total: map(.total - .skipped) | add}' mutants/mutmut-cicd-stats.json apis/mutants/mutmut-cicd-stats.json > mutation.json
+# SHARD=k/3 (the workflow runs one job per part): 0/3 is core; 1/3 and 2/3 are apis, split by the first letter of the
+# module with a pattern and its negation, so each mutant is in one part. With no SHARD, all of core and then all of apis.
+ifneq ($(SHARD),)
+ifeq ($(filter 0/3 1/3 2/3,$(SHARD)),)
+$(error SHARD must be 0/3, 1/3 or 2/3, not "$(SHARD)")
+endif
+endif
+MUTMUT_DIRS := $(if $(filter 1/3 2/3,$(SHARD)),,.) $(if $(filter 0/3,$(SHARD)),,apis)
+MUTMUT_ONLY := $(if $(filter 1/3,$(SHARD)),'brasil_interface_apis.[a-h]*') $(if $(filter 2/3,$(SHARD)),'brasil_interface_apis.[!a-h]*')
+
+# The total adds up the mutants that ran: mutmut's own total also counts those of the other part.
+mutation: tls-cert ## mutmut over src/ of core and apis (nightly); writes mutation.json {"killed", "total"} summed over both (of SHARD) for the ratchet
+	ulimit -v $(MEMORY_KIB); for dir in $(MUTMUT_DIRS); do (cd $$dir && uv run --locked mutmut run $(MUTMUT_ONLY) && uv run --locked mutmut export-cicd-stats); done
+	jq -s '{killed: map(.killed + .timeout) | add, total: map(.killed + .timeout + .survived + .no_tests + .suspicious + .segfault + .check_was_interrupted_by_user) | add}' $(MUTMUT_DIRS:%=%/mutants/mutmut-cicd-stats.json) > mutation.json
 
 conformance: ## Shared runner (every case) for core and apis, then fresh-oracle fuzz of core
 	cd $(ROOT) && python3 -E -s -m tools.conformance.run $(CURDIR)
