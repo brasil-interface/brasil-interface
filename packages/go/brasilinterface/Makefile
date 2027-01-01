@@ -66,6 +66,11 @@ apis: ## The apis module's own ci (packages/go/brasilinterface-apis)
 pack: ## The module as git archives it, without the eval runners; fail if a table ships without its notice (scripts/pack_check.py)
 	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; git -C $(ROOT) archive --format=tar -o "$$tmp/module.tar" HEAD -- packages/go/brasilinterface ':(exclude)packages/go/brasilinterface/internal/eval' ':(exclude)packages/go/brasilinterface/cmd/eval' && python3 -I $(ROOT)/scripts/pack_check.py "$$tmp/module.tar"
 
-ci: fmt lint test conformance apis pack ## Everything CI runs for this unit
+crypto: ## Run brasilinterface-crypto fmt, vet, tests and pack check
+	@out="$$(cd ../brasilinterface-crypto && gofumpt -l .)"; if [ -n "$$out" ]; then echo "$$out"; exit 1; fi
+	cd ../brasilinterface-crypto && go vet ./... && go test -race -v ./...
+	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; git -C $(ROOT) archive --format=tar -o "$$tmp/crypto.tar" HEAD -- packages/go/brasilinterface-crypto && python3 -I $(ROOT)/scripts/pack_check.py "$$tmp/crypto.tar"
 
-.PHONY: help generate fmt lint test mutation conformance apis pack ci
+ci: fmt lint test conformance apis crypto pack ## Everything CI runs for this unit
+
+.PHONY: help generate fmt lint test mutation conformance apis crypto pack ci

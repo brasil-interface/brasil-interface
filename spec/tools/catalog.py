@@ -266,6 +266,13 @@ def shape_errors(f: Row) -> list[str]:
         for h in f["partialHolds"]
         if not DEC.match(h.get("decision", ""))
     ]
+    unsupported = f.get("unsupportedLanguages")
+    if unsupported:
+        if f["package"] != "crypto":
+            errs.append(f"{fid}: unsupportedLanguages is only allowed on crypto functions")
+        for lang_id, dec_id in unsupported.items():
+            if not DEC.match(dec_id) or not (SPEC / "decisions" / f"{dec_id}.md").is_file():
+                errs.append(f"{fid}: unsupportedLanguages[{lang_id}] must point to an existing DEC file ({dec_id})")
     return errs
 
 

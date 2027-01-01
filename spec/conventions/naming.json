@@ -13,7 +13,8 @@
     "ts": {
       "package": {
         "core": "@brasil-interface/core",
-        "apis": "@brasil-interface/apis"
+        "apis": "@brasil-interface/apis",
+        "crypto": "@brasil-interface/crypto"
       },
       "module": "{package}/{domain:kebab}",
       "namespace": "{domain:camel}",
@@ -31,7 +32,8 @@
     "python": {
       "package": {
         "core": "brasil_interface",
-        "apis": "brasil_interface_apis"
+        "apis": "brasil_interface_apis",
+        "crypto": "brasil_interface_crypto"
       },
       "module": "{package}.{domain:snake}",
       "function": "{op:snake}",
@@ -48,7 +50,8 @@
     "java": {
       "package": {
         "core": "br.com.brasilinterface",
-        "apis": "br.com.brasilinterface.apis"
+        "apis": "br.com.brasilinterface.apis",
+        "crypto": "br.com.brasilinterface.crypto"
       },
       "module": "{package}.{domain:pascal}",
       "function": "{op:camel}",
@@ -66,7 +69,8 @@
     "php": {
       "package": {
         "core": "BrasilInterface",
-        "apis": "BrasilInterface\\Apis"
+        "apis": "BrasilInterface\\Apis",
+        "crypto": "BrasilInterface\\Crypto"
       },
       "module": "{package}\\{domain:pascal}",
       "function": "{op:camel}",
@@ -82,7 +86,8 @@
     "csharp": {
       "package": {
         "core": "BrasilInterface",
-        "apis": "BrasilInterface.Apis"
+        "apis": "BrasilInterface.Apis",
+        "crypto": "BrasilInterface.Crypto"
       },
       "module": "{package}.{domain:pascal}",
       "function": "{op:pascal}",
@@ -105,7 +110,8 @@
     "go": {
       "package": {
         "core": "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface",
-        "apis": "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis"
+        "apis": "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-apis",
+        "crypto": "github.com/brasil-interface/brasil-interface/packages/go/brasilinterface-crypto"
       },
       "module": "{package}/{domain:lower}",
       "function": "{op:pascal}",
@@ -127,7 +133,8 @@
     "rust": {
       "package": {
         "core": "brasil_interface",
-        "apis": "brasil_interface_apis"
+        "apis": "brasil_interface_apis",
+        "crypto": "brasil_interface_crypto"
       },
       "module": "{package}::{domain:snake}",
       "function": "{op:snake}",
@@ -150,7 +157,8 @@
     "ruby": {
       "package": {
         "core": "brasil_interface",
-        "apis": "brasil_interface-apis"
+        "apis": "brasil_interface-apis",
+        "crypto": "brasil_interface-crypto"
       },
       "module": "BrasilInterface::{domain:pascal}",
       "function": "{op:snake}",
@@ -166,7 +174,8 @@
     "dart": {
       "package": {
         "core": "brasil_interface",
-        "apis": "brasil_interface_apis"
+        "apis": "brasil_interface_apis",
+        "crypto": "brasil_interface_crypto"
       },
       "module": "package:{package}/{domain:snake}.dart",
       "importPrefix": "{domain:snake}",
@@ -187,7 +196,8 @@
     "elixir": {
       "package": {
         "core": "brasil_interface",
-        "apis": "brasil_interface_apis"
+        "apis": "brasil_interface_apis",
+        "crypto": "brasil_interface_crypto"
       },
       "module": "BrasilInterface.{domain:pascal}",
       "function": "{op:snake}",

@@ -234,7 +234,7 @@ def test_a_listing_without_the_root_notice_fails(
 
 def test_the_decided_copy_duties_are_the_ones_in_the_spec() -> None:
     duties = copy_duties()
-    assert len(duties) == 22
+    assert len(duties) == 23
     assert duties["court"] == "none"
     assert {t for t, n in duties.items() if n == "notice"} == {"banks", "cbo", "cid10"}
     assert {t for t, n in duties.items() if n == "credit"} == {

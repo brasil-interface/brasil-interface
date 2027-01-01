@@ -16,13 +16,18 @@ use explained::{cli_name, library_accepts, list, spec, text, values};
 type TestResult = Result<(), Box<dyn Error>>;
 
 fn contracts() -> Result<Vec<Value>, Box<dyn Error>> {
-    fs::read_dir(spec().join("domains"))?
-        .map(|dir| {
-            Ok(serde_json::from_str(&fs::read_to_string(
-                dir?.path().join("contract.json"),
-            )?)?)
-        })
-        .collect()
+    let mut out = Vec::new();
+    for dir in fs::read_dir(spec().join("domains"))? {
+        let dir = dir?;
+        // DEC-601: icpCertificate lives in the separate crypto package and stays out of the CLI.
+        if dir.file_name() == "icpCertificate" {
+            continue;
+        }
+        out.push(serde_json::from_str(&fs::read_to_string(
+            dir.path().join("contract.json"),
+        )?)?);
+    }
+    Ok(out)
 }
 
 fn report(domain: &str, args: &[String]) -> Option<Value> {

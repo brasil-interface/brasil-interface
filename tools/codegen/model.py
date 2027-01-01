@@ -213,6 +213,7 @@ class Function:
     rules: list[str]
     provenance: str
     mcp_tool: str
+    package: str | None = None
 
     @property
     def can_fail(self) -> bool:
@@ -240,9 +241,11 @@ class Domain:
 
     @property
     def package(self) -> str:
-        """Return the package that ships the domain: `apis` for network clients, else `core` (C-NET-4)."""
+        """Return the package that ships the domain: `core`, `apis` or `crypto`."""
         if self.split:
             return self.split
+        if self.functions and self.functions[0].package is not None:
+            return self.functions[0].package
         return "apis" if any(f["kind"] == "network" for f in self.contract["functions"].values()) else "core"
 
     @property
@@ -400,7 +403,7 @@ def load() -> list[Domain]:
             if cat["kind"] != f["kind"]:
                 msg = f"{d}.{op}: contract kind {f['kind']} != catalog kind {cat['kind']}"
                 raise SystemExit(msg)
-            package = "apis" if f["kind"] == "network" else "core"
+            package = cat.get("package") or ("apis" if f["kind"] == "network" else "core")
             by_package.setdefault(package, []).append(
                 Function(
                     id=f"{d}.{op}",
@@ -415,6 +418,7 @@ def load() -> list[Domain]:
                     rules=f["rules"],
                     provenance=cat["provenance"],
                     mcp_tool=MCP_TOOL[f["kind"]],
+                    package=package,
                 )
             )
         if len(by_package) <= 1:

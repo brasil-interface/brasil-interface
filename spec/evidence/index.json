@@ -3100,6 +3100,38 @@
    ]
   },
   {
+   "id": "iti-doc-icp-04",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://repositorio.iti.gov.br/resolucoes/Resolucao179_DOC-ICP-04_compilada.htm",
+     "format": "html",
+     "files": [
+      "doc-icp-04.htm"
+     ],
+     "original": "doc-icp-04.htm",
+     "sha256": "281f157169bd32a1c247aba54b9a5af8ccf9569521b0b20edbe36d8213a6691c"
+    }
+   ]
+  },
+  {
+   "id": "iti-doc-icp-04-01",
+   "status": "present",
+   "fetched": "2026-12-30",
+   "parts": [
+    {
+     "url": "https://repositorio.iti.gov.br/instrucoes-normativas/IN2026_40_DOC-ICP-04.01.htm",
+     "format": "html",
+     "files": [
+      "doc-icp-04.01.htm"
+     ],
+     "original": "doc-icp-04.01.htm",
+     "sha256": "cb4f5be1962fda26817d6505eb78e9a50c5ac49bb25f3f9b03431017f43a8f08"
+    }
+   ]
+  },
+  {
    "id": "nfe-moc-7-0-anexo-i-w16",
    "status": "present",
    "fetched": "2026-12-29",

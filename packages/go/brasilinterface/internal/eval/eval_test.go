@@ -82,7 +82,7 @@ func runnable(t *testing.T, fsys fs.FS, name string, na map[string]bool) []*spec
 		Cases   []*specCase `json:"cases"`
 	}
 	readJSON(t, fsys, name, &doc)
-	if doc.Package == "apis" {
+	if doc.Package != "core" {
 		return nil // the apis module runs these, not this one (C-NET-4)
 	}
 	var out []*specCase

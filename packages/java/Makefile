@@ -40,6 +40,10 @@ pack: ## Package core as Maven does; fail if a jar holds a table without its not
 	$(MVN) package -DskipTests
 	for jar in target/*.jar; do case "$$jar" in *-javadoc.jar) continue ;; esac; python3 -I $(ROOT)/scripts/pack_check.py "$$jar" || exit 1; done
 
-ci: fmt lint test conformance pack ## Everything CI runs for this unit
+crypto: ## Run brasil-interface-crypto tests and pack check
+	cd crypto && $(MVN) test package -DskipTests=false
+	for jar in crypto/target/*.jar; do case "$$jar" in *-javadoc.jar|original-*.jar) continue ;; esac; python3 -I $(ROOT)/scripts/pack_check.py "$$jar" || exit 1; done
 
-.PHONY: help fmt lint test conformance mutation pack ci
+ci: fmt lint test crypto conformance pack ## Everything CI runs for this unit
+
+.PHONY: help fmt lint test crypto conformance mutation pack ci

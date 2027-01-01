@@ -1,0 +1,18 @@
+[workspace]
+
+[package]
+name = "brasil_interface_crypto"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "ICP-Brasil certificate inspection and signing helpers (not linked into brasili CLI; see DEC-601)."
+
+[features]
+vendored = ["openssl/vendored"]
+
+[dependencies]
+openssl = "0.10.83"
+x509-cert = "0.2.5"
+
+[dev-dependencies]
+serde_json = "1.0.157"
