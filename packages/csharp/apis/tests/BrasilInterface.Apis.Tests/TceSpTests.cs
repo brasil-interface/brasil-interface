@@ -73,4 +73,19 @@ public class TceSpTests
             Assert.Equal("tceSp.R2", ex.Rule);
         }
     }
+
+    [Theory]
+    [InlineData("AZaz09-Z9", 2014, 1, "azaz09-z9/2014/1")]
+    [InlineData("a", 2100, 12, "a/2100/12")]
+    public async Task TheUrlTakesTheFirstAndTheLastYearAndMonth(string municipality, long year, long month, string path) =>
+        Assert.Equal(
+            $"https://transparencia.tce.sp.gov.br/api/json/receitas/{path}",
+            await Refused.UrlAsync("[]", http => TceSp.ListRevenuesAsync(new RevenueQuery(municipality, year, month), null, http)));
+
+    [Fact]
+    public async Task AMunicipalityHasAtMost256CodePointsBeforeItIsTrimmed()
+    {
+        Assert.EndsWith("/receitas/a/2024/1", await Refused.UrlAsync("[]", http => TceSp.ListRevenuesAsync(new RevenueQuery("a".PadRight(256), 2024, 1), null, http)), StringComparison.Ordinal);
+        await Refused.ArgumentAsync("tceSp.listRevenues", "municipality", "tceSp.R2", http => TceSp.ListRevenuesAsync(new RevenueQuery("a".PadRight(257), 2024, 1), null, http));
+    }
 }
