@@ -295,7 +295,7 @@ defmodule BrasilInterface.GovbrTest do
 
       # With the exponent 1, the padded hash is its own signature.
       forged = fn issuer ->
-        [header, payload, _signature] = issuer |> claims() |> signed(key) |> String.split(".")
+        [header, payload, _signature] = String.split(signed(claims(issuer), key), ".")
         hash = :crypto.hash(:sha256, header <> "." <> payload)
         prefix = Base.decode16!("3031300D060960864801650304020105000420")
         padded = <<0, 1>> <> :binary.copy(<<255>>, 202) <> <<0>> <> prefix <> hash
