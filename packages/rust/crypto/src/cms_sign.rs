@@ -131,7 +131,7 @@ pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignResult, Error> {
         return Err(Error {
             kind: "invalid_argument",
             function: "cmsSign.sign",
-            field: Some("hash_algorithm"),
+            field: Some("hashAlgorithm"),
             rule: "cmsSign.R4",
             message:
                 "unsupported hash algorithm (Rust openssl CmsContentInfo::sign supports SHA-256)"
@@ -227,7 +227,7 @@ pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignResult, Error> {
     }
 
     let flags = CMSOptions::DETACHED | CMSOptions::BINARY;
-    let cms = CmsContentInfo::sign(
+    let mut cms = CmsContentInfo::sign(
         Some(&cert),
         Some(&pkey),
         Some(&certs),
@@ -238,7 +238,22 @@ pub fn sign(input: &CmsSignInput<'_>) -> Result<CmsSignResult, Error> {
         kind: "invalid_input",
         function: "cmsSign.sign",
         field: Some("pfx"),
-        rule: "cmsSign.R5",
+        rule: "cmsSign.R2",
+        message: "failed to sign CMS payload".to_string(),
+    })?;
+    // A damaged key signs too, and nobody can check that signature.
+    cms.verify(
+        None,
+        None,
+        Some(input.content),
+        None,
+        flags | CMSOptions::NO_SIGNER_CERT_VERIFY,
+    )
+    .map_err(|_| Error {
+        kind: "invalid_input",
+        function: "cmsSign.sign",
+        field: Some("pfx"),
+        rule: "cmsSign.R2",
         message: "failed to sign CMS payload".to_string(),
     })?;
 

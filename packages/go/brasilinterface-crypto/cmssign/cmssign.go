@@ -103,7 +103,7 @@ func Sign(in Input) (*Signature, error) {
 	}
 	digestOID, ok := hashOIDs[hashAlg]
 	if !ok {
-		return nil, &Error{Kind: "invalid_argument", Function: "cmsSign.sign", Field: "hash_algorithm", Rule: "cmsSign.R4", Message: "unsupported hash algorithm"}
+		return nil, &Error{Kind: "invalid_argument", Function: "cmsSign.sign", Field: "hashAlgorithm", Rule: "cmsSign.R4", Message: "unsupported hash algorithm"}
 	}
 
 	if err := checkLimits(in.Pfx); err != nil {

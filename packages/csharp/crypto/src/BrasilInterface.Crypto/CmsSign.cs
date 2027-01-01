@@ -68,12 +68,12 @@ public static class CmsSign
         return !mac.HasData ? 1 : mac.TryReadInt32(out int count) ? count : int.MaxValue;
     }
 
-    /// <summary>Refuses a file with no MAC made from the password.</summary>
+    /// <summary>Refuses a file with no MAC made from the password, or with data after it.</summary>
     private static void CheckMac(ReadOnlyMemory<byte> pfx)
     {
-        if (Pkcs12Info.Decode(pfx, out _, skipCopy: true).IntegrityMode != Pkcs12IntegrityMode.Password)
+        if (Pkcs12Info.Decode(pfx, out int read, skipCopy: true).IntegrityMode != Pkcs12IntegrityMode.Password || read != pfx.Length)
         {
-            throw new CryptographicException("no MAC");
+            throw new CryptographicException("no MAC, or data after the file");
         }
     }
 
@@ -182,11 +182,11 @@ public static class CmsSign
             throw new BrasilInterfaceCryptoException(
                 CryptoErrorKind.InvalidArgument, "cmsSign.sign", "password must not have a NUL character", "cmsSign.R1", "password");
         }
-        var hashAlg = string.IsNullOrEmpty(input.HashAlgorithm) ? "SHA-256" : input.HashAlgorithm;
+        var hashAlg = input.HashAlgorithm ?? "SHA-256";
         if (!HashOids.TryGetValue(hashAlg, out var digestOid))
         {
             throw new BrasilInterfaceCryptoException(
-                CryptoErrorKind.InvalidArgument, "cmsSign.sign", "unsupported hash algorithm", "cmsSign.R4", "hash_algorithm");
+                CryptoErrorKind.InvalidArgument, "cmsSign.sign", "unsupported hash algorithm", "cmsSign.R4", "hashAlgorithm");
         }
 
         X509Certificate2Collection collection;

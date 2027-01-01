@@ -110,6 +110,25 @@ describe("cmsSign.sign", () => {
 		}
 	});
 
+	it("signs the bytes of the call, also when the caller changes them while it runs", async () => {
+		const { pfx, certPem } = makeTestPfx(2048, "test-only-pass");
+		const content = Buffer.from("first");
+		const running = signCms({ content, pfx, password: "test-only-pass" });
+		content.fill("x");
+		const dir = mkdtempSync(join(tmpdir(), "ts-cms-copy-"));
+		try {
+			writeFileSync(join(dir, "doc"), "first");
+			writeFileSync(join(dir, "sig"), (await running).signature);
+			writeFileSync(join(dir, "ca"), certPem);
+			const args = ["cms", "-verify", "-binary", "-inform", "DER", "-purpose", "any"];
+			const files = ["-in", "sig", "-content", "doc", "-CAfile", "ca", "-out", "out"];
+			execFileSync("openssl", [...args, ...files], { cwd: dir, stdio: "pipe" });
+			expect(readFileSync(join(dir, "out"), "utf8")).toBe("first");
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+
 	it("refuses an unknown field and a value of the wrong type", async () => {
 		const given = { content: Buffer.from("abc"), pfx: Buffer.from("abc"), password: "test-only-pass" };
 		const bytes = new Uint8Array([1, 2, 3, 4]);

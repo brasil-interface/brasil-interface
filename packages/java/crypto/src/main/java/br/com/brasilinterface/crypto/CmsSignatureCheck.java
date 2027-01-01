@@ -358,6 +358,7 @@ final class CmsSignatureCheck {
       time = (utc.toString().charAt(0) >= '5' ? "19" : "20") + utc;
     } else {
       time = ASN1GeneralizedTime.getInstance(value).getTimeString();
+      if (time.startsWith("0000")) throw new IllegalArgumentException("there is no year 0");
     }
     try {
       return LocalDateTime.parse(time, ASN1_TIME).toInstant(ZoneOffset.UTC).toString();

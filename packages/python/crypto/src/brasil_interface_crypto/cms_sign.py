@@ -115,6 +115,14 @@ class CmsSignResult:
 
 def _check_types(data: CmsSignInput) -> None:
     """Refuse what the types do not stop at run time, such as a text as the content."""
+    if not isinstance(data, CmsSignInput):
+        raise BrasilInterfaceCryptoError(
+            kind=CryptoErrorKind.INVALID_ARGUMENT,
+            function="cmsSign.sign",
+            field="data",
+            rule="C-OPT-2",
+            message="data must be a CmsSignInput",
+        )
     for name, kinds, error, rule in (
         ("content", (bytes, type(None)), CryptoErrorKind.INVALID_INPUT, "cmsSign.R1"),
         ("pfx", (bytes, type(None)), CryptoErrorKind.INVALID_INPUT, "cmsSign.R1"),
@@ -125,7 +133,7 @@ def _check_types(data: CmsSignInput) -> None:
             raise BrasilInterfaceCryptoError(
                 kind=error,
                 function="cmsSign.sign",
-                field=name,
+                field="hashAlgorithm" if name == "hash_algorithm" else name,
                 rule=rule,
                 message=f"{name} has the wrong type",
             )
@@ -146,7 +154,9 @@ def sign_cms(data: CmsSignInput) -> CmsSignResult:
 
     """
     _check_types(data)
-    hash_algorithm: HashAlgorithm = data.hash_algorithm or "SHA-256"
+    hash_algorithm: HashAlgorithm = (
+        "SHA-256" if data.hash_algorithm is None else data.hash_algorithm
+    )
     if not data.content:
         raise BrasilInterfaceCryptoError(
             kind=CryptoErrorKind.INVALID_INPUT,
@@ -203,7 +213,7 @@ def sign_cms(data: CmsSignInput) -> CmsSignResult:
         raise BrasilInterfaceCryptoError(
             kind=CryptoErrorKind.INVALID_ARGUMENT,
             function="cmsSign.sign",
-            field="hash_algorithm",
+            field="hashAlgorithm",
             rule="cmsSign.R4",
             message="unsupported hash algorithm; use SHA-256, SHA-384, or SHA-512",
         )

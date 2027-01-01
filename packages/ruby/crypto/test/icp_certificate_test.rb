@@ -123,6 +123,16 @@ class IcpCertificateTest < Minitest::Test
     assert_empty(doc["noHolder"].each_value.filter_map { |pem| inspect.call(pem)&.cpf })
   end
 
+  def test_refuses_what_follows_the_certificate_in_its_block
+    doc = JSON.parse(File.read(File.expand_path("../../../../spec/domains/icpCertificate/limited.json", __dir__)))
+    pem = doc["chains"]["onTheCertificate"]["ca"].sub("\n-----END", "-AAAA\n-----END")
+    error = assert_raises(BrasilInterface::Crypto::Error) do
+      BrasilInterface::Crypto::IcpCertificate.inspect_certificate(pem)
+    end
+
+    assert_equal :invalid_input, error.kind
+  end
+
   # A Thread and a Fiber have a small stack, and SystemStackError is not a StandardError.
   def test_deep_nesting_gives_invalid_input_or_a_result
     doc = JSON.parse(File.read(File.expand_path("../../../../spec/domains/icpCertificate/nested.json", __dir__)))
