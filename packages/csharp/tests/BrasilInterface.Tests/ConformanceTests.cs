@@ -65,9 +65,14 @@ public class ConformanceTests
             string message = reply["message"]?.GetValue<string>() ?? "";
             Assert.StartsWith($"{fn}: ", message, StringComparison.Ordinal);
             Assert.True(message.Length > fn.Length + 2, $"{id}: no text after the function name");
-            Assert.True(reply["rule"] is not null, $"{id}: no rule");
+            Assert.Equal(error.GetProperty("rule").GetString(), reply["rule"]?.GetValue<string>());
             Assert.True(reply.ContainsKey("field"), $"{id}: no field");
-            if (kind == "invalid_argument")
+            if (error.TryGetProperty("field", out JsonElement field))
+            {
+                Assert.Equal(field.GetString(), reply["field"]?.GetValue<string>());
+            }
+
+            if (kind == "invalid_argument" || reply["field"] is not null)
             {
                 Assert.Matches(@"\A[a-z][A-Za-z0-9]*\z", reply["field"]?.GetValue<string>() ?? "");
             }
