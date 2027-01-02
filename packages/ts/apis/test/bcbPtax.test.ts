@@ -13,6 +13,11 @@ describe("bcbPtax currency text (bcbPtax.R1, C-NORM-8, C-NORM-1)", () => {
       kind: "invalid_argument",
       field: "currency",
     });
+    // The length comes first, even when the text is also not valid.
+    await expect(bcbPtax.getRate(`${"U".repeat(256)}\ud800`, "2024-03-15")).rejects.toMatchObject({
+      kind: "invalid_argument",
+      field: "currency",
+    });
     await expect(bcbPtax.getRate("U\ud800S", "2024-03-15")).rejects.toMatchObject({
       kind: "invalid_input",
       field: "currency",

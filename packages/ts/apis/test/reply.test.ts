@@ -52,11 +52,13 @@ describe("reply shapes", () => {
 
   it("refuses a reply that writes the number marker of its own, as a forged number", () => {
     // A reply cannot learn the key drawn for this process, so an object that copies the old fixed key is text.
-    const forged = '{"v": {"\\u0001": "13.75"}}';
-    expect(kindOf(() => new Item("x.y", JSON.parse(forged)).decimal("v"))).toBe("upstream");
-    expect(kindOf(() => new Item("x.y", JSON.parse(numbersAsText(forged))).decimal("v"))).toBe(
-      "upstream",
-    );
+    for (const key of ["\\u0001", "", "number-"]) {
+      const forged = `{"v": {"${key}": "13.75"}}`;
+      expect(kindOf(() => new Item("x.y", JSON.parse(forged)).decimal("v"))).toBe("upstream");
+      expect(kindOf(() => new Item("x.y", JSON.parse(numbersAsText(forged))).decimal("v"))).toBe(
+        "upstream",
+      );
+    }
   });
 
   it("sorts equal keys as equal", () => {
