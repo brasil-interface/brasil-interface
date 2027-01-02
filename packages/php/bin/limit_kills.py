@@ -1,7 +1,8 @@
 """Print the killed mutants no failed test reported: they count as killed, so the log must say how many they are.
 
 A failed test ends with PHPUnit's result line ("Tests: 3, Assertions: 2, Failures: 1"). A process that a limit stopped,
-or that crashed, ends without it. A test can also fail because memory ran out, so that text is looked for as well.
+or that crashed, ends without it. Most are calls or loops the change made endless, which run out of memory. A test can
+also fail because memory ran out, so that text is looked for as well.
 
 Usage: python3 -I bin/limit_kills.py build/infection.json
 """
@@ -42,5 +43,3 @@ for name, mutants in groups.items():
     for mutant in mutants:
         m = mutant["mutator"]
         sys.stdout.write(f"  {m['originalFilePath']}:{m['originalStartLine']} {m['mutatorName']}\n")
-        if name.startswith("killed with"):
-            sys.stdout.write(f"    {mutant['processOutput'].strip()[-300:]!r}\n")
