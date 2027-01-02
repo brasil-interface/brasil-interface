@@ -17,7 +17,7 @@ defmodule BrasilInterface.Siconfi do
   @count_max 9_007_199_254_740_991
 
   @doc "Lists the federative entities registered in SICONFI (`/entes`)."
-  @spec list_entities(keyword()) :: {:ok, [map()]} | {:error, Error.t()}
+  @spec list_entities(keyword() | nil) :: {:ok, [map()]} | {:error, Error.t()}
   def list_entities(opts \\ []) do
     fun = "siconfi.listEntities"
 
@@ -28,7 +28,7 @@ defmodule BrasilInterface.Siconfi do
   end
 
   @doc "Queries rows from the Summary Budget Execution Report (`/rreo`)."
-  @spec get_rreo(term(), keyword()) :: {:ok, [map()]} | {:error, Error.t()}
+  @spec get_rreo(term(), keyword() | nil) :: {:ok, [map()]} | {:error, Error.t()}
   def get_rreo(query, opts \\ []) do
     fun = "siconfi.getRreo"
 
@@ -40,7 +40,7 @@ defmodule BrasilInterface.Siconfi do
   end
 
   @doc "Queries rows from the Fiscal Management Report (`/rgf`)."
-  @spec get_rgf(term(), keyword()) :: {:ok, [map()]} | {:error, Error.t()}
+  @spec get_rgf(term(), keyword() | nil) :: {:ok, [map()]} | {:error, Error.t()}
   def get_rgf(query, opts \\ []) do
     fun = "siconfi.getRgf"
 
@@ -52,7 +52,7 @@ defmodule BrasilInterface.Siconfi do
   end
 
   @doc "Queries rows from the Annual Accounts Statement (`/dca`)."
-  @spec get_dca(term(), keyword()) :: {:ok, [map()]} | {:error, Error.t()}
+  @spec get_dca(term(), keyword() | nil) :: {:ok, [map()]} | {:error, Error.t()}
   def get_dca(query, opts \\ []) do
     fun = "siconfi.getDca"
 
