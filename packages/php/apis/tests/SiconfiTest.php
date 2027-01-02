@@ -50,6 +50,9 @@ final class SiconfiTest extends TestCase
         $this->answer('{"items":[],"hasMore":"yes"}');
         $this->expectRule(ApiErrorKind::Upstream, 'siconfi.R2', static fn() => Siconfi::listEntities());
 
+        $this->answer('{"items":{},"hasMore":false}');
+        $this->expectRule(ApiErrorKind::Upstream, 'siconfi.R2', static fn() => Siconfi::listEntities());
+
         $this->answer('{"items":[],"hasMore":true}');
         $this->expectRule(ApiErrorKind::Upstream, 'siconfi.R2', static fn() => Siconfi::listEntities());
 

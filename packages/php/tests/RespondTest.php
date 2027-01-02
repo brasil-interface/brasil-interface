@@ -36,10 +36,7 @@ final class RespondTest extends TestCase
             self::assertIsArray($error);
             self::assertSame($kind, $error['kind']);
         }
-    }
-
-    public function testAWholeFloatInsideTheIntRangeKeepsItsValue(): void
-    {
+        // A whole float inside the int range keeps its value.
         self::assertSame(['returns' => 5_000_000_000_000_000_000], Respond::line('{"fn":"nfeCheck.expectedTotal","args":[5e18,0,0,0]}'));
     }
 
@@ -245,10 +242,16 @@ final class RespondTest extends TestCase
     /** A numeric field name is an integer key in PHP, and it still goes to the error as the string it was. */
     public function testANumericUnknownRecordFieldIsNamedAsAString(): void
     {
-        $line = Respond::line('{"fn":"pixCode.build","args":[{"pixKey":"k","merchantName":"A","merchantCity":"B","7":"1"}]}');
-        self::assertIsArray($line['error'] ?? null);
-        self::assertSame('invalid_argument', $line['error']['kind'] ?? null);
-        self::assertSame('7', $line['error']['field'] ?? null);
+        $functions = [
+            'cteKey.build', 'mdfeKey.build', 'nfeCheck.check', 'nfeCheck.checkItem', 'pixAutomatic.buildCharge',
+            'pixAutomatic.buildConfirmation', 'pixAutomatic.buildRecurrence', 'pixCharge.buildDue',
+            'pixCharge.buildImmediate', 'pixCode.build', 'pixPayment.buildRefund',
+        ];
+        foreach ($functions as $fn) {
+            $error = Respond::line('{"fn":"' . $fn . '","args":[{"7":"1"}]}')['error'] ?? null;
+            self::assertIsArray($error, $fn);
+            self::assertSame(['invalid_argument', 'C-OPT-1', '7'], [$error['kind'], $error['rule'], $error['field']], $fn);
+        }
     }
 
     public function testAnUnknownFunctionWithOptionsIsACrash(): void
