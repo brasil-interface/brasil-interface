@@ -22,7 +22,7 @@ def php_tree(tmp_path: Path, directories: list[str], files: dict[str, str]) -> P
     return tmp_path
 
 
-@pytest.mark.parametrize("count", [1, 2, 3, 4, 5, 12])
+@pytest.mark.parametrize("count", [1, 2, 3, 4, 5, 8, 12])
 def test_every_source_file_is_in_exactly_one_part(count: int) -> None:
     split = parts(PHP, count)
     joined = [name for part in split for name in part]
@@ -30,7 +30,7 @@ def test_every_source_file_is_in_exactly_one_part(count: int) -> None:
     assert sorted(joined) == sources(PHP), "a file is missing or in two parts"
 
 
-@pytest.mark.parametrize("count", [1, 5])
+@pytest.mark.parametrize("count", [1, 8])
 def test_infection_selects_every_source_in_exactly_one_part(count: int) -> None:
     # Infection's own matching rule, on the paths the parts pass it: no file twice, no file left out.
     php = PHP.resolve()
@@ -87,7 +87,7 @@ def test_the_split_is_stable_and_balanced(tmp_path: Path) -> None:
 
 
 def test_every_part_of_the_real_split_has_statements() -> None:
-    for count in (5, 12):
+    for count in (8, 12):
         for part in parts(PHP, count):
             assert sum(statements(PHP / name) for name in part) > 0, f"a part of {count} has no statement"
 

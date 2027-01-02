@@ -184,3 +184,12 @@ describe("the fields of build (R2, R15, R20, R21, R22, R24, R25, R33)", () => {
     expect(buildRefusal({ amount: "12.34" })).toBe("ok");
   });
 });
+
+describe("a field whose length runs past the end of the payload (R3)", () => {
+  it.each(["6304ABC", "6399ABCD", "63"])("refuses the last field %s as R3", (last) => {
+    expect(refusal(`${text(BASE)}${last}`)).toEqual({
+      kind: "invalid_input",
+      rule: "pixCode.R3",
+    });
+  });
+});

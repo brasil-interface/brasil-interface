@@ -96,3 +96,16 @@ describe("pixKey, the rule each shape breaks", () => {
     expect(pixKey.isValid(`${"a".repeat(73)}@example.com`)).toBe(false);
   });
 });
+
+describe("a random key with text around it (pixKey.R6)", () => {
+  it.each(["0", "a", "-", "{"])("is refused with %s before or after it", (extra) => {
+    const random = "123e4567-e89b-12d3-a456-426614174000";
+    for (const value of [`${extra}${random}`, `${random}${extra}`]) {
+      expect(pixKey.isValid(value)).toBe(false);
+      expect(thrown(() => pixKey.getInfo(value))).toMatchObject({
+        kind: "invalid_input",
+        rule: "pixKey.R1",
+      });
+    }
+  });
+});

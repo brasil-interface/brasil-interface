@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import * as tceSp from "../src/domains/tceSp.js";
 import type { BrasilInterfaceApiError } from "../src/errors.js";
+import { NOT_RECORDS, refusal } from "./calls.js";
 
 function bad(field: string, rule = "tceSp.R2"): Partial<BrasilInterfaceApiError> {
   return { kind: "invalid_argument", field, rule };
@@ -51,6 +52,17 @@ describe("tceSp", () => {
       expect(spy).not.toHaveBeenCalled();
     } finally {
       spy.mockRestore();
+    }
+  });
+});
+
+describe("tceSp queries that are not a record (tceSp.R2)", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("names the field query, before any request", async () => {
+    for (const query of NOT_RECORDS) {
+      const got = await refusal(() => tceSp.listRevenues(query as never));
+      expect(got).toEqual(["invalid_argument", "query", "tceSp.R2", 0]);
     }
   });
 });

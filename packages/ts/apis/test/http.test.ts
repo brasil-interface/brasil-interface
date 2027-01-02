@@ -1,6 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { clientOf, numbersAsText, retryAfterOf } from "../src/http.js";
 import { NUMBER_KEY } from "../src/reply.js";
+import { ibge, tcu } from "../src/index.js";
+import { answer, outcome } from "./calls.js";
 
 /** The error of a call that must throw. */
 function thrown(call: () => unknown): unknown {
@@ -168,4 +170,43 @@ describe("HTTP dates name each month (C-NET-3)", () => {
       }
     },
   );
+});
+
+describe("what a request carries and how a reply ends (C-ERR-2, C-NET-3, DEC-340)", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("sends a content-type only with a body: in a POST, and not in a GET", async () => {
+    const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response("[]"));
+    await ibge.listRegions();
+    await tcu.listDebarredCompanies();
+    expect(spy.mock.calls.map(([, init]) => init)).toMatchObject([
+      { method: "GET", headers: { accept: "application/json" } },
+      { method: "POST", headers: { "content-type": "application/json" }, body: "{}" },
+    ]);
+    expect(spy.mock.calls[0]?.[1]?.headers).not.toHaveProperty("content-type");
+  });
+
+  it("gives rate_limited for a 429 that has no body and no Retry-After", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status: 429 }));
+    expect(await outcome(() => ibge.listRegions())).toMatchObject({
+      kind: "rate_limited",
+      retryAfter: null,
+    });
+  });
+
+  it("gives upstream for a POST answered with 300 or 500, with no retry", async () => {
+    for (const status of [300, 500]) {
+      const urls = answer("[]", status);
+      expect(await outcome(() => tcu.listDebarredCompanies())).toMatchObject({
+        kind: "upstream",
+        rule: "C-ERR-2",
+      });
+      expect(urls()).toHaveLength(1);
+    }
+  });
+
+  it("gives no wait for a date in the past, from year 0001 on", () => {
+    expect(retryAfterOf("Mon, 01 Jan 0001 00:00:00 GMT")).toBe(0);
+    expect(retryAfterOf("Sat, 01 Jan 2000 00:00:00 GMT")).toBe(0);
+  });
 });
