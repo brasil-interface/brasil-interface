@@ -207,7 +207,7 @@ describe("the SIDRA grammar of each field (ibgeSidra.R1, R2, R3)", () => {
       expect(await ibgeSidra.query({ ...VALID, [field]: value })).toEqual([]);
       const q = { ...VALID, [field]: value };
       const path = `/t/${q.table}/n${q.territoryLevel}/${q.territory}/v/${q.variable}/p/${q.period}`;
-      expect(urls()).toEqual([`https://apisidra.ibge.gov.br/values${path.replace(" ", "%20")}`]);
+      expect(urls()).toEqual([`https://apisidra.ibge.gov.br/values${path.replaceAll(" ", "%20")}`]);
     }
     for (const value of bad) {
       const got = await refusal(() => ibgeSidra.query({ ...VALID, [field]: value }));
