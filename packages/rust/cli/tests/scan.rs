@@ -89,8 +89,9 @@ fn mask_prints_the_text_and_keeps_every_other_byte() -> TestResult {
 
 #[test]
 fn mask_refuses_two_inputs_json_and_text_it_could_not_write_back() -> TestResult {
+    let clean = file("scan-mask-two.txt", b"ok")?;
     for (args, stdin) in [
-        (&["--mask", "a", "b"][..], &b""[..]),
+        (&["--mask", &clean, &clean][..], &b""[..]),
         (&["--mask", "--json"], b""),
         (&["--mask"], b"\xE7"),
     ] {
@@ -174,6 +175,16 @@ fn scan_refuses_nul_bytes_such_as_utf16_without_bom() -> Result<(), Box<dyn Erro
     }
     let out = child.wait_with_output()?;
     assert_eq!(out.status.code(), Some(2));
+    Ok(())
+}
+
+/// Text with no ASCII has no NUL byte in UTF-16, so only its byte order mark tells what it is.
+#[test]
+fn scan_refuses_utf16_text_known_by_its_byte_order_mark_alone() -> TestResult {
+    for bytes in [b"\xFF\xFE\x2D\x4E\x87\x65", b"\xFE\xFF\x4E\x2D\x65\x87"] {
+        let out = scan(&[], bytes)?;
+        assert_eq!((out.status.code(), out.stdout.len()), (Some(2), 0));
+    }
     Ok(())
 }
 

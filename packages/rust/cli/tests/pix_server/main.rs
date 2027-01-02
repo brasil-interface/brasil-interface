@@ -7,7 +7,7 @@ mod support;
 use serde_json::{Value, json};
 use std::net::TcpListener;
 use support::{
-    FAR, Hook, Outcome, Server, TXID, charge, confirmation, recurrence, recurring, text,
+    FAR, Hook, Outcome, Server, TXID, charge, confirmation, due, recurrence, recurring, text,
 };
 
 #[test]
@@ -132,7 +132,68 @@ fn refuses_after_payment(server: &Server, id: &str) -> Outcome {
     server.refuses(
         ("PUT", &path, &charge()),
         (400, "CobOperacaoInvalida", "txid"),
+    )?;
+    // Many refunds can add up to the whole payment, and no more.
+    server.ok(
+        "PUT",
+        &format!("/pix/{id}/devolucao/2"),
+        &json!({ "valor": "7.00" }),
+    )?;
+    server.refuses(
+        (
+            "PUT",
+            &format!("/pix/{id}/devolucao/3"),
+            &json!({ "valor": "0.01" }),
+        ),
+        (400, wrong, "devolucao.valor"),
     )
+}
+
+#[test]
+fn a_due_charge_sends_its_own_notice_when_paid() -> Outcome {
+    let server = Server::start()?;
+    let (hook, url) = Hook::start()?;
+    let webhook = json!({ "webhookUrl": url });
+    server.ok("PUT", "/webhookcobv", &webhook)?;
+    // The payment sends a second notice, so a missing first one fails here and does not wait.
+    server.ok("PUT", "/webhook/cobranca%40example.com", &webhook)?;
+    server.ok("PUT", &format!("/cobv/{TXID}"), &due())?;
+    server.ok("POST", &format!("/simulador/pagar/{TXID}"), &Value::Null)?;
+    let (to, body) = hook.next()?;
+    assert_eq!(
+        (
+            to.as_str(),
+            text(&body, "/cobsv/0/txid"),
+            text(&body, "/cobsv/0/status")
+        ),
+        ("/avisos/cobv", TXID, "CONCLUIDA")
+    );
+    Ok(())
+}
+
+#[test]
+fn each_recurrence_has_its_own_confirmation() -> Outcome {
+    let server = Server::start()?;
+    let mut asked = Vec::new();
+    for _ in 0..2 {
+        let made = server.ok("POST", "/rec", &recurrence("NAO_PERMITE"))?;
+        let id = text(&made, "/idRec").to_owned();
+        let made = server.ok("POST", "/solicrec", &confirmation(&id))?;
+        asked.push((id, format!("/solicrec/{}", text(&made, "/idSolicRec"))));
+    }
+    let [(_, first), (id, second)] = asked.as_slice() else {
+        return Err("two recurrences".into());
+    };
+    server.ok(
+        "POST",
+        &format!("/simulador/rec/{id}/aprovar"),
+        &Value::Null,
+    )?;
+    for (path, status) in [(first, "CRIADA"), (second, "ACEITA")] {
+        let shown = server.ok("GET", path, &Value::Null)?;
+        assert_eq!(text(&shown, "/status"), status);
+    }
+    Ok(())
 }
 
 #[test]

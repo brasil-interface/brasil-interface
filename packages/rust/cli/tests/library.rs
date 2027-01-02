@@ -320,6 +320,28 @@ fn an_argument_that_is_not_text_is_judged_after_the_rest_of_the_request() {
     );
 }
 
+/// A missing or wrong-type field does not hide the library's error of a field before it (DEC-366, pixCode.R34).
+#[test]
+fn the_library_error_of_an_earlier_field_comes_before_a_missing_or_wrong_type_one() {
+    for record in [
+        json!({ "pixKey": "a b" }),
+        json!({ "pixKey": "a b", "merchantName": "n", "merchantCity": "c", "amount": 10 }),
+    ] {
+        let error = error_of("pixCode.build", &[record], &json!({}));
+        assert!(
+            matches!(
+                error,
+                Some(Failure::Library {
+                    rule: "pixCode.R33",
+                    field: Some("pixKey"),
+                    ..
+                })
+            ),
+            "{error:?}"
+        );
+    }
+}
+
 /// A count or a year that JSON writes past i64, or as -0, reaches the library as the other languages see it.
 #[test]
 fn a_whole_number_past_i64_and_minus_zero_are_judged_like_the_other_languages() -> TestResult {
