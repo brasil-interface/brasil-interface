@@ -415,6 +415,56 @@
    ]
   },
   {
+   "id": "ipeadata.getMetadata.0016",
+   "fn": "ipeadata.getMetadata",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "ipeadata.R3"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "ipeadata.R3"
+   },
+   "fixture": "negative-zero-theme-code-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
+   "id": "ipeadata.getMetadata.0017",
+   "fn": "ipeadata.getMetadata",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "options": {},
+   "expect": {
+    "error": {
+     "kind": "upstream",
+     "rule": "C-ERR-2"
+    }
+   },
+   "rules": [
+    "ipeadata.R3"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "ipeadata.R3"
+   },
+   "fixture": "negative-zero-point-theme-code-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
    "id": "ipeadata.getValues.0001",
    "fn": "ipeadata.getValues",
    "args": [

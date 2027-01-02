@@ -67,7 +67,7 @@ defmodule BrasilInterface.Ipeadata.SeriesMetadata do
   defp req_int32(fun, raw, key) do
     text = Shape.decimal(fun, raw, key)
 
-    if Regex.match?(~r/\A-?[0-9]+\z/, text) do
+    if Regex.match?(~r/\A(?:0|-?[1-9][0-9]*)\z/, text) do
       n = String.to_integer(text)
       if n >= @int32_min and n <= @int32_max, do: n, else: raise(Shape.mismatch(fun))
     else

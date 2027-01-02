@@ -1,0 +1,15 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://www.ipeadata.gov.br/api/odata4/Metadados('PRECOS12_IPCA12')"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; odata.metadata=minimal"
+      },
+      "body": "{\"@odata.context\": \"http://www.ipeadata.gov.br/api/odata4/$metadata#Metadados\", \"value\": [{\"SERCODIGO\": \"PRECOS12_IPCA12\", \"SERNOME\": \"IPCA - geral - índice (dez. 1993 = 100)\", \"SERCOMENTARIO\": null, \"SERATUALIZACAO\": \"2026-12-11T11:50:02.883-03:00\", \"BASNOME\": \"Macroeconômico\", \"FNTSIGLA\": \"IBGE/SNIPC\", \"FNTNOME\": \"Instituto Brasileiro de Geografia e Estatística, Sistema Nacional de Índices de Preços ao Consumidor (IBGE/SNIPC)\", \"FNTURL\": \"www.ibge.gov.br\", \"PERNOME\": \"Mensal\", \"UNINOME\": \"-\", \"MULNOME\": null, \"SERSTATUS\": \"A\", \"TEMCODIGO\": -0, \"PAICODIGO\": \"BRA\", \"SERNUMERICA\": true}]}"
+    }
+  }
+]
