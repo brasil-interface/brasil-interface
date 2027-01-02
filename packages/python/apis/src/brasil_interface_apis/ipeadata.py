@@ -43,7 +43,7 @@ _INT32_MIN: Final = -(2**31)
 _INT32_MAX: Final = 2**31 - 1
 _MAX_EXP: Final = 324
 _MAX_EXP_LENGTH: Final = len(str(_MAX_EXP))
-_INT_RE: Final = re.compile(r"-?[0-9]{1,10}")  # int() raises ValueError above 4300 digits
+_INT_RE: Final = re.compile(r"0|-?[1-9][0-9]{0,9}")  # int() raises ValueError above 4300 digits
 _DATE_PREFIX: Final = re.compile(r"^([0-9]{4}-[0-9]{2}-[0-9]{2})(?:\Z|T)")
 
 

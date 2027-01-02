@@ -27,7 +27,7 @@ const (
 )
 
 var (
-	intPattern   = regexp.MustCompile(`^-?\d+$`)
+	intPattern   = regexp.MustCompile(`^(?:0|-?[1-9]\d*)$`)
 	decimalToken = regexp.MustCompile(`^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$`)
 	datePrefix   = regexp.MustCompile(`^(\d{4}-\d{2}-\d{2})(?:$|T)`)
 )
