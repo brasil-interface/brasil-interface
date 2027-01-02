@@ -161,8 +161,8 @@
     {
       "id": "camara.R8",
       "text": {
-        "pt-BR": "Sem resultado e erros (C-ERR-2): `getDeputy` e `getBill` recebem 404 e devolvem none (C-NULL-1). `listDeputies` e `listBills` recebem 404 e geram `not_found`. Falha de conexão ou DNS gera `network`; tempo esgotado gera `timeout`; 429 gera `rate_limited` com `retryAfter` de `Retry-After`; 400, 5xx, 3xx (nunca seguido, C-NET-6), qualquer outro status e corpo fora do formato geram `upstream`.",
-        "en": "No result and errors (C-ERR-2): `getDeputy` and `getBill` return none on 404 (C-NULL-1). `listDeputies` and `listBills` raise `not_found` on 404. Connection or DNS failure raises `network`; timeout raises `timeout`; 429 raises `rate_limited` with `retryAfter` from `Retry-After`; 400, 5xx, 3xx (never followed, C-NET-6), any other status and malformed bodies raise `upstream`."
+        "pt-BR": "Sem resultado e erros (C-ERR-2): `getDeputy` e `getBill` recebem 404 e devolvem none (C-NULL-1). `listDeputies` e `listBills` recebem 404 e geram `not_found`. Falha de conexão ou DNS gera `network`; tempo esgotado gera `timeout`; 429 gera `rate_limited` com `retryAfter` de `Retry-After`; 400, 5xx, 3xx (nunca seguido, C-NET-6), qualquer outro status fora de 2xx e corpo fora do formato geram `upstream`.",
+        "en": "No result and errors (C-ERR-2): `getDeputy` and `getBill` return none on 404 (C-NULL-1). `listDeputies` and `listBills` raise `not_found` on 404. Connection or DNS failure raises `network`; timeout raises `timeout`; 429 raises `rate_limited` with `retryAfter` from `Retry-After`; 400, 5xx, 3xx (never followed, C-NET-6), any other status outside 2xx and malformed bodies raise `upstream`."
       },
       "provenance": "convention",
       "sources": []
@@ -3168,6 +3168,32 @@
         "rule": "camara.R7"
       },
       "fixture": "bills-negative-code-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "camara.listBills.0020",
+      "fn": "camara.listBills",
+      "args": [
+        "PL",
+        2024,
+        999
+      ],
+      "fixture": "status-201-synthetic",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "camara.R8"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "camara.R8"
+      },
       "tags": [
         "network"
       ]

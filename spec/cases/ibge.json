@@ -603,6 +603,32 @@
    ]
   },
   {
+   "id": "ibge.getMunicipality.0016",
+   "fn": "ibge.getMunicipality",
+   "args": [
+    "5101837"
+   ],
+   "options": {},
+   "expect": {
+    "returns": {
+     "ibgeCode": "5101837",
+     "name": "Boa Esperança do Norte",
+     "uf": "MT"
+    }
+   },
+   "rules": [
+    "ibge.R12"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "ibge.R12"
+   },
+   "fixture": "status-201-synthetic",
+   "tags": [
+    "network"
+   ]
+  },
+  {
    "id": "ibge.listMunicipalities.0001",
    "fn": "ibge.listMunicipalities",
    "args": [

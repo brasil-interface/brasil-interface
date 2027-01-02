@@ -78,7 +78,7 @@ module BrasilInterface
 
     def req_int32(fn, row, name)
       text = row.decimal(name)
-      raise Apis::Http.mismatch(fn) unless text.match?(/\A-?[0-9]+\z/)
+      raise Apis::Http.mismatch(fn) unless text.match?(/\A(?:0|-?[1-9][0-9]*)\z/)
 
       n = text.to_i
       raise Apis::Http.mismatch(fn) if n < INT32_MIN || n > INT32_MAX

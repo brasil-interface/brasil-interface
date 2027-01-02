@@ -3300,6 +3300,33 @@
    "tags": [
     "network"
    ]
+  },
+  {
+   "id": "bcbRates.listHomeLoanRates.0020",
+   "fn": "bcbRates.listHomeLoanRates",
+   "args": [
+    {
+     "yearMonth": "2099-01"
+    }
+   ],
+   "options": {},
+   "expect": {
+    "returns": {
+     "items": [],
+     "hasMore": false
+    }
+   },
+   "rules": [
+    "bcbRates.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "bcbRates.R6"
+   },
+   "fixture": "status-201-synthetic",
+   "tags": [
+    "network"
+   ]
   }
  ]
 }
