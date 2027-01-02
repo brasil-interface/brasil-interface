@@ -45,3 +45,29 @@ test("a rejection says why", () => {
     },
   ]);
 });
+
+test.each([`R${ID}`, `${ID}a`, `x ${ID}`, `${ID} x`])("%s is not a recurrence id (R1)", (value) => {
+  expect(pixAutomatic.isValidRecurrenceId(value)).toBe(false);
+});
+
+test("the expiry of a confirmation is one RFC 3339 time, with nothing around it (R10)", () => {
+  const fields = {
+    recurrenceId: ID,
+    expiresAt: "2026-08-20T12:17:11.926Z",
+    payerTaxId: "12345678909",
+    ispb: "91193552",
+    account: "012682",
+  };
+  expect(JSON.parse(pixAutomatic.buildConfirmation(fields))).toMatchObject({
+    calendario: { dataExpiracaoSolicitacao: fields.expiresAt },
+  });
+  for (const expiresAt of [
+    `1${fields.expiresAt}`,
+    ` ${fields.expiresAt}`,
+    `${fields.expiresAt}Z`,
+  ]) {
+    expect(() => pixAutomatic.buildConfirmation({ ...fields, expiresAt })).toThrow(
+      expect.objectContaining({ field: "expiresAt", rule: "pixAutomatic.R10" }),
+    );
+  }
+});

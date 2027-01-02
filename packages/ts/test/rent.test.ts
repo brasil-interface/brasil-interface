@@ -36,4 +36,14 @@ describe("rent", () => {
       });
     }
   });
+
+  it("refuses changes that are not a list as rent.R2", () => {
+    for (const rates of [null, "0.52", { length: 12 }]) {
+      expect(thrown(() => rent.adjust("1000.00", rates as never))).toMatchObject({
+        kind: "invalid_argument",
+        rule: "rent.R2",
+        field: "monthlyRates",
+      });
+    }
+  });
 });

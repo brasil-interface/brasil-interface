@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { aneel } from "../src/index.js";
+import { answer, NOT_RECORDS, refusal } from "./calls.js";
 
 function reply(status: number, body: unknown): Response {
   return new Response(typeof body === "string" ? body : JSON.stringify(body), { status });
@@ -136,5 +137,40 @@ describe("aneel", () => {
     const out = await aneel.searchDatasets({ query: "a!b'c(d)*" });
     expect(out).toEqual({ items: [], hasMore: false });
     expect(String(fetchSpy.mock.calls[0]?.[0])).toContain("q=a%21b%27c%28d%29%2A");
+  });
+});
+
+describe("aneel arguments and envelope (aneel.R1, R3, R4, R6)", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const WRONG_PAGE = [0, 1_000_001, 1.5, "1", true];
+
+  it("names the field and the rule of a wrong value, before any request", async () => {
+    for (const query of NOT_RECORDS) {
+      const got = await refusal(() => aneel.searchDatasets(query as never));
+      expect(got).toEqual(["invalid_argument", "query", "aneel.R4", 0]);
+    }
+    for (const page of WRONG_PAGE) {
+      const wanted = ["invalid_argument", "page", "aneel.R1", 0];
+      expect(await refusal(() => aneel.listTariffFlags(page as never))).toEqual(wanted);
+      const search = { query: "energia", page } as never;
+      expect(await refusal(() => aneel.searchDatasets(search))).toEqual(wanted);
+    }
+  });
+
+  it("refuses a reply whose success is not true, even with a good result", async () => {
+    for (const success of ["false", "null", "1", '"true"']) {
+      answer(`{"success":${success},"result":{"total":0,"records":[]}}`);
+      await expect(aneel.listTariffFlags()).rejects.toMatchObject({ kind: "upstream" });
+      answer(`{"success":${success},"result":{"count":0,"results":[]}}`);
+      await expect(aneel.searchDatasets({ query: "x" })).rejects.toMatchObject({
+        kind: "upstream",
+      });
+    }
+  });
+
+  it("takes a total of 2^53 - 1", async () => {
+    answer('{"success":true,"result":{"total":9007199254740991,"records":[]}}');
+    expect(await aneel.listTariffFlags()).toEqual({ items: [], hasMore: true });
   });
 });

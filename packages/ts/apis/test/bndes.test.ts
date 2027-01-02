@@ -1,8 +1,9 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import * as bndes from "../src/domains/bndes.js";
 import { BrasilInterfaceApiError } from "../src/errors.js";
+import { answer, NOT_RECORDS, refusal } from "./calls.js";
 
 let server: Server;
 let baseUrl: string;
@@ -192,5 +193,55 @@ describe("bndes.getDataset", () => {
     nextBody = body;
     const err = await errorOf(bndes.getDataset("exemplo", { baseUrl }));
     expect(err.kind).toBe("upstream");
+  });
+});
+
+describe("bndes arguments, empty texts and envelope (bndes.R1, R4, R5)", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("refuses a query that is not a record, and a page that is not a whole number in range", async () => {
+    for (const query of NOT_RECORDS) {
+      const got = await refusal(() => bndes.searchDatasets(query as never));
+      expect(got).toEqual(["invalid_argument", "query", "bndes.R1", 0]);
+    }
+    for (const page of [0, 1.5, "1", true, 450_359_962_737_050]) {
+      const got = await refusal(() => bndes.searchDatasets({ query: "x", page } as never));
+      expect(got, `${page}`).toEqual(["invalid_argument", "page", "bndes.R1", 0]);
+    }
+  });
+
+  it("reads an empty url as none, and keeps any other empty text", async () => {
+    const empty = { notes: "", url: "", metadata_modified: "" };
+    const wanted = { notes: "", link: null, modifiedAt: "" };
+    const row = { ...VALID_SUMMARY, ...empty };
+    answer(JSON.stringify({ success: true, result: { count: 1, results: [row] } }));
+    expect((await bndes.searchDatasets({ query: "x" })).items).toMatchObject([wanted]);
+
+    const [resource] = VALID_DATASET.resources;
+    const resources = [{ ...resource, url: "", description: "", last_modified: "" }];
+    const result = { ...VALID_DATASET, ...empty, license_title: "", resources };
+    answer(JSON.stringify({ success: true, result }));
+    expect(await bndes.getDataset("x")).toMatchObject({
+      ...wanted,
+      licenseTitle: "",
+      resources: [{ resourceLink: null, description: "", lastModified: "" }],
+    });
+  });
+
+  it("refuses a reply whose success is not true, even with a good result", async () => {
+    for (const success of [false, null, 1, "true"]) {
+      answer(JSON.stringify({ success, result: { count: 0, results: [] } }));
+      expect((await errorOf(bndes.searchDatasets({ query: "x" }))).kind).toBe("upstream");
+      answer(JSON.stringify({ success, result: VALID_DATASET }));
+      expect((await errorOf(bndes.getDataset("x"))).kind).toBe("upstream");
+    }
+  });
+
+  it("refuses a resource size that is not a whole number from 0", async () => {
+    for (const size of ["1", 1.5, -1, true, 2 ** 53]) {
+      const resources = [{ ...VALID_DATASET.resources[0], size }];
+      answer(JSON.stringify({ success: true, result: { ...VALID_DATASET, resources } }));
+      expect((await errorOf(bndes.getDataset("x"))).kind, `${size}`).toBe("upstream");
+    }
   });
 });

@@ -49,3 +49,27 @@ test("the closed days are not changed", () => {
   const closed = Object.freeze(["2026-08-03", "2026-07-31"]);
   expect(pixCharge.getLastPaymentDate("2026-07-31", 0, closed)).toBe("2026-08-04");
 });
+
+test("a record that is not an object names fields and the shape rule", () => {
+  for (const fields of [null, undefined, [], "x"]) {
+    for (const build of [pixCharge.buildImmediate, pixCharge.buildDue]) {
+      expect(() => build(fields as never)).toThrow(
+        expect.objectContaining({
+          kind: "invalid_argument",
+          field: "fields",
+          rule: "pixCharge.R3",
+        }),
+      );
+    }
+  }
+});
+
+test("a state whose holidays are on hold has no last payment date (R17)", () => {
+  expect(() => pixCharge.getLastPaymentDate("2026-07-31", 0, [], { uf: "ES" })).toThrow(
+    expect.objectContaining({
+      kind: "unsupported",
+      function: "pixCharge.getLastPaymentDate",
+      rule: "pixCharge.R17",
+    }),
+  );
+});

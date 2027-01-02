@@ -19,7 +19,10 @@ final class CnpjTest extends TestCase
 
     public function testGenerateIsValid(): void
     {
-        self::assertTrue(Cnpj::isValid(Cnpj::generate()));
+        // Many draws: one number with a wrong second digit can still be valid by chance.
+        for ($i = 0; $i < 50; $i++) {
+            self::assertTrue(Cnpj::isValid(Cnpj::generate()));
+        }
         self::assertMatchesRegularExpression('/\A[0-9A-Z]{14}\z/', Cnpj::generate());
     }
 
