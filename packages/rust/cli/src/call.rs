@@ -180,7 +180,7 @@ pub fn run(request: &Request) -> Result<Value, Failure> {
 const NOT_AN_INTEGER: &str = "is not an integer";
 
 /// Runs the call. `unsent` names the arguments and record fields that already went as the empty text, or as -1
-/// when the field is an integer.
+/// when the field is an integer. A missing field does not say its type, so a missing integer goes as both, in turn.
 fn send(request: &Request, params: &[(&str, Kind)], unsent: &[&str]) -> Result<Value, Failure> {
     let result = generated::call(request);
     let (name, args) = match &result {
@@ -197,15 +197,21 @@ fn send(request: &Request, params: &[(&str, Kind)], unsent: &[&str]) -> Result<V
             field: Some(name),
             message,
             ..
-        }) if !unsent.contains(&name.as_str())
-            && request
-                .args
-                .iter()
-                .filter_map(Value::as_object)
-                .any(|fields| {
-                    message.ends_with(NOT_AN_INTEGER)
-                        || !fields.get(name).is_some_and(Value::is_string)
-                }) =>
+        }) if request
+            .args
+            .iter()
+            .filter_map(Value::as_object)
+            .any(|fields| {
+                let given = fields.get(name);
+                let integer = message.ends_with(NOT_AN_INTEGER);
+                if unsent.contains(&name.as_str()) {
+                    // It went as the empty text, and this error says that it is an integer. Any other value
+                    // ends the call, or a bad integer in a record of a list would go again for ever.
+                    integer && given.is_some_and(|value| value == "")
+                } else {
+                    integer || !given.is_some_and(Value::is_string)
+                }
+            }) =>
         {
             // Not null: it is a valid optional integer, so a network call would be sent.
             let replacement = if message.ends_with(NOT_AN_INTEGER) {
