@@ -9,7 +9,7 @@ module BrasilInterface
     AMOUNT = /\A[0-9]{1,10}\.[0-9]{2}\z/
     # A string of JSON, with its escapes. Taking it out leaves every `/` that is outside a string.
     STRING = /"(?:[^"\\]++|\\.)*+"/m
-    MAX_DEPTH = 63 # the json gem counts the nesting from 0: 64 levels of objects and arrays are read
+    MAX_DEPTH = 64 # levels of objects and arrays; counted here, as versions of the json gem count them differently
     MAX_CODE_POINTS = 1_000_000 # the cap of a body, counted on the raw text before the parse
 
     # Reads the body of one function. `rule` is the rule of a wrong shape that names no other rule.
@@ -87,13 +87,22 @@ module BrasilInterface
       # RFC 8259 does not. Every failure of the reader is invalid_input.
       def read_json(body)
         text = Normalise.text(body)
-        bad!("body") if text.nil? || text.length > MAX_CODE_POINTS || text.gsub(STRING, '""').include?("/")
+        bad!("body") if text.nil? || text.length > MAX_CODE_POINTS
+
+        bare = text.gsub(STRING, '""')
+        bad!("body") if bare.include?("/") || !shallow?(bare.delete("^[]{}"))
 
         begin
-          JSON.parse(text, max_nesting: MAX_DEPTH)
+          JSON.parse(text, max_nesting: false)
         rescue StandardError, SystemStackError
           bad!("body")
         end
+      end
+
+      def shallow?(brackets)
+        depth = 0
+        brackets.each_char { |char| return false if (depth += "[{".include?(char) ? 1 : -1) > MAX_DEPTH }
+        true
       end
     end
 

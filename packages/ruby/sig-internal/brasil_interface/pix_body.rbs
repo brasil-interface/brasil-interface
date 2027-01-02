@@ -20,6 +20,7 @@ module BrasilInterface
       def optional_amount: (Hash[String, value] node, String name) -> String?
       def amount: (Hash[String, value] node, String name) -> String
       private def read_json: (value body) -> Hash[String, value]
+      private def shallow?: (String brackets) -> bool
     end
   end
 end

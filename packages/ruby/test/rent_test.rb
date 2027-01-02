@@ -35,7 +35,7 @@ class RentTest < Minitest::Test
   end
 
   def test_refuses_a_change_that_is_not_an_sgs_number
-    ["0.5\n", "\u0660.5", " 0.5", "1.", ".5", "1234", "0.12345678901", "\xFF".dup.force_encoding("UTF-8")].each do |rate|
+    ["0.5\n", "\u0660.5", " 0.5", "1.", ".5", "1234", "0.12345678901", (+"\xFF").force_encoding("UTF-8")].each do |rate|
       assert_error(:invalid_argument, FN, "rent.R2", field: "monthlyRates") { BrasilInterface::Rent.adjust("1", [rate, *FLAT.drop(1)]) }
     end
   end

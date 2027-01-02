@@ -8,6 +8,10 @@ gemspec path: "apis"
 group :development, :test do
   gem "minitest", "= 6.1.0"
   gem "rake", "= 13.4.2"
+end
+
+# Not installed for the tests on Ruby 3.2 (make oldest): SimpleCov needs 3.3, and the rest only reads the code.
+group :checks do
   gem "rbs", "= 4.3.0"
   gem "rubocop-minitest", "= 0.41.0"
   gem "simplecov", "= 1.3.2"
