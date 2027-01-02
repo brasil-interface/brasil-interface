@@ -273,11 +273,11 @@ class ApisHttpTest < Minitest::Test
 
   # Replaces Net::HTTP.start with `fake` while the block runs. IPv6 loopback is not always there to connect to.
   def fake_start(fake)
-    original = Net::HTTP.singleton_class.instance_method(:start)
+    original = Net::HTTP.method(:start)
     Net::HTTP.define_singleton_method(:start) { |*args, **opts, &blk| fake.call(*args, **opts, &blk) }
     yield
   ensure
-    Net::HTTP.singleton_class.define_method(:start, original)
+    Net::HTTP.define_singleton_method(:start, original)
   end
 
   def test_an_ipv6_base_url_connects_to_the_host_without_brackets # DEC-350

@@ -76,4 +76,12 @@ class ApisHeadLimitTest < Minitest::Test
 
     assert_equal body, reply.text
   end
+
+  # A test stub of Net::HTTP that never connects has no socket.
+  def test_a_stubbed_http_without_a_socket_gives_its_reply
+    http = Net::HTTP.new("127.0.0.1")
+    http.define_singleton_method(:request) { |_request, &read| read.call(Net::HTTPInternalServerError.new("1.1", "500", "")) }
+
+    assert_equal 500, Http.fetch_reply(http, nil, "f").status
+  end
 end
