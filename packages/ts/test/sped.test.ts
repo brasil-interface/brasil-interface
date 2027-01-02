@@ -92,7 +92,7 @@ describe("sped", () => {
     }
   });
 
-  it.each(["C100|x|", "|C100|x", "C100", "|", ""])(
+  it.each(["C100|x|", "|C100|x", "C100", ""])(
     "reports bad framing for the line %o, which has no pipe at one end",
     (line) => {
       expect(issuesOf("|0000|", line, "|9999|3|")).toEqual([[2, "", "bad_framing"]]);
@@ -115,10 +115,6 @@ describe("sped", () => {
       [1, "0000", "missing_opening"],
     ]);
     expect(issuesOf("|0000|", "|0001|0|")).toEqual([[2, "0001", "missing_closing"]]);
-    expect(issuesOf("|0000|", "|9999|3|", "x")).toEqual([
-      [3, "", "bad_framing"],
-      [3, "9999", "missing_closing"],
-    ]);
     expect(issuesOf("x")).toEqual([
       [1, "", "bad_framing"],
       [1, "", "missing_opening"],

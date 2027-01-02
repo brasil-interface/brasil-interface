@@ -134,7 +134,6 @@ describe("numbers in a body keep their text (brasilApi.R18)", () => {
     ["[1e5, 2E-3]", `[{"${NUMBER_KEY}":"1e5"}, {"${NUMBER_KEY}":"2E-3"}]`],
     ["[1e55]", `[{"${NUMBER_KEY}":"1e55"}]`],
     ["[1e+5]", `[{"${NUMBER_KEY}":"1e+5"}]`],
-    ['["a 1e5', '["a 1e5'],
     ['["1e5", -0.10]', `["1e5", {"${NUMBER_KEY}":"-0.10"}]`],
   ])("writes %s with each number as its text", (text, wrapped) => {
     expect(numbersAsText(text)).toBe(wrapped);

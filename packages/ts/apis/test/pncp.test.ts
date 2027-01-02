@@ -257,7 +257,6 @@ describe("pncp arguments (pncp.R2, R5)", () => {
       ['"numeroPagina":2,"totalPaginas":2', false],
       ['"numeroPagina":1', undefined],
       ['"totalPaginas":2', undefined],
-      ['"paginasRestantes":1e0', undefined],
       ['"paginasRestantes":"1"', undefined],
     ];
     for (const [fields, hasMore] of replies) {

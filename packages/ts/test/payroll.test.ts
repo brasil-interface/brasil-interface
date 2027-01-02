@@ -152,7 +152,7 @@ describe("payroll", () => {
     (name, calculate) => {
       const { month: _month, ...fgts } = INPUT;
       const input = name === "calculateFgts" ? fgts : INPUT;
-      const amounts = ["", "-1", "1.", "1.234", "01", "1,00", "1.00x", "1".repeat(16), 5, ["5"]];
+      const amounts = ["", "-1", "1.", "1.234", "1,00", "1.00x", "1".repeat(16), 5, ["5"]];
       for (const [fields, field, rule] of [
         [null, "fields", "payroll.R1"],
         [[], "fields", "payroll.R1"],

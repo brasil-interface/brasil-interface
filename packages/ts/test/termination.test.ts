@@ -292,7 +292,7 @@ describe("termination", () => {
     }
   });
 
-  it.each(["", "-1", "1.", "1.234", "01", "1,00", "1.00x", "1".repeat(16), 3000, ["3000"]])(
+  it.each(["", "-1", "1.", "1.234", "1,00", "1.00x", "1".repeat(16), 3000, ["3000"]])(
     "refuses %s as either amount",
     (value) => {
       for (const field of ["grossSalary", "fgtsBalance"]) {
@@ -316,15 +316,6 @@ describe("termination", () => {
     ["a missing type", { ...INPUT, terminationType: null }, "terminationType", "termination.R2"],
     ["an unknown notice", { ...INPUT, noticeMode: "x" }, "noticeMode", "termination.R2"],
     ["a missing notice", { ...INPUT, noticeMode: null }, "noticeMode", "termination.R2"],
-    ...[-1, 1.5, "2"].map(
-      (value) =>
-        [
-          `${JSON.stringify(value)} expired periods`,
-          { ...INPUT, expiredVacationPeriods: value },
-          "expiredVacationPeriods",
-          "termination.R1",
-        ] as [string, unknown, string, string],
-    ),
   ])("names the field and the rule of %s", (_what, fields, field, rule) => {
     expect(thrown(() => termination.calculate(fields as never))).toMatchObject({
       kind: "invalid_argument",

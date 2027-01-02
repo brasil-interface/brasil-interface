@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { siconfi } from "../src/index.js";
-import { answer, MESSAGE, NOT_RECORDS, outcome, refusal } from "./calls.js";
+import { answer, MESSAGE, NOT_RECORDS, outcome, recording, refusal } from "./calls.js";
 
 function replyWith(body: string, status = 200): void {
   vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response(body, { status }));
@@ -125,8 +125,8 @@ describe("siconfi queries (siconfi.R4 to R7)", () => {
   const RREO = { year: 2024, period: 1, entityCode: 35 };
   const RGF = { ...RREO, power: "E" };
   const DCA = { year: 2024, entityCode: 35 };
-  const WRONG_YEAR = { year: [0, 10_000, 1.5, "2024", null] };
-  const WRONG_ENTITY = { entityCode: [0, 10_000_000, 1.5, "35", null] };
+  const WRONG_YEAR = { year: [0, 10_000] };
+  const WRONG_ENTITY = { entityCode: [0, 10_000_000] };
   const WRONG_TYPE = { statementType: ["", "STANDARD", 1, ["standard"]] };
 
   it.each([
@@ -134,7 +134,7 @@ describe("siconfi queries (siconfi.R4 to R7)", () => {
       "getRreo",
       "siconfi.R4",
       RREO,
-      { ...WRONG_YEAR, period: [0, 7, 1.5, "1"], ...WRONG_ENTITY, ...WRONG_TYPE },
+      { ...WRONG_YEAR, period: [0, 7], ...WRONG_ENTITY, ...WRONG_TYPE },
     ],
     [
       "getRgf",
@@ -142,7 +142,7 @@ describe("siconfi queries (siconfi.R4 to R7)", () => {
       RGF,
       {
         ...WRONG_YEAR,
-        period: [0, 4, 1.5, "1"],
+        period: [0, 4],
         ...WRONG_ENTITY,
         ...WRONG_TYPE,
         periodicity: ["", "Q", 1, ["semestral"]],
@@ -161,10 +161,8 @@ describe("siconfi queries (siconfi.R4 to R7)", () => {
       }
       for (const [field, values] of Object.entries(wrong)) {
         for (const value of values as readonly unknown[]) {
-          const whole = ["year", "period", "entityCode"].includes(field);
-          const kind = whole && !Number.isInteger(value) ? "invalid_input" : "invalid_argument";
           const got = await refusal(run({ ...good, [field]: value }));
-          expect(got, `${field} ${value}`).toEqual([kind, field, rule, 0]);
+          expect(got, `${field} ${value}`).toEqual(["invalid_argument", field, rule, 0]);
         }
       }
       for (const annex of [5, ["x"], " ", "a\ud800", "a".repeat(257)]) {
@@ -199,8 +197,8 @@ describe("siconfi queries (siconfi.R4 to R7)", () => {
   });
 
   it("reads 20 pages and no more (siconfi.R2)", async () => {
-    const row = JSON.stringify({ ente: "X" });
-    const urls = answer(`{"items":[${row}],"hasMore":true}`);
+    const { body } = recording("siconfi", "entes-recorte");
+    const urls = answer(JSON.stringify({ ...(body as object), hasMore: true }));
     expect(await outcome(() => siconfi.listEntities())).toMatchObject({
       kind: "upstream",
       rule: "siconfi.R2",

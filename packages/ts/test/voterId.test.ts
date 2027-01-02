@@ -80,7 +80,7 @@ describe("voterId, the UF code and the remainder 0 rule", () => {
 });
 
 describe("a check digit whose remainder is 0 (voterId.R7)", () => {
-  it("is 0 outside SP and MG, also in permissive mode", () => {
+  it("is 0 outside SP and MG", () => {
     expect(voterId.isValid("100000010302")).toBe(true);
     expect(voterId.isValid("100000010310")).toBe(false);
   });

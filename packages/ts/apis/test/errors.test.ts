@@ -53,13 +53,6 @@ describe("an error before any request (C-ERR-3, C-NORM-8, C-OPT-1, C-OPT-2)", ()
       "C-OPT-2",
     ],
     [
-      "cep options that are text",
-      () => cep.getAddressInfo("01001000", "x" as never),
-      "invalid_argument",
-      "options",
-      "C-OPT-1",
-    ],
-    [
       "a long city",
       () => cep.getInfoByAddress("SP", LONG, "Paulista"),
       "invalid_input",

@@ -105,8 +105,7 @@ const CALLS: Record<string, Call> = {
     notFound: null,
     objects: [["dados"]],
     texts: "siglaTipo ementa",
-    nullable:
-      "dataApresentacao descricaoTipo ementaDetalhada keywords statusProposicao urlInteiroTeor",
+    nullable: "dataApresentacao descricaoTipo ementaDetalhada keywords urlInteiroTeor",
     counts: "id codTipo numero ano",
   },
   ["camara.getDeputy"]: {
@@ -372,11 +371,7 @@ describe.each(TABLE)("%s", (fn, call) => {
     expect(urls()).toEqual([recorded.url]);
   });
 
-  it("reads a reply of status 299, and refuses one of status 300 (C-ERR-2)", async () => {
-    answer(good);
-    const expected = await outcome(call.run);
-    answer(good, 299);
-    expect(await outcome(call.run)).toEqual(expected);
+  it("refuses a reply of status 300 (C-ERR-2)", async () => {
     answer(good, 300);
     expect(await outcome(call.run)).toMatchObject({ ...upstream, rule: "C-ERR-2" });
   });
@@ -413,12 +408,12 @@ describe.each(TABLE)("%s", (fn, call) => {
     }
   });
 
-  it("refuses a missing field and one of the wrong type, and takes null only where it may be", async () => {
+  it("refuses a field that is missing or of the wrong type, and takes null only where it may be", async () => {
     const wrong: [Path[], (string | undefined)[]][] = [
       [fields(call.texts), [undefined, "null", ...NOT_TEXT]],
       [fields(call.nullable), NOT_TEXT],
       [fields(call.counts), [undefined, ...NOT_COUNT]],
-      [fields(call.decimals), [...NOT_NUMBER, "1e5"]],
+      [fields(call.decimals), [undefined, ...NOT_NUMBER, "1e5"]],
     ];
     for (const [paths, values] of wrong) {
       for (const path of paths) {

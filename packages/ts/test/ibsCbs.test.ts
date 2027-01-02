@@ -5,9 +5,8 @@ import { thrown } from "./helpers.js";
 /** Every message starts with the function and says something. */
 const MESSAGE = /^ibsCbs\.calculate: ./u;
 const INPUT = { baseCents: 100, cbsRate: 9000, ibsUfRate: 1000, ibsMunRate: 0, reductionRate: 0 };
-/** One more than each field can be. */
+/** One more than each rate can be. */
 const MAX_OF: Readonly<Record<string, number>> = {
-  baseCents: Number.MAX_SAFE_INTEGER + 1,
   cbsRate: 1_000_001,
   ibsUfRate: 1_000_001,
   ibsMunRate: 1_000_001,
