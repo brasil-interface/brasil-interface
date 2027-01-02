@@ -18,5 +18,8 @@ Network clients for Brazilian public APIs, in Ruby. The gem stands alone: it doe
 Options: `base_url:`, `timeout:` (seconds, the whole request), `user_agent:`. Requests use `net/http`,
 never follow redirects, and retry network errors, timeouts, 502, 503 and 504 twice (after 1 s and 2 s).
 
+Limits: a reply body over 32 MiB is `upstream`, and reply headers over 256 KiB (status line, all headers and
+interim replies together) are `network`.
+
 Tests: `bundle exec rake test` from `packages/ruby` runs the unit tests and the shared conformance cases.
 Nothing calls a live service; the tests replay recorded cases.

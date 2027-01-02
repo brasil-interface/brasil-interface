@@ -250,7 +250,13 @@ module BrasilInterface
       # The reply to one request, read by `reply_of` while the response is open. The block leaves with a throw, so
       # Net::HTTP does not read on to the end of a body that is not read here (DEC-340).
       def fetch_reply(http, request, fn)
-        catch(:reply) { http.request(request) { |response| throw :reply, reply_of(fn, response) } }
+        socket = HeadLimit.on(http)
+        catch(:reply) do
+          http.request(request) do |response|
+            socket&.head_left = nil # the headers are read, and the body has its own limit
+            throw :reply, reply_of(fn, response)
+          end
+        end
       end
 
       # The reply of a response. Only a 2xx or 404 body is read, up to 32 MiB, and it must be UTF-8 (DEC-340, DEC-341).
