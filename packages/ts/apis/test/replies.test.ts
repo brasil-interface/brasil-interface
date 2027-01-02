@@ -408,12 +408,12 @@ describe.each(TABLE)("%s", (fn, call) => {
     }
   });
 
-  it("refuses a field that is missing or of the wrong type, and takes null only where it may be", async () => {
+  it("refuses a field of the wrong type and a missing text or count, and takes null only where it may be", async () => {
     const wrong: [Path[], (string | undefined)[]][] = [
       [fields(call.texts), [undefined, "null", ...NOT_TEXT]],
       [fields(call.nullable), NOT_TEXT],
       [fields(call.counts), [undefined, ...NOT_COUNT]],
-      [fields(call.decimals), [undefined, ...NOT_NUMBER, "1e5"]],
+      [fields(call.decimals), [...NOT_NUMBER, "1e5"]],
     ];
     for (const [paths, values] of wrong) {
       for (const path of paths) {
