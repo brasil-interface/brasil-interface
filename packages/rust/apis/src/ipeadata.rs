@@ -162,7 +162,7 @@ fn req_int32(client: &Client, raw: &RawValue) -> Result<i64, ApiError> {
     let Ok(n) = short.parse::<i64>() else {
         return Err(client.error(ApiErrorKind::Upstream, "expected int32"));
     };
-    if !(-2_147_483_648..=2_147_483_647).contains(&n) {
+    if short == "-0" || !(-2_147_483_648..=2_147_483_647).contains(&n) {
         return Err(client.error(ApiErrorKind::Upstream, "expected int32"));
     }
     Ok(n)

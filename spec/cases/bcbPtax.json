@@ -675,6 +675,34 @@
    "tags": [
     "network"
    ]
+  },
+  {
+   "id": "bcbPtax.getRate.0027",
+   "fn": "bcbPtax.getRate",
+   "args": [
+    "USD",
+    "2024-03-15"
+   ],
+   "options": {},
+   "expect": {
+    "returns": {
+     "date": "2024-03-15",
+     "currency": "USD",
+     "buy": "-0",
+     "sell": "4.9937"
+    }
+   },
+   "rules": [
+    "bcbPtax.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "bcbPtax.R6"
+   },
+   "fixture": "status-201-synthetic",
+   "tags": [
+    "network"
+   ]
   }
  ]
 }

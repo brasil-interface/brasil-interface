@@ -121,8 +121,8 @@
     {
       "id": "pncp.R4",
       "text": {
-        "pt-BR": "Na resposta de `listTenders`, HTTP 204 (corpo vazio) retorna `TenderPage { items: [], hasMore: false }` (DEC-553). HTTP 200 exige um objeto JSON com `data` (lista de contratações; lista vazia dá `items: []`). `hasMore` é `paginasRestantes > 0` quando `paginasRestantes` está presente (inteiro >= 0, não booleano); se ausente, `numeroPagina < totalPaginas` (ambos inteiros >= 0, não booleanos); fora disso gera `upstream`. Cada item vira `Tender`: `controlNumber` (`numeroControlePNCP`), `purchaseNumber` (`numeroCompra`), `year` (`anoCompra`, inteiro >= 0), `process` (`processo`, texto opcional), `organCnpj` (`orgaoEntidade.cnpj`), `organName` (`orgaoEntidade.razaoSocial`), `unitName` (`unidadeOrgao.nomeUnidade`), `municipality` (`unidadeOrgao.municipioNome`), `uf` (`unidadeOrgao.ufSigla`), `modalityId` (`modalidadeId`, inteiro >= 0), `modalityName` (`modalidadeNome`), `status` (`situacaoCompraNome`), `description` (`objetoCompra`), `estimatedTotal` (`valorTotalEstimado`, decimal opcional: texto do número JSON sem zeros à direita na fração nem ponto final; expoente gera `upstream`) e `publishedAt` (`dataPublicacaoPncp`). Chave obrigatória ausente ou tipo errado gera `upstream`. A ordem do serviço é mantida. Campo inteiro que chega como `-0` gera `upstream`. Decimal que chega como `-0` ou `-0.0` vale `-0`.",
-        "en": "For `listTenders`, HTTP 204 (empty body) returns `TenderPage { items: [], hasMore: false }` (DEC-553). HTTP 200 requires a JSON object with `data` (list of tenders; empty list gives `items: []`). `hasMore` is `paginasRestantes > 0` when `paginasRestantes` is present (integer >= 0, not bool); when absent, `numeroPagina < totalPaginas` (both integers >= 0, not bool); otherwise `upstream`. Each item maps to `Tender`: `controlNumber` (`numeroControlePNCP`), `purchaseNumber` (`numeroCompra`), `year` (`anoCompra`, integer >= 0), `process` (`processo`, optional text), `organCnpj` (`orgaoEntidade.cnpj`), `organName` (`orgaoEntidade.razaoSocial`), `unitName` (`unidadeOrgao.nomeUnidade`), `municipality` (`unidadeOrgao.municipioNome`), `uf` (`unidadeOrgao.ufSigla`), `modalityId` (`modalidadeId`, integer >= 0), `modalityName` (`modalidadeNome`), `status` (`situacaoCompraNome`), `description` (`objetoCompra`), `estimatedTotal` (`valorTotalEstimado`, optional decimal: JSON number text with no trailing fraction zeros or trailing dot; exponent raises `upstream`) and `publishedAt` (`dataPublicacaoPncp`). Missing required keys or wrong types raise `upstream`. Service order is kept. A whole-number field that arrives as `-0` raises `upstream`. A decimal that arrives as `-0` or `-0.0` is `-0`."
+        "pt-BR": "Na resposta de `listTenders`, HTTP 204 (corpo vazio) retorna `TenderPage { items: [], hasMore: false }` (DEC-553). HTTP 200 exige um objeto JSON com `data` (lista de contratações; lista vazia dá `items: []`). `hasMore` é `paginasRestantes > 0` quando `paginasRestantes` está presente (inteiro >= 0, não booleano); se ausente ou `null`, `numeroPagina < totalPaginas` (ambos inteiros >= 0, não booleanos); fora disso gera `upstream`. Cada item vira `Tender`: `controlNumber` (`numeroControlePNCP`), `purchaseNumber` (`numeroCompra`), `year` (`anoCompra`, inteiro >= 0), `process` (`processo`, texto opcional), `organCnpj` (`orgaoEntidade.cnpj`), `organName` (`orgaoEntidade.razaoSocial`), `unitName` (`unidadeOrgao.nomeUnidade`), `municipality` (`unidadeOrgao.municipioNome`), `uf` (`unidadeOrgao.ufSigla`), `modalityId` (`modalidadeId`, inteiro >= 0), `modalityName` (`modalidadeNome`), `status` (`situacaoCompraNome`), `description` (`objetoCompra`), `estimatedTotal` (`valorTotalEstimado`, decimal opcional: texto do número JSON sem zeros à direita na fração nem ponto final; expoente gera `upstream`) e `publishedAt` (`dataPublicacaoPncp`). Chave obrigatória ausente ou tipo errado gera `upstream`. A ordem do serviço é mantida. Campo inteiro que chega como `-0` gera `upstream`. Decimal que chega como `-0` ou `-0.0` vale `-0`.",
+        "en": "For `listTenders`, HTTP 204 (empty body) returns `TenderPage { items: [], hasMore: false }` (DEC-553). HTTP 200 requires a JSON object with `data` (list of tenders; empty list gives `items: []`). `hasMore` is `paginasRestantes > 0` when `paginasRestantes` is present (integer >= 0, not bool); when absent or `null`, `numeroPagina < totalPaginas` (both integers >= 0, not bool); otherwise `upstream`. Each item maps to `Tender`: `controlNumber` (`numeroControlePNCP`), `purchaseNumber` (`numeroCompra`), `year` (`anoCompra`, integer >= 0), `process` (`processo`, optional text), `organCnpj` (`orgaoEntidade.cnpj`), `organName` (`orgaoEntidade.razaoSocial`), `unitName` (`unidadeOrgao.nomeUnidade`), `municipality` (`unidadeOrgao.municipioNome`), `uf` (`unidadeOrgao.ufSigla`), `modalityId` (`modalidadeId`, integer >= 0), `modalityName` (`modalidadeNome`), `status` (`situacaoCompraNome`), `description` (`objetoCompra`), `estimatedTotal` (`valorTotalEstimado`, optional decimal: JSON number text with no trailing fraction zeros or trailing dot; exponent raises `upstream`) and `publishedAt` (`dataPublicacaoPncp`). Missing required keys or wrong types raise `upstream`. Service order is kept. A whole-number field that arrives as `-0` raises `upstream`. A decimal that arrives as `-0` or `-0.0` is `-0`."
       },
       "provenance": "consensus",
       "sources": [
@@ -170,8 +170,8 @@
     {
       "id": "pncp.R7",
       "text": {
-        "pt-BR": "Erros (C-ERR-2): falha de conexão ou DNS gera `network`; tempo esgotado gera `timeout`; 429 gera `rate_limited` com `retryAfter` do cabeçalho `Retry-After`; `getOrgan` retorna `none` em 404 e gera `invalid_input` em 400; `listTenders` gera `not_found` em 404; 3xx (nunca seguido, C-NET-6), 5xx, qualquer outro status e corpo fora da forma geram `upstream`.",
-        "en": "Errors (C-ERR-2): connection or DNS failure raises `network`; timeout raises `timeout`; 429 raises `rate_limited` with `retryAfter` from `Retry-After`; `getOrgan` returns `none` on 404 and raises `invalid_input` on 400; `listTenders` raises `not_found` on 404; 3xx (never followed, C-NET-6), 5xx, any other status and malformed bodies raise `upstream`."
+        "pt-BR": "Erros (C-ERR-2): falha de conexão ou DNS gera `network`; tempo esgotado gera `timeout`; 429 gera `rate_limited` com `retryAfter` do cabeçalho `Retry-After`; `getOrgan` retorna `none` em 404 e gera `invalid_input` em 400; `listTenders` gera `not_found` em 404; 3xx (nunca seguido, C-NET-6), 5xx, qualquer outro status fora de 2xx e corpo fora da forma geram `upstream`.",
+        "en": "Errors (C-ERR-2): connection or DNS failure raises `network`; timeout raises `timeout`; 429 raises `rate_limited` with `retryAfter` from `Retry-After`; `getOrgan` returns `none` on 404 and raises `invalid_input` on 400; `listTenders` raises `not_found` on 404; 3xx (never followed, C-NET-6), 5xx, any other status outside 2xx and malformed bodies raise `upstream`."
       },
       "provenance": "convention",
       "sources": []
@@ -1020,6 +1020,83 @@
       "source": {
         "kind": "convention",
         "rule": "pncp.R4"
+      }
+    },
+    {
+      "id": "pncp.listTenders.0019",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-02",
+          "modality": 6
+        }
+      ],
+      "options": {},
+      "fixture": "tenders-null-pages-left-synthetic",
+      "expect": {
+        "returns": {
+          "items": [
+            {
+              "controlNumber": "11222333000181-1-000010/2026",
+              "purchaseNumber": "PE-010",
+              "year": 2026,
+              "process": "PROC-010/2026",
+              "organCnpj": "11222333000181",
+              "organName": "PREFEITURA EXEMPLO",
+              "unitName": "SECRETARIA EXEMPLO",
+              "municipality": "Vila Exemplo",
+              "uf": "SP",
+              "modalityId": 6,
+              "modalityName": "Pregão - Eletrônico",
+              "status": "Divulgada no PNCP",
+              "description": "Serviços de limpeza.",
+              "estimatedTotal": "50000.25",
+              "publishedAt": "2026-12-01T10:00:00"
+            }
+          ],
+          "hasMore": true
+        }
+      },
+      "tags": [
+        "edge",
+        "pagination"
+      ],
+      "rules": [
+        "pncp.R4"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "pncp.R4"
+      }
+    },
+    {
+      "id": "pncp.listTenders.0020",
+      "fn": "pncp.listTenders",
+      "args": [
+        {
+          "startDate": "0050-01-01",
+          "endDate": "0050-01-02",
+          "modality": 8
+        }
+      ],
+      "options": {},
+      "fixture": "status-201-synthetic",
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "tags": [
+        "network"
+      ],
+      "rules": [
+        "pncp.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "pncp.R7"
       }
     },
     {

@@ -16,7 +16,7 @@ public final class Ipeadata {
   private static final String API_PREFIX = "/api/odata4";
   private static final int MAX_EXP = 324;
   private static final Pattern UNRESERVED = Pattern.compile("[A-Za-z0-9._~-]");
-  private static final Pattern INT_TEXT = Pattern.compile("-?[0-9]+");
+  private static final Pattern INT_TEXT = Pattern.compile("0|-?[1-9][0-9]*");
   private static final Pattern DATE_PREFIX =
       Pattern.compile("^([0-9]{4}-[0-9]{2}-[0-9]{2})(?:\\z|T)");
   private static final String[] META_FIELDS = {

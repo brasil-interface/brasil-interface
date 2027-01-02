@@ -114,7 +114,7 @@ const int _int32Max = 2147483647;
 const int _maxExp = 324;
 const String _unreserved =
     'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
-final RegExp _intPattern = RegExp(r'^-?[0-9]+$');
+final RegExp _intPattern = RegExp(r'^(?:0|-?[1-9][0-9]*)$');
 final RegExp _decimalToken = RegExp(
   r'^(-?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?$',
 );

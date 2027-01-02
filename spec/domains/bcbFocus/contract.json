@@ -92,8 +92,8 @@
     {
       "id": "bcbFocus.R6",
       "text": {
-        "pt-BR": "Erros (C-ERR-2): falha de conexão ou DNS gera `network`; tempo esgotado gera `timeout`; 429 gera `rate_limited` com `retryAfter` do cabeçalho `Retry-After`; 404 gera `not_found`; 5xx e 400 geram `upstream` (checagem de 2026-12-23: um `$filter` mal formado volta 400 com `mensagem` em texto, e o cliente nunca manda um); qualquer outro status, 3xx incluído (C-NET-6), e um corpo fora da forma do R3 geram `upstream`.",
-        "en": "Errors (C-ERR-2): a connection or DNS failure raises `network`; a timeout raises `timeout`; 429 raises `rate_limited` with `retryAfter` from the `Retry-After` header; 404 raises `not_found`; 5xx and 400 raise `upstream` (live check on 2026-12-23: a malformed `$filter` returns 400 with a text `mensagem`, and the client never sends one); any other status, 3xx included (C-NET-6), and a body outside the R3 shape raise `upstream`."
+        "pt-BR": "Erros (C-ERR-2): falha de conexão ou DNS gera `network`; tempo esgotado gera `timeout`; 429 gera `rate_limited` com `retryAfter` do cabeçalho `Retry-After`; 404 gera `not_found`; 5xx e 400 geram `upstream` (checagem de 2026-12-23: um `$filter` mal formado volta 400 com `mensagem` em texto, e o cliente nunca manda um); qualquer outro status fora de 2xx, 3xx incluído (C-NET-6), e um corpo fora da forma do R3 geram `upstream`.",
+        "en": "Errors (C-ERR-2): a connection or DNS failure raises `network`; a timeout raises `timeout`; 429 raises `rate_limited` with `retryAfter` from the `Retry-After` header; 404 raises `not_found`; 5xx and 400 raise `upstream` (live check on 2026-12-23: a malformed `$filter` returns 400 with a text `mensagem`, and the client never sends one); any other status outside 2xx, 3xx included (C-NET-6), and a body outside the R3 shape raise `upstream`."
       },
       "provenance": "convention",
       "sources": []
@@ -750,6 +750,68 @@
         "rule": "bcbFocus.R3"
       },
       "fixture": "negative-zero-mean-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bcbFocus.getExpectations.0020",
+      "fn": "bcbFocus.getExpectations",
+      "args": [
+        "IPCA"
+      ],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "indicator": "IPCA",
+            "detail": null,
+            "surveyDate": "2026-12-18",
+            "referenceYear": "2030",
+            "mean": "-0",
+            "median": "3.95",
+            "standardDeviation": "0.5804",
+            "min": "3",
+            "max": "6.78",
+            "respondents": 118,
+            "baseCount": 0
+          },
+          {
+            "indicator": "IPCA",
+            "detail": null,
+            "surveyDate": "2026-12-18",
+            "referenceYear": "2030",
+            "mean": "3.8392",
+            "median": "3.9",
+            "standardDeviation": "0.4966",
+            "min": "3",
+            "max": "5",
+            "respondents": 78,
+            "baseCount": 1
+          },
+          {
+            "indicator": "IPCA",
+            "detail": null,
+            "surveyDate": "2026-12-18",
+            "referenceYear": "2029",
+            "mean": "3.9322",
+            "median": "4",
+            "standardDeviation": "0.5178",
+            "min": "3",
+            "max": "6.05",
+            "respondents": 123,
+            "baseCount": 0
+          }
+        ]
+      },
+      "rules": [
+        "bcbFocus.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbFocus.R6"
+      },
+      "fixture": "status-201-synthetic",
       "tags": [
         "network"
       ]

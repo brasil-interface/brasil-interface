@@ -1,0 +1,36 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://legis.senado.leg.br/dadosabertos/senador/5257.json"
+    },
+    "response": {
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "DetalheParlamentar": {
+          "Metadados": {
+            "Versao": "29/12/2026 20:32:00",
+            "VersaoServico": "6",
+            "DataVersaoServico": "2021-09-09",
+            "DescricaoDataSet": "Retorna os detalhes de um Senador informado no parâmetro."
+          },
+          "Parlamentar": {
+            "IdentificacaoParlamentar": {
+              "CodigoParlamentar": "5257",
+              "NomeParlamentar": "Renzo Braz",
+              "NomeCompletoParlamentar": "Renzo do Amaral Braz",
+              "SexoParlamentar": "Masculino",
+              "SiglaPartidoParlamentar": "PP",
+              "UfParlamentar": "MG",
+              "UrlFotoParlamentar": "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5257.jpg",
+              "UrlPaginaParlamentar": "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5257"
+            }
+          }
+        }
+      }
+    }
+  }
+]

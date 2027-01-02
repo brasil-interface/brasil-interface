@@ -126,7 +126,7 @@ final class Ipeadata
     private static function reqInt32(string $fn, Item $row, string $name): int
     {
         $text = $row->decimal($name);
-        if (\preg_match('/\A-?[0-9]+\z/', $text) !== 1) {
+        if (\preg_match('/\A(?:0|-?[1-9][0-9]*)\z/', $text) !== 1) {
             throw Http::upstream($fn, 'the reply has an unknown shape');
         }
         $n = (float) $text;

@@ -730,6 +730,86 @@
    }
   },
   {
+   "id": "sped.checkStructure.0028",
+   "fn": "sped.checkStructure",
+   "args": [
+    "|0000|018|0|01062026|30062026|EMPRESA|\n|\n|9999|3|\n"
+   ],
+   "expect": {
+    "returns": {
+     "valid": false,
+     "lineCount": 3,
+     "issues": [
+      {
+       "line": 2,
+       "register": "",
+       "code": "bad_framing",
+       "message": "line must start and end with '|'"
+      }
+     ]
+    }
+   },
+   "rules": [
+    "sped.R2"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "sped.R2"
+   }
+  },
+  {
+   "id": "sped.checkStructure.0029",
+   "fn": "sped.checkStructure",
+   "args": [
+    "|0000|018|0|01062026|30062026|EMPRESA|\n|C100|\n|1010|\n|B001|\n|9900|9900|1|\n|9999|6|\n"
+   ],
+   "expect": {
+    "returns": {
+     "valid": false,
+     "lineCount": 6,
+     "issues": [
+      {
+       "line": 0,
+       "register": "0000",
+       "code": "missing_register_count",
+       "message": "missing 9900 count for register 0000"
+      },
+      {
+       "line": 0,
+       "register": "1010",
+       "code": "missing_register_count",
+       "message": "missing 9900 count for register 1010"
+      },
+      {
+       "line": 0,
+       "register": "9999",
+       "code": "missing_register_count",
+       "message": "missing 9900 count for register 9999"
+      },
+      {
+       "line": 0,
+       "register": "B001",
+       "code": "missing_register_count",
+       "message": "missing 9900 count for register B001"
+      },
+      {
+       "line": 0,
+       "register": "C100",
+       "code": "missing_register_count",
+       "message": "missing 9900 count for register C100"
+      }
+     ]
+    }
+   },
+   "rules": [
+    "sped.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "sped.R6"
+   }
+  },
+  {
    "id": "sped.checkStructure.0030",
    "fn": "sped.checkStructure",
    "args": [
