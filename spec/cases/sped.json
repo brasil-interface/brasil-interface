@@ -808,6 +808,35 @@
     "kind": "derived",
     "rule": "sped.R6"
    }
+  },
+  {
+   "id": "sped.checkStructure.0030",
+   "fn": "sped.checkStructure",
+   "args": [
+    "|0000|018|0|01062026|30062026|EMPRESA|\n|9900|0000|01|\n|9900|9900|003|\n|9900|9999|1|\n|9999|+5|\n"
+   ],
+   "expect": {
+    "returns": {
+     "valid": false,
+     "lineCount": 5,
+     "issues": [
+      {
+       "line": 5,
+       "register": "9999",
+       "code": "line_count_mismatch",
+       "message": "line count mismatch: declared +5, actual 5"
+      }
+     ]
+    }
+   },
+   "rules": [
+    "sped.R4",
+    "sped.R6"
+   ],
+   "source": {
+    "kind": "derived",
+    "rule": "sped.R4"
+   }
   }
  ]
 }

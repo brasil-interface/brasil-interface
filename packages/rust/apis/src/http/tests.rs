@@ -108,3 +108,37 @@ fn a_two_digit_year_in_the_future_waits_until_then() {
     let wait = retry_after("Sunday, 06-Nov-60 08:49:37 GMT").unwrap();
     assert!(wait > Duration::from_hours(24 * 365), "{wait:?}");
 }
+
+#[test]
+fn retry_after_refuses_a_weekday_that_is_not_one_in_the_asctime_form() {
+    for bad in [
+        "Xyz Nov  6 08:49:37 1994",
+        "Xyz Nov 16 08:49:37 1994",
+        "Sunday Nov 16 08:49:37 1994",
+    ] {
+        assert_eq!(retry_after(bad), None, "{bad}");
+    }
+}
+
+#[test]
+fn a_two_digit_year_counts_from_the_year_of_the_clock() {
+    let this_year = || {
+        let now = SystemTime::UNIX_EPOCH.elapsed().unwrap().as_secs();
+        calendar::civil(i64::try_from(now / 86_400).unwrap()).0
+    };
+    // Again when the year turns between the reads of the clock.
+    let waits = loop {
+        let year = this_year();
+        let waits = [50, 51].map(|ahead| {
+            let two = (year + ahead) % 100;
+            retry_after(&format!("Sunday, 06-Nov-{two:02} 08:49:37 GMT"))
+        });
+        if this_year() == year {
+            break waits;
+        }
+    };
+    // 50 years ahead stays ahead, and 51 is in the last century (C-NET-3). From 2050, 50 years ahead is the next
+    // century, which two digits cannot name, and this test needs a new first value.
+    assert!(waits[0] > Some(Duration::from_hours(49 * 365 * 24)));
+    assert_eq!(waits[1], Some(Duration::ZERO));
+}

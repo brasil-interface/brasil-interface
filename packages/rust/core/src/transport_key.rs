@@ -440,6 +440,8 @@ mod tests {
             ("12.abc.345/01de-35", "12ABC34501DE35"),
             ("172.868.097-25", "00017286809725"),
             ("00017286809725", "00017286809725"),
+            // A CPF that starts with three zeros itself.
+            ("00012345601", "00000012345601"),
         ] {
             let fields = cte_key::CteKeyInput {
                 issuer: issuer.into(),

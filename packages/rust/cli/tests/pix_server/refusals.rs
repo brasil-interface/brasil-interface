@@ -67,6 +67,35 @@ fn a_due_charge_is_checked_by_the_rules_of_the_library() -> Outcome {
     Ok(())
 }
 
+/// The day of the simulator, which it writes in the id of a recurrence.
+fn today(server: &Server) -> Outcome<String> {
+    let made = server.ok("POST", "/rec", &recurrence("NAO_PERMITE"))?;
+    let part = |from, to| text(&made, "/idRec").get(from..to).ok_or("no day");
+    Ok(format!(
+        "{}-{}-{}",
+        part(10, 14)?,
+        part(14, 16)?,
+        part(16, 18)?
+    ))
+}
+
+#[test]
+fn a_charge_can_be_due_on_the_day_it_is_created() -> Outcome {
+    let server = Server::start()?;
+    let mut body = due();
+    body["valor"] = json!({ "original": "1.00" });
+    loop {
+        let day = today(&server)?;
+        body["calendario"]["dataDeVencimento"] = json!(day);
+        let (status, answer) = server.ask("PUT", &format!("/cobv/{TXID}"), &body)?;
+        // At midnight the day can change between the two requests: ask again.
+        if today(&server)? == day {
+            assert_eq!(status, 201, "{answer}");
+            return Ok(());
+        }
+    }
+}
+
 #[test]
 fn what_it_does_not_have_is_an_error_of_the_api() -> Outcome {
     let server = Server::start()?;

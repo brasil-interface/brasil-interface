@@ -86,6 +86,10 @@ fn lists_home_loan_rates_and_errors() {
         list_home_loan_rates_with(&q, serve("200 OK", json!({"value": rows}).to_string())).unwrap();
     assert!(page.has_more);
     assert_eq!(page.items.len(), 100);
+    let full = json!({"value": rows[..100]}).to_string();
+    let page = list_home_loan_rates_with(&q, serve("200 OK", full)).unwrap();
+    assert!(!page.has_more);
+    assert_eq!(page.items.len(), 100);
     assert!(list_home_loan_rates_with(&q, bad_opts()).is_err());
     assert!(
         list_home_loan_rates(&HomeLoanRatesQuery {
@@ -171,6 +175,10 @@ fn lists_daily_rates_and_errors() {
     let page =
         list_daily_rates_with(&q, serve("200 OK", json!({"value": rows}).to_string())).unwrap();
     assert!(page.has_more);
+    assert_eq!(page.items.len(), 100);
+    let full = json!({"value": rows[..100]}).to_string();
+    let page = list_daily_rates_with(&q, serve("200 OK", full)).unwrap();
+    assert!(!page.has_more);
     assert_eq!(page.items.len(), 100);
     assert!(list_daily_rates_with(&q, bad_opts()).is_err());
     for bad_q in [

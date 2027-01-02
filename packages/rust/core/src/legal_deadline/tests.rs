@@ -195,4 +195,9 @@ fn refuses_a_due_day_after_9999_12_31_at_once_for_a_huge_count() {
         get_administrative_due_date("9999-12-30", 1, &[]).unwrap(),
         "9999-12-31"
     );
+    // 2,213,739 days fit in the calendar when they start on its first day.
+    assert_eq!(
+        get_administrative_due_date("0001-01-01", 2_213_739, &[]).unwrap(),
+        "6062-01-05"
+    );
 }

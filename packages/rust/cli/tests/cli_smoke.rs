@@ -4,15 +4,16 @@
 #[path = "../../conformance/tests/replay/mod.rs"]
 mod replay;
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::error::Error;
 use std::io::Write;
 use std::iter::repeat;
 use std::process::{Command, Output, Stdio};
 
-use brasili::generated::{COMMANDS, Kind};
+use brasili::generated::{COMMANDS, CommandSpec, Kind};
 use serde_json::{Value, json};
 
-use replay::{Replay, cases, domain, get};
+use replay::{Replay, cases, get};
 
 type TestResult = Result<(), Box<dyn Error>>;
 
@@ -201,7 +202,9 @@ fn command(case: &Value) -> Option<(Vec<String>, i32, Value)> {
     }
     let expect = &get(case, "expect");
     if let Some(error) = expect.get("error") {
-        return Some((argv, 1, get(error, "kind").clone()));
+        let mut error = error.clone();
+        error.as_object_mut()?.remove("field");
+        return Some((argv, 1, error));
     }
     let returns = expect.get("returns")?;
     Some((argv, 0, json!({ "returns": returns })))
@@ -222,7 +225,11 @@ fn spec_cases_match_the_binary() -> TestResult {
         let output = bin().args(&argv).output()?;
         let mut got: Value = serde_json::from_slice(&output.stdout).unwrap_or_default();
         if code == 1 {
-            got = got["error"]["kind"].clone();
+            // The kind, and the rule when the case has one. The error the CLI prints has no field.
+            let wanted = want.as_object().into_iter().flatten();
+            got = wanted
+                .map(|(key, _)| (key.clone(), got["error"][key].clone()))
+                .collect();
         }
         if output.status.code() != Some(code) || got != want {
             failures.push(format!("{}: {argv:?} {output:?}", case["id"]));
@@ -382,59 +389,42 @@ fn batch_stops_on_unreadable_input() -> TestResult {
     Ok(())
 }
 
-/// The spec case with this fixture.
-fn case(name: &str) -> Result<Value, Box<dyn Error>> {
-    let found = cases("spec/cases")?
-        .into_iter()
-        .find(|c| get(c, "fixture") == name);
-    Ok(found.ok_or("no case has the fixture")?)
+/// One case with a result for each network function: the one with the longest result, so a page has items.
+fn network_cases() -> Result<BTreeMap<String, Value>, Box<dyn Error>> {
+    let size = |case: &Value| get(get(case, "expect"), "returns").to_string().len();
+    let mut longest: BTreeMap<String, Value> = BTreeMap::new();
+    for case in cases("spec/cases")? {
+        if get(&case, "package") != "apis" || get(get(&case, "expect"), "returns").is_null() {
+            continue;
+        }
+        let id = get(&case, "fn").as_str().ok_or("fn")?.to_owned();
+        if longest.get(&id).is_none_or(|best| size(best) < size(&case)) {
+            longest.insert(id, case);
+        }
+    }
+    Ok(longest)
 }
 
 #[test]
-fn each_network_domain_runs_as_a_command() -> TestResult {
+fn each_network_function_prints_the_whole_result_of_its_case() -> TestResult {
     let replay = Replay::start()?;
-    for (fixture, command) in [
-        ("estados", "ibge list-states"),
-        ("sgs-433-2024-q1", "bcb-sgs get-series"),
-        ("isbn-9788535902778", "brasil-api isbn"),
-        ("viacep-01001000", "cep get-address-info"),
-        ("bancos-trecho-synthetic", "brasil-api banks"),
-        ("cnpj-banco-do-brasil", "brasil-api cnpj"),
-        ("cptec-previsao-244", "brasil-api cptec"),
-        ("ddd-11", "brasil-api ddd"),
-        ("fipe-marcas", "brasil-api fipe"),
-        ("feriados-2026", "brasil-api holidays"),
-        ("ncm-84713012", "brasil-api ncm"),
-        (
-            "participantes-trecho-synthetic",
-            "brasil-api pix-participants",
-        ),
-        (
-            "registrobr-disponivel",
-            "brasil-api registro-br-availability",
-        ),
-        ("taxas", "brasil-api rates"),
-        ("focus-ipca-recorte", "bcb-focus get-expectations"),
-        ("ptax-usd-2024-03-15", "bcb-ptax get-rate"),
-        ("municipio-boa-vista", "ibge get-municipality"),
-        ("cnae-4929902", "ibge get-cnae"),
-    ] {
-        let case = case(fixture)?;
-        let base_url = replay.base_url(&case);
-        let words: Vec<String> = case["args"]
-            .as_array()
-            .ok_or("args")?
-            .iter()
-            .map(|a| a.as_str().map_or_else(|| a.to_string(), str::to_owned))
-            .collect();
-        let mut args: Vec<&str> = command.split(' ').collect();
-        args.extend(words.iter().map(String::as_str));
-        args.extend(["--json", "--timeout", "5", "--base-url", &base_url]);
-        let output = run(&args)?;
+    let network = network_cases()?;
+    let reaches_the_network = |c: &&CommandSpec| c.options.iter().any(|o| o.json == "baseUrl");
+    let commands = COMMANDS.iter().copied().flatten();
+    let ids: BTreeSet<&str> = commands.filter(reaches_the_network).map(|c| c.id).collect();
+    assert_eq!(
+        network.keys().map(String::as_str).collect::<BTreeSet<_>>(),
+        ids
+    );
+    for (id, case) in &network {
+        let (mut args, code, want) = command(case).ok_or_else(|| format!("{id}: no command"))?;
+        args.extend(["--timeout", "5", "--base-url"].map(str::to_owned));
+        args.push(replay.base_url(case));
+        let output = bin().args(&args).output()?;
         let got: Value = serde_json::from_slice(&output.stdout)?;
-        assert_eq!(got["returns"], case["expect"]["returns"], "{args:?}");
-        assert_eq!(output.status.code(), Some(0));
-        assert_eq!(replay.unmet(&case)?, "", "{}", domain(&case));
+        assert_eq!(got, want, "{args:?}");
+        assert_eq!(output.status.code(), Some(code), "{args:?}");
+        assert_eq!(replay.unmet(case)?, "", "{id}");
     }
     Ok(())
 }

@@ -84,6 +84,14 @@ fn validates_bill_type_and_int_fields() {
     let client = Client::new("camara.test", BASE_URL, ClientOptions::default()).unwrap();
     assert_eq!(check_bill_type("f", " pec ").unwrap(), "PEC");
     assert_eq!(
+        check_bill_type("f", &"a".repeat(10)).unwrap(),
+        "A".repeat(10)
+    );
+    assert_eq!(
+        check_bill_type("f", &"a".repeat(11)).unwrap_err().kind,
+        ApiErrorKind::InvalidArgument
+    );
+    assert_eq!(
         check_bill_type("f", &"x".repeat(257)).unwrap_err().kind,
         ApiErrorKind::InvalidArgument
     );

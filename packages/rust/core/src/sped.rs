@@ -440,4 +440,25 @@ mod tests {
             ]
         );
     }
+
+    #[test]
+    fn accepts_a_period_of_one_day() {
+        let one_day = "|0000|018|0|01062026|01062026|EMP|\n|9999|2|\n";
+        assert!(check_structure(one_day).unwrap().valid);
+    }
+
+    #[test]
+    fn the_first_line_must_be_register_0000() {
+        for (file, expected) in [
+            ("|0001|0|\n|9999|2|\n", vec!["missing_opening"]),
+            (
+                "0000|\n|0000|\n|9999|3|\n",
+                vec!["bad_framing", "missing_opening"],
+            ),
+        ] {
+            let issues = check_structure(file).unwrap().issues;
+            let codes: Vec<&str> = issues.iter().map(|i| i.code.as_str()).collect();
+            assert_eq!(codes, expected, "{file}");
+        }
+    }
 }
