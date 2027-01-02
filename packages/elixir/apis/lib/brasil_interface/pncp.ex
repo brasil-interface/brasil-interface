@@ -17,7 +17,7 @@ defmodule BrasilInterface.Pncp do
   @page_size 10
 
   @doc "Lists one page of public procurement notices published on PNCP."
-  @spec list_tenders(term(), [BrasilInterface.Apis.option()]) ::
+  @spec list_tenders(term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, TenderPage.t()} | {:error, Error.t()}
   def list_tenders(query, opts \\ []) do
     fun = "pncp.listTenders"
@@ -30,7 +30,7 @@ defmodule BrasilInterface.Pncp do
   end
 
   @doc "Looks up public metadata for a government organ by CNPJ, or nil on HTTP 404."
-  @spec get_organ(term(), [BrasilInterface.Apis.option()]) ::
+  @spec get_organ(term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, Organ.t() | nil} | {:error, Error.t()}
   def get_organ(cnpj, opts \\ []) do
     fun = "pncp.getOrgan"

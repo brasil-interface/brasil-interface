@@ -30,7 +30,7 @@ defmodule BrasilInterface.Rg do
   rg.R7). A bad value gives `false`. A bad option or UF raises, and so does `check_digit: true`
   for a UF without a check digit (rg.R9).
   """
-  @spec valid?(String.t(), String.t(), [valid_option()]) :: boolean()
+  @spec valid?(String.t(), String.t(), [valid_option()] | nil) :: boolean()
   def valid?(value, uf, opts \\ []) do
     %{check_digit: check_digit} = Options.take!("rg.isValid", opts, check_digit: {:boolean, true})
 
@@ -85,7 +85,7 @@ defmodule BrasilInterface.Rg do
   Return a random RG of SP, RJ or MG with a valid check digit, masked with `formatted: true`.
   Without `uf` the UF is picked at random. Test data only (rg.R10).
   """
-  @spec generate([generate_option()]) :: String.t()
+  @spec generate([generate_option()] | nil) :: String.t()
   def generate(opts \\ []) do
     %{uf: given_uf, formatted: formatted} =
       Options.take!("rg.generate", opts, uf: {:any, nil}, formatted: {:boolean, false})

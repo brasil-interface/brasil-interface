@@ -18,7 +18,7 @@ defmodule BrasilInterface.Camara do
   @min_year 1900
   @max_year 2199
 
-  @spec list_deputies(term(), [BrasilInterface.Apis.option()]) ::
+  @spec list_deputies(term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, [DeputySummary.t()]} | {:error, Error.t()}
   def list_deputies(uf, opts \\ []) do
     fun = "camara.listDeputies"
@@ -31,14 +31,14 @@ defmodule BrasilInterface.Camara do
     end
   end
 
-  @spec list_deputies!(term(), [BrasilInterface.Apis.option()]) :: [DeputySummary.t()]
+  @spec list_deputies!(term(), [BrasilInterface.Apis.option()] | nil) :: [DeputySummary.t()]
   def list_deputies!(uf, opts \\ []) do
     uf
     |> list_deputies(opts)
     |> Error.unwrap!()
   end
 
-  @spec get_deputy(term(), [BrasilInterface.Apis.option()]) ::
+  @spec get_deputy(term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, Deputy.t() | nil} | {:error, Error.t()}
   def get_deputy(deputy_id, opts \\ []) do
     fetch_one(
@@ -51,14 +51,14 @@ defmodule BrasilInterface.Camara do
     )
   end
 
-  @spec get_deputy!(term(), [BrasilInterface.Apis.option()]) :: Deputy.t() | nil
+  @spec get_deputy!(term(), [BrasilInterface.Apis.option()] | nil) :: Deputy.t() | nil
   def get_deputy!(deputy_id, opts \\ []) do
     deputy_id
     |> get_deputy(opts)
     |> Error.unwrap!()
   end
 
-  @spec list_bills(term(), term(), term(), [BrasilInterface.Apis.option()]) ::
+  @spec list_bills(term(), term(), term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, BillPage.t()} | {:error, Error.t()}
   def list_bills(bill_type, year, page \\ 1, opts \\ []) do
     fun = "camara.listBills"
@@ -74,20 +74,20 @@ defmodule BrasilInterface.Camara do
     end
   end
 
-  @spec list_bills!(term(), term(), term(), [BrasilInterface.Apis.option()]) :: BillPage.t()
+  @spec list_bills!(term(), term(), term(), [BrasilInterface.Apis.option()] | nil) :: BillPage.t()
   def list_bills!(bill_type, year, page \\ 1, opts \\ []) do
     bill_type
     |> list_bills(year, page, opts)
     |> Error.unwrap!()
   end
 
-  @spec get_bill(term(), [BrasilInterface.Apis.option()]) ::
+  @spec get_bill(term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, Bill.t() | nil} | {:error, Error.t()}
   def get_bill(bill_id, opts \\ []) do
     fetch_one("camara.getBill", "billId", bill_id, "/api/v2/proposicoes/", opts, &Bill.read/2)
   end
 
-  @spec get_bill!(term(), [BrasilInterface.Apis.option()]) :: Bill.t() | nil
+  @spec get_bill!(term(), [BrasilInterface.Apis.option()] | nil) :: Bill.t() | nil
   def get_bill!(bill_id, opts \\ []) do
     bill_id
     |> get_bill(opts)

@@ -29,7 +29,7 @@ defmodule BrasilInterface.BrDate do
   Whether `date` is a holiday in the national scope, or in `uf` when given (date.R1 to R5).
   A bad option or UF, or a UF on hold, raises. A value that is not a date is false.
   """
-  @spec holiday?(String.t(), [option()]) :: boolean()
+  @spec holiday?(String.t(), [option()] | nil) :: boolean()
   def holiday?(date, opts \\ []) do
     rows =
       "date.isHoliday"
@@ -40,7 +40,7 @@ defmodule BrasilInterface.BrDate do
   end
 
   @doc "The holidays of a year, by date then scope (date.R6 to R14)."
-  @spec get_holidays(term(), [option()]) :: {:ok, [Holiday.t()]} | {:error, Error.t()}
+  @spec get_holidays(term(), [option()] | nil) :: {:ok, [Holiday.t()]} | {:error, Error.t()}
   def get_holidays(year, opts \\ []) do
     with {:ok, rows} <- rows_for("date.getHolidays", opts),
          :ok <- check_year(year) do
@@ -50,7 +50,7 @@ defmodule BrasilInterface.BrDate do
   end
 
   @doc "Like `get_holidays/2`, raising on error."
-  @spec get_holidays!(term(), [option()]) :: [Holiday.t()]
+  @spec get_holidays!(term(), [option()] | nil) :: [Holiday.t()]
   def get_holidays!(year, opts \\ []) do
     year
     |> get_holidays(opts)
@@ -61,7 +61,7 @@ defmodule BrasilInterface.BrDate do
   Whether `date` is a business day: Monday to Friday and not a holiday of the scope (date.R17).
   A value that is not a date is false (DEC-260). A bad option or UF raises, as `holiday?/2` does.
   """
-  @spec business_day?(term(), [option()]) :: boolean()
+  @spec business_day?(term(), [option()] | nil) :: boolean()
   def business_day?(date, opts \\ []) do
     rows =
       "date.isBusinessDay"
@@ -75,18 +75,20 @@ defmodule BrasilInterface.BrDate do
   end
 
   @doc "The n-th business day after `date`. With n = 0 it returns `date` (date.R18)."
-  @spec add_business_days(term(), term(), [option()]) :: {:ok, String.t()} | {:error, Error.t()}
+  @spec add_business_days(term(), term(), [option()] | nil) ::
+          {:ok, String.t()} | {:error, Error.t()}
   def add_business_days(date, n, opts \\ []), do: walk("date.addBusinessDays", date, n, opts, 1)
 
   @doc "The n-th business day before `date`. With n = 0 it returns `date` (date.R19)."
-  @spec sub_business_days(term(), term(), [option()]) :: {:ok, String.t()} | {:error, Error.t()}
+  @spec sub_business_days(term(), term(), [option()] | nil) ::
+          {:ok, String.t()} | {:error, Error.t()}
   def sub_business_days(date, n, opts \\ []), do: walk("date.subBusinessDays", date, n, opts, -1)
 
   @doc """
   The business days d with `start_date` < d <= `end_date`. Negative when `end_date` is before
   `start_date` (date.R20).
   """
-  @spec difference_in_business_days(term(), term(), [option()]) ::
+  @spec difference_in_business_days(term(), term(), [option()] | nil) ::
           {:ok, integer()} | {:error, Error.t()}
   def difference_in_business_days(start_date, end_date, opts \\ []) do
     function = "date.differenceInBusinessDays"

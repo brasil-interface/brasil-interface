@@ -27,7 +27,7 @@ defmodule BrasilInterface.BcbSgs do
   @cdi_code 12
 
   @doc "The points of series `code` from `start_date` to `end_date`, both included, in date order."
-  @spec get_series(term(), String.t(), String.t(), [BrasilInterface.Apis.option()]) ::
+  @spec get_series(term(), String.t(), String.t(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, [SeriesPoint.t()]} | {:error, Error.t()}
   def get_series(code, start_date, end_date, opts \\ []) do
     fun = "bcbSgs.getSeries"
@@ -39,7 +39,7 @@ defmodule BrasilInterface.BcbSgs do
   end
 
   @doc "The daily Selic rate (series 11, bcbSgs.R11): `get_series/4` with code 11, in % a.d."
-  @spec selic(String.t(), String.t(), [BrasilInterface.Apis.option()]) ::
+  @spec selic(String.t(), String.t(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, [SeriesPoint.t()]} | {:error, Error.t()}
   def selic(start_date, end_date, opts \\ []) do
     fun = "bcbSgs.selic"
@@ -50,7 +50,7 @@ defmodule BrasilInterface.BcbSgs do
   end
 
   @doc "The monthly IPCA change (series 433, bcbSgs.R12): `get_series/4` with code 433, in % per month."
-  @spec ipca(String.t(), String.t(), [BrasilInterface.Apis.option()]) ::
+  @spec ipca(String.t(), String.t(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, [SeriesPoint.t()]} | {:error, Error.t()}
   def ipca(start_date, end_date, opts \\ []) do
     fun = "bcbSgs.ipca"
@@ -61,7 +61,7 @@ defmodule BrasilInterface.BcbSgs do
   end
 
   @doc "The daily CDI rate (series 12, bcbSgs.R13): `get_series/4` with code 12, in % a.d."
-  @spec cdi(String.t(), String.t(), [BrasilInterface.Apis.option()]) ::
+  @spec cdi(String.t(), String.t(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, [SeriesPoint.t()]} | {:error, Error.t()}
   def cdi(start_date, end_date, opts \\ []) do
     fun = "bcbSgs.cdi"
@@ -106,7 +106,7 @@ defmodule BrasilInterface.BcbSgs do
   defp sorted_points({:error, _error} = error), do: error
 
   @doc "Like `get_series/4`, raising on error."
-  @spec get_series!(term(), String.t(), String.t(), [BrasilInterface.Apis.option()]) :: [
+  @spec get_series!(term(), String.t(), String.t(), [BrasilInterface.Apis.option()] | nil) :: [
           SeriesPoint.t()
         ]
   def get_series!(code, start_date, end_date, opts \\ []) do
@@ -116,7 +116,7 @@ defmodule BrasilInterface.BcbSgs do
   end
 
   @doc "Like `selic/3`, raising on error."
-  @spec selic!(String.t(), String.t(), [BrasilInterface.Apis.option()]) :: [SeriesPoint.t()]
+  @spec selic!(String.t(), String.t(), [BrasilInterface.Apis.option()] | nil) :: [SeriesPoint.t()]
   def selic!(start_date, end_date, opts \\ []) do
     start_date
     |> selic(end_date, opts)
@@ -124,7 +124,7 @@ defmodule BrasilInterface.BcbSgs do
   end
 
   @doc "Like `ipca/3`, raising on error."
-  @spec ipca!(String.t(), String.t(), [BrasilInterface.Apis.option()]) :: [SeriesPoint.t()]
+  @spec ipca!(String.t(), String.t(), [BrasilInterface.Apis.option()] | nil) :: [SeriesPoint.t()]
   def ipca!(start_date, end_date, opts \\ []) do
     start_date
     |> ipca(end_date, opts)
@@ -132,7 +132,7 @@ defmodule BrasilInterface.BcbSgs do
   end
 
   @doc "Like `cdi/3`, raising on error."
-  @spec cdi!(String.t(), String.t(), [BrasilInterface.Apis.option()]) :: [SeriesPoint.t()]
+  @spec cdi!(String.t(), String.t(), [BrasilInterface.Apis.option()] | nil) :: [SeriesPoint.t()]
   def cdi!(start_date, end_date, opts \\ []) do
     start_date
     |> cdi(end_date, opts)

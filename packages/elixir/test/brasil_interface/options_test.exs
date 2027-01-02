@@ -38,6 +38,7 @@ defmodule BrasilInterface.OptionsTest do
 
   test "anything that is not a keyword list is invalid_argument naming options, and does not crash" do
     for opts <- [
+          false,
           "x",
           1,
           %{},

@@ -30,7 +30,7 @@ defmodule BrasilInterface.Ie do
   Whether `value` is a valid SP registration (ie.R3 to ie.R5). `mode` is checked but changes
   nothing: both SP forms are current (ie.R8). A bad option or a UF without rules raises.
   """
-  @spec valid?(String.t(), String.t(), [option()]) :: boolean()
+  @spec valid?(String.t(), String.t(), [option()] | nil) :: boolean()
   def valid?(value, uf, opts \\ []) do
     %{mode: _mode} =
       Options.take!("ie.isValid", opts, mode: {[:permissive, :strict], :permissive})
@@ -84,7 +84,7 @@ defmodule BrasilInterface.Ie do
   Return a valid SP registration, commercial form (ie.R10). Test data only. Without `uf`, draws a
   supported UF (SP today). Checks the options first, then the UF.
   """
-  @spec generate([generate_option()]) :: {:ok, String.t()} | {:error, Error.t()}
+  @spec generate([generate_option()] | nil) :: {:ok, String.t()} | {:error, Error.t()}
   def generate(opts \\ []) do
     with {:ok, %{uf: uf, formatted: formatted}} <-
            Options.take("ie.generate", opts, uf: {:any, nil}, formatted: {:boolean, false}),
@@ -95,7 +95,7 @@ defmodule BrasilInterface.Ie do
   end
 
   @doc "Like `generate/1`, raising on error."
-  @spec generate!([generate_option()]) :: String.t()
+  @spec generate!([generate_option()] | nil) :: String.t()
   def generate!(opts \\ []) do
     opts
     |> generate()

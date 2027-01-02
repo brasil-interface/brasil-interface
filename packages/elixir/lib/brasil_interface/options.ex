@@ -14,7 +14,7 @@ defmodule BrasilInterface.Options do
   @doc "Return `{:ok, map}` of every option in `schema`, or `{:error, invalid_argument}`."
   @spec take(String.t(), term(), schema()) :: {:ok, map()} | {:error, Error.t()}
   def take(function, opts, schema) do
-    opts = opts || []
+    opts = if is_nil(opts), do: [], else: opts
 
     case problem(opts, schema) do
       nil ->

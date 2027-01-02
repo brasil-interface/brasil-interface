@@ -55,11 +55,11 @@ defmodule BrasilInterface.Pis do
   end
 
   @doc "Return a random valid PIS in canonical form, or masked with `formatted: true`. Test data only."
-  @spec generate([generate_option()]) :: String.t()
+  @spec generate([generate_option()] | nil) :: String.t()
   def generate(opts \\ []), do: generate(opts, &Enum.random/1)
 
   @doc false
-  @spec generate([generate_option()], ([String.t()] -> String.t())) :: String.t()
+  @spec generate([generate_option()] | nil, ([String.t()] -> String.t())) :: String.t()
   def generate(opts, pick) do
     %{formatted: formatted} = Options.take!("pis.generate", opts, formatted: {:boolean, false})
     s = random_valid(pick)

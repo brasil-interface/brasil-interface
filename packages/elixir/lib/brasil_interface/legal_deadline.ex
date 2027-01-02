@@ -21,7 +21,7 @@ defmodule BrasilInterface.LegalDeadline do
   Errors: `invalid_input` for a bad date, `invalid_argument` for bad `days`, `closedDays` or options, `unsupported` for a UF
   whose holidays are on hold, `out_of_range` past 9999-12-31.
   """
-  @spec get_civil_due_date(term(), term(), term(), keyword()) ::
+  @spec get_civil_due_date(term(), term(), term(), keyword() | nil) ::
           {:ok, String.t()} | {:error, Error.t()}
   def get_civil_due_date(date, days, closed_days, opts \\ []) do
     function = "legalDeadline.getCivilDueDate"
@@ -36,7 +36,7 @@ defmodule BrasilInterface.LegalDeadline do
   end
 
   @doc "Like `get_civil_due_date/4`, raising on error."
-  @spec get_civil_due_date!(term(), term(), term(), keyword()) :: String.t()
+  @spec get_civil_due_date!(term(), term(), term(), keyword() | nil) :: String.t()
   def get_civil_due_date!(date, days, closed_days, opts \\ []) do
     date
     |> get_civil_due_date(days, closed_days, opts)
@@ -48,14 +48,14 @@ defmodule BrasilInterface.LegalDeadline do
   due day without court hours moves to the next one that has them. 20 December to 20 January suspends the count.
   `federalCourt` and the errors are those of `get_civil_due_date/4`.
   """
-  @spec get_criminal_due_date(term(), term(), term(), keyword()) ::
+  @spec get_criminal_due_date(term(), term(), term(), keyword() | nil) ::
           {:ok, String.t()} | {:error, Error.t()}
   def get_criminal_due_date(date, days, closed_days, opts \\ []) do
     criminal_due_date("legalDeadline.getCriminalDueDate", date, days, closed_days, opts, true)
   end
 
   @doc "Like `get_criminal_due_date/4`, raising on error."
-  @spec get_criminal_due_date!(term(), term(), term(), keyword()) :: String.t()
+  @spec get_criminal_due_date!(term(), term(), term(), keyword() | nil) :: String.t()
   def get_criminal_due_date!(date, days, closed_days, opts \\ []) do
     date
     |> get_criminal_due_date(days, closed_days, opts)
@@ -66,7 +66,7 @@ defmodule BrasilInterface.LegalDeadline do
   The due day of a deadline in calendar days, under CPP art. 798-A (R8, R10, R11): the count has no 20 December to 20 January
   recess, for a defendant in custody, Lei Maria da Penha and urgent measures. Otherwise as `get_criminal_due_date/4`.
   """
-  @spec get_urgent_criminal_due_date(term(), term(), term(), keyword()) ::
+  @spec get_urgent_criminal_due_date(term(), term(), term(), keyword() | nil) ::
           {:ok, String.t()} | {:error, Error.t()}
   def get_urgent_criminal_due_date(date, days, closed_days, opts \\ []) do
     criminal_due_date(
@@ -80,7 +80,7 @@ defmodule BrasilInterface.LegalDeadline do
   end
 
   @doc "Like `get_urgent_criminal_due_date/4`, raising on error."
-  @spec get_urgent_criminal_due_date!(term(), term(), term(), keyword()) :: String.t()
+  @spec get_urgent_criminal_due_date!(term(), term(), term(), keyword() | nil) :: String.t()
   def get_urgent_criminal_due_date!(date, days, closed_days, opts \\ []) do
     date
     |> get_urgent_criminal_due_date(days, closed_days, opts)
@@ -114,7 +114,7 @@ defmodule BrasilInterface.LegalDeadline do
   suspends it, and a due day that is not a business day moves to the next one. `closedDays` and the errors are those of
   `get_civil_due_date/4`.
   """
-  @spec get_administrative_due_date(term(), term(), term(), keyword()) ::
+  @spec get_administrative_due_date(term(), term(), term(), keyword() | nil) ::
           {:ok, String.t()} | {:error, Error.t()}
   def get_administrative_due_date(date, days, closed_days, opts \\ []) do
     function = "legalDeadline.getAdministrativeDueDate"
@@ -130,7 +130,7 @@ defmodule BrasilInterface.LegalDeadline do
   end
 
   @doc "Like `get_administrative_due_date/4`, raising on error."
-  @spec get_administrative_due_date!(term(), term(), term(), keyword()) :: String.t()
+  @spec get_administrative_due_date!(term(), term(), term(), keyword() | nil) :: String.t()
   def get_administrative_due_date!(date, days, closed_days, opts \\ []) do
     date
     |> get_administrative_due_date(days, closed_days, opts)

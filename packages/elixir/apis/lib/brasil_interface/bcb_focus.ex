@@ -17,7 +17,7 @@ defmodule BrasilInterface.BcbFocus do
   @resource "/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais"
 
   @doc "Every annual row of one Focus indicator, newest survey first (bcbFocus.R4). One request."
-  @spec get_expectations(term(), [BrasilInterface.Apis.option()]) ::
+  @spec get_expectations(term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, [Expectation.t()]} | {:error, Error.t()}
   def get_expectations(indicator, opts \\ []) do
     fun = "bcbFocus.getExpectations"
@@ -30,7 +30,7 @@ defmodule BrasilInterface.BcbFocus do
   end
 
   @doc "Like `get_expectations/2`, raising on error."
-  @spec get_expectations!(term(), [BrasilInterface.Apis.option()]) :: [Expectation.t()]
+  @spec get_expectations!(term(), [BrasilInterface.Apis.option()] | nil) :: [Expectation.t()]
   def get_expectations!(indicator, opts \\ []) do
     indicator
     |> get_expectations(opts)

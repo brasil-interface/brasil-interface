@@ -31,7 +31,7 @@ defmodule BrasilInterface.Number do
   @type option :: {:gender, :masculine | :feminine} | {:fourteen, :quatorze | :catorze}
 
   @doc "The whole number in words, in lower case (number.R1 to R11)."
-  @spec convert_to_words(String.t(), [option()]) :: {:ok, String.t()} | {:error, Error.t()}
+  @spec convert_to_words(String.t(), [option()] | nil) :: {:ok, String.t()} | {:error, Error.t()}
   def convert_to_words(value, opts \\ []) do
     fn_name = "number.convertToWords"
 
@@ -46,7 +46,7 @@ defmodule BrasilInterface.Number do
   end
 
   @doc "Like `convert_to_words/2`, raising on error."
-  @spec convert_to_words!(String.t(), [option()]) :: String.t()
+  @spec convert_to_words!(String.t(), [option()] | nil) :: String.t()
   def convert_to_words!(value, opts \\ []) do
     value
     |> convert_to_words(opts)

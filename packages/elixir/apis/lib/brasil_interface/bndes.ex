@@ -18,7 +18,7 @@ defmodule BrasilInterface.Bndes do
   @max_page div(@max_whole, @page_size)
 
   @doc "Search public datasets in the BNDES CKAN v3 catalog (20 per page)."
-  @spec search_datasets(term(), [BrasilInterface.Apis.option()]) ::
+  @spec search_datasets(term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, DatasetPage.t()} | {:error, Error.t()}
   def search_datasets(query, opts \\ []) do
     fun = "bndes.searchDatasets"
@@ -34,7 +34,7 @@ defmodule BrasilInterface.Bndes do
   end
 
   @doc "Like `search_datasets/2`, raising on error."
-  @spec search_datasets!(term(), [BrasilInterface.Apis.option()]) :: DatasetPage.t()
+  @spec search_datasets!(term(), [BrasilInterface.Apis.option()] | nil) :: DatasetPage.t()
   def search_datasets!(query, opts \\ []) do
     query
     |> search_datasets(opts)
@@ -42,7 +42,7 @@ defmodule BrasilInterface.Bndes do
   end
 
   @doc "Fetch metadata and resources for a BNDES dataset by slug or UUID (`nil` on HTTP 404)."
-  @spec get_dataset(term(), [BrasilInterface.Apis.option()]) ::
+  @spec get_dataset(term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, Dataset.t() | nil} | {:error, Error.t()}
   def get_dataset(name, opts \\ []) do
     fun = "bndes.getDataset"
@@ -55,7 +55,7 @@ defmodule BrasilInterface.Bndes do
   end
 
   @doc "Like `get_dataset/2`, raising on error."
-  @spec get_dataset!(term(), [BrasilInterface.Apis.option()]) :: Dataset.t() | nil
+  @spec get_dataset!(term(), [BrasilInterface.Apis.option()] | nil) :: Dataset.t() | nil
   def get_dataset!(name, opts \\ []) do
     name
     |> get_dataset(opts)

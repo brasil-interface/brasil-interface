@@ -45,7 +45,8 @@ defmodule BrasilInterface.Cep do
   does not have it (cep.R9, R11, R23, R26, R27). ViaCEP gives an exact answer; BrasilAPI's 404 also
   covers an outage, so `:brasilApi` can say none for a CEP it could not reach (DEC-160).
   """
-  @spec get_address_info(String.t(), [option()]) :: {:ok, address() | nil} | {:error, Error.t()}
+  @spec get_address_info(String.t(), [option()] | nil) ::
+          {:ok, address() | nil} | {:error, Error.t()}
   def get_address_info(cep, opts \\ []) do
     fun = "cep.getAddressInfo"
 
@@ -60,7 +61,12 @@ defmodule BrasilInterface.Cep do
   The addresses of a UF, city and street search on ViaCEP, at most 50, in the order of the reply.
   City and street need at least 3 characters (cep.R13, R14, R28).
   """
-  @spec get_info_by_address(String.t(), String.t(), String.t(), [BrasilInterface.Apis.option()]) ::
+  @spec get_info_by_address(
+          String.t(),
+          String.t(),
+          String.t(),
+          [BrasilInterface.Apis.option()] | nil
+        ) ::
           {:ok, [address()]} | {:error, Error.t()}
   def get_info_by_address(uf, city, street, opts \\ []) do
     fun = "cep.getInfoByAddress"
@@ -76,7 +82,7 @@ defmodule BrasilInterface.Cep do
   end
 
   @doc "Like `get_address_info/2`, raising on error."
-  @spec get_address_info!(String.t(), [option()]) :: address() | nil
+  @spec get_address_info!(String.t(), [option()] | nil) :: address() | nil
   def get_address_info!(cep, opts \\ []) do
     cep
     |> get_address_info(opts)
@@ -84,7 +90,12 @@ defmodule BrasilInterface.Cep do
   end
 
   @doc "Like `get_info_by_address/4`, raising on error."
-  @spec get_info_by_address!(String.t(), String.t(), String.t(), [BrasilInterface.Apis.option()]) ::
+  @spec get_info_by_address!(
+          String.t(),
+          String.t(),
+          String.t(),
+          [BrasilInterface.Apis.option()] | nil
+        ) ::
           [address()]
   def get_info_by_address!(uf, city, street, opts \\ []) do
     uf

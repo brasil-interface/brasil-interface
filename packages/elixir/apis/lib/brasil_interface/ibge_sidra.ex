@@ -15,7 +15,7 @@ defmodule BrasilInterface.IbgeSidra do
   @base_url "https://apisidra.ibge.gov.br"
 
   @doc "Queries an IBGE SIDRA aggregate table (`ibgeSidra.R1` to `R8`)."
-  @spec query(term(), [BrasilInterface.Apis.option()]) ::
+  @spec query(term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, [SidraValue.t()]} | {:error, Error.t()}
   def query(q, opts \\ []) do
     with {:ok, client} <- Http.client(@fun, @base_url, opts),
@@ -27,7 +27,7 @@ defmodule BrasilInterface.IbgeSidra do
   end
 
   @doc "Like `query/2`, raising on error."
-  @spec query!(term(), [BrasilInterface.Apis.option()]) :: [SidraValue.t()]
+  @spec query!(term(), [BrasilInterface.Apis.option()] | nil) :: [SidraValue.t()]
   def query!(q, opts \\ []) do
     q
     |> query(opts)

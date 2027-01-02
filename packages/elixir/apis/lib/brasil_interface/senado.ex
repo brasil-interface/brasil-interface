@@ -16,7 +16,7 @@ defmodule BrasilInterface.Senado do
   @max_code 9_007_199_254_740_991
 
   @doc "List senators currently in office (senado.R2, senado.R5)."
-  @spec list_senators([BrasilInterface.Apis.option()]) ::
+  @spec list_senators([BrasilInterface.Apis.option()] | nil) ::
           {:ok, [Senator.t()]} | {:error, Error.t()}
   def list_senators(opts \\ []) do
     fun = "senado.listSenators"
@@ -44,7 +44,7 @@ defmodule BrasilInterface.Senado do
   end
 
   @doc "Like `list_senators/1`, raising on error."
-  @spec list_senators!([BrasilInterface.Apis.option()]) :: [Senator.t()]
+  @spec list_senators!([BrasilInterface.Apis.option()] | nil) :: [Senator.t()]
   def list_senators!(opts \\ []) do
     opts
     |> list_senators()
@@ -52,7 +52,7 @@ defmodule BrasilInterface.Senado do
   end
 
   @doc "Look up a senator by numeric code; returns `{:ok, nil}` when absent on HTTP 200 (DEC-511)."
-  @spec get_senator(term(), [BrasilInterface.Apis.option()]) ::
+  @spec get_senator(term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, Senator.t() | nil} | {:error, Error.t()}
   def get_senator(code, opts \\ []) do
     fetch_entity(
@@ -67,7 +67,7 @@ defmodule BrasilInterface.Senado do
   end
 
   @doc "Like `get_senator/2`, raising on error."
-  @spec get_senator!(term(), [BrasilInterface.Apis.option()]) :: Senator.t() | nil
+  @spec get_senator!(term(), [BrasilInterface.Apis.option()] | nil) :: Senator.t() | nil
   def get_senator!(code, opts \\ []) do
     code
     |> get_senator(opts)
@@ -75,7 +75,7 @@ defmodule BrasilInterface.Senado do
   end
 
   @doc "Look up a legislative matter by numeric code; returns `{:ok, nil}` on `[]` and `{:error, upstream}` on >1 row (DEC-511)."
-  @spec get_matter(term(), [BrasilInterface.Apis.option()]) ::
+  @spec get_matter(term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, Matter.t() | nil} | {:error, Error.t()}
   def get_matter(code, opts \\ []) do
     fun = "senado.getMatter"
@@ -95,7 +95,7 @@ defmodule BrasilInterface.Senado do
   end
 
   @doc "Like `get_matter/2`, raising on error."
-  @spec get_matter!(term(), [BrasilInterface.Apis.option()]) :: Matter.t() | nil
+  @spec get_matter!(term(), [BrasilInterface.Apis.option()] | nil) :: Matter.t() | nil
   def get_matter!(code, opts \\ []) do
     code
     |> get_matter(opts)

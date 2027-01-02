@@ -30,7 +30,7 @@ defmodule BrasilInterface.Vin do
   In `:strict` mode position 9 must also match the check digit (vin.R6). Case and spaces are
   normalised. A bad value gives `false`. A bad mode raises `invalid_argument`.
   """
-  @spec valid?(term(), [option()]) :: boolean()
+  @spec valid?(term(), [option()] | nil) :: boolean()
   def valid?(value, opts \\ []) do
     %{mode: mode} =
       Options.take!("vin.isValid", opts, mode: {[:permissive, :strict], :permissive})
