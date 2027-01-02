@@ -573,6 +573,76 @@ export const phoneAreaCodes = {
 } as const satisfies Readonly<Record<string, string>>;
 export type PhoneAreaCodesKey = keyof typeof phoneAreaCodes;
 
+/** One row of `phoneSubscribers` (phone.R17). */
+export interface PhoneSubscribersRow {
+  readonly kind: string;
+  readonly prefix: string;
+  readonly validFrom: string | null;
+  readonly validUntil: string | null;
+}
+export const phoneSubscribers: readonly PhoneSubscribersRow[] = [
+  {
+    kind: "landline",
+    prefix: "2",
+    validFrom: null,
+    validUntil: null,
+  },
+  {
+    kind: "landline",
+    prefix: "3",
+    validFrom: null,
+    validUntil: null,
+  },
+  {
+    kind: "landline",
+    prefix: "4",
+    validFrom: null,
+    validUntil: null,
+  },
+  {
+    kind: "landline",
+    prefix: "5",
+    validFrom: null,
+    validUntil: null,
+  },
+  {
+    kind: "landline",
+    prefix: "6",
+    validFrom: null,
+    validUntil: "2027-02-28",
+  },
+  {
+    kind: "mobile",
+    prefix: "7",
+    validFrom: null,
+    validUntil: "2027-02-28",
+  },
+  {
+    kind: "mobile",
+    prefix: "700",
+    validFrom: "2027-03-01",
+    validUntil: null,
+  },
+  {
+    kind: "mobile",
+    prefix: "8",
+    validFrom: null,
+    validUntil: null,
+  },
+  {
+    kind: "mobile",
+    prefix: "9",
+    validFrom: null,
+    validUntil: null,
+  },
+  {
+    kind: "scm",
+    prefix: "6",
+    validFrom: "2027-03-01",
+    validUntil: null,
+  },
+];
+
 // pixAutomatic.R5
 export const pixAutomaticChoices = {
   frequency: ["SEMANAL", "MENSAL", "TRIMESTRAL", "SEMESTRAL", "ANUAL"],

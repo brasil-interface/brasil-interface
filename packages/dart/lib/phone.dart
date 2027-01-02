@@ -7,6 +7,7 @@ library;
 import 'package:brasil_interface/src/digits.dart';
 import 'package:brasil_interface/src/errors.dart';
 import 'package:brasil_interface/src/generated/phone_data.dart';
+import 'package:brasil_interface/src/iso_date.dart';
 import 'package:brasil_interface/src/normalise.dart';
 
 export 'package:brasil_interface/src/errors.dart'
@@ -27,21 +28,27 @@ final Shape _shape = Shape(
   ),
 );
 
-final RegExp _mobileStart = RegExp('^[789]');
-final RegExp _fixedStart = RegExp('^[2-6]');
 final RegExp _service = RegExp(r'^(?:300|303|500|800|900)[0-9]{7}$');
 final List<String> _ddds = phoneAreaCodes.keys.toList();
 
-/// The subscriber rule (R4, R5): 9 digits starting 7-9, or 8 digits starting
-/// 2-6.
-bool _subscriberOk(String s) {
-  final subscriber = s.substring(2);
-  return s.length == 11
-      ? _mobileStart.hasMatch(subscriber)
-      : _fixedStart.hasMatch(subscriber);
+/// The kind of subscriber of a canonical number, or null when no prefix fits
+/// (R4, R5, R18). Only the prefixes that hold on [date] count, or every prefix
+/// without one (R17).
+String? _kindOf(String s, [String? date]) {
+  final isLandline = s.length == 10;
+  for (final (kind, prefix, from, until) in phoneSubscribers) {
+    if ((kind == 'landline') == isLandline &&
+        s.startsWith(prefix, 2) &&
+        (date == null ||
+            (from ?? date).compareTo(date) <= 0 &&
+                date.compareTo(until ?? date) <= 0)) {
+      return kind;
+    }
+  }
+  return null;
 }
 
-/// `DD NNNN-NNNN` for a fixed number, `DD NNNNN-NNNN` for a mobile one (R10).
+/// `DD NNNN-NNNN` for a fixed number, `DD NNNNN-NNNN` for 9 digits (R10).
 String _display(String s) =>
     mask(s.length == 10 ? 'dd dddd-dddd' : 'dd ddddd-dddd', s);
 
@@ -53,28 +60,34 @@ BrasilInterfaceException _noNumber(String why) => BrasilInterfaceException(
   rule: 'phone.R9',
 );
 
-/// The canonical form of [value] if its DDD is in the table and its subscriber
-/// is valid, or null.
-String? _validDigits(String value) {
+/// The kind of subscriber of a valid number, or null. Checks [asOf] first
+/// (R19).
+String? _validKind(String fn, String value, String? asOf) {
+  if (asOf != null && parseDay(asOf) == null) {
+    throw badArgument(fn, 'asOf', 'C-OPT-2', 'asOf is not an ISO date');
+  }
   final s = canonical(value, _shape);
-  return s != null &&
-          phoneAreaCodes.containsKey(s.substring(0, 2)) &&
-          _subscriberOk(s)
-      ? s
+  return s != null && phoneAreaCodes.containsKey(s.substring(0, 2))
+      ? _kindOf(s, asOf)
       : null;
 }
 
-/// Whether [value] is a valid phone number: a DDD from the table and a
-/// subscriber number of the right shape (R1-R6, R8). Never throws for a bad
-/// value.
-bool isValid(String value) => _validDigits(value) != null;
+/// Whether [value] is a valid phone number: a DDD from the table and a valid
+/// subscriber number (R1-R6, R8). [asOf] is an ISO date: only the prefixes
+/// that hold on that day count (R19). Without it, a number counts if it is
+/// valid before or after 1 March 2027 (R17). Never throws for a bad value; a
+/// bad [asOf] is `invalid_argument`.
+bool isValid(String value, {String? asOf}) =>
+    _validKind('phone.isValid', value, asOf) != null;
 
-/// Whether [value] is a valid fixed (landline) number: [isValid] with 10
-/// digits (R13).
-bool isValidLandline(String value) => _validDigits(value)?.length == 10;
+/// Whether [value] is a valid fixed (landline) number (R13), on [asOf] when
+/// given.
+bool isValidLandline(String value, {String? asOf}) =>
+    _validKind('phone.isValidLandline', value, asOf) == 'landline';
 
-/// Whether [value] is a valid mobile number: [isValid] with 11 digits (R14).
-bool isValidMobile(String value) => _validDigits(value)?.length == 11;
+/// Whether [value] is a valid mobile number (R14), on [asOf] when given.
+bool isValidMobile(String value, {String? asOf}) =>
+    _validKind('phone.isValidMobile', value, asOf) == 'mobile';
 
 /// Whether [value] is a CNG service number: 10 digits after trim and
 /// separators, in series 300, 303, 500, 800 or 900 (R15). No DDD check, and a
@@ -84,11 +97,11 @@ bool isValidService(String value) {
   return s != null && _service.hasMatch(s);
 }
 
-/// The canonical form after the shape (R1, R2) and subscriber (R4, R5) checks,
-/// with no DDD check.
+/// The canonical form after the shape (R1, R2) and subscriber (R4, R5, R18)
+/// checks, with no DDD check.
 String _checked(String fn, String value) {
   final s = canonicalOrThrow(fn, value, _shape);
-  if (!_subscriberOk(s)) {
+  if (_kindOf(s) == null) {
     throw BrasilInterfaceException(
       ErrorKind.invalidInput,
       fn,
@@ -99,7 +112,7 @@ String _checked(String fn, String value) {
   return s;
 }
 
-/// Formats as `DD NNNN-NNNN` (fixed) or `DD NNNNN-NNNN` (mobile). Checks the
+/// Formats as `DD NNNN-NNNN` (fixed) or `DD NNNNN-NNNN` (9 digits). Checks the
 /// shape and the subscriber rule only, not the DDD (R10). Throws
 /// [BrasilInterfaceException] (`invalid_input`) otherwise.
 String format(String value) => _display(_checked('phone.format', value));

@@ -11,10 +11,17 @@ import (
 
 func init() {
 	maps.Copy(registry, map[string]entry{
-		"phone.isValid": func(a []any, _ map[string]any) (any, error) {
+		"phone.isValid": func(a []any, o map[string]any) (any, error) {
+			asOf, hasAsOf, err := optionText(o, "asOf", ruleOptionValue)
+			if err != nil {
+				return nil, err
+			}
 			v0, err := argString(a, 0)
 			if err != nil {
 				return nil, err
+			}
+			if hasAsOf {
+				return phone.IsValidAsOf(v0, asOf)
 			}
 			return phone.IsValid(v0), nil
 		},
@@ -39,17 +46,31 @@ func init() {
 			}
 			return phone.RemoveInternationalDialingCode(v0)
 		},
-		"phone.isValidLandline": func(a []any, _ map[string]any) (any, error) {
+		"phone.isValidLandline": func(a []any, o map[string]any) (any, error) {
+			asOf, hasAsOf, err := optionText(o, "asOf", ruleOptionValue)
+			if err != nil {
+				return nil, err
+			}
 			v0, err := argString(a, 0)
 			if err != nil {
 				return nil, err
 			}
+			if hasAsOf {
+				return phone.IsValidLandlineAsOf(v0, asOf)
+			}
 			return phone.IsValidLandline(v0), nil
 		},
-		"phone.isValidMobile": func(a []any, _ map[string]any) (any, error) {
+		"phone.isValidMobile": func(a []any, o map[string]any) (any, error) {
+			asOf, hasAsOf, err := optionText(o, "asOf", ruleOptionValue)
+			if err != nil {
+				return nil, err
+			}
 			v0, err := argString(a, 0)
 			if err != nil {
 				return nil, err
+			}
+			if hasAsOf {
+				return phone.IsValidMobileAsOf(v0, asOf)
 			}
 			return phone.IsValidMobile(v0), nil
 		},
@@ -71,9 +92,9 @@ func init() {
 	maps.Copy(optionKeys, map[string][]string{
 		"phone.format":                         {},
 		"phone.generate":                       {"formatted"},
-		"phone.isValid":                        {},
-		"phone.isValidLandline":                {},
-		"phone.isValidMobile":                  {},
+		"phone.isValid":                        {"asOf"},
+		"phone.isValidLandline":                {"asOf"},
+		"phone.isValidMobile":                  {"asOf"},
 		"phone.isValidService":                 {},
 		"phone.parse":                          {},
 		"phone.removeInternationalDialingCode": {},

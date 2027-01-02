@@ -22,7 +22,7 @@ void main() {
     'isValid rejects a bad DDD, a bad subscriber, a plus sign and garbage',
     () {
       expect(phone.isValid('10 99999-9999'), isFalse);
-      expect(phone.isValid('11 66666-6666'), isFalse);
+      expect(phone.isValid('11 55555-5555'), isFalse);
       expect(phone.isValid('1199999999'), isFalse);
       expect(phone.isValid('11 99999-999'), isFalse);
       expect(phone.isValid('+55 11 99999-9999'), isFalse);
@@ -51,7 +51,7 @@ void main() {
       invalidInput('phone.format', 'phone.R1'),
     );
     expect(
-      () => phone.format('11 66666-6666'),
+      () => phone.format('11 55555-5555'),
       invalidInput('phone.format', 'phone.R4'),
     );
     expect(
@@ -145,7 +145,39 @@ void main() {
       invalidInput(fn, 'phone.R2'),
     );
     expect(() => phone.parse('1133333'), invalidInput(fn, 'phone.R1'));
-    expect(() => phone.parse('11 66666-6666'), invalidInput(fn, 'phone.R4'));
+    expect(() => phone.parse('11 55555-5555'), invalidInput(fn, 'phone.R4'));
     expect(() => phone.parse('1199999999'), invalidInput(fn, 'phone.R5'));
+  });
+
+  test('asOf picks the prefixes of the day (R17, R19)', () {
+    for (final (value, before, after) in [
+      ('11 6333-3333', true, false),
+      ('11 79999-9999', true, false),
+      ('11 70099-9999', true, true),
+      ('11 66666-6666', false, true),
+    ]) {
+      expect(phone.isValid(value, asOf: '2027-02-28'), before, reason: value);
+      expect(phone.isValid(value, asOf: '2027-03-01'), after, reason: value);
+      expect(phone.isValid(value), isTrue, reason: value);
+    }
+  });
+
+  test('a bad asOf is invalid_argument for any value (R19)', () {
+    for (final (fn, check) in [
+      ('phone.isValid', phone.isValid),
+      ('phone.isValidLandline', phone.isValidLandline),
+      ('phone.isValidMobile', phone.isValidMobile),
+    ]) {
+      expect(
+        () => check('', asOf: '2027-02-30'),
+        throwsA(
+          isA<phone.BrasilInterfaceException>()
+              .having((e) => e.kind, 'kind', phone.ErrorKind.invalidArgument)
+              .having((e) => e.function, 'function', fn)
+              .having((e) => e.field, 'field', 'asOf')
+              .having((e) => e.rule, 'rule', 'C-OPT-2'),
+        ),
+      );
+    }
   });
 }

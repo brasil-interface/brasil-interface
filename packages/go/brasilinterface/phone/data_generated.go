@@ -73,3 +73,22 @@ var areaCodes = map[string]string{
 	"98": "MA",
 	"99": "MA",
 }
+
+// subscribersRow is one row of subscribers. An absent cell is empty.
+type subscribersRow struct {
+	kind, prefix, validFrom, validUntil string
+}
+
+// Data for phone.R17.
+var subscribers = []subscribersRow{
+	{"landline", "2", "", ""},
+	{"landline", "3", "", ""},
+	{"landline", "4", "", ""},
+	{"landline", "5", "", ""},
+	{"landline", "6", "", "2027-02-28"},
+	{"mobile", "7", "", "2027-02-28"},
+	{"mobile", "700", "2027-03-01", ""},
+	{"mobile", "8", "", ""},
+	{"mobile", "9", "", ""},
+	{"scm", "6", "2027-03-01", ""},
+}

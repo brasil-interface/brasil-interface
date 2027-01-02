@@ -70,3 +70,18 @@ const Map<String, String> phoneAreaCodes = {
   '98': 'MA',
   '99': 'MA',
 };
+
+/// phone data `subscribers` (rule phone.R17).
+/// Columns: kind, prefix, validFrom, validUntil.
+const List<(String, String, String?, String?)> phoneSubscribers = [
+  ('landline', '2', null, null),
+  ('landline', '3', null, null),
+  ('landline', '4', null, null),
+  ('landline', '5', null, null),
+  ('landline', '6', null, '2027-02-28'),
+  ('mobile', '7', null, '2027-02-28'),
+  ('mobile', '700', '2027-03-01', null),
+  ('mobile', '8', null, null),
+  ('mobile', '9', null, null),
+  ('scm', '6', '2027-03-01', null),
+];

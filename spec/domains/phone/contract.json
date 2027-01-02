@@ -8,8 +8,8 @@
     "en": "Phone"
   },
   "summary": {
-    "pt-BR": "Telefone brasileiro pelo plano de numeração da Anatel: DDD e assinante fixo (8 dígitos) ou móvel (9 dígitos).",
-    "en": "Brazilian phone number under the Anatel numbering plan: DDD and a fixed (8 digits) or mobile (9 digits) subscriber number."
+    "pt-BR": "Telefone brasileiro pelo plano de numeração da Anatel: DDD e assinante fixo (8 dígitos) ou móvel e SCM (9 dígitos).",
+    "en": "Brazilian phone number under the Anatel numbering plan: DDD and a fixed (8 digits) or mobile and SCM (9 digits) subscriber number."
   },
   "normalisation": {
     "separators": [
@@ -99,14 +99,85 @@
         "98": "MA",
         "99": "MA"
       }
+    },
+    "subscribers": {
+      "rule": "phone.R17",
+      "columns": [
+        "kind",
+        "prefix",
+        "validFrom",
+        "validUntil"
+      ],
+      "rows": [
+        [
+          "landline",
+          "2",
+          null,
+          null
+        ],
+        [
+          "landline",
+          "3",
+          null,
+          null
+        ],
+        [
+          "landline",
+          "4",
+          null,
+          null
+        ],
+        [
+          "landline",
+          "5",
+          null,
+          null
+        ],
+        [
+          "landline",
+          "6",
+          null,
+          "2027-02-28"
+        ],
+        [
+          "mobile",
+          "7",
+          null,
+          "2027-02-28"
+        ],
+        [
+          "mobile",
+          "700",
+          "2027-03-01",
+          null
+        ],
+        [
+          "mobile",
+          "8",
+          null,
+          null
+        ],
+        [
+          "mobile",
+          "9",
+          null,
+          null
+        ],
+        [
+          "scm",
+          "6",
+          "2027-03-01",
+          null
+        ]
+      ]
     }
   },
   "rules": [
     {
       "id": "phone.R1",
       "text": {
-        "pt-BR": "Depois da normalização, o valor tem 10 dígitos (fixo) ou 11 dígitos (móvel): um DDD de 2 dígitos e um número de assinante. Qualquer outro tamanho é inválido",
-        "en": "After normalisation, the value is 10 digits (fixed) or 11 digits (mobile): a 2-digit DDD and a subscriber number. Any other length is invalid"
+        "pt-BR": "Depois da normalização, o valor tem 10 dígitos (fixo) ou 11 dígitos (móvel ou SCM): um DDD de 2 dígitos e um número de assinante. Qualquer outro tamanho é inválido",
+        "en": "After normalisation, the value is 10 digits (fixed) or 11 digits (mobile or SCM): a 2-digit DDD and a subscriber number. Any other length is invalid"
       },
       "provenance": "consensus",
       "sources": [
@@ -144,8 +215,8 @@
     {
       "id": "phone.R4",
       "text": {
-        "pt-BR": "Assinante móvel: 9 dígitos. Hoje (Res. 749/2022 art. 12 I a): primeiro dígito `7`, `8` ou `9` (SMP; `700` SMGS). A mudança da Res. 777/2025 (art. 22) entra em vigor em 01/03/2027 e ainda não está construída (ponto em aberto 9).",
-        "en": "Mobile subscriber: 9 digits. Today (Res. 749/2022 art. 12 I a): first digit `7`, `8` or `9` (SMP; `700` SMGS). The change by Res. 777/2025 (art. 22) takes effect on 1 March 2027 and is not built yet (open point 9)."
+        "pt-BR": "Assinante móvel: 9 dígitos que começam com um prefixo `mobile` da tabela da R17",
+        "en": "Mobile subscriber: 9 digits that start with a `mobile` prefix of the table in R17"
       },
       "provenance": "official",
       "sources": [
@@ -153,14 +224,19 @@
           "id": "anatel-res-749-2022",
           "locator": "art. 12 I a",
           "status": "read"
+        },
+        {
+          "id": "anatel-res-777-2025",
+          "locator": "art. 22",
+          "status": "read"
         }
       ]
     },
     {
       "id": "phone.R5",
       "text": {
-        "pt-BR": "Assinante fixo: 8 dígitos. Hoje (Res. 749/2022 art. 11 I a): primeiro dígito `2` a `6` (STFC/SCM). A mudança da Res. 777/2025 (art. 21) entra em vigor em 01/03/2027 e ainda não está construída (ponto em aberto 9).",
-        "en": "Fixed subscriber: 8 digits. Today (Res. 749/2022 art. 11 I a): first digit `2` to `6` (STFC/SCM). The change by Res. 777/2025 (art. 21) takes effect on 1 March 2027 and is not built yet (open point 9)."
+        "pt-BR": "Assinante fixo: 8 dígitos que começam com um prefixo `landline` da tabela da R17",
+        "en": "Fixed subscriber: 8 digits that start with a `landline` prefix of the table in R17"
       },
       "provenance": "official",
       "sources": [
@@ -168,14 +244,19 @@
           "id": "anatel-res-749-2022",
           "locator": "art. 11 I a",
           "status": "read"
+        },
+        {
+          "id": "anatel-res-777-2025",
+          "locator": "art. 21",
+          "status": "read"
         }
       ]
     },
     {
       "id": "phone.R6",
       "text": {
-        "pt-BR": "`isValid` é verdadeiro quando valem R1, R2 e R3 e o número do assinante cumpre R4 (9 dígitos) ou R5 (8 dígitos). Um valor de 10 dígitos com assinante no formato móvel, ou de 11 dígitos com assinante no formato fixo, é inválido. `isValid` não aceita números de serviço",
-        "en": "`isValid` is true when R1, R2 and R3 hold and the subscriber number satisfies R4 (9 digits) or R5 (8 digits). A 10-digit value with a mobile-shaped subscriber, or an 11-digit value with a fixed-shaped subscriber, is invalid. `isValid` does not accept service numbers"
+        "pt-BR": "`isValid` é verdadeiro quando valem R1, R2 e R3 e o número do assinante cumpre R4 ou R18 (9 dígitos) ou R5 (8 dígitos). Um valor de 10 dígitos com assinante no formato móvel, ou de 11 dígitos com assinante no formato fixo, é inválido. `isValid` não aceita números de serviço",
+        "en": "`isValid` is true when R1, R2 and R3 hold and the subscriber number satisfies R4 or R18 (9 digits) or R5 (8 digits). A 10-digit value with a mobile-shaped subscriber, or an 11-digit value with a fixed-shaped subscriber, is invalid. `isValid` does not accept service numbers"
       },
       "provenance": "convention",
       "sources": []
@@ -222,8 +303,8 @@
     {
       "id": "phone.R10",
       "text": {
-        "pt-BR": "`format` confere R1 e a regra do assinante (R4 ou R5). Separadores fora da lista (casos 0007 e 0008, `+55 11 99999-9999` e `11/3333-3333`) já falham antes, em R2. Não confere R3 (C-SIG-2: só forma). Devolve `DD NNNN-NNNN` para número fixo (assinante de 8 dígitos, R5) e `DD NNNNN-NNNN` para número móvel (assinante de 9 dígitos, R4): um espaço depois do DDD e um hífen antes dos quatro últimos dígitos. São os casos de `phone.format`, que as dez linguagens passam",
-        "en": "`format` checks R1 and the subscriber rule (R4 or R5). Separators outside the list (cases 0007 and 0008, `+55 11 99999-9999` and `11/3333-3333`) already fail earlier, in R2. It does not check R3 (C-SIG-2: shape only). It returns `DD NNNN-NNNN` for a fixed number (8-digit subscriber, R5) and `DD NNNNN-NNNN` for a mobile number (9-digit subscriber, R4): one space after DD and a hyphen before the last four digits. These are the `phone.format` cases, which all ten languages pass"
+        "pt-BR": "`format` confere R1 e a regra do assinante (R4, R5 ou R18, em qualquer data). Separadores fora da lista (casos 0007 e 0008, `+55 11 99999-9999` e `11/3333-3333`) já falham antes, em R2. Não confere R3 (C-SIG-2: só forma). Devolve `DD NNNN-NNNN` para número fixo (assinante de 8 dígitos, R5) e `DD NNNNN-NNNN` para número de 9 dígitos (R4 ou R18): um espaço depois do DDD e um hífen antes dos quatro últimos dígitos. São os casos de `phone.format`, que as dez linguagens passam",
+        "en": "`format` checks R1 and the subscriber rule (R4, R5 or R18, on any date). Separators outside the list (cases 0007 and 0008, `+55 11 99999-9999` and `11/3333-3333`) already fail earlier, in R2. It does not check R3 (C-SIG-2: shape only). It returns `DD NNNN-NNNN` for a fixed number (8-digit subscriber, R5) and `DD NNNNN-NNNN` for a 9-digit subscriber (R4 or R18): one space after DD and a hyphen before the last four digits. These are the `phone.format` cases, which all ten languages pass"
       },
       "provenance": "convention",
       "sources": [
@@ -255,8 +336,8 @@
     {
       "id": "phone.R13",
       "text": {
-        "pt-BR": "`isValidLandline` devolve verdadeiro quando R1, R2 e R3 valem e o número de assinante atende a R5 (8 dígitos, primeiro dígito de 2 a 6 hoje). Número móvel ou de serviço dá falso",
-        "en": "`isValidLandline` is true when R1, R2 and R3 hold and the subscriber number satisfies R5 (8 digits, first digit 2 to 6 today). A mobile or a service number is false"
+        "pt-BR": "`isValidLandline` devolve verdadeiro quando R1, R2 e R3 valem e o número de assinante atende a R5. Número móvel, SCM de 9 dígitos ou de serviço dá falso",
+        "en": "`isValidLandline` is true when R1, R2 and R3 hold and the subscriber number satisfies R5. A mobile, a 9-digit SCM or a service number is false"
       },
       "provenance": "convention",
       "sources": []
@@ -264,8 +345,8 @@
     {
       "id": "phone.R14",
       "text": {
-        "pt-BR": "`isValidMobile` devolve verdadeiro quando R1, R2 e R3 valem e o número de assinante atende a R4 (9 dígitos, primeiro dígito 7, 8 ou 9 hoje). Número fixo ou de serviço dá falso",
-        "en": "`isValidMobile` is true when R1, R2 and R3 hold and the subscriber number satisfies R4 (9 digits, first digit 7, 8 or 9 today). A fixed or a service number is false"
+        "pt-BR": "`isValidMobile` devolve verdadeiro quando R1, R2 e R3 valem e o número de assinante atende a R4. Número fixo, SCM de 9 dígitos ou de serviço dá falso",
+        "en": "`isValidMobile` is true when R1, R2 and R3 hold and the subscriber number satisfies R4. A fixed, a 9-digit SCM or a service number is false"
       },
       "provenance": "convention",
       "sources": []
@@ -293,6 +374,50 @@
       },
       "provenance": "convention",
       "sources": []
+    },
+    {
+      "id": "phone.R17",
+      "text": {
+        "pt-BR": "Os prefixos do número de assinante ficam na tabela `subscribers`, cada um com as datas em que vale (C-SIG-11). A Res. 777/2025 muda as faixas da Res. 749/2022: o fixo perde o `6`, o móvel perde o `7` e fica com o `700` (satélite), e o SCM ganha o `6` com 9 dígitos. Sem data, um prefixo conta se valeu em algum período",
+        "en": "The prefixes of the subscriber number are in the table `subscribers`, each with the dates on which it holds (C-SIG-11). Res. 777/2025 changes the ranges of Res. 749/2022: fixed loses `6`, mobile loses `7` and keeps `700` (satellite), and SCM gains `6` with 9 digits. Without a date, a prefix counts if it held in any period"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "anatel-res-749-2022",
+          "locator": "arts. 11 I a, 12 I a",
+          "status": "read"
+        },
+        {
+          "id": "anatel-res-777-2025",
+          "locator": "arts. 21, 22",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "phone.R18",
+      "text": {
+        "pt-BR": "Assinante SCM (Serviço de Comunicação Multimídia): 9 dígitos que começam com um prefixo `scm` da tabela da R17. Não é fixo nem móvel: só `isValid`, `format` e `parse` aceitam",
+        "en": "SCM subscriber (multimedia communication service): 9 digits that start with an `scm` prefix of the table in R17. It is neither fixed nor mobile: only `isValid`, `format` and `parse` accept it"
+      },
+      "provenance": "official",
+      "sources": [
+        {
+          "id": "anatel-res-777-2025",
+          "locator": "art. 22",
+          "status": "read"
+        }
+      ]
+    },
+    {
+      "id": "phone.R19",
+      "text": {
+        "pt-BR": "Opção `asOf` (data ISO `YYYY-MM-DD`) de `isValid`, `isValidLandline` e `isValidMobile`: só contam os prefixos da R17 que valem nesse dia. Data inexistente ou fora do formato: `invalid_argument` (C-OPT-2). Opção desconhecida: `invalid_argument` (C-OPT-1). As opções são checadas antes do valor",
+        "en": "Option `asOf` (ISO date `YYYY-MM-DD`) of `isValid`, `isValidLandline` and `isValidMobile`: only the prefixes of R17 that hold on that day count. A date that does not exist or has the wrong form: `invalid_argument` (C-OPT-2). Unknown option: `invalid_argument` (C-OPT-1). Options are checked before the value"
+      },
+      "provenance": "convention",
+      "sources": []
     }
   ],
   "functions": {
@@ -308,6 +433,14 @@
           "type": "string"
         }
       ],
+      "options": [
+        {
+          "name": "asOf",
+          "type": "date",
+          "default": null,
+          "rule": "phone.R19"
+        }
+      ],
       "returns": {
         "type": "bool"
       },
@@ -318,9 +451,14 @@
         "phone.R4",
         "phone.R5",
         "phone.R6",
-        "phone.R8"
+        "phone.R8",
+        "phone.R17",
+        "phone.R18",
+        "phone.R19"
       ],
-      "errors": []
+      "errors": [
+        "invalid_argument"
+      ]
     },
     "format": {
       "kind": "format",
@@ -342,7 +480,9 @@
         "phone.R2",
         "phone.R4",
         "phone.R5",
-        "phone.R10"
+        "phone.R10",
+        "phone.R17",
+        "phone.R18"
       ],
       "errors": [
         "invalid_input"
@@ -407,6 +547,14 @@
           "type": "string"
         }
       ],
+      "options": [
+        {
+          "name": "asOf",
+          "type": "date",
+          "default": null,
+          "rule": "phone.R19"
+        }
+      ],
       "returns": {
         "type": "bool"
       },
@@ -415,9 +563,13 @@
         "phone.R2",
         "phone.R3",
         "phone.R5",
-        "phone.R13"
+        "phone.R13",
+        "phone.R17",
+        "phone.R19"
       ],
-      "errors": []
+      "errors": [
+        "invalid_argument"
+      ]
     },
     "isValidMobile": {
       "kind": "predicate",
@@ -431,6 +583,14 @@
           "type": "string"
         }
       ],
+      "options": [
+        {
+          "name": "asOf",
+          "type": "date",
+          "default": null,
+          "rule": "phone.R19"
+        }
+      ],
       "returns": {
         "type": "bool"
       },
@@ -439,9 +599,13 @@
         "phone.R2",
         "phone.R3",
         "phone.R4",
-        "phone.R14"
+        "phone.R14",
+        "phone.R17",
+        "phone.R19"
       ],
-      "errors": []
+      "errors": [
+        "invalid_argument"
+      ]
     },
     "isValidService": {
       "kind": "predicate",
@@ -486,7 +650,9 @@
         "phone.R2",
         "phone.R4",
         "phone.R5",
-        "phone.R11"
+        "phone.R11",
+        "phone.R17",
+        "phone.R18"
       ],
       "errors": [
         "invalid_input"
@@ -719,14 +885,15 @@
         "11 66666-6666"
       ],
       "expect": {
-        "returns": false
+        "returns": true
       },
       "rules": [
-        "phone.R4"
+        "phone.R17",
+        "phone.R18"
       ],
       "source": {
         "kind": "derived",
-        "rule": "phone.R4"
+        "rule": "phone.R18"
       }
     },
     {
@@ -1143,14 +1310,11 @@
         "11 66666-6666"
       ],
       "expect": {
-        "error": {
-          "kind": "invalid_input",
-          "rule": "phone.R4"
-        }
+        "returns": "11 66666-6666"
       },
       "rules": [
-        "phone.R4",
-        "phone.R10"
+        "phone.R10",
+        "phone.R18"
       ],
       "source": {
         "kind": "derived",
@@ -3289,23 +3453,21 @@
       }
     },
     {
-      "id": "phone.parse.mobile-first-digit-6-error",
+      "id": "phone.parse.scm-first-digit-6",
       "fn": "phone.parse",
       "args": [
         "11 66666-6666"
       ],
       "expect": {
-        "error": {
-          "kind": "invalid_input",
-          "rule": "phone.R4"
-        }
+        "returns": "11666666666"
       },
       "rules": [
-        "phone.R4"
+        "phone.R11",
+        "phone.R18"
       ],
       "source": {
         "kind": "derived",
-        "rule": "phone.R4"
+        "rule": "phone.R18"
       }
     },
     {
@@ -3568,6 +3730,1155 @@
       "source": {
         "kind": "convention",
         "rule": "C-NORM-8"
+      }
+    },
+    {
+      "id": "phone.isValid.landline-5-before-2027-03",
+      "fn": "phone.isValid",
+      "args": [
+        "11 5333-3333"
+      ],
+      "options": {
+        "asOf": "2027-02-28"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValid.landline-5-from-2027-03",
+      "fn": "phone.isValid",
+      "args": [
+        "11 5333-3333"
+      ],
+      "options": {
+        "asOf": "2027-03-01"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValid.landline-6-before-2027-03",
+      "fn": "phone.isValid",
+      "args": [
+        "11 6333-3333"
+      ],
+      "options": {
+        "asOf": "2027-02-28"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValid.landline-6-from-2027-03",
+      "fn": "phone.isValid",
+      "args": [
+        "11 6333-3333"
+      ],
+      "options": {
+        "asOf": "2027-03-01"
+      },
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValid.mobile-7-before-2027-03",
+      "fn": "phone.isValid",
+      "args": [
+        "11 79999-9999"
+      ],
+      "options": {
+        "asOf": "2027-02-28"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValid.mobile-7-from-2027-03",
+      "fn": "phone.isValid",
+      "args": [
+        "11 79999-9999"
+      ],
+      "options": {
+        "asOf": "2027-03-01"
+      },
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValid.satellite-700-before-2027-03",
+      "fn": "phone.isValid",
+      "args": [
+        "11 70099-9999"
+      ],
+      "options": {
+        "asOf": "2027-02-28"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValid.satellite-700-from-2027-03",
+      "fn": "phone.isValid",
+      "args": [
+        "11 70099-9999"
+      ],
+      "options": {
+        "asOf": "2027-03-01"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValid.satellite-701-before-2027-03",
+      "fn": "phone.isValid",
+      "args": [
+        "11 70199-9999"
+      ],
+      "options": {
+        "asOf": "2027-02-28"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValid.satellite-701-from-2027-03",
+      "fn": "phone.isValid",
+      "args": [
+        "11 70199-9999"
+      ],
+      "options": {
+        "asOf": "2027-03-01"
+      },
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValid.mobile-8-before-2027-03",
+      "fn": "phone.isValid",
+      "args": [
+        "11 89999-9999"
+      ],
+      "options": {
+        "asOf": "2027-02-28"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValid.mobile-8-from-2027-03",
+      "fn": "phone.isValid",
+      "args": [
+        "11 89999-9999"
+      ],
+      "options": {
+        "asOf": "2027-03-01"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValid.scm-6-before-2027-03",
+      "fn": "phone.isValid",
+      "args": [
+        "11 66666-6666"
+      ],
+      "options": {
+        "asOf": "2027-02-28"
+      },
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R18"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValid.scm-6-from-2027-03",
+      "fn": "phone.isValid",
+      "args": [
+        "11 66666-6666"
+      ],
+      "options": {
+        "asOf": "2027-03-01"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R18"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValid.satellite-700-no-date",
+      "fn": "phone.isValid",
+      "args": [
+        "11 70099-9999"
+      ],
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R17"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValid.as-of-far-past",
+      "fn": "phone.isValid",
+      "args": [
+        "11 99999-9999"
+      ],
+      "options": {
+        "asOf": "0001-01-01"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "phone.R19"
+      }
+    },
+    {
+      "id": "phone.isValid.as-of-null",
+      "fn": "phone.isValid",
+      "args": [
+        "11 79999-9999"
+      ],
+      "options": {
+        "asOf": null
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-OPT-2"
+      }
+    },
+    {
+      "id": "phone.isValid.as-of-bad-day",
+      "fn": "phone.isValid",
+      "args": [
+        "11 99999-9999"
+      ],
+      "options": {
+        "asOf": "2027-02-30"
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-2"
+        }
+      },
+      "rules": [
+        "phone.R19"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-OPT-2"
+      }
+    },
+    {
+      "id": "phone.isValid.as-of-bad-form",
+      "fn": "phone.isValid",
+      "args": [
+        "11 99999-9999"
+      ],
+      "options": {
+        "asOf": "01/03/2027"
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-2"
+        }
+      },
+      "rules": [
+        "phone.R19"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-OPT-2"
+      }
+    },
+    {
+      "id": "phone.isValid.as-of-empty",
+      "fn": "phone.isValid",
+      "args": [
+        "11 99999-9999"
+      ],
+      "options": {
+        "asOf": ""
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-2"
+        }
+      },
+      "rules": [
+        "phone.R19"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-OPT-2"
+      }
+    },
+    {
+      "id": "phone.isValid.as-of-checked-before-value",
+      "fn": "phone.isValid",
+      "args": [
+        ""
+      ],
+      "options": {
+        "asOf": "2027-02-30"
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-2"
+        }
+      },
+      "rules": [
+        "phone.R19"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-SIG-12"
+      }
+    },
+    {
+      "id": "phone.isValidLandline.landline-5-before-2027-03",
+      "fn": "phone.isValidLandline",
+      "args": [
+        "11 5333-3333"
+      ],
+      "options": {
+        "asOf": "2027-02-28"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValidLandline.landline-5-from-2027-03",
+      "fn": "phone.isValidLandline",
+      "args": [
+        "11 5333-3333"
+      ],
+      "options": {
+        "asOf": "2027-03-01"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValidLandline.landline-6-before-2027-03",
+      "fn": "phone.isValidLandline",
+      "args": [
+        "11 6333-3333"
+      ],
+      "options": {
+        "asOf": "2027-02-28"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValidLandline.landline-6-from-2027-03",
+      "fn": "phone.isValidLandline",
+      "args": [
+        "11 6333-3333"
+      ],
+      "options": {
+        "asOf": "2027-03-01"
+      },
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R5"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValidLandline.scm-6-before-2027-03",
+      "fn": "phone.isValidLandline",
+      "args": [
+        "11 66666-6666"
+      ],
+      "options": {
+        "asOf": "2027-02-28"
+      },
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R18"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValidLandline.scm-6-from-2027-03",
+      "fn": "phone.isValidLandline",
+      "args": [
+        "11 66666-6666"
+      ],
+      "options": {
+        "asOf": "2027-03-01"
+      },
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R18"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValidLandline.scm-6-no-date",
+      "fn": "phone.isValidLandline",
+      "args": [
+        "11 66666-6666"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "phone.R17"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValidLandline.as-of-far-past",
+      "fn": "phone.isValidLandline",
+      "args": [
+        "11 3333-3333"
+      ],
+      "options": {
+        "asOf": "0001-01-01"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "phone.R19"
+      }
+    },
+    {
+      "id": "phone.isValidLandline.as-of-null",
+      "fn": "phone.isValidLandline",
+      "args": [
+        "11 6333-3333"
+      ],
+      "options": {
+        "asOf": null
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-OPT-2"
+      }
+    },
+    {
+      "id": "phone.isValidLandline.as-of-bad-day",
+      "fn": "phone.isValidLandline",
+      "args": [
+        "11 3333-3333"
+      ],
+      "options": {
+        "asOf": "2027-02-30"
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-2"
+        }
+      },
+      "rules": [
+        "phone.R19"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-OPT-2"
+      }
+    },
+    {
+      "id": "phone.isValidLandline.as-of-bad-form",
+      "fn": "phone.isValidLandline",
+      "args": [
+        "11 3333-3333"
+      ],
+      "options": {
+        "asOf": "01/03/2027"
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-2"
+        }
+      },
+      "rules": [
+        "phone.R19"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-OPT-2"
+      }
+    },
+    {
+      "id": "phone.isValidLandline.as-of-empty",
+      "fn": "phone.isValidLandline",
+      "args": [
+        "11 3333-3333"
+      ],
+      "options": {
+        "asOf": ""
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-2"
+        }
+      },
+      "rules": [
+        "phone.R19"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-OPT-2"
+      }
+    },
+    {
+      "id": "phone.isValidLandline.as-of-checked-before-value",
+      "fn": "phone.isValidLandline",
+      "args": [
+        ""
+      ],
+      "options": {
+        "asOf": "2027-02-30"
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-2"
+        }
+      },
+      "rules": [
+        "phone.R19"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-SIG-12"
+      }
+    },
+    {
+      "id": "phone.isValidMobile.mobile-7-before-2027-03",
+      "fn": "phone.isValidMobile",
+      "args": [
+        "11 79999-9999"
+      ],
+      "options": {
+        "asOf": "2027-02-28"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValidMobile.mobile-7-from-2027-03",
+      "fn": "phone.isValidMobile",
+      "args": [
+        "11 79999-9999"
+      ],
+      "options": {
+        "asOf": "2027-03-01"
+      },
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValidMobile.satellite-700-before-2027-03",
+      "fn": "phone.isValidMobile",
+      "args": [
+        "11 70099-9999"
+      ],
+      "options": {
+        "asOf": "2027-02-28"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValidMobile.satellite-700-from-2027-03",
+      "fn": "phone.isValidMobile",
+      "args": [
+        "11 70099-9999"
+      ],
+      "options": {
+        "asOf": "2027-03-01"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValidMobile.satellite-701-before-2027-03",
+      "fn": "phone.isValidMobile",
+      "args": [
+        "11 70199-9999"
+      ],
+      "options": {
+        "asOf": "2027-02-28"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValidMobile.satellite-701-from-2027-03",
+      "fn": "phone.isValidMobile",
+      "args": [
+        "11 70199-9999"
+      ],
+      "options": {
+        "asOf": "2027-03-01"
+      },
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValidMobile.mobile-8-before-2027-03",
+      "fn": "phone.isValidMobile",
+      "args": [
+        "11 89999-9999"
+      ],
+      "options": {
+        "asOf": "2027-02-28"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValidMobile.mobile-8-from-2027-03",
+      "fn": "phone.isValidMobile",
+      "args": [
+        "11 89999-9999"
+      ],
+      "options": {
+        "asOf": "2027-03-01"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValidMobile.scm-6-before-2027-03",
+      "fn": "phone.isValidMobile",
+      "args": [
+        "11 66666-6666"
+      ],
+      "options": {
+        "asOf": "2027-02-28"
+      },
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R18"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValidMobile.scm-6-from-2027-03",
+      "fn": "phone.isValidMobile",
+      "args": [
+        "11 66666-6666"
+      ],
+      "options": {
+        "asOf": "2027-03-01"
+      },
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "phone.R19",
+        "phone.R17",
+        "phone.R18"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValidMobile.scm-6-no-date",
+      "fn": "phone.isValidMobile",
+      "args": [
+        "11 66666-6666"
+      ],
+      "expect": {
+        "returns": false
+      },
+      "rules": [
+        "phone.R17"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R17"
+      }
+    },
+    {
+      "id": "phone.isValidMobile.as-of-far-past",
+      "fn": "phone.isValidMobile",
+      "args": [
+        "11 99999-9999"
+      ],
+      "options": {
+        "asOf": "0001-01-01"
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "phone.R19"
+      }
+    },
+    {
+      "id": "phone.isValidMobile.as-of-null",
+      "fn": "phone.isValidMobile",
+      "args": [
+        "11 79999-9999"
+      ],
+      "options": {
+        "asOf": null
+      },
+      "expect": {
+        "returns": true
+      },
+      "rules": [
+        "phone.R19"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-OPT-2"
+      }
+    },
+    {
+      "id": "phone.isValidMobile.as-of-bad-day",
+      "fn": "phone.isValidMobile",
+      "args": [
+        "11 99999-9999"
+      ],
+      "options": {
+        "asOf": "2027-02-30"
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-2"
+        }
+      },
+      "rules": [
+        "phone.R19"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-OPT-2"
+      }
+    },
+    {
+      "id": "phone.isValidMobile.as-of-bad-form",
+      "fn": "phone.isValidMobile",
+      "args": [
+        "11 99999-9999"
+      ],
+      "options": {
+        "asOf": "01/03/2027"
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-2"
+        }
+      },
+      "rules": [
+        "phone.R19"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-OPT-2"
+      }
+    },
+    {
+      "id": "phone.isValidMobile.as-of-empty",
+      "fn": "phone.isValidMobile",
+      "args": [
+        "11 99999-9999"
+      ],
+      "options": {
+        "asOf": ""
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-2"
+        }
+      },
+      "rules": [
+        "phone.R19"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-OPT-2"
+      }
+    },
+    {
+      "id": "phone.isValidMobile.as-of-checked-before-value",
+      "fn": "phone.isValidMobile",
+      "args": [
+        ""
+      ],
+      "options": {
+        "asOf": "2027-02-30"
+      },
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "C-OPT-2"
+        }
+      },
+      "rules": [
+        "phone.R19"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "C-SIG-12"
+      }
+    },
+    {
+      "id": "phone.format.mobile-first-digit-5-error",
+      "fn": "phone.format",
+      "args": [
+        "11 55555-5555"
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "phone.R4"
+        }
+      },
+      "rules": [
+        "phone.R4",
+        "phone.R10"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R4"
+      }
+    },
+    {
+      "id": "phone.parse.mobile-first-digit-5-error",
+      "fn": "phone.parse",
+      "args": [
+        "11 55555-5555"
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_input",
+          "rule": "phone.R4"
+        }
+      },
+      "rules": [
+        "phone.R4",
+        "phone.R11"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "phone.R4"
       }
     }
   ]

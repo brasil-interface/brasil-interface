@@ -3,6 +3,7 @@ module BrasilInterface
     CPF_REGIONS: Hash[String, Array[String]]
     PIX_AUTOMATIC_CHOICES: Hash[String, Array[String]]
     PHONE_AREA_CODES: Hash[String, String]
+    PHONE_SUBSCRIBERS: Array[[String, String, String?, String?]]
     VOTER_ID_UF_CODES: Hash[String, String]
     DATE_HOLIDAYS: Array[Array[String?]]
     MUNICIPALITY_MUNICIPALITIES: Array[[String, String, String]]

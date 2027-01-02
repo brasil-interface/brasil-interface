@@ -5,8 +5,8 @@ import type { Entry } from "../registry.js";
 export const entries: Readonly<Record<string, Entry>> = {
   "phone.isValid": {
     params: 1,
-    options: [],
-    call: (a) => phone.isValid(a[0] as string),
+    options: ["asOf"],
+    call: (a, o) => phone.isValid(a[0] as string, o as phone.IsValidOptions),
   },
   "phone.format": {
     params: 1,
@@ -25,13 +25,13 @@ export const entries: Readonly<Record<string, Entry>> = {
   },
   "phone.isValidLandline": {
     params: 1,
-    options: [],
-    call: (a) => phone.isValidLandline(a[0] as string),
+    options: ["asOf"],
+    call: (a, o) => phone.isValidLandline(a[0] as string, o as phone.IsValidLandlineOptions),
   },
   "phone.isValidMobile": {
     params: 1,
-    options: [],
-    call: (a) => phone.isValidMobile(a[0] as string),
+    options: ["asOf"],
+    call: (a, o) => phone.isValidMobile(a[0] as string, o as phone.IsValidMobileOptions),
   },
   "phone.isValidService": {
     params: 1,

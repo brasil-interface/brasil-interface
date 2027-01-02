@@ -5,6 +5,8 @@ namespace BrasilInterface;
 
 internal sealed record DateHolidaysRow(string Uf, string Rule, string? ValidFrom, string? ValidUntil, string Answer, string? Name);
 
+internal sealed record PhoneSubscribersRow(string Kind, string Prefix, string? ValidFrom, string? ValidUntil);
+
 internal sealed record TestPersonPlacesRow(string Uf, string City, string MunicipalityCode, string Ddd, string CepStart, string CepEnd, string CpfRegion);
 
 /// <summary>Data tables from the contracts `data` blocks (generated, see tools/codegen/langs/csharp.py).</summary>
@@ -172,6 +174,21 @@ internal static class Data
             ["98"] = "MA",
             ["99"] = "MA",
         };
+
+    // phone.R17
+    internal static readonly IReadOnlyList<PhoneSubscribersRow> PhoneSubscribers =
+    [
+        new("landline", "2", null, null),
+        new("landline", "3", null, null),
+        new("landline", "4", null, null),
+        new("landline", "5", null, null),
+        new("landline", "6", null, "2027-02-28"),
+        new("mobile", "7", null, "2027-02-28"),
+        new("mobile", "700", "2027-03-01", null),
+        new("mobile", "8", null, null),
+        new("mobile", "9", null, null),
+        new("scm", "6", "2027-03-01", null),
+    ];
 
     // pixAutomatic.R5
     internal static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> PixAutomaticChoices =

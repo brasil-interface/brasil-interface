@@ -1,15 +1,16 @@
 # Copyright 2023-2026 Pietro Bondioli
-"""Phone: Brazilian phone number, fixed or mobile (phone.R1 to phone.R12)."""
+"""Phone: Brazilian phone number, fixed or mobile (phone.R1 to phone.R19)."""
 
 import re
 import secrets
 from typing import Final
 
-from brasil_interface._data import PHONE_AREA_CODES
+from brasil_interface._data import PHONE_AREA_CODES, PHONE_SUBSCRIBERS
 from brasil_interface._digits import DIGITS, mask, random_chars
+from brasil_interface._isodate import parse_day
 from brasil_interface._normalise import Shape, Steps, bounded, canonical, canonical_or_raise, trim
 from brasil_interface._options import check_bool
-from brasil_interface.errors import BrasilInterfaceError, ErrorKind
+from brasil_interface.errors import BrasilInterfaceError, ErrorKind, bad_argument
 
 __all__ = [
     "format",
@@ -47,41 +48,53 @@ def _invalid(fn: str, message: str, rule: str) -> BrasilInterfaceError:
     return BrasilInterfaceError(ErrorKind.INVALID_INPUT, fn, f"{fn}: {message}", rule=rule)
 
 
-def _subscriber_ok(s: str) -> bool:
-    """Mobile subscriber: 9 digits starting 7 to 9 (R4). Fixed: 8 digits starting 2 to 6 (R5)."""
-    return s[2] in "789" if len(s) == _MOBILE_LEN else s[2] in "23456"
+def _kind_of(s: str, date: str | None = None) -> str | None:
+    """Return the kind of subscriber, or None when no prefix fits (R4, R5, R18).
+
+    Only the prefixes that hold on `date` count, or every prefix without one (R17).
+    """
+    for row in PHONE_SUBSCRIBERS:
+        if (row.kind == "landline") != (len(s) == _FIXED_LEN) or not s.startswith(row.prefix, 2):
+            continue
+        if date is None or (row.valid_from or date) <= date <= (row.valid_until or date):
+            return row.kind
+    return None
 
 
 def _checked(fn: str, value: object) -> str:
-    """Return the canonical form after the shape (R1, R2) and subscriber (R4, R5) checks."""
+    """Return the canonical form after the shape (R1, R2) and subscriber (R4, R5, R18) checks."""
     s = canonical_or_raise(fn, value, _SHAPE)
-    if not _subscriber_ok(s):
+    if _kind_of(s) is None:
         rule = "phone.R4" if len(s) == _MOBILE_LEN else "phone.R5"
         raise _invalid(fn, "subscriber shape is wrong", rule)
     return s
 
 
-def _valid_digits(value: object) -> str | None:
-    """Return the canonical form if the DDD and the subscriber are valid, else None."""
+def _valid_kind(fn: str, value: object, as_of: str | None) -> str | None:
+    """Return the kind of subscriber of a valid number, else None. Checks `as_of` first (R19)."""
+    if as_of is not None and parse_day(as_of) is None:
+        raise bad_argument(fn, "asOf", "C-OPT-2", "asOf is not an ISO date")
     s = canonical(value, _SHAPE)
-    return s if s is not None and s[:2] in PHONE_AREA_CODES and _subscriber_ok(s) else None
+    return _kind_of(s, as_of) if s is not None and s[:2] in PHONE_AREA_CODES else None
 
 
-def is_valid(value: str) -> bool:
-    """Return whether `value` is a phone number: a table DDD and a valid subscriber (R1 to R6)."""
-    return _valid_digits(value) is not None
+def is_valid(value: str, *, as_of: str | None = None) -> bool:
+    """Return whether `value` is a phone number: a table DDD and a valid subscriber (R1 to R6).
+
+    `as_of` is an ISO date: only the prefixes that hold on that day count. Without it, a number
+    counts if it is valid before or after 1 March 2027 (R17).
+    """
+    return _valid_kind("phone.isValid", value, as_of) is not None
 
 
-def is_valid_landline(value: str) -> bool:
-    """Return whether `value` is a valid fixed number: `is_valid` with 10 digits (R13)."""
-    s = _valid_digits(value)
-    return s is not None and len(s) == _FIXED_LEN
+def is_valid_landline(value: str, *, as_of: str | None = None) -> bool:
+    """Return whether `value` is a valid fixed number (R13), on `as_of` when given."""
+    return _valid_kind("phone.isValidLandline", value, as_of) == "landline"
 
 
-def is_valid_mobile(value: str) -> bool:
-    """Return whether `value` is a valid mobile number: `is_valid` with 11 digits (R14)."""
-    s = _valid_digits(value)
-    return s is not None and len(s) == _MOBILE_LEN
+def is_valid_mobile(value: str, *, as_of: str | None = None) -> bool:
+    """Return whether `value` is a valid mobile number (R14), on `as_of` when given."""
+    return _valid_kind("phone.isValidMobile", value, as_of) == "mobile"
 
 
 def is_valid_service(value: str) -> bool:
@@ -91,7 +104,7 @@ def is_valid_service(value: str) -> bool:
 
 
 def format(value: str) -> str:
-    """Return `DD NNNN-NNNN` (fixed) or `DD NNNNN-NNNN` (mobile). The DDD is not checked (R10)."""
+    """Return `DD NNNN-NNNN` (fixed) or `DD NNNNN-NNNN` (9 digits). The DDD is not checked (R10)."""
     s = _checked("phone.format", value)
     return mask(_MASK_MOBILE if len(s) == _MOBILE_LEN else _MASK_FIXED, s)
 

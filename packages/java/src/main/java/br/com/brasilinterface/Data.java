@@ -167,6 +167,22 @@ final class Data {
           Map.entry("98", "MA"),
           Map.entry("99", "MA"));
 
+  // phone.R17: kind, prefix, validFrom, validUntil
+  static final List<String> PHONE_SUBSCRIBERS =
+      List.of(
+          """
+          landline|2||
+          landline|3||
+          landline|4||
+          landline|5||
+          landline|6||2027-02-28
+          mobile|7||2027-02-28
+          mobile|700|2027-03-01|
+          mobile|8||
+          mobile|9||
+          scm|6|2027-03-01|
+          """);
+
   // pixAutomatic.R5
   static final Map<String, List<String>> PIX_AUTOMATIC_CHOICES =
       Map.ofEntries(

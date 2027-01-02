@@ -1,7 +1,8 @@
 # Copyright 2023-2026 Pietro Bondioli
-"""Phone (phone.R1 to R12): rule ids of the errors, and values the cases do not reach."""
+"""Phone (phone.R1 to R19): rule ids of the errors, and values the cases do not reach."""
 
 import re
+from collections.abc import Callable
 from typing import cast
 
 import pytest
@@ -20,7 +21,7 @@ def test_a_value_that_is_not_a_string_is_not_valid() -> None:
     [
         ("+55 11 99999-9999", "phone.R2"),
         ("1133333", "phone.R1"),
-        ("11 66666-6666", "phone.R4"),
+        ("11 55555-5555", "phone.R4"),
         ("1199999999", "phone.R5"),
     ],
 )
@@ -48,9 +49,9 @@ def test_format_masks_fixed_and_mobile_numbers() -> None:
 
 
 def test_the_subscriber_rule_depends_on_the_length() -> None:
-    """R4: 9 digits start 7 to 9. R5: 8 digits start 2 to 6."""
+    """R4 and R18: 9 digits start 6 to 9. R5: 8 digits start 2 to 6."""
     assert phone.is_valid("11 97666-6666") is True
-    assert phone.is_valid("11 67666-6666") is False
+    assert phone.is_valid("11 57666-6666") is False
     assert phone.is_valid("11 2666-6666") is True
     assert phone.is_valid("11 7666-6666") is False
 
@@ -162,7 +163,7 @@ def test_parse_gives_the_digits_without_checking_the_ddd() -> None:
     [
         ("+55 11 99999-9999", "phone.R2"),
         ("1133333", "phone.R1"),
-        ("11 66666-6666", "phone.R4"),
+        ("11 55555-5555", "phone.R4"),
         ("1199999999", "phone.R5"),
         (cast("str", 12), "phone.R1"),
     ],
@@ -174,3 +175,35 @@ def test_parse_names_the_failing_rule(value: str, rule: str) -> None:
     assert caught.value.kind is ErrorKind.INVALID_INPUT
     assert caught.value.function == "phone.parse"
     assert caught.value.rule == rule
+
+
+@pytest.mark.parametrize(
+    ("value", "before", "after"),
+    [
+        ("11 6333-3333", True, False),
+        ("11 79999-9999", True, False),
+        ("11 70099-9999", True, True),
+        ("11 66666-6666", False, True),
+    ],
+)
+def test_as_of_picks_the_prefixes_of_the_day(value: str, *, before: bool, after: bool) -> None:
+    """R17, R19: the ranges change on 1 March 2027, and both days are inside their period."""
+    assert phone.is_valid(value, as_of="2027-02-28") is before
+    assert phone.is_valid(value, as_of="2027-03-01") is after
+    assert phone.is_valid(value) is True
+
+
+@pytest.mark.parametrize(
+    ("check", "fn"),
+    [
+        (phone.is_valid, "phone.isValid"),
+        (phone.is_valid_landline, "phone.isValidLandline"),
+        (phone.is_valid_mobile, "phone.isValidMobile"),
+    ],
+)
+def test_a_bad_as_of_is_invalid_argument_for_any_value(check: Callable[..., bool], fn: str) -> None:
+    """R19: the date is checked before the value."""
+    with pytest.raises(BrasilInterfaceError) as caught:
+        check("", as_of="2027-02-30")
+    assert caught.value.kind is ErrorKind.INVALID_ARGUMENT
+    assert (caught.value.function, caught.value.field, caught.value.rule) == (fn, "asOf", "C-OPT-2")

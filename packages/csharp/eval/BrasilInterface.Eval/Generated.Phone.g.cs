@@ -17,9 +17,9 @@ internal static class PhoneRegistry
         {
             ["phone.format"] = [],
             ["phone.generate"] = ["formatted"],
-            ["phone.isValid"] = [],
-            ["phone.isValidLandline"] = [],
-            ["phone.isValidMobile"] = [],
+            ["phone.isValid"] = ["asOf"],
+            ["phone.isValidLandline"] = ["asOf"],
+            ["phone.isValidMobile"] = ["asOf"],
             ["phone.isValidService"] = [],
             ["phone.parse"] = [],
             ["phone.removeInternationalDialingCode"] = [],
@@ -42,7 +42,11 @@ internal static class PhoneRegistry
     internal static readonly IReadOnlyDictionary<string, Func<JsonElement, object?>> Calls =
         new Dictionary<string, Func<JsonElement, object?>>
         {
-            ["phone.isValid"] = r => Phone.IsValid(Args.Str(r, 0)),
+            ["phone.isValid"] = r =>
+            {
+                var options = new Phone.IsValidOptions { AsOf = Args.Text(r, "asOf") };
+                return Phone.IsValid(Args.Str(r, 0), options);
+            },
             ["phone.format"] = r => Phone.Format(Args.Str(r, 0)),
             ["phone.generate"] = r =>
             {
@@ -50,8 +54,16 @@ internal static class PhoneRegistry
                 return Phone.Generate(options);
             },
             ["phone.removeInternationalDialingCode"] = r => Phone.RemoveInternationalDialingCode(Args.Str(r, 0)),
-            ["phone.isValidLandline"] = r => Phone.IsValidLandline(Args.Str(r, 0)),
-            ["phone.isValidMobile"] = r => Phone.IsValidMobile(Args.Str(r, 0)),
+            ["phone.isValidLandline"] = r =>
+            {
+                var options = new Phone.IsValidLandlineOptions { AsOf = Args.Text(r, "asOf") };
+                return Phone.IsValidLandline(Args.Str(r, 0), options);
+            },
+            ["phone.isValidMobile"] = r =>
+            {
+                var options = new Phone.IsValidMobileOptions { AsOf = Args.Text(r, "asOf") };
+                return Phone.IsValidMobile(Args.Str(r, 0), options);
+            },
             ["phone.isValidService"] = r => Phone.IsValidService(Args.Str(r, 0)),
             ["phone.parse"] = r => Phone.Parse(Args.Str(r, 0)),
         };

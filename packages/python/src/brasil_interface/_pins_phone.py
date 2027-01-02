@@ -10,7 +10,7 @@ from brasil_interface import phone
 class PinPhoneIsValid(Protocol):
     """Signature of phone.isValid. pyright checks the library against it."""
 
-    def __call__(self, value: str, /) -> bool:
+    def __call__(self, value: str, /, *, as_of: str | None = None) -> bool:
         """Call the function."""
         ...
 
@@ -56,7 +56,7 @@ pin_phone_remove_international_dialing_code: PinPhoneRemoveInternationalDialingC
 class PinPhoneIsValidLandline(Protocol):
     """Signature of phone.isValidLandline. pyright checks the library against it."""
 
-    def __call__(self, value: str, /) -> bool:
+    def __call__(self, value: str, /, *, as_of: str | None = None) -> bool:
         """Call the function."""
         ...
 
@@ -67,7 +67,7 @@ pin_phone_is_valid_landline: PinPhoneIsValidLandline = phone.is_valid_landline
 class PinPhoneIsValidMobile(Protocol):
     """Signature of phone.isValidMobile. pyright checks the library against it."""
 
-    def __call__(self, value: str, /) -> bool:
+    def __call__(self, value: str, /, *, as_of: str | None = None) -> bool:
         """Call the function."""
         ...
 

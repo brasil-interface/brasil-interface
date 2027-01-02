@@ -4,6 +4,7 @@ export default (_c: Record<string, string>): Record<string, PresetChip[]> => ({
   'phone.isValid': [
     { label: '(11) 99999-9999', patch: { value: '(11) 99999-9999' } },
     { label: '11 3333-3333', patch: { value: '11 3333-3333' } },
+    { label: '11 66666-6666 (2027-03-01)', patch: { value: '11 66666-6666', asOf: '2027-03-01' } },
   ],
   'phone.format': [{ label: '1133333333', patch: { value: '1133333333' } }],
   'phone.removeInternationalDialingCode': [

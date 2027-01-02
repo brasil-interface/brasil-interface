@@ -9,24 +9,30 @@ namespace BrasilInterface.Eval;
 // Signature pins: each delegate matches one public method of the library, so a drift in the
 // library fails to compile here.
 internal delegate bool PinPhoneIsValid(string? value);
+internal delegate bool PinPhoneIsValidWithOptions(string? value, Phone.IsValidOptions? options);
 internal delegate string PinPhoneFormat(string? value);
 internal delegate string PinPhoneGenerate();
 internal delegate string PinPhoneGenerateWithOptions(Phone.GenerateOptions? options);
 internal delegate string PinPhoneRemoveInternationalDialingCode(string? value);
 internal delegate bool PinPhoneIsValidLandline(string? value);
+internal delegate bool PinPhoneIsValidLandlineWithOptions(string? value, Phone.IsValidLandlineOptions? options);
 internal delegate bool PinPhoneIsValidMobile(string? value);
+internal delegate bool PinPhoneIsValidMobileWithOptions(string? value, Phone.IsValidMobileOptions? options);
 internal delegate bool PinPhoneIsValidService(string? value);
 internal delegate string PinPhoneParse(string? value);
 
 internal static partial class Pins
 {
     internal static readonly PinPhoneIsValid PhoneIsValid = Phone.IsValid;
+    internal static readonly PinPhoneIsValidWithOptions PhoneIsValidWithOptions = Phone.IsValid;
     internal static readonly PinPhoneFormat PhoneFormat = Phone.Format;
     internal static readonly PinPhoneGenerate PhoneGenerate = Phone.Generate;
     internal static readonly PinPhoneGenerateWithOptions PhoneGenerateWithOptions = Phone.Generate;
     internal static readonly PinPhoneRemoveInternationalDialingCode PhoneRemoveInternationalDialingCode = Phone.RemoveInternationalDialingCode;
     internal static readonly PinPhoneIsValidLandline PhoneIsValidLandline = Phone.IsValidLandline;
+    internal static readonly PinPhoneIsValidLandlineWithOptions PhoneIsValidLandlineWithOptions = Phone.IsValidLandline;
     internal static readonly PinPhoneIsValidMobile PhoneIsValidMobile = Phone.IsValidMobile;
+    internal static readonly PinPhoneIsValidMobileWithOptions PhoneIsValidMobileWithOptions = Phone.IsValidMobile;
     internal static readonly PinPhoneIsValidService PhoneIsValidService = Phone.IsValidService;
     internal static readonly PinPhoneParse PhoneParse = Phone.Parse;
 }

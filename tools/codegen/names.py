@@ -52,6 +52,12 @@ def strip_is(ident: str) -> str:
     return ident[2].lower() + ident[3:] if re.match(r"^is[A-Z]", ident) else ident
 
 
+def added_options() -> frozenset[str]:
+    """Return the released predicates that got an option that can fail after their release (C-NAME-4, DEC-802)."""
+    data = cast("dict[str, dict[str, list[str]]]", json.loads(NAMING.read_text()))
+    return frozenset(data["addedOptions"]["functions"])
+
+
 def module(language: str, domain: str) -> str:
     """Return the PascalCase module name of a domain. One that clashes with a standard type is `Br...` (C-NAME-7)."""
     clashes = cast("dict[str, dict[str, str]]", json.loads(NAMING.read_text())["clashes"])

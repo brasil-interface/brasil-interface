@@ -146,6 +146,37 @@ def test_pin_of_a_network_call_takes_the_context_and_the_shared_option() -> None
     assert go.pin(make_domain([f], "apis"), f) == ("func(context.Context, string, ...apis.Option) bool", "demo.Check")
 
 
+def test_an_option_added_after_the_release_has_a_function_of_its_own() -> None:
+    f = fn(id="phone.isValid", op="isValid", options=[model.Option("asOf", "date", None)], errors=["invalid_argument"])
+    d = make_domain([f], domain_id="phone")
+    assert go.pins(d, f) == [
+        ("func(string) bool", "phone.IsValid"),
+        ("func(string, string) (bool, error)", "phone.IsValidAsOf"),
+    ]
+    assert go.adapter(d, f) == [
+        '"phone.isValid": func(a []any, o map[string]any) (any, error) {',
+        'asOf, hasAsOf, err := optionText(o, "asOf", ruleOptionValue)',
+        "if err != nil {",
+        "return nil, err",
+        "}",
+        "v0, err := argString(a, 0)",
+        "if err != nil {",
+        "return nil, err",
+        "}",
+        "if hasAsOf {",
+        "return phone.IsValidAsOf(v0, asOf)",
+        "}",
+        "return phone.IsValid(v0), nil",
+        "},",
+    ]
+
+
+def test_an_added_option_must_be_one_text() -> None:
+    f = fn(id="phone.isValid", op="isValid", options=[model.Option("strict", "bool", default=False)])
+    with pytest.raises(SystemExit, match="is in addedOptions"):
+        go.pins(make_domain([f], domain_id="phone"), f)
+
+
 def test_pin_block_pads_every_signature_to_one_width() -> None:
     short = make_domain([check_fn()], domain_id="a")
     long = make_domain([fn(kind="generate", returns="string", errors=["demo.E1"])], domain_id="b")

@@ -30,7 +30,9 @@ export default function TryItWidget({ locale, domain, op, kind, embedded = true 
   const needsUfRequired =
     domain === 'ie' || (domain === 'municipality' && op === 'getCodeByName') || (domain === 'rg' && !isGenerate);
   const acceptsUfOptional = domain === 'date' || (domain === 'rg' && isGenerate);
-  const acceptsAsOf = domain === 'boleto' && op === 'getInfo';
+  const acceptsAsOf =
+    (domain === 'boleto' && op === 'getInfo') ||
+    (domain === 'phone' && ['isValid', 'isValidLandline', 'isValidMobile'].includes(op));
   const acceptsObfuscate = domain === 'cpf' && op === 'format';
   const acceptsFormatted =
     isGenerate && (domain === 'cpf' || domain === 'cnpj' || domain === 'pis' || domain === 'cep' || domain === 'licensePlate' || domain === 'rg');

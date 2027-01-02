@@ -10,11 +10,14 @@ import (
 // Signature pins: each fails to build when a public function drifts from the spec.
 var (
 	_ func(string) bool                    = phone.IsValid
+	_ func(string, string) (bool, error)   = phone.IsValidAsOf
 	_ func(string) (string, error)         = phone.Format
 	_ func(...phone.GenerateOption) string = phone.Generate
 	_ func(string) (string, error)         = phone.RemoveInternationalDialingCode
 	_ func(string) bool                    = phone.IsValidLandline
+	_ func(string, string) (bool, error)   = phone.IsValidLandlineAsOf
 	_ func(string) bool                    = phone.IsValidMobile
+	_ func(string, string) (bool, error)   = phone.IsValidMobileAsOf
 	_ func(string) bool                    = phone.IsValidService
 	_ func(string) (string, error)         = phone.Parse
 )

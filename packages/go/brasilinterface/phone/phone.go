@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface"
+	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/internal/calendar"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/internal/check"
 	"github.com/brasil-interface/brasil-interface/packages/go/brasilinterface/internal/norm"
 )
@@ -19,6 +20,12 @@ const (
 	fnFormat = "phone.format"
 	fnParse  = "phone.parse"
 	fnRemove = "phone.removeInternationalDialingCode"
+)
+
+// The kinds of subscriber the code names (phone.R17). The third one is scm.
+const (
+	landline = "landline"
+	mobile   = "mobile"
 )
 
 // Separators are ( ) - and space (C-NORM-3). A + is never one: it is accepted only as the +55 of phone.R9.
@@ -45,23 +52,48 @@ func WithFormatted(on bool) GenerateOption {
 	return func(o *generateOptions) { o.formatted = on }
 }
 
-// IsValid reports whether v is a valid phone number: a DDD from the table and a subscriber of the right shape
-// (phone.R1 to phone.R6, phone.R8). It never fails because of the value; a bad value gives false.
+// IsValid reports whether v is a valid phone number: a DDD from the table and a subscriber with a prefix that
+// holds before or after 1 March 2027 (phone.R1 to phone.R6, phone.R8, phone.R17). It never fails because of the
+// value; a bad value gives false. IsValidAsOf checks one day.
 func IsValid(v string) bool {
-	_, ok := digits(v)
-	return ok
+	return validKind(v, "") != ""
 }
 
-// IsValidLandline reports whether v is a valid fixed number: IsValid with 10 digits (phone.R13).
+// IsValidAsOf is IsValid with only the prefixes that hold on date, YYYY-MM-DD (phone.R19). It returns
+// invalid_argument for a bad date, whatever v is.
+func IsValidAsOf(v, date string) (bool, error) {
+	if err := checkDate("phone.isValid", date); err != nil {
+		return false, err
+	}
+	return validKind(v, date) != "", nil
+}
+
+// IsValidLandline reports whether v is a valid fixed number (phone.R13).
 func IsValidLandline(v string) bool {
-	s, ok := digits(v)
-	return ok && len(s) == 10
+	return validKind(v, "") == landline
 }
 
-// IsValidMobile reports whether v is a valid mobile number: IsValid with 11 digits (phone.R14).
+// IsValidLandlineAsOf is IsValidLandline with only the prefixes that hold on date, YYYY-MM-DD (phone.R19). It
+// returns invalid_argument for a bad date, whatever v is.
+func IsValidLandlineAsOf(v, date string) (bool, error) {
+	if err := checkDate("phone.isValidLandline", date); err != nil {
+		return false, err
+	}
+	return validKind(v, date) == landline, nil
+}
+
+// IsValidMobile reports whether v is a valid mobile number (phone.R14).
 func IsValidMobile(v string) bool {
-	s, ok := digits(v)
-	return ok && len(s) == 11
+	return validKind(v, "") == mobile
+}
+
+// IsValidMobileAsOf is IsValidMobile with only the prefixes that hold on date, YYYY-MM-DD (phone.R19). It returns
+// invalid_argument for a bad date, whatever v is.
+func IsValidMobileAsOf(v, date string) (bool, error) {
+	if err := checkDate("phone.isValidMobile", date); err != nil {
+		return false, err
+	}
+	return validKind(v, date) == mobile, nil
 }
 
 // IsValidService reports whether v is a CNG service number: 10 digits after trim and separators, in series 300,
@@ -71,8 +103,8 @@ func IsValidService(v string) bool {
 	return ok && len(s) == 10 && slices.Contains(services, s[:3])
 }
 
-// Format returns DD NNNN-NNNN (fixed) or DD NNNNN-NNNN (mobile). It checks the shape and the subscriber rule,
-// not the DDD (phone.R10). It returns invalid_input otherwise.
+// Format returns DD NNNN-NNNN (8-digit subscriber) or DD NNNNN-NNNN (9 digits). It checks the shape and the
+// subscriber rule, not the DDD (phone.R10). It returns invalid_input otherwise.
 func Format(v string) (string, error) {
 	s, err := shapeOK(fnFormat, v)
 	if err != nil {
@@ -137,7 +169,7 @@ func shapeOK(fn, v string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if !subscriberOK(s) {
+	if kindOf(s, "") == "" {
 		rule := "phone.R5"
 		if len(s) == 11 {
 			rule = "phone.R4"
@@ -147,24 +179,42 @@ func shapeOK(fn, v string) (string, error) {
 	return s, nil
 }
 
-// digits is the canonical form of v when v is a valid phone number: a DDD from the table and a subscriber of the
-// right shape.
-func digits(v string) (string, bool) {
+// validKind is the kind of subscriber of v when v is a valid phone number on date: a DDD from the table and a
+// prefix that holds. It is empty otherwise.
+func validKind(v, date string) string {
 	s, ok := norm.Canonical(v, shape)
 	if !ok {
-		return "", false
+		return ""
 	}
-	_, known := areaCodes[s[:2]]
-	return s, known && subscriberOK(s)
+	if _, known := areaCodes[s[:2]]; !known {
+		return ""
+	}
+	return kindOf(s, date)
 }
 
-// subscriberOK is the subscriber rule: 9 digits starting 7, 8 or 9 (phone.R4), or 8 digits starting 2 to 6
-// (phone.R5). s is canonical, so it is 10 or 11 digits.
-func subscriberOK(s string) bool {
-	if len(s) == 11 {
-		return strings.IndexByte("789", s[2]) >= 0
+// kindOf is the kind of subscriber of s, or empty when no prefix fits (phone.R4, phone.R5, phone.R18). Only the
+// prefixes that hold on date count, or every prefix when date is empty (phone.R17). s is canonical: 10 digits for a
+// landline, 11 for the rest.
+func kindOf(s, date string) string {
+	for _, r := range subscribers {
+		if (r.kind == landline) == (len(s) == 10) && strings.HasPrefix(s[2:], r.prefix) && r.holds(date) {
+			return r.kind
+		}
 	}
-	return s[2] >= '2' && s[2] <= '6'
+	return ""
+}
+
+// holds reports whether the row is in force on date. Every row counts when date is empty.
+func (r subscribersRow) holds(date string) bool {
+	return date == "" || r.validFrom <= date && (r.validUntil == "" || date <= r.validUntil)
+}
+
+// checkDate returns invalid_argument when date is not a real day in the form YYYY-MM-DD (phone.R19).
+func checkDate(fn, date string) error {
+	if _, ok := calendar.Parse(date); !ok {
+		return norm.Fail(brasilinterface.KindInvalidArgument, fn, "asOf", "C-OPT-2", "asOf is not a date")
+	}
+	return nil
 }
 
 // mask is the display form: DD NNNN-NNNN for a fixed number, DD NNNNN-NNNN for a mobile one (phone.R10).
