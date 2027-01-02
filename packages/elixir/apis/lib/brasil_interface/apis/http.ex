@@ -21,9 +21,11 @@ defmodule BrasilInterface.Apis.Http do
   @typedoc "A client option, shared by every network function (C-NET-5)."
   @type option :: {:base_url, String.t()} | {:timeout, number()} | {:user_agent, String.t()}
 
-  @doc "The client of a call: its options checked, `base_url` without a final `/` (C-NET-2, C-NET-5)."
-  @spec client(String.t(), String.t(), [option()]) ::
+  @doc "The client of a call: its options checked, `base_url` without a final `/` (C-NET-2, C-NET-5). Nil is no options (C-OPT-2)."
+  @spec client(String.t(), String.t(), [option()] | nil) ::
           {:ok, map()} | {:error, Error.t()}
+  def client(function, default_url, nil), do: client(function, default_url, [])
+
   def client(function, default_url, opts) do
     if Keyword.keyword?(opts),
       do: build_client(function, default_url, opts),

@@ -1,0 +1,19 @@
+module BrasilInterface
+  module Apis
+    interface _Socket
+      def read_nonblock: (Integer size, *untyped, **untyped) -> untyped
+    end
+
+    module HeadLimit : _Socket
+      MAX_HEAD: Integer
+
+      @head_left: Integer?
+
+      def self.on: (untyped http) -> untyped
+
+      attr_writer head_left: Integer?
+
+      def read_nonblock: (Integer size, *untyped, **untyped) -> untyped
+    end
+  end
+end
