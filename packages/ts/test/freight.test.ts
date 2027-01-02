@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { freight } from "../src/index.js";
 
+/** Every message starts with the function and says something. */
+const MESSAGE = /^freight\.calculate: ./u;
+
 const trip: freight.FreightInput = {
   date: "2026-10-15",
   table: "A",
@@ -63,7 +66,12 @@ describe("freight.calculate", () => {
 
   it.each([null, "trip", []])("refuses %j as the record", (bad) => {
     expect(() => freight.calculate(bad as unknown as freight.FreightInput)).toThrowError(
-      expect.objectContaining({ kind: "invalid_argument", field: "fields" }),
+      expect.objectContaining({
+        kind: "invalid_argument",
+        message: expect.stringMatching(MESSAGE),
+        rule: "freight.R1",
+        field: "fields",
+      }),
     );
   });
 });

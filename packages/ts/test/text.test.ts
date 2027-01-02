@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { text } from "../src/index.js";
 import { thrown } from "./helpers.js";
 
+/** Every message starts with the function and says something. */
+const MESSAGE = /^text\.capitalize: ./u;
+
 describe("text", () => {
   it("rejects a lone surrogate as invalid_input (C-NORM-1)", () => {
     for (const value of ["\uD800a", "a\uDC00"]) {
@@ -15,6 +18,7 @@ describe("text", () => {
 
   it("refuses a lone surrogate, a non-string and text over 256 code points with text.R5", () => {
     expect(thrown(() => text.capitalize("a\uDC00"))).toMatchObject({
+      message: expect.stringMatching(MESSAGE),
       rule: "text.R5",
     });
     expect(thrown(() => text.removeAccents(5 as unknown as string))).toMatchObject({

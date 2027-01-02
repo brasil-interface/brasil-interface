@@ -1,7 +1,8 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { bcbRates, type BrasilInterfaceApiError } from "../src/index.js";
+import { answer, NOT_RECORDS, refusal } from "./calls.js";
 
 const HOME_ROW = {
   Mes: "Out-2026",
@@ -151,5 +152,64 @@ describe("bcbRates", () => {
         expect(paths[0]).toContain("tipoModalidade%20eq%20%27D%27");
       },
     );
+  });
+});
+
+describe("the two rate lists (bcbRates.R1 to R5, R9, R10)", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const WRONG_PAGE = [0, 10_000_001, 1.5, "1", true];
+  const MONTH = { yearMonth: "2026-10" };
+  const DAY = { startDate: "2026-12-01" };
+  const LISTS = [
+    ["listHomeLoanRates", MONTH, HOME_ROW, "yearMonth", "bcbRates.R1"],
+    ["listDailyRates", DAY, DAILY_ROW, "startDate", "bcbRates.R9"],
+  ] as const;
+
+  it.each(LISTS)(
+    "%s names the field and rule of a wrong value",
+    async (...[name, good, , field, rule]) => {
+      function run(query: unknown): () => Promise<unknown> {
+        return () => bcbRates[name](query as never);
+      }
+      for (const query of NOT_RECORDS) {
+        const got = await refusal(run(query));
+        expect(got).toEqual(["invalid_argument", "query", "bcbRates.R1", 0]);
+      }
+      const { [field]: text } = { ...MONTH, ...DAY };
+      for (const value of [`x${text}`, `${text}x`, `${text}-01`, "2026-00", "2026-13", " "]) {
+        const got = await refusal(run({ [field]: value }));
+        expect(got, value).toEqual(["invalid_argument", field, rule, 0]);
+      }
+      for (const value of [undefined, null, 5, [text], "2026\ud800"]) {
+        const got = await refusal(run({ [field]: value }));
+        expect(got, `${value}`).toEqual(["invalid_input", field, rule, 0]);
+      }
+      for (const page of WRONG_PAGE) {
+        const got = await refusal(run({ ...good, page }));
+        expect(got, `${page}`).toEqual(["invalid_argument", "page", "bcbRates.R3", 0]);
+      }
+    },
+  );
+
+  it.each(LISTS)("%s has no next page when exactly 100 rows come", async (name, good, row) => {
+    for (const [count, hasMore] of [
+      [99, false],
+      [100, false],
+      [101, true],
+    ] as const) {
+      answer(JSON.stringify({ value: Array.from({ length: count }, () => row) }));
+      const page = await bcbRates[name](good as never);
+      expect([page.items.length, page.hasMore]).toEqual([Math.min(count, 100), hasMore]);
+    }
+  });
+
+  it.each(LISTS)("%s reads null as not given, and encodes a modality", async (name, good) => {
+    const urls = answer('{"value":[]}');
+    await bcbRates[name]({ ...good, modality: null, page: null } as never);
+    await bcbRates[name](good as never);
+    expect(urls()[0]).toBe(urls()[1]);
+    await bcbRates[name]({ ...good, modality: " a*(b)'s " } as never);
+    expect(urls()[2]).toContain("Modalidade%20eq%20%27a%2A%28b%29%27%27s%27&$top=101&$skip=0");
   });
 });

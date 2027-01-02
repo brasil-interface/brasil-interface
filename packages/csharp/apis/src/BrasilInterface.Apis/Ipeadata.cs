@@ -38,7 +38,7 @@ public static class Ipeadata
     private const string DefaultRoot = "https://www.ipeadata.gov.br";
     private const string ApiPrefix = "/api/odata4";
     private const int MaxExp = 324;
-    private static readonly Regex IntPattern = new(@"\A-?[0-9]+\z", RegexOptions.CultureInvariant);
+    private static readonly Regex IntPattern = new(@"\A(?:0|-?[1-9][0-9]*)\z", RegexOptions.CultureInvariant);
     private static readonly Regex DecimalToken = new(@"\A(-?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?\z", RegexOptions.CultureInvariant);
     private static readonly Regex DatePrefix = new(@"\A([0-9]{4}-[0-9]{2}-[0-9]{2})(?:\z|T)", RegexOptions.CultureInvariant);
 

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { pncp } from "../src/index.js";
+import { answer, NOT_RECORDS, outcome, refusal } from "./calls.js";
 
 const SAMPLE_TENDER = {
   numeroControlePNCP: "11222333000181-1-000001/2026",
@@ -32,6 +33,7 @@ function reply(status: number, body?: unknown): Response {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("pncp.listTenders", () => {
@@ -209,5 +211,59 @@ describe("pncp.getOrgan", () => {
       ),
     );
     await expect(pncp.getOrgan("11222333000181")).rejects.toMatchObject({ kind: "upstream" });
+  });
+});
+
+describe("pncp arguments (pncp.R2, R5)", () => {
+  const QUERY = { startDate: "2026-12-01", endDate: "2026-12-02", modality: 6 };
+  const BAD_DATES = ["", "x2026-12-01", "2026-12-01x", "2026-02-30", "20261201"];
+  const BAD_INTS = [0, -1, 1.5, "6", true, Number.NaN];
+  const BAD: [string, string, readonly unknown[]][] = [
+    ["invalid_argument", "startDate", [undefined, null, 20_261_201, ["2026-12-01"]]],
+    ["invalid_argument", "endDate", [undefined, null, 20_261_202, ["2026-12-02"], "2026-11-30"]],
+    ["invalid_input", "startDate", BAD_DATES],
+    ["invalid_input", "endDate", BAD_DATES],
+    ["invalid_argument", "modality", [undefined, null, 10_000, ...BAD_INTS]],
+    ["invalid_argument", "page", [2 ** 53, ...BAD_INTS]],
+  ];
+
+  it.each(BAD)("gives %s for a wrong %s, before any request", async (kind, field, values) => {
+    for (const value of values) {
+      const got = await refusal(() => pncp.listTenders({ ...QUERY, [field]: value }));
+      expect(got, `${value}`).toEqual([kind, field, "pncp.R2", 0]);
+    }
+  });
+
+  it("refuses a query that is not a record", async () => {
+    for (const query of NOT_RECORDS) {
+      const got = await refusal(() => pncp.listTenders(query as never));
+      expect(got).toEqual(["invalid_argument", "query", "pncp.R2", 0]);
+    }
+  });
+
+  it("refuses a CNPJ with text before or after it", async () => {
+    for (const cnpj of ["x11222333000181", "112223330001811", "11222333000181x"]) {
+      const got = await refusal(() => pncp.getOrgan(cnpj));
+      expect(got, cnpj).toEqual(["invalid_argument", "cnpj", "pncp.R5", 0]);
+    }
+  });
+
+  it("says there are more pages by paginasRestantes alone, else by the page numbers (pncp.R4)", async () => {
+    const replies: [string, boolean | undefined][] = [
+      ['"paginasRestantes":1', true],
+      ['"paginasRestantes":0', false],
+      ['"paginasRestantes":0,"numeroPagina":1,"totalPaginas":2', false],
+      ['"numeroPagina":1,"totalPaginas":2', true],
+      ['"numeroPagina":2,"totalPaginas":2', false],
+      ['"numeroPagina":1', undefined],
+      ['"totalPaginas":2', undefined],
+      ['"paginasRestantes":"1"', undefined],
+    ];
+    for (const [fields, hasMore] of replies) {
+      answer(`{"data":[],${fields}}`);
+      expect(await outcome(() => pncp.listTenders(QUERY)), fields).toMatchObject(
+        hasMore === undefined ? { kind: "upstream" } : { returned: { items: [], hasMore } },
+      );
+    }
   });
 });

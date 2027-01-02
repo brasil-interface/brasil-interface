@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as camara from "../src/domains/camara.js";
+import { answer, refusal } from "./calls.js";
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -101,5 +102,57 @@ describe("camara malformed replies and nullable objects", () => {
     await expect(camara.listBills("PL", 2024, 9_007_199_254_740_992)).rejects.toMatchObject({
       kind: "invalid_argument",
     });
+  });
+});
+
+describe("camara arguments (camara.R2, R3)", () => {
+  const BAD_INT = "invalid_argument";
+  const TYPES = ["", "1PEC", "PEC1", "P EC", "A".repeat(11), "PÉC", "A".repeat(257)];
+
+  it.each([
+    ["deputyId", "camara.R2", BAD_INT, [0, -1, 1.5, "1", null, 2 ** 53]],
+    ["billId", "camara.R2", BAD_INT, [0, -1, 1.5, "1", null, 2 ** 53]],
+    ["year", "camara.R3", BAD_INT, [1899, 2200, 2023.5, "2023", null]],
+    ["page", "camara.R3", BAD_INT, [0, -1, 2 ** 53]],
+    ["page", "camara.R3", "invalid_input", [1.5, "1", true, null]],
+    ["billType", "camara.R3", BAD_INT, TYPES],
+    ["billType", "camara.R3", "invalid_input", [5, null, ["PEC"], "PEC\ud800"]],
+  ] as const)("names the field %s and the rule %s, as %s", async (field, rule, kind, values) => {
+    for (const value of values) {
+      const given = { billType: "PEC", year: 2023, page: 1, [field]: value } as never;
+      const { billType, year, page } = given;
+      const got = await refusal(() => {
+        if (field === "deputyId") {
+          return camara.getDeputy(value as never);
+        }
+        return field === "billId"
+          ? camara.getBill(value as never)
+          : camara.listBills(billType, year, page);
+      });
+      expect(got, `${value}`).toEqual([kind, field, rule, 0]);
+    }
+  });
+});
+
+describe("the email of a deputy (camara.R6)", () => {
+  it.each([
+    ["a@x.br", { email: "b@x.br" }, "a@x.br"],
+    [null, { email: "b@x.br" }, "b@x.br"],
+    [null, { email: null }, null],
+    [null, null, null],
+  ])("is %j with the office %j: %j", async (email, gabinete, wanted) => {
+    const ultimoStatus = { ...DEPUTY_STATUS, email, gabinete };
+    answer(JSON.stringify({ dados: { ...DEPUTY, ultimoStatus } }));
+    expect(await camara.getDeputy(1)).toMatchObject({ email: wanted });
+  });
+});
+
+describe("the ids and counts of camara (camara.R5, R7)", () => {
+  it("takes an id from 1 and any other count from 0", async () => {
+    const counts = { codTipo: 0, numero: 0, ano: 0 };
+    answer(JSON.stringify({ dados: { ...BILL, ...counts, id: 1 } }));
+    expect(await camara.getBill(1)).toMatchObject({ id: 1, typeCode: 0, number: 0, year: 0 });
+    answer(JSON.stringify({ dados: { ...BILL, id: 0 } }));
+    await expect(camara.getBill(1)).rejects.toMatchObject({ kind: "upstream" });
   });
 });

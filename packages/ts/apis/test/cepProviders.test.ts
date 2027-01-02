@@ -74,7 +74,9 @@ describe("the providers of getAddressInfo (cep.R25, DEC-158)", () => {
   it("refuses options that are not an object, naming the function", async () => {
     expect(await outcome(cep.getAddressInfo("01001000", "x" as never))).toMatchObject({
       kind: "invalid_argument",
+      function: "cep.getAddressInfo",
       rule: "C-OPT-1",
+      field: "options",
     });
   });
 

@@ -65,8 +65,8 @@
     {
       "id": "ipeadata.R3",
       "text": {
-        "pt-BR": "A resposta de sucesso de `getMetadata` é um objeto JSON com a lista `value`. Lista vazia devolve none (C-NULL-1). Mais de um item gera `upstream`. O único item vira `SeriesMetadata`: `code` (`SERCODIGO`, texto obrigatório), `name` (`SERNOME`, texto ou none), `comment` (`SERCOMENTARIO`, texto ou none), `updatedAt` (`SERATUALIZACAO`, texto ISO ou none), `base` (`BASNOME`, texto ou none), `sourceAcronym` (`FNTSIGLA`, texto ou none), `sourceName` (`FNTNOME`, texto ou none), `sourceUrl` (`FNTURL`, texto ou none), `frequency` (`PERNOME`, texto ou none), `unit` (`UNINOME`, texto ou none), `multiplier` (`MULNOME`, texto ou none), `status` (`SERSTATUS`, texto ou none), `themeCode` (`TEMCODIGO`, inteiro Edm.Int32 obrigatório de -2147483648 a 2147483647, escrito sem expoente e com zeros opcionais após o ponto), `countryCode` (`PAICODIGO`, texto ou none) e `numeric` (`SERNUMERICA`, booleano ou none). Chave ausente ou tipo errado gera `upstream`; ausência não é `null`. Checagem ao vivo em 2026-12-29: `PRECOS12_IPCA12` traz `MULNOME: null`; `ABATECAPRINOS` traz `MULNOME: null`, `SERSTATUS: null` e `PAICODIGO: null`.",
-        "en": "A success reply for `getMetadata` is a JSON object with a `value` list. An empty list returns none (C-NULL-1). More than one item raises `upstream`. The single item becomes `SeriesMetadata`: `code` (`SERCODIGO`, required text), `name` (`SERNOME`, text or none), `comment` (`SERCOMENTARIO`, text or none), `updatedAt` (`SERATUALIZACAO`, ISO text or none), `base` (`BASNOME`, text or none), `sourceAcronym` (`FNTSIGLA`, text or none), `sourceName` (`FNTNOME`, text or none), `sourceUrl` (`FNTURL`, text or none), `frequency` (`PERNOME`, text or none), `unit` (`UNINOME`, text or none), `multiplier` (`MULNOME`, text or none), `status` (`SERSTATUS`, text or none), `themeCode` (`TEMCODIGO`, required Edm.Int32 integer from -2147483648 to 2147483647, written without an exponent and with optional trailing zero fraction), `countryCode` (`PAICODIGO`, text or none) and `numeric` (`SERNUMERICA`, boolean or none). A missing key or wrong type raises `upstream`; missing is not `null`. Live check on 2026-12-29: `PRECOS12_IPCA12` has `MULNOME: null`; `ABATECAPRINOS` has `MULNOME: null`, `SERSTATUS: null` and `PAICODIGO: null`."
+        "pt-BR": "A resposta de sucesso de `getMetadata` é um objeto JSON com a lista `value`. Lista vazia devolve none (C-NULL-1). Mais de um item gera `upstream`. O único item vira `SeriesMetadata`: `code` (`SERCODIGO`, texto obrigatório), `name` (`SERNOME`, texto ou none), `comment` (`SERCOMENTARIO`, texto ou none), `updatedAt` (`SERATUALIZACAO`, texto ISO ou none), `base` (`BASNOME`, texto ou none), `sourceAcronym` (`FNTSIGLA`, texto ou none), `sourceName` (`FNTNOME`, texto ou none), `sourceUrl` (`FNTURL`, texto ou none), `frequency` (`PERNOME`, texto ou none), `unit` (`UNINOME`, texto ou none), `multiplier` (`MULNOME`, texto ou none), `status` (`SERSTATUS`, texto ou none), `themeCode` (`TEMCODIGO`, inteiro Edm.Int32 obrigatório de -2147483648 a 2147483647, escrito sem expoente e com zeros opcionais após o ponto), `countryCode` (`PAICODIGO`, texto ou none) e `numeric` (`SERNUMERICA`, booleano ou none). Chave ausente ou tipo errado gera `upstream`; ausência não é `null`. `TEMCODIGO` que chega como `-0` ou `-0.0` gera `upstream`. Checagem ao vivo em 2026-12-29: `PRECOS12_IPCA12` traz `MULNOME: null`; `ABATECAPRINOS` traz `MULNOME: null`, `SERSTATUS: null` e `PAICODIGO: null`.",
+        "en": "A success reply for `getMetadata` is a JSON object with a `value` list. An empty list returns none (C-NULL-1). More than one item raises `upstream`. The single item becomes `SeriesMetadata`: `code` (`SERCODIGO`, required text), `name` (`SERNOME`, text or none), `comment` (`SERCOMENTARIO`, text or none), `updatedAt` (`SERATUALIZACAO`, ISO text or none), `base` (`BASNOME`, text or none), `sourceAcronym` (`FNTSIGLA`, text or none), `sourceName` (`FNTNOME`, text or none), `sourceUrl` (`FNTURL`, text or none), `frequency` (`PERNOME`, text or none), `unit` (`UNINOME`, text or none), `multiplier` (`MULNOME`, text or none), `status` (`SERSTATUS`, text or none), `themeCode` (`TEMCODIGO`, required Edm.Int32 integer from -2147483648 to 2147483647, written without an exponent and with optional trailing zero fraction), `countryCode` (`PAICODIGO`, text or none) and `numeric` (`SERNUMERICA`, boolean or none). A missing key or wrong type raises `upstream`; missing is not `null`. `TEMCODIGO` that arrives as `-0` or `-0.0` raises `upstream`. Live check on 2026-12-29: `PRECOS12_IPCA12` has `MULNOME: null`; `ABATECAPRINOS` has `MULNOME: null`, `SERSTATUS: null` and `PAICODIGO: null`."
       },
       "provenance": "consensus",
       "sources": [
@@ -685,6 +685,56 @@
         "rule": "ipeadata.R3"
       },
       "fixture": "huge-theme-code-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "ipeadata.getMetadata.0016",
+      "fn": "ipeadata.getMetadata",
+      "args": [
+        "PRECOS12_IPCA12"
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "ipeadata.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "ipeadata.R3"
+      },
+      "fixture": "negative-zero-theme-code-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "ipeadata.getMetadata.0017",
+      "fn": "ipeadata.getMetadata",
+      "args": [
+        "PRECOS12_IPCA12"
+      ],
+      "options": {},
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "rule": "C-ERR-2"
+        }
+      },
+      "rules": [
+        "ipeadata.R3"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "ipeadata.R3"
+      },
+      "fixture": "negative-zero-point-theme-code-synthetic",
       "tags": [
         "network"
       ]
