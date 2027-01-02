@@ -1,8 +1,11 @@
 // Helpers of the tests that fake `fetch`: nothing here reaches a live API.
 import { readFileSync } from "node:fs";
 import { vi } from "vitest";
+import type { BrasilInterfaceApiError } from "../src/errors.js";
 import { repoRoot } from "./replay.js";
 
+/** The message of every error: the function and then some text (C-ERR-3), as in the conformance test. */
+export const MESSAGE = /^[a-zA-Z]+\.[a-zA-Z]+: ./u;
 /** Values that are not a record. */
 export const NOT_RECORDS: readonly unknown[] = [null, undefined, 5, true, "text", []];
 
@@ -42,6 +45,9 @@ export async function outcome(call: () => Promise<unknown>): Promise<unknown> {
 /** What a refused call names, and how many requests it sent: the kind, the field, the rule and a count. */
 export async function refusal(call: () => Promise<unknown>): Promise<unknown[]> {
   const urls = answer("[]");
-  const error = (await outcome(call)) as { kind?: string; field?: string; rule?: string };
+  const error = (await outcome(call)) as Partial<BrasilInterfaceApiError>;
+  if (!MESSAGE.test(error.message ?? "")) {
+    throw new Error(`no function or text in the message: ${error.message}`);
+  }
   return [error.kind, error.field, error.rule, urls().length];
 }

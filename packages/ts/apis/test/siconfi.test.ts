@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { siconfi } from "../src/index.js";
-import { answer, NOT_RECORDS, outcome, refusal } from "./calls.js";
+import { answer, MESSAGE, NOT_RECORDS, outcome, refusal } from "./calls.js";
 
 function replyWith(body: string, status = 200): void {
   vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response(body, { status }));
@@ -204,6 +204,7 @@ describe("siconfi queries (siconfi.R4 to R7)", () => {
     expect(await outcome(() => siconfi.listEntities())).toMatchObject({
       kind: "upstream",
       rule: "siconfi.R2",
+      message: expect.stringMatching(MESSAGE) as unknown,
     });
     expect(urls()).toHaveLength(20);
   });

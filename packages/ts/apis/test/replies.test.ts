@@ -1,7 +1,7 @@
 // Rules every domain shares: the address of a request, the status of a reply, and the type of each field it reads.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as apis from "../src/index.js";
-import { answer, outcome, recording } from "./calls.js";
+import { answer, MESSAGE, outcome, recording } from "./calls.js";
 
 type Path = readonly (string | number)[];
 
@@ -386,7 +386,12 @@ describe.each(TABLE)("%s", (fn, call) => {
     expect(await outcome(call.run)).toMatchObject(
       call.notFound === null
         ? { returned: null }
-        : { kind: "not_found", function: fn, rule: call.notFound },
+        : {
+            kind: "not_found",
+            function: fn,
+            rule: call.notFound,
+            message: expect.stringMatching(MESSAGE) as unknown,
+          },
     );
   });
 

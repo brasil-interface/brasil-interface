@@ -146,3 +146,13 @@ describe("the email of a deputy (camara.R6)", () => {
     expect(await camara.getDeputy(1)).toMatchObject({ email: wanted });
   });
 });
+
+describe("the ids and counts of camara (camara.R5, R7)", () => {
+  it("takes an id from 1 and any other count from 0", async () => {
+    const counts = { codTipo: 0, numero: 0, ano: 0 };
+    answer(JSON.stringify({ dados: { ...BILL, ...counts, id: 1 } }));
+    expect(await camara.getBill(1)).toMatchObject({ id: 1, typeCode: 0, number: 0, year: 0 });
+    answer(JSON.stringify({ dados: { ...BILL, id: 0 } }));
+    await expect(camara.getBill(1)).rejects.toMatchObject({ kind: "upstream" });
+  });
+});
