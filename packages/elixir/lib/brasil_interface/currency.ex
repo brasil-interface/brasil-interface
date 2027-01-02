@@ -42,7 +42,7 @@ defmodule BrasilInterface.Currency do
   end
 
   @doc "The amount in words, in Portuguese (currency.R9 to R19)."
-  @spec convert_to_words(String.t(), [option()]) :: {:ok, String.t()} | {:error, Error.t()}
+  @spec convert_to_words(String.t(), [option()] | nil) :: {:ok, String.t()} | {:error, Error.t()}
   def convert_to_words(value, opts \\ []) do
     fn_name = "currency.convertToWords"
 
@@ -56,7 +56,7 @@ defmodule BrasilInterface.Currency do
   end
 
   @doc "Like `convert_to_words/2`, raising on error."
-  @spec convert_to_words!(String.t(), [option()]) :: String.t()
+  @spec convert_to_words!(String.t(), [option()] | nil) :: String.t()
   def convert_to_words!(value, opts \\ []) do
     value
     |> convert_to_words(opts)

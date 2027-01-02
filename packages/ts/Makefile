@@ -42,9 +42,15 @@ mutation: install ## Stryker over src/ (nightly); writes mutation.json {"killed"
 	$(BIN)/stryker run
 	jq '[.files[].mutants[] | select(.status != "Ignored" and .status != "CompileError")] | {killed: map(select(.status == "Killed" or .status == "Timeout")) | length, total: length}' reports/mutation/mutation.json > mutation.json
 
+oldest: ## Unit tests and shared cases on Node 20, the oldest the packages promise, after install and build: nix develop .#ts-oldest -c make -C packages/ts oldest
+	node -e 'if (!process.version.startsWith("v20.")) throw new Error(`this is Node ${process.version}, not 20`)'
+	$(BIN)/vitest run --coverage.enabled=false
+	cd $(ROOT) && python3 -E -s -m tools.conformance.run $(CURDIR)
+	cd $(ROOT) && python3 -E -s -m tools.conformance.run $(CURDIR)/apis
+
 pack: build ## Pack both packages; fail if a runner or test module would ship (scripts/pack_check.py)
 	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; npm pack --pack-destination "$$tmp" && (cd apis && npm pack --pack-destination "$$tmp") && python3 -I $(ROOT)/scripts/pack_check.py "$$tmp"/*.tgz
 
 ci: install fmt lint test conformance pack ## Everything CI runs for this unit
 
-.PHONY: help pack install fmt lint test build conformance mutation ci
+.PHONY: help oldest pack install fmt lint test build conformance mutation ci

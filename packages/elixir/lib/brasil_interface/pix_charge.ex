@@ -121,13 +121,13 @@ defmodule BrasilInterface.PixCharge do
   Errors: `invalid_input` for a bad due date, `invalid_argument` for bad `validityDays`, `closedDays` or options,
   `unsupported` for a UF whose holidays are on hold, `out_of_range` past 9999-12-31.
   """
-  @spec get_last_payment_date(term(), term(), term(), keyword()) ::
+  @spec get_last_payment_date(term(), term(), term(), keyword() | nil) ::
           {:ok, String.t()} | {:error, Error.t()}
   def get_last_payment_date(due_date, validity_days, closed_days, opts \\ []),
     do: PaymentDate.get(due_date, validity_days, closed_days, opts)
 
   @doc "Like `get_last_payment_date/4`, raising on error."
-  @spec get_last_payment_date!(term(), term(), term(), keyword()) :: String.t()
+  @spec get_last_payment_date!(term(), term(), term(), keyword() | nil) :: String.t()
   def get_last_payment_date!(due_date, validity_days, closed_days, opts \\ []) do
     due_date
     |> get_last_payment_date(validity_days, closed_days, opts)

@@ -61,7 +61,7 @@ defmodule BrasilInterface.BrasilApi do
   @type option :: BrasilInterface.Apis.option()
 
   @doc "The company with this CNPJ, from 14 digits with or without the `.`, `/` and `-` marks (brasilApi.R3, R4)."
-  @spec cnpj(String.t(), [option()]) :: {:ok, cnpj_info()} | {:error, Error.t()}
+  @spec cnpj(String.t(), [option()] | nil) :: {:ok, cnpj_info()} | {:error, Error.t()}
   def cnpj(value, opts \\ []) do
     fun = "brasilApi.cnpj"
 
@@ -78,7 +78,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "Every bank and payment institution, by ISPB (brasilApi.R5)."
-  @spec banks([option()]) :: {:ok, [bank()]} | {:error, Error.t()}
+  @spec banks([option()] | nil) :: {:ok, [bank()]} | {:error, Error.t()}
   def banks(opts \\ []) do
     fun = "brasilApi.banks"
 
@@ -93,7 +93,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "The state and the cities of a two-digit area code, or nil when there is no such DDD (brasilApi.R6, R7)."
-  @spec ddd(String.t(), [option()]) :: {:ok, ddd_info() | nil} | {:error, Error.t()}
+  @spec ddd(String.t(), [option()] | nil) :: {:ok, ddd_info() | nil} | {:error, Error.t()}
   def ddd(value, opts \\ []) do
     fun = "brasilApi.ddd"
 
@@ -110,7 +110,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "The national holidays of a year from 1900 to 2199, by date and then name (brasilApi.R8, R9)."
-  @spec holidays(integer(), [option()]) :: {:ok, [holiday()]} | {:error, Error.t()}
+  @spec holidays(integer(), [option()] | nil) :: {:ok, [holiday()]} | {:error, Error.t()}
   def holidays(year, opts \\ []) do
     fun = "brasilApi.holidays"
 
@@ -126,7 +126,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "The car brands of the FIPE table, by code. The price lookup is not specified (brasilApi.R10, DEC-161)."
-  @spec fipe([option()]) :: {:ok, [fipe_brand()]} | {:error, Error.t()}
+  @spec fipe([option()] | nil) :: {:ok, [fipe_brand()]} | {:error, Error.t()}
   def fipe(opts \\ []) do
     fun = "brasilApi.fipe"
 
@@ -141,7 +141,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "One book by its ISBN-10 or ISBN-13, with spaces and hyphens allowed (brasilApi.R11, R12)."
-  @spec isbn(String.t(), [option()]) :: {:ok, isbn_book()} | {:error, Error.t()}
+  @spec isbn(String.t(), [option()] | nil) :: {:ok, isbn_book()} | {:error, Error.t()}
   def isbn(value, opts \\ []) do
     fun = "brasilApi.isbn"
 
@@ -160,7 +160,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "One NCM code, with or without the dots, or nil when the nomenclature has no such code (brasilApi.R13, R14)."
-  @spec ncm(String.t(), [option()]) :: {:ok, ncm_code() | nil} | {:error, Error.t()}
+  @spec ncm(String.t(), [option()] | nil) :: {:ok, ncm_code() | nil} | {:error, Error.t()}
   def ncm(value, opts \\ []) do
     fun = "brasilApi.ncm"
 
@@ -176,7 +176,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "The institutions that take part in Pix, by ISPB (brasilApi.R15)."
-  @spec pix_participants([option()]) :: {:ok, [pix_participant()]} | {:error, Error.t()}
+  @spec pix_participants([option()] | nil) :: {:ok, [pix_participant()]} | {:error, Error.t()}
   def pix_participants(opts \\ []) do
     fun = "brasilApi.pixParticipants"
 
@@ -191,7 +191,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "Whether a `.br` domain is free to register. Case is ignored (brasilApi.R16, R17, DEC-163)."
-  @spec registro_br_availability(String.t(), [option()]) ::
+  @spec registro_br_availability(String.t(), [option()] | nil) ::
           {:ok, domain_availability()} | {:error, Error.t()}
   def registro_br_availability(domain, opts \\ []) do
     fun = "brasilApi.registroBrAvailability"
@@ -204,7 +204,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "The reference rates and indexes, by name (brasilApi.R18)."
-  @spec rates([option()]) :: {:ok, [rate()]} | {:error, Error.t()}
+  @spec rates([option()] | nil) :: {:ok, [rate()]} | {:error, Error.t()}
   def rates(opts \\ []) do
     fun = "brasilApi.rates"
 
@@ -219,7 +219,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "The forecast of a CPTEC city by its city code, or nil when there is no such city (brasilApi.R19, R20, DEC-164)."
-  @spec cptec(integer(), [option()]) :: {:ok, cptec_forecast() | nil} | {:error, Error.t()}
+  @spec cptec(integer(), [option()] | nil) :: {:ok, cptec_forecast() | nil} | {:error, Error.t()}
   def cptec(city_id, opts \\ []) do
     fun = "brasilApi.cptec"
 
@@ -235,7 +235,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "Like `cnpj/2`, raising on error."
-  @spec cnpj!(String.t(), [option()]) :: cnpj_info()
+  @spec cnpj!(String.t(), [option()] | nil) :: cnpj_info()
   def cnpj!(value, opts \\ []) do
     value
     |> cnpj(opts)
@@ -243,7 +243,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "Like `banks/1`, raising on error."
-  @spec banks!([option()]) :: [bank()]
+  @spec banks!([option()] | nil) :: [bank()]
   def banks!(opts \\ []) do
     opts
     |> banks()
@@ -251,7 +251,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "Like `ddd/2`, raising on error."
-  @spec ddd!(String.t(), [option()]) :: ddd_info() | nil
+  @spec ddd!(String.t(), [option()] | nil) :: ddd_info() | nil
   def ddd!(value, opts \\ []) do
     value
     |> ddd(opts)
@@ -259,7 +259,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "Like `holidays/2`, raising on error."
-  @spec holidays!(integer(), [option()]) :: [holiday()]
+  @spec holidays!(integer(), [option()] | nil) :: [holiday()]
   def holidays!(year, opts \\ []) do
     year
     |> holidays(opts)
@@ -267,7 +267,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "Like `fipe/1`, raising on error."
-  @spec fipe!([option()]) :: [fipe_brand()]
+  @spec fipe!([option()] | nil) :: [fipe_brand()]
   def fipe!(opts \\ []) do
     opts
     |> fipe()
@@ -275,7 +275,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "Like `isbn/2`, raising on error."
-  @spec isbn!(String.t(), [option()]) :: isbn_book()
+  @spec isbn!(String.t(), [option()] | nil) :: isbn_book()
   def isbn!(value, opts \\ []) do
     value
     |> isbn(opts)
@@ -283,7 +283,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "Like `ncm/2`, raising on error."
-  @spec ncm!(String.t(), [option()]) :: ncm_code() | nil
+  @spec ncm!(String.t(), [option()] | nil) :: ncm_code() | nil
   def ncm!(value, opts \\ []) do
     value
     |> ncm(opts)
@@ -291,7 +291,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "Like `pix_participants/1`, raising on error."
-  @spec pix_participants!([option()]) :: [pix_participant()]
+  @spec pix_participants!([option()] | nil) :: [pix_participant()]
   def pix_participants!(opts \\ []) do
     opts
     |> pix_participants()
@@ -299,7 +299,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "Like `registro_br_availability/2`, raising on error."
-  @spec registro_br_availability!(String.t(), [option()]) :: domain_availability()
+  @spec registro_br_availability!(String.t(), [option()] | nil) :: domain_availability()
   def registro_br_availability!(domain, opts \\ []) do
     domain
     |> registro_br_availability(opts)
@@ -307,7 +307,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "Like `rates/1`, raising on error."
-  @spec rates!([option()]) :: [rate()]
+  @spec rates!([option()] | nil) :: [rate()]
   def rates!(opts \\ []) do
     opts
     |> rates()
@@ -315,7 +315,7 @@ defmodule BrasilInterface.BrasilApi do
   end
 
   @doc "Like `cptec/2`, raising on error."
-  @spec cptec!(integer(), [option()]) :: cptec_forecast() | nil
+  @spec cptec!(integer(), [option()] | nil) :: cptec_forecast() | nil
   def cptec!(city_id, opts \\ []) do
     city_id
     |> cptec(opts)

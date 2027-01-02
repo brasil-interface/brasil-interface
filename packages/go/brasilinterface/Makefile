@@ -60,6 +60,12 @@ conformance: ## Shared runner (every case), then fresh-oracle fuzz
 	cd $(ROOT) && python3 -E -s -m tools.conformance.run $(CURDIR)
 	cd $(ROOT) && python3 -E -s -m tools.conformance.fuzz $(CURDIR) --n 10000
 
+oldest: export GOTOOLCHAIN := local
+oldest: ## Unit tests and shared cases of both modules on Go 1.24, the oldest they promise: nix develop .#go-oldest -c make -C packages/go/brasilinterface oldest
+	go version | grep -F ' go1.24.'
+	go test -count=1 ./...
+	cd ../brasilinterface-apis && go test -count=1 ./...
+
 apis: ## The apis module's own ci (packages/go/brasilinterface-apis)
 	$(MAKE) -C ../brasilinterface-apis ci
 
@@ -68,4 +74,4 @@ pack: ## The module as git archives it, without the eval runners; fail if a tabl
 
 ci: fmt lint test conformance apis pack ## Everything CI runs for this unit
 
-.PHONY: help generate fmt lint test mutation conformance apis pack ci
+.PHONY: help oldest generate fmt lint test mutation conformance apis pack ci

@@ -2,10 +2,11 @@
   description = "brasil-interface: Brazilian data in 10 languages, one spec";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-  # The last nixpkgs release with Ruby 3.2, the oldest Ruby the gems promise.
-  inputs.nixpkgs-ruby32.url = "github:NixOS/nixpkgs/nixos-25.05";
+  # Two old releases, for the oldest versions the packages promise (the *-oldest shells).
+  inputs.nixpkgs-may2025.url = "github:NixOS/nixpkgs/nixos-25.05";
+  inputs.nixpkgs-nov2025.url = "github:NixOS/nixpkgs/nixos-25.11";
 
-  outputs = { self, nixpkgs, nixpkgs-ruby32 }:
+  outputs = { self, nixpkgs, nixpkgs-may2025, nixpkgs-nov2025 }:
     let
       systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
       forAll = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
@@ -38,6 +39,8 @@
 
       devShells = forAll (pkgs:
         let
+          may2025 = nixpkgs-may2025.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+          nov2025 = nixpkgs-nov2025.legacyPackages.${pkgs.stdenv.hostPlatform.system};
           # Every shell gets the repo tools: make, python (scripts/, tools/), gitleaks, actionlint.
           py = pkgs.python3.withPackages (ps: with ps; [ jsonschema pytest pytest-cov ]);
           base = with pkgs; [ gnumake py git gitleaks actionlint jq ];
@@ -69,14 +72,19 @@
             shellHook = "unset NIX_CFLAGS_LINK LD_LIBRARY_PATH";
           };
         in
-        (builtins.mapAttrs (_: mk) langs) // {
-          # Its compiler too: a gem built here must match the libc of this Ruby.
-          ruby32 =
-            let old = nixpkgs-ruby32.legacyPackages.${pkgs.stdenv.hostPlatform.system};
-            in old.mkShell {
-              packages = base ++ [ old.ruby_3_2 ];
-              shellHook = "unset NIX_CFLAGS_LINK LD_LIBRARY_PATH";
-            };
+        (builtins.mapAttrs (_: mk) langs) // builtins.mapAttrs (_: { from, extra }: from.mkShell {
+          packages = base ++ extra;
+          shellHook = "unset NIX_CFLAGS_LINK LD_LIBRARY_PATH";
+        }) {
+          # For `make oldest`. Each shell has the compiler of its own nixpkgs: a gem built here must match the libc of its Ruby.
+          ruby-oldest = { from = may2025; extra = [ may2025.ruby_3_2 ]; };
+          ts-oldest = { from = may2025; extra = [ may2025.nodejs_20 ]; };
+          python-oldest = { from = may2025; extra = [ pkgs.uv may2025.python312 pkgs.openssl ]; };
+          go-oldest = { from = may2025; extra = [ may2025.go_1_24 ]; };
+          rust-oldest = { from = nov2025; extra = [ nov2025.cargo nov2025.rustc ]; };
+          # The .NET 10 SDK builds the tests, which then run on .NET 8.
+          csharp-oldest = { from = pkgs; extra = with pkgs.dotnetCorePackages; [ (combinePackages [ sdk_10_0 runtime_8_0 ]) ]; };
+        } // {
           default = mk (pkgs.lib.concatLists (builtins.attrValues langs));
         });
     };

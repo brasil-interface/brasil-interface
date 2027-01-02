@@ -1,6 +1,7 @@
 <Project>
   <PropertyGroup>
-    <!-- Libraries set TargetFrameworks; test and eval projects run on net10.0 alone. -->
+    <!-- Libraries set TargetFrameworks; test and eval projects run on this one: net10.0, or net8.0 in `make oldest`. -->
+    <TestFramework Condition="'$(TestFramework)' == ''">net10.0</TestFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

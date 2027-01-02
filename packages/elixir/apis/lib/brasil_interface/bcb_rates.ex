@@ -26,7 +26,7 @@ defmodule BrasilInterface.BcbRates do
   @page_size 100
 
   @doc "Lists one page of up to 100 monthly home-loan average rates (`tipoModalidade = 'M'`)."
-  @spec list_home_loan_rates(term(), [BrasilInterface.Apis.option()]) ::
+  @spec list_home_loan_rates(term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, HomeLoanRatePage.t()} | {:error, Error.t()}
   def list_home_loan_rates(query, opts \\ []) do
     with {:ok, client} <- Http.client(@fn_home, @base_url, opts),
@@ -37,7 +37,8 @@ defmodule BrasilInterface.BcbRates do
   end
 
   @doc "Like `list_home_loan_rates/2`, raising on error."
-  @spec list_home_loan_rates!(term(), [BrasilInterface.Apis.option()]) :: HomeLoanRatePage.t()
+  @spec list_home_loan_rates!(term(), [BrasilInterface.Apis.option()] | nil) ::
+          HomeLoanRatePage.t()
   def list_home_loan_rates!(query, opts \\ []) do
     query
     |> list_home_loan_rates(opts)
@@ -45,7 +46,7 @@ defmodule BrasilInterface.BcbRates do
   end
 
   @doc "Lists one page of up to 100 daily average interest rates (`tipoModalidade = 'D'`)."
-  @spec list_daily_rates(term(), [BrasilInterface.Apis.option()]) ::
+  @spec list_daily_rates(term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, DailyRatePage.t()} | {:error, Error.t()}
   def list_daily_rates(query, opts \\ []) do
     with {:ok, client} <- Http.client(@fn_daily, @base_url, opts),
@@ -57,7 +58,7 @@ defmodule BrasilInterface.BcbRates do
   end
 
   @doc "Like `list_daily_rates/2`, raising on error."
-  @spec list_daily_rates!(term(), [BrasilInterface.Apis.option()]) :: DailyRatePage.t()
+  @spec list_daily_rates!(term(), [BrasilInterface.Apis.option()] | nil) :: DailyRatePage.t()
   def list_daily_rates!(query, opts \\ []) do
     query
     |> list_daily_rates(opts)
@@ -65,7 +66,7 @@ defmodule BrasilInterface.BcbRates do
   end
 
   @doc "Lists available daily periods from `ConsultaDatas` (newest first)."
-  @spec list_daily_periods([BrasilInterface.Apis.option()]) ::
+  @spec list_daily_periods([BrasilInterface.Apis.option()] | nil) ::
           {:ok, [DailyPeriod.t()]} | {:error, Error.t()}
   def list_daily_periods(opts \\ []) do
     path =
@@ -78,7 +79,7 @@ defmodule BrasilInterface.BcbRates do
   end
 
   @doc "Like `list_daily_periods/1`, raising on error."
-  @spec list_daily_periods!([BrasilInterface.Apis.option()]) :: [DailyPeriod.t()]
+  @spec list_daily_periods!([BrasilInterface.Apis.option()] | nil) :: [DailyPeriod.t()]
   def list_daily_periods!(opts \\ []) do
     opts
     |> list_daily_periods()
