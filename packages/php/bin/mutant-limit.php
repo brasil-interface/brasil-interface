@@ -17,7 +17,7 @@ register_shutdown_function(static function (): void {
     $error = error_get_last();
     if ($error !== null && $error['type'] === E_ERROR
         && preg_match('/^(Allowed memory size|Maximum execution time) of /', $error['message']) === 1) {
-        fwrite(STDOUT, "\n[mutant-limit] {$error['message']}\n"); // bin/limit_kills.py counts these kills
+        fwrite(STDOUT, "\n[mutant-limit] {$error['message']}\n"); // bin/limit_kills.py counts the time ones
         exit(1);
     }
 });
