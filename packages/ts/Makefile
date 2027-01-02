@@ -38,8 +38,20 @@ conformance: build ## Shared runner (every case), then fresh-oracle fuzz
 	cd $(ROOT) && python3 -E -s -m tools.conformance.run $(CURDIR)/apis
 	cd $(ROOT) && python3 -E -s -m tools.conformance.fuzz $(CURDIR) --n 10000
 
-mutation: install ## Stryker over src/ (nightly); writes mutation.json {"killed", "total"} for the ratchet
-	$(BIN)/stryker run
+# SHARD=k/3 (the workflow runs one job per part): mutate a third of the files `mutate` in stryker.config.json names. Files go
+# largest first, each to the next part in turn, so every job computes the same split and each file is in one part.
+ifneq ($(SHARD),)
+ifeq ($(filter 0/3 1/3 2/3,$(SHARD)),)
+$(error SHARD must be 0/3 to 2/3, not "$(SHARD)")
+endif
+endif
+comma := ,
+empty :=
+MUTATE = $(if $(SHARD),$(shell find src apis/src \( -path src/generated -o -path apis/src/generated \) -prune -o -name '*.ts' ! -path src/eval.ts ! -path apis/src/eval.ts -printf '%s %p\n' \
+	| LC_ALL=C sort -k1,1nr -k2 | awk '(NR - 1) % 3 == $(firstword $(subst /, ,$(SHARD))) {print $$2}'))
+
+mutation: install ## Stryker over src/ (nightly); writes mutation.json {"killed", "total"} (of SHARD) for the ratchet
+	$(BIN)/stryker run $(if $(MUTATE),--mutate $(subst $(empty) $(empty),$(comma),$(MUTATE)))
 	jq '[.files[].mutants[] | select(.status != "Ignored" and .status != "CompileError")] | {killed: map(select(.status == "Killed" or .status == "Timeout")) | length, total: length}' reports/mutation/mutation.json > mutation.json
 
 oldest: ## Unit tests and shared cases on Node 20, the oldest the packages promise, after install and build: nix develop .#ts-oldest -c make -C packages/ts oldest
