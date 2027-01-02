@@ -38,7 +38,7 @@ oldest: export BUNDLE_PATH := $(CURDIR)/vendor/bundle
 oldest: export BUNDLE_FROZEN := true
 oldest: export BUNDLE_WITHOUT := checks
 oldest: export BUNDLE_FORCE_RUBY_PLATFORM := true
-oldest: ## Unit tests and shared cases of both gems on Ruby 3.2, the oldest the gemspecs promise: nix develop .#ruby32 -c make -C packages/ruby oldest
+oldest: ## Unit tests and shared cases of both gems on Ruby 3.2, the oldest the gemspecs promise: nix develop .#ruby-oldest -c make -C packages/ruby oldest
 	ruby -e 'abort "this is Ruby #{RUBY_VERSION}, not 3.2" unless RUBY_VERSION.start_with?("3.2.")'
 	bundle install
 	bundle exec rake test
