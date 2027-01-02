@@ -123,6 +123,9 @@ jobs:
         env:
           UNIT: ${{ matrix.unit }}
         run: nix develop ".#$UNIT" -c make ci UNIT="$UNIT"
+      - name: Both gems on the oldest Ruby they promise
+        if: matrix.unit == 'ruby'
+        run: nix develop .#ruby32 -c make -C packages/ruby oldest
       # The sql unit has no eval program for the oracle: its test runs the shared cases inside PostgreSQL.
       - name: Lean oracle cache
         if: startsWith(matrix.dir, 'packages/') && matrix.unit != 'sql'

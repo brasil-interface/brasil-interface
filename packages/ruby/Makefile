@@ -32,9 +32,22 @@ conformance: ## Shared runner (core and apis cases), then fresh-oracle fuzz
 	cd $(ROOT) && python3 -E -s -m tools.conformance.run $(CURDIR)/apis
 	cd $(ROOT) && python3 -E -s -m tools.conformance.fuzz $(CURDIR) --n 10000
 
+# Its own Bundler settings: the lint tools and SimpleCov stay out, and prism is built here because its binary gem needs Ruby 3.3.
+oldest: export BUNDLE_APP_CONFIG := $(CURDIR)/vendor/oldest
+oldest: export BUNDLE_PATH := $(CURDIR)/vendor/bundle
+oldest: export BUNDLE_FROZEN := true
+oldest: export BUNDLE_WITHOUT := checks
+oldest: export BUNDLE_FORCE_RUBY_PLATFORM := true
+oldest: ## Unit tests and shared cases of both gems on Ruby 3.2, the oldest the gemspecs promise: nix develop .#ruby32 -c make -C packages/ruby oldest
+	ruby -e 'abort "this is Ruby #{RUBY_VERSION}, not 3.2" unless RUBY_VERSION.start_with?("3.2.")'
+	bundle install
+	bundle exec rake test
+	cd $(ROOT) && python3 -E -s -m tools.conformance.run $(CURDIR)
+	cd $(ROOT) && python3 -E -s -m tools.conformance.run $(CURDIR)/apis
+
 pack: ## Build both gems; fail if a runner or test module would ship (scripts/pack_check.py)
 	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; gem build brasil_interface.gemspec --output "$$tmp/core.gem" && (cd apis && gem build brasil_interface-apis.gemspec --output "$$tmp/apis.gem") && python3 -I $(ROOT)/scripts/pack_check.py "$$tmp"/*.gem
 
 ci: install fmt lint test conformance pack ## Everything CI runs for this unit
 
-.PHONY: help pack install fmt lint test conformance ci
+.PHONY: help pack install fmt lint test conformance oldest ci

@@ -2,8 +2,10 @@
   description = "brasil-interface: Brazilian data in 10 languages, one spec";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  # The last nixpkgs release with Ruby 3.2, the oldest Ruby the gems promise.
+  inputs.nixpkgs-ruby32.url = "github:NixOS/nixpkgs/nixos-25.05";
 
-  outputs = { self, nixpkgs }:
+  outputs = { self, nixpkgs, nixpkgs-ruby32 }:
     let
       systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
       forAll = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
@@ -68,6 +70,13 @@
           };
         in
         (builtins.mapAttrs (_: mk) langs) // {
+          # Its compiler too: a gem built here must match the libc of this Ruby.
+          ruby32 =
+            let old = nixpkgs-ruby32.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+            in old.mkShell {
+              packages = base ++ [ old.ruby_3_2 ];
+              shellHook = "unset NIX_CFLAGS_LINK LD_LIBRARY_PATH";
+            };
           default = mk (pkgs.lib.concatLists (builtins.attrValues langs));
         });
     };

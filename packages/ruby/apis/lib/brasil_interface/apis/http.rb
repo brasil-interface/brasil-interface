@@ -51,7 +51,7 @@ module BrasilInterface
         raise ApiError.bad_argument(fn, "userAgent", "C-NET-2", "userAgent must be printable ASCII") unless AGENT.match?(text(agent).to_s)
 
         Client.new(fn:, base_url: url.delete_suffix("/"), timeout: [seconds, LONGEST_TIMEOUT].min, user_agent: agent,
-          number_key: Random.urandom(16).bytes.map { format("%02x", it) }.join)
+          number_key: Random.urandom(16).bytes.map { |byte| format("%02x", byte) }.join)
       end
 
       # The text of an option, or `default` when it is not given. Any other type is invalid_argument (C-OPT-2).
@@ -78,8 +78,8 @@ module BrasilInterface
       # `url` as URI.parse reads it: the refused characters are percent-encoded, and the brackets of an IPv6 host stay.
       def encoded(url)
         host = url[%r{\A[^/]*//[^/]*}].to_s
-        rest = url.delete_prefix(host).gsub(REFUSED) { percent(it) }.gsub(BRACKETS) { percent(it) }
-        host.gsub(REFUSED) { percent(it) } + rest
+        rest = url.delete_prefix(host).gsub(REFUSED) { |char| percent(char) }.gsub(BRACKETS) { |char| percent(char) }
+        host.gsub(REFUSED) { |char| percent(char) } + rest
       end
 
       def percent(char)
