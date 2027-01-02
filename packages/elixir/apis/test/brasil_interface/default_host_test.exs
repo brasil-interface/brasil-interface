@@ -6,6 +6,7 @@ defmodule BrasilInterface.Apis.DefaultHostTest do
   use ExUnit.Case, async: false
 
   alias BrasilInterface.Apis.Error
+  alias BrasilInterface.Apis.Registry
   alias BrasilInterface.BcbFocus
   alias BrasilInterface.BcbPtax
   alias BrasilInterface.BcbRates
@@ -123,6 +124,39 @@ defmodule BrasilInterface.Apis.DefaultHostTest do
 
     assert MapSet.new(hosts) ==
              MapSet.new(["dados-abertos.apps.tcu.gov.br", "certidoes.apps.tcu.gov.br"])
+  end
+
+  # C-OPT-2: with nil, each call passes the option checks and asks for its host, as with no options.
+  test "nil options count as none in every network function" do
+    calls =
+      for {id, args} <- requests() do
+        {:ok, {call, _arity, _spec}} = Registry.fetch(id)
+        fn -> {id, call.(args, nil)} end
+      end
+
+    {results, hosts} = asked(calls, 64)
+    assert results != []
+    assert Enum.reject(results, &match?({_id, {:error, %Error{kind: :network}}}, &1)) == []
+    assert "servicodados.ibge.gov.br" in hosts
+
+    {[result], _hosts} = asked([fn -> bang(fn -> Ibge.list_states!(nil) end) end], 1)
+    assert {:error, %Error{kind: :network}} = result
+  end
+
+  # Each network function of the contracts, with the arguments of its first case that gives a value.
+  defp requests do
+    root = Path.expand("../../../../..", __DIR__)
+
+    for file <- Path.wildcard(Path.join(root, "spec/domains/*/contract.json")),
+        contract = JSON.decode!(File.read!(file)),
+        {name, %{"kind" => "network"}} <- contract["functions"] do
+      id = contract["domain"] <> "." <> name
+
+      %{"args" => args} =
+        Enum.find(contract["cases"], &(&1["fn"] == id and Map.has_key?(&1["expect"], "returns")))
+
+      {id, args}
+    end
   end
 
   # A raising twin gives its error as a value, so the calls can run side by side.
