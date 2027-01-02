@@ -88,6 +88,13 @@ fn a_missing_integer_does_not_hide_the_error_of_an_earlier_field() {
             "year",
             "siconfi.R4",
         ),
+        // The library checks the distance before the axles (freight.R2, freight.R4).
+        (
+            "freight.calculate",
+            json!({ "date": "2026-12-01", "table": "A", "cargo": "granel_solido", "distanceKm": "0" }),
+            "distanceKm",
+            "freight.R2",
+        ),
     ] {
         let want = Some((field.to_owned(), rule));
         assert_eq!(

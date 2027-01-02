@@ -205,7 +205,8 @@ fn send(request: &Request, params: &[(&str, Kind)], unsent: &[&str]) -> Result<V
                 let given = fields.get(name);
                 let integer = message.ends_with(NOT_AN_INTEGER);
                 if unsent.contains(&name.as_str()) {
-                    // It went as the empty text, and this error says that it is an integer.
+                    // It went as the empty text, and this error says that it is an integer. Any other value
+                    // ends the call, or a bad integer in a record of a list would go again for ever.
                     integer && given.is_some_and(|value| value == "")
                 } else {
                     integer || !given.is_some_and(Value::is_string)
