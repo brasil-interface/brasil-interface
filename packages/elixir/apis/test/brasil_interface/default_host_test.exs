@@ -146,7 +146,8 @@ defmodule BrasilInterface.Apis.DefaultHostTest do
     contracts = Path.expand("../../../../../spec/domains/*/contract.json", __DIR__)
 
     for file <- Path.wildcard(contracts),
-        contract = file |> File.read!() |> JSON.decode!(),
+        json = File.read!(file),
+        contract = JSON.decode!(json),
         {name, %{"kind" => "network"}} <- contract["functions"] do
       id = contract["domain"] <> "." <> name
 
