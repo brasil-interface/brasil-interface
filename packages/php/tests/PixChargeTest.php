@@ -116,6 +116,7 @@ final class PixChargeTest extends TestCase
     {
         foreach ([\PHP_INT_MAX, 1_000_000_000_000_000] as $days) {
             $this->assertRaises(ErrorKind::OutOfRange, 'pixCharge.R19', fn() => PixCharge::getLastPaymentDate('2026-03-02', $days, []));
+            $this->assertRaises(ErrorKind::OutOfRange, 'pixCharge.R19', fn() => PixCharge::getLastPaymentDate('1900-01-02', $days, []));
         }
     }
 
