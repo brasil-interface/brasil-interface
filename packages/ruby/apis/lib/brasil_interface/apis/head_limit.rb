@@ -2,28 +2,31 @@
 
 module BrasilInterface
   module Apis
-    # Limits the headers of a reply, which Net::HTTP does not: a socket with this module counts the bytes read
-    # until `head_left` is nil. Net::HTTP closes the connection on the error.
+    # Limits the lines of a reply that are not its body, which Net::HTTP does not: the headers, and the chunk-size and
+    # trailer lines of a chunked body. A socket with this module reads MAX_HEAD bytes, and as many again after each
+    # `refill`. Net::HTTP closes the connection on the error.
     module HeadLimit
-      MAX_HEAD = 262_144 # bytes of the status line, all headers and any interim replies of one reply
+      # Bytes of the status line, all headers and any interim replies of one reply, or between two pieces of its body.
+      MAX_HEAD = 262_144
 
       # The socket of a started Net::HTTP, now with the limit, or nil when it has none: a test stub may not connect.
       def self.on(http)
         socket = http.instance_variable_get(:@socket)
         return nil if socket.nil?
 
-        socket.io.extend(self).tap { |io| io.head_left = MAX_HEAD }
+        socket.io.extend(self).tap(&:refill)
       end
 
-      attr_writer :head_left
+      def refill
+        @left = MAX_HEAD
+      end
 
       def read_nonblock(size, *, **)
-        left = @head_left
-        return super if left.nil?
-        raise IOError, "the reply headers are over 256 KiB" if left.zero?
+        left = @left
+        raise IOError, "the lines around the body are over 256 KiB" if left.zero?
 
         read = super([size, left].min, *, **)
-        @head_left = left - read.bytesize if read.is_a?(String)
+        @left = left - read.bytesize if read.is_a?(String)
         read
       end
     end
