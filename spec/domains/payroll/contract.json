@@ -196,7 +196,10 @@
         {
           "name": "fields",
           "type": "record<IrpfInput>",
-          "rule": "payroll.R1"
+          "rule": "payroll.R1",
+          "fieldRules": {
+            "dependents": "payroll.R5"
+          }
         }
       ],
       "returns": {
@@ -248,7 +251,10 @@
         {
           "name": "fields",
           "type": "record<SalaryInput>",
-          "rule": "payroll.R1"
+          "rule": "payroll.R1",
+          "fieldRules": {
+            "dependents": "payroll.R5"
+          }
         }
       ],
       "returns": {
@@ -1556,6 +1562,56 @@
       "source": {
         "kind": "derived",
         "rule": "payroll.R7"
+      }
+    },
+    {
+      "id": "payroll.calculateIrpf.0026",
+      "fn": "payroll.calculateIrpf",
+      "args": [
+        {
+          "grossSalary": "6000.00",
+          "month": "2026-06",
+          "dependents": 1.5
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "payroll.R5",
+          "field": "dependents"
+        }
+      },
+      "rules": [
+        "payroll.R5"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "payroll.R5"
+      }
+    },
+    {
+      "id": "payroll.calculateSalary.0010",
+      "fn": "payroll.calculateSalary",
+      "args": [
+        {
+          "grossSalary": "6000.00",
+          "month": "2026-06",
+          "dependents": 1.5
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "invalid_argument",
+          "rule": "payroll.R5",
+          "field": "dependents"
+        }
+      },
+      "rules": [
+        "payroll.R5"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "payroll.R5"
       }
     }
   ]

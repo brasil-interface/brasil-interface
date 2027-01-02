@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"cmp"
 	"errors"
 	"maps"
 	"math"
@@ -19,6 +20,8 @@ type recordArg[T any] struct {
 	ints []string
 	// rule is the rule a record that is not an object breaks, and a field that is missing or wrong type.
 	rule string
+	// fieldRules are the rules of the fields that have their own.
+	fieldRules map[string]string
 	// read builds the record from the text of each field, nil when it is not given.
 	read func(text []*string) T
 	// readWithInts builds the record when it also has optional integer fields.
@@ -76,7 +79,8 @@ func (r recordArg[T]) fault(in T, first int) error {
 	if errors.As(r.check(in), &lib) && slices.Index(r.fields, lib.Field) < first {
 		return lib
 	}
-	return invalidArgError{field: r.fields[first], rule: r.rule, message: "bad " + r.fields[first]}
+	field := r.fields[first]
+	return invalidArgError{field: field, rule: cmp.Or(r.fieldRules[field], r.rule), message: "bad " + field}
 }
 
 // values is the text and optional integer value of each field, and the index of the first field that

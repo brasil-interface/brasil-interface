@@ -35,8 +35,8 @@ internal static class PayrollRegistry
         new Dictionary<string, Func<JsonElement, object?>>
         {
             ["payroll.calculateInss"] = r => Payroll.CalculateInss(Args.Record<InssInput>(r, 0, "payroll.R1")),
-            ["payroll.calculateIrpf"] = r => Payroll.CalculateIrpf(Args.Record<IrpfInput>(r, 0, "payroll.R1")),
+            ["payroll.calculateIrpf"] = r => Payroll.CalculateIrpf(Args.Record<IrpfInput>(r, 0, "payroll.R1", ("dependents", "payroll.R5"))),
             ["payroll.calculateFgts"] = r => Payroll.CalculateFgts(Args.Record<FgtsInput>(r, 0, "payroll.R1")),
-            ["payroll.calculateSalary"] = r => Payroll.CalculateSalary(Args.Record<SalaryInput>(r, 0, "payroll.R1")),
+            ["payroll.calculateSalary"] = r => Payroll.CalculateSalary(Args.Record<SalaryInput>(r, 0, "payroll.R1", ("dependents", "payroll.R5"))),
         };
 }

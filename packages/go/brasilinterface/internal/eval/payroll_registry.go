@@ -27,10 +27,11 @@ var inssInputArg = recordArg[payroll.InssInput]{
 
 // irpfInputArg reads the record argument of payroll.calculateIrpf.
 var irpfInputArg = recordArg[payroll.IrpfInput]{
-	fields:   []string{"grossSalary", "month", "inss", "dependents", "alimony", "otherDeductions"},
-	optional: []string{"inss", "dependents", "alimony", "otherDeductions"},
-	ints:     []string{"dependents"},
-	rule:     "payroll.R1",
+	fields:     []string{"grossSalary", "month", "inss", "dependents", "alimony", "otherDeductions"},
+	optional:   []string{"inss", "dependents", "alimony", "otherDeductions"},
+	ints:       []string{"dependents"},
+	rule:       "payroll.R1",
+	fieldRules: map[string]string{"dependents": "payroll.R5"},
 	readWithInts: func(t []*string, n []*int64) payroll.IrpfInput {
 		return payroll.IrpfInput{
 			GrossSalary:     orEmpty(t[0]),
@@ -66,10 +67,11 @@ var fgtsInputArg = recordArg[payroll.FgtsInput]{
 
 // salaryInputArg reads the record argument of payroll.calculateSalary.
 var salaryInputArg = recordArg[payroll.SalaryInput]{
-	fields:   []string{"grossSalary", "month", "dependents", "alimony", "otherDeductions", "fgtsCategory"},
-	optional: []string{"dependents", "alimony", "otherDeductions", "fgtsCategory"},
-	ints:     []string{"dependents"},
-	rule:     "payroll.R1",
+	fields:     []string{"grossSalary", "month", "dependents", "alimony", "otherDeductions", "fgtsCategory"},
+	optional:   []string{"dependents", "alimony", "otherDeductions", "fgtsCategory"},
+	ints:       []string{"dependents"},
+	rule:       "payroll.R1",
+	fieldRules: map[string]string{"dependents": "payroll.R5"},
 	readWithInts: func(t []*string, n []*int64) payroll.SalaryInput {
 		return payroll.SalaryInput{
 			GrossSalary:     orEmpty(t[0]),

@@ -249,6 +249,8 @@ def record_arg(d: model.Domain, f: model.Function, record: str) -> list[str]:
     rows += [f"optional: []string{go_value(optional)},"] if optional else []
     rows += [f"ints: []string{go_value(ints)},"] if ints else []
     rows += [f'rule: "{model.record_rule(d, record)}",']
+    own = model.record_param(d, record).get("fieldRules", {})
+    rows += [f"fieldRules: map[string]string{{{', '.join(f'{go_value(k)}: {go_value(r)}' for k, r in own.items())}}},"] if own else []
     read_head = f"readWithInts: func(t []*string, n []*int64) {go} {{" if ints else f"read: func(t []*string) {go} {{"
     return [
         f"// {record_var(record)} reads the record argument of {f.id}.",

@@ -252,6 +252,14 @@ def test_record_arg_builds_the_record_names_its_rule_and_checks_it_with_the_func
     ]
 
 
+def test_record_arg_names_the_rule_of_a_field_that_has_its_own() -> None:
+    param = {"name": "fields", "type": "record<DemoInput>", "rule": "demo.R1", "fieldRules": {"count": "demo.R2"}}
+    f = fn(kind="build", params=[param], errors=["demo.E1"])
+    d = make_domain([f])
+    d.types["DemoInput"] = {"uf": "string", "count": "optional<int>"}
+    assert 'fieldRules: map[string]string{"count": "demo.R2"},' in go.record_arg(d, f, "DemoInput")
+
+
 def test_a_record_over_80_bytes_is_taken_by_pointer() -> None:
     f = fn(
         kind="build", params=[{"name": "fields", "type": "record<DemoInput>", "rule": "demo.R1"}], errors=["demo.E1"]

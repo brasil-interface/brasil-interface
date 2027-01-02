@@ -76,7 +76,7 @@ final class GeneratedPayroll {
         Adapter.field(json, fn, "grossSalary", "payroll.R1"),
         Adapter.field(json, fn, "month", "payroll.R1"),
         Adapter.string(json, fn, "inss", "payroll.R1"),
-        Adapter.optionalLong(json, fn, "dependents", "payroll.R1"),
+        Adapter.optionalLong(json, fn, "dependents", "payroll.R5"),
         Adapter.string(json, fn, "alimony", "payroll.R1"),
         Adapter.string(json, fn, "otherDeductions", "payroll.R1"));
   }
@@ -93,7 +93,7 @@ final class GeneratedPayroll {
     return new Payroll.SalaryInput(
         Adapter.field(json, fn, "grossSalary", "payroll.R1"),
         Adapter.field(json, fn, "month", "payroll.R1"),
-        Adapter.optionalLong(json, fn, "dependents", "payroll.R1"),
+        Adapter.optionalLong(json, fn, "dependents", "payroll.R5"),
         Adapter.string(json, fn, "alimony", "payroll.R1"),
         Adapter.string(json, fn, "otherDeductions", "payroll.R1"),
         Adapter.string(json, fn, "fgtsCategory", "payroll.R1"));

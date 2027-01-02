@@ -84,7 +84,7 @@ payroll.IrpfInput _irpfInput(Object? value, String fn) {
     grossSalary: readField(r, 'grossSalary', fn, 'payroll.R1'),
     month: readField(r, 'month', fn, 'payroll.R1'),
     inss: readField(r, 'inss', fn, 'payroll.R1'),
-    dependents: readField(r, 'dependents', fn, 'payroll.R1'),
+    dependents: readField(r, 'dependents', fn, 'payroll.R5'),
     alimony: readField(r, 'alimony', fn, 'payroll.R1'),
     otherDeductions: readField(r, 'otherDeductions', fn, 'payroll.R1'),
   );
@@ -122,7 +122,7 @@ payroll.SalaryInput _salaryInput(Object? value, String fn) {
   return payroll.SalaryInput(
     grossSalary: readField(r, 'grossSalary', fn, 'payroll.R1'),
     month: readField(r, 'month', fn, 'payroll.R1'),
-    dependents: readField(r, 'dependents', fn, 'payroll.R1'),
+    dependents: readField(r, 'dependents', fn, 'payroll.R5'),
     alimony: readField(r, 'alimony', fn, 'payroll.R1'),
     otherDeductions: readField(r, 'otherDeductions', fn, 'payroll.R1'),
     fgtsCategory: readField(r, 'fgtsCategory', fn, 'payroll.R1'),

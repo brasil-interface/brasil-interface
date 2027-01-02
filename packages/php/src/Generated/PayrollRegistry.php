@@ -77,7 +77,7 @@ final class PayrollRegistry
             grossSalary: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'grossSalary', 'payroll.R1'),
             month: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'month', 'payroll.R1'),
             inss: \BrasilInterface\Generated\Readers::optionalField($fn, $given, 'inss', 'payroll.R1'),
-            dependents: \BrasilInterface\Generated\Readers::optionalIntField($fn, $given, 'dependents', 'payroll.R1'),
+            dependents: \BrasilInterface\Generated\Readers::optionalIntField($fn, $given, 'dependents', 'payroll.R5'),
             alimony: \BrasilInterface\Generated\Readers::optionalField($fn, $given, 'alimony', 'payroll.R1'),
             otherDeductions: \BrasilInterface\Generated\Readers::optionalField($fn, $given, 'otherDeductions', 'payroll.R1'),
         );
@@ -116,7 +116,7 @@ final class PayrollRegistry
         return new \BrasilInterface\SalaryInput(
             grossSalary: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'grossSalary', 'payroll.R1'),
             month: \BrasilInterface\Generated\Readers::requiredField($fn, $given, 'month', 'payroll.R1'),
-            dependents: \BrasilInterface\Generated\Readers::optionalIntField($fn, $given, 'dependents', 'payroll.R1'),
+            dependents: \BrasilInterface\Generated\Readers::optionalIntField($fn, $given, 'dependents', 'payroll.R5'),
             alimony: \BrasilInterface\Generated\Readers::optionalField($fn, $given, 'alimony', 'payroll.R1'),
             otherDeductions: \BrasilInterface\Generated\Readers::optionalField($fn, $given, 'otherDeductions', 'payroll.R1'),
             fgtsCategory: \BrasilInterface\Generated\Readers::optionalField($fn, $given, 'fgtsCategory', 'payroll.R1'),

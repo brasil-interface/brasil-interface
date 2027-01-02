@@ -187,7 +187,7 @@ fn payroll_irpf_input(fields: &Fields) -> Result<payroll::IrpfInput, Failure> {
         gross_salary: fields.required("grossSalary")?,
         month: fields.required("month")?,
         inss: fields.optional("inss")?,
-        dependents: fields.optional_int("dependents")?,
+        dependents: fields.ruled("payroll.R5").optional_int("dependents")?,
         alimony: fields.optional("alimony")?,
         other_deductions: fields.optional("otherDeductions")?,
     })
@@ -213,7 +213,7 @@ fn payroll_salary_input(fields: &Fields) -> Result<payroll::SalaryInput, Failure
     Ok(payroll::SalaryInput {
         gross_salary: fields.required("grossSalary")?,
         month: fields.required("month")?,
-        dependents: fields.optional_int("dependents")?,
+        dependents: fields.ruled("payroll.R5").optional_int("dependents")?,
         alimony: fields.optional("alimony")?,
         other_deductions: fields.optional("otherDeductions")?,
         fgts_category: fields.optional("fgtsCategory")?,

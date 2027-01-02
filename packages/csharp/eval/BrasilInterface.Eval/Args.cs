@@ -76,11 +76,11 @@ internal static class Args
 
     /// <summary>
     /// A record argument, by its spec field names. A key the record does not have is invalid_argument (C-OPT-1). A field that
-    /// is missing is null, so the library refuses it when it is required. A field that is not text breaks `rule`, but the
+    /// is missing is null, so the library refuses it when it is required. A field that is not text breaks `rule`, or its own of `fieldRules`, but the
     /// library's own errors of the fields before it come first (DEC-366): the call throws an <see cref="InvalidCastException"/>
     /// with that error in Data, and <see cref="Program"/> retries the call with the field blank, as it does for an argument.
     /// </summary>
-    internal static T? Record<T>(JsonElement request, int index, string rule)
+    internal static T? Record<T>(JsonElement request, int index, string rule, params (string Field, string Rule)[] fieldRules)
         where T : class
     {
         JsonElement value = request.GetProperty("args")[index];
@@ -124,7 +124,8 @@ internal static class Args
         if (notText.Count > 0)
         {
             int first = notText.Min(name => Array.IndexOf(declared, name));
-            BrasilInterfaceException error = BadField(request, declared[first], rule, "is not text");
+            string? own = Array.Find(fieldRules, x => x.Field == declared[first]).Rule;
+            BrasilInterfaceException error = BadField(request, declared[first], own ?? rule, "is not text");
             throw new InvalidCastException(error.Message)
             {
                 Data =
