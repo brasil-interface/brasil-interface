@@ -4,7 +4,8 @@ require "test_helper"
 require "brasil_interface/apis"
 require "socket"
 
-# The size limit of a reply's header block, against a local socket that sends raw replies.
+# The size limit of a reply's headers, and of the chunk-size and trailer lines of its body, against a local socket that
+# sends raw replies.
 class ApisHeadLimitTest < Minitest::Test
   Http = BrasilInterface::Apis::Http
   LIMIT = 262_144 # 256 KiB: the status line, all headers and the interim replies
