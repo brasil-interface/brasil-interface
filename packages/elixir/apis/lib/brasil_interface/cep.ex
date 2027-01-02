@@ -93,7 +93,7 @@ defmodule BrasilInterface.Cep do
   end
 
   # The provider and the options left for the client. A keyword list is split here; any other value is
-  # left for the client, which refuses it as invalid_argument (C-OPT-1).
+  # left for the client, which reads nil as none and refuses the rest (C-OPT-1, C-OPT-2).
   defp provider_of(fun, opts) do
     if Keyword.keyword?(opts) do
       case Keyword.pop(opts, :provider) do
