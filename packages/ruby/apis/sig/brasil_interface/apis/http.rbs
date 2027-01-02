@@ -62,7 +62,7 @@ module BrasilInterface
       def self?.mismatch: (String fn) -> ApiError
       def self?.fetch: (Client client, String path, ?body: String?) -> Reply
       def self?.send_request: (Client client, String path, ?body: String?) -> Reply
-      def self?.reply_of: (String fn, untyped response) -> Reply
+      def self?.reply_of: (String fn, untyped response) { () -> void } -> Reply
       def self?.fetch_reply: (untyped http, untyped request, String fn) -> Reply
       def self?.retry_after: (untyped header, ?Time now) -> Integer?
       def self?.wait_of: (Integer seconds) -> Integer?

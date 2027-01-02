@@ -251,15 +251,17 @@ module BrasilInterface
       # Net::HTTP does not read on to the end of a body that is not read here (DEC-340).
       def fetch_reply(http, request, fn)
         socket = HeadLimit.on(http)
+        refill = -> { socket&.refill }
         catch(:reply) do
           http.request(request) do |response|
-            socket&.head_left = nil # the headers are read, and the body has its own limit
-            throw :reply, reply_of(fn, response)
+            refill.call
+            throw :reply, reply_of(fn, response, &refill)
           end
         end
       end
 
       # The reply of a response. Only a 2xx or 404 body is read, up to 32 MiB, and it must be UTF-8 (DEC-340, DEC-341).
+      # The block runs after each piece of the body.
       def reply_of(fn, response)
         status = response.code.to_i
         retry_after = response["retry-after"]
@@ -268,6 +270,7 @@ module BrasilInterface
         body = "".b
         response.read_body do |chunk|
           body << chunk
+          yield
           raise ApiError.new(:upstream, fn, "C-ERR-2", "#{fn}: the body is over 32 MiB") if body.bytesize > MAX_BODY
         end
         text = text(body) || raise(ApiError.new(:upstream, fn, "C-ERR-2", "#{fn}: the body is not UTF-8"))

@@ -7,11 +7,11 @@ module BrasilInterface
     module HeadLimit : _Socket
       MAX_HEAD: Integer
 
-      @head_left: Integer?
+      @left: Integer
 
       def self.on: (untyped http) -> untyped
 
-      attr_writer head_left: Integer?
+      def refill: () -> void
 
       def read_nonblock: (Integer size, *untyped, **untyped) -> untyped
     end

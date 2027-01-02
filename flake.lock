@@ -16,7 +16,7 @@
         "type": "github"
       }
     },
-    "nixpkgs-ruby32": {
+    "nixpkgs-may2025": {
       "locked": {
         "lastModified": 1767313136,
         "narHash": "sha256-16KkgfdYqjaeRGBaYsNrhPRRENs0qzkQVUooNHtoy2w=",
@@ -32,10 +32,27 @@
         "type": "github"
       }
     },
+    "nixpkgs-nov2025": {
+      "locked": {
+        "lastModified": 1782847189,
+        "narHash": "sha256-twXPFqFsrrY5r28Zh7Homgcp2gUMBgQ6WDS98Q/3xFI=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "b6018f87da91d19d0ab4cf979885689b469cdd41",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-25.11",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "nixpkgs": "nixpkgs",
-        "nixpkgs-ruby32": "nixpkgs-ruby32"
+        "nixpkgs-may2025": "nixpkgs-may2025",
+        "nixpkgs-nov2025": "nixpkgs-nov2025"
       }
     }
   },
