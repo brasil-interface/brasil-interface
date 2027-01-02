@@ -1,6 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { nfeCheck } from "../src/index.js";
 
+/** Every message starts with the function and says something. */
+const MESSAGE = /^nfeCheck\.\w+: ./u;
+
+const NFE = {
+  accessKey: "35260747300005000101550010000000011000000013",
+  issuerCnpj: "47300005000101",
+  recipientDocument: "",
+  productsTotalCents: 100,
+  discountCents: 0,
+  icmsDesonCents: 0,
+  additionsCents: 0,
+  invoiceTotalCents: 100,
+};
+
 describe("nfeCheck", () => {
   it("computes expectedTotal per MOC 7.0 W16-10", () => {
     expect(nfeCheck.expectedTotal(10_000, 500, 200, 1700)).toBe(11_000);
@@ -168,12 +182,38 @@ describe("nfeCheck", () => {
   });
 
   it.each([null, undefined, "nfe", []])("refuses %j as the record", (bad) => {
-    const error = { kind: "invalid_argument", field: "fields" };
+    const message: unknown = expect.stringMatching(MESSAGE);
+    const error = { kind: "invalid_argument", message, field: "fields" };
     expect(() => nfeCheck.check(bad as never)).toThrow(
       expect.objectContaining({ ...error, function: "nfeCheck.check", rule: "nfeCheck.R3" }),
     );
     expect(() => nfeCheck.checkItem(bad as never)).toThrow(
       expect.objectContaining({ ...error, function: "nfeCheck.checkItem", rule: "nfeCheck.R4" }),
     );
+  });
+
+  it.each([
+    ["a CPF", "172.868.097-25", []],
+    ["a CNPJ", "47.300.005/0001-01", []],
+    ["spaces only", "  ", []],
+    ["a CPF with a wrong digit", "172.868.097-26", ["invalid_recipient_document"]],
+  ])("reads %s as the recipient (nfeCheck.R3)", (_what, recipientDocument, issues) => {
+    expect(nfeCheck.check({ ...NFE, recipientDocument })).toEqual(issues);
+  });
+
+  it("takes only whole cents, from zero (nfeCheck.R1)", () => {
+    for (const bad of [0.5, -1, "1"] as number[]) {
+      expect(nfeCheck.check({ ...NFE, additionsCents: bad })).toEqual(["negative_amount"]);
+      expect(() => nfeCheck.expectedTotal(100, 0, 0, bad)).toThrow(
+        expect.objectContaining({ kind: "invalid_input", rule: "nfeCheck.R1" }),
+      );
+    }
+  });
+
+  it("rounds an item total down when the rest is under one half (nfeCheck.R4)", () => {
+    const item = { ncmCode: "01012100", cfopCode: "5102", taxSituation: "000", quantity: "1" };
+    const rounded = { ...item, unitPrice: "0.014" };
+    expect(nfeCheck.checkItem({ ...rounded, itemTotalCents: 0 })).toEqual([]);
+    expect(nfeCheck.checkItem({ ...rounded, itemTotalCents: 3 })).toEqual(["item_total_mismatch"]);
   });
 });

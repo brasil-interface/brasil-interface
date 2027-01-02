@@ -153,3 +153,10 @@ describe("the value of convertToWords (number.R1, R2, R10)", () => {
     expect(convertToWords(" 0 ")).toBe("zero");
   });
 });
+
+describe("the default options of convertToWords (number.R8, R9)", () => {
+  it("can be given by name", () => {
+    const options = { gender: "masculine", fourteen: "quatorze" } as const;
+    expect(convertToWords("214", options)).toBe("duzentos e quatorze");
+  });
+});

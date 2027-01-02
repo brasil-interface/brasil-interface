@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { ibsCbs } from "../src/index.js";
+import { thrown } from "./helpers.js";
+
+/** Every message starts with the function and says something. */
+const MESSAGE = /^ibsCbs\.calculate: ./u;
+const INPUT = { baseCents: 100, cbsRate: 9000, ibsUfRate: 1000, ibsMunRate: 0, reductionRate: 0 };
+/** One more than each rate can be. */
+const MAX_OF: Readonly<Record<string, number>> = {
+  cbsRate: 1_000_001,
+  ibsUfRate: 1_000_001,
+  ibsMunRate: 1_000_001,
+  reductionRate: 1_000_001,
+};
 
 describe("ibsCbs", () => {
   it("computes effectiveRate with HALF_EVEN rounding", () => {
@@ -64,5 +76,58 @@ describe("ibsCbs", () => {
     ]) {
       expect(() => ibsCbs.calculate(bad as ibsCbs.IbsCbsInput)).toThrow();
     }
+  });
+
+  it("leaves an odd amount alone when the rest is under one half (ibsCbs.R2)", () => {
+    expect(ibsCbs.effectiveRate(3, 600_000)).toBe(1);
+  });
+
+  it("takes each rate from 0 to 1000000 and a base from 0 (ibsCbs.R1)", () => {
+    const zero = { ibsUfRate: 0, ibsMunRate: 0, reductionRate: 0 };
+    expect(ibsCbs.calculate({ baseCents: 7, cbsRate: 1_000_000, ...zero }).cbsCents).toBe(7);
+    expect(ibsCbs.calculate({ baseCents: 0, cbsRate: 9000, ...zero }).totalCents).toBe(0);
+  });
+
+  it.each(["baseCents", "cbsRate", "ibsUfRate", "ibsMunRate", "reductionRate"])(
+    "refuses a %s that is not a whole number in its range (ibsCbs.R1)",
+    (name) => {
+      for (const value of [-1, 0.5, Number.NaN, "1", null, undefined, MAX_OF[name]]) {
+        expect(thrown(() => ibsCbs.calculate({ ...INPUT, [name]: value } as never))).toMatchObject({
+          kind: "invalid_input",
+          function: "ibsCbs.calculate",
+          rule: "ibsCbs.R1",
+        });
+      }
+    },
+  );
+
+  it("refuses either rate of effectiveRate out of its range (ibsCbs.R1)", () => {
+    for (const value of [-1, 0.5, 1_000_001, "1"] as number[]) {
+      for (const [nominal = 0, reduction = 0] of [
+        [value, 0],
+        [0, value],
+      ]) {
+        expect(thrown(() => ibsCbs.effectiveRate(nominal, reduction))).toMatchObject({
+          kind: "invalid_input",
+          function: "ibsCbs.effectiveRate",
+          rule: "ibsCbs.R1",
+        });
+      }
+    }
+  });
+
+  it.each([
+    [null, "fields", "ibsCbs.R1"],
+    [[], "fields", "ibsCbs.R1"],
+    ["bad", "fields", "ibsCbs.R1"],
+    [{ ...INPUT, rate: 1 }, "rate", "C-OPT-1"],
+  ])("names the field and the rule when the record is %j", (fields, field, rule) => {
+    expect(thrown(() => ibsCbs.calculate(fields as never))).toMatchObject({
+      kind: "invalid_argument",
+      function: "ibsCbs.calculate",
+      message: expect.stringMatching(MESSAGE),
+      rule,
+      field,
+    });
   });
 });

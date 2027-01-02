@@ -72,16 +72,19 @@ describe("bcbSgs reply that means no series (bcbSgs.R6, R7)", () => {
     }
   });
 
-  it("is not_found for a 404 whose erro is a list, not an object", async () => {
-    const { baseUrl, close } = await serve(404, '{"erro":[]}');
-    try {
-      expect(
-        await outcome(bcbSgs.getSeries(1, "2024-01-01", "2024-01-02", { baseUrl })),
-      ).toMatchObject({ kind: "not_found", rule: "bcbSgs.R7" });
-    } finally {
-      close();
-    }
-  });
+  it.each(["[]", "null", '"x"', "1"])(
+    "is not_found for a 404 whose erro is %s, not an object",
+    async (erro) => {
+      const { baseUrl, close } = await serve(404, `{"erro":${erro}}`);
+      try {
+        expect(
+          await outcome(bcbSgs.getSeries(1, "2024-01-01", "2024-01-02", { baseUrl })),
+        ).toMatchObject({ kind: "not_found", rule: "bcbSgs.R7" });
+      } finally {
+        close();
+      }
+    },
+  );
 });
 
 describe("bcbSgs names its function (bcbSgs.R1)", () => {
@@ -98,6 +101,12 @@ describe("bcbSgs options (C-OPT-1)", () => {
     expect(
       await outcome(bcbSgs.getSeries(1, "2024-01-01", "2024-01-02", { baseUrl: "ftp://bcb.test" })),
     ).toMatchObject({ kind: "invalid_argument", field: "baseUrl" });
+  });
+
+  it("checks the options before the code (C-SIG-12)", async () => {
+    expect(
+      await outcome(bcbSgs.getSeries(0, "2024-01-01", "2024-01-02", { timeout: 0 })),
+    ).toMatchObject({ kind: "invalid_argument", field: "timeout" });
   });
 });
 
