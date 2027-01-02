@@ -26,7 +26,7 @@ TEST_ONE.rust = cargo test --workspace $(ONLY)
 TEST_ONE.python = uv run --locked pytest -q $(ONLY)
 TEST_ONE.java = mvn -q -B test -Dtest='$(ONLY)'
 TEST_ONE.csharp = env -u DOTNET_ROOT dotnet test tests/BrasilInterface.Tests -c Release --disable-build-servers --filter '$(ONLY)'
-TEST_ONE.php = ./vendor/bin/phpunit --no-coverage $(ONLY)
+TEST_ONE.php = ./vendor/bin/phpunit --no-coverage --colors=never $(ONLY)
 TEST_ONE.ruby = bundle exec ruby -Itest -Ilib -rsimplecov -e 'SimpleCov.external_at_exit = true; ARGV.each { require File.expand_path(_1) }' $(ONLY)
 TEST_ONE.dart = dart test $(ONLY)
 TEST_ONE.elixir = mix test $(ONLY)
