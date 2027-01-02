@@ -38,7 +38,7 @@ concurrency:
 
 env:
   # Shards per unit, each in its own job (120 minutes each, the limit of a job). Units not listed run in one job.
-  SHARDS: '{"csharp": 6, "go": 2, "php": 8, "python": 3, "rust": 24, "ts": 3}'
+  SHARDS: '{"csharp": 6, "go": 2, "php": 8, "python": 3, "rust": 32, "ts": 3}'
 
 jobs:
   units:

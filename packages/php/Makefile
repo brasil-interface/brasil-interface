@@ -50,6 +50,7 @@ mutation: install infection-coverage ## Infection over src/ and apis/src (infect
 	ulimit -v $(INFECTION_KIB); \
 	XDEBUG_MODE=off PHP_INI_SCAN_DIR="$$(php --ini | sed -n 's/^Scan for additional .ini files in: //p'):$(CURDIR)/build/mutant-ini" php -d auto_prepend_file= -d memory_limit=1G $(BIN)/infection --threads=max --no-progress --only-covering-test-cases --show-mutations=max --skip-initial-tests --coverage=build/infection-coverage --logger-summary-json=build/infection-summary.json --logger-json=build/infection.json $(if $(DIFF_BASE),--git-diff-lines --git-diff-base="$(DIFF_BASE)") -- $$paths
 	[ -n "$(DIFF_BASE)" ] || php -r '$$s = json_decode(file_get_contents("build/infection-summary.json"), true)["stats"]; $$total = $$s["totalMutantsCount"] - $$s["ignoredCount"] - $$s["syntaxErrorCount"]; if ($$total === 0) { fwrite(STDERR, "mutation: no mutant in this run\n"); exit(1); } file_put_contents("mutation.json", json_encode(["killed" => $$s["killedCount"] + $$s["timeOutCount"], "total" => $$total]) . "\n");'
+	python3 -I bin/limit_kills.py build/infection.json
 
 # The coverage Infection reads, build/infection-coverage/{coverage-xml,junit.xml}: every covered test, in four shards (bin/covered.php).
 infection-coverage: install ## Coverage for Infection: every covered test in four shards, as coverage-xml and junit.xml (needs Xdebug)
