@@ -16,7 +16,7 @@ defmodule BrasilInterface.BcbPtax do
   @base_url "https://olinda.bcb.gov.br"
 
   @doc "The closing PTAX rate of `currency` on `date`, or nil when there is none (bcbPtax.R5)."
-  @spec get_rate(term(), term(), [BrasilInterface.Apis.option()]) ::
+  @spec get_rate(term(), term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, PtaxRate.t() | nil} | {:error, Error.t()}
   def get_rate(currency, date, opts \\ []) do
     fun = "bcbPtax.getRate"
@@ -30,7 +30,7 @@ defmodule BrasilInterface.BcbPtax do
   end
 
   @doc "Like `get_rate/3`, raising on error."
-  @spec get_rate!(term(), term(), [BrasilInterface.Apis.option()]) :: PtaxRate.t() | nil
+  @spec get_rate!(term(), term(), [BrasilInterface.Apis.option()] | nil) :: PtaxRate.t() | nil
   def get_rate!(currency, date, opts \\ []) do
     currency
     |> get_rate(date, opts)

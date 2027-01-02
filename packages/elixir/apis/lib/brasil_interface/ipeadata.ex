@@ -16,7 +16,7 @@ defmodule BrasilInterface.Ipeadata do
   @api_prefix "/api/odata4"
 
   @doc "Metadata of one series by code, or `nil` when not found (`ipeadata.R3`, `R5`)."
-  @spec get_metadata(term(), [BrasilInterface.Apis.option()]) ::
+  @spec get_metadata(term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, SeriesMetadata.t() | nil} | {:error, Error.t()}
   def get_metadata(series_code, opts \\ []) do
     fun = "ipeadata.getMetadata"
@@ -36,7 +36,7 @@ defmodule BrasilInterface.Ipeadata do
   end
 
   @doc "Every observation of one series by code, in service order (`ipeadata.R4`, `R5`)."
-  @spec get_values(term(), [BrasilInterface.Apis.option()]) ::
+  @spec get_values(term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, [SeriesValue.t()]} | {:error, Error.t()}
   def get_values(series_code, opts \\ []) do
     fun = "ipeadata.getValues"

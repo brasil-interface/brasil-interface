@@ -20,7 +20,7 @@ defmodule BrasilInterface.Aneel do
   @max_page 1_000_000
 
   @doc "Lists one page of ANEEL activated electricity tariff flags (50 per page)."
-  @spec list_tariff_flags(term(), [BrasilInterface.Apis.option()]) ::
+  @spec list_tariff_flags(term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, TariffFlagPage.t()} | {:error, Error.t()}
   def list_tariff_flags(page \\ 1, opts \\ []) do
     fun = "aneel.listTariffFlags"
@@ -36,7 +36,7 @@ defmodule BrasilInterface.Aneel do
   end
 
   @doc "Searches public ANEEL datasets by text (20 results per page)."
-  @spec search_datasets(term(), [BrasilInterface.Apis.option()]) ::
+  @spec search_datasets(term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, DatasetPage.t()} | {:error, Error.t()}
   def search_datasets(query, opts \\ []) do
     fun = "aneel.searchDatasets"

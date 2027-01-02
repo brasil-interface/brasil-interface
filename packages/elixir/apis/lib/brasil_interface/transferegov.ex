@@ -46,7 +46,7 @@ defmodule BrasilInterface.Transferegov do
           )
 
   @doc "Lists special transfer action plans without bank, branch or account fields."
-  @spec list_action_plans(term(), [BrasilInterface.Apis.option()]) ::
+  @spec list_action_plans(term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, ActionPlanPage.t()} | {:error, Error.t()}
   def list_action_plans(query, opts \\ []) do
     fun = "transferegov.listActionPlans"
@@ -60,7 +60,7 @@ defmodule BrasilInterface.Transferegov do
   end
 
   @doc "Like `list_action_plans/2`, raising on error."
-  @spec list_action_plans!(term(), [BrasilInterface.Apis.option()]) :: ActionPlanPage.t()
+  @spec list_action_plans!(term(), [BrasilInterface.Apis.option()] | nil) :: ActionPlanPage.t()
   def list_action_plans!(query, opts \\ []) do
     query
     |> list_action_plans(opts)
