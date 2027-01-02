@@ -5,6 +5,8 @@ import { thrown } from "./helpers.js";
 const CPF = "17286809725";
 const CNPJ = "12.abc.345/01de-35";
 const MAX = 1_000_000;
+/** Every message starts with the function and says something. */
+const MESSAGE = /^documentScan\.\w+: ./u;
 
 describe("documentScan", () => {
   it("finds each document with its position in code points", () => {
@@ -32,6 +34,7 @@ describe("documentScan", () => {
         expect(thrown(() => fn(value as string))).toMatchObject({
           kind: "invalid_input",
           function: `documentScan.${name}`,
+          message: expect.stringMatching(MESSAGE),
           rule: "documentScan.R1",
         });
       }
@@ -42,10 +45,19 @@ describe("documentScan", () => {
     const tail = ` ${CPF}`;
     const text = "😀".repeat(MAX - tail.length) + tail;
     expect(documentScan.find(text)).toMatchObject([{ end: MAX }]);
-    expect(thrown(() => documentScan.find(`${text} `))).toMatchObject({ rule: "documentScan.R1" });
+    expect(thrown(() => documentScan.find(`${text} `))).toMatchObject({
+      message: expect.stringMatching(MESSAGE),
+      rule: "documentScan.R1",
+    });
   });
 
   it("finds nothing in a long text of near matches", () => {
     expect(documentScan.find("172.868.097-26.".repeat(60_000))).toEqual([]);
+  });
+
+  it("finds a CPF that starts inside a refused CNPJ candidate (documentScan.R6)", () => {
+    expect(documentScan.find("12.ABC.172868097-25")).toEqual([
+      { type: "cpf", value: CPF, start: 7, end: 19 },
+    ]);
   });
 });
