@@ -250,6 +250,11 @@ mod tests {
             add_business_days("0001-01-01", 1).as_deref(),
             Ok("0001-01-02")
         );
+        // Fewer days than the calendar has left, so the walk from its first day ends inside it (DEC-261).
+        assert_eq!(
+            add_business_days("0001-01-01", 2_213_735).as_deref(),
+            Ok("8728-10-19")
+        );
         // 0001-01-01 is a holiday, so the walk back from 0001-01-02 leaves the calendar.
         assert_eq!(
             sub_business_days("0001-01-02", 1).map_err(|e| e.kind),

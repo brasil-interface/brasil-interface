@@ -485,5 +485,7 @@ mod tests {
         let (at, barcode) = steps("boleto.R4");
         assert_eq!(at, vec![33]);
         assert_eq!(barcode.matches("Term {").count(), 43);
+        assert_eq!(barcode.matches("position: Some(").count(), 43);
+        assert!(!barcode.contains("position: Some(33),"), "{barcode}");
     }
 }

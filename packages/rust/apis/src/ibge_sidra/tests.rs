@@ -86,6 +86,9 @@ fn validates_query_fields() {
 #[test]
 fn grammar_and_body_helpers() {
     assert!(!is_code_list("", true));
+    assert!(is_territory("1-3,5"));
+    assert!(!is_territory("1/3"));
+    assert!(is_period("202301-202312"));
     assert!(is_period("all"));
     assert!(is_period("last"));
     assert!(is_period("first"));
@@ -95,6 +98,8 @@ fn grammar_and_body_helpers() {
     assert!(is_decimal("-0.08"));
     assert!(is_decimal("12.50"));
     assert!(!is_decimal("abc"));
+    assert!(!is_decimal("12."));
+    assert!(!is_decimal(".5"));
     assert_eq!(dim_index("DN"), None);
     assert_eq!(dim_index("D2N"), None);
     assert!(!is_range_code("X"));
@@ -197,4 +202,26 @@ fn query_with_local_server() {
     assert!(query_with(&valid(), opts).is_err());
     handle.join().unwrap();
     assert_eq!(rows[0].status.as_deref(), Some("not_applicable"));
+}
+
+#[test]
+fn takes_at_most_10_classifications() {
+    // The last entry is wrong, so a list of an accepted length fails on that entry, before any request.
+    let field = |count: usize| {
+        let mut filters = vec![
+            SidraClassificationFilter {
+                id: "81".to_owned(),
+                categories: "all".to_owned(),
+            };
+            count
+        ];
+        filters[count - 1].categories = "x".to_owned();
+        let bad = SidraQuery {
+            classifications: Some(filters),
+            ..valid()
+        };
+        query(&bad).unwrap_err().field
+    };
+    assert_eq!(field(10), Some("categories"));
+    assert_eq!(field(11), Some("classifications"));
 }

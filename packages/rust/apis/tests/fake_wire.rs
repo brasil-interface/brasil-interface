@@ -3,7 +3,7 @@
 
 use brasil_interface_apis::{
     ApiErrorKind, ClientOptions, aneel, bcb_focus, bcb_ptax, bndes, brasil_api, cep, ibge,
-    ipeadata, tcu,
+    ipeadata, siconfi, tcu,
 };
 use std::error::Error;
 use std::io::{BufRead, BufReader, Write};
@@ -295,6 +295,51 @@ fn tcu_post_transport_and_bad_replies() -> TestResult {
             ApiErrorKind::Upstream
         );
         handle.join().unwrap();
+    }
+    Ok(())
+}
+
+#[test]
+fn a_404_from_the_tcu_post_names_its_rule() -> TestResult {
+    let (address, _) = fake("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n")?;
+    let error = tcu::list_debarred_companies_with(at(address))
+        .err()
+        .ok_or("a 404 is an error")?;
+    assert_eq!((error.kind, error.rule), (ApiErrorKind::NotFound, "tcu.R8"));
+    Ok(())
+}
+
+#[test]
+fn siconfi_percent_encodes_only_what_rfc_3986_reserves() -> TestResult {
+    let (address, lines) =
+        fake("HTTP/1.1 200 OK\r\nContent-Length: 28\r\n\r\n{\"items\":[],\"hasMore\":false}")?;
+    let query = siconfi::DcaQuery {
+        year: 2023,
+        entity_code: 1,
+        annex: Some("DCA-Anexo I.A_~ç&".to_owned()),
+    };
+    siconfi::get_dca_with(&query, at(address))?;
+    let line = lines.recv_timeout(Duration::from_secs(5))?;
+    assert!(
+        line.contains("&no_anexo=DCA-Anexo%20I.A_~%C3%A7%26 "),
+        "{line}"
+    );
+    Ok(())
+}
+
+#[test]
+fn a_transferegov_page_of_exactly_100_rows_is_the_last() -> TestResult {
+    let row = r#"{"id_plano_acao":1,"codigo_plano_acao":"c","ano_plano_acao":2024,"modalidade_plano_acao":"Especial","situacao_plano_acao":"CIENTE","cnpj_beneficiario_plano_acao":"11222333000181","nome_beneficiario_plano_acao":"N","uf_beneficiario_plano_acao":"MG","nome_parlamentar_emenda_plano_acao":"P","ano_emenda_parlamentar_plano_acao":"2024","codigo_parlamentar_emenda_plano_acao":"1","sequencial_emenda_parlamentar_plano_acao":1,"numero_emenda_parlamentar_plano_acao":"1","codigo_emenda_parlamentar_formatado_plano_acao":"1","codigo_descricao_areas_politicas_publicas_plano_acao":null,"descricao_programacao_orcamentaria_plano_acao":null,"motivo_impedimento_plano_acao":null,"valor_custeio_plano_acao":0,"valor_investimento_plano_acao":0,"id_programa":1}"#;
+    for (count, has_more) in [(100, false), (101, true)] {
+        let body = format!("[{}]", vec![row; count].join(","));
+        let (address, _lines) = fake(format!(
+            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n{body}",
+            body.len()
+        ))?;
+        let query = brasil_interface_apis::transferegov::ActionPlanQuery::default();
+        let page =
+            brasil_interface_apis::transferegov::list_action_plans_with(&query, at(address))?;
+        assert_eq!((page.items.len(), page.has_more), (100, has_more));
     }
     Ok(())
 }

@@ -84,6 +84,9 @@ fn validates_query_before_request() {
     for (municipality, year, month, field) in [
         (String::new(), 2024, 1, "municipality"),
         ("a".repeat(257), 2024, 1, "municipality"),
+        // 256 code points before the trim are accepted, so the year is the first error.
+        (format!("{:<256}", "alfa"), 2013, 1, "year"),
+        (format!("{:<257}", "alfa"), 2013, 1, "municipality"),
         ("../admin".to_owned(), 2024, 1, "municipality"),
         ("alfa".to_owned(), 2013, 1, "year"),
         ("alfa".to_owned(), 2101, 1, "year"),

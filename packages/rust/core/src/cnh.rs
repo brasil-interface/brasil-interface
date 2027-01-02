@@ -133,4 +133,45 @@ mod tests {
             assert!(is_valid(&generate()));
         }
     }
+
+    #[test]
+    fn explain_shows_each_digit_and_the_discount_only_when_dv1_sets_one() {
+        use crate::explain::Step;
+        // The ok of DV1 and of DV2, and the notes of each rule.
+        let run = |value: &str| {
+            let mut recorder = Recorder::default();
+            explain(value, &mut recorder).unwrap();
+            let oks: Vec<bool> = recorder.checks.iter().map(|c| c.ok).collect();
+            let notes: Vec<(&str, String)> = recorder
+                .checks
+                .into_iter()
+                .flat_map(|c| c.steps)
+                .filter_map(|step| match step {
+                    Step::Note { rule, text } => Some((rule, text)),
+                    _ => None,
+                })
+                .collect();
+            (oks, notes)
+        };
+        assert_eq!(run("52361898337"), (vec![true, true], vec![]));
+        assert_eq!(run("52361898347").0, [false, true]);
+        assert_eq!(run("52361898338").0, [true, false]);
+        // DV1 sets a discount of 2: r2 = 0 wraps around 11 (cnh.R5), and r2 = 9 does not.
+        for (value, discount) in [
+            ("51000006009", "0 - 2 + 11 = 9"),
+            ("51000004407", "9 - 2 = 7"),
+        ] {
+            let (oks, notes) = run(value);
+            assert_eq!(oks, [true, true], "{value}");
+            let dv2: Vec<&String> = notes
+                .iter()
+                .filter(|(rule, _)| *rule == "cnh.R5")
+                .map(|(_, text)| text)
+                .collect();
+            assert!(
+                matches!(dv2[..], [text] if text.ends_with(discount)),
+                "{value}: {dv2:?}"
+            );
+        }
+    }
 }
