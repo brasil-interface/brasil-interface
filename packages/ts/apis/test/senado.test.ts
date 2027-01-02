@@ -1,7 +1,8 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import * as senado from "../src/domains/senado.js";
+import { refusal } from "./calls.js";
 
 async function serve(body: string, status = 200): Promise<{ baseUrl: string; close: () => void }> {
   const server = createServer((_request, response) => {
@@ -43,6 +44,19 @@ describe("senado error shapes (senado.R5, senado.R8)", () => {
         });
       } finally {
         close();
+      }
+    }
+  });
+});
+
+describe("senado codes (senado.R1)", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("refuses a code that is not an integer from 1 to 2^53 - 1, before any request", async () => {
+    for (const code of [0, -1, 1.5, "1", null, true, Number.NaN, 2 ** 53]) {
+      for (const run of [senado.getSenator, senado.getMatter]) {
+        const got = await refusal(() => run(code as never));
+        expect(got, `${code}`).toEqual(["invalid_argument", "code", "senado.R1", 0]);
       }
     }
   });

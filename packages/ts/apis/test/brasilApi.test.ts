@@ -216,6 +216,7 @@ describe("brasilApi lists come in order, and name the function when they fail (C
     try {
       expect(await outcome(brasilApi.fipe({ baseUrl }))).toMatchObject({
         kind: "upstream",
+        function: "brasilApi.fipe",
       });
     } finally {
       close();
@@ -241,6 +242,7 @@ describe("brasilApi lists come in order, and name the function when they fail (C
     try {
       expect(await outcome(brasilApi.cptec(1, { baseUrl }))).toMatchObject({
         kind: "upstream",
+        function: "brasilApi.cptec",
       });
     } finally {
       close();
