@@ -77,6 +77,43 @@ class ApisHeadLimitTest < Minitest::Test
     assert_equal body, reply.text
   end
 
+  CHUNKED = "#{STATUS}Transfer-Encoding: chunked\r\nConnection: close\r\n\r\n".freeze
+
+  # Chunked bodies of "[]" with `size` bytes in one chunk-size line, in one trailer line or in many trailer lines.
+  def chunked(size)
+    {"chunk-size line" => "1\r\n[\r\n1;x=#{"a" * (size - 6)}\r\n]\r\n0\r\n\r\n",
+     "trailer line" => "2\r\n[]\r\n0\r\nX-Fill: #{"a" * (size - 10)}\r\n\r\n",
+     "many trailer lines" => "2\r\n[]\r\n0\r\n#{"X-Fill: aaaaaa\r\n" * (size / 16)}\r\n"}
+  end
+
+  # The bytes read ahead with the last piece of the body are not counted, so the edge is up to 16 KiB wide.
+  def test_chunk_size_and_trailer_lines_have_the_same_limit
+    chunked(LIMIT - 1024).each do |name, body|
+      reply, = try([CHUNKED, body])
+
+      assert_equal "[]", reply.text, name
+    end
+    chunked(LIMIT + 17_408).each do |name, body|
+      error, = try([CHUNKED, body])
+
+      assert_equal [:network, "f.id"], [error.kind, error.function], name
+    end
+  end
+
+  def test_reading_stops_inside_a_chunk_size_line_that_does_not_end
+    error, sent = try(["#{CHUNKED}2;x="] + (["a" * 65_536] * 256))
+
+    assert_equal :network, error.kind
+    assert_equal :closed, sent
+  end
+
+  def test_the_limit_does_not_add_up_over_the_chunks_of_a_body
+    body = "a" * 100_000
+    reply, = try([CHUNKED, "1;x=aaaa\r\na\r\n" * body.size, "0\r\n\r\n"])
+
+    assert_equal body, reply.text
+  end
+
   # A test stub of Net::HTTP that never connects has no socket.
   def test_a_stubbed_http_without_a_socket_gives_its_reply
     http = Net::HTTP.new("127.0.0.1")
