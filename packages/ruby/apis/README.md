@@ -19,7 +19,7 @@ Options: `base_url:`, `timeout:` (seconds, the whole request), `user_agent:`. Re
 never follow redirects, and retry network errors, timeouts, 502, 503 and 504 twice (after 1 s and 2 s).
 
 Limits: a reply body over 32 MiB is `upstream`, and reply headers over 256 KiB (status line, all headers and
-interim replies together) are `network`.
+interim replies together) are `network`. So is a chunked body with a chunk-size line or trailers over 256 KiB.
 
 Tests: `bundle exec rake test` from `packages/ruby` runs the unit tests and the shared conformance cases.
 Nothing calls a live service; the tests replay recorded cases.
