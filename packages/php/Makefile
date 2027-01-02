@@ -7,7 +7,7 @@ ROOT := ../..
 BIN := ./vendor/bin
 # Address-space limits (KiB, ulimit -v). Each process of the coverage run: 3 GiB. Infection itself: 8 GiB, because it needs
 # almost 6 GiB to load the coverage of every test. bin/mutant-limit.php lowers it to 2 GiB in each mutant's test process,
-# so four mutants that eat memory fit in a 16 GB runner beside Infection. A mutant that hits its limit fails its test.
+# so the mutants that run at once and eat memory fit in a 16 GB runner beside Infection. A mutant that hits its limit fails its test.
 MEMORY_KIB := 3145728
 INFECTION_KIB := 8388608
 # infection.json5 sets a timeout of 1800 s: Infection skips a mutant, untested, when the test classes covering it take longer than
@@ -50,7 +50,7 @@ mutation: install infection-coverage ## Infection over src/ and apis/src (infect
 	ulimit -v $(INFECTION_KIB); \
 	XDEBUG_MODE=off PHP_INI_SCAN_DIR="$$(php --ini | sed -n 's/^Scan for additional .ini files in: //p'):$(CURDIR)/build/mutant-ini" php -d auto_prepend_file= -d memory_limit=1G $(BIN)/infection --threads=max --no-progress --only-covering-test-cases --show-mutations=max --skip-initial-tests --coverage=build/infection-coverage --logger-summary-json=build/infection-summary.json --logger-json=build/infection.json $(if $(DIFF_BASE),--git-diff-lines --git-diff-base="$(DIFF_BASE)") -- $$paths
 	[ -n "$(DIFF_BASE)" ] || php -r '$$s = json_decode(file_get_contents("build/infection-summary.json"), true)["stats"]; $$total = $$s["totalMutantsCount"] - $$s["ignoredCount"] - $$s["syntaxErrorCount"]; if ($$total === 0) { fwrite(STDERR, "mutation: no mutant in this run\n"); exit(1); } file_put_contents("mutation.json", json_encode(["killed" => $$s["killedCount"] + $$s["timeOutCount"], "total" => $$total]) . "\n");'
-	python3 -I bin/limit_kills.py build/infection.json
+	[ -n "$(DIFF_BASE)" ] || python3 -I bin/limit_kills.py build/infection.json
 
 # The coverage Infection reads, build/infection-coverage/{coverage-xml,junit.xml}: every covered test, in four shards (bin/covered.php).
 infection-coverage: install ## Coverage for Infection: every covered test in four shards, as coverage-xml and junit.xml (needs Xdebug)

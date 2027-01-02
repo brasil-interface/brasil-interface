@@ -47,7 +47,7 @@ endif
 endif
 comma := ,
 empty :=
-MUTATE = $(if $(SHARD),$(shell find src apis/src -name generated -prune -o -name '*.ts' ! -path src/eval.ts ! -path apis/src/eval.ts -printf '%s %p\n' \
+MUTATE = $(if $(SHARD),$(shell find src apis/src \( -path src/generated -o -path apis/src/generated \) -prune -o -name '*.ts' ! -path src/eval.ts ! -path apis/src/eval.ts -printf '%s %p\n' \
 	| LC_ALL=C sort -k1,1nr -k2 | awk '(NR - 1) % 3 == $(firstword $(subst /, ,$(SHARD))) {print $$2}'))
 
 mutation: install ## Stryker over src/ (nightly); writes mutation.json {"killed", "total"} (of SHARD) for the ratchet

@@ -45,10 +45,13 @@ endif
 MUTMUT_DIRS := $(if $(filter 1/3 2/3,$(SHARD)),,.) $(if $(filter 0/3,$(SHARD)),,apis)
 MUTMUT_ONLY := $(if $(filter 1/3,$(SHARD)),'brasil_interface_apis.[a-h]*') $(if $(filter 2/3,$(SHARD)),'brasil_interface_apis.[!a-h]*')
 
-# The total adds up the mutants that ran: mutmut's own total also counts those of the other part.
+# A half of apis adds up the mutants that ran: mutmut's own total also counts those of the other half. Elsewhere the total is
+# mutmut's, so a mutant that never ran counts as not killed.
+MUTMUT_TOTAL := $(if $(strip $(MUTMUT_ONLY)),.killed + .timeout + .survived + .no_tests + .suspicious + .segfault + .check_was_interrupted_by_user,.total - .skipped)
+
 mutation: tls-cert ## mutmut over src/ of core and apis (nightly); writes mutation.json {"killed", "total"} summed over both (of SHARD) for the ratchet
 	ulimit -v $(MEMORY_KIB); for dir in $(MUTMUT_DIRS); do (cd $$dir && uv run --locked mutmut run $(MUTMUT_ONLY) && uv run --locked mutmut export-cicd-stats); done
-	jq -s '{killed: map(.killed + .timeout) | add, total: map(.killed + .timeout + .survived + .no_tests + .suspicious + .segfault + .check_was_interrupted_by_user) | add}' $(MUTMUT_DIRS:%=%/mutants/mutmut-cicd-stats.json) > mutation.json
+	jq -s '{killed: map(.killed + .timeout) | add, total: map($(MUTMUT_TOTAL)) | add}' $(MUTMUT_DIRS:%=%/mutants/mutmut-cicd-stats.json) > mutation.json
 
 conformance: ## Shared runner (every case) for core and apis, then fresh-oracle fuzz of core
 	cd $(ROOT) && python3 -E -s -m tools.conformance.run $(CURDIR)
