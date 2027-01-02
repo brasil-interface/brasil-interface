@@ -1,0 +1,23 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "url": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PL&ano=2024&pagina=999&itens=100&ordem=ASC&ordenarPor=id"
+    },
+    "response": {
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "dados": [],
+        "links": [
+          {
+            "rel": "self",
+            "href": "https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PL&ano=2024&pagina=999&itens=100&ordem=ASC&ordenarPor=id"
+          }
+        ]
+      }
+    }
+  }
+]

@@ -104,8 +104,8 @@
     {
       "id": "ipeadata.R6",
       "text": {
-        "pt-BR": "Erros (C-ERR-2): falha de conexão ou DNS gera `network`; tempo esgotado gera `timeout`; 429 gera `rate_limited` com `retryAfter` do cabeçalho `Retry-After`; 404 gera `not_found`; 5xx, 400, qualquer outro status incluindo 3xx (C-NET-6) e corpo fora da forma de R3/R4 geram `upstream`.",
-        "en": "Errors (C-ERR-2): a connection or DNS failure raises `network`; a timeout raises `timeout`; 429 raises `rate_limited` with `retryAfter` from the `Retry-After` header; 404 raises `not_found`; 5xx, 400, any other status including 3xx (C-NET-6) and a body outside the R3/R4 shape raise `upstream`."
+        "pt-BR": "Erros (C-ERR-2): falha de conexão ou DNS gera `network`; tempo esgotado gera `timeout`; 429 gera `rate_limited` com `retryAfter` do cabeçalho `Retry-After`; 404 gera `not_found`; 5xx, 400, qualquer outro status fora de 2xx incluindo 3xx (C-NET-6) e corpo fora da forma de R3/R4 geram `upstream`.",
+        "en": "Errors (C-ERR-2): a connection or DNS failure raises `network`; a timeout raises `timeout`; 429 raises `rate_limited` with `retryAfter` from the `Retry-After` header; 404 raises `not_found`; 5xx, 400, any other status outside 2xx including 3xx (C-NET-6) and a body outside the R3/R4 shape raise `upstream`."
       },
       "provenance": "convention",
       "sources": []
@@ -1095,6 +1095,50 @@
         "rule": "ipeadata.R4"
       },
       "fixture": "zero-padded-exponent-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "ipeadata.getValues.0013",
+      "fn": "ipeadata.getValues",
+      "args": [
+        "PRECOS12_IPCA12"
+      ],
+      "options": {},
+      "expect": {
+        "returns": [
+          {
+            "code": "PRECOS12_IPCA12",
+            "date": "1979-12-01",
+            "value": "0",
+            "territoryLevel": "",
+            "territoryCode": ""
+          },
+          {
+            "code": "PRECOS12_IPCA12",
+            "date": "1980-01-01",
+            "value": "0.0000000081223",
+            "territoryLevel": "",
+            "territoryCode": ""
+          },
+          {
+            "code": "PRECOS12_IPCA12",
+            "date": "1980-02-01",
+            "value": "0.0000000084973",
+            "territoryLevel": "",
+            "territoryCode": ""
+          }
+        ]
+      },
+      "rules": [
+        "ipeadata.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "ipeadata.R6"
+      },
+      "fixture": "status-201-synthetic",
       "tags": [
         "network"
       ]

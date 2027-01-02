@@ -964,6 +964,83 @@
     "kind": "convention",
     "rule": "pncp.R4"
    }
+  },
+  {
+   "id": "pncp.listTenders.0019",
+   "fn": "pncp.listTenders",
+   "args": [
+    {
+     "startDate": "2026-12-01",
+     "endDate": "2026-12-02",
+     "modality": 6
+    }
+   ],
+   "options": {},
+   "fixture": "tenders-null-pages-left-synthetic",
+   "expect": {
+    "returns": {
+     "items": [
+      {
+       "controlNumber": "11222333000181-1-000010/2026",
+       "purchaseNumber": "PE-010",
+       "year": 2026,
+       "process": "PROC-010/2026",
+       "organCnpj": "11222333000181",
+       "organName": "PREFEITURA EXEMPLO",
+       "unitName": "SECRETARIA EXEMPLO",
+       "municipality": "Vila Exemplo",
+       "uf": "SP",
+       "modalityId": 6,
+       "modalityName": "Pregão - Eletrônico",
+       "status": "Divulgada no PNCP",
+       "description": "Serviços de limpeza.",
+       "estimatedTotal": "50000.25",
+       "publishedAt": "2026-12-01T10:00:00"
+      }
+     ],
+     "hasMore": true
+    }
+   },
+   "tags": [
+    "edge",
+    "pagination"
+   ],
+   "rules": [
+    "pncp.R4"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "pncp.R4"
+   }
+  },
+  {
+   "id": "pncp.listTenders.0020",
+   "fn": "pncp.listTenders",
+   "args": [
+    {
+     "startDate": "0050-01-01",
+     "endDate": "0050-01-02",
+     "modality": 8
+    }
+   ],
+   "options": {},
+   "fixture": "status-201-synthetic",
+   "expect": {
+    "returns": {
+     "items": [],
+     "hasMore": false
+    }
+   },
+   "tags": [
+    "network"
+   ],
+   "rules": [
+    "pncp.R7"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "pncp.R7"
+   }
   }
  ]
 }

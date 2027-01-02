@@ -823,6 +823,50 @@
    "tags": [
     "network"
    ]
+  },
+  {
+   "id": "ipeadata.getValues.0013",
+   "fn": "ipeadata.getValues",
+   "args": [
+    "PRECOS12_IPCA12"
+   ],
+   "options": {},
+   "expect": {
+    "returns": [
+     {
+      "code": "PRECOS12_IPCA12",
+      "date": "1979-12-01",
+      "value": "0",
+      "territoryLevel": "",
+      "territoryCode": ""
+     },
+     {
+      "code": "PRECOS12_IPCA12",
+      "date": "1980-01-01",
+      "value": "0.0000000081223",
+      "territoryLevel": "",
+      "territoryCode": ""
+     },
+     {
+      "code": "PRECOS12_IPCA12",
+      "date": "1980-02-01",
+      "value": "0.0000000084973",
+      "territoryLevel": "",
+      "territoryCode": ""
+     }
+    ]
+   },
+   "rules": [
+    "ipeadata.R6"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "ipeadata.R6"
+   },
+   "fixture": "status-201-synthetic",
+   "tags": [
+    "network"
+   ]
   }
  ]
 }

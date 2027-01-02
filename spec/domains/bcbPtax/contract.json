@@ -85,8 +85,8 @@
     {
       "id": "bcbPtax.R6",
       "text": {
-        "pt-BR": "Erros (C-ERR-2): falha de conexão ou DNS gera `network`; tempo esgotado gera `timeout`; 429 gera `rate_limited` com `retryAfter` do cabeçalho `Retry-After`; 404 gera `not_found`; 5xx gera `upstream` (checagem de 2026-12-23: data em forma errada volta 500 com corpo que não é JSON, `Erro desconhecido`); qualquer outro status, 3xx incluído (C-NET-6), e um corpo fora da forma do R4 geram `upstream`.",
-        "en": "Errors (C-ERR-2): a connection or DNS failure raises `network`; a timeout raises `timeout`; 429 raises `rate_limited` with `retryAfter` from the `Retry-After` header; 404 raises `not_found`; 5xx raises `upstream` (live check on 2026-12-23: a date in the wrong form returns 500 with a body that is not JSON, `Erro desconhecido`); any other status, 3xx included (C-NET-6), and a body outside the R4 shape raise `upstream`."
+        "pt-BR": "Erros (C-ERR-2): falha de conexão ou DNS gera `network`; tempo esgotado gera `timeout`; 429 gera `rate_limited` com `retryAfter` do cabeçalho `Retry-After`; 404 gera `not_found`; 5xx gera `upstream` (checagem de 2026-12-23: data em forma errada volta 500 com corpo que não é JSON, `Erro desconhecido`); qualquer outro status fora de 2xx, 3xx incluído (C-NET-6), e um corpo fora da forma do R4 geram `upstream`.",
+        "en": "Errors (C-ERR-2): a connection or DNS failure raises `network`; a timeout raises `timeout`; 429 raises `rate_limited` with `retryAfter` from the `Retry-After` header; 404 raises `not_found`; 5xx raises `upstream` (live check on 2026-12-23: a date in the wrong form returns 500 with a body that is not JSON, `Erro desconhecido`); any other status outside 2xx, 3xx included (C-NET-6), and a body outside the R4 shape raise `upstream`."
       },
       "provenance": "convention",
       "sources": []
@@ -859,6 +859,34 @@
         "rule": "bcbPtax.R4"
       },
       "fixture": "negative-zero-buy-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "bcbPtax.getRate.0027",
+      "fn": "bcbPtax.getRate",
+      "args": [
+        "USD",
+        "2024-03-15"
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "date": "2024-03-15",
+          "currency": "USD",
+          "buy": "-0",
+          "sell": "4.9937"
+        }
+      },
+      "rules": [
+        "bcbPtax.R6"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "bcbPtax.R6"
+      },
+      "fixture": "status-201-synthetic",
       "tags": [
         "network"
       ]
