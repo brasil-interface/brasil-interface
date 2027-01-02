@@ -13,7 +13,7 @@
   "packageRules": [
     { "matchManagers": ["github-actions"], "groupName": "github actions" },
     { "matchManagers": ["nix"], "groupName": "nix flake" },
-    { "description": "The last nixpkgs release with Ruby 3.2", "matchManagers": ["nix"], "matchDepNames": ["nixpkgs-ruby32"], "enabled": false },
+    { "description": "The old nixpkgs releases with the oldest versions the packages promise", "matchManagers": ["nix"], "matchDepNames": ["nixpkgs-may2025", "nixpkgs-nov2025"], "enabled": false },
     { "matchFileNames": ["packages/ts/**"], "groupName": "ts" },
     { "matchFileNames": ["packages/rust/**"], "groupName": "rust" },
     { "matchFileNames": ["packages/python/**"], "groupName": "python" },

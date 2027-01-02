@@ -59,6 +59,10 @@ conformance:
 pack: ## Package every published crate and compile each from its tarball alone; fail if a table ships without its notice (scripts/pack_check.py)
 	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; cargo package --locked -p brasil_interface -p brasil_interface_apis -p brasili --allow-dirty --target-dir "$$tmp" && python3 -I $(ROOT)/scripts/pack_check.py "$$tmp"/package/brasil_interface*.crate
 
+oldest: ## Tests and shared cases of every crate on Rust 1.91, the oldest they promise: nix develop .#rust-oldest -c make -C packages/rust oldest
+	rustc --version | grep -F 'rustc 1.91.'
+	cargo test --locked --workspace
+
 ci: fmt lint test conformance pack
 
-.PHONY: fmt lint test mutation conformance pack ci
+.PHONY: oldest fmt lint test mutation conformance pack ci
