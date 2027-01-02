@@ -1,5 +1,9 @@
 module Net
   class HTTP
     attr_accessor ignore_eof: bool
+
+    private
+
+    def on_connect: () -> void
   end
 end

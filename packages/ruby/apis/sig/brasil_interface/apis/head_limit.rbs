@@ -1,0 +1,27 @@
+module BrasilInterface
+  module Apis
+    class LimitedHttp < Net::HTTP
+      MAX_HEAD: Integer
+
+      @socket: untyped
+
+      interface _Socket
+        def read_nonblock: (Integer size, *untyped, **untyped) -> untyped
+      end
+
+      module HeadLimit : _Socket
+        @head_left: Integer?
+
+        attr_writer head_left: Integer?
+
+        def read_nonblock: (Integer size, *untyped, **untyped) -> untyped
+      end
+
+      def head_read: () -> void
+
+      private
+
+      def on_connect: () -> void
+    end
+  end
+end

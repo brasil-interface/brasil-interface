@@ -240,7 +240,7 @@ module BrasilInterface
         # The deadline of `fetch` is the only one. Net::HTTP's own limits are 60 s each, and would end a request with a longer
         # timeout. A limit equal to the deadline would raise a second time, in the caller's code.
         limits = {open_timeout: nil, read_timeout: nil, write_timeout: nil}
-        Net::HTTP.start(uri.hostname.to_s, uri.port, use_ssl: uri.scheme == "https", **limits) do |http|
+        LimitedHttp.start(uri.hostname.to_s, uri.port, use_ssl: uri.scheme == "https", **limits) do |http|
           http.max_retries = 0
           http.ignore_eof = false
           fetch_reply(http, request, client.fn)
@@ -250,7 +250,12 @@ module BrasilInterface
       # The reply to one request, read by `reply_of` while the response is open. The block leaves with a throw, so
       # Net::HTTP does not read on to the end of a body that is not read here (DEC-340).
       def fetch_reply(http, request, fn)
-        catch(:reply) { http.request(request) { |response| throw :reply, reply_of(fn, response) } }
+        catch(:reply) do
+          http.request(request) do |response|
+            http.head_read
+            throw :reply, reply_of(fn, response)
+          end
+        end
       end
 
       # The reply of a response. Only a 2xx or 404 body is read, up to 32 MiB, and it must be UTF-8 (DEC-340, DEC-341).
