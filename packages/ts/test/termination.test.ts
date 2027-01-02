@@ -250,11 +250,13 @@ describe("termination", () => {
     ).toBe("2750.00");
   });
 
-  it.each(["worked", "waived"])(
-    "pays no notice by mutual agreement when it is %s",
-    (noticeMode) => {
-      const fields = { ...INPUT, terminationType: "mutual_agreement", noticeMode };
-      expect(termination.calculate(fields)).toMatchObject({ noticeDays: 48, noticePay: "0.00" });
+  it.each(["dismissal_without_cause", "mutual_agreement"])(
+    "pays the notice of a %s only when it is indemnified",
+    (terminationType) => {
+      for (const noticeMode of ["worked", "waived"]) {
+        const fields = { ...INPUT, terminationType, noticeMode };
+        expect(termination.calculate(fields)).toMatchObject({ noticeDays: 48, noticePay: "0.00" });
+      }
     },
   );
 
