@@ -67,8 +67,8 @@
     {
       "id": "sped.R4",
       "text": {
-        "pt-BR": "O campo `QTD_LIN` do registro `9999` deve coincidir com o total de linhas do arquivo (`line_count_mismatch`).",
-        "en": "Field `QTD_LIN` of register `9999` must equal the total number of lines in the file (`line_count_mismatch`)."
+        "pt-BR": "O campo `QTD_LIN` do registro `9999` deve coincidir com o total de linhas do arquivo (`line_count_mismatch`). Uma contagem (aqui, em R5 e em R6) é escrita só com dígitos: zeros à esquerda são aceitos; sinal, espaço e ponto decimal, não.",
+        "en": "Field `QTD_LIN` of register `9999` must equal the total number of lines in the file (`line_count_mismatch`). A count (here, in R5 and in R6) is written with digits only: leading zeros are accepted; a sign, a space or a decimal point is not."
       },
       "provenance": "official",
       "sources": [
@@ -675,6 +675,35 @@
       },
       "rules": [
         "sped.R4"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "sped.R4"
+      }
+    },
+    {
+      "id": "sped.checkStructure.0030",
+      "fn": "sped.checkStructure",
+      "args": [
+        "|0000|018|0|01062026|30062026|EMPRESA|\n|9900|0000|01|\n|9900|9900|003|\n|9900|9999|1|\n|9999|+5|\n"
+      ],
+      "expect": {
+        "returns": {
+          "valid": false,
+          "lineCount": 5,
+          "issues": [
+            {
+              "line": 5,
+              "register": "9999",
+              "code": "line_count_mismatch",
+              "message": "line count mismatch: declared +5, actual 5"
+            }
+          ]
+        }
+      },
+      "rules": [
+        "sped.R4",
+        "sped.R6"
       ],
       "source": {
         "kind": "derived",
