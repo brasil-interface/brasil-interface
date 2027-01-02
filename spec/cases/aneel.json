@@ -1086,6 +1086,34 @@
    "tags": [
     "network"
    ]
+  },
+  {
+   "id": "aneel.searchDatasets.0022",
+   "fn": "aneel.searchDatasets",
+   "args": [
+    {
+     "query": "inexistente",
+     "page": 1
+    }
+   ],
+   "options": {},
+   "expect": {
+    "returns": {
+     "items": [],
+     "hasMore": false
+    }
+   },
+   "rules": [
+    "aneel.R7"
+   ],
+   "source": {
+    "kind": "convention",
+    "rule": "aneel.R7"
+   },
+   "fixture": "status-201-synthetic",
+   "tags": [
+    "network"
+   ]
   }
  ]
 }

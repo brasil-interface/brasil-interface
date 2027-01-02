@@ -134,8 +134,8 @@
     {
       "id": "aneel.R7",
       "text": {
-        "pt-BR": "Erros (C-ERR-2): falha de conexão ou DNS gera `network`; tempo esgotado gera `timeout`; 429 gera `rate_limited` com `retryAfter` do cabeçalho `Retry-After`; 404 gera `not_found`; 5xx, 409 (Validation Error CKAN), qualquer outro status (3xx incluído, C-NET-6) e corpo fora da forma de R3/R6 geram `upstream`.",
-        "en": "Errors (C-ERR-2): a connection or DNS failure raises `network`; a timeout raises `timeout`; 429 raises `rate_limited` with `retryAfter` from the `Retry-After` header; 404 raises `not_found`; 5xx, 409 (CKAN Validation Error), any other status (3xx included, C-NET-6), and a body outside R3/R6 shape raise `upstream`."
+        "pt-BR": "Erros (C-ERR-2): falha de conexão ou DNS gera `network`; tempo esgotado gera `timeout`; 429 gera `rate_limited` com `retryAfter` do cabeçalho `Retry-After`; 404 gera `not_found`; 5xx, 409 (Validation Error CKAN), qualquer outro status fora de 2xx (3xx incluído, C-NET-6) e corpo fora da forma de R3/R6 geram `upstream`.",
+        "en": "Errors (C-ERR-2): a connection or DNS failure raises `network`; a timeout raises `timeout`; 429 raises `rate_limited` with `retryAfter` from the `Retry-After` header; 404 raises `not_found`; 5xx, 409 (CKAN Validation Error), any other status outside 2xx (3xx included, C-NET-6), and a body outside R3/R6 shape raise `upstream`."
       },
       "provenance": "convention",
       "sources": []
@@ -1384,6 +1384,34 @@
         "rule": "aneel.R6"
       },
       "fixture": "datasets-negative-zero-resources-synthetic",
+      "tags": [
+        "network"
+      ]
+    },
+    {
+      "id": "aneel.searchDatasets.0022",
+      "fn": "aneel.searchDatasets",
+      "args": [
+        {
+          "query": "inexistente",
+          "page": 1
+        }
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "items": [],
+          "hasMore": false
+        }
+      },
+      "rules": [
+        "aneel.R7"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "aneel.R7"
+      },
+      "fixture": "status-201-synthetic",
       "tags": [
         "network"
       ]

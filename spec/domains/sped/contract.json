@@ -37,8 +37,8 @@
     {
       "id": "sped.R2",
       "text": {
-        "pt-BR": "Cada linha deve começar e terminar com `|` (`bad_framing`) e o primeiro campo deve ser um código de registro de 4 caracteres alfanuméricos maiúsculos (`bad_register`).",
-        "en": "Every line must start and end with `|` (`bad_framing`) and its first field must be a 4-character uppercase alphanumeric register code (`bad_register`)."
+        "pt-BR": "Cada linha deve começar e terminar com `|` (`bad_framing`) e o primeiro campo deve ser um código de registro de 4 caracteres alfanuméricos maiúsculos (`bad_register`). Uma linha que é só `|` é `bad_framing`: um único `|` não é começo e fim ao mesmo tempo.",
+        "en": "Every line must start and end with `|` (`bad_framing`) and its first field must be a 4-character uppercase alphanumeric register code (`bad_register`). A line that is only `|` is `bad_framing`: a single `|` is not both the start and the end."
       },
       "provenance": "consensus",
       "sources": [
@@ -97,8 +97,8 @@
     {
       "id": "sped.R6",
       "text": {
-        "pt-BR": "Cada registro `9900` declara `REG_BLC` e `QTD_REG_BLC`, que deve coincidir com a contagem real (`register_count_mismatch`); registros `9900` duplicados (`duplicate_register_count`) e, quando há ao menos uma linha `9900`, registros presentes sem linha `9900` (`missing_register_count`) também são reportados.",
-        "en": "Each register `9900` declares `REG_BLC` and `QTD_REG_BLC`, which must equal the actual count (`register_count_mismatch`); duplicate `9900` rows (`duplicate_register_count`) and, when at least one `9900` row is present, present registers missing a `9900` row (`missing_register_count`) are also reported."
+        "pt-BR": "Cada registro `9900` declara `REG_BLC` e `QTD_REG_BLC`, que deve coincidir com a contagem real (`register_count_mismatch`); registros `9900` duplicados (`duplicate_register_count`) e, quando há ao menos uma linha `9900`, registros presentes sem linha `9900` (`missing_register_count`) também são reportados. Os registros sem linha `9900` saem na ordem do código, com dígitos antes de letras.",
+        "en": "Each register `9900` declares `REG_BLC` and `QTD_REG_BLC`, which must equal the actual count (`register_count_mismatch`); duplicate `9900` rows (`duplicate_register_count`) and, when at least one `9900` row is present, present registers missing a `9900` row (`missing_register_count`) are also reported. Registers missing a `9900` row are listed in the order of their code, digits before letters."
       },
       "provenance": "official",
       "sources": [
@@ -880,6 +880,86 @@
       "source": {
         "kind": "derived",
         "rule": "sped.R7"
+      }
+    },
+    {
+      "id": "sped.checkStructure.0028",
+      "fn": "sped.checkStructure",
+      "args": [
+        "|0000|018|0|01062026|30062026|EMPRESA|\n|\n|9999|3|\n"
+      ],
+      "expect": {
+        "returns": {
+          "valid": false,
+          "lineCount": 3,
+          "issues": [
+            {
+              "line": 2,
+              "register": "",
+              "code": "bad_framing",
+              "message": "line must start and end with '|'"
+            }
+          ]
+        }
+      },
+      "rules": [
+        "sped.R2"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "sped.R2"
+      }
+    },
+    {
+      "id": "sped.checkStructure.0029",
+      "fn": "sped.checkStructure",
+      "args": [
+        "|0000|018|0|01062026|30062026|EMPRESA|\n|C100|\n|1010|\n|B001|\n|9900|9900|1|\n|9999|6|\n"
+      ],
+      "expect": {
+        "returns": {
+          "valid": false,
+          "lineCount": 6,
+          "issues": [
+            {
+              "line": 0,
+              "register": "0000",
+              "code": "missing_register_count",
+              "message": "missing 9900 count for register 0000"
+            },
+            {
+              "line": 0,
+              "register": "1010",
+              "code": "missing_register_count",
+              "message": "missing 9900 count for register 1010"
+            },
+            {
+              "line": 0,
+              "register": "9999",
+              "code": "missing_register_count",
+              "message": "missing 9900 count for register 9999"
+            },
+            {
+              "line": 0,
+              "register": "B001",
+              "code": "missing_register_count",
+              "message": "missing 9900 count for register B001"
+            },
+            {
+              "line": 0,
+              "register": "C100",
+              "code": "missing_register_count",
+              "message": "missing 9900 count for register C100"
+            }
+          ]
+        }
+      },
+      "rules": [
+        "sped.R6"
+      ],
+      "source": {
+        "kind": "derived",
+        "rule": "sped.R6"
       }
     }
   ]

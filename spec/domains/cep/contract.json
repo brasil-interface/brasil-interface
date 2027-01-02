@@ -181,8 +181,8 @@
     {
       "id": "cep.R12",
       "text": {
-        "pt-BR": "Erros de rede usam C-ERR-2: `network`, `timeout`, `rate_limited` (429, com `retryAfter` quando vier), `upstream` (5xx; um 400 de qualquer dos provedores, porque o valor já foi conferido antes da chamada (R9); qualquer outro status sem tipo próprio; ou corpo fora do esquema) e `not_found` (404 do provedor, quando a função não devolve `none`). `auth` não se aplica, porque nenhum dos dois provedores pede chave. Repetição: no máximo 2 tentativas, só em `network`, `timeout`, 502, 503 e 504, com recuo",
-        "en": "Network errors use C-ERR-2: `network`, `timeout`, `rate_limited` (429, with `retryAfter` when given), `upstream` (5xx; a 400 from either provider, because the value was already checked before the call (R9); any other status with no kind of its own; or a body outside the schema) and `not_found` (404 from the provider, when the function does not give `none`). `auth` does not apply, because neither provider asks for a key. Retries: at most 2, only on `network`, `timeout`, 502, 503 and 504, with backoff"
+        "pt-BR": "Erros de rede usam C-ERR-2: `network`, `timeout`, `rate_limited` (429, com `retryAfter` quando vier), `upstream` (5xx; um 400 de qualquer dos provedores, porque o valor já foi conferido antes da chamada (R9); qualquer outro status fora de 2xx sem tipo próprio; ou corpo fora do esquema) e `not_found` (404 do provedor, quando a função não devolve `none`). `auth` não se aplica, porque nenhum dos dois provedores pede chave. Repetição: no máximo 2 tentativas, só em `network`, `timeout`, 502, 503 e 504, com recuo",
+        "en": "Network errors use C-ERR-2: `network`, `timeout`, `rate_limited` (429, with `retryAfter` when given), `upstream` (5xx; a 400 from either provider, because the value was already checked before the call (R9); any other status outside 2xx with no kind of its own; or a body outside the schema) and `not_found` (404 from the provider, when the function does not give `none`). `auth` does not apply, because neither provider asks for a key. Retries: at most 2, only on `network`, `timeout`, 502, 503 and 504, with backoff"
       },
       "provenance": "convention",
       "sources": []
@@ -2237,6 +2237,34 @@
         }
       },
       "fixture": "sem-requisicao"
+    },
+    {
+      "id": "cep.getAddressInfo.0017",
+      "fn": "cep.getAddressInfo",
+      "args": [
+        "01001-000"
+      ],
+      "options": {},
+      "expect": {
+        "returns": {
+          "cep": "01001000",
+          "uf": "SP",
+          "city": "São Paulo",
+          "neighborhood": "Sé",
+          "street": "Praça da Sé"
+        }
+      },
+      "rules": [
+        "cep.R12"
+      ],
+      "source": {
+        "kind": "convention",
+        "rule": "cep.R12"
+      },
+      "fixture": "status-201-synthetic",
+      "tags": [
+        "network"
+      ]
     },
     {
       "id": "cep.getState.0001",
