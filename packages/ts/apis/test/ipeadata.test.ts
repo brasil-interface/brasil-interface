@@ -1,7 +1,8 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import * as ipeadata from "../src/domains/ipeadata.js";
+import { answer, outcome } from "./calls.js";
 
 const FULL_META =
   '{"SERCODIGO":"S","SERNOME":"Name","SERCOMENTARIO":null,' +
@@ -180,4 +181,37 @@ describe("ipeadata metadata and errors", () => {
     server.close();
     expect(error).toMatchObject({ kind: "upstream" });
   });
+});
+
+describe("ipeadata values written out in plain digits (ipeadata.R4)", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each([
+    ["0.001e2", "0.1"],
+    ["0.005e3", "5"],
+    ["12.500", "12.5"],
+    ["-1.2300e1", "-12.3"],
+    ["0.000", "0"],
+    ["1e324", `1${"0".repeat(324)}`],
+    ["1e-324", `0.${"0".repeat(323)}1`],
+  ])("writes %s with no zero to spare", async (json, value) => {
+    answer(`{"value":[${rowOf(json)}]}`);
+    expect(await ipeadata.getValues("S")).toMatchObject([{ value }]);
+  });
+
+  it.each(["1e325", "1e-325", '"1"', "true", "[]", "{}"])(
+    "refuses the value %s as upstream",
+    async (json) => {
+      answer(`{"value":[${rowOf(json)}]}`);
+      expect(await outcome(() => ipeadata.getValues("S"))).toMatchObject({ kind: "upstream" });
+    },
+  );
+
+  it.each(['"x2024-01-01"', '"2024-01-01x"', '"2024-02-30"', '["2024-01-01"]', "20240101"])(
+    "refuses the date %s as upstream",
+    async (json) => {
+      answer(`{"value":[${rowOf("1").replace('"2024-01-01"', json)}]}`);
+      expect(await outcome(() => ipeadata.getValues("S"))).toMatchObject({ kind: "upstream" });
+    },
+  );
 });

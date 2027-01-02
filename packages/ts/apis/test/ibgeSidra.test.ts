@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BrasilInterfaceApiError, ibgeSidra } from "../src/index.js";
+import { answer, NOT_RECORDS, outcome, refusal } from "./calls.js";
 
 const BASE = "http://sidra.test";
 const HEADER: Record<string, string> = {
@@ -178,5 +179,92 @@ describe("ibgeSidra.query responses", () => {
     await expect(ibgeSidra.query(VALID, { baseUrl: BASE })).rejects.toMatchObject({
       kind: "not_found",
     });
+  });
+});
+
+describe("the SIDRA grammar of each field (ibgeSidra.R1, R2, R3)", () => {
+  const LISTS = ["all", "1", "12,345", "12-345", "1,2-30,45"];
+  const BAD_LISTS = ["xall", "allx", "x1", "1x", "1,", ",1", "1;2", "1,x", "last"];
+  const DIGITS = { good: ["1", "1612"], bad: ["x12", "12x", "1,2", "all"] };
+  const TERRITORY = { good: LISTS, bad: BAD_LISTS };
+  const GRAMMAR: Record<string, { good: string[]; bad: string[] }> = {
+    table: DIGITS,
+    territoryLevel: DIGITS,
+    territory: TERRITORY,
+    variable: {
+      good: ["all", "allxp", "214", "12,345,67"],
+      bad: ["xall", "allxpx", "x1", "1x", "1-2", "1,x"],
+    },
+    period: {
+      good: [...LISTS, "last", "first", "last 1", "first 12", "last 305"],
+      bad: ["xall", "allx", "x1", "1x", "1;2", "1,x", "last 0", "last 1x", "last  2", "next 2"],
+    },
+  };
+
+  it.each(Object.entries(GRAMMAR))("takes only the forms of %s", async (field, { good, bad }) => {
+    for (const value of good) {
+      const urls = answer(JSON.stringify([HEADER]));
+      expect(await ibgeSidra.query({ ...VALID, [field]: value })).toEqual([]);
+      const q = { ...VALID, [field]: value };
+      const path = `/t/${q.table}/n${q.territoryLevel}/${q.territory}/v/${q.variable}/p/${q.period}`;
+      expect(urls()).toEqual([`https://apisidra.ibge.gov.br/values${path.replace(" ", "%20")}`]);
+    }
+    for (const value of bad) {
+      const got = await refusal(() => ibgeSidra.query({ ...VALID, [field]: value }));
+      expect(got, value).toEqual(["invalid_argument", field, "ibgeSidra.R2", 0]);
+    }
+    for (const value of [undefined, null, 5, ["1"], " ", "1\ud800", "1".repeat(257)]) {
+      const got = await refusal(() => ibgeSidra.query({ ...VALID, [field]: value }));
+      expect(got, `${value}`).toEqual(["invalid_argument", field, "ibgeSidra.R1", 0]);
+    }
+  });
+
+  it("names the wrong field of a classification, and a query that is not a record", async () => {
+    const good = { id: "81", categories: "all" };
+    for (const [field, { bad }] of Object.entries({ id: DIGITS, categories: TERRITORY })) {
+      for (const value of bad) {
+        const classifications = [good, { ...good, [field]: value }];
+        const got = await refusal(() => ibgeSidra.query({ ...VALID, classifications }));
+        expect(got, value).toEqual(["invalid_argument", field, "ibgeSidra.R2", 0]);
+      }
+    }
+    for (const query of NOT_RECORDS) {
+      const got = await refusal(() => ibgeSidra.query(query as never));
+      expect(got).toEqual(["invalid_argument", "query", "ibgeSidra.R1", 0]);
+    }
+  });
+
+  it("takes 10 classifications, and sends them in order", async () => {
+    const ids = ["9", "8", "7", "6", "5", "4", "3", "2", "1", "10"];
+    const urls = answer(JSON.stringify([HEADER]));
+    const classifications = ids.map((id) => ({ id, categories: "all" }));
+    expect(await ibgeSidra.query({ ...VALID, classifications })).toEqual([]);
+    expect(urls()[0]).toMatch(
+      new RegExp(`/p/2023${ids.map((id) => `/c${id}/all`).join("")}$`, "u"),
+    );
+  });
+});
+
+describe("the header and the values of a reply (ibgeSidra.R4, R5)", () => {
+  const ROW = { ...HEADER, ["V"]: "1" };
+
+  it.each(["x1", "1x", "1.", ".5", "1.5.2", "1,5", "--1", "1e5", ""])(
+    "refuses %o in V as upstream",
+    async (value) => {
+      answer(JSON.stringify([HEADER, { ...ROW, ["V"]: value }]));
+      expect(await outcome(() => ibgeSidra.query(VALID))).toMatchObject({ kind: "upstream" });
+    },
+  );
+
+  it("refuses a header with another NC or another V", async () => {
+    for (const wrong of [{ ["NC"]: "NC" }, { ["V"]: "V" }]) {
+      answer(JSON.stringify([{ ...HEADER, ...wrong }, ROW]));
+      expect(await outcome(() => ibgeSidra.query(VALID))).toMatchObject({ kind: "upstream" });
+    }
+  });
+
+  it("makes a classification only from a D<number>N key, from 4 up", async () => {
+    answer(JSON.stringify([{ ...HEADER, ["XD4N"]: "a", ["D4NX"]: "b", ["D4C"]: "c" }, ROW]));
+    expect(await ibgeSidra.query(VALID)).toMatchObject([{ value: "1", classifications: [] }]);
   });
 });
