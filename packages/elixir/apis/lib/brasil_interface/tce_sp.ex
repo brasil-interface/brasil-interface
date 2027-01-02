@@ -62,7 +62,8 @@ defmodule BrasilInterface.TceSp do
   @type option :: {:base_url, String.t()} | {:timeout, number()} | {:user_agent, String.t()}
 
   @doc "Lists São Paulo municipalities audited by TCE-SP, sorted ascending by `slug`."
-  @spec list_municipalities([option()]) :: {:ok, [TceSpMunicipality.t()]} | {:error, Error.t()}
+  @spec list_municipalities([option()] | nil) ::
+          {:ok, [TceSpMunicipality.t()]} | {:error, Error.t()}
   def list_municipalities(opts \\ []) do
     fun = "tceSp.listMunicipalities"
 
@@ -81,7 +82,8 @@ defmodule BrasilInterface.TceSp do
 
   `amount` stays verbatim in Brazilian format (e.g. `"3.792,38"`), without numeric conversion.
   """
-  @spec list_revenues(RevenueQuery.t(), [option()]) :: {:ok, [Revenue.t()]} | {:error, Error.t()}
+  @spec list_revenues(RevenueQuery.t(), [option()] | nil) ::
+          {:ok, [Revenue.t()]} | {:error, Error.t()}
   def list_revenues(query, opts \\ []) do
     fun = "tceSp.listRevenues"
 

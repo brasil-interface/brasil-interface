@@ -32,7 +32,7 @@ defmodule BrasilInterface.VoterId do
   Whether `value` is a valid voter ID. `mode` is `:permissive` (default) or `:strict`.
   Raises `BrasilInterface.Error` for a bad mode.
   """
-  @spec valid?(String.t(), [option()]) :: boolean()
+  @spec valid?(String.t(), [option()] | nil) :: boolean()
   def valid?(value, opts \\ []) do
     %{mode: mode} =
       Options.take!("voterId.isValid", opts, mode: {[:permissive, :strict], :permissive})

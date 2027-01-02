@@ -81,7 +81,7 @@ defmodule BrasilInterface.Cnpj do
   end
 
   @doc "Return a random valid CNPJ in canonical form, or masked with `formatted: true`. Test data only."
-  @spec generate([generate_option()]) :: String.t()
+  @spec generate([generate_option()] | nil) :: String.t()
   def generate(opts \\ []) do
     %{formatted: formatted} = Options.take!("cnpj.generate", opts, formatted: {:boolean, false})
     s = build()

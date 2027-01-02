@@ -98,7 +98,7 @@ defmodule BrasilInterface.LegalProcess do
   end
 
   @doc "Return a random number with correct check digits, masked with `formatted: true`. Test data only."
-  @spec generate([generate_option()]) :: String.t()
+  @spec generate([generate_option()] | nil) :: String.t()
   def generate(opts \\ []) do
     %{formatted: formatted} =
       Options.take!("legalProcess.generate", opts, formatted: {:boolean, false})

@@ -99,7 +99,7 @@ defmodule BrasilInterface.Boleto do
   end
 
   @doc "A random bancario barcode of 44 digits, or its masked line with `formatted: true`. Test data only (R4, R26)."
-  @spec generate([generate_option()]) :: String.t()
+  @spec generate([generate_option()] | nil) :: String.t()
   def generate(opts \\ []) do
     %{formatted: formatted} = Options.take!("boleto.generate", opts, formatted: {:boolean, false})
 
@@ -117,7 +117,7 @@ defmodule BrasilInterface.Boleto do
   end
 
   @doc "The fields of a valid boleto. `as_of` is an ISO date that centres the due-date window."
-  @spec get_info(String.t(), [option()]) :: {:ok, Info.t()} | {:error, Error.t()}
+  @spec get_info(String.t(), [option()] | nil) :: {:ok, Info.t()} | {:error, Error.t()}
   def get_info(value, opts \\ []) do
     with {:ok, %{as_of: as_of}} <- Options.take("boleto.getInfo", opts, as_of: {:any, nil}),
          {:ok, from} <- window_start(as_of),
@@ -129,7 +129,7 @@ defmodule BrasilInterface.Boleto do
   end
 
   @doc "Like `get_info/2`, raising on error."
-  @spec get_info!(String.t(), [option()]) :: Info.t()
+  @spec get_info!(String.t(), [option()] | nil) :: Info.t()
   def get_info!(value, opts \\ []) do
     value
     |> get_info(opts)

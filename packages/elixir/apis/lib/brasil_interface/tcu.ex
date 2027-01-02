@@ -20,7 +20,7 @@ defmodule BrasilInterface.Tcu do
   @br_date ~r/\A([0-9]{2})\/([0-9]{2})\/([0-9]{4})\z/
 
   @doc "List public TCU rulings with offset and limit pagination (tcu.R1 to R5, R9)."
-  @spec list_rulings(term(), term(), [BrasilInterface.Apis.option()]) ::
+  @spec list_rulings(term(), term(), [BrasilInterface.Apis.option()] | nil) ::
           {:ok, [map()]} | {:error, Error.t()}
   def list_rulings(offset, limit, opts \\ []) do
     fun = "tcu.listRulings"
@@ -41,7 +41,7 @@ defmodule BrasilInterface.Tcu do
   end
 
   @doc "Like `list_rulings/3`, raising on error."
-  @spec list_rulings!(term(), term(), [BrasilInterface.Apis.option()]) :: [map()]
+  @spec list_rulings!(term(), term(), [BrasilInterface.Apis.option()] | nil) :: [map()]
   def list_rulings!(offset, limit, opts \\ []) do
     offset
     |> list_rulings(limit, opts)
@@ -49,7 +49,7 @@ defmodule BrasilInterface.Tcu do
   end
 
   @doc "List debarred legal entities (CNPJ) sanctioned by TCU via POST (tcu.R6 to R8)."
-  @spec list_debarred_companies([BrasilInterface.Apis.option()]) ::
+  @spec list_debarred_companies([BrasilInterface.Apis.option()] | nil) ::
           {:ok, [map()]} | {:error, Error.t()}
   def list_debarred_companies(opts \\ []) do
     fun = "tcu.listDebarredCompanies"
@@ -73,7 +73,7 @@ defmodule BrasilInterface.Tcu do
   end
 
   @doc "Like `list_debarred_companies/1`, raising on error."
-  @spec list_debarred_companies!([BrasilInterface.Apis.option()]) :: [map()]
+  @spec list_debarred_companies!([BrasilInterface.Apis.option()] | nil) :: [map()]
   def list_debarred_companies!(opts \\ []) do
     opts
     |> list_debarred_companies()

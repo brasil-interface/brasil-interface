@@ -33,7 +33,7 @@ defmodule BrasilInterface.Apis.Error do
   @type option :: {:retry_after, non_neg_integer() | nil}
 
   @doc false
-  @spec new(kind(), String.t(), String.t(), String.t(), [option()]) :: t()
+  @spec new(kind(), String.t(), String.t(), String.t(), [option()] | nil) :: t()
   def new(kind, function, message, rule, opts \\ []) when kind != :invalid_argument,
     do: %__MODULE__{
       kind: kind,
