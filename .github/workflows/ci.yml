@@ -123,7 +123,8 @@ jobs:
         env:
           UNIT: ${{ matrix.unit }}
         run: nix develop ".#$UNIT" -c make ci UNIT="$UNIT"
-      # Every other unit already runs on its oldest version, or has one version only.
+      # java, php and sql are pinned to their oldest version in flake.nix. dart and elixir are on theirs today: add them
+      # here when nixpkgs moves them past Dart 3.14 or Elixir 1.18.
       - name: Tests on the oldest version the packages promise
         if: contains(fromJSON('["csharp", "go", "python", "ruby", "rust", "ts"]'), matrix.unit)
         env:

@@ -46,7 +46,7 @@ conformance: ## Shared runner (every case) for core and apis, then fresh-oracle 
 	cd $(ROOT) && python3 -E -s -m tools.conformance.run $(CURDIR)/apis
 	cd $(ROOT) && python3 -E -s -m tools.conformance.fuzz $(CURDIR) --n 10000
 
-# Its own lock file, out of the tree: the committed ones are for .NET 10.
+# Its own lock file, not committed: the committed ones are for .NET 10.
 OLDEST := -c Release -p:TestFramework=net8.0 -p:NuGetLockFilePath=obj/net8.0.lock.json -p:RunAnalyzers=false
 oldest: ## Unit tests and shared cases on .NET 8, the oldest the packages promise (run restore again after it): nix develop .#csharp-oldest -c make -C packages/csharp oldest
 	dotnet test $(TESTS) $(OLDEST)

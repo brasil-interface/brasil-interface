@@ -45,7 +45,7 @@ conformance: ## Shared runner (every case) for core and apis, then fresh-oracle 
 	cd $(ROOT) && python3 -E -s -m tools.conformance.fuzz $(CURDIR) --n 10000
 
 oldest: export UV_PYTHON := 3.12
-oldest: export UV_PYTHON_DOWNLOADS := never
+oldest: export UV_PYTHON_PREFERENCE := only-system
 oldest: export UV_PROJECT_ENVIRONMENT := build/venv-oldest
 oldest: tls-cert ## Unit tests and shared cases on Python 3.12, the oldest the packages promise: nix develop .#python-oldest -c make -C packages/python oldest
 	uv run --locked pytest -q
