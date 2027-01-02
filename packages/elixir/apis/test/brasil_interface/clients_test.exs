@@ -40,11 +40,11 @@ defmodule BrasilInterface.Apis.ClientsTest do
   end
 
   test "options that are not a keyword list, and text that is not valid UTF-8, are invalid_argument" do
-    for opts <- ["x", 1, nil, %{}, [1], [{"base_url", "x"}]] do
+    for opts <- ["x", 1, false, %{}, [1], [{"base_url", "x"}]] do
       assert {:error, %Error{kind: :invalid_argument}} = Ibge.list_states(opts)
     end
 
-    assert_raise Error, fn -> Ibge.list_states!(nil) end
+    assert_raise Error, fn -> Ibge.list_states!("x") end
     assert {:error, %Error{kind: :invalid_input}} = Ibge.get_municipality(<<0xFF, 0xFE>>, [])
 
     assert {:error, %Error{kind: :invalid_argument}} =
