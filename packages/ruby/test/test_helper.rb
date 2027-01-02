@@ -1,13 +1,16 @@
 # frozen_string_literal: true
 
-require "simplecov"
+# SimpleCov needs Ruby 3.3. CI checks the coverage on 3.4 and runs the same tests on 3.2 (make oldest).
+if RUBY_VERSION >= "3.3"
+  require "simplecov"
 
-SimpleCov.start do
-  enable_coverage :branch
-  cover "lib/**/*.rb"
-  cover "apis/lib/**/*.rb"
-  skip "/test/"
-  minimum_coverage line: 100, branch: 100
+  SimpleCov.start do
+    enable_coverage :branch
+    cover "lib/**/*.rb"
+    cover "apis/lib/**/*.rb"
+    skip "/test/"
+    minimum_coverage line: 100, branch: 100
+  end
 end
 
 require "minitest/autorun"
