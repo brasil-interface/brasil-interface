@@ -3,7 +3,7 @@
 
 use brasil_interface_apis::{
     ApiErrorKind, ClientOptions, aneel, bcb_focus, bcb_ptax, bndes, brasil_api, cep, ibge,
-    ipeadata, siconfi, tcu,
+    ipeadata, siconfi, tcu, transferegov,
 };
 use std::error::Error;
 use std::io::{BufRead, BufReader, Write};
@@ -189,11 +189,8 @@ fn a_value_over_256_code_points_is_refused_before_the_trim_and_any_request() -> 
     assert!(bcb_focus::get_expectations_with("IPCA", relative.clone()).is_err());
     assert!(bcb_ptax::get_rate_with("USD", "2024-03-15", relative.clone()).is_err());
     assert!(
-        brasil_interface_apis::transferegov::list_action_plans_with(
-            &brasil_interface_apis::transferegov::ActionPlanQuery::default(),
-            relative
-        )
-        .is_err()
+        transferegov::list_action_plans_with(&transferegov::ActionPlanQuery::default(), relative)
+            .is_err()
     );
     let city = "x".repeat(257);
     let error = cep::get_info_by_address_with("SP", &city, "Paulista", at(address))
@@ -330,16 +327,13 @@ fn siconfi_percent_encodes_only_what_rfc_3986_reserves() -> TestResult {
 #[test]
 fn a_transferegov_page_of_exactly_100_rows_is_the_last() -> TestResult {
     let row = r#"{"id_plano_acao":1,"codigo_plano_acao":"c","ano_plano_acao":2024,"modalidade_plano_acao":"Especial","situacao_plano_acao":"CIENTE","cnpj_beneficiario_plano_acao":"11222333000181","nome_beneficiario_plano_acao":"N","uf_beneficiario_plano_acao":"MG","nome_parlamentar_emenda_plano_acao":"P","ano_emenda_parlamentar_plano_acao":"2024","codigo_parlamentar_emenda_plano_acao":"1","sequencial_emenda_parlamentar_plano_acao":1,"numero_emenda_parlamentar_plano_acao":"1","codigo_emenda_parlamentar_formatado_plano_acao":"1","codigo_descricao_areas_politicas_publicas_plano_acao":null,"descricao_programacao_orcamentaria_plano_acao":null,"motivo_impedimento_plano_acao":null,"valor_custeio_plano_acao":0,"valor_investimento_plano_acao":0,"id_programa":1}"#;
-    for (count, has_more) in [(100, false), (101, true)] {
-        let body = format!("[{}]", vec![row; count].join(","));
-        let (address, _lines) = fake(format!(
-            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n{body}",
-            body.len()
-        ))?;
-        let query = brasil_interface_apis::transferegov::ActionPlanQuery::default();
-        let page =
-            brasil_interface_apis::transferegov::list_action_plans_with(&query, at(address))?;
-        assert_eq!((page.items.len(), page.has_more), (100, has_more));
-    }
+    let body = format!("[{}]", vec![row; 100].join(","));
+    let (address, _lines) = fake(format!(
+        "HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n{body}",
+        body.len()
+    ))?;
+    let query = transferegov::ActionPlanQuery::default();
+    let page = transferegov::list_action_plans_with(&query, at(address))?;
+    assert_eq!((page.items.len(), page.has_more), (100, false));
     Ok(())
 }

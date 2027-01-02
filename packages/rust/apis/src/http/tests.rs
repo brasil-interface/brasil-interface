@@ -137,7 +137,8 @@ fn a_two_digit_year_counts_from_the_year_of_the_clock() {
             break waits;
         }
     };
-    // 50 years ahead stays ahead, and 51 is in the last century (C-NET-3).
+    // 50 years ahead stays ahead, and 51 is in the last century (C-NET-3). From 2050, 50 years ahead is the next
+    // century, which two digits cannot name, and this test needs a new first value.
     assert!(waits[0] > Some(Duration::from_hours(49 * 365 * 24)));
     assert_eq!(waits[1], Some(Duration::ZERO));
 }

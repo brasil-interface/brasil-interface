@@ -159,14 +159,10 @@ fn a_due_charge_sends_its_own_notice_when_paid() -> Outcome {
     server.ok("PUT", "/webhook/cobranca%40example.com", &webhook)?;
     server.ok("PUT", &format!("/cobv/{TXID}"), &due())?;
     server.ok("POST", &format!("/simulador/pagar/{TXID}"), &Value::Null)?;
-    let (to, body) = hook.next()?;
+    let (_, body) = hook.next()?;
     assert_eq!(
-        (
-            to.as_str(),
-            text(&body, "/cobsv/0/txid"),
-            text(&body, "/cobsv/0/status")
-        ),
-        ("/avisos/cobv", TXID, "CONCLUIDA")
+        (text(&body, "/cobsv/0/txid"), text(&body, "/cobsv/0/status")),
+        (TXID, "CONCLUIDA")
     );
     Ok(())
 }

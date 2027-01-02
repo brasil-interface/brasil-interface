@@ -202,7 +202,9 @@ fn command(case: &Value) -> Option<(Vec<String>, i32, Value)> {
     }
     let expect = &get(case, "expect");
     if let Some(error) = expect.get("error") {
-        return Some((argv, 1, get(error, "kind").clone()));
+        let mut error = error.clone();
+        error.as_object_mut()?.remove("field");
+        return Some((argv, 1, error));
     }
     let returns = expect.get("returns")?;
     Some((argv, 0, json!({ "returns": returns })))
@@ -223,7 +225,11 @@ fn spec_cases_match_the_binary() -> TestResult {
         let output = bin().args(&argv).output()?;
         let mut got: Value = serde_json::from_slice(&output.stdout).unwrap_or_default();
         if code == 1 {
-            got = got["error"]["kind"].clone();
+            // The kind, and the rule when the case has one. The error the CLI prints has no field.
+            let wanted = want.as_object().into_iter().flatten();
+            got = wanted
+                .map(|(key, _)| (key.clone(), got["error"][key].clone()))
+                .collect();
         }
         if output.status.code() != Some(code) || got != want {
             failures.push(format!("{}: {argv:?} {output:?}", case["id"]));
